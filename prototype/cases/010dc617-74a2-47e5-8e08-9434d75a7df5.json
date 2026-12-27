@@ -1,0 +1,354 @@
+{
+  "title": "The Lamplight Harmonium",
+  "stolen": "The Lamplight Harmonium",
+  "briefing": "A small harmonium went missing from a Dadar music shop early on a Tuesday. Follow the trail across the city and work out where the thief goes next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ines",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Quick with a crossword and quicker with an excuse."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Owns three scarves and wears all of them in June."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Sings in the shower and says it is for the acoustics."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Talks about the monsoon as if he personally arranged it."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print on everything, including the menu."
+    }
+  ],
+  "cities": [
+    {
+      "id": "dadar",
+      "name": "Dadar",
+      "country": "Mumbai",
+      "arrival": "You step off the train at Dadar, where the platforms are crowded and the music shop is still open.",
+      "scene": "A busy railway station platform in Dadar with a crowd of commuters and a suburban train pulling in.",
+      "witnesses": [
+        {
+          "role": "Music shop assistant",
+          "hours": 3,
+          "says": "They asked me where to find old brass clocks and cameras. I sent them off with a shrug and a map.",
+          "kind": "place"
+        },
+        {
+          "role": "Tea seller",
+          "hours": 2,
+          "says": "They wanted the slow train to the old part of the island and complained about the crowd on the platform.",
+          "kind": "place"
+        },
+        {
+          "role": "Platform porter",
+          "hours": 2,
+          "says": "They had silver hair under a cap and checked their watch every minute. I told them the trains are never on time.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "chorbazaar",
+          "name": "Chor Bazaar",
+          "hours": 9,
+          "hint": "A market known for second-hand goods since British times."
+        },
+        {
+          "to": "zaveribazaar",
+          "name": "Zaveri Bazaar",
+          "hours": 14,
+          "hint": "A jewellers' market in the old city centre.",
+          "wrongLine": "The island clue fits, but Zaveri Bazaar sells jewellery, not antiques, so the antiques clue rules it out."
+        },
+        {
+          "to": "narimanpoint",
+          "name": "Nariman Point",
+          "hours": 16,
+          "hint": "A business district on the sea in South Mumbai.",
+          "wrongLine": "The island clue fits, but Nariman Point is an office district, so the antiques clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Chor Bazaar is famous for antique and vintage items.",
+          "url": "https://en.wikipedia.org/wiki/Chor_Bazaar,_Mumbai"
+        },
+        {
+          "fact": "Its coordinates place it in the southern part of Mumbai's island city.",
+          "url": "https://en.wikipedia.org/wiki/Chor_Bazaar,_Mumbai"
+        }
+      ]
+    },
+    {
+      "id": "chorbazaar",
+      "name": "Chor Bazaar",
+      "country": "Mumbai",
+      "arrival": "You walk into the market, where the stalls are piled with clocks, lamps and furniture that has seen better decades.",
+      "scene": "A narrow, crowded market lane lined with antique shops and hanging lamps in the old part of the city.",
+      "witnesses": [
+        {
+          "role": "Antique stall owner",
+          "hours": 3,
+          "says": "They kept asking about a road finished in the 1840s. I said that is older than my stall, which is saying something.",
+          "kind": "place"
+        },
+        {
+          "role": "Chai seller",
+          "hours": 2,
+          "says": "They wanted the road that runs north from the old town, and they asked whether it was the long one.",
+          "kind": "place"
+        },
+        {
+          "role": "Chai seller",
+          "hours": 2,
+          "says": "They ordered pickles with their tea and asked which way the sea was. I pointed, and they went the other way.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "mahimcauseway",
+          "name": "Mahim Causeway",
+          "hours": 10,
+          "hint": "A road link over a former tidal swamp near Bandra."
+        },
+        {
+          "to": "vileparle",
+          "name": "Vile Parle",
+          "hours": 20,
+          "hint": "A northern suburb with a station on two lines.",
+          "wrongLine": "The north clue fits, but Vile Parle has no 1840s causeway, so the road clue rules it out."
+        },
+        {
+          "to": "mahalaxmi",
+          "name": "Mahalaxmi Racecourse",
+          "hours": 14,
+          "hint": "A northern district with a famous horse racing track.",
+          "wrongLine": "The north clue fits, but Mahalaxmi Racecourse is not a causeway, so the road clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Mahim Causeway was built between 1841 and 1846 to connect former islands.",
+          "url": "https://en.wikipedia.org/wiki/Mahim_Causeway"
+        },
+        {
+          "fact": "The causeway links South Mumbai with the northern and western suburbs.",
+          "url": "https://en.wikipedia.org/wiki/Mahim_Causeway"
+        }
+      ]
+    },
+    {
+      "id": "mahimcauseway",
+      "name": "Mahim Causeway",
+      "country": "Mumbai",
+      "arrival": "You reach the causeway, where traffic crawls over the old road and the sea air blows in from the west.",
+      "scene": "A busy causeway road running between Mahim and Bandra with the sea glimmering in the distance.",
+      "witnesses": [
+        {
+          "role": "Bus conductor",
+          "hours": 3,
+          "says": "They got off near the stop where musicians play on Sundays and asked where the crowd was. I said come back on a Sunday.",
+          "kind": "place"
+        },
+        {
+          "role": "Fruit seller",
+          "hours": 2,
+          "says": "They wanted the 1.2 kilometre walkway along the sea on the western coast. I said bring a jacket, the wind is strong.",
+          "kind": "place"
+        },
+        {
+          "role": "Shop owner",
+          "hours": 2,
+          "says": "They wore green gloves in this heat and insisted it was for the sea breeze.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "bandstand",
+          "name": "Bandstand Promenade",
+          "hours": 11,
+          "hint": "A seafront walkway in a northern suburb."
+        },
+        {
+          "to": "versova",
+          "name": "Versova",
+          "hours": 14,
+          "hint": "A fishing village beach on the north-west coast.",
+          "wrongLine": "The sea clue fits, but Versova has no Sunday jam sessions on a promenade, so the music clue rules it out."
+        },
+        {
+          "to": "worlisea",
+          "name": "Worli Sea Face",
+          "hours": 14,
+          "hint": "A seafront road on the south-west coast of the city.",
+          "wrongLine": "The sea clue fits, but Worli Sea Face has no Sunday jam sessions, so the music clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Bandstand Promenade is a 1.2 kilometre long walkway along the sea on the western coast of Mumbai.",
+          "url": "https://en.wikipedia.org/wiki/Bandstand_Promenade"
+        },
+        {
+          "fact": "Artist's Court on the Bandstand Promenade hosts public jam sessions on Sundays.",
+          "url": "https://en.wikipedia.org/wiki/Bandstand_Promenade"
+        }
+      ]
+    },
+    {
+      "id": "bandstand",
+      "name": "Bandstand Promenade",
+      "country": "Mumbai",
+      "arrival": "You stroll onto the promenade, where the paving curves along the water and the benches are full of people.",
+      "scene": "A curved seaside walkway with a view of the Arabian Sea and a few people sitting on the rail.",
+      "witnesses": [
+        {
+          "role": "Train ticket clerk",
+          "hours": 2,
+          "says": "They asked for a platform on the Western or Harbour line, then said the sea was the real goal. I said they'd need a bus.",
+          "kind": "place"
+        },
+        {
+          "role": "Beach vendor",
+          "hours": 3,
+          "says": "They wanted the beach that runs five kilometres along the Arabian Sea. I said bring water.",
+          "kind": "place"
+        },
+        {
+          "role": "Sunday bookseller",
+          "hours": 2,
+          "says": "They played chess with a pensioner for an hour and lost on purpose, which I respected.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "juhu",
+          "name": "Juhu",
+          "hours": 8,
+          "hint": "An affluent north-western suburb with a wide shoreline."
+        },
+        {
+          "to": "chembur",
+          "name": "Chembur",
+          "hours": 16,
+          "hint": "An eastern suburb with a monorail line.",
+          "wrongLine": "The railway clue fits, but Chembur is not on the sea, so the shore clue rules it out."
+        },
+        {
+          "to": "kurla",
+          "name": "Kurla",
+          "hours": 14,
+          "hint": "A busy railway junction away from the coast.",
+          "wrongLine": "The railway clue fits, but Kurla is not on the Arabian Sea, so the five-kilometre beach clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Juhu's nearest railway stations are Santacruz, Andheri and Vile Parle on the Western and Harbour lines.",
+          "url": "https://en.wikipedia.org/wiki/Juhu"
+        },
+        {
+          "fact": "Juhu Beach spreads across 5 kilometres along the Arabian Sea.",
+          "url": "https://en.wikipedia.org/wiki/Juhu"
+        },
+        {
+          "fact": "Kurla railway station is one of the busiest on the central and harbour lines of the Mumbai suburban railway.",
+          "url": "https://en.wikipedia.org/wiki/Kurla"
+        }
+      ]
+    },
+    {
+      "id": "juhu",
+      "name": "Juhu",
+      "country": "Mumbai",
+      "arrival": "You arrive at the sand as the sun drops low, and the vendors are packing up their stalls one by one.",
+      "scene": "A wide sandy beach at sunset with rows of folding umbrellas and a few stalls along the shoreline.",
+      "witnesses": [
+        {
+          "role": "Ice cream seller",
+          "hours": 2,
+          "says": "They bought a jar of pickles and said they would take one last look at the water before leaving.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Lifeguard",
+          "hours": 3,
+          "says": "They sat under the umbrellas for a while, then stood up and walked toward the stalls.",
+          "kind": "place"
+        },
+        {
+          "role": "Umbrella hirer",
+          "hours": 2,
+          "says": "They were close by all evening. I could see them from here, and they knew it.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch the thief with the harmonium still under their arm, just before the last train of the night.",
+  "lose": "The harmonium is gone for good, and the thief is already somewhere by the sea, looking pleased.",
+  "wrongWarrant": "The clues did not point to that stop. Check the route hints and the witnesses, then try a different place.",
+  "note": "I spent most of an afternoon convinced a tea order was a clue. It was just tea, and the harmonium was the real mystery.",
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "id": "010dc617-74a2-47e5-8e08-9434d75a7df5",
+  "made": 1798385544570,
+  "order": {
+    "place": "mumbai",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "who": "public"
+  }
+}

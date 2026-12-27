@@ -1,0 +1,351 @@
+{
+  "title": "The Gramophone Lark Affair",
+  "stolen": "The Gramophone Lark",
+  "briefing": "A brass gramophone horn shaped like a singing lark has gone missing from a Berlin record shop. You have one Tuesday, from 09:00 to 19:40, to follow the thief across five places. Read every witness carefully.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ines",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Ines Quill collects old records and never takes her gloves off in public."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Bruno Vantage talks loudly about pastry and never about records."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Odette Marlow hums opera at the counter and wears gloves in every season."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Casper Dray talks about boats and wears a red scarf all year."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Mina Farrow reads on the tram and squints at everything else."
+    }
+  ],
+  "cities": [
+    {
+      "id": "savignyplatz",
+      "name": "Savignyplatz",
+      "country": "Berlin",
+      "arrival": "You step off the train at a tree-lined square in Charlottenburg where the bookshops are still open.",
+      "scene": "A leafy oval square with café tables and bookshop fronts on a quiet Berlin street.",
+      "witnesses": [
+        {
+          "role": "Bookseller",
+          "hours": 3,
+          "says": "They asked whether the underground line under the square was the U8. I said yes, and they went down the stairs anyway.",
+          "kind": "place"
+        },
+        {
+          "role": "Gallery owner",
+          "hours": 2,
+          "says": "They asked whether the station's name came from an old toll gate. I said it did. They seemed pleased to be right.",
+          "kind": "place"
+        },
+        {
+          "role": "Café waiter",
+          "hours": 2,
+          "says": "They played chess with the person by the window, lost twice, and left without paying for the second cake.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kottbussertor",
+          "name": "Kottbusser Tor",
+          "hours": 10,
+          "hint": "A Kreuzberg square locals call by a short nickname."
+        },
+        {
+          "to": "alexanderplatz",
+          "name": "Alexanderplatz",
+          "hours": 16,
+          "hint": "A big Mitte square with a famous television tower.",
+          "wrongLine": "The toll gate clue does not fit, because this square is not named after a gate. The underground line clue fits."
+        },
+        {
+          "to": "hallesches-tor",
+          "name": "Hallesches Tor",
+          "hours": 14,
+          "hint": "A Kreuzberg square where two U-Bahn lines meet.",
+          "wrongLine": "The gate clue fits, because it was a former customs gate. But Hallesches Tor is served by the U1 and U6 lines, not the U8, so the underground line clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The next stop has a U8 underground station, and Berliners often call the square Kotti.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
+        },
+        {
+          "fact": "The next stop is named after an old southern city gate of Berlin.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
+        }
+      ]
+    },
+    {
+      "id": "kottbussertor",
+      "name": "Kottbusser Tor",
+      "country": "Berlin",
+      "arrival": "You come up the stairs into a busy square in Kreuzberg where the trains rumble overhead.",
+      "scene": "A wide Kreuzberg square with a raised U-Bahn platform and tall housing blocks behind it.",
+      "witnesses": [
+        {
+          "role": "Kiosk owner",
+          "hours": 2,
+          "says": "They bought a newspaper, a bottle of water and a jar of pickles. They did not explain the pickles.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Bus driver",
+          "hours": 3,
+          "says": "They asked me to stop at the park between Kreuzberg and Schöneberg. I said I would, and I did not.",
+          "kind": "place"
+        },
+        {
+          "role": "Cyclist",
+          "hours": 2,
+          "says": "They asked to see where the tracks once formed a triangle. I said that was before my time.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "gleisdreieck",
+          "name": "Park am Gleisdreieck",
+          "hours": 9,
+          "hint": "A large inner-city park with lawns and multiuse courts."
+        },
+        {
+          "to": "nollendorfplatz",
+          "name": "Nollendorfplatz",
+          "hours": 18,
+          "hint": "A Schöneberg square with a busy station.",
+          "wrongLine": "This is a square, not a park, so the park clue does not fit."
+        },
+        {
+          "to": "park-am-nordbahnhof",
+          "name": "Park am Nordbahnhof",
+          "hours": 16,
+          "hint": "A Mitte green space beside an old railway station.",
+          "wrongLine": "This is a park, but it sits in Mitte, not between Kreuzberg and Schöneberg. The Kreuzberg and Schöneberg clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The next stop is a park on former railway land between Kreuzberg and Schöneberg.",
+          "url": "https://en.wikipedia.org/wiki/Park_am_Gleisdreieck"
+        },
+        {
+          "fact": "The next stop's park occupies the former Gleisdreieck railway triangle, where tracks formed a triangle.",
+          "url": "https://en.wikipedia.org/wiki/Park_am_Gleisdreieck"
+        }
+      ]
+    },
+    {
+      "id": "gleisdreieck",
+      "name": "Park am Gleisdreieck",
+      "country": "Berlin",
+      "arrival": "You walk into a long green park with skaters, joggers and a large storywalk along its paths.",
+      "scene": "A sunny park with paths, sports fields and an elevated railway line in the background.",
+      "witnesses": [
+        {
+          "role": "Dog walker",
+          "hours": 2,
+          "says": "They asked me which hill was made of old rubble. I said there is one in the forest, and they nodded as if they knew.",
+          "kind": "place"
+        },
+        {
+          "role": "Skateboarder",
+          "hours": 3,
+          "says": "They asked whether the forest had a tower on a hill. I said yes. They asked for directions and wore green gloves the whole time.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Jogger",
+          "hours": 2,
+          "says": "They wanted a hill whose top is covered in forest trees. I said mine has none on the top, so they went elsewhere.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "teufelsberg",
+          "name": "Teufelsberg",
+          "hours": 9,
+          "hint": "A hill in the west of the city, with a forest around it."
+        },
+        {
+          "to": "humboldthain",
+          "name": "Humboldthain",
+          "hours": 16,
+          "hint": "A Mitte park with a hill built after the war.",
+          "wrongLine": "The rubble hill clue fits, but this hill is not in the Grunewald forest. The forest clue does not fit."
+        },
+        {
+          "to": "grunewaldturm",
+          "name": "Grunewaldturm",
+          "hours": 16,
+          "hint": "A tall observation tower standing in a western forest.",
+          "wrongLine": "The forest clue fits, but this tower is not a rubble hill. The rubble clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The next stop is a hill made of debris and rubble from after the Second World War.",
+          "url": "https://en.wikipedia.org/wiki/Teufelsberg"
+        },
+        {
+          "fact": "The next stop is in the north of Berlin's Grunewald Forest.",
+          "url": "https://en.wikipedia.org/wiki/Teufelsberg"
+        }
+      ]
+    },
+    {
+      "id": "teufelsberg",
+      "name": "Teufelsberg",
+      "country": "Berlin",
+      "arrival": "You climb the path through the forest to a hill with old listening towers on top.",
+      "scene": "A wooded hill with a white radome-style listening station silhouetted against the sky.",
+      "witnesses": [
+        {
+          "role": "Tour guide",
+          "hours": 2,
+          "says": "They asked for the station that opened in 1882 on the city railway. I said it is in the centre. They wrote it down.",
+          "kind": "place"
+        },
+        {
+          "role": "Ticket seller",
+          "hours": 3,
+          "says": "They bought one ticket and asked for a timetable for the trams and night buses. I said the timetable is posted by the gate.",
+          "kind": "place"
+        },
+        {
+          "role": "Visitor",
+          "hours": 2,
+          "says": "They were looking at pickles in a shop window and checked the stall's opening hours. They were in no hurry at all.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "hackeschermarkt",
+          "name": "Hackescher Markt",
+          "hours": 8,
+          "hint": "A central square in Mitte with a famous courtyard nearby."
+        },
+        {
+          "to": "zoologischer-garten",
+          "name": "Zoologischer Garten",
+          "hours": 14,
+          "hint": "A western station next to a famous zoo.",
+          "wrongLine": "The railway clue fits, but no tram or night bus line serves this station. The transport clue does not fit."
+        },
+        {
+          "to": "rosa-luxemburg-platz",
+          "name": "Rosa-Luxemburg-Platz",
+          "hours": 14,
+          "hint": "A Mitte square with a tall theatre on one side.",
+          "wrongLine": "The tram and night bus clue fits, but this square has no railway station from 1882. The railway clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The next stop got access to the city railway in 1882.",
+          "url": "https://en.wikipedia.org/wiki/Hackescher_Markt"
+        },
+        {
+          "fact": "The next stop is served by several tram and night bus lines.",
+          "url": "https://en.wikipedia.org/wiki/Hackescher_Markt"
+        }
+      ]
+    },
+    {
+      "id": "hackeschermarkt",
+      "name": "Hackescher Markt",
+      "country": "Berlin",
+      "arrival": "You come out of the station into a square of old courtyards, cafés and a lot of bicycles.",
+      "scene": "A busy Mitte square with old courtyard buildings and a railway arch over the street.",
+      "witnesses": [
+        {
+          "role": "Waiter",
+          "hours": 2,
+          "says": "They sat near the window with green gloves on and asked for the bill twice. They are still here, I think.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Courtyard guide",
+          "hours": 3,
+          "says": "Someone asked me which courtyard had the oldest tiles. I said I would show them, but they had already gone round the corner.",
+          "kind": "place"
+        },
+        {
+          "role": "Street musician",
+          "hours": 2,
+          "says": "They dropped a coin in my case and said the next thing they wanted was a silver hair trim. I do not think they were joking.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the Gramophone Lark in the right hands and the record shop gets its horn back. The bureau sends a thank you card, which you pretend to be pleased about.",
+  "lose": "The Gramophone Lark is gone for good, and the shop owner starts playing the same record on repeat. You are asked to stop coming in.",
+  "wrongWarrant": "The warrant lands on the wrong person, and the bureau is embarrassed about it. A quiet apology letter goes out, and nobody reads it.",
+  "note": "I spent a long afternoon on the U-Bahn trying to make one decoy fit one clue and not the other. The hill was easy. The square was harder, and I would not swear to every tram line.",
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "id": "1a44f41d-bb75-4656-9d42-b0a500dae4c0",
+  "made": 1798385195032,
+  "order": {
+    "place": "berlin",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "who": "public"
+  }
+}

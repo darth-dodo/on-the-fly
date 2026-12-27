@@ -118,6 +118,10 @@ test("the home page shows one city after another, and the button plays the one o
   await page.getByRole("button", { name: "Show the next place" }).click();
   await expect(play(page)).toHaveText("Play the Seville case");
   await expect(page.locator(".hero .tag")).toHaveText("The Case of the Glass Astrolabe");
+  await page.locator("h1").focus();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(9000);
+  await expect(play(page)).toHaveText("Play the Seville case"); // pressing it also stops the changing
 
   await play(page).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Glass Astrolabe");
@@ -161,11 +165,13 @@ test("a link to a case opens it, and one to a case that is gone opens the home p
 });
 
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 360, height: 780 });
+  // Fonts differ between devices, so leave room for a wide one.
+  await page.addInitScript(() => globalThis.addEventListener("DOMContentLoaded", () => globalThis.document.documentElement.style.setProperty("--poster", "Verdana, 'DejaVu Sans', sans-serif")));
   for (const address of ["/#home", "/#mysteries"]) {
     await page.goto(address);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(360);
     const footer = page.locator("footer");
     await expect(footer.getByRole("link", { name: "Hack-mas 2026" })).toHaveAttribute("href", "https://fly.io/hackmas/");
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/darth-dodo/on-the-fly");
@@ -174,4 +180,22 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
   await expect(page.locator(".tiles li h2").last()).not.toHaveText("The Velvet Metronome");
   await page.goto("/#home");
   await expect(play(page)).toBeInViewport();
+});
+
+test("leaving during a flight ends the chase", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/#lisbon");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.locator(".board li button").first().click();
+  await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
+  await page.evaluate(() => { globalThis.location.hash = "mysteries"; });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
+  await page.clock.runFor(10_000);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
+});
+
+test("the game works when the browser blocks storage", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }));
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
 });

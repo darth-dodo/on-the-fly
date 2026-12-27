@@ -134,7 +134,7 @@
   const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
   let online = false; // nod can only be asked when the server answers
-  let turning; // the timer behind the changing city
+  let timer; // a screen has at most one, and show() stops it
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -170,7 +170,7 @@
   const suspect = (id) => C.suspects.find((p) => p.id === id);
 
   function show(name, ...nodes) {
-    clearInterval(turning);
+    clearInterval(timer);
     document.body.dataset.screen = name;
     live.textContent = "";
     app.replaceChildren(...nodes);
@@ -207,10 +207,6 @@
       }));
     };
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const turn = () => {
-      clearInterval(turning);
-      turning = setInterval(() => calm.matches || play.matches(":hover, :focus") || next(), 4000);
-    };
     views.flat().forEach((view) => { view.hidden = true; });
     next();
     show("home",
@@ -219,7 +215,9 @@
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
           play,
           askNod()),
-        el("button", { class: "city", type: "button", "aria-label": "Show the next place", onclick: () => { next(); turn(); } }, views, tag)),
+        // Pressing it also stops the changing, so a player can stay with a city.
+        el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
+          views, tag, el("span", { class: "sr" }, " Show the next place"))),
       el("section", { class: "band" },
         el("div", { class: "page" },
           el("h2", {}, "How it works"),
@@ -230,7 +228,7 @@
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
               "Question witnesses, choose where to go next, and name one of five suspects before time runs out.")))));
-    turn();
+    timer = setInterval(() => calm.matches || play.matches(":hover, :focus") || next(), 4000);
   }
 
   function step(file, alt, heading, text) {
@@ -420,24 +418,17 @@
     const length = 2600;
     const clock = el("p", { class: "now", "aria-hidden": "true" }, clockText(C, before.hours));
     const start = performance.now();
-    let over = false;
-    const finish = () => {
-      if (over) return;
-      over = true;
-      clearInterval(ticker);
-      done();
-    };
-    const ticker = setInterval(() => {
-      const part = Math.min(1, (performance.now() - start) / length);
-      clock.textContent = clockText(C, before.hours + Math.round((state.hours - before.hours) * part));
-      if (part === 1) finish();
-    }, 60);
     show("travel",
       el("main", { class: "travel" },
         el("h1", {}, C.cities[before.city].name + " to " + flight.name),
         el("div", { class: "flightpath" + (unit(C) === 60 ? "" : " local"), "aria-hidden": "true" }, el("i", {})),
         clock,
-        el("button", { onclick: finish }, "Skip")));
+        el("button", { onclick: done }, "Skip")));
+    timer = setInterval(() => {
+      const part = Math.min(1, (performance.now() - start) / length);
+      clock.textContent = clockText(C, before.hours + Math.round((state.hours - before.hours) * part));
+      if (part === 1) done();
+    }, 60);
   }
 
   function wrongScreen(flight) {
@@ -542,16 +533,19 @@
     if (found) { C = found; titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
     else homeScreen();
   }
-  addEventListener("hashchange", route);
+  // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.
+  const start = () => { addEventListener("hashchange", route); route(); };
 
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
     const api = (path) => fetch("api/" + path).then((response) => response.json());
     // Link-only cases: the one in the address, and those this browser ordered. One still being written is skipped.
-    const linked = new Set([page(), ...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}"))].filter((id) => /^[0-9a-f-]{36}$/.test(id)));
+    let ordered = {};
+    try { ordered = JSON.parse(localStorage.getItem("ordered") || "{}"); } catch { /* storage blocked */ }
+    const linked = new Set([page(), ...Object.values(ordered)].filter((id) => /^[0-9a-f-]{36}$/.test(id)));
     Promise.all([api("cases"), ...[...linked].map((id) => api("case/" + id))]).then(([made, ...found]) => {
       CASES.push(...made, ...found.filter((one) => one.cities && !made.some((other) => other.id === one.id)));
       online = true;
-    }).catch(() => {}).then(route); // without the server, the two built-in cases still play
-  } else route();
+    }).catch(() => {}).then(start); // without the server, the two built-in cases still play
+  } else start();
 })();

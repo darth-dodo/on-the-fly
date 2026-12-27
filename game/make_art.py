@@ -98,13 +98,14 @@ def spent():
     return json.loads(LEDGER.read_text()) if LEDGER.exists() else 0.0
 
 
-def generate(name, key):
+def generate(name, key, **more):
+    """`more` goes into the request, such as the character sheets from characters/draw.py."""
     before = spent()
     if before + RESERVE > CAP:
         sys.exit(f"Stopped at the spending cap: ${before:.4f} used")
     LEDGER.write_text(json.dumps(before + RESERVE))
     body = {"model": MODEL, "prompt": PROMPTS[name], "resolution": "1K",
-            "aspect_ratio": "1:1" if name.startswith("thief") else "3:2"}
+            "aspect_ratio": "1:1" if name.startswith("thief") else "3:2", **more}
     request = urllib.request.Request(
         API + "/images", json.dumps(body).encode(),
         {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})})

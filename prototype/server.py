@@ -1,6 +1,7 @@
 """The game server and case writer. Run: python3 server.py   (nod must be running to write new cases)"""
 
 import base64
+import fcntl
 import hashlib
 import json
 import os
@@ -17,6 +18,8 @@ import unicodedata
 import urllib.error
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -63,8 +66,12 @@ MOODS = {
 }
 
 
+writing = threading.local()  # .case is the id of the case this thread is writing
+
+
 def log(*parts):
-    print(datetime.now(UTC).isoformat(timespec="seconds"), *parts, flush=True)
+    case = [str(writing.case)[:8]] if hasattr(writing, "case") else []
+    print(datetime.now(UTC).isoformat(timespec="seconds"), *case, *parts, flush=True)
 
 
 # ---------- Rules ----------
@@ -238,11 +245,36 @@ CARRY_ON = (
 )
 
 
+@contextmanager
+def nods_ear():
+    """nod's chat merges messages that arrive together, so briefs go in one at a time. A file, so other scripts wait too."""
+    with (NOD_DATA / "chat.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def chatting(state):
+    return any(
+        turn.get("source") != "task" and turn.get("status") in ("running", "queued", "pending")
+        for turn in state["turns"]
+    )
+
+
 def ask_nod(session, message, file):
+    """nod's chat gives each case a task of its own, and tasks run side by side. So this waits for this file's task only."""
+
+    def at_work(state):
+        return any(
+            task["status"] in ("queued", "working") and file in json.dumps(task)
+            for task in state["tasks"]
+        )
+
     since = time.time()
     for text in (message, CARRY_ON.format(file=file), CARRY_ON.format(file=file)):
-        call(NOD + "/api/messages", {"text": text}, session)
-        wait_for_nod(session, since + 15 * 60)
+        with nods_ear():
+            call(NOD + "/api/messages", {"text": text}, session)
+            wait_while(chatting, session, since + 15 * 60)
+        wait_while(at_work, session, since + 15 * 60)
         try:
             return read_case(file, since)
         except NotSaved:
@@ -250,13 +282,11 @@ def ask_nod(session, message, file):
     raise NotSaved(file)
 
 
-def wait_for_nod(session, deadline):
+def wait_while(busy, session, deadline):
     while time.time() < deadline:
         time.sleep(4)
         state, _ = call(NOD + "/api/state", headers=session)
-        if not any(
-            turn.get("status") in ("running", "queued", "pending") for turn in state["turns"]
-        ):
+        if not busy(state):
             return
     raise RuntimeError("nod took more than 15 minutes.")
 
@@ -353,11 +383,31 @@ def keep_awake(*args):
         )
 
 
-# ---------- One case at a time ----------
+# ---------- Three cases at a time, the rest in a queue ----------
 
-job = {"status": "idle"}
+AT_ONCE = 3
+MAX_WAITING = 10  # every order costs money, so the queue has an end
+jobs = {}  # case id to job, oldest order first
+writers = ThreadPoolExecutor(AT_ONCE)
 starting = threading.Lock()
+painting = threading.Lock()  # make_art.py keeps one ledger
 PAUSE = HERE / "deploying"  # install_release.sh makes this file around a restart
+
+
+def change(case_id, **more):
+    jobs[case_id] = {**jobs.get(case_id, {}), **more}
+
+
+def with_status(*wanted):
+    return [case_id for case_id, job in list(jobs.items()) if job["status"] in wanted]
+
+
+def summary():
+    """What anyone may know: how busy nod is, and a public case to watch. scripts/install_release.sh looks for "running"."""
+    now, waiting = with_status("running"), with_status("queued")
+    watch = next((case_id for case_id in now if jobs[case_id]["who"] == "public"), None)
+    status = "running" if now or waiting else "idle"
+    return {"status": status, "writing": len(now), "waiting": len(waiting), "watch": watch}
 
 
 def paused():
@@ -371,15 +421,16 @@ def paused():
 # ---------- What nod is doing, live ----------
 
 news = threading.Condition()
-told = []  # lines about the current case, oldest first
+told = {}  # case id to its lines, oldest first
 seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
 PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
 
-def tell(kind, text):
+def tell(case_id, kind, text):
     with news:
-        if text != next((line[kind] for line in reversed(told) if kind in line), None):
-            told.append({kind: text})
+        lines = told.setdefault(case_id, [])
+        if text != next((line[kind] for line in reversed(lines) if kind in line), None):
+            lines.append({kind: text})
             news.notify_all()
 
 
@@ -397,8 +448,8 @@ def overheard(item, private):
         yield "thinking", " ".join(item["step"].split())[:200]
 
 
-def follow_nod(session, since, private, finished):
-    """Passes on nod's activity until the case is finished. A failure here never stops the case."""
+def follow_nod(session, case_id, private, finished):
+    """Passes on nod's activity on this case until the case is finished. A failure here never stops the case."""
     while not finished.is_set():
         try:
             request = urllib.request.Request(NOD + "/api/events", headers=session)
@@ -411,28 +462,27 @@ def follow_nod(session, since, private, finished):
                     if not line.startswith(b"data:"):
                         continue
                     for item in json.loads(line[5:]).get("items", []):
-                        # Only work that began after this case did.
-                        if datetime.fromisoformat(item["since"]).timestamp() >= since - 2:
+                        # nod names each task after the file it was asked to save.
+                        if f"case-{case_id}" in (item.get("title") or ""):
                             for kind, text in overheard(item, private):
-                                tell(kind, text)
+                                tell(case_id, kind, text)
         except Exception as error:
             log("live events:", repr(error))
         finished.wait(3)
 
 
-def at(step, **more):
-    """Moves the job to a step and lets nod comment on it."""
-    global job
-    job = {
-        **job,
-        "status": "running",
-        "step": step,
-        "says": random.choice(LINES[job["mood"]][step]),
-        **more,
-    }
+def at(step):
+    """Moves this thread's case to a step and lets nod comment on it."""
+    says = random.choice(LINES[jobs[writing.case]["mood"]][step])
+    change(writing.case, status="running", step=step, says=says)
     log(step)
     if step not in ("research", "repair"):
-        tell("doing", "Pen down while its case is tested")
+        tell(writing.case, "doing", "Pen down while its case is tested")
+
+
+def fail(reason):
+    says = random.choice(LINES[jobs[writing.case]["mood"]][reason])
+    change(writing.case, status="failed", says=says, reason=reason)
 
 
 def saved_cases():
@@ -516,17 +566,20 @@ def write_brief(file, order, known):
 
 
 def make_case(case_id, order):
-    global job
+    writing.case = case_id
+    change(case_id, id=case_id, **order)
     theme = PLACES[order["place"]]
     file = f"case-{case_id}.json"
     finished = threading.Event()
     try:
         keep_awake("--for", "1h")
         at("research")
+        if out_of_credit():  # it may have run out while this case was waiting
+            return fail("credit")
         session = nod_login()
         threading.Thread(
             target=follow_nod,
-            args=(session, time.time(), order["who"] == "link", finished),
+            args=(session, case_id, order["who"] == "link", finished),
             daemon=True,
         ).start()
         known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
@@ -550,39 +603,25 @@ def make_case(case_id, order):
             problems = problems_with(c, theme)
         if problems:
             log("last draft:", problems)
-            job = {
-                **job,
-                "status": "failed",
-                "says": random.choice(LINES[order["mood"]]["unfair"]),
-                "reason": "unfair",
-            }
-            return
+            return fail("unfair")
         at("paint")
-        paint(c, theme)
+        with painting:
+            paint(c, theme)
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)
         part = CASES / f"draft-{case_id}.json"
         part.write_text(json.dumps(c, indent=2, ensure_ascii=False), encoding="utf-8")
         part.replace(CASES / f"{case_id}.json")  # in one step, so nobody loads half a case
-        job = {
-            **job,
-            "status": "done",
-            "id": case_id,
-            "title": c["title"],
-            "says": random.choice(LINES[order["mood"]]["done"]),
-        }
+        says = random.choice(LINES[order["mood"]]["done"])
+        change(case_id, status="done", title=c["title"], says=says)
         log("done", case_id)
     except Exception:
         traceback.print_exc()
-        reason = "credit" if out_of_credit(max_age=0) else "error"
-        job = {
-            **job,
-            "status": "failed",
-            "says": random.choice(LINES[order["mood"]][reason]),
-            "reason": reason,
-        }
+        fail("credit" if out_of_credit(max_age=0) else "error")
     finally:
         finished.set()
-        keep_awake("--release")
+        with starting:  # the Sprite must stay awake for the others
+            if not with_status("running", "queued"):
+                keep_awake("--release")
 
 
 def paint(c, theme):
@@ -610,7 +649,6 @@ CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS, "w
 
 
 def start_case(order):
-    global job, told
     if not isinstance(order, dict) or not all(
         isinstance(order.get(name), str) and order[name] in accepted
         for name, accepted in CHOICES.items()
@@ -619,26 +657,22 @@ def start_case(order):
     order = {name: order[name] for name in CHOICES}
     if out_of_credit():
         return 503, {"error": "nod is out of credit.", "outOfCredit": True}
-    with starting:  # two clicks at once cannot both start
-        if job["status"] == "running":
-            return 409, {"error": "A case is already being written. You can watch it instead."}
+    with starting:  # two clicks at once cannot both take the last place
+        if len(with_status("running", "queued")) >= AT_ONCE + MAX_WAITING:
+            return 409, {"error": "nod's queue is full. Please try again in a few minutes."}
         if paused():
             return 503, {"error": "The game is being updated. Please try again in a minute."}
-        started = int(time.time() * 1000)
-        told = []
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
-        job = {
-            "status": "running",
-            "step": "research",
-            "says": LINES[order["mood"]]["research"][0],
-            "started": started,
-            **order,
-        }
-        threading.Thread(target=make_case, args=(case_id, order), daemon=True).start()
-        return 202, {
-            **job,
-            "id": case_id,
-        }  # the only time the address of a link-only case is given out
+        says = random.choice(LINES[order["mood"]]["queued"])
+        change(case_id, id=case_id, status="queued", says=says, **order)
+        writers.submit(make_case, case_id, order)
+        return 202, job_of(case_id)  # the only time the address of a link-only case is given out
+
+
+def job_of(case_id):
+    waiting = with_status("queued")
+    ahead = {"ahead": waiting.index(case_id)} if case_id in waiting else {}
+    return {**jobs[case_id], **ahead}
 
 
 # ---------- The web ----------
@@ -650,7 +684,7 @@ TYPES = {
 }
 # Written by scripts/deploy.sh.
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
-ONE_CASE = re.compile(r"/api/case/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
+ONE_CASE = re.compile(r"/api/(case|job|live)/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
 PAGES = {"/": "index.html", "/story": "story.html"}
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
@@ -724,28 +758,30 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/api/job":
             # Waits for an order that is just starting, so a deploy that sees no case can safely restart.
             with starting:
-                now = job
-            hidden = ("id", "title") if now.get("who") == "link" else ()
-            shown = {key: value for key, value in now.items() if key not in hidden}
-            return self.reply(200, shown)
+                return self.reply(200, summary())
         # Apart from the job, because the front page and deploys must not wait for OpenRouter.
         if url == "/api/credit":
             return self.reply(200, {"outOfCredit": out_of_credit()})
-        if url == "/api/live":
-            return self.live()
-        if (one := ONE_CASE.fullmatch(url)) and (CASES / f"{one[1]}.json").is_file():
-            return self.reply(200, load(CASES / f"{one[1]}.json"))
+        if one := ONE_CASE.fullmatch(url):  # knowing the id is what lets you in
+            kind, case_id = one.groups()
+            if kind == "live":
+                return self.live(case_id)
+            if kind == "job" and case_id in jobs:
+                return self.reply(200, job_of(case_id))
+            if kind == "case" and (CASES / f"{case_id}.json").is_file():
+                return self.reply(200, load(CASES / f"{case_id}.json"))
+            return self.reply(404, {"error": "Not found"})
         name = PAGES.get(url, url[1:])
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():
             return self.reply(404, {"error": "Not found"})
         self.reply(200, (HERE / name).read_bytes(), TYPES[Path(name).suffix])
 
-    def live(self):
-        lines = told
+    def live(self, case_id):
+        lines = told.setdefault(case_id, []) if case_id in jobs else []
         # 204 tells the browser to stop asking. The board on the page works without this stream.
         if (
             self.command == "HEAD"
-            or job["status"] != "running"
+            or case_id not in with_status("running")
             or not seats.acquire(blocking=False)
         ):
             return self.reply(204, b"")
@@ -758,7 +794,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header(name, value)
             self.end_headers()
             sent = 0
-            while told is lines and job["status"] == "running":
+            while case_id in with_status("running"):
                 with news:
                     if len(lines) == sent:
                         news.wait(15)

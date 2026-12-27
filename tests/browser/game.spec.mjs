@@ -69,14 +69,15 @@ test("the offline game can be played from start to finish", async ({ page }) => 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
   // Nothing here reaches the server: a real order costs money.
   const ready = { id: 1, status: "done", step: "paint", who: "public", title: "A test case", says: "Done." };
-  let job = { status: "idle" };
-  await page.route("**/api/job", (route) => route.fulfill({ json: job }));
+  let job;
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, watch: null } }));
+  await page.route("**/api/job/1", (route) => route.fulfill({ json: job }));
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
-  await page.route("**/api/live", (route) => route.fulfill({ contentType: "text/event-stream", body: 'data: {"doing": "Reading a page"}\n\n' }));
+  await page.route("**/api/live/1", (route) => route.fulfill({ contentType: "text/event-stream", body: 'data: {"doing": "Reading a page"}\n\n' }));
   let order;
   await page.route("**/api/new", (route) => {
     order = route.request().postDataJSON();
-    job = { ...ready, status: "running", step: "research" };
+    job = { id: 1, status: "queued", ahead: 2, who: "public", says: "In the tray." };
     return route.fulfill({ json: job });
   });
 
@@ -84,7 +85,12 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await page.getByRole("radio", { name: "Mumbai" }).check();
   await expect(page.locator("#place")).toHaveText("Mumbai");
   await page.locator("#order button").click();
-  await expect(page.locator("#heading")).toBeVisible();
+  await expect(page.locator("#fact")).toContainText("2 ahead of yours");
+  await expect(page).toHaveURL(/story\?case=1$/);
+  await page.reload(); // the address brings people back to their own case
+  await expect(page.locator("#fact")).toContainText("2 ahead of yours");
+
+  job = { ...ready, status: "running", step: "research" };
   await expect(page.locator("#doing")).toHaveText("Reading a page");
   expect(order.place).toBe("mumbai");
 

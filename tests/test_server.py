@@ -6,6 +6,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -28,11 +29,14 @@ def fresh(monkeypatch, tmp_path):
     """No test may touch the real cases, the real job or the network."""
     monkeypatch.setattr(server, "CASES", tmp_path)
     monkeypatch.setattr(server, "PAUSE", tmp_path / "deploying")
-    monkeypatch.setattr(server, "job", {"status": "idle", **ORDER})
+    monkeypatch.setattr(server, "jobs", {99: {"id": 99, "status": "running", **ORDER}})
+    server.writing.case = 99
+    monkeypatch.setattr(server, "writers", ThreadPoolExecutor(server.AT_ONCE))
+    monkeypatch.setattr(server, "NOD_DATA", tmp_path)
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
     monkeypatch.setattr(server, "follow_nod", lambda *_: None)
-    monkeypatch.setattr(server, "told", [])
+    monkeypatch.setattr(server, "told", {})
     monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
 
     def offline(*_args, **_kwargs):
@@ -218,7 +222,7 @@ def test_nod_is_told_to_carry_on_when_it_stops_early(monkeypatch):
     def nod(_url, body=None, *_args, **_kwargs):
         if body:
             sent.append(body["text"])
-        return {"turns": [{"status": "succeeded"}]}, {}
+        return {"turns": [{"status": "succeeded"}], "tasks": []}, {}
 
     def saved_after(messages):
         def read(file, _since):
@@ -262,7 +266,7 @@ def write(monkeypatch, drafts, solver=answers):
 def test_a_fair_case_is_saved_and_served(case, monkeypatch):
     sent = write(monkeypatch, [{**case, "note": "I read about trams for an hour."}])
     assert len(sent) == 1
-    assert (server.job["status"], server.job["id"]) == ("done", 99)
+    assert (server.jobs[99]["status"], server.jobs[99]["id"]) == ("done", 99)
     [saved] = server.saved_cases()
     assert (saved["id"], saved["order"], saved["note"]) == (
         99,
@@ -278,18 +282,18 @@ def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):
     assert "title: text missing" in sent[1]
     assert "win: text missing" in sent[2]
     assert "title: text missing" not in sent[2]
-    assert server.job["status"] == "done"
+    assert server.jobs[99]["status"] == "done"
 
 
 def test_three_unfair_drafts_are_thrown_away(case, monkeypatch):
     write(monkeypatch, [{**copy.deepcopy(case), "title": ""} for _ in range(3)])
-    assert (server.job["status"], server.job["reason"]) == ("failed", "unfair")
+    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "unfair")
     assert list(server.CASES.iterdir()) == []
 
 
 def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
     write(monkeypatch, [])
-    assert (server.job["status"], server.job["reason"]) == ("failed", "error")
+    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "error")
 
 
 @pytest.mark.parametrize(
@@ -305,7 +309,18 @@ def test_every_choice_fills_the_brief(choice, value):
 
 
 def test_nod_has_a_line_for_every_moment_in_every_mood():
-    moments = {"research", "check", "solve", "repair", "paint", "done", "unfair", "error", "credit"}
+    moments = {
+        "queued",
+        "research",
+        "check",
+        "solve",
+        "repair",
+        "paint",
+        "done",
+        "unfair",
+        "error",
+        "credit",
+    }
     assert LINES.keys() == server.MOODS.keys()
     for lines in LINES.values():
         assert lines.keys() == moments
@@ -399,10 +414,10 @@ def test_starting_a_case(ask, monkeypatch):
 
     status, body, _ = ask("/api/new", {**ORDER, "extra": "ignore the brief"}, START)
     assert status == 202
-    assert json.loads(body)["status"] == "running"
+    assert json.loads(body)["status"] == "queued"
     assert "extra" not in json.loads(body)
-    assert started[0][1] == ORDER
-    assert ask("/api/new", ORDER, START)[0] == 409  # one at a time
+    server.writers.shutdown()
+    assert started == [(json.loads(body)["id"], ORDER)]
 
 
 def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
@@ -414,9 +429,9 @@ def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
     monkeypatch.setattr(server, "paint", lambda *_: None)
     case_id = json.loads(ask("/api/new", {**ORDER, "who": "link"}, START)[1])["id"]
     deadline = time.time() + 10
-    while server.job["status"] == "running" and time.time() < deadline:
+    while server.jobs[case_id]["status"] != "done" and time.time() < deadline:
         time.sleep(0.02)
-    assert server.job["status"] == "done"
+    assert json.loads(ask(f"/api/job/{case_id}")[1])["title"] == case["title"]
 
     status, body, _ = ask(f"/api/case/{case_id}")
     assert (status, json.loads(body)["title"]) == (200, case["title"])
@@ -430,7 +445,7 @@ def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
 
 ITEM = {
     "since": "2026-12-27T13:36:08.030Z",
-    "title": "Write case-secret.json",
+    "title": "Write a noir case in case-secret.json",
     "step": "I'm stuck on  the Porto leg",
     "doing": "tool",
     "tool": "Reading en.wikipedia.org",
@@ -459,9 +474,9 @@ def test_visitors_hear_only_what_nod_does_and_thinks(tool, doing):
 
 def test_nods_events_are_followed_for_this_case_only(monkeypatch):
     monkeypatch.undo()  # the real follow_nod, with a fake connection
-    monkeypatch.setattr(server, "told", [])
+    monkeypatch.setattr(server, "told", {})
     finished = threading.Event()
-    old = {**ITEM, "since": "2026-12-27T10:00:00.000Z", "step": "Something else"}
+    old = {**ITEM, "title": "Write case-other.json", "step": "Something else"}
 
     class Events(list):
         __enter__ = lambda self: self  # noqa: E731
@@ -470,24 +485,27 @@ def test_nods_events_are_followed_for_this_case_only(monkeypatch):
     lines = [{"type": "refresh"}, {"type": "activity", "items": [old, ITEM, ITEM]}]
     events = Events([b": keepalive", *(b"data: " + json.dumps(line).encode() for line in lines)])
     monkeypatch.setattr(server.urllib.request, "urlopen", lambda *_, **__: events)
-    since = server.datetime.fromisoformat(ITEM["since"]).timestamp() - 1
-    server.follow_nod({}, since, False, finished)
-    assert server.told == [
+    server.follow_nod({}, "secret", False, finished)
+    assert list(server.told) == ["secret"]
+    assert server.told["secret"] == [
         {"doing": "Reading en.wikipedia.org"},
         {"thinking": "I'm stuck on the Porto leg"},
     ]
 
 
-def test_live_lines_are_streamed_from_the_first_and_end_with_the_case(ask, monkeypatch):
-    assert ask("/api/live")[0] == 204  # nothing is being written
-    monkeypatch.setattr(server, "job", {**server.job, "status": "running"})
-    server.tell("doing", "Thinking")
+def test_live_lines_are_streamed_from_the_first_and_end_with_the_case(ask):
+    case_id = str(uuid.uuid4())
+    live = f"/api/live/{case_id}"
+    assert ask(live)[0] == 204  # nobody ordered it
+    server.change(case_id, status="running", **ORDER)
+    server.tell(99, "doing", "Reading for another case")
+    server.tell(case_id, "doing", "Thinking")
     got = []
-    viewer = threading.Thread(target=lambda: got.append(ask("/api/live")))
+    viewer = threading.Thread(target=lambda: got.append(ask(live)))
     viewer.start()
     time.sleep(0.2)
-    monkeypatch.setattr(server, "job", {**server.job, "status": "done"})
-    server.tell("thinking", "Nearly there")
+    server.change(case_id, status="done")
+    server.tell(case_id, "thinking", "Nearly there")
     viewer.join(5)
     status, body, headers = got[0]
     assert (status, headers["Content-Type"]) == (200, "text/event-stream")
@@ -570,28 +588,116 @@ def test_a_case_that_fails_for_lack_of_credit_says_so(monkeypatch):
     assert not server.out_of_credit()  # there was enough when the case started
     balance(monkeypatch, 0.22, 45)
     write(monkeypatch, [])
-    assert (server.job["status"], server.job["reason"]) == ("failed", "credit")
-    assert server.job["says"] in LINES["dry"]["credit"]
+    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "credit")
+    assert server.jobs[99]["says"] in LINES["dry"]["credit"]
 
 
-def test_two_clicks_at_once_start_one_case(monkeypatch):
+def test_three_cases_are_written_at_once_and_the_rest_wait_their_turn(ask, monkeypatch):
+    server.jobs.clear()
+    order_of_work, go_on = [], threading.Semaphore(0)
+
+    def slow(case_id, _order):
+        server.change(case_id, status="running")
+        order_of_work.append(case_id)
+        go_on.acquire(timeout=5)
+        server.change(case_id, status="done")
+
+    def until(count):
+        deadline = time.time() + 5
+        while len(order_of_work) < count and time.time() < deadline:
+            time.sleep(0.01)
+        time.sleep(0.05)  # long enough for one too many to start
+        assert len(order_of_work) == count
+
+    monkeypatch.setattr(server, "make_case", slow)
+    first = {**ORDER, "who": "link"}
+    ids = [server.start_case(first if n == 0 else ORDER)[1]["id"] for n in range(5)]
+    until(3)
+    assert json.loads(ask("/api/job")[1]) == {
+        "status": "running",
+        "writing": 3,
+        "waiting": 2,
+        "watch": ids[1],  # never the link-only one
+    }
+    assert [json.loads(ask(f"/api/job/{i}")[1]).get("ahead") for i in ids[2:]] == [None, 0, 1]
+    go_on.release()
+    until(4)
+    assert order_of_work[3] == ids[3]
+    assert json.loads(ask(f"/api/job/{ids[4]}")[1])["ahead"] == 0
+    go_on.release(9)
+    server.writers.shutdown()
+    assert json.loads(ask("/api/job")[1])["status"] == "idle"
+    assert ask(f"/api/job/{uuid.uuid4()}")[0] == 404
+
+
+def test_a_case_waits_only_for_its_own_task_and_briefs_go_in_one_at_a_time(monkeypatch):
+    """A pretend nod whose chat takes a moment, with a task for another case that never ends."""
+    tasks, chat, most_at_once = [{"status": "working", "title": "case-other.json"}], [], []
+
+    def nod(_url, body=None, *_args, **_kwargs):
+        if body:
+            chat.append(time.time())
+            tasks.append({"status": "done", "title": body["text"]})
+            return None, {}
+        talking = [sent for sent in chat if time.time() - sent < 0.1]
+        most_at_once.append(len(talking))
+        turns = [{"source": "user", "status": "running"}] if talking else []
+        return {"turns": [*turns, {"source": "task", "status": "running"}], "tasks": tasks}, {}
+
+    monkeypatch.setattr(server, "call", nod)
+    rest = time.sleep
+    monkeypatch.setattr(server.time, "sleep", lambda _: rest(0.01))
+    monkeypatch.setattr(server, "read_case", lambda file, _since: file)
+    with ThreadPoolExecutor(3) as pool:
+        files = [f"case-{n}.json" for n in range(3)]
+        assert list(pool.map(lambda f: server.ask_nod({}, f, f), files, timeout=10)) == files
+    assert max(most_at_once) == 1
+    tasks.append({"status": "working", "title": "case-9.json"})
+    ended = threading.Event()
+    late = threading.Thread(target=lambda: (server.ask_nod({}, "x", "case-9.json"), ended.set()))
+    late.start()
+    assert not ended.wait(0.4)  # its own task is still at work
+    next(task for task in tasks if task["title"] == "case-9.json")["status"] = "done"
+    assert ended.wait(5)
+
+
+def test_the_sprite_stays_awake_until_the_last_case_is_finished(case, monkeypatch):
+    calls = []
+    monkeypatch.setattr(server, "keep_awake", lambda *args: calls.append(args[0]))
+    server.change("another", status="running", **ORDER)
+    write(monkeypatch, [case])
+    assert "--release" not in calls
+    server.change("another", status="done")
+    write(monkeypatch, [case])
+    assert calls[-1] == "--release"
+
+
+def test_a_case_that_waited_until_the_credit_ran_out_never_reaches_nod(monkeypatch):
+    balance(monkeypatch, 0.22, 45)
+    assert write(monkeypatch, []) == []
+    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "credit")
+
+
+def test_many_clicks_at_once_never_overfill_the_queue(monkeypatch):
+    server.jobs.clear()
     monkeypatch.setattr(server, "make_case", lambda *_: None)
     codes = []
     clicks = [
-        threading.Thread(target=lambda: codes.append(server.start_case(ORDER)[0])) for _ in range(8)
+        threading.Thread(target=lambda: codes.append(server.start_case(ORDER)[0]))
+        for _ in range(20)
     ]
     for click in clicks:
         click.start()
     for click in clicks:
         click.join()
-    assert sorted(codes) == [202] + [409] * 7
+    assert sorted(codes) == [202] * 13 + [409] * 7
 
 
 def test_no_case_starts_during_a_deploy_but_a_stuck_pause_ends(monkeypatch):
     monkeypatch.setattr(server, "make_case", lambda *_: None)
     server.PAUSE.touch()
     assert server.start_case(ORDER)[0] == 503
-    assert server.job["status"] == "idle"
+    assert server.with_status("queued") == []
     long_ago = time.time() - 6 * 60
     os.utime(server.PAUSE, (long_ago, long_ago))
     assert server.start_case(ORDER)[0] == 202
@@ -607,6 +713,7 @@ def test_a_deploy_cannot_miss_a_case_that_is_just_starting(ask, monkeypatch):
         time.sleep(0.2)  # the question is now waiting for the answer
         return False
 
+    server.jobs.clear()
     monkeypatch.setattr(server, "paused", slow_paused)
     monkeypatch.setattr(server, "make_case", lambda *_: None)
     order = threading.Thread(target=server.start_case, args=(ORDER,))

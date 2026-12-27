@@ -215,7 +215,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: linting (Ruff with its security rules for Python, ESLint for JavaScript, ShellCheck, and actionlint for the workflows), Python tests for the rule checks, server, bridge, deploy and scheduled check, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: linting (Ruff with its security rules for Python, ESLint for JavaScript, ShellCheck, and actionlint for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: WebKit stands in for Safari, which has not been tried itself. No Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

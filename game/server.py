@@ -204,9 +204,15 @@ def judge(c, answers):
 
 
 def clean_note(c):
-    """nod's signed note, or None if it is too long, malformed or gives something away."""
+    """nod's signed note, or None if it is too long, malformed, about the puzzle or gives something away."""
     note = c.get("note")
     if not isinstance(note, str) or not 0 < len(note.split()) <= 45 or len(note) > 400:
+        return None
+    if re.search(
+        r"\b(clues?|witness(es)?|suspects?|thief|thieves|decoys?|red herrings?|false leads?)\b",
+        note,
+        re.I,
+    ):
         return None
     guilty = next(s for s in c["suspects"] if s["id"] == c["thief"])
     secret = guilty["name"].split() + [guilty[t] for t in TRAITS]

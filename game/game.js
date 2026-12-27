@@ -141,6 +141,7 @@
     return;
   }
   let state;
+  const won = new Set(); // cases solved since the page was opened
 
   function el(tag, props, ...kids) {
     const node = document.createElement(tag);
@@ -279,23 +280,37 @@
     }, 5000);
   }
 
+  const linkTo = (id) => new URL("./?case=" + id, location.href).href;
+
+  async function copy(button, text) {
+    live.textContent = "";
+    try {
+      await navigator.clipboard.writeText(text);
+      button.firstChild.data = live.textContent = "Link copied";
+    } catch { prompt("Copy this", text); }
+  }
+
+  /** Never names the thief: the friend still has to find out. */
+  async function share({ currentTarget }) {
+    const text = state.status === "won"
+      ? "I solved " + C.title + " with " + hoursText(hoursLeft(C, state)) + " to spare. Can you?"
+      : C.title + " got away from me. Can you do better?";
+    const url = linkTo(keyOf(C));
+    if (navigator.share) {
+      try { return await navigator.share({ text, url }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
+    }
+    await copy(currentTarget, text + " " + url);
+  }
+
   function yourCase(job) {
     const place = { mumbai: "Mumbai", berlin: "Berlin" }[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
     const link = (href, text) => el("a", { href }, text, el("span", { class: "sr" }, ": " + name));
-    const copy = async ({ currentTarget }) => {
-      const url = new URL("./?case=" + job.id, location.href).href;
-      live.textContent = "";
-      try {
-        await navigator.clipboard.writeText(url);
-        currentTarget.firstChild.data = live.textContent = "Link copied";
-      } catch { prompt("Copy this link", url); }
-    };
     const [status, ...actions] = {
       queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
       running: () => ["Being written", link("story?case=" + job.id, "Watch")],
       done: () => ["Ready, " + place, link("#" + job.id, "Play"),
-        el("button", { type: "button", onclick: copy }, "Copy link", el("span", { class: "sr" }, ": " + name))],
+        el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, ": " + name))],
       failed: () => ["Could not be written", link("story", "Try again")],
       unknown: () => ["No answer from the server. Trying again"],
     }[job.status]();
@@ -404,6 +419,8 @@
     const city = C.cities[state.city];
     const chosen = suspect(state.warrant);
     const last = canArrest(C, state);
+    // Fetched early, so the next picture is there on arrival. A lazy picture outside the page would never load.
+    if (!last) picture("city-" + C.cities[state.city + 1].id, "").firstChild.loading = "eager";
     show("city",
       timeBar(),
       el("nav", { class: "trail-strip", "aria-label": "Trail so far" }, trailList()),
@@ -538,6 +555,13 @@
     }[state.status];
     const person = state.status !== "timeout" && suspect(state.warrant);
     const facts = earnedFacts(C, state);
+    const solved = state.status === "won";
+    if (solved) won.add(keyOf(C));
+    const at = CASES.indexOf(C);
+    const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !won.has(keyOf(one)));
+    const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
+    const onward = el("button", { class: solved && "primary", onclick: () => { location.hash = next ? keyOf(next) : "mysteries"; } },
+      next ? "Next case" : "All mysteries");
     show("end",
       el("main", { class: "poster single ending " + state.status },
         el("div", { class: "verdict" },
@@ -549,7 +573,9 @@
             el("p", { class: "deadline" }, state.status === "timeout"
               ? "It is " + clockText(C, state.hours) + ". No time left."
               : clockText(C, state.hours) + ", with " + hoursText(hoursLeft(C, state)) + " to spare."),
-            el("button", { class: "primary", onclick: titleScreen }, "Play again"))),
+            el("div", { class: "buttons" },
+              solved ? [onward, again] : [again, onward],
+              location.protocol.startsWith("http") && el("button", { onclick: share }, "Share")))),
         el("h2", {}, "Your route"),
         trailList(),
         el("h2", {}, "What the clues were built on"),

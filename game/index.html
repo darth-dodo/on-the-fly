@@ -56,7 +56,9 @@ h1:focus { outline: none; box-shadow: none; }
 #app { display: flow-root; }
 #live { top: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.picture { background: var(--mustard); aspect-ratio: 3 / 2; overflow: hidden; }
+/* Faint while loading. A picture that failed is taken out, which leaves a plain panel. */
+.picture { background: color-mix(in srgb, currentColor 12%, transparent); aspect-ratio: 3 / 2; overflow: hidden; }
+.picture:empty { background: var(--mustard); }
 .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .missing { padding: 24px; background: var(--card); }
 
@@ -138,7 +140,9 @@ body:not([data-screen=home], [data-screen=mysteries]) :is(#dark, .foot) { displa
 .used { left: 0; background: var(--navy); }
 .ghost { width: 0; background: repeating-linear-gradient(45deg, var(--brick) 0 4px, var(--mustard) 4px 8px); }
 .days { display: flex; font: .8rem/1.4 var(--poster); }
-.days span { border-left: 2px solid currentColor; padding-left: 4px; }
+/* A label too wide for its part drops to a second line, which is cut off. The empty ::before is what lets it drop. */
+.days span { height: 1.4em; overflow: hidden; overflow-wrap: normal; border-left: 2px solid currentColor; padding-left: 4px; }
+.days span::before { content: ""; display: inline-block; }
 
 /* Trail: a string of stops */
 .trail-strip { max-width: 1280px; margin: auto; padding: 14px 24px 0; color: var(--cream); }
@@ -243,7 +247,7 @@ fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:
 .deadline { font-family: var(--type); font-weight: 700; }
 .single { max-width: 760px; margin: 24px auto; padding: 16px 20px 24px; }
 .single .picture { margin: 0 0 14px; }
-.single .primary { margin-top: 14px; }
+.single > .primary, .single .buttons { margin-top: 14px; }
 .ending { max-width: 960px; }
 .verdict { display: flex; gap: 24px; align-items: center; }
 .verdict .portrait { width: 240px; flex: none; margin: 0; border: 6px solid var(--navy); }
@@ -284,6 +288,7 @@ h1 small { white-space: nowrap; }
   .trail-strip { padding: 12px 14px 0; }
   .desk { display: block; padding: 12px 14px 32px; }
   .desk > * + * { margin-top: 18px; }
+  .desk .poster .picture { aspect-ratio: 3 / 1; }
   .home { padding: 10px 14px 32px; gap: 26px; }
   .title-poster { grid-template-columns: minmax(0, 1fr); }
   .title-poster .picture { height: auto; min-height: 0; aspect-ratio: 5 / 2; }

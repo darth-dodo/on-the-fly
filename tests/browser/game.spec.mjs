@@ -83,6 +83,8 @@ test("a built-in case can be played from start to finish", async ({ page }) => {
 test("the offline game can be played from start to finish", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
   await playToTheEnd(page);
+  await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0); // a file has no address to share
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -173,6 +175,104 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   await expect(other.locator(".tiles li").first()).toBeVisible();
   await expect(other.getByText("Your cases")).toBeHidden();
   await other.context().close();
+});
+
+const HARMONIUM = "010dc617-74a2-47e5-8e08-9434d75a7df5"; // in one city, so its time bar shows hours
+
+/** Takes the case on screen to its last stop and arrests the thief, or someone else. */
+async function arrest(page, title, rightOne = true) {
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  const { cities, suspects, thief } = await page.evaluate((name) => globalThis.CASES.find((one) => one.title === name), title);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const city of cities.slice(1)) await page.locator(".board li button", { hasText: city.name }).click();
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  const { name } = suspects.find((one) => (one.id === thief) === rightOne);
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).click();
+  return suspects.find((one) => one.id === thief).name;
+}
+
+test("the ending leads to the next case, and leaves out private and solved ones", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no flights to skip
+  await page.goto("/#london");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(TITLE);
+  // Three cases are left: this one, a private one and one more.
+  const other = await page.evaluate(() => {
+    const { CASES } = globalThis;
+    CASES.splice(2);
+    CASES.splice(1, 0, { ...CASES[1], id: "private", order: { who: "link" } });
+    return CASES[2].title;
+  });
+  const main = page.locator(".ending .primary");
+  await arrest(page, TITLE, false);
+  await expect(main).toHaveText("Play again");
+  await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
+  await main.click();
+  await arrest(page, TITLE);
+  await expect(main).toHaveText("Next case");
+  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
+  await main.click();
+  await expect(heading).toHaveText(other);
+  await arrest(page, other);
+  await expect(main).toHaveText("All mysteries");
+  await main.click();
+  await expect(heading).toHaveText("All mysteries");
+});
+
+test("a result can be shared without naming the thief", async ({ page, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const { navigator } = globalThis;
+    Object.defineProperty(navigator, "share", { value: undefined, writable: true });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { globalThis.sent = text; } } });
+  });
+  await page.goto("/#" + HARMONIUM);
+  const title = "The Lamplight Harmonium";
+  const share = page.getByRole("button", { name: "Share" });
+  const link = `${baseURL}/?case=${HARMONIUM}`;
+
+  const thief = await arrest(page, title);
+  await share.click();
+  await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+  const copied = await page.evaluate(() => globalThis.sent);
+  expect(copied).toMatch(/^I solved The Lamplight Harmonium with \d+ h( \d+ min)? to spare\. Can you\? http/);
+  expect(copied.endsWith(link)).toBe(true);
+  for (const word of thief.split(" ")) expect(copied).not.toContain(word);
+
+  // With the device's own share menu, after a loss.
+  await page.evaluate(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
+  await page.getByRole("button", { name: "Play again" }).click();
+  await arrest(page, title, false);
+  await share.click();
+  expect(await page.evaluate(() => globalThis.sent)).toEqual({ text: title + " got away from me. Can you do better?", url: link });
+});
+
+test("at a stop, the time bar and the first witness fit, and the next picture is fetched", async ({ page }) => {
+  for (const [width, height] of [[390, 844], [600, 900], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?case=" + HARMONIUM);
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    const next = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id).cities[1].id, HARMONIUM);
+    if (width === 390) {
+      const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.jpg`));
+      await page.getByRole("button", { name: "Take the case" }).click();
+      await fetched;
+    } else await page.getByRole("button", { name: "Take the case" }).click();
+    await expect(page.locator(".witness").first()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+    // Each label is on one line, and either fits its part or is cut off completely.
+    const labels = await page.locator(".days span").evaluateAll((spans) => spans.map((span) => {
+      const range = globalThis.document.createRange();
+      range.selectNodeContents(span.lastChild);
+      const lines = [...range.getClientRects()].filter((line) => line.width);
+      const box = span.getBoundingClientRect();
+      return { text: span.textContent, lines: lines.length, fits: lines[0].right <= box.right, hidden: lines[0].top >= box.bottom - 1 };
+    }));
+    expect(labels.filter((one) => one.lines !== 1 || !(one.fits || one.hidden))).toEqual([]);
+    expect(labels.slice(0, -1).filter((one) => one.hidden)).toEqual([]);
+  }
 });
 
 test("a case ordered on the story page is listed after going back", async ({ page }) => {

@@ -23,7 +23,7 @@ JSON SHAPE
      "flights": 3 of { "to" (city id),"name","hours" (rough real flight time, whole hours),"wrongLine" (decoys only) }, empty list for city 5,
      "learned": [{ "fact","url" }] } ],
   "win", "lose", "wrongWarrant" (1 or 2 sentences each),
-  "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. It must not name or hint at the thief, any stop or any route option) }
+  "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. It is only about your research, never about the puzzle: no clues, witnesses, suspects or decoys. It must not name or hint at the thief, any stop or any route option) }
 
 CLUE RULES
 1. Cities 1 to 4 each have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by, at least one a `person` clue.

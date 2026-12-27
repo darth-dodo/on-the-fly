@@ -26,7 +26,7 @@ The home page says what the game is and how a case is made, and offers one case 
 3. Three routes lead out. Both place clues fit exactly one of them. A wrong turn costs the trip there and back.
 4. The notebook keeps every clue. The suspect files list five gang members with four traits each.
 5. At the fifth stop, the player names a suspect on the warrant and makes the arrest.
-6. The ending is a win, a wrong warrant or a missed deadline. It shows the facts behind the clues, with sources, for the legs already solved.
+6. The ending is a win, a wrong warrant or a missed deadline. It shows the facts behind the clues, with sources, for the legs already solved. "Next case" goes on to a listed case not yet solved in this visit, and is the main button after a win. After a loss that is "Play again". "Share" sends the result and a link to the case, and never names the thief. The offline file has no address, so it has no Share button.
 
 A chase can cross the world in hours, or one city in minutes. The 1973 Bombay case uses the second form.
 
@@ -128,7 +128,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 - A city has `arrival`, `scene`, three `witnesses`, three `flights` (none at the last stop) and `learned` facts with https sources.
 - A decoy flight's `hours` cover both ways. The page shows half, so the right route does not stand out.
 - Optional, for a chase inside one city: `unitMinutes` (one time unit in minutes, 5 inside a city), `words` (labels such as "Taxis and trains"), `setting` (told to the solver) and `hint` on each flight. Only a theme can set the first three. Anything nod writes there is dropped.
-- `note`: one or two sentences from nod, shown on the end screen. It is dropped if it is too long or names the thief, a trait, a stop or a route option.
+- `note`: one or two sentences from nod, shown on the end screen. It is about the research only. It is dropped if it is too long, talks about the puzzle (clues, witnesses, suspects, the thief, decoys) or names the thief, a trait, a stop or a route option.
 - `order`: the place, theft, subject and mood the player picked, and `who` can play: `public` or `link`.
 
 ## Pipeline

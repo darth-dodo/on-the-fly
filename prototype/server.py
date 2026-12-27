@@ -792,7 +792,7 @@ class Handler(BaseHTTPRequestHandler):
         body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind)
-        if kind != "image/jpeg":  # pictures are compressed already
+        if kind != "image/jpeg" and body:  # pictures are compressed already
             self.send_header("Vary", "Accept-Encoding")
             if "gzip" in self.headers.get("Accept-Encoding", ""):
                 body = gzip.compress(body, 6)

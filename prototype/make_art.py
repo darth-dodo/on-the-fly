@@ -111,9 +111,11 @@ def generate(name, key):
     return raw
 
 
-def save_card(name, picture):
+def save_card(picture):
     """A small copy for the front page, where a case is shown by its first place."""
-    card = name.replace("city-", "card-")
+    card = picture.name.replace("city-", "card-")
+    if card == picture.name or (OUT / card).exists():
+        return
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-vf", "scale=640:-2", "-q:v", "5", str(TMP / card)],
                    check=True, capture_output=True)
     (TMP / card).replace(OUT / card)
@@ -127,8 +129,6 @@ def save_jpeg(raw, target):
                         "-q:v", str(quality), str(small)],
                        check=True, capture_output=True)
         if small.stat().st_size < MAX_BYTES:
-            if target.name.startswith("city-"):
-                save_card(target.name, small)
             small.replace(target)  # in one step, because a picture that exists is never made again
             return
     sys.exit(f"{target.name}: still over {MAX_BYTES} bytes")
@@ -152,5 +152,9 @@ if __name__ == "__main__":
         target = OUT / f"{name}.jpg"
         if target.exists():
             print(f"{name}: exists, skipped")
-            continue
-        save_jpeg(generate(name, key), target)
+        else:
+            save_jpeg(generate(name, key), target)
+        try:
+            save_card(target)
+        except (OSError, subprocess.CalledProcessError) as error:  # the front page then shows the full picture
+            print(f"{name}: no card, {error!r}")

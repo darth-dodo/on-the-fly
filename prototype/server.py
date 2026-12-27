@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.error
 import urllib.request
 import uuid
@@ -85,6 +86,29 @@ def proposed(hours):
         return min(13, max(5, round(hours) or 9))
     except (TypeError, ValueError, OverflowError):
         return 9
+
+
+def plain_id(name):
+    """Kottbusser-Tör becomes kottbussertor."""
+    return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", name).lower()) or name
+
+
+def tidy(c):
+    """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
+    flights = [f for city in c["cities"] for f in city["flights"]]
+    names = {city["id"] for city in c["cities"]} | {f["to"] for f in flights}
+    if len({plain_id(name) for name in names}) == len(names):  # two places must never become one
+        for city in c["cities"]:
+            city["id"] = plain_id(city["id"])
+        for f in flights:
+            f["to"] = plain_id(f["to"])
+    field = {value: TRAITS[k] for _, *values in GANG.values() for k, value in enumerate(values)}
+    for city in c["cities"]:
+        for w in city["witnesses"]:
+            if w["kind"] == "place":
+                w.pop("trait", None)
+            elif w.get("trait") not in TRAITS:  # nod often writes "pickles" where "food" belongs
+                w["trait"] = field.get(str(w.get("trait")).lower())
 
 
 def balance_hours(c):
@@ -211,9 +235,13 @@ class NotSaved(Exception):
     """nod stopped without saving the file."""
 
 
+REPAIRS = 2  # chances to fix an unfair draft before the case is thrown away
+
 CARRY_ON = (
     "Yes, continue. Nobody is here to answer questions, so make every choice yourself. "
-    "If a stop or decoy is hard to support, swap it for an easier one. Finish when `{file}` is saved."
+    "If a stop or decoy is hard to support, swap it for an easier one. "
+    "Never invent a fact, but save your best version even if a decoy is not settled: "
+    "the checks come next, and you can fix what they find. Finish when `{file}` is saved."
 )
 
 
@@ -249,6 +277,8 @@ def ask_nod(session, message, file, sent=False):
     for text in (message, CARRY_ON.format(file=file), CARRY_ON.format(file=file)):
         with nods_ear():
             if not sent:
+                # Before a restart another brief may have gone in. This also stops a brief whose time has run out.
+                wait_while(chatting, session, deadline)
                 call(NOD + "/api/messages", {"text": text}, session)
             sent = False
             wait_while(chatting, session, deadline)
@@ -370,32 +400,61 @@ writers = ThreadPoolExecutor(AT_ONCE)
 starting = threading.Lock()
 painting = threading.Lock()  # make_art.py keeps one ledger
 saving = threading.Lock()
+second_copy = False
 
 
 def change(case_id, **more):
     """Every change is saved, so a restart loses nothing. The file sits beside the cases, which deploys never touch."""
     with saving:
         jobs[case_id] = {**jobs.get(case_id, {}), **more}
-        part = CASES / "queue.part"
+        if second_copy:
+            return
         try:
-            part.write_text(json.dumps(dict(list(jobs.items())[-200:])), encoding="utf-8")
-            part.replace(CASES / "queue")
+            save(CASES / "queue", json.dumps(dict(list(jobs.items())[-200:])))
         except OSError as error:
             log("queue not saved:", repr(error))
+
+
+def save(path, text):
+    """In one step, so nobody ever reads half a file."""
+    part = path.with_suffix(".part")
+    part.write_text(text, encoding="utf-8")
+    part.replace(path)
+
+
+def only_copy():
+    """False when another game already works on this folder's queue. The lock lasts as long as this process."""
+    global second_copy
+    only_copy.lock = (CASES / "queue.lock").open("w")
+    try:
+        fcntl.flock(only_copy.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        second_copy = True
+        log("Another copy of the game is running here, so this one leaves the queue alone")
+    return not second_copy
+
+
+def intact(job):
+    """A newer version may have dropped a choice."""
+    return (
+        isinstance(job, dict)
+        and job.get("status") in ("queued", "running", "done", "failed")
+        and all(job.get(name) in list(accepted) for name, accepted in CHOICES.items())
+    )
 
 
 def carry_on():
     """Takes up the saved queue after a restart. nod kept writing in the meantime."""
     try:
-        saved = json.loads((CASES / "queue").read_text(encoding="utf-8"))
-        orders = {i: {name: job[name] for name in CHOICES} for i, job in saved.items()}
+        saved = json.loads((CASES / "queue").read_text(encoding="utf-8")).items()
+        saved = {case_id: job for case_id, job in saved if intact(job)}
     except FileNotFoundError:
         return
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+    except (OSError, ValueError, AttributeError) as error:
         return log("queue not readable:", repr(error))
     jobs.update(saved)
     for case_id in [*with_status("running"), *with_status("queued")]:
-        writers.submit(make_case, case_id, orders[case_id])
+        writers.submit(make_case, case_id, {name: jobs[case_id][name] for name in CHOICES})
 
 
 def with_status(*wanted):
@@ -502,6 +561,7 @@ def problems_with(c, theme):
         for key in ("unitMinutes", "setting", "words"):
             c.pop(key, None)
         c.update(theme.get("set", {}))
+        tidy(c)
         balance_hours(c)
     except Unfair as problem:
         return [str(problem)]
@@ -511,7 +571,7 @@ def problems_with(c, theme):
         ]
     failed = failures(c)
     at("solve")
-    # nod gets one repair, so it needs the solver's problems together with the failed rules.
+    # nod gets few repairs, so it needs the solver's problems together with the failed rules.
     try:
         return failed + judge(c, solve(c))
     except Exception as error:
@@ -568,11 +628,15 @@ def make_case(case_id, order):
     change(case_id, id=case_id, **order)
     file = f"case-{case_id}.json"
     finished = threading.Event()
+    ready = CASES / f"{case_id}.json"
+    accepted = CASES / f"draft-{case_id}.json"  # passed every check, but not painted yet
     try:
         keep_awake("--for", "1h")
         theme = PLACES[order["place"]]
-        if (CASES / f"{case_id}.json").is_file():
-            return finish(load(CASES / f"{case_id}.json"))
+        if ready.is_file():
+            return finish(load(ready))
+        if accepted.is_file():
+            return hang_pictures(load(accepted), theme, accepted, ready)
         if not step:
             at("research")
             if out_of_credit():  # it may have run out while this case was waiting
@@ -591,29 +655,27 @@ def make_case(case_id, order):
         c = ask_nod(session, write_brief(file, order, known), file, sent)
         at("check")
         problems = problems_with(c, theme)
-        if problems:
-            log("first draft:", problems)
+        for draft in range(1, REPAIRS + 1):
+            if not problems:
+                break
+            log(f"draft {draft}:", problems)
             at("repair")
             c = ask_nod(
                 session,
                 f"Checks on `{file}` found these problems. Fix them, keep to the original brief, confirm any new fact "
-                "on a page you open, and save the file again under the same name.\n- "
+                "on a page you open, and save the file again under the same name. Change nothing that is not listed, and "
+                "check that each decoy you touch still fits exactly one of its two clues.\n- "
                 + "\n- ".join(problems),
                 file,
             )
             at("check")
             problems = problems_with(c, theme)
-            if problems:
-                log("second draft:", problems)
-                return fail("unfair")
-        at("paint")
-        with painting:
-            paint(c, theme)
+        if problems:
+            log("last draft:", problems)
+            return fail("unfair")
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)
-        part = CASES / f"draft-{case_id}.json"
-        part.write_text(json.dumps(c, indent=2, ensure_ascii=False), encoding="utf-8")
-        part.replace(CASES / f"{case_id}.json")  # in one step, so nobody loads half a case
-        finish(c)
+        save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
+        hang_pictures(c, theme, accepted, ready)
     except Exception:
         traceback.print_exc()
         fail("credit" if out_of_credit(max_age=0) else "error")
@@ -622,6 +684,14 @@ def make_case(case_id, order):
         with starting:  # the Sprite must stay awake for the others
             if not with_status("running", "queued"):
                 keep_awake("--release")
+
+
+def hang_pictures(c, theme, accepted, ready):
+    at("paint")
+    with painting:
+        paint(c, theme)
+    accepted.replace(ready)
+    finish(c)
 
 
 def paint(c, theme):
@@ -820,5 +890,9 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     print(f"On the Fly: http://localhost:{port}", flush=True)
     web = ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), port), Handler)
-    carry_on()  # after the port is taken, so a second copy never works on the same queue
-    web.serve_forever()
+    if only_copy():
+        carry_on()
+    try:
+        web.serve_forever()
+    except KeyboardInterrupt:
+        os._exit(0)  # without waiting for the writers: the queue is saved

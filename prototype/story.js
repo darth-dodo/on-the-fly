@@ -51,7 +51,7 @@
       : job.status === "done" ? job.title + " passed every check and has joined the public list."
       : job.status === "running" ? "You can close this page and come back: the work carries on."
       : job.reason === "credit" ? NO_CREDIT
-      : job.reason === "unfair" ? "A clue was still unfair after a repair, so the case was thrown away." : "The case could not be written.";
+      : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
     $("board").replaceChildren(...STAGES.map(([, name, line], index) => {
       const [kind, word] = stateOf(index, job);
       const item = document.createElement("li");
@@ -83,7 +83,7 @@
     $("live").hidden = !running;
     $("peek").hidden = job.who === "link"; // the server sends no thoughts for these
     if (!running) return stream?.close();
-    if (stream) return;
+    if (stream && stream.readyState !== EventSource.CLOSED) return; // a restart can close it for good
     stream = new EventSource("api/live/" + following);
     stream.onopen = () => $("thoughts").replaceChildren(); // every connection starts from the first line
     stream.onmessage = ({ data }) => {

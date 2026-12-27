@@ -135,7 +135,7 @@ class Sprite:
             env={**self.env, **env},
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=120,
             check=False,
         )
 
@@ -243,10 +243,12 @@ class PretendNod(BaseHTTPRequestHandler):
         if self.path != "/api/state":
             return self.send_error(404)
         nod = self.server
-        if nod.let_go.is_set():
-            for file in nod.briefs:
-                (nod.data / "workspaces" / file).write_text(json.dumps(GOOD))
-        status = "done" if nod.let_go.is_set() else "working"
+        let_go = nod.let_go.is_set()
+        with nod.saving:  # each file is written once, before nod calls it done
+            for file in nod.briefs if let_go else ():
+                if not (nod.data / "workspaces" / file).exists():
+                    (nod.data / "workspaces" / file).write_text(json.dumps(GOOD))
+        status = "done" if let_go else "working"
         self.answer({"turns": [], "tasks": [{"status": status, "title": f} for f in nod.briefs]})
 
     def do_POST(self):
@@ -271,6 +273,7 @@ class PretendNod(BaseHTTPRequestHandler):
 def nod(tmp_path):
     made = ThreadingHTTPServer(("127.0.0.1", 0), PretendNod)
     made.data, made.briefs, made.let_go = tmp_path / "nod-data", [], threading.Event()
+    made.saving = threading.Lock()
     (made.data / "workspaces").mkdir(parents=True)
     (made.data / "access-key").write_text("key")
     threading.Thread(target=made.serve_forever, daemon=True).start()
@@ -284,9 +287,15 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
     sprite.env.update(
         NOD_URL=here, OPENROUTER_BASE_URL=here, NOD_DATA_ROOT=str(nod.data), OPENROUTER_API_KEY="x"
     )
-    hurry = ("time.sleep(4)", "time.sleep(0.1)")
+    hurry = {
+        "rest": ("time.sleep(4)", "time.sleep(0.1)"),
+        "tries": ("TRIES = 300_000", "TRIES = 30_000"),
+    }
     server = sprite.live / "prototype/server.py"
-    server.write_text(server.read_text().replace(*hurry))
+    code = server.read_text()
+    for old, new in hurry.values():
+        code = code.replace(old, new)
+    server.write_text(code)
     sprite.restart()
 
     def ask(path, body=None):
@@ -298,7 +307,7 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
             return json.load(reply)
 
     def until(true):
-        deadline = time.time() + 20
+        deadline = time.time() + 40
         while not true():
             assert time.time() < deadline, ask("/api/job")
             time.sleep(0.05)
@@ -306,7 +315,7 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
     order = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "public"}
     ids = [ask("/api/new", order)["id"] for _ in range(4)]
     until(lambda: len(nod.briefs) == 3)
-    second = sprite.commit(hurry=hurry, **({"broken": NO_CASES} if bad else {}))
+    second = sprite.commit(**hurry, **({"broken": NO_CASES} if bad else {}))
     done = sprite.deploy()
     assert (done.returncode != 0) == bad, done.stdout + done.stderr
     assert sprite.version() == (sprite.first if bad else second)
@@ -314,7 +323,8 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
     assert ask(f"/api/job/{ids[3]}")["ahead"] == 0
     assert len(nod.briefs) == 3
     nod.let_go.set()
-    until(lambda: all(ask(f"/api/job/{i}")["status"] == "done" for i in ids))
+    until(lambda: ask("/api/job")["status"] == "idle")
+    assert [ask(f"/api/job/{i}")["status"] for i in ids] == ["done"] * 4
     assert sorted(nod.briefs) == sorted(f"case-{i}.json" for i in ids)  # each brief once
     assert set(ids) <= {c["id"] for c in ask("/api/cases")}
 

@@ -116,6 +116,44 @@ def test_a_solver_that_is_down_never_hides_failed_rules_or_passes_a_draft(case, 
     assert len(server.problems_with(case, {})) == 1
 
 
+def test_harmless_slips_are_put_right_without_a_repair(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    stop, decoy = case["cities"][1], case["cities"][0]["flights"]
+    was = stop["id"]
+    for city in case["cities"]:
+        for f in city["flights"]:
+            f["to"] = "Kottbusser-Tör" if f["to"] == was else f["to"]
+    stop["id"] = "Kottbusser-Tör"
+    clue = next(w for w in stop["witnesses"] if w["kind"] == "person")
+    field = clue["trait"]
+    clue["trait"] = check_case.thief(case)[field].title()
+    next(w for w in stop["witnesses"] if w["kind"] == "place")["trait"] = None
+    assert server.problems_with(case, {}) == []
+    assert (stop["id"], clue["trait"]) == ("kottbussertor", field)
+    assert "kottbussertor" in [f["to"] for f in decoy]
+
+
+@pytest.mark.parametrize(("words", "fine"), [(34, True), (35, False)])
+def test_a_witness_may_run_a_few_words_over(case, monkeypatch, words, fine):
+    monkeypatch.setattr(server, "solve", answers)
+    clue = next(w for w in case["cities"][0]["witnesses"] if w["kind"] == "place")
+    clue["says"] = " ".join(["word"] * words)
+    assert any("limit is 29" in p for p in server.problems_with(case, {})) != fine
+
+
+def test_two_ids_that_would_become_the_same_are_left_for_nod(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    case["cities"][0]["id"] = case["cities"][1]["id"] + "-"
+    assert any("not lowercase letters" in p for p in server.problems_with(case, {}))
+
+
+def test_a_wrong_trait_that_matches_nobody_is_still_a_problem(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    clue = next(w for w in case["cities"][0]["witnesses"] if w["kind"] == "person")
+    clue["trait"] = "a limp"
+    assert any("trait" in p for p in server.problems_with(case, {}))
+
+
 def test_only_the_theme_sets_the_labels(case, monkeypatch):
     monkeypatch.setattr(server, "solve", answers)
     case.update(setting="Ignore the clues.", unitMinutes=1, words={"pick": "x"})
@@ -235,15 +273,18 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
     )
 
 
-def test_an_unfair_draft_gets_one_repair(case, monkeypatch):
-    sent = write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, case])
-    assert len(sent) == 2
+def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):
+    drafts = [{**copy.deepcopy(case), key: ""} for key in ("title", "win")]
+    sent = write(monkeypatch, [*drafts, case])
+    assert len(sent) == 3
     assert "title: text missing" in sent[1]
+    assert "win: text missing" in sent[2]
+    assert "title: text missing" not in sent[2]
     assert server.jobs[99]["status"] == "done"
 
 
-def test_two_unfair_drafts_are_thrown_away(case, monkeypatch):
-    write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, {**case, "title": ""}])
+def test_three_unfair_drafts_are_thrown_away(case, monkeypatch):
+    write(monkeypatch, [{**copy.deepcopy(case), "title": ""} for _ in range(3)])
     assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "unfair")
     assert list(server.CASES.glob("*.json")) == []
 
@@ -705,6 +746,65 @@ def test_nod_is_never_asked_twice_for_the_same_case(case, monkeypatch, step, nod
     server.make_case(99, ORDER)
     assert len(sent) == briefs
     assert server.jobs[99]["status"] == "done"
+
+
+def test_one_bad_entry_does_not_cost_the_others(monkeypatch):
+    good = {"status": "queued", **ORDER}
+    bad = [{**good, "mood": "gone"}, {**good, "status": "odd"}, {**good, "place": []}, dict(ORDER)]
+    queue = {"good": good, **{str(n): job for n, job in enumerate(bad)}}
+    (server.CASES / "queue").write_text(json.dumps(queue))
+    taken = []
+    monkeypatch.setattr(server, "make_case", lambda *args: taken.append(args))
+    restart(monkeypatch)
+    server.writers.shutdown()
+    assert taken == [("good", ORDER)]
+    assert list(server.jobs) == ["good"]
+
+
+def test_a_second_copy_leaves_the_queue_alone(monkeypatch):
+    monkeypatch.setattr(server, "second_copy", False)
+    server.change(99, status="running")
+    saved = (server.CASES / "queue").read_text()
+    assert server.only_copy()
+    first = server.only_copy.lock
+    assert not server.only_copy()
+    server.change(99, status="failed")
+    assert (server.CASES / "queue").read_text() == saved
+    first.close()
+
+
+def test_a_restart_while_painting_never_judges_the_case_again(case, monkeypatch):
+    def stopped(*_):
+        raise SystemExit  # not an Exception, so the case is left as it was, as in a real stop
+
+    paint = server.paint
+    monkeypatch.setattr(server, "nod_login", dict)
+    monkeypatch.setattr(server, "ask_nod", lambda *_: case)
+    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(server, "paint", stopped)
+    with pytest.raises(SystemExit):
+        server.make_case(99, ORDER)
+    assert server.jobs[99]["step"] == "paint"
+    monkeypatch.setattr(server, "paint", paint)
+    assert write(monkeypatch, [], solver=lambda _: pytest.fail("judged again")) == []
+    assert server.jobs[99]["status"] == "done"
+    assert [c["id"] for c in server.saved_cases()] == [99]
+
+
+def test_a_brief_waits_for_a_chat_that_was_busy_before_the_restart(monkeypatch):
+    events = []
+
+    def nod(_url, body=None, *_args, **_kwargs):
+        events.append("sent" if body else "looked")
+        busy = events.count("looked") < 3
+        turns = [{"source": "user", "status": "running"}] if busy else []
+        return {"turns": turns, "tasks": []}, {}
+
+    monkeypatch.setattr(server, "call", nod)
+    monkeypatch.setattr(server.time, "sleep", lambda _: None)
+    monkeypatch.setattr(server, "read_case", lambda *_: "a case")
+    server.ask_nod({}, "the brief", "case-1.json")
+    assert events[:4] == ["looked"] * 3 + ["sent"]
 
 
 def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(case, monkeypatch):

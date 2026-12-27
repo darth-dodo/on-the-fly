@@ -119,7 +119,7 @@ def save_jpeg(raw, target):
                         "-q:v", str(quality), str(small)],
                        check=True, capture_output=True)
         if small.stat().st_size < MAX_BYTES:
-            target.write_bytes(small.read_bytes())
+            small.replace(target)  # in one step, because a picture that exists is never made again
             return
     sys.exit(f"{target.name}: still over {MAX_BYTES} bytes")
 

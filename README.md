@@ -4,7 +4,7 @@ A browser detective game. You chase a thief from place to place by questioning w
 
 **Play it: https://on-the-fly-canvf.sprites.app**
 
-Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Select one from the front page, or generate your own: pick Worldwide, Mumbai or Berlin, what was stolen, what the clues are about and the mood, and whether everyone can play it or only people with the link. Only one is written at a time.
+Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Select one from the front page, or generate your own: pick Worldwide, Mumbai or Berlin, what was stolen, what the clues are about and the mood, and whether everyone can play it or only people with the link. Three are written at a time, and the rest wait in a queue.
 
 **State on 27 December 2026:** the game is live and public. Two new cases have been attempted on the Sprite. The first was turned down as unfair. The second passed every check after one repair, was painted, and can be played. The older cases were written on a Mac, and several were edited by hand.
 
@@ -13,7 +13,7 @@ Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Select 
 1. **[nod](https://github.com/n8n-io/nod)**, n8n's open source personal agent, researches the places on the public web and writes the case as a JSON file.
 2. **Code** sets fair travel times and checks 12 rules, for example that no clue names the next stop.
 3. **A solver from another company** judges every route against the clues, without being told the answer. nod writes with a Claude model and the solver is an OpenAI model, so the writer does not mark its own work.
-4. If there are problems, nod gets one chance to fix them. A second failure throws the case away.
+4. If there are problems, nod gets two chances to fix them. A third unfair draft is thrown away.
 5. **An image model** paints each stop. If a picture fails, the case still plays.
 
 Playing a case uses no AI. The checks catch unfair cases, not dull ones: see the open quality problem in the [spec](docs/SPEC.md).
@@ -84,7 +84,7 @@ Saved cases and pictures on the Sprite are never removed. The deploy needs one r
 
 Everything runs on one Fly Sprite. The game is a Sprite service on port 8080, the only public part. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`, which shares its workspace folder with the game. A second service, `scripts/nod_gateway.py`, lets nod's server container, and not its browser, use the OpenRouter connector.
 
-Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
+How the parts work together, with diagrams, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
 
 ## Credits
 

@@ -41,7 +41,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
 | P9 | Generated cases are good enough to publish without a person editing them | **Not met**, see below |
-| P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, but a restart has not been tested |
+| P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, and tests cover a restart of the game, but not of the whole Sprite |
 
 ### Content rules
 
@@ -76,6 +76,8 @@ Accounts, leaderboards, multiplayer, saved progress, translations, a case editor
 # Part 2: Engineering
 
 ## Shape
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts work together, with diagrams.
 
 ```
 Browser                Fly Sprite "on-the-fly"                         Outside
@@ -191,7 +193,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
-- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so the cap on public use is three attempts a day, shared by everyone. Failed attempts count, and the day changes at midnight UTC.
+- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so public use is held back by the queue (three cases at a time, ten waiting) and the spending limits. There is no daily limit.
 - nod's own page must never be public. Only the game's port is.
 
 ## Running on the Sprite
@@ -236,7 +238,7 @@ Known gaps: WebKit stands in for Safari, which has not been tried itself. No Fir
 - The site is public.
 - The server is Python with no packages. The game in the browser stays JavaScript.
 - Players pick a place, a theft, a subject and a mood from fixed lists. Free text would let strangers write instructions for nod.
-- Visitors can generate a case. There is no daily limit: only one case is written at a time, and the spending caps stop the rest. Finished cases are always playable.
+- Visitors can generate a case. There is no daily limit: three cases are written at a time, ten more can wait, and the spending caps stop the rest. Finished cases are always playable.
 
 ## Decisions needed
 

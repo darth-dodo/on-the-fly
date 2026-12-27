@@ -1,0 +1,100 @@
+// The story page: a form for a new case, then a board that follows the real stages.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $("order");
+  const button = form.querySelector("button");
+  const STAGES = [
+    ["research", "Research five places", "nod reads real pages about each stop"],
+    ["check", "Check the clues", "Twelve rules, so the chase can be won and lost"],
+    ["solve", "Try to solve it", "A second AI plays the route without the answer"],
+    ["paint", "Paint the stops", "One poster for every place"],
+  ];
+  let drawn;
+
+  async function api(path, options) {
+    const response = await fetch("api/" + path, options);
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error);
+    return body;
+  }
+
+  /** The word on the board for one stage. */
+  function stateOf(index, job) {
+    const now = STAGES.findIndex(([step]) => step === (job.step === "repair" ? "check" : job.step));
+    if (job.status === "done" || index < now) return ["done", "Done"];
+    if (index > now) return ["", job.status === "failed" ? "Cancelled" : "Waiting"];
+    if (job.status === "failed") return ["failed", "Failed"];
+    return ["now", job.step === "repair" ? "Fixing" : "Now"];
+  }
+
+  function draw(job) {
+    if (JSON.stringify(job) === drawn) return; // a repeated line would be read out again
+    drawn = JSON.stringify(job);
+    const first = $("wait").hidden;
+    form.hidden = true;
+    $("wait").hidden = false;
+    $("heading").textContent = { running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
+    document.title = $("heading").textContent + " | On the Fly";
+    $("says").textContent = job.says;
+    $("fact").textContent = job.status === "done" ? job.title + " passed every check and has joined the public list."
+      : job.status === "running" ? "You can close this page and come back: the work carries on."
+      : job.reason === "unfair" ? "A clue was still unfair after a repair, so the case was thrown away." : "The case could not be written.";
+    $("board").replaceChildren(...STAGES.map(([, name, line], index) => {
+      const [kind, word] = stateOf(index, job);
+      const item = document.createElement("li");
+      item.innerHTML = "<span><b></b><small></small></span><b></b>";
+      const [title, state] = item.querySelectorAll("b");
+      title.textContent = name;
+      state.textContent = word;
+      item.querySelector("small").textContent = line;
+      title.className = kind;
+      state.className = "state " + kind;
+      return item;
+    }));
+    $("take").hidden = job.status !== "done";
+    if (job.status === "done") $("take").href = "./?case=" + job.id;
+    $("meanwhile").hidden = job.status !== "running";
+    $("again").hidden = job.status === "running";
+    if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
+  }
+
+  async function watch() {
+    let job;
+    try { job = await api("job"); } catch { // a short network gap must not end the wait
+      $("fact").textContent = "Lost touch with nod. Trying again.";
+      drawn = "";
+      return setTimeout(watch, 5000);
+    }
+    if (job.status === "idle") return location.reload(); // the server restarted and forgot the case
+    draw(job);
+    if (job.status === "running") setTimeout(watch, 3000);
+  }
+
+  function ticket() {
+    for (const input of form.querySelectorAll(":checked")) $(input.name).textContent = input.closest("label").querySelector("b").textContent;
+  }
+
+  form.addEventListener("change", ticket);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    $("problem").textContent = "";
+    try {
+      draw(await api("new", {
+        method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      }));
+      watch();
+    } catch (error) {
+      $("problem").textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
+  ticket();
+  api("job").then((job) => {
+    if (job.status === "running") return watch();
+    $("left").textContent = job.left + " of " + job.perDay + " cases left today.";
+    button.disabled = !job.left;
+  }, () => { $("left").textContent = "nod can't be reached right now."; });
+})();

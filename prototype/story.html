@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commission a case | On the Fly</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --navy: #14203a; --brick: #a13a2b; --mustard: #e0a432; --cream: #f6ead0; --card: #fdf6e4; --teal: #1d5a59;
+  --poster: Futura, "Century Gothic", "Gill Sans", "Trebuchet MS", sans-serif;
+  --type: "American Typewriter", "Courier New", monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; min-height: 100vh; padding: 20px clamp(14px, 3vw, 40px) 40px; color: var(--navy); background: var(--teal);
+  font: 17px/1.45 "Iowan Old Style", Palatino, Georgia, serif; overflow-wrap: break-word;
+}
+[hidden] { display: none !important; }
+h1, h2, p, dl, dd, ol, fieldset { margin: 0; padding: 0; border: 0; }
+h1, h2, legend, .brand { font-family: var(--poster); font-weight: 700; line-height: 1.1; }
+h1 { font-size: clamp(2.1rem, 4.5vw, 3.6rem); text-transform: uppercase; letter-spacing: .02em; }
+h1:focus { outline: none; box-shadow: none; }
+:focus-visible:not(h1), label:has(:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; box-shadow: 0 0 0 8px var(--mustard); }
+label :focus-visible { outline: none; box-shadow: none; }
+a { color: inherit; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; margin-bottom: 16px; color: var(--cream); }
+.brand { font-size: 1.3rem; }
+header a { min-height: 44px; display: inline-flex; align-items: center; }
+.go {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 24px; cursor: pointer;
+  background: var(--brick); color: var(--card); border: 2px solid var(--cream); border-radius: 2px;
+  font: 700 1.2rem var(--poster); text-decoration: none;
+}
+.go:hover:enabled, a.go:hover { background: #842c20; }
+.go:disabled { cursor: not-allowed; background: #3b4767; }
+
+#order { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.choices { flex: 999 1 560px; display: grid; gap: 28px; padding: clamp(18px, 3vw, 36px); background: var(--card); box-shadow: 6px 6px 0 var(--navy); }
+.choices h1 { color: var(--brick); }
+.choices h1 + p { margin-top: -14px; max-width: 34em; font-size: 1.1rem; }
+legend { padding: 0; margin-bottom: 12px; font-size: 1.3rem; }
+label { cursor: pointer; }
+input { accent-color: var(--brick); width: 21px; height: 21px; margin: 0; flex: none; }
+.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.places label { background: var(--cream); border: 4px solid var(--navy); }
+.places label:has(:checked) { border-color: var(--brick); }
+.places img { display: block; width: 100%; height: 160px; object-fit: cover; background: var(--mustard); }
+.places label > span { display: flex; gap: 10px; padding: 12px; }
+.places b { display: block; font: 700 1.1rem/1.2 var(--poster); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.row label { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 12px; border: 2px solid var(--navy); }
+.row label:has(:checked) { background: var(--mustard); }
+
+.ticket { flex: 1 1 320px; background: var(--navy); color: var(--cream); box-shadow: 6px 6px 0 rgba(20, 32, 58, .55); }
+.ticket > img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: 50% 70%; background: var(--mustard); }
+.ticket > div { display: grid; gap: 14px; padding: 22px 24px 26px; }
+.ticket h2 { font-size: 1.6rem; color: var(--mustard); }
+.ticket dl { display: grid; gap: 12px; padding-bottom: 20px; border-bottom: 3px dashed var(--cream); font-family: var(--type); }
+.ticket dt { font-size: .95rem; }
+.ticket dd { font-size: 1.25rem; font-weight: 700; }
+.problem { padding: 10px 12px; background: var(--card); color: var(--navy); font-weight: 700; }
+.problem:empty { display: none; }
+
+#wait { display: grid; gap: 22px; color: var(--cream); }
+.says { max-width: 34em; padding: 14px 18px; background: var(--card); color: var(--navy); box-shadow: 6px 6px 0 var(--navy); font: 1.15rem/1.4 var(--type); }
+.says b { display: block; font: 700 1rem var(--poster); color: var(--brick); }
+#board { list-style: none; padding: clamp(6px, 1.6vw, 20px) clamp(12px, 2.4vw, 28px); background: #0b1326; border: 10px solid var(--navy); box-shadow: 6px 6px 0 rgba(20, 32, 58, .55); font-family: var(--type); }
+#board li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 16px 0; color: #d5d9e4; }
+#board li + li { border-top: 2px solid #2a3a5e; }
+#board span { flex: 1 1 260px; }
+#board b { font-size: clamp(1.15rem, 2.2vw, 1.6rem); line-height: 1.2; }
+#board small { display: block; font-size: 1rem; color: #d5d9e4; }
+#board .state { min-width: 8em; }
+#board .done { color: #8fd0c2; }
+#board .now { color: #ffc95c; }
+#board .failed { color: #ff9c8c; }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.next a:not(.go) { min-height: 44px; display: inline-flex; align-items: center; }
+.credit { margin-top: 22px; color: var(--cream); }
+body > * { max-width: 1180px; margin-inline: auto; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">On the Fly</span>
+  <a href="./">Play a finished case</a>
+</header>
+
+<form id="order">
+  <main class="choices">
+    <h1 tabindex="-1">Commission a case</h1>
+    <p>Choose the ground, the loot and the mood. An agent called nod researches real places and writes a chase nobody has played yet.</p>
+    <fieldset>
+      <legend>Where does it happen?</legend>
+      <div class="places">
+        <label><img src="assets/city-lisbon.jpg" alt=""><span><input type="radio" name="place" value="world" checked><span><b>Worldwide</b> Five cities, any continent</span></span></label>
+        <label><img src="assets/city-victoriaterminus.jpg" alt=""><span><input type="radio" name="place" value="mumbai"><span><b>Mumbai</b> One city, one day, by train and taxi</span></span></label>
+        <label><img src="assets/city-berlin.jpg" alt=""><span><input type="radio" name="place" value="berlin"><span><b>Berlin</b> One city, one day, by train and tram</span></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>What was stolen?</legend>
+      <div class="row">
+        <label><input type="radio" name="loot" value="any" checked><b>Surprise me</b></label>
+        <label><input type="radio" name="loot" value="jewel"><b>A jewel</b></label>
+        <label><input type="radio" name="loot" value="painting"><b>A painting</b></label>
+        <label><input type="radio" name="loot" value="instrument"><b>An instrument</b></label>
+        <label><input type="radio" name="loot" value="recipe"><b>A recipe</b></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>How should it read?</legend>
+      <div class="row">
+        <label><input type="radio" name="mood" value="dry" checked><b>Dry</b></label>
+        <label><input type="radio" name="mood" value="cosy"><b>Cosy</b></label>
+        <label><input type="radio" name="mood" value="noir"><b>Noir</b></label>
+      </div>
+    </fieldset>
+  </main>
+  <section class="ticket" aria-labelledby="ticket">
+    <img src="assets/title.jpg" alt="">
+    <div>
+      <h2 id="ticket">Your case ticket</h2>
+      <dl>
+        <div><dt>Ground</dt><dd id="place">Worldwide</dd></div>
+        <div><dt>Stolen</dt><dd id="loot">Surprise me</dd></div>
+        <div><dt>Mood</dt><dd id="mood">Dry</dd></div>
+        <div><dt>Thief</dt><dd>That would be telling</dd></div>
+      </dl>
+      <button class="go" disabled>Send nod to work</button>
+      <p class="problem" id="problem" role="alert"></p>
+      <p><b id="left">Checking how many cases are left today.</b> Everyone shares them, and a case that fails its checks still counts.</p>
+      <p>It usually takes four to six minutes. The finished case joins the public list for anyone to play.</p>
+    </div>
+  </section>
+</form>
+
+<main id="wait" hidden>
+  <h1 tabindex="-1" id="heading">Your case is being written</h1>
+  <p class="says"><b>nod says</b><span id="says" role="status"></span></p>
+  <ol id="board"></ol>
+  <p id="fact"></p>
+  <div class="next">
+    <a class="go" id="take" hidden>Take the case</a>
+    <a href="./" id="meanwhile">Play a finished case while you wait</a>
+    <a href="story" id="again" hidden>Commission another</a>
+  </div>
+</main>
+
+<p class="credit">Cases are researched and written by <a href="https://github.com/n8n-io/nod" rel="noopener">nod</a>, the open source personal agent from <a href="https://n8n.io" rel="noopener">n8n</a>. On this page, nod's remarks are ours.</p>
+<script src="story.js"></script>
+</body>
+</html>

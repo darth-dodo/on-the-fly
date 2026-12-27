@@ -36,7 +36,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P2 | Every case is solvable from its clues, and code enforces the rules in Part 2 | Built |
 | P3 | A player can start a new case and see what stage it has reached | Built |
 | P4 | New cases avoid the places and stolen objects of earlier ones, and the last thief | Built |
-| P5 | A case can follow a theme, such as India or 1973 Bombay | Partial: set by the person running the server, not by the player |
+| P5 | A case can follow a theme, such as India or 1973 Bombay | Done: the player picks a place, a theft and a mood on `/story` |
 | P6 | Each case has its own pictures. If one fails, the case still plays | Built |
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
@@ -79,17 +79,17 @@ Accounts, leaderboards, multiplayer, sound, saved progress, translations, a case
 
 ```
 Browser                Fly Sprite "on-the-fly"                         Outside
-index.html  --HTTP-->  server.mjs --------message------> nod ---------> public web pages
+index.html  --HTTP-->  server.py ---------message------> nod ---------> public web pages
 game.js                  |   ^                            |
                          |   +---case-<id>.json-----------+
                          |                                +--+
-                         +--> check_case.mjs (rules)         |
+                         +--> check_case.py (rules)          |
                          +--> solver AI --------------------+|
                          +--> make_art.py ------------------++--> OpenRouter connector
                          +--> cases/<id>.json
 ```
 
-On the Sprite, nod reaches the connector through a small bridge, `scripts/nod-gateway.mjs`.
+On the Sprite, nod reaches the connector through a small bridge, `scripts/nod_gateway.py`.
 
 nod is the writer. It never runs game code, and the server never runs anything nod wrote: a case is parsed as JSON and checked. The page plays cases with no AI involved.
 
@@ -98,31 +98,35 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | Path | Job |
 |---|---|
 | `prototype/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
-| `prototype/server.mjs` | Static files, the API and the case pipeline. No packages, only Node |
+| `prototype/story.html`, `story.js` | The page for commissioning a case and watching it being written |
+| `prototype/server.py` | Static files, the API and the case pipeline. No packages, only Python |
+| `prototype/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
 | `prototype/brief.txt` | Instructions sent to nod |
-| `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture |
-| `prototype/check_case.mjs` | 12 rule checks for any case |
+| `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
+| `prototype/check_case.py` | 12 rule checks for any case |
 | `prototype/make_art.py` | Pictures, with a $5 lifetime cap |
 | `prototype/cases/` | Generated cases |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
-| `scripts/nod-gateway.mjs` | Lets nod's server container use the connector, which only the Sprite itself can reach |
+| `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
 ## Case format
 
-`check_case.mjs` and `brief.txt` are the authority. In short: `title`, `stolen`, `briefing`, `startHour`, `startDay`, `hoursAllowed` (128), `thief`, five `suspects`, five `cities` and three endings.
+`check_case.py` and `brief.txt` are the authority. In short: `title`, `stolen`, `briefing`, `startHour`, `startDay`, `hoursAllowed` (128), `thief`, five `suspects`, five `cities` and three endings.
 
 - A city has `arrival`, `scene`, three `witnesses`, three `flights` (none at the last stop) and `learned` facts with https sources.
 - A decoy flight's `hours` cover both ways. The page shows half, so the right route does not stand out.
-- Optional, for a chase inside one city: `unitMinutes` (one time unit in minutes, 5 for Bombay), `words` (labels such as "Taxis and trains"), `setting` (told to the solver) and `hint` on each flight.
+- Optional, for a chase inside one city: `unitMinutes` (one time unit in minutes, 5 inside a city), `words` (labels such as "Taxis and trains"), `setting` (told to the solver) and `hint` on each flight. Only a theme can set the first three. Anything nod writes there is dropped.
+- `note`: one or two sentences from nod, shown on the end screen. It is dropped if it is too long or names the thief, a trait, a stop or a route option.
+- `order`: the place, theft and mood the player picked.
 
 ## Pipeline
 
 One case at a time. The slowest recorded run took about six minutes.
 
 1. **Pick** a random thief, never the last one.
-2. **Write**: send nod the brief with the theme and everything already used. Limit: 15 minutes.
+2. **Write**: send nod the brief with the theme, the player's choices and everything already used. Limit: 15 minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
 4. **Balance**: set travel times as near to nod's as the time rules allow.
 5. **Check** the 12 rules in code.
@@ -147,16 +151,17 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | Call | Result |
 |---|---|
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
-| `GET /api/job` | `idle`, `running` with a stage, `done` with an id, or `failed` with a message |
-| `POST /api/new` | Needs `X-New-Case: 1`. `202` started, `409` already running, `429` daily limit, `403` no header |
+| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. Always with `left` for today, and with what nod says once a case has started |
+| `GET /health` | `200` when the server is up |
+| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "mood"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `429` daily limit, `403` no header |
 
 ## Settings
 
-`NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `CASE_THEME`, `CASES_PER_DAY` (3), `PORT` (8080), `HOST` (127.0.0.1).
+`NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `CASES_PER_DAY` (3), `PORT` (8080), `HOST` (127.0.0.1).
 
 On the Sprite, `OPENROUTER_BASE_URL` is the connector's gateway address plus `/v1`, `OPENROUTER_API_KEY` is set but empty, `NOD_DATA_ROOT` is `/home/sprite/nod-data` and `CASES_PER_DAY` is 3. The key must be set, even if empty, or `make_art.py` looks for one in a file.
 
-`scripts/nod-gateway.mjs` has its own settings: `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1) and `PORT` (4311).
+`scripts/nod_gateway.py` has its own settings: `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1) and `PORT` (4311).
 
 nod ignores a changed `LLM_MODEL` after its first start. Change its model in the app or with `PUT /api/models/selection`.
 
@@ -175,6 +180,8 @@ A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents bef
 - No AI provider key is stored in the repo or on the Sprite. nod's own generated passwords are in a private file on the Sprite, and its login token is copied to another, `/home/sprite/nod-data/access-key`, so the game can sign in to nod. On a Mac, keys are read from a neighbouring project at launch. On the Sprite, the connector adds them. It works only for Sprites whose names start with `on-the-fly`.
 - The bridge accepts only nod's outbound network and plain `/v1/` paths. In a test on the Sprite, nod's server container could use it, the browser container got a 403 and the workspace container was refused.
 - nod reads the open web, so its output is treated as untrusted. It is parsed, checked, size limited and shown as text, never as HTML.
+- Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
+- Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
 - `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so the cap on public use is three attempts a day, shared by everyone. Failed attempts count, and the day changes at midnight UTC.
 - nod's own page must never be public. Only the game's port is.
@@ -183,14 +190,14 @@ A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents bef
 
 The Sprite is `on-the-fly`, with 8 CPUs and 8 GB of memory. State on 27 December 2026:
 
-- **Game**: Sprite service `http`, running `node server.mjs` on port 8080. Public at https://on-the-fly-canvf.sprites.app.
-- **Bridge**: Sprite service `nod-gateway`, running `scripts/nod-gateway.mjs`. nod uses it as an OpenAI compatible endpoint with `anthropic/claude-haiku-5.5`.
+- **Game**: Sprite service `http`, running `python3 server.py` on port 8080. Public at https://on-the-fly-canvf.sprites.app.
+- **Bridge**: Sprite service `nod-gateway`, running `scripts/nod_gateway.py`. nod uses it as an OpenAI compatible endpoint with `anthropic/claude-haiku-5.5`.
 - **nod**: its self-host compose file plus `scripts/nod-sprite.compose.yaml`. All six containers run, using about 470 MB together when idle.
 - **Pictures**: ffmpeg is installed for `make_art.py`.
 
 Two cases have been attempted there. The first ran for about four minutes and cost about 8 cents. nod, the bridge, the shared folder, the rule checks and the solver all worked, and the Sprite stayed awake. The case was rejected: the first draft broke a coded rule, and the second had a decoy that fit both place clues. The pipeline change above is the response to that run. The second, started by a visitor before that change went live, passed after one repair and got all five pictures.
 
-Settled: the game reads nod's files through a shared folder, and `server.mjs` asks the Sprite to stay awake for up to an hour while a case is written.
+Settled: the game reads nod's files through a shared folder, and `server.py` asks the Sprite to stay awake for up to an hour while a case is written.
 
 Left to do:
 
@@ -202,7 +209,7 @@ Still unknown:
 
 ## Tests
 
-Run `node --test` in `prototype/`: 16 tests for the rules, clock, balancing, checking, judging and API. Check a case with `node check_case.mjs cases/<id>.json`.
+Run `make check`: Ruff, 106 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 
@@ -219,9 +226,10 @@ Known gaps: no automated browser test, no Safari, Firefox, real phone or screen 
 ## Decisions made
 
 - The site is public.
-- Visitors can press New case. Three a day are shared by everyone, and finished cases are always playable.
+- The server is Python with no packages. The game in the browser stays JavaScript.
+- Players pick a place, a theft and a mood from fixed lists. Free text would let strangers write instructions for nod.
+- Visitors can commission a case. Three a day are shared by everyone, and finished cases are always playable.
 
 ## Decisions needed
 
 1. **Haiku or Sonnet for writing?** Recommendation: test the tightened brief on Haiku first, then decide against the P9 bar.
-2. **Can players choose a theme?** Recommendation: a short fixed list after the Sprite works. Free text would let strangers write instructions for nod.

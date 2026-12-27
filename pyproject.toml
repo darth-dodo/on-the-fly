@@ -1,0 +1,31 @@
+# The game itself needs no packages, only Python. These are the tools that check it.
+[project]
+name = "on-the-fly"
+version = "0.1.0"
+description = "A detective chase game with cases written by n8n's agent, nod"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.14"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["prototype/make_art.py", "scripts/bundle.py"] # older one-off scripts, left as written
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "PTH", "ERA", "PL", "RUF"]
+ignore = [
+    "E501",    # line too long (handled by formatter)
+    "PLR2004", # magic value comparison
+    "PLW0603", # the server keeps its one job in a module variable
+    "PLR0912", # the hour search reads best in one piece
+    "PLR0911", # request routing returns once per route
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["prototype", "scripts"]

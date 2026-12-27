@@ -1,0 +1,308 @@
+"""The 12 rules every case must pass. Usage: python3 check_case.py [case.js or case.json]"""
+
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+TRAITS = ["hair", "hobby", "food", "accessory"]
+GANG = {
+    "ines": ["Ines Quill", "silver", "chess", "pickles", "green gloves"],
+    "bruno": ["Bruno Vantage", "black", "chess", "pastries", "red scarf"],
+    "odette": ["Odette Marlow", "red", "opera", "pickles", "green gloves"],
+    "casper": ["Casper Dray", "silver", "sailing", "chillies", "red scarf"],
+    "mina": ["Mina Farrow", "black", "opera", "chillies", "round glasses"],
+}
+# Extra giveaways where the plain name and country check is not enough. Optional per city.
+GIVEAWAYS = {
+    "budapest": r"budapest|\bbuda\b|\bpest\b|hungar|magyar",
+    "istanbul": r"istanbul|constantinople|byzanti|turkey|türkiye|turkish",
+    "nairobi": r"nairobi|kenya",
+    "kyoto": r"kyoto|japan",
+}
+
+
+class Broken(Exception):
+    """A rule is broken. The message is sent to nod, so it says what to fix."""
+
+
+def need(ok, message):
+    if not ok:
+        raise Broken(message)
+
+
+def text(value, where):
+    need(isinstance(value, str) and value.strip(), f"{where}: text missing")
+
+
+def whole(n):
+    return isinstance(n, (int, float)) and not isinstance(n, bool) and n == n // 1
+
+
+def sentences(value):
+    return len(re.findall(r"[.!?](?:\s|$)", value))
+
+
+def mentions(word, value):
+    return re.search(rf"\b{re.escape(word)}\b", value, re.I)
+
+
+def place(city):
+    return [w for w in city["witnesses"] if w["kind"] == "place"]
+
+
+def person(city):
+    return [w for w in city["witnesses"] if w["kind"] == "person"]
+
+
+def thief(c):
+    return next((s for s in c["suspects"] if s["id"] == c["thief"]), None)
+
+
+def legs(c):
+    """Each of the first four cities with the city that follows it."""
+    return list(zip(c["cities"][:4], c["cities"][1:], strict=False))
+
+
+def matching(c, clues):
+    return [
+        s["id"] for s in c["suspects"] if all(s[w["trait"]] == thief(c)[w["trait"]] for w in clues)
+    ]
+
+
+def balance(c):
+    right = sum(
+        f["hours"]
+        for city, following in legs(c)
+        for f in city["flights"]
+        if f["to"] == following["id"]
+    )
+    asking = sum(w["hours"] for city in c["cities"] for w in city["witnesses"])
+    wrong = sorted(
+        f["hours"]
+        for city, following in legs(c)
+        for f in city["flights"]
+        if f["to"] != following["id"]
+    )
+    return right + asking, wrong
+
+
+def fixed_values_and_texts(c):
+    for key in ("title", "stolen", "briefing", "win", "lose", "wrongWarrant"):
+        text(c[key], key)
+    need(
+        [c["startHour"], c["startDay"], c["hoursAllowed"]] == [9, "Tuesday", 128],
+        "startHour 9, startDay Tuesday, hoursAllowed 128",
+    )
+    need(sentences(c["briefing"]) in (2, 3), "briefing: 2 or 3 sentences")
+    for key in ("win", "lose", "wrongWarrant"):
+        need(sentences(c[key]) in (1, 2, 3), f"{key}: too long")
+
+
+def gang_matches_the_contract(c):
+    need(len(c["suspects"]) == 5, "five suspects")
+    need(
+        {s["id"]: [s["name"], *(s[t] for t in TRAITS)] for s in c["suspects"]} == GANG,
+        "suspects must copy the gang table exactly",
+    )
+    for s in c["suspects"]:
+        text(s["blurb"], f"{s['id']} blurb")
+
+
+def route_arrivals_and_witnesses(c):
+    need(thief(c), "the thief is not in the gang")
+    need(
+        len(c["cities"]) == 5 and len({city["id"] for city in c["cities"]}) == 5,
+        "five different cities",
+    )
+    for city in c["cities"]:
+        name = city["id"]
+        need(re.fullmatch(r"[a-z]+", name), f"{name}: id is not lowercase letters")
+        for key in ("name", "country", "arrival"):
+            text(city[key], f"{name} {key}")
+        need(sentences(city["arrival"]) == 1, f"{name}: arrival is one sentence")
+        need(len(city["witnesses"]) == 3, f"{name}: three witnesses")
+        for w in city["witnesses"]:
+            text(w["role"], f"{name} role")
+            where = f"{name} {w['role']}"
+            text(w["says"], where)
+            need(whole(w["hours"]) and 2 <= w["hours"] <= 4, f"{where}: hours 2 to 4")
+            words = len(w["says"].split())
+            need(words < 30, f"{where}: {words} words, limit is 29")
+            need(w["kind"] in ("place", "person"), f"{where}: kind")
+            if w["kind"] == "person":
+                need(w.get("trait") in TRAITS, f"{where}: trait")
+            else:
+                need("trait" not in w, f"{where}: place clue has a trait")
+
+
+def no_decoy_twice_and_no_text_gives_the_thief_away(c):
+    decoys = [
+        f["to"]
+        for city, following in legs(c)
+        for f in city["flights"]
+        if f["to"] != following["id"]
+    ]
+    need(len(set(decoys)) == len(decoys), "a decoy city is used twice")
+    for key in ("briefing", "lose", "wrongWarrant"):
+        for name in thief(c)["name"].split(" ") + [thief(c)[t] for t in TRAITS]:
+            need(not mentions(name, c[key]), f"{key} mentions the thief: {name}")
+
+
+def clue_counts(c):
+    for city in c["cities"][:4]:
+        need(len(place(city)) == 2, f"{city['id']}: two place clues")
+        need(len(person(city)) == 1, f"{city['id']}: one person clue")
+    need(person(c["cities"][4]), "last city: at least one person clue")
+
+
+def three_flights_per_leg_exactly_one_correct(c):
+    route = {city["id"] for city in c["cities"]}
+    for city, following in legs(c):
+        name, flights = city["id"], city["flights"]
+        need(len(flights) == 3, f"{name}: three flights")
+        need(len({f["to"] for f in flights}) == 3, f"{name}: flights differ")
+        need(sum(f["to"] == following["id"] for f in flights) == 1, f"{name}: one correct flight")
+        for f in flights:
+            text(f["name"], f"{name} flight name")
+            need(whole(f["hours"]) and f["hours"] > 0, f"{name} to {f['to']}: hours")
+            if f["to"] == following["id"]:
+                need(f["name"] == following["name"], f"{name}: flight name matches the city")
+                need("wrongLine" not in f, f"{name}: correct flight has a wrongLine")
+            else:
+                need(f["to"] not in route, f"{name}: decoy {f['to']} is on the route")
+                text(f["wrongLine"], f"{name} to {f['to']} wrongLine")
+    need(c["cities"][4]["flights"] == [], "the last city has no flights")
+
+
+def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
+    for city, following in legs(c):
+        for w in city["witnesses"]:
+            where = f"{city['id']} {w['role']}"
+            if following["id"] in GIVEAWAYS:
+                need(
+                    not re.search(GIVEAWAYS[following["id"]], w["says"], re.I),
+                    f"{where}: gives away the next stop",
+                )
+            for name in [
+                following["name"],
+                following["country"],
+                *(f["name"] for f in city["flights"]),
+            ]:
+                need(name.lower() not in w["says"].lower(), f"{where}: names {name}")
+
+
+def person_clues_agree_with_the_gang_table(c):
+    guilty = thief(c)
+    for city in c["cities"]:
+        for w in person(city):
+            said, where, trait = w["says"].lower(), f"{city['id']} {w['role']}", guilty[w["trait"]]
+            need(trait.replace("chillies", "chilli") in said, f"{where}: does not mention {trait}")
+            # Drop the true trait first: "red scarf" is not a mention of red hair.
+            rest = said.replace(trait, "")
+            for s in c["suspects"]:
+                for t in TRAITS:
+                    need(s[t] == guilty[t] or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
+            need(
+                not re.search(r"\b(he|she|him|her|his|hers|man|woman|lady|gentleman)\b", said),
+                f"{where}: gender is not a contract clue",
+            )
+
+
+def person_clues_leave_one_suspect_together_never_alone(c):
+    clues = [w for city in c["cities"][:4] for w in person(city)]
+    left = matching(c, clues)
+    need(left == [c["thief"]], f"the person clues together leave: {', '.join(left)}")
+    for w in clues:
+        need(len(matching(c, [w])) > 1, f"{w['role']}: settles the case alone")
+
+
+def time_balance_every_witness_asked(c):
+    flawless, wrong = balance(c)
+    allowed = c["hoursAllowed"]
+    need(flawless < allowed, f"flawless run uses {flawless}")
+    need(
+        flawless + sum(wrong[-2:]) < allowed,
+        f"two longest wrong flights: {flawless + sum(wrong[-2:])}",
+    )
+    need(
+        flawless + sum(wrong[:4]) >= allowed,
+        f"four shortest wrong flights: {flawless + sum(wrong[:4])}",
+    )
+
+
+def https_source_for_every_city_with_place_clues(c):
+    for i, city in enumerate(c["cities"]):
+        need(isinstance(city["learned"], list), f"{city['id']}: learned missing")
+        need(i == 4 or city["learned"], f"{city['id']}: no source")
+        for fact in city["learned"]:
+            text(fact["fact"], f"{city['id']} fact")
+            url = urlsplit(fact["url"])
+            need(
+                url.scheme == "https" and url.netloc,
+                f"{city['id']}: {fact['url']} is not an https address",
+            )
+
+
+def no_em_or_en_dashes(c):
+    need(
+        not re.search("[\u2013\u2014]", json.dumps(c, ensure_ascii=False)),
+        "use commas instead of em or en dashes",
+    )
+
+
+RULES = [
+    fixed_values_and_texts,
+    gang_matches_the_contract,
+    route_arrivals_and_witnesses,
+    no_decoy_twice_and_no_text_gives_the_thief_away,
+    clue_counts,
+    three_flights_per_leg_exactly_one_correct,
+    no_quote_names_the_next_city_its_country_or_a_flight_option,
+    person_clues_agree_with_the_gang_table,
+    person_clues_leave_one_suspect_together_never_alone,
+    time_balance_every_witness_asked,
+    https_source_for_every_city_with_place_clues,
+    no_em_or_en_dashes,
+]
+
+
+def label(rule):
+    return rule.__name__.replace("_", " ")
+
+
+def failures(c):
+    """Every broken rule, as sentences nod can act on."""
+    found = []
+    for rule in RULES:
+        try:
+            rule(c)
+        except Broken as broken:
+            found.append(f"{label(rule)}: {broken}")
+        except (
+            Exception
+        ) as error:  # nod's JSON can have any shape, so a missing or odd field is a broken rule too
+            found.append(
+                f"{label(rule)}: a field is missing or has the wrong type ({type(error).__name__}: {error})"
+            )
+    return found
+
+
+def load(file):
+    """Reads a .json case, or a .js one, which is the same JSON behind an assignment."""
+    source = Path(file).read_text(encoding="utf-8")
+    return json.loads(source[source.index("{") : source.rindex("}") + 1])
+
+
+if __name__ == "__main__":
+    case = load(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent / "case.js")
+    broken = failures(case)
+    print("\n".join(f"FAIL  {line}" for line in broken) or f"all {len(RULES)} rules passed")
+    if not broken:
+        flawless, wrong = balance(case)
+        print(
+            f"hours of {case['hoursAllowed']}: flawless {flawless}, two longest wrong {flawless + sum(wrong[-2:])}, "
+            f"four shortest wrong {flawless + sum(wrong[:4])}"
+        )
+    sys.exit(bool(broken))

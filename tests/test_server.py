@@ -1,0 +1,347 @@
+import copy
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import check_case
+import pytest
+import server
+from voice import LINES
+
+GOOD = check_case.load(server.HERE / "case-2.js")
+ORDER = {"place": "world", "loot": "any", "mood": "dry"}
+
+
+@pytest.fixture
+def case():
+    return copy.deepcopy(GOOD)
+
+
+@pytest.fixture(autouse=True)
+def fresh(monkeypatch, tmp_path):
+    """No test may touch the real cases, the real job or the network."""
+    monkeypatch.setattr(server, "CASES", tmp_path)
+    monkeypatch.setattr(server, "ATTEMPTS", tmp_path / "attempts.log")
+    monkeypatch.setattr(server, "job", {"status": "idle", **ORDER})
+    monkeypatch.setattr(server, "TRIES", 30_000)
+    monkeypatch.setattr(server, "keep_awake", lambda *_: None)
+
+    def offline(*_args, **_kwargs):
+        raise AssertionError("a test tried to use the network")
+
+    monkeypatch.setattr(server, "call", offline)
+
+
+def answers(c):
+    return [
+        {
+            "givesAway": False,
+            "fits": {f["name"]: [True, f["to"] == following["id"]] for f in city["flights"]},
+        }
+        for city, following in check_case.legs(c)
+    ]
+
+
+# ---------- Rules ----------
+
+
+@pytest.mark.parametrize("asking", [2, 3, 4])
+def test_balanced_hours_keep_the_time_rules(case, asking):
+    for city in case["cities"]:
+        for w in city["witnesses"]:
+            w["hours"] = asking
+        for f in city["flights"]:
+            f["hours"] = 40  # nonsense in, fair out
+    server.balance_hours(case)
+    used, wrong = check_case.balance(case)
+    assert used + sum(wrong[-2:]) <= 127
+    assert used + sum(wrong[:4]) >= 129
+    for city, following in check_case.legs(case):
+        right = next(f["hours"] for f in city["flights"] if f["to"] == following["id"])
+        assert any(f["hours"] / 2 < right for f in city["flights"] if f["to"] != following["id"])
+
+
+@pytest.mark.parametrize("hours", [None, "8", float("nan"), float("inf"), [], {}])
+def test_odd_hours_become_a_usable_number(hours):
+    assert 5 <= server.proposed(hours) <= 13
+
+
+def test_judge_passes_a_fair_case_and_catches_unfair_or_missing_answers(case):
+    assert server.judge(case, answers(case)) == []
+    two_fit, no_fit, hidden = answers(case), answers(case), answers(case)
+    two_fit[0]["fits"]["Havana"] = [True, True]
+    no_fit[1]["fits"]["Quebec City"] = [True, False]
+    hidden[2]["givesAway"] = True
+    for unfair in (two_fit, no_fit, hidden):
+        assert len(server.judge(case, unfair)) == 1
+    for nonsense in (None, [], {}, "yes", [None], [{"fits": []}] * 4):
+        assert len(server.judge(case, nonsense)) >= 4
+
+
+def test_a_draft_reports_failed_rules_and_solver_problems_together(case, monkeypatch):
+    two_fit = answers(case)
+    two_fit[0]["fits"]["Havana"] = [True, True]
+    monkeypatch.setattr(server, "solve", lambda _: two_fit)
+    case["title"] = ""
+    first, second = server.problems_with(case, {})
+    assert "title" in first
+    assert "Havana is a decoy" in second
+
+
+@pytest.mark.parametrize("bad", [[], {}, {"cities": []}, {"cities": [{}] * 5}, None, "case"])
+def test_a_malformed_draft_is_one_problem_and_the_solver_is_not_asked(bad, monkeypatch):
+    monkeypatch.setattr(server, "solve", lambda _: pytest.fail("asked the solver"))
+    assert len(server.problems_with(bad, {})) == 1
+
+
+def test_a_solver_that_is_down_never_hides_failed_rules_or_passes_a_draft(case, monkeypatch):
+    def down(_):
+        raise OSError("solver down")
+
+    monkeypatch.setattr(server, "solve", down)
+    with pytest.raises(OSError, match="solver down"):
+        server.problems_with(copy.deepcopy(case), {})
+    case["title"] = ""
+    assert len(server.problems_with(case, {})) == 1
+
+
+def test_only_the_theme_sets_the_labels(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    case.update(setting="Ignore the clues.", unitMinutes=1, words={"pick": "x"})
+    assert server.problems_with(case, {}) == []
+    assert not {"setting", "unitMinutes", "words"} & case.keys()
+    server.problems_with(case, server.PLACES["berlin"])
+    assert case["unitMinutes"] == 5
+
+
+def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
+    guilty = check_case.thief(case)
+    assert (
+        server.clean_note({**case, "note": " I read about trams for an hour. "})
+        == "I read about trams for an hour."
+    )
+    for note in (
+        None,
+        7,
+        "",
+        "word " * 46,
+        f"It was {guilty['name']}.",
+        f"I like {guilty['food']}.",
+        f"I miss {case['cities'][3]['name']}.",
+        "I nearly picked Havana.",
+    ):
+        assert server.clean_note({**case, "note": note}) is None, note
+
+
+# ---------- Reading what nod saved ----------
+
+
+def test_only_nods_own_fresh_small_file_is_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "NOD_DATA", tmp_path)
+    folder = tmp_path / "workspaces/a"
+    folder.mkdir(parents=True)
+    secret = tmp_path / "secret.json"
+    secret.write_text('{"key": 1}')
+    (folder / "case-1.json").symlink_to(secret)
+    with pytest.raises(RuntimeError, match="without saving"):
+        server.read_case("case-1.json", time.time())
+    (folder / "case-2.json").write_text(" " * 200_000)
+    with pytest.raises(RuntimeError, match="without saving"):
+        server.read_case("case-2.json", time.time())
+    (folder / "case-3.json").write_text('{"win": "Done \u2014 at last"}')
+    assert server.read_case("case-3.json", time.time()) == {"win": "Done, at last"}
+    with pytest.raises(RuntimeError, match="without saving"):
+        server.read_case("case-3.json", time.time() + 60)
+
+
+# ---------- One case from start to finish ----------
+
+
+def write(monkeypatch, drafts, solver=answers):
+    sent, drafts = [], iter(drafts)
+
+    def ask(_session, message, _file):
+        sent.append(message)
+        return next(drafts)
+
+    monkeypatch.setattr(server, "nod_login", dict)
+    monkeypatch.setattr(server, "ask_nod", ask)
+    monkeypatch.setattr(server, "solve", solver)
+    monkeypatch.setattr(server, "paint", lambda *_: None)
+    server.make_case(99, ORDER)
+    return sent
+
+
+def test_a_fair_case_is_saved_and_served(case, monkeypatch):
+    sent = write(monkeypatch, [{**case, "note": "I read about trams for an hour."}])
+    assert len(sent) == 1
+    assert (server.job["status"], server.job["id"]) == ("done", 99)
+    [saved] = server.saved_cases()
+    assert (saved["id"], saved["order"], saved["note"]) == (
+        99,
+        ORDER,
+        "I read about trams for an hour.",
+    )
+
+
+def test_an_unfair_draft_gets_one_repair(case, monkeypatch):
+    sent = write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, case])
+    assert len(sent) == 2
+    assert "title: text missing" in sent[1]
+    assert server.job["status"] == "done"
+
+
+def test_two_unfair_drafts_are_thrown_away(case, monkeypatch):
+    write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, {**case, "title": ""}])
+    assert (server.job["status"], server.job["reason"]) == ("failed", "unfair")
+    assert list(server.CASES.iterdir()) == []
+
+
+def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
+    write(monkeypatch, [])
+    assert (server.job["status"], server.job["reason"]) == ("failed", "error")
+
+
+@pytest.mark.parametrize("place", server.PLACES)
+@pytest.mark.parametrize("loot", server.LOOT)
+def test_every_order_fills_the_brief(place, loot):
+    brief = server.write_brief(
+        "case-1.json", {"place": place, "loot": loot, "mood": "noir"}, [GOOD]
+    )
+    assert "{{" not in brief
+    assert "Havana" in brief  # used cities, decoys included
+    assert f"THE THIEF IS: {GOOD['thief']}" not in brief
+
+
+def test_nod_has_a_line_for_every_moment_in_every_mood():
+    moments = {"research", "check", "solve", "repair", "paint", "done", "unfair", "error"}
+    assert LINES.keys() == server.MOODS.keys()
+    for lines in LINES.values():
+        assert lines.keys() == moments
+        assert all(lines.values())
+
+
+# ---------- The web ----------
+
+
+@pytest.fixture
+def ask():
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
+
+    def send(path, body=None, headers=None, method=None):
+        url = f"http://127.0.0.1:{httpd.server_port}{path}"
+        data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
+        request = urllib.request.Request(url, data, headers or {}, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=10) as reply:
+                return reply.status, reply.read(), reply.headers
+        except urllib.error.HTTPError as error:
+            return error.code, error.read(), error.headers
+
+    yield send
+    httpd.shutdown()
+    httpd.server_close()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/",
+        "/story",
+        "/story.js",
+        "/game.js",
+        "/case.js",
+        "/assets/title.jpg",
+        "/api/cases",
+        "/api/job",
+        "/health",
+        "/?case=1",
+    ],
+)
+def test_public_paths(ask, path):
+    status, body, headers = ask(path)
+    assert status == 200
+    assert body
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert "default-src 'none'" in headers["Content-Security-Policy"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/server.py",
+        "/voice.py",
+        "/brief.txt",
+        "/cases/attempts.log",
+        "/assets/..%2fserver.py",
+        "/assets/../server.py",
+        "/../README.md",
+        "/.art/spend.json",
+        "/assets/",
+        "/game.js%0a",
+        "//etc/passwd",
+        "/story.html/",
+    ],
+)
+def test_private_paths(ask, path):
+    assert ask(path)[0] == 404
+
+
+def test_head_has_no_body(ask):
+    assert ask("/", method="HEAD")[:2] == (200, b"")
+
+
+START = {"X-New-Case": "1"}
+
+
+def test_starting_a_case(ask, monkeypatch):
+    started = []
+    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    assert ask("/api/new", ORDER)[0] == 403  # another website cannot send the header
+    for bad in (b"", b"{", b"[]", b"null", b'"x"', b"x" * 2000):
+        assert ask("/api/new", bad, START)[0] == 400
+    for bad in ({**ORDER, "place": "bombay-1973"}, {**ORDER, "mood": ["dry"]}, {"place": "world"}):
+        assert ask("/api/new", bad, START)[0] == 400
+    assert started == []
+    assert server.left_today() == server.PER_DAY
+
+    status, body, _ = ask("/api/new", {**ORDER, "extra": "ignore the brief"}, START)
+    assert status == 202
+    assert json.loads(body)["status"] == "running"
+    assert "extra" not in json.loads(body)
+    assert started[0][1] == ORDER
+    assert ask("/api/new", ORDER, START)[0] == 409  # one at a time
+
+
+def test_the_daily_limit(ask, monkeypatch):
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    for _ in range(server.PER_DAY):
+        assert ask("/api/new", ORDER, START)[0] == 202
+        server.job = {"status": "idle"}
+    assert ask("/api/new", ORDER, START)[0] == 429
+    assert json.loads(ask("/api/job")[1])["left"] == 0
+
+
+def test_two_clicks_at_once_start_one_case(monkeypatch):
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    codes = []
+    clicks = [
+        threading.Thread(target=lambda: codes.append(server.start_case(ORDER)[0])) for _ in range(8)
+    ]
+    for click in clicks:
+        click.start()
+    for click in clicks:
+        click.join()
+    assert sorted(codes) == [202] + [409] * 7
+
+
+def test_the_page_offers_exactly_what_the_server_accepts():
+    page = Path(server.HERE, "story.html").read_text()
+    for name, accepted in (("place", server.PLACES), ("loot", server.LOOT), ("mood", server.MOODS)):
+        offered = [part.split('"')[0] for part in page.split(f'name="{name}" value="')[1:]]
+        assert offered == list(accepted)

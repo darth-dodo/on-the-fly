@@ -1,0 +1,104 @@
+"""Lets nod's server container use the Sprite's OpenRouter connector, which only the Sprite itself can reach.
+
+Run on the Sprite: CONNECTOR_URL=<gateway_base_url> python3 nod_gateway.py
+"""
+
+import http.client
+import os
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+CONNECTOR = urlsplit(os.environ.get("CONNECTOR_URL", ""))
+BIND = os.environ.get("BIND", "172.21.0.1")
+PORT = int(os.environ.get("PORT", "4311"))
+# shortcut: assumes nod's outbound network is a /24 or its containers sit in the first 254 addresses, change if it grows.
+NETWORK = BIND.rsplit(".", 1)[0] + "."
+MAX_BODY = 50_000_000
+# These belong to one connection, or would replace the connector's own key.
+DROP = {
+    "host",
+    "authorization",
+    "connection",
+    "keep-alive",
+    "transfer-encoding",
+    "content-length",
+    "expect",
+    "upgrade",
+    "te",
+    "trailer",
+}
+
+
+def plain_path(path):
+    """Only plain API paths: the same host also serves the Sprite's management API."""
+    return bool(re.fullmatch(r"/v1/[\w./:-]+(\?[^#]*)?", path, re.A)) and not re.search(
+        r"\.\.|/\.|//", path
+    )
+
+
+class Gateway(BaseHTTPRequestHandler):
+    timeout = 60
+
+    def log_message(self, *args):
+        pass
+
+    def refuse(self, code):
+        self.send_response(code)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def body(self):
+        if "chunked" not in self.headers.get("Transfer-Encoding", "").lower():
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 <= size <= MAX_BODY:
+                raise ValueError("body too large")
+            return self.rfile.read(size)
+        data = b""
+        while size := int(self.rfile.readline(100).split(b";")[0], 16):
+            if size < 0 or len(data) + size > MAX_BODY:
+                raise ValueError("body too large")
+            data += self.rfile.read(size)
+            self.rfile.readline(10)
+        return data
+
+    def forward(self):
+        # nod's browser container opens untrusted pages and can reach this port, so only nod's own network may spend.
+        if not self.client_address[0].startswith(NETWORK):
+            return self.refuse(403)
+        if not plain_path(self.path):
+            return self.refuse(404)
+        try:
+            body = self.body()
+        except ValueError:
+            return self.refuse(400)
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in DROP}
+        # Models can think for minutes before the first byte.
+        upstream = http.client.HTTPConnection(CONNECTOR.hostname, CONNECTOR.port or 80, timeout=600)
+        started = False
+        try:
+            upstream.request(self.command, CONNECTOR.path + self.path, body or None, headers)
+            reply = upstream.getresponse()
+            started = True
+            self.send_response(reply.status)
+            for key, value in reply.getheaders():
+                if key.lower() not in DROP | {"date", "server"}:
+                    self.send_header(key, value)
+            self.end_headers()  # HTTP/1.0: closing the connection marks the end
+            while chunk := reply.read1(65536):  # passes a stream on as it arrives
+                self.wfile.write(chunk)
+        except (OSError, http.client.HTTPException) as error:
+            print("gateway:", repr(error), flush=True)
+            if not started:
+                self.refuse(502)
+        finally:
+            upstream.close()
+
+    do_GET = do_POST = forward
+
+
+if __name__ == "__main__":
+    if CONNECTOR.scheme != "http" or not CONNECTOR.hostname:
+        raise SystemExit("Set CONNECTOR_URL to the connector's http address.")
+    print(f"nod gateway on {BIND}:{PORT}", flush=True)
+    ThreadingHTTPServer((BIND, PORT), Gateway).serve_forever()

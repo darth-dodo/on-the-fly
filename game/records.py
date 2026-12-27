@@ -33,16 +33,16 @@ ADVICE = {
     "anywhere, and a detail that only one web page mentions helps nobody.",
     "solver: fits both place clues": "A decoy fitted both clues. Before you save, try every decoy against both clues, "
     "like a player who wants to go there. If you cannot name the fact that rules it out, take another decoy.",
-    "solver: gives the next stop away": "A single clue gave the next stop away. Each clue alone must leave at least "
-    "two of the three flights possible.",
-    "route arrivals and witnesses": "A witness talked too long, or a field was missing. Count the words of every "
+    "solver: gives the next stop away": "A clue named the next stop, its country or its people. Do not do "
+    "that in any form, not even as an adjective.",
+    "route arrivals and witnesses": "A witness talked too long, or a field was missing or wrong. Count the words of every "
     "witness, 29 at most, and compare every field with the JSON shape.",
     "no quote names the next city its country or a flight option": "A witness named the next stop or a flight option. "
     "Search every witness for those names before you save.",
-    "person clues agree with the gang table": "A person clue left out its value, or a witness mentioned the looks or "
-    "tastes of somebody else. Check each one against the list.",
+    "person clues agree with the gang table": "A person clue left out its value, called the thief he or she, or a "
+    "witness mentioned the looks or tastes of somebody else. Check each one against the list.",
     "https source for every city with place clues": "A fact had no source. Give every place clue its page in `learned`.",
-    "stopped": "The file was not saved. Save your best version early and improve it: checks and repairs follow.",
+    "stopped without a file": "The file was not saved. Save your best version early and improve it: checks and repairs follow.",
 }
 
 
@@ -102,7 +102,7 @@ def report(cases):
     with opened(cases) as db:
         attempts = db.execute(
             "SELECT started, place, subject, mood, COALESCE(result, 'not finished'), "
-            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id), "
+            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%'), "
             "ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440) FROM attempts ORDER BY started, rowid"
         ).fetchall()
         # A problem that comes back after a repair counts once.

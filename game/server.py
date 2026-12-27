@@ -222,10 +222,12 @@ def judge(c, answers):
         fits = said.get("fits")
         if not isinstance(fits, dict):
             fits = {}
-        if said.get("givesAway") is not False:
+        if said.get("givesAway") is True:
             problems.append(
-                f"{city['name']}: a clue gives the next stop away, or the solver gave no answer."
+                f"{city['name']}: a clue gives the next stop away. It names the place, its country or its people."
             )
+        elif said.get("givesAway") is not False:
+            problems.append(f"{city['name']}: the solver gave no answer about names in the clues.")
         clues = [w["says"] for w in city["witnesses"] if w["kind"] == "place"]
         for f in city["flights"]:
             fit = fits.get(f["name"])
@@ -721,7 +723,7 @@ def write_brief(file, order, known, plan):
         "FILE": file,
         "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"
         if theme
-        else "\nThe chase goes around the world: five cities in at least four countries, on more than one continent. "
+        else "\nThe chase goes around the world: five cities in at least four countries, ideally on more than one continent. "
         "Never five places inside one city, whatever other cases did.\n",
         "LESSONS": "\nWHAT WENT WRONG IN RECENT CASES. Check for it before you save.\n- "
         + "\n- ".join(lessons)
@@ -821,7 +823,9 @@ def make_case(case_id, order):
         hang_pictures(c, theme, accepted, ready)
     except Exception as error:
         traceback.print_exc()
-        record(records.unfair_draft, case_id, [f"stopped: {error!r}"[:300]])
+        # Only a missing file is nod's own doing, so only that becomes a lesson.
+        kind = "stopped without a file" if isinstance(error, NotSaved) else "stopped"
+        record(records.unfair_draft, case_id, [f"{kind}: {error!r}"[:300]])
         fail("credit" if out_of_credit(max_age=0) else "error")
     finally:
         finished.set()

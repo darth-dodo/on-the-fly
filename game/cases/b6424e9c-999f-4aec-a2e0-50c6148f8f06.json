@@ -90,7 +90,7 @@
           "kind": "place"
         },
         {
-          "role": "Kiosk attendant",
+          "role": "Newspaper seller",
           "hours": 2,
           "says": "They asked whether the next city is one of the four main UN office sites. I said it is, and they looked pleased, which made me suspicious.",
           "kind": "place"
@@ -151,7 +151,7 @@
         {
           "role": "Tram conductor",
           "hours": 2,
-          "says": "They wanted a room with a lake view and turned down anything else. I said most rooms here have one, and they seemed pleased.",
+          "says": "They wanted a room with a lake view at their next stop and turned down anything else. I said that town has plenty, and they seemed pleased.",
           "kind": "place"
         },
         {
@@ -203,6 +203,10 @@
         {
           "fact": "The Swiss franc is the currency of Switzerland.",
           "url": "https://en.wikipedia.org/wiki/Swiss_franc"
+        },
+        {
+          "fact": "Lucerne lies on the shore of Lake Lucerne.",
+          "url": "https://en.wikipedia.org/wiki/Lake_Lucerne"
         }
       ]
     },
@@ -210,13 +214,13 @@
       "id": "lucerne",
       "name": "Lucerne",
       "country": "Switzerland",
-      "arrival": "The mountains stood over the lake like unpaid debts, and the sextant's trail ran north out of the station.",
+      "arrival": "The mountains stood over the lake like unpaid debts, and the sextant's trail ran east out of the station.",
       "scene": "A covered wooden footbridge with painted panels crosses a river beside a lake ringed by mountains.",
       "witnesses": [
         {
           "role": "Hotel clerk",
           "hours": 3,
-          "says": "They asked for a room in the old town and then asked for a second key. I said one key per room, and they seemed to find that reassuring.",
+          "says": "They had me book them a room in the old town of their next stop, with a second key. I said one key per room, and they seemed to find that reassuring.",
           "kind": "place"
         },
         {

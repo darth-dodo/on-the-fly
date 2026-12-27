@@ -1006,9 +1006,20 @@ def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
     assert records.lessons(server.CASES) == []
 
 
+def test_an_outage_is_no_lesson_for_nod(case):
+    silent = server.judge(copy.deepcopy(case), None)
+    for number in range(3):
+        finished(f"silent {number}", *silent)
+        finished(f"down {number}", "stopped: URLError('refused')")
+    assert records.lessons(server.CASES) == []
+    for number in range(3):
+        finished(f"unsaved {number}", "stopped without a file: NotSaved('case-1.json')")
+    assert records.lessons(server.CASES) == [records.ADVICE["stopped without a file"]]
+
+
 def test_advice_belongs_to_a_problem_that_exists():
     kinds = {check_case.label(rule) for rule in check_case.RULES}
-    kinds |= {f"solver: {said}" for said in records.SOLVER} | {"stopped"}
+    kinds |= {f"solver: {said}" for said in records.SOLVER} | {"stopped without a file"}
     assert set(records.ADVICE) <= kinds
 
 

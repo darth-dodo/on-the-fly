@@ -29,6 +29,8 @@ def on_sprite(command):
 
 env = json.loads(on_sprite("sprite-env services get http"))["service"]["process"]["env"]
 key = json.loads(on_sprite(f"curl -s -m 10 {env['OPENROUTER_BASE_URL']}/key"))["data"]
+credit = json.loads(on_sprite(f"curl -s -m 10 {env['OPENROUTER_BASE_URL']}/credits"))["data"]
+left = credit["total_credits"] - credit["total_usage"]
 pictures = float(on_sprite("cat /home/sprite/on-the-fly/prototype/.art/spend.json"))
 events = json.loads(on_sprite("sprite-env services logs http --lines 5000"))["events"]
 now = datetime.now(UTC)
@@ -52,9 +54,6 @@ server = (
     + used["hot_storage_byte_sec"] / 2**30 / 3600 * HOT_GIB_HOUR
     + used["storage_write_requests"] / 1000 * WRITES_1000
 )
-writing = (
-    ai - pictures
-)  # nod's own total is not readable from here, so this is a slight overestimate
 
 
 def cap(name, spent, limit, note=""):
@@ -64,7 +63,7 @@ def cap(name, spent, limit, note=""):
 
 print(f"On the Fly, {now:%B %Y} so far (UTC)\n")
 cap("OpenRouter key, measured", ai, key["limit"], f"today ${key['usage_daily']:.2f}")
-cap("nod, estimated", writing, 5)
+print(f"{'OpenRouter credit left':<26}${left:6.2f}  whole account")
 cap("Pictures, all time", pictures, 5)
 cap("Fly server, estimated", server, (limit["amount_cents"] or 0) / 100)
 print(f"\nAttempts  {started} in the live log + {more_started} you added")
@@ -73,5 +72,5 @@ started, passed = started + more_started, passed + more_passed
 if started:
     print(f"Pass rate                  {100 * passed / started:.0f}%")
     print(f"AI cost per attempt        ${ai / started:.2f}")
-    print(f"nod's budget still covers  about {max(0, 5 - writing) / (ai / started):.0f} attempts")
+    print(f"Credit still covers        about {max(0, left) / (ai / started):.0f} attempts")
 print(f"AI cost per playable case  {f'${ai / passed:.2f}' if passed else 'none has passed yet'}")

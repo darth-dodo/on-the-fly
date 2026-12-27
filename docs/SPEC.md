@@ -131,10 +131,10 @@ One case at a time. The slowest recorded run took about six minutes.
 1. **Pick** a random thief, never the last one.
 2. **Write**: send nod the brief with the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
-4. **Balance**: set travel times as near to nod's as the time rules allow.
+4. **Tidy and balance**: put harmless slips right in code (a hyphen in an id, "pickles" where the field name "food" belongs), then set travel times as near to nod's as the time rules allow.
 5. **Check** the 12 rules in code.
 6. **Solve**: a model from another company judges every route against every clue without seeing the answer. This runs even if step 5 found problems, so nod hears about both together.
-7. **Repair**: if step 4, 5 or 6 finds problems, nod gets the full list once. The repaired draft goes through steps 4 to 6 again, and a second failure throws the case away.
+7. **Repair**: if step 4, 5 or 6 finds problems, nod gets the full list, at most twice. Each repaired draft goes through steps 4 to 6 again, and a third unfair draft throws the case away.
 8. **Paint** the stops, then **save**. A picture failure does not lose the case.
 
 The solver is skipped when no fair travel times exist or the JSON has the wrong shape. If the solver cannot be reached, a draft that also broke a rule still goes to repair. Otherwise the run fails, so an unsolved case is never saved.

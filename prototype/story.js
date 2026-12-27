@@ -49,7 +49,7 @@
       : job.status === "done" ? job.title + " passed every check and has joined the public list."
       : job.status === "running" ? "You can close this page and come back: the work carries on."
       : job.reason === "credit" ? NO_CREDIT
-      : job.reason === "unfair" ? "A clue was still unfair after a repair, so the case was thrown away." : "The case could not be written.";
+      : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
     $("board").replaceChildren(...STAGES.map(([, name, line], index) => {
       const [kind, word] = stateOf(index, job);
       const item = document.createElement("li");

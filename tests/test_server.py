@@ -114,6 +114,44 @@ def test_a_solver_that_is_down_never_hides_failed_rules_or_passes_a_draft(case, 
     assert len(server.problems_with(case, {})) == 1
 
 
+def test_harmless_slips_are_put_right_without_a_repair(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    stop, decoy = case["cities"][1], case["cities"][0]["flights"]
+    was = stop["id"]
+    for city in case["cities"]:
+        for f in city["flights"]:
+            f["to"] = "Kottbusser-Tör" if f["to"] == was else f["to"]
+    stop["id"] = "Kottbusser-Tör"
+    clue = next(w for w in stop["witnesses"] if w["kind"] == "person")
+    field = clue["trait"]
+    clue["trait"] = check_case.thief(case)[field].title()
+    next(w for w in stop["witnesses"] if w["kind"] == "place")["trait"] = None
+    assert server.problems_with(case, {}) == []
+    assert (stop["id"], clue["trait"]) == ("kottbussertor", field)
+    assert "kottbussertor" in [f["to"] for f in decoy]
+
+
+@pytest.mark.parametrize(("words", "fine"), [(34, True), (35, False)])
+def test_a_witness_may_run_a_few_words_over(case, monkeypatch, words, fine):
+    monkeypatch.setattr(server, "solve", answers)
+    clue = next(w for w in case["cities"][0]["witnesses"] if w["kind"] == "place")
+    clue["says"] = " ".join(["word"] * words)
+    assert any("limit is 29" in p for p in server.problems_with(case, {})) != fine
+
+
+def test_two_ids_that_would_become_the_same_are_left_for_nod(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    case["cities"][0]["id"] = case["cities"][1]["id"] + "-"
+    assert any("not lowercase letters" in p for p in server.problems_with(case, {}))
+
+
+def test_a_wrong_trait_that_matches_nobody_is_still_a_problem(case, monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+    clue = next(w for w in case["cities"][0]["witnesses"] if w["kind"] == "person")
+    clue["trait"] = "a limp"
+    assert any("trait" in p for p in server.problems_with(case, {}))
+
+
 def test_only_the_theme_sets_the_labels(case, monkeypatch):
     monkeypatch.setattr(server, "solve", answers)
     case.update(setting="Ignore the clues.", unitMinutes=1, words={"pick": "x"})
@@ -233,15 +271,18 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
     )
 
 
-def test_an_unfair_draft_gets_one_repair(case, monkeypatch):
-    sent = write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, case])
-    assert len(sent) == 2
+def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):
+    drafts = [{**copy.deepcopy(case), key: ""} for key in ("title", "win")]
+    sent = write(monkeypatch, [*drafts, case])
+    assert len(sent) == 3
     assert "title: text missing" in sent[1]
+    assert "win: text missing" in sent[2]
+    assert "title: text missing" not in sent[2]
     assert server.job["status"] == "done"
 
 
-def test_two_unfair_drafts_are_thrown_away(case, monkeypatch):
-    write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, {**case, "title": ""}])
+def test_three_unfair_drafts_are_thrown_away(case, monkeypatch):
+    write(monkeypatch, [{**copy.deepcopy(case), "title": ""} for _ in range(3)])
     assert (server.job["status"], server.job["reason"]) == ("failed", "unfair")
     assert list(server.CASES.iterdir()) == []
 

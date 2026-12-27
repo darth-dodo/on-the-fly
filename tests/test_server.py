@@ -476,21 +476,39 @@ def balance(monkeypatch, credits, key_limit):
 
 @pytest.mark.parametrize(
     ("credits", "key_limit", "out"),
-    [(0.22, 45, True), (20, 0.1, True), (20, 45, False), (20, None, False)],
+    [(0.49, 45, True), (20, 0.49, True), (0.51, 45, False), (20, None, False)],
 )
 def test_no_case_starts_without_credit(ask, monkeypatch, credits, key_limit, out):
     monkeypatch.setattr(server, "make_case", lambda *_: None)
     asked = balance(monkeypatch, credits, key_limit)
-    assert json.loads(ask("/api/job")[1])["outOfCredit"] is out
+    assert json.loads(ask("/api/credit")[1]) == {"outOfCredit": out}
     status, body, _ = ask("/api/new", ORDER, START)
     assert (status, json.loads(body).get("outOfCredit", False)) == (503 if out else 202, out)
     assert len(asked) == 2  # once a minute, not once a visitor
 
 
-def test_a_running_case_is_reported_without_waiting_for_the_credit_check(ask, monkeypatch):
+def test_an_order_waits_for_a_credit_check_that_is_still_running(monkeypatch):
     asked = balance(monkeypatch, 0.22, 45)
-    monkeypatch.setattr(server, "job", {**server.job, "status": "running"})
-    assert json.loads(ask("/api/job")[1])["status"] == "running"
+    reply, asking = server.call, threading.Event()
+
+    def slow(url, **more):
+        asking.set()
+        time.sleep(0.2)
+        return reply(url, **more)
+
+    monkeypatch.setattr(server, "call", slow)
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    visitor = threading.Thread(target=server.out_of_credit)
+    visitor.start()
+    assert asking.wait(5)
+    assert server.start_case(ORDER)[0] == 503
+    visitor.join()
+    assert len(asked) == 2  # both used the same answer
+
+
+def test_the_front_page_and_deploys_never_wait_for_openrouter(ask, monkeypatch):
+    asked = balance(monkeypatch, 0.22, 45)
+    assert ask("/api/job")[0] == ask("/api/cases")[0] == 200
     assert asked == []
 
 
@@ -500,11 +518,15 @@ def test_a_top_up_reopens_orders_and_an_unreadable_balance_never_closes_them(mon
     balance(monkeypatch, 20, 45)
     assert server.out_of_credit()  # still the answer from a moment ago
     assert not server.out_of_credit(max_age=0)
+    balance(monkeypatch, 0.22, 45)
+    assert server.out_of_credit(max_age=0)
     monkeypatch.setattr(server, "call", lambda *_, **__: ({"error": "no"}, {}))
     assert not server.out_of_credit(max_age=0)
 
 
 def test_a_case_that_fails_for_lack_of_credit_says_so(monkeypatch):
+    balance(monkeypatch, 20, 45)
+    assert not server.out_of_credit()  # there was enough when the case started
     balance(monkeypatch, 0.22, 45)
     write(monkeypatch, [])
     assert (server.job["status"], server.job["reason"]) == ("failed", "credit")

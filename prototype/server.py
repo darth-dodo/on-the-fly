@@ -292,25 +292,29 @@ def solve(c):
 
 CASE_COST = 0.5  # dollars. An attempt costs about 0.42 on average
 credit = {"checked": 0, "out": False}
+checking = (
+    threading.Lock()
+)  # guards credit. Everyone waits for one answer, so no order slips past it
 
 
 def out_of_credit(max_age=60):
     """True when OpenRouter's credit or the key's own limit cannot pay for a case. False when nobody can tell."""
-    if time.time() - credit["checked"] >= max_age:
-        credit["checked"] = time.time()  # first, so other visitors do not ask as well
-        key = os.environ.get("OPENROUTER_API_KEY")
-        headers = {"Authorization": "Bearer " + key} if key else {}
-        try:
-            account = call(OPENROUTER + "/credits", headers=headers, timeout=5)[0]["data"]
-            limit = call(OPENROUTER + "/key", headers=headers, timeout=5)[0]["data"]
-            left = [account["total_credits"] - account["total_usage"]]
-            if limit["limit_remaining"] is not None:
-                left.append(limit["limit_remaining"])
-            credit["out"] = min(left) < CASE_COST
-        except Exception as error:
-            log("credit check:", repr(error))
-            credit["out"] = False
-    return credit["out"]
+    with checking:
+        if time.time() - credit["checked"] >= max_age:
+            key = os.environ.get("OPENROUTER_API_KEY")
+            headers = {"Authorization": "Bearer " + key} if key else {}
+            try:
+                account = call(OPENROUTER + "/credits", headers=headers, timeout=3)[0]["data"]
+                limit = call(OPENROUTER + "/key", headers=headers, timeout=3)[0]["data"]
+                left = [account["total_credits"] - account["total_usage"]]
+                if limit["limit_remaining"] is not None:
+                    left.append(limit["limit_remaining"])
+                credit["out"] = min(left) < CASE_COST
+            except Exception as error:
+                log("credit check:", repr(error))
+                credit["out"] = False
+            credit["checked"] = time.time()
+        return credit["out"]
 
 
 def keep_awake(*args):
@@ -691,9 +695,10 @@ class Handler(BaseHTTPRequestHandler):
                 now = job
             hidden = ("id", "title") if now.get("who") == "link" else ()
             shown = {key: value for key, value in now.items() if key not in hidden}
-            # Not while a case runs: a slow answer here could let a deploy restart in the middle of it.
-            shown["outOfCredit"] = now["status"] != "running" and out_of_credit()
             return self.reply(200, shown)
+        # Apart from the job, because the front page and deploys must not wait for OpenRouter.
+        if url == "/api/credit":
+            return self.reply(200, {"outOfCredit": out_of_credit()})
         if url == "/api/live":
             return self.live()
         if (one := ONE_CASE.fullmatch(url)) and (CASES / f"{one[1]}.json").is_file():

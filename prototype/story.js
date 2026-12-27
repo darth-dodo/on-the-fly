@@ -70,7 +70,7 @@
     $("link").hidden = !id || job.who !== "link";
     $("link").textContent = $("take").href;
     $("meanwhile").hidden = job.status !== "running";
-    $("again").hidden = job.status === "running" || !!job.outOfCredit;
+    $("again").hidden = job.status === "running" || job.reason === "credit";
     if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
   }
 
@@ -139,10 +139,11 @@
   });
 
   ticket();
-  api("job").then((job) => {
+  api("job").then(async (job) => {
     if (job.status === "running") return watch();
-    button.disabled = job.outOfCredit;
+    const { outOfCredit } = await api("credit").catch(() => ({})); // the server checks again on every order
+    button.disabled = !!outOfCredit;
     // At the top as well, so nobody fills in the form first.
-    if (job.outOfCredit) $("intro").textContent = $("problem").textContent = NO_CREDIT;
+    if (outOfCredit) $("intro").textContent = $("problem").textContent = NO_CREDIT;
   }, () => { $("problem").textContent = "nod can't be reached right now."; });
 })();

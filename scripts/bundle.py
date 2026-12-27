@@ -5,7 +5,7 @@ imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode()
 old='src: "assets/" + file + ".jpg"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file]')
 def js(s): return s.replace('</script','<\\/script')
-for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):
+for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('score.js',(P/'score.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):
     h,n=re.subn(r'<script[^>]*src="(?:\./)?'+re.escape(name)+r'"[^>]*></script>',lambda m:'<script>\n'+js(body)+'\n</script>',h); assert n==1,name
 made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('draft-') for c in [json.loads(f.read_text())] if c.get('order',{}).get('who')!='link']
 h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(globalThis.CASE, ...'+js(json.dumps(made))+');</script>')

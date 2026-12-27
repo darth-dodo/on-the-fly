@@ -296,6 +296,7 @@ def ask():
         "/story",
         "/story.js",
         "/game.js",
+        "/score.js",
         "/case.js",
         "/assets/title.jpg",
         "/api/cases",

@@ -9,7 +9,7 @@ run: ## Run the game at http://localhost:8080
 
 test: ## Run all tests (Python and JavaScript)
 	uv run pytest -q
-	node --test tests/game.test.mjs
+	node --test tests/*.test.mjs
 
 lint: ## Check style without changing files
 	uv run ruff check .

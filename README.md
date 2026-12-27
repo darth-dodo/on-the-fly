@@ -86,6 +86,10 @@ fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/prototype/hide
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 
+## Versions
+
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. A pull request adds its lines as a file in [changelog.d](changelog.d/README.md), and the `release-manager` skill collects them into a version, a tag and a GitHub release. Merging deploys, with or without a release.
+
 ## How it is deployed
 
 Everything runs on one Fly Sprite. The game is a Sprite service on port 8080, the only public part. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`, which shares its workspace folder with the game. A second service, `scripts/nod_gateway.py`, lets nod's server container, and not its browser, use the OpenRouter connector.

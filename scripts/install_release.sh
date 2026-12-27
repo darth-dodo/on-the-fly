@@ -38,7 +38,7 @@ go_back() {
 
 case $1 in
   --done) rm -f "$pause"; exit 0 ;;
-  --back) trap 'rm -f "$pause"' EXIT; go_back; exit 0 ;;
+  --back) touch "$pause"; trap 'rm -f "$pause"' EXIT; go_back; exit 0 ;;
 esac
 
 commit=$1
@@ -54,7 +54,11 @@ kill $trial
 # A restart would throw away a case that is being written. The writer gives up after about half an hour.
 # Pausing orders before looking means no case can start between the look and the restart.
 tries=0
-while touch "$pause"; curl -s -m 5 "localhost:$live/api/job" | grep -q '"running"'; do
+busy() { # a game that is up but does not say what it is doing counts as busy
+  job=$(curl -sf -m 5 "localhost:$live/api/job") || { curl -sf -m 5 -o /dev/null "localhost:$live/health"; return; }
+  case $job in *'"running"'*) ;; *) return 1 ;; esac
+}
+while touch "$pause"; busy; do
   rm -f "$pause"
   tries=$((tries + 1))
   [ $tries -le 120 ] || { echo "A case has been running for 40 minutes. Nothing was changed."; exit 1; }
@@ -66,7 +70,8 @@ rm -rf previous && mkdir previous
 tar -C on-the-fly --exclude=./prototype/cases --exclude=./prototype/assets --exclude=./prototype/.art \
   --exclude=./prototype/deploying -c . | tar -C previous -x
 if put incoming && healthy "$live" "$commit" 30; then
-  trap - EXIT # orders stay paused until deploy.sh has checked the public site
+  touch "$pause" # orders stay paused until deploy.sh has checked the public site
+  trap - EXIT
   echo "Installed: $commit"
 else
   echo "Unhealthy, going back to the previous version"

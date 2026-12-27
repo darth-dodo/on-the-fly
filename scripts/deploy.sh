@@ -10,8 +10,12 @@ commit=$(git rev-parse HEAD)
 
 # Two merges close together can finish their checks in the wrong order.
 live=$(curl -s -m 10 "$site/health" | sed -n 's/.*"commit": "\([0-9a-f]\{40\}\)".*/\1/p')
-git fetch -q origin main 2> /dev/null || true
-if [ -n "$live" ] && [ "$live" != "$commit" ] && git merge-base --is-ancestor "$commit" "$live" 2> /dev/null; then
+git fetch -q origin main || echo "Could not fetch main"
+if [ -n "$live" ] && ! git cat-file -e "$live" 2> /dev/null; then
+  echo "The live version, $live, is not in this repo, so it may be newer. Nothing was changed."
+  exit 1
+fi
+if [ -n "$live" ] && [ "$live" != "$commit" ] && git merge-base --is-ancestor "$commit" "$live"; then
   echo "A newer version, $live, is already live. Nothing was changed. To go back, revert the newer commit."
   exit 0
 fi

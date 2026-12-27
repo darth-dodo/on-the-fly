@@ -66,6 +66,7 @@ class Sprite:
             "LIVE_PORT": str(port),
             "SPARE_PORT": str(free_port()),
             "SITE": self.site,
+            "CHECK_SECONDS": "1",
         }
         self.git("init", "-q", "-b", "main")
         self.first = self.commit()
@@ -173,6 +174,88 @@ def test_a_version_that_fails_only_when_live_is_rolled_back(sprite):
     assert "The previous version is live again" in done.stdout
     assert sprite.version() == sprite.first
     assert sprite.open_and_safe()
+
+
+@pytest.mark.parametrize("fault", ["wrong commit", "missing script", "no cases"])
+def test_a_public_site_that_only_half_works_is_rolled_back(sprite, fault):
+    """The game is healthy on the Sprite, but the public check must notice what a player would."""
+    server = {
+        "wrong commit": (
+            '"commit": COMMIT',
+            '"commit": COMMIT if "x-public" not in self.headers else "0"',
+        ),
+        "missing script": (
+            "name = PAGES.get(url, url[1:])",
+            'name = PAGES.get(url, url[1:].replace("score.js", "gone"))',
+        ),
+        "no cases": (
+            "return self.reply(200, [c for c in saved_cases() if listed(c)])",
+            "return self.reply(200, [])",
+        ),
+    }[fault]
+    sprite.commit(broken=server)
+    if fault == "wrong commit":  # only visitors from outside get the wrong answer
+        curl = sprite.home.parent / "tools/curl"
+        curl.write_text(
+            '#!/bin/sh\ncase "$*" in *http://*) exec /usr/bin/curl -H "x-public: 1" "$@" ;; esac\nexec /usr/bin/curl "$@"\n'
+        )
+        curl.chmod(0o755)
+    done = sprite.deploy()
+    assert done.returncode != 0
+    assert "The public site does not work" in done.stdout
+    assert sprite.version() == sprite.first
+    assert sprite.open_and_safe()
+
+
+def test_orders_stay_paused_until_the_public_site_is_checked(sprite):
+    """Also when the pause has run out by the time the deploy goes back."""
+    seen = sprite.home / "paused-at-restart"
+    tool = sprite.home.parent / "tools/sprite-env"
+    pause = sprite.live / "prototype/deploying"
+    tool.write_text(
+        tool.read_text().replace(
+            "echo restart", f'[ -e "{pause}" ] && echo yes >> "{seen}"\necho restart', 1
+        )
+    )
+    check = sprite.repo / "scripts/check_site.sh"
+    check.write_text(
+        check.read_text().replace(
+            "set -u\n", f'set -u\n[ -e "{pause}" ] && echo yes >> "{seen}"\nrm -f "{pause}"\n', 1
+        )
+    )
+    sprite.commit()
+    assert sprite.deploy(SITE=f"http://localhost:{free_port()}").returncode != 0
+    # at the restart, at the public check, and at the restart that goes back
+    assert seen.read_text().split() == ["yes"] * 3
+    assert sprite.open_and_safe()
+
+
+def test_a_game_that_does_not_say_what_it_is_doing_is_not_restarted(sprite):
+    server = sprite.live / "prototype/server.py"
+    text = server.read_text()
+    broken = text.replace(
+        'if url == "/api/job":\n',
+        'if url == "/api/job" and time.time() < UNTIL:\n            return self.reply(500, {})\n        if url == "/api/job":\n',
+        1,
+    )
+    server.write_text(broken.replace("job = {", "UNTIL = time.time() + 3\njob = {", 1))
+    sprite.restart()
+    began = time.time()
+    sprite.commit()
+    done = sprite.deploy()
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "Waiting for a case to be finished" in done.stdout
+    assert time.time() - began > 2
+
+
+def test_an_unknown_live_version_is_not_replaced(sprite):
+    (sprite.live / "prototype/commit.txt").write_text("a" * 40)
+    sprite.restart()
+    sprite.commit()
+    done = sprite.deploy()
+    assert done.returncode != 0
+    assert "may be newer" in done.stdout
+    assert sprite.version() == "a" * 40
 
 
 def test_a_version_the_public_cannot_reach_is_rolled_back(sprite):

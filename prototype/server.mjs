@@ -20,6 +20,8 @@ const PER_DAY = Number(process.env.CASES_PER_DAY ?? 3);
 // A theme file holds a brief for nod and fixed fields the game sets itself.
 const THEME = process.env.CASE_THEME && JSON.parse(await fs.readFile(process.env.CASE_THEME, "utf8"));
 const GANG = ["ines", "bruno", "odette", "casper", "mina"];
+// A Sprite sleeps when nobody is connected. Elsewhere this command does not exist, and nothing happens.
+const keepAwake = (...args) => run("sprite-env", ["keep-awake", ...args]).catch(() => {});
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const sum = (list) => list.reduce((total, n) => total + n, 0);
 
@@ -163,23 +165,31 @@ async function builtIn() {
 }
 
 /** Everything that makes a draft unfair, as sentences nod can act on. */
-async function problemsWith(c, file) {
+export async function problemsWith(c, file) {
   Object.assign(c, THEME?.set);
   try { balanceHours(c); } catch (error) { return [error.message]; }
   await fs.writeFile(file, JSON.stringify(c, null, 2));
+  let failed = [];
   try { await run(process.execPath, [path.join(HERE, "check_case.mjs"), file]); }
   catch (error) {
-    const failed = (error.stdout ?? "").split("\n").filter((line) => line.startsWith("FAIL"));
-    return failed.length ? failed : ["The case does not have the JSON shape in the brief."];
+    failed = (error.stdout ?? "").split("\n").filter((line) => line.startsWith("FAIL"));
+    if (!failed.length) return ["The case does not have the JSON shape in the brief."];
   }
   job.stage = "A second AI is trying to solve it";
-  return judge(c, await solve(c));
+  // nod gets one repair, so it needs the solver's problems together with the failed rules.
+  try { return [...failed, ...judge(c, await solve(c))]; }
+  catch (error) {
+    if (!failed.length) throw error; // an unsolved case must never count as fair
+    console.error("solver:", error);
+    return failed;
+  }
 }
 
 async function makeCase(id) {
   const draft = path.join(CASES, `draft-${id}.json`);
   const stage = (text) => { job.stage = text; console.log(new Date().toISOString(), text); };
   try {
+    await keepAwake("--for", "1h");
     const known = [...await builtIn(), ...await savedCases()];
     const pool = GANG.filter((g) => g !== known.at(-1).thief);
     const file = `case-${id}.json`;
@@ -214,7 +224,7 @@ async function makeCase(id) {
     job = { status: "failed", stage: error.message === "unfair twice"
       ? "This case was not fair enough to play, so it was thrown away. Try another."
       : "The case could not be written. Try again in a while." };
-  } finally { await fs.rm(draft, { force: true }); }
+  } finally { await fs.rm(draft, { force: true }); await keepAwake("--release"); }
 }
 
 async function startCase() {

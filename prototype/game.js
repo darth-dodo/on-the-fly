@@ -182,7 +182,14 @@
           CASES.filter((other) => other !== C).map((other) =>
             el("button", { onclick: () => { C = other; titleScreen(); } }, "Switch to: " + other.title)),
           job && el("button", { id: "new-case", disabled: job.busy, onclick: newCase }, "Write a new case"),
-          job && el("p", { id: "job", class: "job", role: "status" }, job.text))));
+          job && el("p", { id: "job", class: "job", role: "status" }, job.text),
+          el("p", { class: "credit" }, "New cases are researched and written by ",
+            creditLink("https://github.com/n8n-io/nod", "nod"), ", the open source personal agent from ",
+            creditLink("https://n8n.io", "n8n"), "."))));
+  }
+
+  function creditLink(href, name) {
+    return el("a", { href, target: "_blank", rel: "noopener" }, name, el("span", { class: "sr" }, " (opens in a new tab)"));
   }
 
   function timeBar() {

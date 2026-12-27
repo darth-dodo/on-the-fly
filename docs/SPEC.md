@@ -2,7 +2,7 @@
 
 Status: draft, 27 December 2026. Target: Fly.io Hack-mas 2026, which closes Saturday 2 January 2027 at 09:00 Berlin time.
 
-Each requirement is marked **Built** (works and was tested on a Mac), **Partial** or **Planned**. Nothing here has run end to end on a Sprite yet. This file contains no spoilers.
+Each requirement is marked **Built** (works and was tested on a Mac), **Partial** or **Planned**. The game is live at https://on-the-fly-canvf.sprites.app, on a Fly Sprite, and one new case has been written there from start to finish. This file contains no spoilers.
 
 # Part 1: Product
 
@@ -41,7 +41,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
 | P9 | Generated cases are good enough to publish without a person editing them | **Not met**, see below |
-| P10 | The game and nod run on a Fly Sprite | Planned |
+| P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, but a restart has not been tested |
 
 ### Content rules
 
@@ -58,7 +58,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | Blue Peacock Lantern | Haiku | Rejected twice. One clue replaced and about half the witness lines rewritten |
 | Starlight Lamp (1973 Bombay) | Haiku | Accepted, but routes did not name places, fruit was out of season and one picture was wrong. Mostly rewritten |
 
-The checks catch unfair cases. They do not catch flat, clumsy or anachronistic ones. Four cases is a small sample, but none was publishable untouched. The brief was tightened after each one, and those changes have not been tested.
+The checks catch unfair cases. They do not catch flat, clumsy or anachronistic ones. Two later attempts on the Sprite, also with Haiku, are not in the table: one was rejected on both drafts, and one was accepted after a repair but has not been read for quality. Four cases is a small sample, but none was publishable untouched. The brief was tightened after each one, and those changes have not been tested.
 
 **Proposed bar:** three cases in a row that a person would publish with no edits. If Haiku cannot reach it, move nod to Sonnet and keep the cheap pictures.
 
@@ -89,6 +89,8 @@ game.js                  |   ^                            |
                          +--> cases/<id>.json
 ```
 
+On the Sprite, nod reaches the connector through a small bridge, `scripts/nod-gateway.mjs`.
+
 nod is the writer. It never runs game code, and the server never runs anything nod wrote: a case is parsed as JSON and checked. The page plays cases with no AI involved.
 
 ## Files
@@ -104,6 +106,8 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/cases/` | Generated cases |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
+| `scripts/nod-gateway.mjs` | Lets nod's server container use the connector, which only the Sprite itself can reach |
+| `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
 ## Case format
 
@@ -122,9 +126,13 @@ One case at a time. The slowest recorded run took about six minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
 4. **Balance**: set travel times as near to nod's as the time rules allow.
 5. **Check** the 12 rules in code.
-6. **Solve**: a model from another company judges every route against every clue without seeing the answer.
-7. **Repair**: if step 4, 5 or 6 fails, nod gets the list of problems once. A second failure throws the case away.
+6. **Solve**: a model from another company judges every route against every clue without seeing the answer. This runs even if step 5 found problems, so nod hears about both together.
+7. **Repair**: if step 4, 5 or 6 finds problems, nod gets the full list once. The repaired draft goes through steps 4 to 6 again, and a second failure throws the case away.
 8. **Paint** the stops, then **save**. A picture failure does not lose the case.
+
+The solver is skipped when no fair travel times exist or the JSON has the wrong shape. If the solver cannot be reached, a draft that also broke a rule still goes to repair. Otherwise the run fails, so an unsolved case is never saved.
+
+Sending nod the rule and solver problems together is new. It has a unit test but has not been tried in a live run.
 
 ### Fairness rules
 
@@ -146,6 +154,10 @@ One case at a time. The slowest recorded run took about six minutes.
 
 `NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `CASE_THEME`, `CASES_PER_DAY` (3), `PORT` (8080), `HOST` (127.0.0.1).
 
+On the Sprite, `OPENROUTER_BASE_URL` is the connector's gateway address plus `/v1`, `OPENROUTER_API_KEY` is set but empty, `NOD_DATA_ROOT` is `/home/sprite/nod-data` and `CASES_PER_DAY` is 3. The key must be set, even if empty, or `make_art.py` looks for one in a file.
+
+`scripts/nod-gateway.mjs` has its own settings: `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1) and `PORT` (4311).
+
 nod ignores a changed `LLM_MODEL` after its first start. Change its model in the app or with `PUT /api/models/selection`.
 
 ## Models and cost
@@ -156,40 +168,41 @@ nod ignores a changed `LLM_MODEL` after its first start. Change its model in the
 | Solving | `openai/gpt-6-luna` | Under 1 cent |
 | Pictures | `meta/muse-image-2` | 1 cent each, 5 or 6 a case |
 
-A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $5 a month in nod, $5 in total for pictures, three cases a day, and $5 a month of Fly usage on the Sprite.
+A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 a month in nod, $5 in total for pictures, three cases a day, and $5 a month of Fly usage on the Sprite.
 
 ## Security
 
-- No AI provider key is stored in the repo or on the Sprite. nod's own generated passwords are in a private file on the Sprite. On a Mac, keys are read from a neighbouring project at launch. On the Sprite, the connector adds them.
+- No AI provider key is stored in the repo or on the Sprite. nod's own generated passwords are in a private file on the Sprite, and its login token is copied to another, `/home/sprite/nod-data/access-key`, so the game can sign in to nod. On a Mac, keys are read from a neighbouring project at launch. On the Sprite, the connector adds them. It works only for Sprites whose names start with `on-the-fly`.
+- The bridge accepts only nod's outbound network and plain `/v1/` paths. In a test on the Sprite, nod's server container could use it, the browser container got a 403 and the workspace container was refused.
 - nod reads the open web, so its output is treated as untrusted. It is parsed, checked, size limited and shown as text, never as HTML.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
-- `X-New-Case` stops other websites from starting a case. It does not stop a visitor, so the daily limit is the only cap on public use.
+- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so the cap on public use is three attempts a day, shared by everyone. Failed attempts count, and the day changes at midnight UTC.
 - nod's own page must never be public. Only the game's port is.
 
 ## Running on the Sprite
 
-Done: private Sprite created with 8 CPUs and 8 GB of memory, $5 limit set, Docker installed, commands confirmed to work inside a non-root container, and nod built and started with its self-host setup. All six containers run, using about 470 MB together when idle.
+The Sprite is `on-the-fly`, with 8 CPUs and 8 GB of memory. State on 27 December 2026:
+
+- **Game**: Sprite service `http`, running `node server.mjs` on port 8080. Public at https://on-the-fly-canvf.sprites.app.
+- **Bridge**: Sprite service `nod-gateway`, running `scripts/nod-gateway.mjs`. nod uses it as an OpenAI compatible endpoint with `anthropic/claude-haiku-5.5`.
+- **nod**: its self-host compose file plus `scripts/nod-sprite.compose.yaml`. All six containers run, using about 470 MB together when idle.
+- **Pictures**: ffmpeg is installed for `make_art.py`.
+
+Two cases have been attempted there. The first ran for about four minutes and cost about 8 cents. nod, the bridge, the shared folder, the rule checks and the solver all worked, and the Sprite stayed awake. The case was rejected: the first draft broke a coded rule, and the second had a decoy that fit both place clues. The pipeline change above is the response to that run. The second, started by a visitor before that change went live, passed after one repair and got all five pictures.
+
+Settled: the game reads nod's files through a shared folder, and `server.mjs` asks the Sprite to stay awake for up to an hour while a case is written.
 
 Left to do:
 
-1. The owner adds the OpenRouter connector in the Fly dashboard, for this Sprite only.
-2. Point nod, the solver and the pictures at the connector's address.
-3. Start the game as a Sprite service and write one case there.
-4. Restart the Sprite and confirm that nod, the game and the saved cases come back.
-5. Decide on public access, then switch it on.
+1. Restart the Sprite and confirm that nod, the bridge, the game and the saved cases come back.
 
-Unknowns to settle on the way:
+Still unknown:
 
-- **Reading nod's files.** Self-hosted nod keeps its workspace in a Docker volume, which the server cannot read as an ordinary user. It needs a shared folder or nod's own API.
-- **Pictures through the connector.** The script has only run with a real key.
-- **Memory.** nod's default limits add up to more than 7 GB of the Sprite's 8 GB. They are ceilings, and idle use is far lower, but a working nod has not been measured there.
-- **Idle pausing.** A Sprite pauses when idle. A four minute job with no open page may be paused partway.
-
-If nod cannot run there, Claude Code, which is already on the Sprite, can write cases from the same brief. The checks stay the same.
+- **Memory.** About 7.0 of 8 GB was in use after each run. Whether that is enough room for repeated runs is not known.
 
 ## Tests
 
-Run `node --test` in `prototype/`: 15 tests for the rules, clock, balancing, judging and API. Check a case with `node check_case.mjs cases/<id>.json`.
+Run `node --test` in `prototype/`: 16 tests for the rules, clock, balancing, checking, judging and API. Check a case with `node check_case.mjs cases/<id>.json`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 
@@ -197,14 +210,18 @@ Known gaps: no automated browser test, no Safari, Firefox, real phone or screen 
 
 | When | What |
 |---|---|
-| 27 to 28 December | nod and the game on the Sprite, first case written there |
+| 27 to 28 December | nod and the game on the Sprite (done), first case completed there (done), restart test (open) |
 | 29 December | Quality: test the tightened brief, choose Haiku or Sonnet |
-| 30 December | Phone, keyboard and other browser checks. Limits for public use |
+| 30 December | Phone, keyboard and other browser checks |
 | 31 December | Demo, description, credits and code link |
 | 1 January | Submit, with a day to spare |
 
+## Decisions made
+
+- The site is public.
+- Visitors can press New case. Three a day are shared by everyone, and finished cases are always playable.
+
 ## Decisions needed
 
-1. **Can visitors press New case?** Recommendation: yes, with three cases a day shared by everyone and the finished cases always playable.
-2. **Haiku or Sonnet for writing?** Recommendation: test the tightened brief on Haiku first, then decide against the P9 bar.
-3. **Can players choose a theme?** Recommendation: a short fixed list after the Sprite works. Free text would let strangers write instructions for nod.
+1. **Haiku or Sonnet for writing?** Recommendation: test the tightened brief on Haiku first, then decide against the P9 bar.
+2. **Can players choose a theme?** Recommendation: a short fixed list after the Sprite works. Free text would let strangers write instructions for nod.

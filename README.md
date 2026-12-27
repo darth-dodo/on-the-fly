@@ -1,0 +1,70 @@
+# On the Fly
+
+A browser detective game. You chase a thief from place to place by questioning witnesses, working out where the thief went next, and naming the right suspect before time runs out. An AI agent researches and writes new cases.
+
+**Play it: https://on-the-fly-canvf.sprites.app**
+
+Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Anyone can press **New case**, but only three a day can be started, shared by all visitors.
+
+**State on 27 December 2026:** the game is live and public. Two new cases have been attempted on the Sprite. The first was turned down as unfair. The second passed every check after one repair, was painted, and can be played. The older cases were written on a Mac, and several were edited by hand.
+
+## How a case gets written
+
+1. **[nod](https://github.com/n8n-io/nod)**, n8n's open source personal agent, researches the places on the public web and writes the case as a JSON file.
+2. **Code** sets fair travel times and checks 12 rules, for example that no clue names the next stop.
+3. **A solver from another company** judges every route against the clues, without being told the answer. nod writes with a Claude model and the solver is an OpenAI model, so the writer does not mark its own work.
+4. If there are problems, nod gets one chance to fix them. A second failure throws the case away.
+5. **An image model** paints each stop. If a picture fails, the case still plays.
+
+Playing a case uses no AI. The checks catch unfair cases, not dull ones: see the open quality problem in the [spec](docs/SPEC.md).
+
+## Why a Sprite
+
+- nod needs a real computer: it runs as several Docker containers, including a browser. The Sprite runs those and the game side by side.
+- The game reads the file nod saves straight from a shared folder.
+- A Sprite pauses when idle. The game asks it to stay awake while a case is being written.
+- The OpenRouter key stays in a Sprite connector, so no AI provider key is stored on the machine.
+
+## Run it locally
+
+**Just play.** Open `prototype/index.html` in a browser. Two cases work with no server and no network.
+
+**Play all saved cases.** With Node installed, run this and open http://localhost:8080:
+
+```sh
+node prototype/server.mjs
+```
+
+**Write new cases.** This takes more setup, and the scripts assume the author's folder layout:
+
+- a working checkout of [nod](https://github.com/n8n-io/nod) in `../nod`, with Docker running and Node 24.21 or newer
+- `../cantastorie/.env` containing `OPENROUTER_API_KEY=...`. That is another project, used here only for the key
+- Python 3 and ffmpeg, for the pictures
+
+Then, in two terminals:
+
+```sh
+LLM_MODEL=anthropic/claude-haiku-5.5 ./run-nod.sh
+./run-game.sh
+```
+
+New cases cost real money on your OpenRouter account, roughly 10 to 20 cents each.
+
+## Tests
+
+```sh
+cd prototype
+node --test
+```
+
+To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py` from the repo root.
+
+## How it is deployed
+
+Everything runs on one Fly Sprite. The game is a Sprite service on port 8080, the only public part. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`, which shares its workspace folder with the game. A second service, `scripts/nod-gateway.mjs`, lets nod's server container, and not its browser, use the OpenRouter connector.
+
+Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
+
+## Credits
+
+Cases are researched and written by [nod](https://github.com/n8n-io/nod), made by [n8n](https://n8n.io).

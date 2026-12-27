@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import http from "node:http";
+import os from "node:os";
+import path from "node:path";
 import vm from "node:vm";
-import { balanceHours, handle, judge } from "./server.mjs";
+import { balanceHours, handle, judge, problemsWith } from "./server.mjs";
 
 const load = () => {
   const context = vm.createContext({});
@@ -39,6 +41,31 @@ test("judge passes a fair case and catches unfair or missing answers", () => {
   const noFit = answers(c); noFit[1].fits["Quebec City"] = [true, false];
   assert.equal(judge(c, noFit).length, 1);
   assert.ok(judge(c, null).length >= 4);
+});
+
+test("a draft reports failed rules and solver problems together", async (t) => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "case-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const check = (c) => problemsWith(c, path.join(dir, "draft.json"));
+  const twoFit = answers(load()); twoFit[0].fits.Havana = [true, true];
+  const solver = t.mock.method(globalThis, "fetch", async () => Response.json({ choices: [{ message: { content: JSON.stringify(twoFit) } }] }));
+  const untitled = () => ({ ...load(), title: "" });
+
+  const both = await check(untitled());
+  assert.equal(both.length, 2);
+  assert.match(both[0], /^FAIL .*title/);
+  assert.match(both[1], /Havana is a decoy/);
+
+  // Too malformed to solve: one problem, and the solver is not asked.
+  assert.equal((await check({ ...load(), cities: [] })).length, 1);
+  assert.equal(solver.mock.callCount(), 1);
+
+  // A solver that is down never hides failed rules, and never lets a draft pass.
+  solver.mock.mockImplementation(async () => { throw new Error("solver down"); });
+  const logged = t.mock.method(console, "error", () => {});
+  assert.deepEqual(await check(untitled()), [both[0]]);
+  assert.equal(logged.mock.callCount(), 1);
+  await assert.rejects(check(load()), /solver down/);
 });
 
 test("the server refuses cross-site starts and private files", async () => {

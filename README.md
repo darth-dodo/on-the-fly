@@ -78,7 +78,7 @@ GitHub Actions runs `make lint`, `make test` and `make browser` side by side on 
 
 A pause left behind by a broken deploy ends after 5 minutes. To go back to an older version, revert the newer commit. `tests/test_deploy.py` runs these scripts against a pretend Sprite.
 
-Every 6 hours, `scripts/watch_site.sh` checks the public address. If the site is down it opens one `bug` issue, comments on it while the outage lasts, and closes it when the site works again. It does not notice when the AI credit is low, because GitHub has no key to ask with.
+Once a day, GitHub runs `scripts/check_site.sh` against the public address. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 

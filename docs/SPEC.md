@@ -110,7 +110,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. New orders pause meanwhile and get `503` |
-| `scripts/watch_site.sh` | Runs `check_site.sh` every 6 hours from GitHub and keeps one `bug` issue about an outage |
+| `.github/workflows/watch.yml` | Runs `check_site.sh` once a day from GitHub. A failed run is the alarm |
 | `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 

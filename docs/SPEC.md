@@ -153,7 +153,8 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | Call | Result |
 |---|---|
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
-| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. With what nod says once a case has started |
+| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says once a case has started. |
+| `GET /api/credit` | `{"outOfCredit"}`: true when less than $0.50 of OpenRouter credit, or of the key's monthly limit, is left. Read at most once a minute. Orders then get `503`. False when the balance cannot be read |
 | `GET /api/live` | Server-sent events while a case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when nothing is running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |
 | `GET /api/case/<id>` | One case by its UUID, link-only ones included |
@@ -173,11 +174,11 @@ nod ignores a changed `LLM_MODEL` after its first start. Change its model in the
 
 | Job | Model | Cost |
 |---|---|---|
-| Writing | `anthropic/claude-haiku-5.5` | About 5 to 15 cents a case |
+| Writing | `anthropic/claude-haiku-5.5` | About 40 cents an attempt |
 | Solving | `openai/gpt-6-luna` | Under 1 cent |
 | Pictures | `meta/muse-image-2` | 1 cent each, 5 or 6 a case |
 
-A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 a month in nod, $5 in total for pictures, and $5 a month of Fly usage on the Sprite.
+An attempt has cost about 42 cents of AI on average (12 attempts in December 2026). Only 2 of them passed, so a playable case cost about $2.49. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 in total for pictures, and $5 a month of Fly usage on the Sprite. nod has no limit of its own there: it does not know the price of this model and counts its spending as $0.
 
 ## Security
 

@@ -13,6 +13,7 @@ LINES = {
         "done": ["Your case, detective. I know who did it, and I'm saying nothing."],
         "unfair": ["Two drafts, both unfair. I've binned it, and I'd rather not discuss it."],
         "error": ["Something broke, and for once it wasn't my prose. Try again in a while."],
+        "credit": ["I've used up my credit. It turns out reading for a living isn't free."],
     },
     "cosy": {
         "research": [
@@ -28,6 +29,7 @@ LINES = {
             "Neither draft was fair, and you deserve better. I've put it out with the recycling."
         ],
         "error": ["Oh dear, something has come unplugged. Do try again in a while."],
+        "credit": ["I've read right through my credit. Do help yourself to a finished case."],
     },
     "noir": {
         "research": [
@@ -41,5 +43,6 @@ LINES = {
         "done": ["It's on your desk, detective. I know the name. You won't get it from me."],
         "unfair": ["Two drafts. Both crooked. I burned them."],
         "error": ["The line went dead. Try again in a while."],
+        "credit": ["My credit's gone. The finished cases are in the drawer. Take one."],
     },
 }

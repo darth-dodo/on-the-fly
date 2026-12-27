@@ -48,7 +48,7 @@ LLM_MODEL=anthropic/claude-haiku-5.5 ./run-nod.sh
 ./run-game.sh
 ```
 
-New cases cost real money on your OpenRouter account, roughly 10 to 20 cents each.
+New cases cost real money on your OpenRouter account, about 40 cents an attempt, and an unfair case is thrown away.
 
 ## Tests
 

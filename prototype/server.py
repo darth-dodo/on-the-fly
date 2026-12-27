@@ -290,6 +290,33 @@ def solve(c):
         return None
 
 
+CASE_COST = 0.5  # dollars. An attempt costs about 0.42 on average
+credit = {"checked": 0, "out": False}
+checking = (
+    threading.Lock()
+)  # guards credit. Everyone waits for one answer, so no order slips past it
+
+
+def out_of_credit(max_age=60):
+    """True when OpenRouter's credit or the key's own limit cannot pay for a case. False when nobody can tell."""
+    with checking:
+        if time.time() - credit["checked"] >= max_age:
+            key = os.environ.get("OPENROUTER_API_KEY")
+            headers = {"Authorization": "Bearer " + key} if key else {}
+            try:
+                account = call(OPENROUTER + "/credits", headers=headers, timeout=3)[0]["data"]
+                limit = call(OPENROUTER + "/key", headers=headers, timeout=3)[0]["data"]
+                left = [account["total_credits"] - account["total_usage"]]
+                if limit["limit_remaining"] is not None:
+                    left.append(limit["limit_remaining"])
+                credit["out"] = min(left) < CASE_COST
+            except Exception as error:
+                log("credit check:", repr(error))
+                credit["out"] = False
+            credit["checked"] = time.time()
+        return credit["out"]
+
+
 def keep_awake(*args):
     # A Sprite sleeps when nobody is connected. Elsewhere this command does not exist, and nothing happens.
     if shutil.which("sprite-env"):
@@ -514,11 +541,12 @@ def make_case(case_id, order):
         log("done", case_id)
     except Exception:
         traceback.print_exc()
+        reason = "credit" if out_of_credit(max_age=0) else "error"
         job = {
             **job,
             "status": "failed",
-            "says": random.choice(LINES[order["mood"]]["error"]),
-            "reason": "error",
+            "says": random.choice(LINES[order["mood"]][reason]),
+            "reason": reason,
         }
     finally:
         finished.set()
@@ -557,6 +585,8 @@ def start_case(order):
     ):
         return 400, {"error": "Choose one answer from each list."}
     order = {name: order[name] for name in CHOICES}
+    if out_of_credit():
+        return 503, {"error": "nod is out of credit.", "outOfCredit": True}
     with starting:  # two clicks at once cannot both start
         if job["status"] == "running":
             return 409, {"error": "A case is already being written. You can watch it instead."}
@@ -666,6 +696,9 @@ class Handler(BaseHTTPRequestHandler):
             hidden = ("id", "title") if now.get("who") == "link" else ()
             shown = {key: value for key, value in now.items() if key not in hidden}
             return self.reply(200, shown)
+        # Apart from the job, because the front page and deploys must not wait for OpenRouter.
+        if url == "/api/credit":
+            return self.reply(200, {"outOfCredit": out_of_credit()})
         if url == "/api/live":
             return self.live()
         if (one := ONE_CASE.fullmatch(url)) and (CASES / f"{one[1]}.json").is_file():

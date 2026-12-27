@@ -84,7 +84,8 @@
     $("wait").hidden = false;
     $("heading").textContent = { queued: "Your case is in the queue", running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
     document.title = $("heading").textContent + " | On the Fly";
-    $("says").textContent = job.says;
+    $("says").textContent = job.says || "";
+    $("says").parentElement.hidden = !job.says; // the queue forgets the remarks of old cases
     $("stages").hidden = !waiting;
     $("stages").replaceChildren(...stages(job));
     $("take").hidden = waiting;
@@ -159,7 +160,7 @@
     try { job = await api("job/" + following); } catch (error) {
       if (error.gone) return location.replace("story"); // a very old case
       // A short network gap must not end the wait. The form is still there if this was the first try.
-      $("note").textContent = $("intro").textContent = "Lost touch with nod. Trying again.";
+      if (drawn !== "") $("note").textContent = $("intro").textContent = "Lost touch with nod. Trying again."; // read out once
       drawn = "";
       return setTimeout(watch, 5000);
     }
@@ -177,6 +178,8 @@
   async function order(button, choices) {
     allow(false); // at once, so a double click orders one case
     $("problem").textContent = "";
+    button.after($("sending"));
+    $("sending").textContent = "Sending your order.";
     try {
       const job = await api("new", {
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
@@ -192,16 +195,21 @@
       draw(job);
       watch();
     } catch (error) {
-      if (error.outOfCredit) return close(NO_CREDIT, "nod is out of credit.");
-      if (error.again) return closeUntil(error.again);
+      if (error.outOfCredit || error.again) {
+        if (error.again) closeUntil(error.again); else close(NO_CREDIT, "nod is out of credit.");
+        return $("finished").focus();
+      }
       button.after($("problem"));
-      $("problem").textContent = error.message;
+      $("problem").textContent = "gone" in error ? error.message // the server said no
+        : "The connection dropped, so nod may already be writing your case. Sending again could order a second one.";
       allow(true);
       button.focus();
-    }
+    } finally { $("sending").textContent = ""; }
   }
 
   const pick = (name) => form.elements[name][Math.floor(Math.random() * form.elements[name].length)].value;
+  // The second half of a double click on a link to this page must not order anything.
+  for (const one of buttons) one.addEventListener("click", (event) => { if (event.detail > 1) { event.preventDefault(); event.stopImmediatePropagation(); } });
   // Not a submit button: Enter in the form must send the player's own choices.
   $("surprise").addEventListener("click", () => order($("surprise"), { place: pick("place"), loot: "any", subject: "any", mood: pick("mood") }));
   form.addEventListener("submit", (event) => {
@@ -212,6 +220,7 @@
   // "Try again" brings the choices of the failed case along.
   const choices = new URLSearchParams(location.search);
   for (const input of form.querySelectorAll("input")) if (choices.get(input.name) === input.value) input.checked = true;
+  if (choices.has("place")) { $("choose").scrollIntoView(); $("choose").focus({ preventScroll: true }); }
   if (following) return void watch();
   let last;
   try { last = localStorage.getItem("following"); } catch { /* storage blocked */ }

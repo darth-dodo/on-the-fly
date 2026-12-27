@@ -118,6 +118,7 @@ summary::-webkit-details-marker { display: none; }
         <p id="intro">An AI agent called nod researches real places and writes a chase nobody has played yet.</p>
         <button id="surprise" class="cta" type="button" disabled>Surprise me</button>
         <p id="problem" class="problem" role="alert"></p>
+        <p id="sending" role="status"></p>
         <p id="usual">It usually takes four to six minutes. Your case is private: find it under "All mysteries".</p>
         <p id="going" hidden>nod is still on your last case. <a class="second">See how it is going</a></p>
         <a id="finished" class="second" href="./#mysteries" hidden>Play a finished case</a>
@@ -125,7 +126,7 @@ summary::-webkit-details-marker { display: none; }
       <img src="assets/how-write.jpg" alt="nod, a mustard yellow robot, types at a desk at night under a map of the world">
     </section>
     <section class="choose" aria-labelledby="choose">
-      <h2 id="choose">Or choose</h2>
+      <h2 id="choose" tabindex="-1">Or choose</h2>
       <div class="four">
         <fieldset>
           <legend>Where?</legend>
@@ -173,7 +174,7 @@ summary::-webkit-details-marker { display: none; }
   <img id="picture" src="assets/how-write.jpg" alt="nod, a mustard yellow robot, types at a desk at night under a map of the world">
   <div class="rest">
     <ol id="stages" class="stages"></ol>
-    <p id="note"></p>
+    <p id="note" role="status"></p>
     <details id="live" hidden>
       <summary><span class="show">Show nod's thoughts (spoils the case)</span><span class="hide">Hide nod's thoughts</span></summary>
       <ol id="thoughts" class="thoughts" aria-label="nod's thoughts, newest first" tabindex="0"></ol>

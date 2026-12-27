@@ -380,7 +380,47 @@ test("a failed case on the story page can be tried again with the same choices",
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(send(page)).toBeEnabled();
   expect(await chosen(page)).toEqual(CHOICES);
+  await expect(page.getByRole("heading", { name: "Or choose" })).toBeInViewport();
+  await expect(surprise(page)).not.toBeInViewport();
+  // The second half of a double click on "Try again" lands on this page, on whatever is under it.
+  for (const button of [surprise(page), send(page)]) {
+    await button.evaluate((one) => one.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2, bubbles: true, cancelable: true })));
+  }
+  await expect(send(page)).toBeEnabled();
   expect(orders).toEqual([]);
+});
+
+test("a slow order says it is being sent, and a lost answer that nod may be writing already", async ({ page }) => {
+  await openForOrders(page);
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? new Promise((_, lose) => { globalThis.lose = () => lose(new TypeError("Failed to fetch")); }) : real(path, options);
+  });
+  await page.goto("/story");
+  await surprise(page).click();
+  await expect(page.locator("#sending")).toHaveText("Sending your order.");
+  await page.evaluate(() => globalThis.lose());
+  await expect(page.locator("#problem")).toContainText("nod may already be writing your case");
+  await expect(page.locator("#sending")).toBeEmpty();
+  await expect(surprise(page)).toBeFocused();
+});
+
+test("an order refused for the day leads to a finished case", async ({ page }) => {
+  await openForOrders(page);
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "Enough.", again: 1798426800000 }, { status: 429 })) : real(path, options);
+  });
+  await page.goto("/story");
+  await send(page).click();
+  await expect(page.getByRole("link", { name: "Play a finished case" })).toBeFocused();
+});
+
+test("an old case without a remark does not show an empty one", async ({ page }) => {
+  await openForOrders(page, { id: 1, status: "done", title: "The Moonlit Accordion" });
+  await page.goto("/story?case=1");
+  await expect(page.getByRole("link", { name: "Take the case" })).toBeVisible();
+  await expect(page.getByText("nod says:")).toBeHidden();
 });
 
 test("when the day's cases are used up, the story page says until when and offers a finished one", async ({ page }) => {

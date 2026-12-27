@@ -48,5 +48,7 @@ else
   echo "Unhealthy, going back to the previous version"
   cp -R previous/. on-the-fly/
   restart
+  commit='"ok"' # any healthy version will do now
+  healthy 8080 30 && echo "The previous version is live again" || echo "THE GAME IS DOWN: the previous version is not answering either"
   exit 1
 fi

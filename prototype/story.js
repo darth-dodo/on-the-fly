@@ -18,7 +18,7 @@
     return body;
   }
 
-  const NO_CREDIT = "nod is out of credit, so it can't write new cases right now. The finished cases still play.";
+  const NO_CREDIT = "nod is out of credit and can't write new cases for now. There are finished ones ready to play.";
 
   /** The word on the board for one stage. */
   function stateOf(index, job) {

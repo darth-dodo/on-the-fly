@@ -132,9 +132,12 @@
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
-      localStorage.setItem("following", following = job.id);
-      history.replaceState(null, "", "story?case=" + job.id);
+      following = job.id;
+      history.replaceState(null, "", "story?case=" + job.id); // the only key to the case, so it comes first
+      try {
+        localStorage.setItem("following", job.id);
+        localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
+      } catch { /* storage blocked: the address still brings people back */ }
       draw(job);
       watch();
     } catch (error) {
@@ -145,7 +148,8 @@
 
   ticket();
   if (following) return void watch();
-  const last = localStorage.getItem("following");
+  let last;
+  try { last = localStorage.getItem("following"); } catch { /* storage blocked */ }
   if (last) api("job/" + last).then((job) => {
     $("going").hidden = !busy(job);
     $("going").querySelector("a").href = "story?case=" + last;

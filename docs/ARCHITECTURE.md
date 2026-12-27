@@ -361,7 +361,7 @@ The last two are files so that they also work between separate programs. The sys
 - **Visitors are not trusted.** They choose from fixed lists. Orders need the header `X-New-Case`, which stops other websites from ordering through a visitor's browser. It does not stop a person with a script. Only files that match `PUBLIC` are served.
 - **nod's output is not trusted.** nod reads the open web, and a page could try to steer it. `read_case` takes one file by name, skips links and ignores anything over 200 KB. The result is parsed as data and checked, never run. The browser shows it as text, never as HTML, and a content security policy lets pages load only our own files.
 - **Clues are not trusted by the solver either.** Its prompt says they are data, not instructions. Its answers are compared by code, in `judge`.
-- **Every ordered case is private: unlisted, not locked.** Their address contains a random id. Only the browser that ordered one gets it, and anyone with the link can play.
+- **Every ordered case is private: unlisted, not locked.** Its address contains a random id. Only the browser that ordered one gets it, and anyone with the link can play.
 - **There is no AI provider key on the machine or in the repo.** The connector adds it. The Sprite does hold nod's own passwords, including a login token that the game uses to talk to nod.
 
 ## Where the money goes

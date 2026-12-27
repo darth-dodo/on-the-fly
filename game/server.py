@@ -503,6 +503,8 @@ def summary():
 news = threading.Condition()
 told: dict[str, list] = {}  # case id to its lines, oldest first
 seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
+ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+CASE_FILE = re.compile(rf"(?:draft-|case-)*{ID}(?:\.json)?", re.I)
 PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
 
@@ -518,14 +520,15 @@ def overheard(item):
     """The two things the person who ordered may see. nod's events also hold our brief and file names, so nothing else passes."""
     tool = item.get("tool") or ""
     page = PAGE.fullmatch(tool)
-    if page:
+    if page and not CASE_FILE.search(tool):
         yield "doing", f"Reading {page[1]}"
     elif tool.startswith("Search"):
         yield "doing", "Searching the web"
     else:
         yield "doing", "Using its tools" if tool else "Thinking"
     if item.get("step"):
-        yield "thinking", " ".join(item["step"].split())[:200]
+        # nod may see the files of other cases, and an id is the key to a private one.
+        yield "thinking", CASE_FILE.sub("a case file", " ".join(item["step"].split()))[:200]
 
 
 def follow_nod(session, case_id, finished):
@@ -665,12 +668,11 @@ def make_case(case_id, order):
     try:
         keep_awake("--for", "1h")
         theme = PLACES[order["place"]]
-        if ready.is_file():
-            return finish(load(ready))
-        if accepted.is_file():
-            c = {**load(accepted), "order": order}  # a draft from an older version may be public
-            save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
-            return hang_pictures(c, theme, accepted, ready)
+        for saved in (ready, accepted):
+            if saved.is_file():
+                c = {**load(saved), "order": order}  # one from an older version may be public
+                save(saved, json.dumps(c, indent=2, ensure_ascii=False))
+                return finish(c) if saved == ready else hang_pictures(c, theme, accepted, ready)
         if not step:
             at("research")
             if out_of_credit():  # it may have run out while this case was waiting
@@ -799,7 +801,7 @@ TYPES = {
 }
 # Written by scripts/deploy.sh.
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
-ONE_CASE = re.compile(r"/api/(case|job|live)/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
+ONE_CASE = re.compile(rf"/api/(case|job|live)/({ID})")
 PAGES = {"/": "index.html", "/story": "story.html"}
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
@@ -889,9 +891,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.live(case_id)
             if case_id in hidden(CASES):
                 return self.reply(404, {"error": "Not found"})
-            if kind == "job" and case_id in jobs:
-                return self.reply(200, job_of(case_id))
             file = CASES / f"{case_id}.json"
+            if kind == "job" and case_id in jobs:
+                job = job_of(case_id)
+                if job["status"] != "done" or file.is_file():  # it may have been deleted
+                    return self.reply(200, job)
             if file.is_file():
                 c = load(file)
                 # The queue forgets old jobs, but whoever ordered the case still finds it.

@@ -553,6 +553,9 @@ def test_every_order_is_private_even_when_it_asks_to_be_public(ask, case, monkey
     server.jobs.clear()  # the queue file forgets old cases, but not the person who ordered one
     old = json.loads(ask(f"/api/job/{case_id}")[1])
     assert (old["status"], old["title"]) == ("done", case["title"])
+    server.jobs[case_id] = {"id": case_id, "status": "done"}
+    (server.CASES / f"{case_id}.json").unlink()  # deleted by hand
+    assert ask(f"/api/job/{case_id}")[0] == 404
 
 
 @pytest.mark.parametrize("status", ["queued", "running"])
@@ -567,11 +570,12 @@ def test_a_public_order_from_an_older_version_is_finished_as_a_private_one(monke
     assert started == [(case_id, {**ORDER, "who": "link"})]
 
 
-def test_a_draft_accepted_by_an_older_version_is_painted_as_a_private_case(case, monkeypatch):
+@pytest.mark.parametrize("name", ["draft-{}.json", "{}.json"])
+def test_a_case_saved_by_an_older_version_is_finished_as_a_private_one(case, monkeypatch, name):
     monkeypatch.setattr(server, "paint", lambda *_: None)
     case_id = str(uuid.uuid4())
     draft = {**case, "id": case_id, "made": 1, "order": {**ORDER, "who": "public"}}
-    (server.CASES / f"draft-{case_id}.json").write_text(json.dumps(draft))
+    (server.CASES / name.format(case_id)).write_text(json.dumps(draft))
     server.make_case(case_id, server.order_of(ORDER))
     (done,) = server.saved_cases()
     assert done["order"]["who"] == "link"
@@ -604,6 +608,17 @@ def test_the_person_who_ordered_hears_only_what_nod_does_and_thinks(tool, doing)
         ("doing", doing),
         ("thinking", "I'm stuck on the Porto leg"),
     ]
+
+
+def test_nods_words_never_hold_the_key_to_another_case():
+    other = str(uuid.uuid4())
+    step = f"I see case-{other}.json and {other.upper()} next to mine"
+    for tool in (f"Reading case-{other}.json", f"Reading {other}.example.com"):
+        said = list(server.overheard({**ITEM, "tool": tool, "step": step}))
+        assert said == [
+            ("doing", "Using its tools"),
+            ("thinking", "I see a case file and a case file next to mine"),
+        ]
 
 
 def test_nods_events_are_followed_for_this_case_only(monkeypatch):

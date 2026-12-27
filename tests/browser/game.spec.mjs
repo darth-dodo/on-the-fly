@@ -125,8 +125,10 @@ test("your own cases are listed for you, whatever their state, and for nobody el
     [id(3)]: { status: "running", place: "mumbai", step: "research" },
     [id(4)]: { status: "queued", place: "world", ahead: 2 },
   };
+  let down = id(4); // no answer about this one at first
   await page.route("**/api/job/*", (route) => {
     const one = route.request().url().split("/").at(-1);
+    if (one === down) return route.fulfill({ status: 200, body: "" });
     return route.fulfill({ json: { id: one, ...jobs[one] } });
   });
   const made = await (await page.request.get("/api/cases")).json();
@@ -141,9 +143,19 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   await page.clock.install();
   await page.goto("/#mysteries");
   const rows = page.locator(".yours li");
+  await expect(rows).toHaveText([/No answer/, /Being written/, /A private case/, /Could not be written/]);
+  down = "";
+  await page.clock.runFor(6000);
   await expect(rows).toHaveText([/2 ahead of yours.*Watch/, /Being written.*Watch/, /A private case.*Ready.*Play.*Copy link/, /Could not be written.*Try again/]);
   await expect(page.locator(".tiles").getByText("A private case")).toHaveCount(0);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+
+  // Something else changes: the keyboard stays on the same button.
+  await rows.nth(2).getByRole("button", { name: "Copy link" }).focus();
+  Object.assign(jobs[id(4)], { ahead: 1 });
+  await page.clock.runFor(6000);
+  await expect(rows.nth(0)).toContainText("1 ahead of yours");
+  await expect(rows.nth(2).getByRole("button", { name: "Copy link" })).toBeFocused();
 
   // One gets ready while the page is open. The keyboard stays on its row.
   await rows.nth(1).getByRole("link").focus();

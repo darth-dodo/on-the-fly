@@ -4,7 +4,7 @@ A browser detective game. You chase a thief from place to place by questioning w
 
 **Play it: https://on-the-fly-canvf.sprites.app**
 
-Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Anyone can commission a new one: pick Worldwide, Mumbai or Berlin, what was stolen and the mood. Only three a day can be started, shared by all visitors.
+Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Anyone can commission a new one: pick Worldwide, Mumbai or Berlin, what was stolen, what the clues are about and the mood. Only three a day can be started, shared by all visitors.
 
 **State on 27 December 2026:** the game is live and public. Two new cases have been attempted on the Sprite. The first was turned down as unfair. The second passed every check after one repair, was painted, and can be played. The older cases were written on a Mac, and several were edited by hand.
 
@@ -54,12 +54,22 @@ New cases cost real money on your OpenRouter account, roughly 10 to 20 cents eac
 
 ```sh
 make install   # needs uv
-make check     # lint and all tests
+make check     # lint and all tests, the same as CI
 ```
 
 The server is tested in Python. The game itself runs in the browser, so its rules are tested with Node.
 
 To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py` from the repo root.
+
+## Continuous integration and deployment
+
+GitHub Actions runs `make check` on every pull request. After a merge to `main` it runs the checks again and then `scripts/deploy.sh`, which:
+
+1. copies the commit to the Sprite and tries it on a spare port,
+2. waits if a case is being written, because a restart would lose it,
+3. installs it, checks `/health`, and goes back to the previous version if that fails.
+
+Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 
 ## How it is deployed
 

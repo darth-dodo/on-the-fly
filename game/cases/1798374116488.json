@@ -1,0 +1,321 @@
+{
+  "title": "The Ember Tortoise",
+  "stolen": "The Ember Tortoise",
+  "briefing": "The Ember Tortoise, a carved figurine and the museum's most valuable piece, vanished from its case on Monday night. Follow the thief across five cities and reach them before the trail goes cold.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ines",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A quiet strategist who rarely says where they are going next."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "A talkative cook with a loud laugh and a habit of late nights."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A stage singer who hums whenever they are nervous."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "A former deckhand who knows every tide table by heart."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "A careful reader who notices small details others miss."
+    }
+  ],
+  "cities": [
+    {
+      "id": "hobart",
+      "name": "Hobart",
+      "country": "Australia",
+      "arrival": "The trail starts in Hobart, Tasmania, where the air is cold and the ferries are full of commuters.",
+      "scene": "Mount Wellington rises above the Derwent River and the old waterfront warehouses of Hobart.",
+      "witnesses": [
+        {
+          "role": "hostel receptionist",
+          "hours": 2,
+          "says": "They asked which side of the road to walk on, then asked again twice.",
+          "kind": "place"
+        },
+        {
+          "role": "gift shop owner",
+          "hours": 3,
+          "says": "They bought a small carved kiwi from my shop and asked whether it was a real bird.",
+          "kind": "place"
+        },
+        {
+          "role": "bus driver",
+          "hours": 4,
+          "says": "Silver hair under a sun hat, and they asked me for the harbour bus twice.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "auckland",
+          "name": "Auckland",
+          "hours": 7
+        },
+        {
+          "to": "portmoresby",
+          "name": "Port Moresby",
+          "hours": 12,
+          "wrongLine": "The left-hand traffic clue fits Port Moresby, but the kiwi clue does not, since the kiwi is a bird endemic to New Zealand."
+        },
+        {
+          "to": "suva",
+          "name": "Suva",
+          "hours": 16,
+          "wrongLine": "The left-hand traffic clue fits Suva, but the kiwi clue does not, since the kiwi is a bird endemic to New Zealand."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "New Zealand, like Australia, drives on the left, and so do Papua New Guinea and Fiji.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "The kiwi is a flightless bird endemic to New Zealand.",
+          "url": "https://en.wikipedia.org/wiki/Kiwi_(bird)"
+        }
+      ]
+    },
+    {
+      "id": "auckland",
+      "name": "Auckland",
+      "country": "New Zealand",
+      "arrival": "Your flight touches down in Auckland, where the harbour smells of salt and rain.",
+      "scene": "The Sky Tower rises above the harbour and the volcanic hills of the city.",
+      "witnesses": [
+        {
+          "role": "ferry ticket seller",
+          "hours": 2,
+          "says": "They wanted a map of the Polynesian islands and asked whether the boat was crowded.",
+          "kind": "place"
+        },
+        {
+          "role": "stamp dealer",
+          "hours": 3,
+          "says": "They bought a stamp book with 1962 printed on the cover and would not say why.",
+          "kind": "place"
+        },
+        {
+          "role": "cafe waiter",
+          "hours": 4,
+          "says": "Ordered toast with pickles, then asked for a second jar of pickles to take away.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "apia",
+          "name": "Apia",
+          "hours": 8
+        },
+        {
+          "to": "nukualofa",
+          "name": "Nuku'alofa",
+          "hours": 14,
+          "wrongLine": "The Polynesia clue fits Nuku'alofa, but the 1962 clue does not, since Tonga regained its sovereignty in 1970."
+        },
+        {
+          "to": "papeete",
+          "name": "Papeete",
+          "hours": 12,
+          "wrongLine": "The Polynesia clue fits Papeete, but the 1962 clue does not, since French Polynesia is an overseas collectivity of France, not an independent country."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Samoa is a Polynesian island country, shown on maps centred on Polynesia.",
+          "url": "https://en.wikipedia.org/wiki/Samoa"
+        },
+        {
+          "fact": "Samoa became independent on 1 January 1962.",
+          "url": "https://en.wikipedia.org/wiki/Samoa"
+        }
+      ]
+    },
+    {
+      "id": "apia",
+      "name": "Apia",
+      "country": "Samoa",
+      "arrival": "Your flight lands in Apia, where the air is hot and damp and the bus stops sit under mango trees.",
+      "scene": "A white church with a tall spire stands among coconut palms above the bay of the town.",
+      "witnesses": [
+        {
+          "role": "hotel cleaner",
+          "hours": 2,
+          "says": "They packed slippers and asked whether guests had to leave their shoes at the door.",
+          "kind": "place"
+        },
+        {
+          "role": "money changer",
+          "hours": 3,
+          "says": "They asked me to change their dollars into crisp yen notes, for the city they were flying to, and counted them twice.",
+          "kind": "place"
+        },
+        {
+          "role": "tour guide",
+          "hours": 4,
+          "says": "Wore green gloves in thirty degree heat and refused to take them off for the photo.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "tokyo",
+          "name": "Tokyo",
+          "hours": 13
+        },
+        {
+          "to": "seoul",
+          "name": "Seoul",
+          "hours": 22,
+          "wrongLine": "The shoe clue fits Seoul, but the yen clue does not, since South Korea uses the won."
+        },
+        {
+          "to": "hanoi",
+          "name": "Hanoi",
+          "hours": 18,
+          "wrongLine": "The shoe clue fits Hanoi, but the yen clue does not, since Vietnam uses the dong."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "In Japan, shoes are taken off in an entryway called the genkan before entering the house.",
+          "url": "https://en.wikipedia.org/wiki/Tradition_of_removing_shoes_in_home"
+        },
+        {
+          "fact": "The Japanese yen is the official currency of Japan.",
+          "url": "https://en.wikipedia.org/wiki/Japanese_yen"
+        }
+      ]
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "country": "Japan",
+      "arrival": "The trail leads to Tokyo, where the trains run to the minute and the crowds never seem to thin.",
+      "scene": "Tokyo Tower glows over the dense rooftops of the city at dusk.",
+      "witnesses": [
+        {
+          "role": "ice cream vendor",
+          "hours": 2,
+          "says": "They asked for something cold and said their next stop never gets properly cold.",
+          "kind": "place"
+        },
+        {
+          "role": "music shop owner",
+          "hours": 3,
+          "says": "They tried a small four-string instrument and asked whether it was invented on an island.",
+          "kind": "place"
+        },
+        {
+          "role": "chess club organiser",
+          "hours": 4,
+          "says": "Beat me at chess twice, then asked which beach has the best sunset.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "honolulu",
+          "name": "Honolulu",
+          "hours": 8
+        },
+        {
+          "to": "manila",
+          "name": "Manila",
+          "hours": 12,
+          "wrongLine": "The weather clue fits Manila, but the ukulele clue does not, since the ukulele was developed in Hawaii."
+        },
+        {
+          "to": "bangkok",
+          "name": "Bangkok",
+          "hours": 14,
+          "wrongLine": "The weather clue fits Bangkok, but the ukulele clue does not, since the ukulele was developed in Hawaii."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Honolulu has a tropical climate with only slight seasons, and winter lows rarely fall far.",
+          "url": "https://en.wikipedia.org/wiki/Honolulu"
+        },
+        {
+          "fact": "The ukulele was developed in Hawaii in the 19th century.",
+          "url": "https://en.wikipedia.org/wiki/Ukulele"
+        }
+      ]
+    },
+    {
+      "id": "honolulu",
+      "name": "Honolulu",
+      "country": "United States",
+      "arrival": "You reach Honolulu, the final stop, where the thief has been seen close to the water.",
+      "scene": "Diamond Head crater rises above Waikiki Beach, with surfers in the warm shallows.",
+      "witnesses": [
+        {
+          "role": "hotel concierge",
+          "hours": 2,
+          "says": "Green gloves at the front desk, asking whether the last shuttle has gone. They are still in the lobby.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "surf shop clerk",
+          "hours": 3,
+          "says": "They bought sunscreen and asked which bench overlooks the bay. They sat there about ten minutes ago.",
+          "kind": "place"
+        },
+        {
+          "role": "parking attendant",
+          "hours": 4,
+          "says": "Silver hair under a cap, pacing near the car park. Said they were waiting for someone.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You tracked the thief to Honolulu and recovered the Ember Tortoise before the trail went cold.",
+  "lose": "The thief slipped away with the Ember Tortoise, and the trail ends somewhere over the Pacific.",
+  "wrongWarrant": "Your warrant named the wrong person, and the thief walked free while you chased a false lead.",
+  "id": 1798374116488
+}

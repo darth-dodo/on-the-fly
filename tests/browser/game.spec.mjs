@@ -286,7 +286,7 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
 test("the home page shows a real rejected case, and it fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const section = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "A case nod had to throw away" }) });
+  const section = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "A case that was thrown away" }) });
   await expect(section).toBeVisible();
   await expect(section.getByRole("heading", { level: 3 })).toHaveText(["nod writes a clue", "The other AI objects", "nod repairs it", "The case still fails"]);
   await expect(section.locator("blockquote")).toHaveText([

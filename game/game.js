@@ -232,7 +232,7 @@
       // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
       el("section", { class: "page rejected" },
         el("div", {},
-          el("h2", {}, "A case nod had to throw away"),
+          el("h2", {}, "A case that was thrown away"),
           el("p", {}, "This really happened, on 27 December 2026. nod was writing a case in Mumbai, and the right next stop was Marine Drive.")),
         el("ol", {},
           el("li", {}, el("h3", {}, "nod writes a clue"),

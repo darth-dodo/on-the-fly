@@ -406,15 +406,16 @@ def test_a_hidden_case_is_gone_until_it_is_shown_again(ask, case, who):
 
     def seen():
         listed = {str(c["id"]) for c in json.loads(ask("/api/cases")[1])}
-        return listed, ask(f"/api/case/{case_id}")[0]
+        return listed, ask(f"/api/case/{case_id}")[0], ask(f"/api/job/{case_id}")[0]
 
-    everything = ({old.stem, case_id} if who == "public" else {old.stem}, 200)
+    server.jobs[case_id] = {"id": case_id, "status": "done", "title": case["title"], **ORDER}
+    everything = ({old.stem, case_id} if who == "public" else {old.stem}, 200, 200)
     assert seen() == everything
     assert not (server.CASES / "cases.db").exists()  # looking must not create it
 
     for one in (case_id, old.stem, case_id):  # hiding twice is fine
         hide.main([one], server.CASES)
-    assert seen() == (set(), 404)
+    assert seen() == (set(), 404, 404)
     assert file.is_file()
     assert len(server.saved_cases()) == 2  # nod still sees them, so they are not written again
 

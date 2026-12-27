@@ -78,7 +78,7 @@ A deploy never waits for stories. The game saves its queue, and after a restart 
 
 Once a day, GitHub runs `scripts/check_site.sh` against the public address. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
 
-To take a case off the site, or bring it back with `--show`, run this. It works at once. Without an id it lists every case.
+To take a case off the site, or bring it back with `--show`, run this. It works at once. Without an id it lists every generated case. If `prototype/cases/cases.db` is ever damaged, delete it and hide the cases again.
 
 ```sh
 fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/prototype/hide.py <id>

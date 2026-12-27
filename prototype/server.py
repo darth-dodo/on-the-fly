@@ -836,10 +836,12 @@ class Handler(BaseHTTPRequestHandler):
             kind, case_id = one.groups()
             if kind == "live":
                 return self.live(case_id)
+            if case_id in hidden(CASES):
+                return self.reply(404, {"error": "Not found"})
             if kind == "job" and case_id in jobs:
                 return self.reply(200, job_of(case_id))
             file = CASES / f"{case_id}.json"
-            if kind == "case" and file.is_file() and case_id not in hidden(CASES):
+            if kind == "case" and file.is_file():
                 return self.reply(200, load(file))
             return self.reply(404, {"error": "Not found"})
         name = PAGES.get(url, url[1:])

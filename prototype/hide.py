@@ -1,6 +1,6 @@
 """Takes a case off the site or brings it back. Works at once, without a deploy. The case's file is never touched.
 
-python3 hide.py              lists every case with its id
+python3 hide.py              lists every generated case with its id
 python3 hide.py <id>         hides one
 python3 hide.py --show <id>  brings it back
 """

@@ -154,13 +154,13 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 
 | Call | Result |
 |---|---|
-| `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
+| `GET /api/cases` | All public generated cases that are not hidden, including answers. Reading ahead in the browser tools is accepted |
 | `GET /api/job` | `running` or `idle`, how many cases are being `writing` and `waiting`, and `watch`: the id of a public case being written |
-| `GET /api/job/<id>` | One case: `queued` with how many are `ahead`, `running` with a step, `done` with a title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says. `404` for an unknown id |
+| `GET /api/job/<id>` | One case: `queued` with how many are `ahead`, `running` with a step, `done` with a title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says. `404` for an unknown or hidden id |
 | `GET /api/credit` | `{"outOfCredit"}`: true when less than $0.50 of OpenRouter credit, or of the key's monthly limit, is left. Read at most once a minute. Orders then get `503`. False when the balance cannot be read |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when it is not running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |
-| `GET /api/case/<id>` | One case by its UUID, link-only ones included |
+| `GET /api/case/<id>` | One case by its UUID, link-only ones included. `404` for an unknown or hidden id |
 | `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood", "who"}` from the fixed lists. `202` in the queue, `400` not on the lists, `409` queue full, `403` no header |
 
 ## Settings

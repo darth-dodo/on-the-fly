@@ -1,0 +1,339 @@
+{
+  "title": "The Velvet Metronome",
+  "stolen": "The Velvet Metronome",
+  "briefing": "The Velvet Metronome has gone missing from a concert hall in Kraków. You have one Tuesday to follow the trail through four more cities. Nobody is panicking, which is the worrying part.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "mina",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Ines plays chess in the park and never removes her gloves."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Bruno loses at chess to pensioners and takes it personally."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Odette hums arias at the bus stop and considers this normal."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Casper talks about wind as if it owes him money."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Mina reads librettos on trains and corrects the subtitles."
+    }
+  ],
+  "cities": [
+    {
+      "id": "krakow",
+      "name": "Kraków",
+      "country": "Poland",
+      "arrival": "The Velvet Metronome was last seen in Kraków, and the trail now points somewhere with a long coastline and a sweet wine.",
+      "scene": "A cobbled medieval square with a tall brick basilica and a cloth hall at its centre.",
+      "witnesses": [
+        {
+          "role": "Hall doorman",
+          "hours": 2,
+          "says": "They wanted to know which way the wine boats used to go. I said ask the river, it is more reliable than me.",
+          "kind": "place"
+        },
+        {
+          "role": "Coffee seller",
+          "hours": 3,
+          "says": "They bought a bag of chillies to take on the journey. Said the next place is where they will need a hat for the sea wind.",
+          "kind": "place"
+        },
+        {
+          "role": "Concert usher",
+          "hours": 2,
+          "says": "They sat in the second row, quiet and sharp, and ate chillies in the interval.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "porto",
+          "name": "Porto",
+          "hours": 11
+        },
+        {
+          "to": "mainz",
+          "name": "Mainz",
+          "hours": 18,
+          "wrongLine": "The sweet wine clue fits, but Mainz is not on the Atlantic coast, so the coast clue rules it out."
+        },
+        {
+          "to": "halifax",
+          "name": "Halifax",
+          "hours": 20,
+          "wrongLine": "The Atlantic coast clue fits, but Halifax does not send wine downriver in boats, so the wine clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Porto's western urban area extends to the Atlantic Ocean coastline.",
+          "url": "https://en.wikipedia.org/wiki/Porto"
+        },
+        {
+          "fact": "Wines from the Douro Valley were carried to Porto in flat-bottomed barcos rabelos.",
+          "url": "https://en.wikipedia.org/wiki/Porto"
+        },
+        {
+          "fact": "Kraków is the second-largest city in Poland and was the royal capital.",
+          "url": "https://en.wikipedia.org/wiki/Kraków"
+        }
+      ]
+    },
+    {
+      "id": "porto",
+      "name": "Porto",
+      "country": "Portugal",
+      "arrival": "The trail runs north to a city that moves a lot of its people by tram.",
+      "scene": "A riverside old town with tiled houses rising above a wide, curving bridge of iron.",
+      "witnesses": [
+        {
+          "role": "Tram conductor",
+          "hours": 3,
+          "says": "They asked for a tram ticket and wanted to know whether the trams still run through the middle of town. They did.",
+          "kind": "place"
+        },
+        {
+          "role": "Bakery clerk",
+          "hours": 2,
+          "says": "They asked whether the next stop is on the Scandinavian peninsula. I said yes, and they bought two buns to celebrate.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 4,
+          "says": "They only had one bag and it was full of opera scores.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "gothenburg",
+          "name": "Gothenburg",
+          "hours": 6
+        },
+        {
+          "to": "tromso",
+          "name": "Tromsø",
+          "hours": 10,
+          "wrongLine": "The Scandinavian clue fits Gothenburg and Tromsø, but the tram clue rules Tromsø out because Tromsø has no tram network."
+        },
+        {
+          "to": "melbourne",
+          "name": "Melbourne",
+          "hours": 26,
+          "wrongLine": "The tram clue fits Gothenburg and Melbourne, but Melbourne is not on the Scandinavian peninsula, so the Scandinavian clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Gothenburg's tram and light rail network covers most of the city and is the largest in Scandinavia.",
+          "url": "https://en.wikipedia.org/wiki/Gothenburg"
+        },
+        {
+          "fact": "Gothenburg is a Scandinavian city on the west coast of Sweden.",
+          "url": "https://en.wikipedia.org/wiki/Gothenburg"
+        }
+      ]
+    },
+    {
+      "id": "gothenburg",
+      "name": "Gothenburg",
+      "country": "Sweden",
+      "arrival": "The trail heads south to the end of the map, to a town that claims a unique title.",
+      "scene": "A wide harbour with a long bridge and a red ferry docked at a stone quay.",
+      "witnesses": [
+        {
+          "role": "Ferry clerk",
+          "hours": 3,
+          "says": "They asked for a ticket to a city south of the 54th parallel. I said a parallel is not a stop, and they bought one anyway.",
+          "kind": "place"
+        },
+        {
+          "role": "Harbour cafe owner",
+          "hours": 2,
+          "says": "They asked how old the town is. I said it was founded in the nineteenth century, and they seemed pleased it was not older.",
+          "kind": "place"
+        },
+        {
+          "role": "Opera fan",
+          "hours": 2,
+          "says": "They sang the first line of an aria in the queue and then said nothing else. Their hair is black.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "ushuaia",
+          "name": "Ushuaia",
+          "hours": 13
+        },
+        {
+          "to": "puerto-williams",
+          "name": "Puerto Williams",
+          "hours": 24,
+          "wrongLine": "The latitude clue fits Ushuaia and Puerto Williams, but Puerto Williams was founded in 1953, so the founding clue rules it out."
+        },
+        {
+          "to": "punta-arenas",
+          "name": "Punta Arenas",
+          "hours": 24,
+          "wrongLine": "The founding clue fits Ushuaia and Punta Arenas, but Punta Arenas is not the southernmost place, so the ferry clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Ushuaia is below the 54th parallel south and claims to be the world's southernmost city.",
+          "url": "https://en.wikipedia.org/wiki/Ushuaia"
+        },
+        {
+          "fact": "Ushuaia was founded on 12 October 1884 by Augusto Lasserre, in the nineteenth century.",
+          "url": "https://en.wikipedia.org/wiki/Ushuaia"
+        }
+      ]
+    },
+    {
+      "id": "ushuaia",
+      "name": "Ushuaia",
+      "country": "Argentina",
+      "arrival": "The trail crosses the Pacific side of the continent to a coastal capital with very little sun.",
+      "scene": "A low coastal city in a wide valley, with mountains behind it and a grey sea in front.",
+      "witnesses": [
+        {
+          "role": "Hostel receptionist",
+          "hours": 2,
+          "says": "They asked for the ocean side of the city. I gave them the map, they looked at it and then at me, and then they left.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum volunteer",
+          "hours": 3,
+          "says": "They asked how often it rains in the city. I said hardly ever, and they looked pleased about it.",
+          "kind": "place"
+        },
+        {
+          "role": "Ferry worker",
+          "hours": 4,
+          "says": "They stood very still at the rail, humming a tune from an opera.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "lima",
+          "name": "Lima",
+          "hours": 6
+        },
+        {
+          "to": "valparaiso",
+          "name": "Valparaíso",
+          "hours": 10,
+          "wrongLine": "The Pacific clue fits Lima and Valparaíso, but Valparaíso gets regular winter rain, so the rain clue rules it out."
+        },
+        {
+          "to": "bergen",
+          "name": "Bergen",
+          "hours": 26,
+          "wrongLine": "The Pacific clue rules Bergen out, because Bergen is not on the Pacific, and the rain clue rules it out too, since Bergen has plentiful rain."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lima overlooks the Pacific Ocean on the desert coast of central Peru.",
+          "url": "https://en.wikipedia.org/wiki/Lima"
+        },
+        {
+          "fact": "Rainfall is extremely rare in Lima, which sits on the Pacific coast.",
+          "url": "https://en.wikipedia.org/wiki/Lima"
+        }
+      ]
+    },
+    {
+      "id": "lima",
+      "name": "Lima",
+      "country": "Peru",
+      "arrival": "You have reached the final stop, and the thief is somewhere close by.",
+      "scene": "A grand plaza with a colonial cathedral and balconied buildings under a grey sky.",
+      "witnesses": [
+        {
+          "role": "Cathedral guard",
+          "hours": 2,
+          "says": "They asked where the independence declaration was read out. Said it was on this very square, and they seemed very pleased about it.",
+          "kind": "place"
+        },
+        {
+          "role": "Street vendor",
+          "hours": 3,
+          "says": "They bought a dish of chillies with a bread roll on the side. Nobody buys that unless they are in a hurry.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "They were in the back seat with black hair, asking me to go slowly past the opera house. I did, and they did not tip.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Lima's Plaza Mayor is where the 1821 Declaration of Independence of Peru took place.",
+          "url": "https://en.wikipedia.org/wiki/Lima"
+        }
+      ]
+    }
+  ],
+  "win": "You find The Velvet Metronome in a locked case with a note apologising for the tempo.",
+  "lose": "The Velvet Metronome is gone, and the bureau has started a new investigation into the investigation.",
+  "wrongWarrant": "You arrest a man who only wanted to borrow a metronome for a dinner party. He is embarrassed and his lawyer is worse.",
+  "note": null,
+  "id": "e8de8a69-6f50-4121-ba20-45bb62d8ec23",
+  "made": 1798385616139,
+  "order": {
+    "place": "world",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "who": "public"
+  }
+}

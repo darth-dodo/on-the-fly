@@ -1,0 +1,350 @@
+{
+  "title": "The Pneumatic Owl Affair",
+  "stolen": "The Pneumatic Gramophone Owl",
+  "briefing": "The Pneumatic Gramophone Owl has vanished from a Berlin music museum storeroom on a quiet Tuesday. Follow the trail across five stops and try not to trust the first witness you meet.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ines",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Ines Quill, a chess player with silver hair and a serious pickle habit."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Bruno Vantage, a chess player who never leaves home without a red scarf."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Odette Marlow, an opera fan with red hair and very strong opinions about jars."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Casper Dray, a sailor with silver hair who will eat anything with chillies."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Mina Farrow, an opera lover with black hair and round glasses she never takes off."
+    }
+  ],
+  "cities": [
+    {
+      "id": "hackeschermarkt",
+      "name": "Hackescher Markt",
+      "country": "Berlin",
+      "arrival": "You step off the S-Bahn at Hackescher Markt, where the trams hum past the old courtyard arches.",
+      "scene": "A stone square with tram tracks running across it and the arched courtyards of the Hackesche Höfe behind.",
+      "witnesses": [
+        {
+          "role": "Tram conductor",
+          "hours": 3,
+          "says": "The thief wanted the line with the U1 on the map. They called it the only honest line in the city.",
+          "kind": "place"
+        },
+        {
+          "role": "Newspaper seller",
+          "hours": 2,
+          "says": "They asked the way to Kreuzberg, bought a map of it and said they would need it.",
+          "kind": "place"
+        },
+        {
+          "role": "Stall holder",
+          "hours": 4,
+          "says": "They bought a jar of pickles and asked me to wrap it, not seal it. I said that was an odd request.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kottbussertor",
+          "name": "Kottbusser Tor",
+          "hours": 7,
+          "hint": "Interchange station where the U8 runs underground beneath the street."
+        },
+        {
+          "to": "uhlandstrasse",
+          "name": "Uhlandstraße",
+          "hours": 12,
+          "hint": "A U-Bahn stop out in the west of the city.",
+          "wrongLine": "The U1 clue fits this stop, but it is not in Kreuzberg, so the district clue rules it out."
+        },
+        {
+          "to": "mehringdamm",
+          "name": "Mehringdamm",
+          "hours": 14,
+          "hint": "A long street running through the south of the district.",
+          "wrongLine": "The Kreuzberg clue fits this stop, but it is served by the U6 and U7, not the U1, so the U1 clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kottbusser Tor is served by the U1 line, which runs on the elevated track there.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
+        },
+        {
+          "fact": "Kottbusser Tor station is in Kreuzberg.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
+        }
+      ]
+    },
+    {
+      "id": "kottbussertor",
+      "name": "Kottbusser Tor",
+      "country": "Berlin",
+      "arrival": "The train puts you down at Kottbusser Tor, a busy interchange with more exits than anyone needs.",
+      "scene": "A busy street junction under a raised railway viaduct, with shop fronts and people crossing in every direction.",
+      "witnesses": [
+        {
+          "role": "Ticket inspector",
+          "hours": 2,
+          "says": "They asked for the U2 and said they wanted to be underground for a change. I said good luck.",
+          "kind": "place"
+        },
+        {
+          "role": "Park bench regular",
+          "hours": 3,
+          "says": "They wanted a stop in the district that holds the big central park, and asked how far it was to the park's edge.",
+          "kind": "place"
+        },
+        {
+          "role": "Barber",
+          "hours": 4,
+          "says": "Their silver hair was the only thing in my shop that did not need a trim, which they took as a compliment.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "potsdamerplatz",
+          "name": "Potsdamer Platz",
+          "hours": 8,
+          "hint": "Once Europe's busiest traffic junction, now a commercial hub."
+        },
+        {
+          "to": "spittelmarkt",
+          "name": "Spittelmarkt",
+          "hours": 12,
+          "hint": "Eastern station with a platform right beneath the river Spree.",
+          "wrongLine": "The U2 clue fits this stop, but it sits in Mitte, outside the district with the big park, so the park clue rules it out."
+        },
+        {
+          "to": "lutzowplatz",
+          "name": "Lützowplatz",
+          "hours": 14,
+          "hint": "Busy inner-city area with heavy traffic, west of the centre.",
+          "wrongLine": "The canal clue fits this area, but it has no U2 station, so the U2 clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Potsdamer Platz is served by the U2 underground line.",
+          "url": "https://en.wikipedia.org/wiki/Potsdamer_Platz"
+        },
+        {
+          "fact": "Potsdamer Platz lies in the Tiergarten district, very close to the southern edge of the big park.",
+          "url": "https://en.wikipedia.org/wiki/Potsdamer_Platz"
+        }
+      ]
+    },
+    {
+      "id": "potsdamerplatz",
+      "name": "Potsdamer Platz",
+      "country": "Berlin",
+      "arrival": "You surface at Potsdamer Platz, where the traffic is loud and nobody looks up.",
+      "scene": "A busy square of modern office towers and cinema fronts, with traffic moving steadily around it.",
+      "witnesses": [
+        {
+          "role": "Kiosk clerk",
+          "hours": 3,
+          "says": "They wanted the S-Bahn lines marked three and nine, and asked if the nine was the fast one.",
+          "kind": "place"
+        },
+        {
+          "role": "Cafe owner",
+          "hours": 2,
+          "says": "They asked for the square in the centre where wool used to be traded, and sat there for a long time.",
+          "kind": "place"
+        },
+        {
+          "role": "Glove seller",
+          "hours": 4,
+          "says": "They tried on green gloves, said they fitted better than the last pair, and paid in coins.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "alexanderplatz",
+          "name": "Alexanderplatz",
+          "hours": 8,
+          "hint": "Large transport hub, reputedly the most visited area in Berlin."
+        },
+        {
+          "to": "zoologischergarten",
+          "name": "Zoologischer Garten",
+          "hours": 14,
+          "hint": "Western railway station beside a well-known zoo.",
+          "wrongLine": "The S-Bahn clue fits this station, but it is in the west and not in Mitte, so the Mitte clue rules it out."
+        },
+        {
+          "to": "brandenburgertor",
+          "name": "Brandenburger Tor",
+          "hours": 16,
+          "hint": "Neoclassical gateway at the end of a famous boulevard.",
+          "wrongLine": "The Mitte clue fits this stop, but it is served by the S1 and S2, not the S3 and S9, so the S-Bahn clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Alexanderplatz is served by the S3, S5, S7 and S9 S-Bahn lines.",
+          "url": "https://en.wikipedia.org/wiki/Alexanderplatz"
+        },
+        {
+          "fact": "Alexanderplatz is in Mitte, where Germany's most important wool market was held in the 1700s.",
+          "url": "https://en.wikipedia.org/wiki/Alexanderplatz"
+        }
+      ]
+    },
+    {
+      "id": "alexanderplatz",
+      "name": "Alexanderplatz",
+      "country": "Berlin",
+      "arrival": "You come up at Alexanderplatz, where a crowd of tourists is staring at the sky.",
+      "scene": "A huge open square dominated by a tall television tower and wide concrete plazas.",
+      "witnesses": [
+        {
+          "role": "Pigeon feeder",
+          "hours": 3,
+          "says": "They asked which district the square belongs to, then said they would take the Schöneberg side.",
+          "kind": "place"
+        },
+        {
+          "role": "Station cleaner",
+          "hours": 2,
+          "says": "They wanted the stop on the raised track and asked how high the viaduct sits above the street.",
+          "kind": "place"
+        },
+        {
+          "role": "Kiosk man",
+          "hours": 4,
+          "says": "They played a quick game of chess with me, lost on purpose, and left in a hurry.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "nollendorfplatz",
+          "name": "Nollendorfplatz",
+          "hours": 9,
+          "hint": "Historic theatre facade and an American church steeple nearby."
+        },
+        {
+          "to": "bayerischerplatz",
+          "name": "Bayerischer Platz",
+          "hours": 14,
+          "hint": "Named after the Bavarian region, not a local hero.",
+          "wrongLine": "The Schöneberg clue fits this square, but the station is underground, so the viaduct clue rules it out."
+        },
+        {
+          "to": "schlesischestor",
+          "name": "Schlesisches Tor",
+          "hours": 14,
+          "hint": "Station named after an old Silesian city gate.",
+          "wrongLine": "The viaduct clue fits this station, but it is in Kreuzberg and not Schöneberg, so the Schöneberg clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Nollendorfplatz is a square in the Schöneberg district.",
+          "url": "https://en.wikipedia.org/wiki/Nollendorfplatz"
+        },
+        {
+          "fact": "Nollendorfplatz station runs on an elevated viaduct, rebuilt after the war.",
+          "url": "https://en.wikipedia.org/wiki/Nollendorfplatz"
+        }
+      ]
+    },
+    {
+      "id": "nollendorfplatz",
+      "name": "Nollendorfplatz",
+      "country": "Berlin",
+      "arrival": "You step off at Nollendorfplatz, where an old theatre facade looks over a quiet corner.",
+      "scene": "A square with a rebuilt elevated railway viaduct and a historic theatre facade behind it.",
+      "witnesses": [
+        {
+          "role": "Theatre cleaner",
+          "hours": 2,
+          "says": "They walked straight past the box office and asked for a bench facing the old theatre.",
+          "kind": "place"
+        },
+        {
+          "role": "Waiter",
+          "hours": 3,
+          "says": "They left a small chess set on my table, paid for the coffee twice and went back for the bread.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Ticket seller",
+          "hours": 4,
+          "says": "They bought a ticket for the next train and told me they were only passing through.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the thief with the owl tucked under one arm, right where the trail said they would be.",
+  "lose": "The thief slips into the U-Bahn crowd and the owl is never seen again.",
+  "wrongWarrant": "The warrant was for the wrong person. The owl is still missing, and your supervisor is not pleased.",
+  "note": "The old viaduct pages were a delight to read, and the timetable pages were a lot less fun. The bureau's coffee machine did not help.",
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "id": "9314053b-211d-4f26-899f-dc2f4efa663a",
+  "made": 1798385462968,
+  "order": {
+    "place": "berlin",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "who": "public"
+  }
+}

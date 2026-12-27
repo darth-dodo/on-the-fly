@@ -121,8 +121,9 @@
   const files = document.getElementById("files");
   const live = document.getElementById("live");
   const CASES = globalThis.CASES || [globalThis.CASE];
-  const FRONT = ["london", "berlin", "prague", "sassoondocks"]; // first stops of the cases shown first; the last is in Mumbai
-  const FEATURED = 1798369919698; // The Case of the Starlight Lamp, in Mumbai
+  const FEATURED = "010dc617-74a2-47e5-8e08-9434d75a7df5"; // The Lamplight Harmonium, in present-day Mumbai
+  // Shown first, by id or first stop. The second is The Gramophone Lark Affair, in Berlin.
+  const FRONT = ["london", "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "prague", FEATURED];
   let C = CASES.find((one) => one?.id === FEATURED) || CASES.at(-1);
   let job; // set once the server answers
   if (!C) {
@@ -173,7 +174,7 @@
     document.title = C.title + " | On the Fly";
     const watch = job?.watch;
     const generate = job && el("a", { class: "button", href: "story" }, "Generate your own");
-    const front = FRONT.map((id) => CASES.find((one) => one.cities[0].id === id)).filter(Boolean);
+    const front = FRONT.map((id) => CASES.find((one) => one.id === id || one.cities[0].id === id)).filter(Boolean);
     const more = CASES.filter((one) => !front.includes(one));
     const card = (one) => el("li", {},
       el("button", { "aria-pressed": String(one === C), onclick: () => { C = one; titleScreen(); } },

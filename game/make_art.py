@@ -33,6 +33,8 @@ FACE = STYLE + (
     "Plain flat muted teal background with one large mustard circle behind the head. "
     "Natural human skin tone in flat colour, simple well formed face. "
     "Not based on any real person or existing character. Person: ")
+CAST = FACE.replace("Person: ", "Hair and skin are a few large smooth flat shapes with clean edges, no fine strands. "
+                    "The head fills at most half the height, shoulders and chest visible. Person: ")
 
 PROMPTS = {
     "city-london": CITY + "London, Tower Bridge over the Thames at dusk, seen from the river bank, calm river below. "
@@ -65,6 +67,21 @@ PROMPTS = {
                     "a brick red scarf knotted at his neck. No glasses. Hands not visible.",
     "thief-mina": FACE + "a woman in her late twenties, short black bob with a straight fringe, large round glasses "
                   "with thin dark frames, mustard roll neck jumper and navy jacket. No scarf. Hands not visible.",
+    "thief-perin": CAST + "a slim Indian woman in her late sixties, silver hair in a neat low bun, light brown skin, long elegant nose, cream high necked blouse and navy cardigan, large round glasses with thin dark frames. No scarf. Hands not visible.",
+    "thief-omkar": CAST + "a big, heavy, round faced Indian man in his thirties, short thick black hair and a full black beard, brown skin, cream jacket, a large mustard yellow bow tie at the collar of a dark navy shirt, the bow tie big and clearly visible. No glasses, no scarf. Hands not visible.",
+    "thief-lourdes": CAST + "a full figured Indian woman in her forties, shoulder length wavy red hair dyed with henna, brown skin, smooth plain cheeks with no highlight patches, cream velvet jacket, a large mustard yellow bow tie at the collar of a dark navy shirt, the bow tie big and clearly visible. No glasses, no scarf. Hands not visible.",
+    "thief-haroon": CAST + "a tall thin Indian man in his late fifties, short curly silver hair in flat cool light grey with mid grey shadows, not cream and not yellow, clean shaven with thick dark eyebrows, brown skin, cream linen jacket, a thick brick red scarf wrapped around the neck. No glasses. Hands not visible.",
+    "thief-meenal": CAST + "a young Indian woman in her early twenties, one long thick black braid over the front of her shoulder, dark brown skin, mustard jacket, a thick brick red scarf wrapped around the neck. No glasses. Hands not visible.",
+    "thief-wilma": CAST + "a sturdy woman in her seventies, very short cropped spiky silver hair in flat cool light grey with mid grey shadows, not cream and not yellow, light skin with laugh lines, muted teal boiler suit, a large mustard yellow bow tie at the collar of a dark navy shirt, the bow tie big and clearly visible. No glasses, no scarf. Hands not visible.",
+    "thief-deniz": CAST + "a slender Turkish German man in his late twenties, chin length straight black hair tucked behind his ears, light olive skin, clean shaven, cream roll neck jumper, one hand raised to his chin wearing a bright green glove, the green glove clearly visible. No glasses, no scarf.",
+    "thief-linh": CAST + "a Vietnamese woman in her forties with clearly East Asian features, dark brown eyes and dark eyebrows, short asymmetric golden blond dyed hair, warm tan skin, muted teal jacket, a large mustard yellow bow tie at the collar of a dark navy shirt, the bow tie big and clearly visible. No glasses, no scarf. Hands not visible.",
+    "thief-kojo": CAST + "a broad Black German man in his fifties, tall flat top black hair and a black goatee, dark brown skin, brick red roll neck jumper and navy jacket, large round glasses with thin dark frames. No scarf. Hands not visible.",
+    "thief-jagoda": CAST + "a plump round faced woman in her thirties, long straight bright red hair with a centre parting, fair skin with freckles, navy dress with a cream collar, one hand raised to her chin wearing a bright grass green glove, not teal, the green glove clearly visible. No glasses, no scarf.",
+    "thief-ifeoma": CAST + "a Nigerian woman in her forties with very short cropped bleached blond hair, dark brown skin, high cheekbones, brick red tailored jacket, a large mustard yellow bow tie at the collar of a dark navy shirt, the bow tie big and clearly visible. No glasses, no scarf. Hands not visible.",
+    "thief-evaristo": CAST + "a stout Uruguayan man in his sixties, round face, combed back thick silver hair and a short silver moustache, both in flat cool light grey with mid grey shadows, not cream and not yellow, tanned skin, cream waistcoat, a large mustard yellow bow tie at the collar of a dark navy shirt, the bow tie big and clearly visible. No glasses, no scarf. Hands not visible.",
+    "thief-nabil": CAST + "a slim Lebanese man in his twenties, bleached blond curly hair with short sides and dark eyebrows, light brown skin, light stubble, brick red bomber jacket and cream shirt, large round glasses with thin dark frames. No scarf. Hands not visible.",
+    "thief-fenella": CAST + "a big, broad shouldered Scottish woman in her sixties, golden yellow blond hair piled up in a loose high bun, fair skin with plain cheeks, navy knitted cardigan and cream blouse, large round glasses with thin dark frames. No scarf. Hands not visible.",
+    "thief-anton": CAST + "a tall Estonian man in his forties, short red hair and a long full red beard in one plain red shape, closed mouth, no highlights in the beard, fair skin, navy roll neck jumper and mustard waistcoat, large round glasses with thin dark frames. No scarf. Hands not visible.",
 }
 
 

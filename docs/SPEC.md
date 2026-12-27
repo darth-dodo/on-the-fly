@@ -153,7 +153,7 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | Call | Result |
 |---|---|
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
-| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. With what nod says once a case has started |
+| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says once a case has started. `outOfCredit` is true when OpenRouter cannot pay for another case. Orders then get `503` |
 | `GET /api/live` | Server-sent events while a case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when nothing is running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |
 | `GET /api/case/<id>` | One case by its UUID, link-only ones included |

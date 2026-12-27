@@ -14,9 +14,11 @@
   async function api(path, options) {
     const response = await fetch("api/" + path, options);
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error);
+    if (!response.ok) throw Object.assign(new Error(body.error), body);
     return body;
   }
+
+  const NO_CREDIT = "nod is out of credit, so it can't write new cases right now. The finished cases still play.";
 
   /** The word on the board for one stage. */
   function stateOf(index, job) {
@@ -46,6 +48,7 @@
         : "It passed every check. The person who asked for it has the only link."
       : job.status === "done" ? job.title + " passed every check and has joined the public list."
       : job.status === "running" ? "You can close this page and come back: the work carries on."
+      : job.reason === "credit" ? NO_CREDIT
       : job.reason === "unfair" ? "A clue was still unfair after a repair, so the case was thrown away." : "The case could not be written.";
     $("board").replaceChildren(...STAGES.map(([, name, line], index) => {
       const [kind, word] = stateOf(index, job);
@@ -60,12 +63,14 @@
       return item;
     }));
     const id = job.status === "done" && mine(job);
-    $("take").hidden = !id;
-    if (id) $("take").href = "./?case=" + id;
+    const failed = job.status === "failed";
+    $("take").hidden = !id && !failed;
+    $("take").textContent = failed ? "Play a finished case" : "Take the case";
+    $("take").href = id ? "./?case=" + id : "./";
     $("link").hidden = !id || job.who !== "link";
     $("link").textContent = $("take").href;
     $("meanwhile").hidden = job.status !== "running";
-    $("again").hidden = job.status === "running";
+    $("again").hidden = job.status === "running" || !!job.outOfCredit;
     if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
   }
 
@@ -128,14 +133,16 @@
       draw(job);
       watch();
     } catch (error) {
-      $("problem").textContent = error.message;
-      button.disabled = false;
+      $("problem").textContent = error.outOfCredit ? NO_CREDIT : error.message;
+      button.disabled = !!error.outOfCredit;
     }
   });
 
   ticket();
   api("job").then((job) => {
     if (job.status === "running") return watch();
-    button.disabled = false;
+    button.disabled = job.outOfCredit;
+    // At the top as well, so nobody fills in the form first.
+    if (job.outOfCredit) $("intro").textContent = $("problem").textContent = NO_CREDIT;
   }, () => { $("problem").textContent = "nod can't be reached right now."; });
 })();

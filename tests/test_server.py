@@ -31,6 +31,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
     monkeypatch.setattr(server, "follow_nod", lambda *_: None)
     monkeypatch.setattr(server, "told", [])
+    monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
 
     def offline(*_args, **_kwargs):
         raise AssertionError("a test tried to use the network")
@@ -261,7 +262,7 @@ def test_every_choice_fills_the_brief(choice, value):
 
 
 def test_nod_has_a_line_for_every_moment_in_every_mood():
-    moments = {"research", "check", "solve", "repair", "paint", "done", "unfair", "error"}
+    moments = {"research", "check", "solve", "repair", "paint", "done", "unfair", "error", "credit"}
     assert LINES.keys() == server.MOODS.keys()
     for lines in LINES.values():
         assert lines.keys() == moments
@@ -455,6 +456,50 @@ def test_cases_are_listed_oldest_first_with_old_and_new_ids(ask):
         (server.CASES / f"{c['id']}.json").write_text(json.dumps(c))
     (server.CASES / "draft-c.json").write_text("half a ca")
     assert [c["id"] for c in json.loads(ask("/api/cases")[1])] == [10, "a", "b"]
+
+
+def balance(monkeypatch, credits, key_limit):
+    """Pretends to be OpenRouter. Returns the list of questions asked."""
+    asked = []
+
+    def reply(url, **_):
+        asked.append(url)
+        if url.endswith("/credits"):
+            return {"data": {"total_credits": 250, "total_usage": 250 - credits}}, {}
+        return {"data": {"limit_remaining": key_limit}}, {}
+
+    monkeypatch.setattr(server, "call", reply)
+    return asked
+
+
+@pytest.mark.parametrize(
+    ("credits", "key_limit", "out"),
+    [(0.22, 45, True), (20, 0.1, True), (20, 45, False), (20, None, False)],
+)
+def test_no_case_starts_without_credit(ask, monkeypatch, credits, key_limit, out):
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    asked = balance(monkeypatch, credits, key_limit)
+    assert json.loads(ask("/api/job")[1])["outOfCredit"] is out
+    status, body, _ = ask("/api/new", ORDER, START)
+    assert (status, json.loads(body).get("outOfCredit", False)) == (503 if out else 202, out)
+    assert len(asked) == 2  # once a minute, not once a visitor
+
+
+def test_a_top_up_reopens_orders_and_an_unreadable_balance_never_closes_them(monkeypatch):
+    balance(monkeypatch, 0.22, 45)
+    assert server.out_of_credit()
+    balance(monkeypatch, 20, 45)
+    assert server.out_of_credit()  # still the answer from a moment ago
+    assert not server.out_of_credit(max_age=0)
+    monkeypatch.setattr(server, "call", lambda *_, **__: ({"error": "no"}, {}))
+    assert not server.out_of_credit(max_age=0)
+
+
+def test_a_case_that_fails_for_lack_of_credit_says_so(monkeypatch):
+    balance(monkeypatch, 0.22, 45)
+    write(monkeypatch, [])
+    assert (server.job["status"], server.job["reason"]) == ("failed", "credit")
+    assert server.job["says"] in LINES["dry"]["credit"]
 
 
 def test_two_clicks_at_once_start_one_case(monkeypatch):

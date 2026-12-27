@@ -21,6 +21,8 @@ It exists for fun. It should take about ten minutes to play, need no instruction
 
 The home page says what the game is and how a case is made, and offers one case at a time: a big picture of its city, which changes every four seconds. Below "How it works" it tells one real rejected case in four steps: an unfair clue, the objection of the second AI, nod's repair, and why the case was thrown away anyway. "All mysteries" lists the cases in the repo. Above them, "Your cases" lists what this browser ordered, with its state. Both pages have a light and a dark mode, and the footer links to nod, n8n, Hack-mas and the code.
 
+When a case this browser saw waiting or being written is finished, a bar under the header says so once: "Play" when it is ready, "Try again" when it failed. It stays until the player opens the case, tries again or closes it, also if the case finished while they were away. It never shows during a chase: it waits for the ending or the next page. "All mysteries" has no bar, because "Your cases" already shows the state there. The game asks the server every five seconds, and only while a case is waiting or being written. "Try again" opens the form with the same four choices and orders nothing by itself.
+
 1. The briefing gives the theft, the deadline and three rules.
 2. Each of the first four stops has three witnesses. Two know something about the next stop, one saw something about the thief. Each question costs time.
 3. Three routes lead out. Both place clues fit exactly one of them. A wrong turn costs the trip there and back.

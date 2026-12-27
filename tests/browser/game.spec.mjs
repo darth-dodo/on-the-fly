@@ -108,6 +108,8 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await page.locator("#order button").click();
   await expect(page.locator("#fact")).toContainText("2 ahead of yours");
   await expect(page).toHaveURL(/story\?case=1$/);
+  const waiting = () => page.evaluate(() => localStorage.getItem("waiting-1"));
+  expect(await waiting()).toBe("1"); // the game says when it is finished
   await page.reload(); // the address brings people back to their own case
   await expect(page.locator("#fact")).toContainText("2 ahead of yours");
 
@@ -117,6 +119,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
 
   job = ready;
   await expect(page.locator("#take")).toHaveAttribute("href", "./?case=1");
+  await expect.poll(waiting).toBe(null); // seen here
 });
 
 test("your own cases are listed for you, whatever their state, and for nobody else", async ({ page, browser, baseURL }) => {
@@ -328,6 +331,185 @@ test("the home page shows one city after another, and the button plays the one o
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Glass Astrolabe");
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+// One ordered case whose state the test changes. Nothing reaches the server's queue.
+const ORDERED = "00000000-0000-4000-8000-000000000001";
+const CHOICES = { place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
+async function orderedCase(page, status) {
+  const job = { id: ORDERED, status, ...CHOICES, asked: 0 };
+  const made = await (await page.request.get("/api/cases")).json();
+  await page.route("**/api/job/*", (route) => { job.asked += 1; return route.fulfill({ json: job }); });
+  await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...made[0], id: ORDERED, title: "The Moonlit Accordion", order: { who: "link" } } }));
+  await page.addInitScript((id) => localStorage.setItem("ordered", JSON.stringify({ [id]: id })), ORDERED);
+  await page.clock.install();
+  return job;
+}
+const READY = { status: "done", title: "The Moonlit Accordion" };
+const bar = (page) => page.getByRole("region", { name: "News about your case" });
+const chosen = (page) => page.evaluate(() => Object.fromEntries(new globalThis.FormData(globalThis.document.querySelector("#order"))));
+
+test("a case that gets ready is announced on the home page until it is closed", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+  await page.locator(".tiles li").first().evaluate((node) => node.scrollIntoView());
+  const spot = () => page.locator(".tiles li").first().evaluate((node) => Math.round(node.getBoundingClientRect().top));
+  const before = await spot();
+  Object.assign(job, READY);
+  await page.clock.runFor(6000);
+  await expect(bar(page)).toContainText("Your case is ready: The Moonlit Accordion");
+  await expect(page.locator("#live")).toHaveText("Your case is ready: The Moonlit Accordion");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); // where it was
+  await page.clock.runFor(100);
+  expect(Math.abs(await spot() - before)).toBeLessThanOrEqual(1); // WebKit scrolls by whole pixels
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+
+  // It never lies over the page, and nothing is asked any more.
+  const [news, app] = [await bar(page).boundingBox(), await page.locator("#app").boundingBox()];
+  expect(Math.abs(news.y + news.height - app.y)).toBeLessThan(1);
+  const { asked } = job;
+  await page.clock.runFor(30_000);
+  expect(job.asked).toBe(asked);
+
+  // The next page keeps the bar, but does not read it out again.
+  await page.evaluate(() => { globalThis.location.hash = "lisbon"; });
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(bar(page)).toBeVisible();
+  await expect(page.locator("#live")).toBeEmpty();
+
+  await bar(page).getByRole("button", { name: "Close" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(bar(page)).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+});
+
+test("a case ordered in another tab is announced in this one", async ({ page, context }) => {
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: { id: ORDERED, ...CHOICES, status: "failed" } }));
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/story");
+  await other.evaluate((id) => {
+    localStorage.setItem("waiting-" + id, "1");
+    localStorage.setItem("ordered", JSON.stringify({ [id]: id }));
+  }, ORDERED);
+  await expect(bar(page)).toContainText("Your case could not be written");
+});
+
+test("an ending seen on the story page is not announced again, also when it came while the tab was hidden", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  await page.goto("/story?case=" + ORDERED);
+  await page.evaluate((id) => {
+    localStorage.setItem("waiting-" + id, "1");
+    Object.defineProperty(globalThis.document, "hidden", { value: true, configurable: true });
+  }, ORDERED);
+  const waiting = () => page.evaluate((id) => localStorage.getItem("waiting-" + id), ORDERED);
+  Object.assign(job, { status: "failed" });
+  await page.clock.runFor(4000);
+  await expect(page.getByText("No case this time")).toBeVisible();
+  expect(await waiting()).toBe("1");
+  await page.evaluate(() => {
+    delete globalThis.document.hidden;
+    globalThis.document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(await waiting()).toBeNull();
+});
+
+test("a case that got ready while the player was away is announced until it is opened", async ({ page }) => {
+  const job = await orderedCase(page, "queued");
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  Object.assign(job, READY);
+  await page.goto("/#mysteries");
+  await page.reload();
+  await expect(page.locator(".yours li")).toContainText("Ready");
+  await expect(page.locator("#live")).toHaveText("Your case is ready: The Moonlit Accordion");
+  await expect(bar(page)).toBeHidden(); // the list says it already
+  await page.goto("/#home");
+  await bar(page).getByRole("link", { name: "Play" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "The Moonlit Accordion" })).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+  await page.goto("/#home");
+  await page.reload();
+  await expect(play(page)).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+});
+
+test("a case that was finished before is not announced, and nothing more is asked", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  Object.assign(job, READY);
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  expect(job.asked).toBe(1); // once, for the list
+  await page.clock.runFor(30_000);
+  await expect(bar(page)).toBeHidden();
+  expect(job.asked).toBe(1);
+});
+
+test("the news waits for the end of a chase", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  await page.goto("/#lisbon");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  Object.assign(job, READY);
+  await page.clock.runFor(6000);
+  await expect(page.locator("[data-screen=city]")).toBeVisible();
+  await expect.poll(() => job.asked).toBeGreaterThan(1);
+  const lisbon = await page.evaluate(() => globalThis.CASES.find((one) => one.id === "lisbon" || one.cities[0].id === "lisbon"));
+  // Wrong turns until the time is up.
+  const seen = new Set();
+  for (const city of lisbon.cities) {
+    for (const flight of [...city.flights].sort((a) => (a.to === lisbon.cities[lisbon.cities.indexOf(city) + 1]?.id ? 1 : -1))) {
+      if (await page.locator("[data-screen=end]").count()) break;
+      await page.locator(".board li button", { hasText: flight.name }).click();
+      await expect(page.locator("[data-screen=travel]")).toBeVisible();
+      await expect(bar(page)).toBeHidden();
+      await page.getByRole("button", { name: "Skip" }).click();
+      seen.add(await page.evaluate(() => globalThis.document.body.dataset.screen));
+      if (await page.locator("[data-screen=end]").count()) break;
+      await expect(bar(page)).toBeHidden();
+      await expect(page.locator("#live")).toBeEmpty();
+      if (await page.locator("[data-screen=wrong]").count()) await page.getByRole("button", { name: "Pick up the trail" }).click();
+    }
+  }
+  expect([...seen].sort()).toEqual(["city", "end", "wrong"]);
+  await expect(bar(page)).toContainText("Your case is ready");
+  await expect(page.locator("#live")).toContainText("Your case is ready");
+  await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeFocused();
+});
+
+test("a failed case can be tried again with the same choices", async ({ page }) => {
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
+  await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
+  const job = await orderedCase(page, "running");
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  job.status = "failed";
+  await page.clock.runFor(6000);
+  await expect(bar(page)).toContainText("Your case could not be written");
+  await expect(page.locator("#live")).toHaveText("Your case could not be written");
+  await bar(page).getByRole("link", { name: "Try again" }).click();
+  await expect(page.locator("#mood")).toHaveText("Noir");
+  expect(await chosen(page)).toEqual(CHOICES);
+  await expect(page.locator("#order button")).toBeEnabled(); // nothing was ordered: that would fail this test
+
+  await page.goto("/#mysteries");
+  await page.locator(".yours").getByRole("link", { name: "Try again" }).click();
+  await expect(page.locator("#mood")).toHaveText("Noir");
+  expect(await chosen(page)).toEqual(CHOICES);
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+
+  await page.goto("/story?place=atlantis&loot=%22%5D&subject=art&who=public");
+  await expect(page.locator("#subject")).toHaveText("Art");
+  expect(await chosen(page)).toEqual({ place: "world", loot: "any", subject: "art", mood: "dry" });
 });
 
 test("the city stays still when the device asks for less motion", async ({ page }) => {

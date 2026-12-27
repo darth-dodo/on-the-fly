@@ -120,6 +120,7 @@
   const app = document.getElementById("app");
   const files = document.getElementById("files");
   const live = document.getElementById("live");
+  const news = document.getElementById("news");
   const CASES = globalThis.CASES || [globalThis.CASE];
   // The cities on the home page: the case's id, or its first stop when it has none. London is left out: nod did not write it.
   // `at` is the part of the picture that stays in view when the sides are cut off.
@@ -136,6 +137,7 @@
   let online = false; // nod can only be asked when the server answers
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
+  let redraw; // what "All mysteries" does with fresh news about them. show() clears it too
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -173,6 +175,7 @@
 
   function show(name, ...nodes) {
     clearInterval(timer);
+    redraw = null;
     document.body.dataset.screen = name;
     live.textContent = "";
     app.replaceChildren(...nodes);
@@ -180,6 +183,7 @@
     const heading = app.querySelector("h1");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
+    tell();
     globalThis.Score?.scene(name, state?.status, state && isUrgent(C, state));
   }
 
@@ -266,14 +270,12 @@
       const old = rows;
       rows = new Map(mine.map((job) => {
         const says = JSON.stringify([job.status, job.ahead, job.title]);
-        return [job.id, old.get(job.id)?.says === says ? old.get(job.id) : { says, job, item: yourCase(job) }];
+        return [job.id, old.get(job.id)?.says === says ? old.get(job.id) : { says, item: yourCase(job) }];
       }));
       yours.hidden = !mine.length;
       if (rows.size === old.size && [...rows].every(([id, one]) => one === old.get(id))) return;
       list.replaceChildren(...[...rows.values()].map((one) => one.item));
       if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus({ preventScroll: true });
-      const over = mine.find((job) => !busy(job) && ["queued", "running"].includes(old.get(job.id)?.job.status));
-      if (over) live.textContent = over.status === "done" ? over.title + " is ready to play" : "Your case could not be written";
     };
     draw();
     show("mysteries",
@@ -289,10 +291,7 @@
         el("div", { class: "page more" },
           el("h2", {}, "Played them all? nod can write another."),
           askNod({ class: "cta" }))));
-    timer = setInterval(async () => {
-      if (mine.some(busy)) await loadMine();
-      if (list.isConnected) draw();
-    }, 5000);
+    redraw = draw;
   }
 
   const linkTo = (id) => new URL("./?case=" + id, location.href).href;
@@ -320,16 +319,58 @@
   function yourCase(job) {
     const place = { mumbai: "Mumbai", berlin: "Berlin" }[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
-    const link = (href, text) => el("a", { href }, text, el("span", { class: "sr" }, ": " + name));
+    const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, ": " + name));
     const [status, ...actions] = {
       queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
       running: () => ["Being written", link("story?case=" + job.id, "Watch")],
       done: () => ["Ready, " + place, link("#" + job.id, "Play"),
         el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, ": " + name))],
-      failed: () => ["Could not be written", link("story", "Try again")],
+      failed: () => ["Could not be written", link(orderAgain(job), "Try again", () => setWaiting(job.id, false))],
       unknown: () => ["No answer from the server. Trying again"],
     }[job.status]();
     return el("li", { "data-id": job.id }, el("div", {}, el("h3", {}, name), el("p", {}, status)), el("span", {}, actions));
+  }
+
+  /** The story page with the same choices. It ignores any that are not on its lists. */
+  const orderAgain = ({ place, loot, subject, mood }) => "story?" + new URLSearchParams({ place, loot, subject, mood });
+
+  /** Remembers that this browser saw a case being written, until its end has been opened or closed. story.js does too. */
+  function setWaiting(id, waiting) {
+    try {
+      if (waiting) localStorage.setItem("waiting-" + id, "1"); else localStorage.removeItem("waiting-" + id);
+    } catch { /* storage blocked */ }
+  }
+  const isNews = (job) => {
+    try { return !busy(job) && !!localStorage.getItem("waiting-" + job.id); } catch { return false; }
+  };
+
+  const said = new Set(); // read out once, however many screens the bar stays for
+  let onBar; // the case on the bar
+  /** Says which cases are ready or have failed, but never during a chase. */
+  function tell() {
+    const screen = document.body.dataset.screen;
+    const found = ["city", "travel", "wrong"].includes(screen) ? [] : mine.filter(isNews);
+    const text = (job) => job.status === "done" ? "Your case is ready: " + job.title : "Your case could not be written";
+    const fresh = found.filter((job) => !said.has(job.id));
+    fresh.forEach((job) => said.add(job.id));
+    if (fresh.length) live.textContent = fresh.map(text).join(". ");
+    // "All mysteries" already shows it in the list. One at a time, and a second one does not replace the first.
+    const job = screen === "mysteries" ? undefined : found.find((one) => one.id === onBar) || found[0];
+    if (job?.id === onBar) return;
+    onBar = job?.id;
+    const top = app.getBoundingClientRect().top;
+    news.hidden = !job;
+    news.replaceChildren(...(job ? [el("div", {},
+      el("p", {}, text(job)),
+      el("span", {}, job.status === "done" ? el("a", { href: "#" + job.id, onclick: () => { if (page() === job.id) route(); } }, "Play") // the address may not change
+        : el("a", { href: orderAgain(job), onclick: () => setWaiting(job.id, false) }, "Try again"),
+      el("button", { type: "button", onclick: () => {
+        setWaiting(job.id, false);
+        tell();
+        app.querySelector("h1").focus({ preventScroll: true });
+      } }, "Close")))] : []));
+    // Someone reading further down keeps their place.
+    if (top < 0) window.scrollBy(0, app.getBoundingClientRect().top - top);
   }
 
   function titleScreen() {
@@ -620,7 +661,7 @@
   function route() {
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
-    if (found) { C = found; titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
+    if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
     else homeScreen();
   }
   // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.
@@ -637,11 +678,14 @@
 
   /** One case this browser ordered. Without an answer it stays as it was, and is asked about again. */
   async function askAbout(id) {
+    const known = mine.find((job) => job.id === id);
+    if (known && !busy(known)) return known;
     try {
       const job = await api("job/" + id);
       if (job.status === "done" && !CASES.some((one) => keyOf(one) === id)) add(await api("case/" + id));
+      if (["queued", "running"].includes(job.status)) setWaiting(id, true);
       return job;
-    } catch { return mine.find((job) => job.id === id) || { id, status: "unknown" }; }
+    } catch { return known || { id, status: "unknown" }; }
   }
 
   /** story.js keeps the list. "following" is the last case ordered, which used to be left out of it. */
@@ -658,8 +702,11 @@
     return asking;
   }
 
+  const refresh = () => loadMine().then(() => { redraw?.(); tell(); });
   // Back from the story page: the browser may show this page as it was, without the new case.
-  addEventListener("pageshow", (event) => { if (event.persisted) loadMine(); });
+  addEventListener("pageshow", (event) => { if (event.persisted) refresh(); });
+  // Ordered in another tab. An answer still on its way does not know about it yet.
+  addEventListener("storage", (event) => { if (event.key === "ordered") Promise.resolve(asking).then(refresh); });
 
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
@@ -667,6 +714,10 @@
     Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);
       online = true;
-    }).catch(() => {}).then(start); // without the server, the two built-in cases still play
+    }).catch(() => {}).then(() => { // without the server, the two built-in cases still play
+      start();
+      if (asking) refresh(); // the list of cases failed first
+      setInterval(() => { if (mine.some(busy)) refresh(); }, 5000);
+    });
   } else start();
 })();

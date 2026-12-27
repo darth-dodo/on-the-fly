@@ -115,7 +115,13 @@
     }
     draw(job);
     listen(job);
-    if (busy(job)) setTimeout(watch, 3000);
+    if (busy(job)) return void setTimeout(watch, 3000);
+    // Seen here, so game.js need not say it again.
+    const seen = () => {
+      if (document.hidden) return document.addEventListener("visibilitychange", seen, { once: true });
+      try { localStorage.removeItem("waiting-" + following); } catch { /* storage blocked */ }
+    };
+    seen();
   }
 
   function ticket() {
@@ -136,6 +142,7 @@
       history.replaceState(null, "", "story?case=" + job.id); // the only key to the case, so it comes first
       try {
         localStorage.setItem("following", job.id);
+        localStorage.setItem("waiting-" + job.id, "1"); // game.js says when it is finished
         localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
       } catch { /* storage blocked: the address still brings people back */ }
       draw(job);
@@ -146,6 +153,9 @@
     }
   });
 
+  // "Try again" brings the choices of the failed case along.
+  const choices = new URLSearchParams(location.search);
+  for (const input of form.querySelectorAll("input")) if (choices.get(input.name) === input.value) input.checked = true;
   ticket();
   if (following) return void watch();
   let last;

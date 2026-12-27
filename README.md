@@ -31,7 +31,7 @@ Something has been stolen, and the thief is already on the move. Question witnes
 
 <p align="center"><img src="docs/pictures/chase.jpg" width="860" alt="A chase in Lisbon. The clock shows 125 hours left. A money changer has given a clue, and three departures are on the board"></p>
 
-Played them all? Have nod write a new one: pick the place, what was stolen, what the clues are about and the mood. Then watch it work, live.
+Played them all? Have nod write a new one: press "Surprise me", or pick the place, what was stolen, what the clues are about and the mood. Then watch it work, live.
 
 <p align="center"><img src="docs/pictures/cities.jpg" width="860" alt="The same figure in Lisbon, Mumbai, Seville, Berlin, Hobart and Kraków, by sunset and by night"></p>
 

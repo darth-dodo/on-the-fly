@@ -41,7 +41,6 @@ No text, letters, logos or watermarks in any image.
 - `assets/city-<id>.jpg` for the five route cities, landscape 3:2, about 1200 px wide, a recognisable real place, calm lower third
 - `assets/city-wrong.jpg`: a generic airport arrivals hall, same size
 - `assets/thief-<id>.jpg` for the five gang members, square, about 600 px, head and shoulders, showing hair and accessory
-- `assets/title.jpg`: a detective seen from behind looking at a departures board with no readable text, landscape 3:2
 - Each file under 350 KB.
 
 ## Case data: `case.js`

@@ -94,7 +94,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
   await page.route("**/api/job/1", (route) => route.fulfill({ json: job }));
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
-  await page.route("**/api/live/1", (route) => route.fulfill({ contentType: "text/event-stream", body: 'data: {"doing": "Reading a page"}\n\n' }));
+  await page.route("**/api/live/1", (route) => route.fulfill({ contentType: "text/event-stream", body: 'data: {"doing": "Reading a page"}\n\ndata: {"thinking": "A spoiler"}\n\n' }));
   let order;
   await page.route("**/api/new", (route) => {
     order = route.request().postDataJSON();
@@ -104,21 +104,32 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
 
   await page.goto("/story");
   await page.getByRole("radio", { name: "Mumbai" }).check();
-  await expect(page.locator("#place")).toHaveText("Mumbai");
-  await page.locator("#order button").click();
-  await expect(page.locator("#fact")).toContainText("2 ahead of yours");
+  await page.getByRole("radio", { name: "Noir" }).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Enter"); // sends these choices, not a surprise
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  await expect(page.locator("#note")).toContainText("2 ahead of yours");
   await expect(page).toHaveURL(/story\?case=1$/);
   const waiting = () => page.evaluate(() => localStorage.getItem("waiting-1"));
   expect(await waiting()).toBe("1"); // the game says when it is finished
   await page.reload(); // the address brings people back to their own case
-  await expect(page.locator("#fact")).toContainText("2 ahead of yours");
+  await expect(page.locator("#note")).toContainText("2 ahead of yours");
 
   job = { ...ready, status: "running", step: "research" };
   await expect(page.locator("#doing")).toHaveText("Reading a page");
-  expect(order.place).toBe("mumbai");
+  expect(order).toEqual({ place: "mumbai", loot: "any", subject: "any", mood: "noir" });
+  await expect(page.locator("#stages li")).toHaveText([/Research five places: Now/, /Check the clues: Waiting/, /Waiting/, /Waiting/]);
+  await expect(page.getByText("A spoiler")).toBeHidden();
+  await page.getByText("Show nod's thoughts").click();
+  await expect(page.getByText("A spoiler")).toBeVisible();
+  job = { ...ready, status: "running", step: "repair" };
+  await expect(page.locator("#stages li")).toHaveText([/Done/, /Check the clues: Fixing/, /Waiting/, /Waiting/]);
 
   job = ready;
-  await expect(page.locator("#take")).toHaveAttribute("href", "./?case=1");
+  await expect(page.getByRole("link", { name: "Take the case" })).toHaveAttribute("href", "./?case=1");
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is ready" })).toBeFocused();
+  await expect(page.locator("#result")).toHaveText("A test case passed every check.");
+  await expect(page.locator("#live")).toBeHidden();
   await expect.poll(waiting).toBe(null); // seen here
 });
 
@@ -293,14 +304,142 @@ test("a case ordered on the story page is listed after going back", async ({ pag
   await expect(page.locator(".yours li")).toContainText("Being written");
 });
 
+const surprise = (page) => page.getByRole("button", { name: "Surprise me" });
+const send = (page) => page.getByRole("button", { name: "Send nod to work" });
+
+// Nothing here reaches the server. `answer` is what an order gets back, and the orders are counted.
+async function openForOrders(page, answer) {
+  const orders = [];
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
+  await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
+  await page.route("**/api/new", (route) => { orders.push(route.request().postDataJSON()); return route.fulfill({ json: answer }); });
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: answer }));
+  return orders;
+}
+
+test("\"Surprise me\" is on the first screen of a phone and orders one case, also after a double click", async ({ page }) => {
+  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+  await page.addInitScript(() => { Math.random = () => 0.99; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/story");
+  await expect(surprise(page)).toBeEnabled();
+  await expect(surprise(page)).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+  await surprise(page).dblclick();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  await expect(page).toHaveURL(/story\?case=1$/);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+  expect(orders).toEqual([{ place: "berlin", loot: "any", subject: "any", mood: "noir" }]);
+});
+
+test("a full queue is said next to the button that was pressed, which can be pressed again", async ({ page }) => {
+  await openForOrders(page);
+  // An answer of 409 would fail this test, as every failed request does, so the page gets it from here.
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "nod's queue is full." }, { status: 409 })) : real(path, options);
+  });
+  await page.goto("/story");
+  for (const button of [send(page), surprise(page)]) {
+    await button.click();
+    await expect(button.locator("xpath=following-sibling::*[1]")).toHaveText("nod's queue is full.");
+    await expect(button).toBeFocused();
+  }
+});
+
+test("a ready case has a button that copies its link", async ({ page }) => {
+  await openForOrders(page, { id: 1, status: "done", title: "The Moonlit Accordion", says: "Done." });
+  await page.addInitScript(() => {
+    const clipboard = { writeText: async (text) => { if (globalThis.blocked) throw new Error("blocked"); globalThis.copied = text; } };
+    Object.defineProperty(globalThis.navigator, "clipboard", { value: clipboard });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/story?case=1");
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+  await expect(page.locator("#copied")).toHaveText("Link copied"); // read out
+  const link = new URL("/?case=1", page.url()).href;
+  expect(await page.evaluate(() => globalThis.copied)).toBe(link);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+
+  await page.evaluate(() => { globalThis.blocked = true; });
+  const asked = page.waitForEvent("dialog");
+  const click = page.getByRole("button", { name: "Link copied" }).click();
+  const dialog = await asked;
+  expect(dialog.defaultValue()).toBe(link);
+  await dialog.dismiss();
+  await click;
+});
+
+test("a failed case on the story page can be tried again with the same choices", async ({ page }) => {
+  const orders = await openForOrders(page, { id: 1, status: "failed", reason: "unfair", says: "Binned.", ...CHOICES });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/story?case=1");
+  await expect(page.locator("#result")).toContainText("unfair after two repairs");
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(send(page)).toBeEnabled();
+  expect(await chosen(page)).toEqual(CHOICES);
+  await expect(page.getByRole("heading", { name: "Or choose" })).toBeInViewport();
+  await expect(surprise(page)).not.toBeInViewport();
+  // The second half of a double click on "Try again" lands on this page, on whatever is under it.
+  for (const button of [surprise(page), send(page)]) {
+    await button.evaluate((one) => one.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2, bubbles: true, cancelable: true })));
+  }
+  await expect(send(page)).toBeEnabled();
+  expect(orders).toEqual([]);
+});
+
+test("a slow order says it is being sent, and a lost answer that nod may be writing already", async ({ page }) => {
+  await openForOrders(page);
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? new Promise((_, lose) => { globalThis.lose = () => lose(new TypeError("Failed to fetch")); }) : real(path, options);
+  });
+  await page.goto("/story");
+  await surprise(page).click();
+  await expect(page.locator("#sending")).toHaveText("Sending your order.");
+  await page.evaluate(() => globalThis.lose());
+  await expect(page.locator("#problem")).toContainText("nod may already be writing your case");
+  await expect(page.locator("#sending")).toBeEmpty();
+  await expect(surprise(page)).toBeFocused();
+});
+
+test("an order refused for the day leads to a finished case", async ({ page }) => {
+  await openForOrders(page);
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "Enough.", again: 1798426800000 }, { status: 429 })) : real(path, options);
+  });
+  await page.goto("/story");
+  await send(page).click();
+  await expect(page.getByRole("link", { name: "Play a finished case" })).toBeFocused();
+});
+
+test("an old case without a remark does not show an empty one", async ({ page }) => {
+  await openForOrders(page, { id: 1, status: "done", title: "The Moonlit Accordion" });
+  await page.goto("/story?case=1");
+  await expect(page.getByRole("link", { name: "Take the case" })).toBeVisible();
+  await expect(page.getByText("nod says:")).toBeHidden();
+});
+
 test("when the day's cases are used up, the story page says until when and offers a finished one", async ({ page }) => {
   const again = new Date(2026, 11, 28, 1).getTime();
   await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, again } }));
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
   await page.goto("/story");
   await expect(page.locator("#intro")).toContainText(/possible from 0?1:00/);
-  await expect(page.locator("#order button")).toBeDisabled();
-  await expect(page.getByRole("link", { name: "Play a finished case" }).first()).toBeVisible();
+  await expect(page.locator("#why")).toContainText(/possible from 0?1:00/);
+  await expect(surprise(page)).toBeDisabled();
+  await expect(send(page)).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Play a finished case" })).toBeVisible();
+
+  await page.unroute("**/api/credit");
+  await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: true } }));
+  await page.reload();
+  await expect(page.locator("#intro")).toContainText("out of credit");
+  await expect(surprise(page)).toBeDisabled();
+  await expect(send(page)).toBeDisabled();
 });
 
 const play = (page) => page.getByRole("link", { name: /^Play the .+ case$/ });
@@ -495,20 +634,20 @@ test("a failed case can be tried again with the same choices", async ({ page }) 
   await expect(bar(page)).toContainText("Your case could not be written");
   await expect(page.locator("#live")).toHaveText("Your case could not be written");
   await bar(page).getByRole("link", { name: "Try again" }).click();
-  await expect(page.locator("#mood")).toHaveText("Noir");
+  await expect(page.getByRole("radio", { name: "Noir" })).toBeChecked();
   expect(await chosen(page)).toEqual(CHOICES);
-  await expect(page.locator("#order button")).toBeEnabled(); // nothing was ordered: that would fail this test
+  await expect(send(page)).toBeEnabled(); // nothing was ordered: that would fail this test
 
   await page.goto("/#mysteries");
   await page.locator(".yours").getByRole("link", { name: "Try again" }).click();
-  await expect(page.locator("#mood")).toHaveText("Noir");
+  await expect(page.getByRole("radio", { name: "Noir" })).toBeChecked();
   expect(await chosen(page)).toEqual(CHOICES);
   await page.goto("/");
   await expect(play(page)).toBeVisible();
   await expect(bar(page)).toBeHidden();
 
   await page.goto("/story?place=atlantis&loot=%22%5D&subject=art&who=public");
-  await expect(page.locator("#subject")).toHaveText("Art");
+  await expect(page.getByRole("radio", { name: "Art" })).toBeChecked();
   expect(await chosen(page)).toEqual({ place: "world", loot: "any", subject: "art", mood: "dry" });
 });
 
@@ -536,6 +675,19 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   await page.reload();
   await expect(button).toHaveAttribute("aria-pressed", "false");
   expect(await paper()).toBe("rgb(246, 234, 208)");
+
+  // The story page shares the choice, both ways.
+  await page.getByRole("link", { name: "Have nod write a new one" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Have nod write a case" })).toBeVisible();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  expect(await paper()).toBe("rgb(246, 234, 208)");
+  await button.click();
+  expect(await paper()).toBe("rgb(18, 60, 64)");
+  await page.goto("/");
+  expect(await paper()).toBe("rgb(18, 60, 64)");
+  await page.evaluate(() => localStorage.removeItem("mode"));
+  await page.goto("/story");
+  await expect(button).toHaveAttribute("aria-pressed", "true"); // the device again
 });
 
 test("a link to a case opens it, and one to a case that is gone opens the home page", async ({ page }) => {

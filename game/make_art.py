@@ -35,10 +35,6 @@ FACE = STYLE + (
     "Not based on any real person or existing character. Person: ")
 
 PROMPTS = {
-    "title": STYLE + "Wide landscape scene. A lone detective in a navy raincoat with short plain solid navy hair and no hat, "
-             "long coat to the knee, dark navy trousers and shoes, no red on the figure, holding a small mustard suitcase, seen from directly behind, standing in a grand station hall and looking up "
-             "at a large departures board. The board shows only rows of plain blank coloured rectangles, no characters at all. "
-             "The lower third is a calm, empty floor with a long shadow.",
     "city-london": CITY + "London, Tower Bridge over the Thames at dusk, seen from the river bank, calm river below. "
                    "Teal and navy sky and teal water, both touching the left and right edges of the canvas.",
     "city-budapest": CITY + "Budapest, the Hungarian Parliament building with its central dome and spires, "

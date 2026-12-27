@@ -2,6 +2,7 @@ Please research and write one case for my browser game, and save it as `{{FILE}}
 
 THE THIEF IS: {{THIEF}}
 {{THEME}}
+{{WISH}}
 
 DO NOT REUSE these cities, as stops or as decoys: {{CITIES}}.
 DO NOT REUSE these stolen objects: {{STOLEN}}.
@@ -21,13 +22,14 @@ JSON SHAPE
      "witnesses": exactly 3 of { "role", "hours" (2 to 4), "says" (under 30 words), "kind": "place" or "person", "trait" (person clues only: hair, hobby, food or accessory) },
      "flights": 3 of { "to" (city id),"name","hours" (rough real flight time, whole hours),"wrongLine" (decoys only) }, empty list for city 5,
      "learned": [{ "fact","url" }] } ],
-  "win", "lose", "wrongWarrant" (1 or 2 sentences each) }
+  "win", "lose", "wrongWarrant" (1 or 2 sentences each),
+  "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. It must not name or hint at the thief, any stop or any route option) }
 
 CLUE RULES
 1. Cities 1 to 4 each have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by, at least one a `person` clue.
 2. The two place clues together must fit exactly one of the three flights. Each decoy city must fit ONE of the two clues and be clearly ruled out by the other. No borderline cases.
 3. Never name the next city, its country, its people or any flight option in a clue, and don't mention its most famous landmark.
-4. Clues should be things a curious adult can reason about: food, currency, geography, transport, customs, history, crafts, animals, weather. Use each kind of fact only once in the whole case: if one leg uses the official language, no other leg may. Never use the same decoy city twice.
+4. Each place clue must state a definite fact that is true of the next stop. A question such as "which district is it in?" says nothing and is not a clue. Clues should be things a curious adult can reason about: food, currency, geography, transport, customs, history, crafts, animals, weather. Use each kind of fact only once in the whole case: if one leg uses the official language, no other leg may. Never use the same decoy city twice.
 5. A person clue must contain the thief's trait value word for word (for example "pickles" or "red scarf"), and no other suspect's value for any trait. The person clues in cities 1 to 4 must together leave exactly one suspect, but no single clue may identify the thief alone, so never use a trait value that only one suspect has. Refer to the thief as "they".
 6. Witnesses are ordinary people with some personality and dry humour. They report what the thief said, bought or did, which lets the player work out the place. They never recite a fact about it. No jokes at a culture's expense. Match this tone, but do not reuse these lines:
    "They wanted altitude sickness tablets. Said their next city sits more than two kilometres up."

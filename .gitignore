@@ -11,3 +11,7 @@ node_modules/
 prototype/.art/
 prototype/cases/attempts.log
 prototype/cases/draft-*.json
+.venv/
+.pytest_cache/
+.ruff_cache/
+prototype/commit.txt

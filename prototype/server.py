@@ -15,6 +15,7 @@ import time
 import traceback
 import urllib.error
 import urllib.request
+import uuid
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,12 +25,10 @@ from voice import LINES
 
 HERE = Path(__file__).resolve().parent
 CASES = HERE / "cases"
-ATTEMPTS = CASES / "attempts.log"
 NOD = os.environ.get("NOD_URL", "http://localhost:4310")
 NOD_DATA = Path(os.environ.get("NOD_DATA_ROOT", HERE.parent.parent / "nod/.local"))
 OPENROUTER = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 SOLVER = os.environ.get("SOLVER_MODEL", "openai/gpt-6-luna")
-PER_DAY = int(os.environ.get("CASES_PER_DAY", "3"))
 TRIES = 300_000  # random sets of flight hours to try, about 1.5 seconds
 
 # Everything a visitor can choose. Fixed lists, because free text would let strangers write instructions for nod.
@@ -319,8 +318,15 @@ def at(step, **more):
 
 
 def saved_cases():
-    files = sorted((f for f in CASES.glob("*.json") if f.stem.isdigit()), key=lambda f: int(f.stem))
-    return [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    """Every finished case, link-only ones included, oldest first."""
+    made = [load(f) for f in CASES.glob("*.json") if not f.name.startswith("draft-")]
+    return sorted(
+        made, key=lambda c: c.get("made") or c["id"]
+    )  # the first cases used their time as id
+
+
+def listed(c):
+    return c.get("order", {}).get("who") != "link"
 
 
 def problems_with(c, theme):
@@ -425,7 +431,7 @@ def make_case(case_id, order):
                 return
         at("paint")
         paint(c, theme)
-        c.update(id=case_id, note=clean_note(c), order=order)
+        c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)
         part = CASES / f"draft-{case_id}.json"
         part.write_text(json.dumps(c, indent=2, ensure_ascii=False), encoding="utf-8")
         part.replace(CASES / f"{case_id}.json")  # in one step, so nobody loads half a case
@@ -469,13 +475,8 @@ def paint(c, theme):
         log("pictures:", repr(error))
 
 
-def left_today():
-    today = datetime.now(UTC).date().isoformat()
-    lines = ATTEMPTS.read_text().splitlines() if ATTEMPTS.exists() else []
-    return max(0, PER_DAY - sum(line.startswith(today) for line in lines))
-
-
-CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS}
+WHO = ("public", "link")  # on everyone's list, or only for people with the link
+CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS, "who": WHO}
 
 
 def start_case(order):
@@ -484,24 +485,25 @@ def start_case(order):
         isinstance(order.get(name), str) and order[name] in accepted
         for name, accepted in CHOICES.items()
     ):
-        return 400, {"error": "Choose a place, a theft, a subject and a mood from the lists."}
+        return 400, {"error": "Choose one answer from each list."}
     order = {name: order[name] for name in CHOICES}
     with starting:  # two clicks at once cannot both start
         if job["status"] == "running":
             return 409, {"error": "A case is already being written. You can watch it instead."}
-        if not left_today():
-            return 429, {"error": "That is all the new cases for today. Come back tomorrow."}
-        with ATTEMPTS.open("a") as attempts:
-            attempts.write(datetime.now(UTC).isoformat() + "\n")
-        case_id = int(time.time() * 1000)
+        started = int(time.time() * 1000)
+        case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
         job = {
             "status": "running",
             "step": "research",
             "says": LINES[order["mood"]]["research"][0],
+            "started": started,
             **order,
         }
         threading.Thread(target=make_case, args=(case_id, order), daemon=True).start()
-        return 202, job
+        return 202, {
+            **job,
+            "id": case_id,
+        }  # the only time the address of a link-only case is given out
 
 
 # ---------- The web ----------
@@ -513,8 +515,9 @@ TYPES = {
 }
 # Written by scripts/deploy.sh.
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
+ONE_CASE = re.compile(r"/api/case/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
 PAGES = {"/": "index.html", "/story": "story.html"}
-PUBLIC = re.compile(r"index\.html|story\.html|game\.js|story\.js|case(-2)?\.js|assets/[a-z-]+\.jpg")
+PUBLIC = re.compile(r"(?:index|story)\.html|game\.js|story\.js|case(-2)?\.js|assets/[a-z-]+\.jpg")
 
 
 def policy():
@@ -580,9 +583,13 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/health":
             return self.reply(200, {"status": "ok", "commit": COMMIT})
         if url == "/api/cases":
-            return self.reply(200, saved_cases())
+            return self.reply(200, [c for c in saved_cases() if listed(c)])
         if url == "/api/job":
-            return self.reply(200, {**job, "left": left_today(), "perDay": PER_DAY})
+            hidden = ("id", "title") if job.get("who") == "link" else ()
+            shown = {key: value for key, value in job.items() if key not in hidden}
+            return self.reply(200, shown)
+        if (one := ONE_CASE.fullmatch(url)) and (CASES / f"{one[1]}.json").is_file():
+            return self.reply(200, load(CASES / f"{one[1]}.json"))
         name = PAGES.get(url, url[1:])
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():
             return self.reply(404, {"error": "Not found"})

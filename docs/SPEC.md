@@ -98,7 +98,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | Path | Job |
 |---|---|
 | `prototype/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
-| `prototype/story.html`, `story.js` | The page for commissioning a case and watching it being written |
+| `prototype/story.html`, `story.js` | The page for generating a case and watching it being written |
 | `prototype/server.py` | Static files, the API and the case pipeline. No packages, only Python |
 | `prototype/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
 | `prototype/brief.txt` | Instructions sent to nod |
@@ -120,7 +120,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 - A decoy flight's `hours` cover both ways. The page shows half, so the right route does not stand out.
 - Optional, for a chase inside one city: `unitMinutes` (one time unit in minutes, 5 inside a city), `words` (labels such as "Taxis and trains"), `setting` (told to the solver) and `hint` on each flight. Only a theme can set the first three. Anything nod writes there is dropped.
 - `note`: one or two sentences from nod, shown on the end screen. It is dropped if it is too long or names the thief, a trait, a stop or a route option.
-- `order`: the place, theft, subject and mood the player picked.
+- `order`: the place, theft, subject and mood the player picked, and `who` can play: `public` or `link`.
 
 ## Pipeline
 
@@ -154,13 +154,14 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
 | `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. Always with `left` for today, and with what nod says once a case has started |
 | `GET /health` | `200` and the live commit when the server is up |
-| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `429` daily limit, `403` no header |
+| `GET /api/case/<id>` | One case by its UUID, link-only ones included |
+| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood", "who"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `403` no header |
 
 ## Settings
 
-`NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `CASES_PER_DAY` (3), `PORT` (8080), `HOST` (127.0.0.1).
+`NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `PORT` (8080), `HOST` (127.0.0.1).
 
-On the Sprite, `OPENROUTER_BASE_URL` is the connector's gateway address plus `/v1`, `OPENROUTER_API_KEY` is set but empty, `NOD_DATA_ROOT` is `/home/sprite/nod-data` and `CASES_PER_DAY` is 3. The key must be set, even if empty, or `make_art.py` looks for one in a file.
+On the Sprite, `OPENROUTER_BASE_URL` is the connector's gateway address plus `/v1`, `OPENROUTER_API_KEY` is set but empty and `NOD_DATA_ROOT` is `/home/sprite/nod-data`. The key must be set, even if empty, or `make_art.py` looks for one in a file.
 
 `scripts/nod_gateway.py` has its own settings: `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1) and `PORT` (4311).
 
@@ -174,13 +175,14 @@ nod ignores a changed `LLM_MODEL` after its first start. Change its model in the
 | Solving | `openai/gpt-6-luna` | Under 1 cent |
 | Pictures | `meta/muse-image-2` | 1 cent each, 5 or 6 a case |
 
-A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 a month in nod, $5 in total for pictures, three cases a day, and $5 a month of Fly usage on the Sprite.
+A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 a month in nod, $5 in total for pictures, and $5 a month of Fly usage on the Sprite.
 
 ## Security
 
 - No AI provider key is stored in the repo or on the Sprite. nod's own generated passwords are in a private file on the Sprite, and its login token is copied to another, `/home/sprite/nod-data/access-key`, so the game can sign in to nod. On a Mac, keys are read from a neighbouring project at launch. On the Sprite, the connector adds them. It works only for Sprites whose names start with `on-the-fly`.
 - The bridge accepts only nod's outbound network and plain `/v1/` paths. In a test on the Sprite, nod's server container could use it, the browser container got a 403 and the workspace container was refused.
 - nod reads the open web, so its output is treated as untrusted. It is parsed, checked, size limited and shown as text, never as HTML.
+- A link-only case is unlisted, not locked: anyone with the link can play it. Its address goes only to the browser that ordered it, and `/api/job` leaves out its id and title.
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
@@ -210,7 +212,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 107 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: Ruff, 113 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 
@@ -229,7 +231,7 @@ Known gaps: no automated browser test, no Safari, Firefox, real phone or screen 
 - The site is public.
 - The server is Python with no packages. The game in the browser stays JavaScript.
 - Players pick a place, a theft, a subject and a mood from fixed lists. Free text would let strangers write instructions for nod.
-- Visitors can commission a case. Three a day are shared by everyone, and finished cases are always playable.
+- Visitors can generate a case. There is no daily limit: only one case is written at a time, and the spending caps stop the rest. Finished cases are always playable.
 
 ## Decisions needed
 

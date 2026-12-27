@@ -27,6 +27,11 @@
     return ["now", job.step === "repair" ? "Fixing" : "Now"];
   }
 
+  // Only the browser that ordered a link-only case knows its address.
+  // game.js reads this list too.
+  const ordered = () => JSON.parse(localStorage.getItem("ordered") || "{}");
+  const mine = (job) => job.who === "link" ? ordered()[job.started] : job.id;
+
   function draw(job) {
     if (JSON.stringify(job) === drawn) return; // a repeated line would be read out again
     drawn = JSON.stringify(job);
@@ -36,7 +41,10 @@
     $("heading").textContent = { running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
     document.title = $("heading").textContent + " | On the Fly";
     $("says").textContent = job.says;
-    $("fact").textContent = job.status === "done" ? job.title + " passed every check and has joined the public list."
+    $("fact").textContent = job.status === "done" && job.who === "link" ? mine(job)
+        ? "It passed every check. Share this link to let others play. This browser also shows the case on the front page."
+        : "It passed every check. The person who asked for it has the only link."
+      : job.status === "done" ? job.title + " passed every check and has joined the public list."
       : job.status === "running" ? "You can close this page and come back: the work carries on."
       : job.reason === "unfair" ? "A clue was still unfair after a repair, so the case was thrown away." : "The case could not be written.";
     $("board").replaceChildren(...STAGES.map(([, name, line], index) => {
@@ -51,8 +59,11 @@
       state.className = "state " + kind;
       return item;
     }));
-    $("take").hidden = job.status !== "done";
-    if (job.status === "done") $("take").href = "./?case=" + job.id;
+    const id = job.status === "done" && mine(job);
+    $("take").hidden = !id;
+    if (id) $("take").href = "./?case=" + id;
+    $("link").hidden = !id || job.who !== "link";
+    $("link").textContent = $("take").href;
     $("meanwhile").hidden = job.status !== "running";
     $("again").hidden = job.status === "running";
     if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
@@ -80,10 +91,12 @@
     button.disabled = true;
     $("problem").textContent = "";
     try {
-      draw(await api("new", {
+      const job = await api("new", {
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      }));
+      });
+      if (job.who === "link") localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.started]: job.id }));
+      draw(job);
       watch();
     } catch (error) {
       $("problem").textContent = error.message;
@@ -94,7 +107,6 @@
   ticket();
   api("job").then((job) => {
     if (job.status === "running") return watch();
-    $("left").textContent = job.left + " of " + job.perDay + " cases left today.";
-    button.disabled = !job.left;
-  }, () => { $("left").textContent = "nod can't be reached right now."; });
+    button.disabled = false;
+  }, () => { $("problem").textContent = "nod can't be reached right now."; });
 })();

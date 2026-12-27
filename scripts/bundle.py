@@ -7,7 +7,7 @@ g=g.replace(old,'src: ART[file]')
 def js(s): return s.replace('</script','<\\/script')
 for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):
     h,n=re.subn(r'<script[^>]*src="(?:\./)?'+re.escape(name)+r'"[^>]*></script>',lambda m:'<script>\n'+js(body)+'\n</script>',h); assert n==1,name
-made=[json.loads(f.read_text()) for f in sorted((P/'cases').glob('[0-9]*.json'))]
+made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('draft-') for c in [json.loads(f.read_text())] if c.get('order',{}).get('who')!='link']
 h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(globalThis.CASE, ...'+js(json.dumps(made))+');</script>')
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'
 pathlib.Path('on-the-fly.html').write_text(h)

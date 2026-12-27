@@ -92,6 +92,11 @@ test("a flight that crosses the deadline loses, even the right one", () => {
   assert.equal(G.ask(C, s, 0), s);
 });
 
+test("the last 24 hours are urgent", () => {
+  assert.equal(G.isUrgent(C, { ...start(), hours: 103 }), false);
+  assert.equal(G.isUrgent(C, { ...start(), hours: 104 }), true);
+});
+
 test("clock text", () => {
   assert.equal(G.clockText(C, 0), "Tuesday 09:00");
   assert.equal(G.clockText(C, 15), "Wednesday 00:00");

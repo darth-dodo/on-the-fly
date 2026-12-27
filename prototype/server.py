@@ -579,7 +579,9 @@ TYPES = {
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
 ONE_CASE = re.compile(r"/api/case/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
 PAGES = {"/": "index.html", "/story": "story.html"}
-PUBLIC = re.compile(r"(?:index|story)\.html|game\.js|story\.js|case(-2)?\.js|assets/[a-z-]+\.jpg")
+PUBLIC = re.compile(
+    r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
+)
 
 
 def policy():

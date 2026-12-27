@@ -575,8 +575,8 @@ test("a case that got ready while the player was away is announced until it is o
   await page.goto("/");
   await expect(play(page)).toBeVisible();
   Object.assign(job, READY);
+  await page.goto("/health"); // away. A reload right after a change of page breaks WebKit now and then
   await page.goto("/#mysteries");
-  await page.reload();
   await expect(page.locator(".yours li")).toContainText("Ready");
   await expect(page.locator("#live")).toHaveText("Your case is ready: The Moonlit Accordion");
   await expect(bar(page)).toBeHidden(); // the list says it already
@@ -585,8 +585,8 @@ test("a case that got ready while the player was away is announced until it is o
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "The Moonlit Accordion" })).toBeVisible();
   await expect(bar(page)).toBeHidden();
+  await page.goto("/health");
   await page.goto("/#home");
-  await page.reload();
   await expect(play(page)).toBeVisible();
   await expect(bar(page)).toBeHidden();
 });

@@ -1,0 +1,277 @@
+# Characters
+
+nod and the 20 suspects as character sheets, for videos, posts and new pictures. The game does not use this folder, so the site stays small.
+
+## Draw a new picture
+
+Always start from the sheet. Words alone give a different face every time.
+
+```sh
+python3 characters/draw.py waving.png "nod waves goodbye to a red train at sunset" nod
+python3 characters/draw.py chase.png "Omkar runs past nod in a station hall" nod omkar
+```
+
+One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Every checkout counts for itself, so draw in one place, and one picture at a time. Look at the result next to the sheet before you use it.
+
+**Example:** the picture below was drawn from nod's sheet.
+
+<img src="example-nod.jpg" width="480" alt="nod waves goodbye on a railway platform at sunset">
+
+## Rules
+
+- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green.
+- Hair and accessory are clues in the game. Never change them, and change `game/cast.py` first if you must.
+- No words, logos or flags in a picture, and nobody who resembles a real person.
+- Never show a suspect as the thief of a case that people can still play.
+
+## nod
+
+<img src="nod.jpg" width="640" alt="nod from the front, the side and the back, and in six poses">
+
+- **Who:** the robot detective writer. Always "nod", in small letters, and "it".
+- **Looks:** a round mustard head, two navy oval eyes, thin eyebrows, a dark navy neck, a round belly and short legs. No ears, nose, hair or clothes.
+- **Poses:** typing, thinking, reading, celebrating, tired, waving.
+
+## The suspects
+
+Every sheet shows the front, the side, the back and three faces: smiling, surprised and annoyed. `prompts.json` has the exact words behind each sheet.
+
+### Ines Quill
+
+<img src="ines.jpg" width="640" alt="Ines Quill from the front, the side and the back, with three faces">
+
+Plans nine moves ahead and never leaves a fingerprint.
+
+- **Sheet:** `ines`
+- **Home:** anywhere in the world
+- **Hair:** silver
+- **Always wears:** green gloves
+- **Likes:** chess and pickles
+
+### Bruno Vantage
+
+<img src="bruno.jpg" width="640" alt="Bruno Vantage from the front, the side and the back, with three faces">
+
+Charming, patient, and usually covered in crumbs.
+
+- **Sheet:** `bruno`
+- **Home:** anywhere in the world
+- **Hair:** black
+- **Always wears:** red scarf
+- **Likes:** chess and pastries
+
+### Odette Marlow
+
+<img src="odette.jpg" width="640" alt="Odette Marlow from the front, the side and the back, with three faces">
+
+Hums the overture on the way in and the finale on the way out.
+
+- **Sheet:** `odette`
+- **Home:** anywhere in the world
+- **Hair:** red
+- **Always wears:** green gloves
+- **Likes:** opera and pickles
+
+### Casper Dray
+
+<img src="casper.jpg" width="640" alt="Casper Dray from the front, the side and the back, with three faces">
+
+Knows every harbour and owes money in most of them.
+
+- **Sheet:** `casper`
+- **Home:** anywhere in the world
+- **Hair:** silver
+- **Always wears:** red scarf
+- **Likes:** sailing and chillies
+
+### Mina Farrow
+
+<img src="mina.jpg" width="640" alt="Mina Farrow from the front, the side and the back, with three faces">
+
+Reads the small print, then steals the document.
+
+- **Sheet:** `mina`
+- **Home:** anywhere in the world
+- **Hair:** black
+- **Always wears:** round glasses
+- **Likes:** opera and chillies
+
+### Perin Ghadiali
+
+<img src="perin.jpg" width="640" alt="Perin Ghadiali from the front, the side and the back, with three faces">
+
+Repairs clocks and is late for everything.
+
+- **Sheet:** `perin`
+- **Home:** Mumbai
+- **Hair:** silver
+- **Always wears:** round glasses
+- **Likes:** sailing and pastries
+
+### Omkar Velankar
+
+<img src="omkar.jpg" width="640" alt="Omkar Velankar from the front, the side and the back, with three faces">
+
+Once returned a stolen sofa because the stairs were hard work.
+
+- **Sheet:** `omkar`
+- **Home:** Mumbai
+- **Hair:** black
+- **Always wears:** bow tie
+- **Likes:** opera and pastries
+
+### Lourdes Rebello
+
+<img src="lourdes.jpg" width="640" alt="Lourdes Rebello from the front, the side and the back, with three faces">
+
+Apologises beautifully and has never once meant it.
+
+- **Sheet:** `lourdes`
+- **Home:** Mumbai
+- **Hair:** red
+- **Always wears:** bow tie
+- **Likes:** sailing and popcorn
+
+### Haroon Attarwala
+
+<img src="haroon.jpg" width="640" alt="Haroon Attarwala from the front, the side and the back, with three faces">
+
+Can name any hotel by the smell of its lobby.
+
+- **Sheet:** `haroon`
+- **Home:** Mumbai
+- **Hair:** silver
+- **Always wears:** red scarf
+- **Likes:** opera and pastries
+
+### Meenal Karkera
+
+<img src="meenal.jpg" width="640" alt="Meenal Karkera from the front, the side and the back, with three faces">
+
+Reads the terms and conditions for fun, then finds the gap in them.
+
+- **Sheet:** `meenal`
+- **Home:** Mumbai
+- **Hair:** black
+- **Always wears:** red scarf
+- **Likes:** knitting and popcorn
+
+### Wilma Kranich
+
+<img src="wilma.jpg" width="640" alt="Wilma Kranich from the front, the side and the back, with three faces">
+
+Has retired four times, twice from the same job.
+
+- **Sheet:** `wilma`
+- **Home:** Berlin
+- **Hair:** silver
+- **Always wears:** bow tie
+- **Likes:** chess and chillies
+
+### Deniz Taskiran
+
+<img src="deniz.jpg" width="640" alt="Deniz Taskiran from the front, the side and the back, with three faces">
+
+Borrows a pen and gives back a better one.
+
+- **Sheet:** `deniz`
+- **Home:** Berlin
+- **Hair:** black
+- **Always wears:** green gloves
+- **Likes:** sailing and popcorn
+
+### Linh Paschke
+
+<img src="linh.jpg" width="640" alt="Linh Paschke from the front, the side and the back, with three faces">
+
+Answers every question with a slightly better question.
+
+- **Sheet:** `linh`
+- **Home:** Berlin
+- **Hair:** blond
+- **Always wears:** bow tie
+- **Likes:** sailing and pastries
+
+### Kojo Reinke
+
+<img src="kojo.jpg" width="640" alt="Kojo Reinke from the front, the side and the back, with three faces">
+
+Drops a stitch only when telling the truth.
+
+- **Sheet:** `kojo`
+- **Home:** Berlin
+- **Hair:** black
+- **Always wears:** round glasses
+- **Likes:** knitting and pastries
+
+### Jagoda Wilk
+
+<img src="jagoda.jpg" width="640" alt="Jagoda Wilk from the front, the side and the back, with three faces">
+
+Laughs at every joke one second before it ends.
+
+- **Sheet:** `jagoda`
+- **Home:** Berlin
+- **Hair:** red
+- **Always wears:** green gloves
+- **Likes:** knitting and chillies
+
+### Ifeoma Duru
+
+<img src="ifeoma.jpg" width="640" alt="Ifeoma Duru from the front, the side and the back, with three faces">
+
+Never raises a voice, only an eyebrow.
+
+- **Sheet:** `ifeoma`
+- **Home:** anywhere in the world
+- **Hair:** blond
+- **Always wears:** bow tie
+- **Likes:** knitting and pickles
+
+### Evaristo Luz
+
+<img src="evaristo.jpg" width="640" alt="Evaristo Luz from the front, the side and the back, with three faces">
+
+Has given the same farewell speech in nine cities.
+
+- **Sheet:** `evaristo`
+- **Home:** anywhere in the world
+- **Hair:** silver
+- **Always wears:** bow tie
+- **Likes:** knitting and popcorn
+
+### Nabil Fanous
+
+<img src="nabil.jpg" width="640" alt="Nabil Fanous from the front, the side and the back, with three faces">
+
+Always has an alibi, and often a spare.
+
+- **Sheet:** `nabil`
+- **Home:** anywhere in the world
+- **Hair:** blond
+- **Always wears:** round glasses
+- **Likes:** chess and popcorn
+
+### Fenella Moss
+
+<img src="fenella.jpg" width="640" alt="Fenella Moss from the front, the side and the back, with three faces">
+
+Brings a cake to every meeting and leaves with the minutes.
+
+- **Sheet:** `fenella`
+- **Home:** anywhere in the world
+- **Hair:** blond
+- **Always wears:** round glasses
+- **Likes:** opera and pickles
+
+### Anton Kask
+
+<img src="anton.jpg" width="640" alt="Anton Kask from the front, the side and the back, with three faces">
+
+Speaks six languages and says nothing in all of them.
+
+- **Sheet:** `anton`
+- **Home:** anywhere in the world
+- **Hair:** red
+- **Always wears:** round glasses
+- **Likes:** opera and popcorn

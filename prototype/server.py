@@ -25,6 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from check_case import GANG, TRAITS, failures, legs, load
+from hide import hidden
 from voice import LINES
 
 HERE = Path(__file__).resolve().parent
@@ -825,7 +826,10 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/health":
             return self.reply(200, {"status": "ok", "commit": COMMIT})
         if url == "/api/cases":
-            return self.reply(200, [c for c in saved_cases() if listed(c)])
+            gone = hidden(CASES)
+            return self.reply(
+                200, [c for c in saved_cases() if listed(c) and str(c["id"]) not in gone]
+            )
         if url == "/api/job":
             return self.reply(200, summary())
         # Apart from the job, because the front page must not wait for OpenRouter.
@@ -837,8 +841,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.live(case_id)
             if kind == "job" and case_id in jobs:
                 return self.reply(200, job_of(case_id))
-            if kind == "case" and (CASES / f"{case_id}.json").is_file():
-                return self.reply(200, load(CASES / f"{case_id}.json"))
+            file = CASES / f"{case_id}.json"
+            if kind == "case" and file.is_file() and case_id not in hidden(CASES):
+                return self.reply(200, load(file))
             return self.reply(404, {"error": "Not found"})
         name = PAGES.get(url, url[1:])
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():

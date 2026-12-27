@@ -18,6 +18,8 @@ export default defineConfig({
   testDir: "tests/browser",
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
+  timeout: 60_000, // WebKit is several times slower on GitHub than on a Mac
+  expect: { timeout: 15_000 },
   reporter: "list",
   use: { baseURL: address, screenshot: "only-on-failure", trace: "retain-on-failure" },
   projects: [

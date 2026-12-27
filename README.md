@@ -65,7 +65,7 @@ To build the whole game as one offline file, `on-the-fly.html`, run `python3 scr
 
 GitHub Actions runs `make check` on every pull request. After a merge to `main` it runs the checks again and then `scripts/deploy.sh`, which:
 
-1. stops if a newer version is already live, or if it cannot tell,
+1. stops if a newer version is already live, or if the live version is unknown to this repo,
 2. copies the commit to the Sprite and tries it on a spare port,
 3. pauses new orders, and waits if a case is being written, because a restart would lose it,
 4. installs it and checks it on the Sprite,

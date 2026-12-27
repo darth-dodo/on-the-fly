@@ -27,6 +27,7 @@ put() { # folder
 }
 
 go_back() {
+  touch "$pause"
   before=$(cat previous/prototype/commit.txt 2> /dev/null || echo '"ok"')
   if put previous && healthy "$live" "$before" 30; then
     echo "The previous version is live again"
@@ -38,7 +39,7 @@ go_back() {
 
 case $1 in
   --done) rm -f "$pause"; exit 0 ;;
-  --back) touch "$pause"; trap 'rm -f "$pause"' EXIT; go_back; exit 0 ;;
+  --back) trap 'rm -f "$pause"' EXIT; go_back; exit 0 ;;
 esac
 
 commit=$1
@@ -61,7 +62,7 @@ busy() { # a game that is up but does not say what it is doing counts as busy
 while touch "$pause"; busy; do
   rm -f "$pause"
   tries=$((tries + 1))
-  [ $tries -le 120 ] || { echo "A case has been running for 40 minutes. Nothing was changed."; exit 1; }
+  [ $tries -le 120 ] || { echo "A case has been running for 40 minutes, or the game does not say. Nothing was changed."; exit 1; }
   [ $tries -gt 1 ] || echo "Waiting for a case to be finished"
   sleep 20
 done

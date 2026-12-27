@@ -25,7 +25,7 @@ Say which figures are measured (AI) and which are estimated (server, from Fly's 
 | Cap | When it is reached |
 |---|---|
 | Fly, monthly | The Sprite stops, so the whole game is offline |
-| nod, $5 a month | New cases fail |
+| OpenRouter credit, whole account | New cases fail. Other projects use the same credit |
 | Pictures, $5 all time | New cases have plain panels |
 | OpenRouter key, monthly | New cases fail |
 

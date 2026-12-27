@@ -4,8 +4,8 @@ from pathlib import Path
 import check_case
 import pytest
 
-PROTOTYPE = Path(check_case.__file__).parent
-GOOD = check_case.load(PROTOTYPE / "case-2.js")
+GAME = Path(check_case.__file__).parent
+GOOD = check_case.load(GAME / "case-2.js")
 
 
 @pytest.fixture
@@ -13,12 +13,12 @@ def case():
     return copy.deepcopy(GOOD)
 
 
-GENERATED = [f"cases/{file.name}" for file in (PROTOTYPE / "cases").glob("*-*.json")]
+GENERATED = [f"cases/{file.name}" for file in (GAME / "cases").glob("*-*.json")]
 
 
 @pytest.mark.parametrize("name", ["case.js", "case-2.js", "cases/1798369919698.json", *GENERATED])
 def test_saved_cases_pass(name):
-    assert check_case.failures(check_case.load(PROTOTYPE / name)) == []
+    assert check_case.failures(check_case.load(GAME / name)) == []
 
 
 def right_flight(c, leg=0):

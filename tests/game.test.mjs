@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const context = vm.createContext({});
-vm.runInContext(readFileSync(new URL("../prototype/game.js", import.meta.url), "utf8"), context);
+vm.runInContext(readFileSync(new URL("../game/game.js", import.meta.url), "utf8"), context);
 const G = context.Game;
 
 // A small case of its own, so these tests do not depend on case.js.

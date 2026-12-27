@@ -39,9 +39,9 @@ Played them all? Have nod write a new one: pick the place, what was stolen, what
 
 <table>
   <tr>
-    <td width="33%"><img src="prototype/assets/how-write.jpg" alt="A small robot types at a desk at night"></td>
-    <td width="33%"><img src="prototype/assets/how-test.jpg" alt="Another robot follows footprints with a lantern"></td>
-    <td width="33%"><img src="prototype/assets/how-solve.jpg" alt="Five dark figures behind glass, and a red bag on the floor"></td>
+    <td width="33%"><img src="game/assets/how-write.jpg" alt="A small robot types at a desk at night"></td>
+    <td width="33%"><img src="game/assets/how-test.jpg" alt="Another robot follows footprints with a lantern"></td>
+    <td width="33%"><img src="game/assets/how-solve.jpg" alt="Five dark figures behind glass, and a red bag on the floor"></td>
   </tr>
   <tr>
     <td valign="top"><b>nod writes it.</b> <a href="https://github.com/n8n-io/nod">nod</a>, n8n's open source personal agent, reads about real places on the web and writes a chase through five of them.</td>
@@ -75,12 +75,12 @@ flowchart LR
 
 ## Run it locally
 
-**Just play.** Open `prototype/index.html` in a browser. Two cases work with no server and no network.
+**Just play.** Open `game/index.html` in a browser. Two cases work with no server and no network.
 
 **Play all saved cases.** With Python 3.12 or newer, run this and open http://localhost:8080. It needs no packages:
 
 ```sh
-python3 prototype/server.py
+python3 game/server.py
 ```
 
 **Write new cases.** This takes more setup, and the scripts assume the author's folder layout:
@@ -134,10 +134,10 @@ A deploy never waits for stories. The game saves its queue, and after a restart 
 
 Once a day, GitHub runs `scripts/check_site.sh` against the public address. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
 
-To take a case off the site, or bring it back with `--show`, run this. It works at once. Without an id it lists every generated case. If `prototype/cases/cases.db` is ever damaged, delete it and hide the cases again.
+To take a case off the site, or bring it back with `--show`, run this. It works at once. Without an id it lists every generated case. If `game/cases/cases.db` is ever damaged, delete it and hide the cases again.
 
 ```sh
-fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/prototype/hide.py <id>
+fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/hide.py <id>
 ```
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.

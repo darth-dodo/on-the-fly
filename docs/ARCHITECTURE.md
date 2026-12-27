@@ -18,7 +18,7 @@ Words used below:
 | Word | Meaning |
 |---|---|
 | nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `prototype/brief.txt` and the player's choices |
+| Brief | The instructions sent to nod, built from `game/brief.txt` and the player's choices |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Solver | The AI model that tests a draft without being told the answer |
@@ -167,7 +167,7 @@ stateDiagram-v2
 
 A failed job gives one of three reasons: `unfair` (the third draft still had problems), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes).
 
-`change` saves every step to `prototype/cases/queue`, so a restart loses no orders. nod is a separate program and keeps writing while the game restarts. When the server starts, `carry_on` hands the running cases to the writers first, then the queued ones. `make_case` decides where to pick up:
+`change` saves every step to `game/cases/queue`, so a restart loses no orders. nod is a separate program and keeps writing while the game restarts. When the server starts, `carry_on` hands the running cases to the writers first, then the queued ones. `make_case` decides where to pick up:
 
 | Found after the restart | What happens |
 |---|---|
@@ -286,7 +286,7 @@ sequenceDiagram
 
 ## 7. Playing a case
 
-Look at what is missing here: the server. An arrest is possible only in the fifth city. Once the page has loaded a case, every step is a function in `prototype/game.js`, working on one `state` object. Pictures are the only thing still fetched.
+Look at what is missing here: the server. An arrest is possible only in the fifth city. Once the page has loaded a case, every step is a function in `game/game.js`, working on one `state` object. Pictures are the only thing still fetched.
 
 ```mermaid
 stateDiagram-v2
@@ -391,7 +391,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | How does nod reach its model? | `scripts/nod_gateway.py`: `Gateway.forward` |
 | Is a behaviour tested? | `tests/`. The test names read as sentences |
 
-Files without a folder are in `prototype/`.
+Files without a folder are in `game/`.
 
 ## Known weak points
 

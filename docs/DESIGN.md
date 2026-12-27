@@ -78,7 +78,7 @@ The home page and "All mysteries" use these roles, never the colours directly.
 
 ## Pictures
 
-All of them are made with `prototype/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent.
+All of them are made with `game/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent.
 
 - Flat screen print in navy, brick, mustard, cream and teal, with light paper grain, filling the whole frame.
 - No words, letters, numbers, flags or logos, and nobody who resembles a real person.
@@ -89,12 +89,12 @@ All of them are made with `prototype/make_art.py`, which holds the shared style 
 | Big city picture, light | Square | Sunset in broad flat bands, one low mustard sun, sunlit walls, very long navy shadows |
 | Big city picture, dark | Square | Navy night, crescent moon, warm windows, one pool of lamplight |
 | How it works | 3:2 | Late evening, one lamp or spotlight, one clear subject |
-| Place in a case | 3:2 | As in `prototype/CONTRACT.md`, with nobody in the foreground |
-| Suspect | Square | As in `prototype/CONTRACT.md` |
+| Place in a case | 3:2 | As in `game/CONTRACT.md`, with nobody in the foreground |
+| Suspect | Square | As in `game/CONTRACT.md` |
 
 In the big city pictures there is one small figure, seen from behind: long navy coat, brimmed hat, small brick red bag, long shadow falling towards us.
 
-A suspect's hair and accessory are clues, so a picture of one must match `prototype/CONTRACT.md`: Ines wears green gloves, not teal ones.
+A suspect's hair and accessory are clues, so a picture of one must match `game/CONTRACT.md`: Ines wears green gloves, not teal ones.
 
 ## Before a page is done
 

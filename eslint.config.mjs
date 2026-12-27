@@ -42,6 +42,6 @@ export default [
       ],
     },
   },
-  { files: ["prototype/*.js"], languageOptions: { sourceType: "script", globals: globals.browser } },
+  { files: ["game/*.js"], languageOptions: { sourceType: "script", globals: globals.browser } },
   { files: ["**/*.mjs"], languageOptions: { globals: globals.nodeBuiltin } },
 ];

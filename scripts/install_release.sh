@@ -25,7 +25,7 @@ put() { # folder
 }
 
 go_back() {
-  before=$(cat previous/prototype/commit.txt 2> /dev/null || echo '"ok"')
+  before=$(cat previous/game/commit.txt 2> /dev/null || echo '"ok"')
   if put previous && healthy "$live" "$before" 30; then
     echo "The previous version is live again"
   else
@@ -40,18 +40,24 @@ if [ "$1" = --back ]; then
 fi
 
 commit=$1
-echo "$commit" > incoming/prototype/commit.txt
+echo "$commit" > incoming/game/commit.txt
 
 echo "Trying $commit on a spare port"
-(cd incoming/prototype && HOST=127.0.0.1 PORT=$spare exec python3 server.py) &
+(cd incoming/game && HOST=127.0.0.1 PORT=$spare exec python3 server.py) &
 trial=$!
 trap 'kill $trial 2>/dev/null || true' EXIT
 healthy "$spare" "$commit" 15 || { echo "The new version does not start. Nothing was changed."; exit 1; }
 kill $trial
 
+# The folder used to be called prototype. The Sprite's service still starts there, so a link keeps that name working.
+if [ ! -L on-the-fly/prototype ]; then
+  [ ! -d on-the-fly/prototype ] || mv on-the-fly/prototype on-the-fly/game
+  ln -s game on-the-fly/prototype || { mv on-the-fly/game on-the-fly/prototype; exit 1; }
+fi
+
 # The game saves its queue and carries on after the restart, so stories do not matter here.
 rm -rf previous && mkdir previous
-tar -C on-the-fly --exclude=./prototype/cases --exclude=./prototype/assets --exclude=./prototype/.art -c . | tar -C previous -x
+tar -C on-the-fly --exclude=./prototype --exclude=./game/cases --exclude=./game/assets --exclude=./game/.art -c . | tar -C previous -x
 if put incoming && healthy "$live" "$commit" 30; then
   echo "Installed: $commit"
 else

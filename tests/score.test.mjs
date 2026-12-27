@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const code = readFileSync(new URL("../prototype/score.js", import.meta.url), "utf8");
+const code = readFileSync(new URL("../game/score.js", import.meta.url), "utf8");
 
 // A page with a clock that only moves when a test says so.
 function page({ saved = {}, storage, allowed = true, random } = {}) {

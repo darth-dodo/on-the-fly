@@ -1,4 +1,4 @@
-# City chase: prototype contract
+# City chase: contract for the first case
 
 Historical: this describes the first case only. The current spec is `docs/SPEC.md`.
 

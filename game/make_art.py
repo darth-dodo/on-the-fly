@@ -1,4 +1,4 @@
-"""Make the prototype's 12 images through OpenRouter.
+"""Make the first case's 12 images through OpenRouter.
 
 python3 make_art.py [name ...]   e.g. title city-london
 python3 make_art.py "city-lima=scene to draw"   for a generated case

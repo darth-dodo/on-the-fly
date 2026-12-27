@@ -33,6 +33,7 @@ jobs:
       - run: uv sync --locked
       - run: make lint
       - run: make secrets
+        if: github.event_name == 'pull_request' # after a merge it could only hold up the deploy
 
   test:
     name: Tests

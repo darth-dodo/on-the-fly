@@ -30,10 +30,13 @@ lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without
 	npx eslint .
 	npx html-validate prototype/*.html
 
-secrets: ## Look for keys and passwords in the whole Git history. Needs Docker
-	docker run --rm -v "$$(git rev-parse --path-format=absolute --git-common-dir)":/repo.git:ro \
+secrets: ## Look for keys and passwords in this branch and its history. Needs Docker
+	@# gitleaks also passes when it could not read anything, so that counts as a failure here
+	@found=$$(docker run --rm -v "$$(git rev-parse --path-format=absolute --git-common-dir)":/repo.git:ro \
+	  -v "$$PWD/.gitleaks.toml":/gitleaks.toml:ro \
 	  zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
-	  git /repo.git --redact --no-banner
+	  git /repo.git --config /gitleaks.toml --log-opts="$$(git rev-parse HEAD)" --redact --verbose --no-banner --no-color 2>&1); \
+	  failed=$$?; echo "$$found"; [ $$failed = 0 ] && echo "$$found" | grep -q ' [1-9][0-9]* commits scanned'
 
 format: $(NODE_TOOLS) ## Fix style
 	uv run ruff check --fix .

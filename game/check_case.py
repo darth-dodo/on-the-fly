@@ -249,6 +249,9 @@ def three_flights_per_leg_exactly_one_correct(c):
 
 
 def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
+    at_home = (
+        len({city["country"] for city in c["cities"]}) == 1
+    )  # Berlin is no secret in a Berlin chase
     for city, following in legs(c):
         for w in city["witnesses"]:
             where = f"{city['id']} {w['role']}"
@@ -259,7 +262,7 @@ def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
                 )
             for name in [
                 following["name"],
-                following["country"],
+                *([] if at_home else [following["country"]]),
                 *(f["name"] for f in city["flights"]),
             ]:
                 need(name.lower() not in w["says"].lower(), f"{where}: names {name}")

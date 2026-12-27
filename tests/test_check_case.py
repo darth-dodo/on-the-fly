@@ -82,3 +82,13 @@ def test_odd_shapes_fail_every_time_and_never_crash(bad):
 def test_a_red_scarf_is_not_red_hair_but_another_trait_is_caught(case):
     clue(case, "person")["says"] += f" Loves {other_hobby(case)}."
     assert any("mentions" in line for line in check_case.failures(case))
+
+
+def test_the_city_may_be_named_in_a_chase_inside_it():
+    c = copy.deepcopy(GOOD)
+    check_case.place(c["cities"][0])[0]["says"] = "They asked for the best bread in Berlin."
+    c["cities"][1]["country"] = "Berlin"
+    assert any("names Berlin" in p for p in check_case.failures(c))
+    for city in c["cities"]:
+        city["country"] = "Berlin"
+    assert not any("names Berlin" in p for p in check_case.failures(c))

@@ -521,11 +521,11 @@ def carry_on():
 
 
 def record(what, *details):
-    """Keeps the history of attempts. A case must never fail because this did."""
+    """Keeps the history of attempts, or reads it. A case must never fail because this did."""
     try:
-        what(CASES, *details)
+        return what(CASES, *details)
     except Exception as error:
-        log("attempt not recorded:", repr(error))
+        log("record of attempts:", repr(error))
 
 
 def full_until():
@@ -647,6 +647,9 @@ def listed(c):
     return c.get("order", {}).get("who") != "link"
 
 
+COUNTRIES = 3  # at least, in a worldwide case. The brief asks for four
+
+
 def problems_with(c, theme, plan=None):
     """Everything that makes a draft unfair, as sentences nod can act on."""
     try:
@@ -664,6 +667,10 @@ def problems_with(c, theme, plan=None):
             f"The case does not have the JSON shape in the brief ({type(error).__name__}: {error})."
         ]
     failed = strayed + failures(c)
+    if not theme and len({str(city.get("country")) for city in c["cities"]}) < COUNTRIES:
+        failed.append(
+            f"The player asked for a chase around the world: use at least {COUNTRIES} countries."
+        )
     at("solve")
     # nod gets few repairs, so it needs the solver's problems together with the failed rules.
     try:
@@ -714,6 +721,12 @@ def write_brief(file, order, known, plan):
         "FILE": file,
         "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"
         if theme
+        else "\nThe chase goes around the world: five cities in at least four countries, on more than one continent. "
+        "Never five places inside one city, whatever other cases did.\n",
+        "LESSONS": "\nWHAT WENT WRONG IN RECENT CASES. Check for it before you save.\n- "
+        + "\n- ".join(lessons)
+        + "\n"
+        if (lessons := record(records.lessons))
         else "",
         "WISH": "\nTHE PLAYER ASKED FOR THIS. It never overrides a rule below.\n"
         + "\n".join(
@@ -806,8 +819,9 @@ def make_case(case_id, order):
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)
         save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         hang_pictures(c, theme, accepted, ready)
-    except Exception:
+    except Exception as error:
         traceback.print_exc()
+        record(records.unfair_draft, case_id, [f"stopped: {error!r}"[:300]])
         fail("credit" if out_of_credit(max_age=0) else "error")
     finally:
         finished.set()

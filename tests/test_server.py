@@ -1,4 +1,5 @@
 import copy
+import functools
 import gzip
 import json
 import shutil
@@ -973,6 +974,62 @@ def test_every_attempt_is_recorded_with_its_problems():
     assert "   1  five suspects" in said
     assert "world  any  dry  unfair  2  0" in said
     assert "secret" not in said  # the id is the key to a private case
+
+
+def finished(case_id, *problems):
+    records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
+    records.unfair_draft(server.CASES, case_id, problems)
+    records.end(server.CASES, case_id, "unfair")
+
+
+def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
+    brief = functools.partial(server.write_brief, "case-1.json", ORDER, [GOOD], PLAN)
+    both = "Lima: Quito is a decoy, but a solver says it fits both place clues."
+    vague = (
+        'Lima: Quito is the right flight, but a solver says it does not fit this clue: "Secret."'
+    )
+    finished("one", both, vague, vague)
+    records.begin(server.CASES, "unfinished", {**ORDER, "who": "link"})
+    records.unfair_draft(server.CASES, "unfinished", [both])
+    assert "RECENT CASES" not in brief()  # once is no pattern
+    finished("two", both, "something new: nobody has advice for this")
+    finished("three", both, vague)
+    assert records.lessons(server.CASES) == [
+        records.ADVICE["solver: fits both place clues"],
+        records.ADVICE["solver: does not fit this clue"],
+    ]
+    assert "A decoy fitted both clues" in brief()
+    assert "Quito" not in brief()
+    assert "Secret" not in brief()
+    for number in range(20):  # it has learned
+        finished(f"later {number}")
+    assert records.lessons(server.CASES) == []
+
+
+def test_advice_belongs_to_a_problem_that_exists():
+    kinds = {check_case.label(rule) for rule in check_case.RULES}
+    kinds |= {f"solver: {said}" for said in records.SOLVER} | {"stopped"}
+    assert set(records.ADVICE) <= kinds
+
+
+def test_a_broken_record_does_not_stop_a_brief():
+    (server.CASES / "attempts.db").write_text("not a database" * 100)
+    assert "RECENT CASES" not in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+
+
+def test_a_worldwide_case_stays_worldwide(monkeypatch):
+    monkeypatch.setattr(server, "solve", lambda _: None)
+    monkeypatch.setattr(server, "judge", lambda *_: [])
+    monkeypatch.setattr(server, "at", lambda _: None)
+    at_home = copy.deepcopy(GOOD)
+    for city in at_home["cities"]:
+        city["country"] = "Berlin"
+    assert any("around the world" in p for p in server.problems_with(copy.deepcopy(at_home), {}))
+    berlin = server.PLACES["berlin"]
+    assert not any("around the world" in p for p in server.problems_with(at_home, berlin))
+    assert "at least four countries" in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    in_berlin = {**ORDER, "place": "berlin"}
+    assert "at least four countries" not in server.write_brief("1", in_berlin, [GOOD], PLAN)
 
 
 def test_a_broken_database_does_not_stop_a_case(case, monkeypatch):

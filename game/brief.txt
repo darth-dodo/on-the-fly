@@ -38,4 +38,5 @@ CLUE RULES
 
 9. `win` must not mention a hair, hobby, food or accessory that is not the thief's own. `briefing`, `lose` and `wrongWarrant` must not name the thief or mention any of their traits. Write to the player as "you".
 
+{{LESSONS}}
 No em dashes or en dashes anywhere. Reply in one line when the file is saved.

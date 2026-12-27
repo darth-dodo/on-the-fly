@@ -58,6 +58,12 @@ fi
 # The game saves its queue and carries on after the restart, so stories do not matter here.
 rm -rf previous && mkdir previous
 tar -C on-the-fly --exclude=./prototype --exclude=./game/cases --exclude=./game/assets --exclude=./game/.art -c . | tar -C previous -x
+# The database lives outside the game's folder, so no deploy can copy over it. The version before this one still
+# writes to the old place, so a newer file there wins.
+mkdir -p on-the-fly-data
+old=on-the-fly/game/cases/cases.db new=on-the-fly-data/cases.db
+if [ -f $old ] && { [ ! -f $new ] || [ -n "$(find $old -newer $new)" ]; }; then cp $old $new; fi
+
 if put incoming && healthy "$live" "$commit" 30; then
   echo "Installed: $commit"
 else

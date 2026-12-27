@@ -16,6 +16,7 @@ from pathlib import Path
 import check_case
 import hide
 import pytest
+import records
 import server
 from voice import LINES
 
@@ -384,6 +385,7 @@ def test_public_paths(ask, path):
         "/voice.py",
         "/brief.txt",
         "/hide.py",
+        "/records.py",
         "/cases/cases.db",
         "/cases/attempts.log",
         "/assets/..%2fserver.py",
@@ -725,6 +727,7 @@ def test_three_cases_are_written_at_once_and_the_rest_wait_their_turn(ask, monke
         "writing": 3,
         "waiting": 2,
         "watch": ids[1],  # never the link-only one
+        "again": None,
     }
     assert [json.loads(ask(f"/api/job/{i}")[1]).get("ahead") for i in ids[2:]] == [None, 0, 1]
     go_on.release()
@@ -854,6 +857,64 @@ def test_nod_is_never_asked_twice_for_the_same_case(case, monkeypatch, step, nod
     monkeypatch.setattr(server, "out_of_credit", lambda **_: False)
     server.make_case(99, ORDER)
     assert len(sent) == briefs
+    assert server.jobs[99]["status"] == "done"
+
+
+def test_the_31st_order_of_a_day_is_refused_also_after_a_restart(ask, monkeypatch):
+    server.jobs.clear()
+    monkeypatch.setattr(
+        server, "make_case", lambda case_id, _: server.change(case_id, status="done")
+    )
+    monkeypatch.setattr(server, "out_of_credit", lambda: False)
+    monkeypatch.setattr(server, "MAX_WAITING", 100)
+    assert [server.start_case(ORDER)[0] for _ in range(30)] == [202] * 30
+    server.writers.shutdown()
+    restart(monkeypatch)
+    code, answer = server.start_case(ORDER)
+    assert code == 429
+    assert 0 < answer["again"] / 1000 - time.time() <= 24 * 3600
+    assert json.loads(ask("/api/job")[1])["again"] == answer["again"]
+    assert len(server.jobs) == 30
+    for job in server.jobs.values():
+        job["day"] = "2026-01-01"
+    assert server.start_case(ORDER)[0] == 202
+
+
+def test_every_attempt_is_recorded_with_its_problems():
+    for case_id, who in (("one", "public"), ("secret", "link")):
+        records.begin(server.CASES, case_id, {**ORDER, "who": who})
+    records.unfair_draft(
+        server.CASES,
+        "one",
+        ["Kochi: Accra is a decoy, but a solver says it fits both place clues."],
+    )
+    records.unfair_draft(
+        server.CASES,
+        "one",
+        [
+            "Lima: Quito is a decoy, but a solver says it fits both place clues.",
+            "five suspects: 4 found",
+        ],
+    )
+    server.writing.case = "one"
+    server.jobs["one"] = dict(ORDER)
+    server.fail("unfair")
+    said = "\n".join(records.report(server.CASES))
+    assert "2 attempts" in said
+    assert "   1  unfair" in said
+    assert "   1  not finished" in said
+    assert "   1  solver: fits both place clues" in said  # twice in one attempt
+    assert "   1  five suspects" in said
+    assert "world  any  dry  unfair  2  0" in said
+    assert "secret" not in said  # the id is the key to a private case
+
+
+def test_a_broken_database_does_not_stop_a_case(case, monkeypatch):
+    (server.CASES / "cases.db").write_text("not a database" * 100)
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    monkeypatch.setattr(server, "out_of_credit", lambda: False)
+    assert server.start_case(ORDER)[0] == 202
+    server.finish(case)
     assert server.jobs[99]["status"] == "done"
 
 

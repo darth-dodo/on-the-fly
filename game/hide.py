@@ -8,17 +8,14 @@ python3 hide.py --show <id>  brings it back
 import sqlite3
 import sys
 from contextlib import closing
-from pathlib import Path
 
 from check_case import load
-
-CASES = Path(__file__).resolve().parent / "cases"
+from records import CASES, database, opened
 
 
 def hidden(cases):
-    """Ids of the hidden cases. Never creates the database: a deploy tries the new version in a folder
-    that is then copied over the live one, so an empty database made there would replace the real one."""
-    file = cases / "cases.db"
+    """Ids of the hidden cases."""
+    file = database(cases)
     if not file.is_file():
         return set()
     with closing(sqlite3.connect(file)) as db:
@@ -26,10 +23,7 @@ def hidden(cases):
 
 
 def mark(cases, case_id, hide):
-    with closing(sqlite3.connect(cases / "cases.db")) as db, db:
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)"
-        )
+    with opened(cases) as db:
         change = (
             "INSERT OR IGNORE INTO hidden (id) VALUES (?)"
             if hide

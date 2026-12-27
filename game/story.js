@@ -20,6 +20,9 @@
 
   const NO_CREDIT = "nod is out of credit and can't write new cases for now. There are finished ones ready to play.";
 
+  const fullUntil = (again) => "nod has reached its limit of new cases for today. New ones are possible from "
+    + new Date(again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ". There are finished ones ready to play.";
+
   /** The word on the board for one stage. */
   function stateOf(index, job) {
     const now = STAGES.findIndex(([step]) => step === (job.step === "repair" ? "check" : job.step));
@@ -138,8 +141,8 @@
       draw(job);
       watch();
     } catch (error) {
-      $("problem").textContent = error.outOfCredit ? NO_CREDIT : error.message;
-      button.disabled = !!error.outOfCredit;
+      $("problem").textContent = error.outOfCredit ? NO_CREDIT : error.again ? fullUntil(error.again) : error.message;
+      button.disabled = !!(error.outOfCredit || error.again);
     }
   });
 
@@ -150,10 +153,11 @@
     $("going").hidden = !busy(job);
     $("going").querySelector("a").href = "story?case=" + last;
   }, () => {}); // finished long ago, or forgotten
-  api("job").then(async () => {
+  api("job").then(async ({ again }) => {
     const { outOfCredit } = await api("credit").catch(() => ({})); // the server checks again on every order
-    button.disabled = !!outOfCredit;
+    const closed = outOfCredit ? NO_CREDIT : again && fullUntil(again);
+    button.disabled = !!closed;
     // At the top as well, so nobody fills in the form first.
-    if (outOfCredit) $("intro").textContent = $("problem").textContent = NO_CREDIT;
+    if (closed) $("intro").textContent = $("problem").textContent = closed;
   }, () => { $("problem").textContent = "nod can't be reached right now."; });
 })();

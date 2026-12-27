@@ -10,6 +10,7 @@ import random
 import re
 import secrets
 import shutil
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -21,10 +22,11 @@ import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import records
 from check_case import GANG, TRAITS, failures, legs, load
 from hide import hidden
 from voice import LINES
@@ -399,6 +401,7 @@ def keep_awake(*args):
 
 AT_ONCE = 3
 MAX_WAITING = 10  # every order costs money, so the queue has an end
+PER_DAY = 30  # for the whole site, about $13
 jobs: dict[str, dict] = {}  # case id to job, oldest order first
 writers = ThreadPoolExecutor(AT_ONCE)
 starting = threading.Lock()
@@ -462,6 +465,24 @@ def carry_on():
         writers.submit(make_case, case_id, {name: jobs[case_id][name] for name in CHOICES})
 
 
+def record(what, *details):
+    """Keeps the history of attempts. A case must never fail because this did."""
+    try:
+        what(CASES, *details)
+    except (sqlite3.Error, OSError) as error:
+        log("attempt not recorded:", repr(error))
+
+
+def full_until():
+    """When new cases are possible again, in milliseconds, or None if they are now. A day ends at midnight UTC.
+
+    Counts the saved queue, not the database, so the limit holds after a restart and without the database.
+    """
+    today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    ordered = sum(job.get("day") == f"{today:%F}" for job in list(jobs.values()))
+    return (today + timedelta(days=1)).timestamp() * 1000 if ordered >= PER_DAY else None
+
+
 def with_status(*wanted):
     return [case_id for case_id, job in list(jobs.items()) if job["status"] in wanted]
 
@@ -471,7 +492,13 @@ def summary():
     now, waiting = with_status("running"), with_status("queued")
     watch = next((case_id for case_id in now if jobs[case_id]["who"] == "public"), None)
     status = "running" if now or waiting else "idle"
-    return {"status": status, "writing": len(now), "waiting": len(waiting), "watch": watch}
+    return {
+        "status": status,
+        "writing": len(now),
+        "waiting": len(waiting),
+        "watch": watch,
+        "again": full_until(),
+    }
 
 
 # ---------- What nod is doing, live ----------
@@ -539,11 +566,13 @@ def at(step):
 def fail(reason):
     says = random.choice(LINES[jobs[writing.case]["mood"]][reason])
     change(writing.case, status="failed", says=says, reason=reason)
+    record(records.end, writing.case, reason)
 
 
 def finish(c):
     says = random.choice(LINES[jobs[writing.case]["mood"]]["done"])
     change(writing.case, status="done", title=c["title"], says=says)
+    record(records.end, writing.case, "done")
     log("done", writing.case)
 
 
@@ -664,6 +693,7 @@ def make_case(case_id, order):
             if not problems:
                 break
             log(f"draft {draft}:", problems)
+            record(records.unfair_draft, case_id, problems)
             at("repair")
             c = ask_nod(
                 session,
@@ -677,6 +707,7 @@ def make_case(case_id, order):
             problems = problems_with(c, theme)
         if problems:
             log("last draft:", problems)
+            record(records.unfair_draft, case_id, problems)
             return fail("unfair")
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)
         save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
@@ -733,11 +764,18 @@ def start_case(order):
     if out_of_credit():
         return 503, {"error": "nod is out of credit.", "outOfCredit": True}
     with starting:  # two clicks at once cannot both take the last place
+        if again := full_until():
+            return 429, {
+                "error": "nod has reached its limit of new cases for today.",
+                "again": again,
+            }
         if len(with_status("running", "queued")) >= AT_ONCE + MAX_WAITING:
             return 409, {"error": "nod's queue is full. Please try again in a few minutes."}
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
         says = random.choice(LINES[order["mood"]]["queued"])
-        change(case_id, id=case_id, status="queued", says=says, **order)
+        day = f"{datetime.now(UTC):%F}"
+        change(case_id, id=case_id, status="queued", says=says, day=day, **order)
+        record(records.begin, case_id, order)
         writers.submit(make_case, case_id, order)
         return 202, job_of(case_id)  # the only time the address of a link-only case is given out
 

@@ -117,6 +117,16 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await expect(page.locator("#take")).toHaveAttribute("href", "./?case=1");
 });
 
+test("when the day's cases are used up, the story page says until when and offers a finished one", async ({ page }) => {
+  const again = new Date(2026, 11, 28, 1).getTime();
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, watch: null, again } }));
+  await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
+  await page.goto("/story");
+  await expect(page.locator("#intro")).toContainText(/possible from 0?1:00/);
+  await expect(page.locator("#order button")).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Play a finished case" }).first()).toBeVisible();
+});
+
 const play = (page) => page.getByRole("link", { name: /^Play the .+ case$/ });
 
 test("the home page shows one city after another, and the button plays the one on screen", async ({ page }) => {

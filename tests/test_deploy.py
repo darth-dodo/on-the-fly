@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from check_case import legs, load
+from test_twists import draft
 
 ROOT = Path(__file__).parent.parent
 SAVED = "game/cases/saved-by-a-player.json"
@@ -289,14 +290,19 @@ class PretendNod(BaseHTTPRequestHandler):
         with nod.saving:  # each file is written once, before nod calls it done
             for file in nod.briefs if let_go else ():
                 if not (nod.data / "workspaces" / file).exists():
-                    (nod.data / "workspaces" / file).write_text(json.dumps(GOOD))
+                    (nod.data / "workspaces" / file).write_text(json.dumps(nod.briefs[file]))
         status = "done" if let_go else "working"
         self.answer({"turns": [], "tasks": [{"status": status, "title": f} for f in nod.briefs]})
 
     def do_POST(self):
         text = self.rfile.read(int(self.headers["Content-Length"])).decode()
         if self.path == "/api/messages":
-            self.server.briefs.append(re.search(r"case-[0-9a-f-]{36}\.json", text)[0])
+            text = json.loads(text)["text"]
+            file = re.search(r"case-[0-9a-f-]{36}\.json", text)[0]
+            assert file not in self.server.briefs  # each brief once
+            clues = re.findall(r"^City \d: .* about (\w+) and says `(.+?)`", text, re.M)
+            thief = re.search(r"THE THIEF IS: (\w+)", text)[1]
+            self.server.briefs[file] = draft({"thief": thief, "clues": clues})
         elif self.path == "/chat/completions":
             fair = [
                 {
@@ -314,7 +320,7 @@ class PretendNod(BaseHTTPRequestHandler):
 @pytest.fixture
 def nod(tmp_path):
     made = ThreadingHTTPServer(("127.0.0.1", 0), PretendNod)
-    made.data, made.briefs, made.let_go = tmp_path / "nod-data", [], threading.Event()
+    made.data, made.briefs, made.let_go = tmp_path / "nod-data", {}, threading.Event()
     made.saving = threading.Lock()
     (made.data / "workspaces").mkdir(parents=True)
     (made.data / "access-key").write_text("key")
@@ -367,7 +373,7 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
     nod.let_go.set()
     until(lambda: ask("/api/job")["status"] == "idle")
     assert [ask(f"/api/job/{i}")["status"] for i in ids] == ["done"] * 4
-    assert sorted(nod.briefs) == sorted(f"case-{i}.json" for i in ids)  # each brief once
+    assert sorted(nod.briefs) == sorted(f"case-{i}.json" for i in ids)
     assert [ask(f"/api/case/{i}")["id"] for i in ids] == ids
     assert not set(ids) & {
         c["id"] for c in ask("/api/cases")

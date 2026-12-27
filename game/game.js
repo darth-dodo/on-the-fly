@@ -109,8 +109,28 @@
     return c.cities.slice(0, solved).flatMap((city) => city.learned);
   }
 
+  // Fixed texts, so they never hint at the thief or the liar. Older cases have no twist.
+  const TWISTS = {
+    classic: "The classic: every witness tells the truth. Match their clues to the suspect files.",
+    late: "The late answer: more than one suspect fits until the very last stop. Ask about the thief there before you name anyone.",
+    liar: "The liar: exactly one witness lies about the thief. All the others tell the truth, and nobody lies about places. " +
+      "You can only catch the lie by comparing clues, so ask enough witnesses at every stop, the last one too.",
+  };
+
+  // After a wrong arrest the thief stays a secret, so the case can be played again. Out of time, so does the liar.
+  function liarText(c, status) {
+    const city = c.cities.find((one) => one.witnesses.some((w) => w.lie));
+    if (!city || status === "timeout") return "";
+    const { role, trait, lie } = city.witnesses.find((w) => w.lie);
+    const thief = c.suspects.find((p) => p.id === c.thief);
+    return "Who lied? " + role + ", " + city.name + ". " + (status === "won"
+      ? "Their clue about the thief's " + trait + " says " + lie + ". " + thief.name + "'s file says " + thief[trait] +
+        ". Nobody fits every clue, and only " + thief.name + " fits all the others."
+      : "What they said about the thief's " + trait + " was false. Nobody fits every clue, and only one suspect fits all the others.");
+  }
+
   globalThis.Game = {
-    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts,
+    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, liarText,
   };
 
   if (typeof document === "undefined") return;
@@ -375,6 +395,7 @@
 
   function titleScreen() {
     document.title = C.title + " | On the Fly";
+    const twist = TWISTS[C.twist];
     show("title",
       el("main", { class: "home" },
         el("section", { class: "poster title-poster" },
@@ -383,6 +404,7 @@
             el("h1", {}, C.title),
             el("p", { class: "stolen" }, "Stolen: " + C.stolen),
             el("p", {}, C.briefing),
+            twist && el("p", {}, twist),
             el("p", { class: "deadline" },
               "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
             el("div", { class: "buttons" },
@@ -574,6 +596,7 @@
           el("h2", {}, "Suspect files"),
           el("button", { class: "primary" }, "Done")),
         el("p", {}, message || "Pick the name for your warrant. You can change it at any time."),
+        TWISTS[C.twist] && el("p", {}, TWISTS[C.twist]),
         el("fieldset", {},
           el("legend", { class: "sr" }, "Name on the warrant"),
           // By name, so the order in the case file gives nothing away.
@@ -618,6 +641,7 @@
     const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "primary", onclick: () => { location.hash = next ? keyOf(next) : "mysteries"; } },
       next ? "Next case" : "All mysteries");
+    const liar = liarText(C, state.status);
     show("end",
       el("main", { class: "poster single ending " + state.status },
         el("div", { class: "verdict" },
@@ -625,6 +649,7 @@
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),
+            liar && el("p", {}, liar),
             lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
             el("p", { class: "deadline" }, state.status === "timeout"
               ? "It is " + clockText(C, state.hours) + ". No time left."

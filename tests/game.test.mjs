@@ -118,3 +118,16 @@ test("a chase inside one city counts in minutes", () => {
   assert.equal(G.clockText(C, 20), "Wednesday 05:00");
   assert.equal(G.spanText(C, 1), "1 hour");
 });
+
+test("the ending explains who lied, and keeps the thief secret after a wrong arrest", () => {
+  const suspects = [{ id: "x", name: "X", hair: "silver" }, { id: "y", name: "Y", hair: "black" }];
+  const lie = { role: "Barber", trait: "hair", lie: "black" };
+  const liar = { ...C, suspects, twist: "liar", cities: [C.cities[0], { ...C.cities[1], witnesses: [witnesses[0], lie] }] };
+  const won = G.liarText(liar, "won");
+  assert.match(won, /Barber, B\..*hair says black.*X's file says silver.*only X fits/);
+  const wrong = G.liarText(liar, "wrongWarrant");
+  assert.match(wrong, /Barber, B\./);
+  assert.doesNotMatch(wrong, /X|silver/);
+  assert.equal(G.liarText(liar, "timeout"), "");
+  assert.equal(G.liarText(C, "won"), "");
+});

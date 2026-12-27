@@ -23,6 +23,17 @@ from voice import LINES
 GOOD = check_case.load(server.HERE / "case-2.js")
 ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
 
+# What our code would have planned for GOOD.
+PLAN = {
+    "twist": "classic",
+    "thief": GOOD["thief"],
+    "clues": [
+        [w["trait"], check_case.thief(GOOD)[w["trait"]]]
+        for city in GOOD["cities"]
+        for w in check_case.person(city)
+    ],
+}
+
 
 @pytest.fixture
 def case():
@@ -40,6 +51,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
     monkeypatch.setattr(server, "follow_nod", lambda *_: None)
+    monkeypatch.setattr(server, "new_plan", lambda _: PLAN)
     monkeypatch.setattr(server, "told", {})
     monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
 
@@ -315,10 +327,12 @@ def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
     [(name, value) for name, values in server.CHOICES.items() for value in values],
 )
 def test_every_choice_fills_the_brief(choice, value):
-    brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD])
+    brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD], PLAN)
     assert "{{" not in brief
     assert "Havana" in brief  # used cities, decoys included
-    assert f"THE THIEF IS: {GOOD['thief']}" not in brief
+    assert f"THE THIEF IS: {GOOD['thief']}" in brief
+    assert "City 1: the person clue is about hair and says `silver`." in brief
+    assert "on purpose" not in brief
     assert ("Subject: " in brief) == (choice == "subject" and value != "any")
 
 

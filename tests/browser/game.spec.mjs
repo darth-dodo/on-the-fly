@@ -747,3 +747,44 @@ test("the game works when the browser blocks storage", async ({ page }) => {
   await page.goto("/");
   await expect(play(page)).toBeVisible();
 });
+
+// A twist is shown before the chase, and the liar only after it. SHOTS=folder also saves pictures.
+for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "until the very last stop"], ["classic", "every witness tells the truth"], [undefined, ""]]) {
+  test(`a case with ${twist ? "the twist " + twist : "no twist"} says so, and only a liar is explained at the end`, async ({ page }, info) => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const [sample] = await (await page.request.get("/api/cases")).json();
+    const thief = sample.suspects.find((one) => one.id === sample.thief);
+    const other = sample.suspects.find((one) => one.hair !== thief.hair);
+    const liar = sample.cities[0].witnesses.find((one) => one.kind === "person");
+    if (twist === "liar") Object.assign(liar, { trait: "hair", lie: other.hair, says: `Lovely ${other.hair} hair, in all this wind.` });
+    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, twist, order: { who: "link" } } }));
+    const shot = async (name, width) => {
+      if (!process.env.SHOTS || info.project.name !== "chromium") return;
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.screenshot({ path: `${process.env.SHOTS}/twist-${twist || "none"}-${name}-${width}.png` });
+    };
+    const shots = async (name) => { await shot(name, 390); await shot(name, 1280); };
+
+    await page.goto("/#" + id);
+    const take = page.getByRole("button", { name: "Take the case" });
+    await expect(take).toBeVisible();
+    if (twist) await expect(page.locator(".title-words")).toContainText(says);
+    else await expect(page.locator(".title-words p")).toHaveCount(3);
+    await shots("briefing");
+    await take.click();
+    for (const next of sample.cities.slice(1)) {
+      await page.locator(".board li button", { hasText: next.name }).click();
+      await page.getByRole("button", { name: "Skip" }).click();
+    }
+    await expect(page.getByText("Who lied?")).toHaveCount(0);
+    await page.getByRole("button", { name: "Make the arrest" }).click();
+    if (twist) await expect(page.locator("#files")).toContainText(says);
+    await shots("files");
+    await page.getByRole("radio", { name: thief.name }).check();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Arrest " + thief.name }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Case closed" })).toBeVisible();
+    await expect(page.getByText("Who lied? " + liar.role)).toHaveCount(twist === "liar" ? 1 : 0);
+    await shots("ending");
+  });
+}

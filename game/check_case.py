@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 TRAITS = ["hair", "hobby", "food", "accessory"]
+TWISTS = ["classic", "late", "liar"]  # cases from before there were twists have none
 GANG = {
     "ines": ["Ines Quill", "silver", "chess", "pickles", "green gloves"],
     "bruno": ["Bruno Vantage", "black", "chess", "pastries", "red scarf"],
@@ -21,6 +22,10 @@ GIVEAWAYS = {
     "nairobi": r"nairobi|kenya",
     "kyoto": r"kyoto|japan",
 }
+
+
+# Only the game says whether anyone lies.
+ABOUT_LIES = re.compile(r"\b(lie|lies|lied|liar|lying|truth)\b", re.I)
 
 
 class Broken(Exception):
@@ -56,6 +61,10 @@ def person(city):
     return [w for w in city["witnesses"] if w["kind"] == "person"]
 
 
+def liars(c):
+    return [w for city in c["cities"] for w in city["witnesses"] if "lie" in w]
+
+
 def thief(c):
     return next((s for s in c["suspects"] if s["id"] == c["thief"]), None)
 
@@ -65,10 +74,46 @@ def legs(c):
     return list(zip(c["cities"][:4], c["cities"][1:], strict=False))
 
 
-def matching(c, clues):
-    return [
-        s["id"] for s in c["suspects"] if all(s[w["trait"]] == thief(c)[w["trait"]] for w in clues)
-    ]
+def claims(c, witnesses):
+    """What they say about the thief, as (trait, value). Only a liar has a `lie`."""
+    return [(w["trait"], w.get("lie", thief(c)[w["trait"]])) for w in witnesses]
+
+
+def fitting(suspects, clues, wrong=0):
+    """Ids of the suspects for whom exactly this many clues are wrong."""
+    return [s["id"] for s in suspects if sum(s[t] != value for t, value in clues) == wrong]
+
+
+def unproved(suspects, guilty, twist, early, last):
+    """Why the clues do not settle the case the way the twist promises, or None. Early means the first four cities."""
+    clues = [*early, *last]
+    if twist == "liar":
+        if fits := fitting(suspects, clues):
+            return f"nobody seems to lie, all person clues fit {', '.join(fits)}"
+        left = fitting(suspects, clues, wrong=1)  # each suspect left means one possible liar
+    elif twist == "late":
+        if len(fitting(suspects, early)) < 2:
+            return "the person clues settle the case before the last city"
+        left = fitting(suspects, clues)
+    else:
+        left = fitting(suspects, early)
+    return None if left == [guilty] else f"the person clues together leave: {', '.join(left)}"
+
+
+def hints(c, value):
+    """The suspects' traits this text mentions. Black sand is not black hair, and an operator is not an opera."""
+    traits = {f"{s[t]} hair" if t == "hair" else s[t] for s in c["suspects"] for t in TRAITS}
+    return ", ".join(
+        sorted(
+            trait
+            for trait in traits
+            if re.search(
+                rf"\b{trait.replace(' hair', '[ -]hair(ed)?').replace('chillies', 'chilli(es)?')}\b",
+                value,
+                re.I,
+            )
+        )
+    )
 
 
 def balance(c):
@@ -98,6 +143,10 @@ def fixed_values_and_texts(c):
     need(sentences(c["briefing"]) in (2, 3), "briefing: 2 or 3 sentences")
     for key in ("win", "lose", "wrongWarrant"):
         need(sentences(c[key]) in (1, 2, 3), f"{key}: too long")
+    need(c.get("twist") in (None, *TWISTS), "unknown twist")
+    if c.get("twist"):
+        for key in ("briefing", "win", "lose", "wrongWarrant"):
+            need(not ABOUT_LIES.search(c[key]), f"{key}: must not talk about lies or the truth")
 
 
 def gang_matches_the_contract(c):
@@ -150,6 +199,9 @@ def no_decoy_twice_and_no_text_gives_the_thief_away(c):
     for key in ("briefing", "lose", "wrongWarrant"):
         for name in thief(c)["name"].split(" ") + [thief(c)[t] for t in TRAITS]:
             need(not mentions(name, c[key]), f"{key} mentions the thief: {name}")
+    for w in liars(c):
+        for key in ("briefing", "win", "lose", "wrongWarrant"):
+            need(not mentions(w["lie"], c[key]), f"{key} mentions what the liar said: {w['lie']}")
 
 
 def clue_counts(c):
@@ -197,27 +249,54 @@ def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
 
 def person_clues_agree_with_the_gang_table(c):
     guilty = thief(c)
+    # With these twists a second trait in one clue, or a trait from another witness, would spoil the proof.
+    strict = c.get("twist") in ("late", "liar")
     for city in c["cities"]:
         for w in person(city):
-            said, where, trait = w["says"].lower(), f"{city['id']} {w['role']}", guilty[w["trait"]]
-            need(trait.replace("chillies", "chilli") in said, f"{where}: does not mention {trait}")
-            # Drop the true trait first: "red scarf" is not a mention of red hair.
-            rest = said.replace(trait, "")
+            said, where = w["says"].lower(), f"{city['id']} {w['role']}"
+            [(_, trait)] = claims(c, [w])
+            stem = trait.replace("chillies", "chilli")
+            need(stem in said, f"{where}: does not mention {trait}")
+            # Drop the clue's own trait first: "red scarf" is not a mention of red hair.
+            rest = said.replace(stem, "")
             for s in c["suspects"]:
                 for t in TRAITS:
-                    need(s[t] == guilty[t] or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
+                    allowed = s[t] == guilty[t] and not strict
+                    need(allowed or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
+            need(not strict or not hints(c, rest), f"{where}: mentions {hints(c, rest)}")
             need(
                 not re.search(r"\b(he|she|him|her|his|hers|man|woman|lady|gentleman)\b", said),
                 f"{where}: gender is not a contract clue",
             )
+            need(
+                not c.get("twist") or not ABOUT_LIES.search(said),
+                f"{where}: must not talk about lies or the truth",
+            )
+        for w in place(city) if strict else []:
+            need(
+                not hints(c, w["says"]),
+                f"{city['id']} {w['role']}: only person clues may mention {hints(c, w['says'])}",
+            )
 
 
 def person_clues_leave_one_suspect_together_never_alone(c):
-    clues = [w for city in c["cities"][:4] for w in person(city)]
-    left = matching(c, clues)
-    need(left == [c["thief"]], f"the person clues together leave: {', '.join(left)}")
-    for w in clues:
-        need(len(matching(c, [w])) > 1, f"{w['role']}: settles the case alone")
+    early = [w for city in c["cities"][:4] for w in person(city)]
+    last, twist = person(c["cities"][4]), c.get("twist")
+    need(
+        len(liars(c)) == (twist == "liar"), "one witness lies in a liar case, and nobody elsewhere"
+    )
+    for w in liars(c):
+        need(w["kind"] == "person", f"{w['role']}: nobody lies about places")
+        need(
+            w["lie"] in [s[w["trait"]] for s in c["suspects"]],
+            f"{w['role']}: no suspect has {w['lie']}",
+        )
+    problem = unproved(c["suspects"], c["thief"], twist, claims(c, early), claims(c, last))
+    need(not problem, problem)
+    for w in early:
+        need(
+            len(fitting(c["suspects"], claims(c, [w]))) > 1, f"{w['role']}: settles the case alone"
+        )
 
 
 def time_balance_every_witness_asked(c):

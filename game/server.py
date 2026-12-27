@@ -26,8 +26,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import records
-from check_case import GANG, TRAITS, failures, legs, load
+from check_case import ABOUT_LIES, GANG, TRAITS, TWISTS, failures, legs, liars, load, person
 from hide import hidden
+from twists import plan_case
 from voice import LINES
 
 HERE = Path(__file__).resolve().parent
@@ -112,6 +113,38 @@ def tidy(c):
                 w.pop("trait", None)
             elif w.get("trait") not in TRAITS:  # nod often writes "pickles" where "food" belongs
                 w["trait"] = field.get(str(w.get("trait")).lower())
+
+
+def new_plan(known):
+    """Who the thief is, the twist, and what each person witness says. The twist never depends on the thief."""
+    suspects = [
+        {"id": name, **dict(zip(TRAITS, traits, strict=True))}
+        for name, (_, *traits) in GANG.items()
+    ]
+    thief = secrets.choice([name for name in GANG if name != known[-1]["thief"]])
+    return plan_case(suspects, thief, secrets.choice(TWISTS))
+
+
+def follow_plan(c, plan):
+    """Writes our plan into the draft, so the rules then compare nod's sentences with it. Returns what nod got wrong itself."""
+    c.pop("twist", None)
+    for w in (w for city in c["cities"] for w in city["witnesses"]):
+        w.pop("lie", None)
+    if not plan:  # ordered before there were twists
+        return []
+    problems = [] if c["thief"] == plan["thief"] else [f"The thief must be {plan['thief']}."]
+    c.update(thief=plan["thief"], twist=plan["twist"])
+    truth = dict(zip(TRAITS, GANG[plan["thief"]][1:], strict=True))
+    for city, (trait, value) in zip(c["cities"], plan["clues"], strict=False):
+        # The last city may have a second person clue. A true one never spoils the proof.
+        told = sorted(
+            person(city), key=lambda w: value.replace("chillies", "chilli") not in w["says"].lower()
+        )
+        for w in told[:1]:
+            w["trait"] = trait
+            if value != truth[trait]:
+                w["lie"] = value
+    return problems
 
 
 def balance_hours(c):
@@ -216,6 +249,9 @@ def clean_note(c):
         return None
     guilty = next(s for s in c["suspects"] if s["id"] == c["thief"])
     secret = guilty["name"].split() + [guilty[t] for t in TRAITS]
+    secret += [w["lie"] for w in liars(c)]
+    if c.get("twist") and ABOUT_LIES.search(note):
+        return None
     for city in c["cities"]:
         secret += [city["name"], *(f["name"] for f in city["flights"])]
     return None if any(word.lower() in note.lower() for word in secret) else note.strip()
@@ -597,7 +633,7 @@ def listed(c):
     return c.get("order", {}).get("who") != "link"
 
 
-def problems_with(c, theme):
+def problems_with(c, theme, plan=None):
     """Everything that makes a draft unfair, as sentences nod can act on."""
     try:
         # Only the theme may set these. Without a theme, whatever nod wrote there is dropped.
@@ -605,6 +641,7 @@ def problems_with(c, theme):
             c.pop(key, None)
         c.update(theme.get("set", {}))
         tidy(c)
+        strayed = follow_plan(c, plan)
         balance_hours(c)
     except Unfair as problem:
         return [str(problem)]
@@ -612,7 +649,7 @@ def problems_with(c, theme):
         return [
             f"The case does not have the JSON shape in the brief ({type(error).__name__}: {error})."
         ]
-    failed = failures(c)
+    failed = strayed + failures(c)
     at("solve")
     # nod gets few repairs, so it needs the solver's problems together with the failed rules.
     try:
@@ -634,7 +671,17 @@ def subject_wish(subject):
     )
 
 
-def write_brief(file, order, known):
+def plan_text(plan):
+    """The plan for nod. It must know about the lie, or it would put it right."""
+    truth = GANG[plan["thief"]][1:]
+    return "\n".join(
+        f"City {stop}: the person clue is about {trait} and says `{value}`."
+        + ("" if value in truth else " This witness is wrong on purpose. Write it all the same.")
+        for stop, (trait, value) in enumerate(plan["clues"], 1)
+    )
+
+
+def write_brief(file, order, known, plan):
     theme = PLACES[order["place"]].get("brief")
     used = sorted(
         {
@@ -657,12 +704,23 @@ def write_brief(file, order, known):
             )
         )
         + "\n",
-        "THIEF": secrets.choice([name for name in GANG if name != known[-1]["thief"]]),
+        "THIEF": plan["thief"],
+        "CLUES": plan_text(plan),
         "CITIES": ", ".join(used),
         "STOLEN": ", ".join(c["stolen"] for c in known),
     }.items():
         brief = brief.replace("{{" + slot + "}}", value)
     return brief
+
+
+def plan_of(case_id, known, sent):
+    """Saved with the job, because nod gets it only once: a restart must not change it.
+
+    None if nod got its brief from a version without twists."""
+    if not jobs[case_id].get("plan") and not sent:
+        change(case_id, plan=new_plan(known))
+        log("twist", jobs[case_id]["plan"]["twist"])
+    return jobs[case_id].get("plan")
 
 
 def make_case(case_id, order):
@@ -690,15 +748,17 @@ def make_case(case_id, order):
         sent = bool(step) and (
             step != "research" or file in json.dumps(call(NOD + "/api/state", headers=session)[0])
         )
+        known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
+        plan = plan_of(case_id, known, sent)
         threading.Thread(
             target=follow_nod,
             args=(session, case_id, finished),
             daemon=True,
         ).start()
-        known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
-        c = ask_nod(session, write_brief(file, order, known), file, sent)
+        brief = "" if sent else write_brief(file, order, known, plan)
+        c = ask_nod(session, brief, file, sent)
         at("check")
-        problems = problems_with(c, theme)
+        problems = problems_with(c, theme, plan)
         for draft in range(1, REPAIRS + 1):
             if not problems:
                 break
@@ -714,7 +774,7 @@ def make_case(case_id, order):
                 file,
             )
             at("check")
-            problems = problems_with(c, theme)
+            problems = problems_with(c, theme, plan)
         if problems:
             log("last draft:", problems)
             record(records.unfair_draft, case_id, problems)
@@ -797,7 +857,8 @@ def start_case(order):
 def job_of(case_id):
     waiting = with_status("queued")
     ahead = {"ahead": waiting.index(case_id)} if case_id in waiting else {}
-    return {**jobs[case_id], **ahead}
+    job = {key: value for key, value in jobs[case_id].items() if key != "plan"}  # the solution
+    return {**job, **ahead}
 
 
 # ---------- The web ----------

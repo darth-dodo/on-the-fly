@@ -1,0 +1,253 @@
+"""The late answer, the liar and the classic: planned by our code, and proved again on what nod wrote."""
+
+import copy
+import json
+
+import check_case
+import pytest
+import server
+import twists
+from check_case import GANG, TRAITS, TWISTS
+from test_server import GOOD, ORDER, answers, fresh, write  # noqa: F401 (fresh keeps tests offline)
+
+SUSPECTS = [
+    {"id": name, **dict(zip(TRAITS, traits, strict=True))} for name, (_, *traits) in GANG.items()
+]
+
+
+def wrong(suspect, clues):
+    return [i for i, (trait, value) in enumerate(clues) if suspect[trait] != value]
+
+
+def plan(thief, twist):
+    return twists.plan_case(SUSPECTS, thief, twist)
+
+
+def draft(plan):
+    """What nod would save for this plan: only its own fields, so no twist and no lie."""
+    c = copy.deepcopy(GOOD)
+    c.update(thief=plan["thief"], win="The bag is found, and nobody spills a drop.")
+    for city, (trait, value) in zip(c["cities"], plan["clues"], strict=True):
+        (w,) = check_case.person(city)
+        w.update(trait=trait, says=f"I noticed the {value}{' hair' if trait == 'hair' else ''}.")
+    for w in check_case.place(c["cities"][4]):
+        w["says"] = "They are close by."
+    return c
+
+
+def checked(plan, change=lambda _: None):
+    c = draft(plan)
+    change(c)
+    return c, server.problems_with(c, {}, plan)
+
+
+@pytest.fixture(autouse=True)
+def solved(monkeypatch):
+    monkeypatch.setattr(server, "solve", answers)
+
+
+@pytest.mark.parametrize("twist", TWISTS)
+@pytest.mark.parametrize("thief", GANG)
+def test_every_thief_and_twist_has_fair_clues(thief, twist):
+    guilty = next(s for s in SUSPECTS if s["id"] == thief)
+    plans = twists.fair_plans(SUSPECTS, guilty, twist)
+    assert plans
+    for clues in plans:  # proved here once more, in other words
+        left = [[s["id"] for s in SUSPECTS if not wrong(s, clues[:n])] for n in range(6)]
+        if twist == "liar":
+            one_lie = [(s["id"], *wrong(s, clues)) for s in SUSPECTS if len(wrong(s, clues)) == 1]
+            assert [pair[0] for pair in one_lie] == [thief]
+            assert left[5] == []
+            trait, value = clues[one_lie[0][1]]
+            assert value in [s[trait] for s in SUSPECTS]
+        elif twist == "late":
+            assert len(left[4]) >= 2
+            assert left[5] == [thief]
+        else:
+            assert left[4] == [thief]
+    made = plan(thief, twist)
+    assert (made["twist"], made["thief"]) == (twist, thief)
+    c, problems = checked(made)
+    assert problems == []
+    assert len(check_case.liars(c)) == (twist == "liar")
+
+
+def test_an_impossible_twist_gives_way_to_one_that_works():
+    # Suspect 0 shares hair with 1 and a hobby with 2. No other value is shared, so there is nothing to lie about.
+    traits = ["aa00", "a111", "2a22", "3333", "4444"]
+    line_up = [{"id": str(n), **dict(zip(TRAITS, v, strict=True))} for n, v in enumerate(traits)]
+    assert twists.fair_plans(line_up, line_up[0], "liar") == []
+    assert twists.plan_case(line_up, "0", "liar")["twist"] == "classic"
+    with pytest.raises(ValueError, match="no fair clues"):
+        twists.plan_case(line_up, "3", "liar")
+
+
+def test_the_twist_says_nothing_about_the_thief(monkeypatch):
+    monkeypatch.undo()
+    seen = {(p["twist"], p["thief"]) for p in (server.new_plan([GOOD]) for _ in range(400))}
+    assert len(seen) == 3 * 4  # every pair, except the thief of the last case
+
+
+# ---------- A draft that breaks its twist ----------
+
+
+def rejected(twist, clues, thief="ines", lie_at=None):
+    """The case as the checker alone sees it, for example on the command line."""
+    c = draft({"thief": thief, "clues": clues})
+    c["twist"] = twist
+    if lie_at is not None:
+        check_case.person(c["cities"][lie_at])[0]["lie"] = clues[lie_at][1]
+    return " ".join(check_case.failures(c))
+
+
+SILVER, CHESS = ["hair", "silver"], ["hobby", "chess"]
+PICKLES, GLOVES = ["food", "pickles"], ["accessory", "green gloves"]
+
+
+def test_a_liar_that_cannot_be_proved_is_rejected():
+    # Ines with a false scarf, or Casper with false pickles: nobody can tell.
+    two = rejected("liar", [SILVER, PICKLES, SILVER, ["accessory", "red scarf"], SILVER], lie_at=3)
+    assert "together leave: ines, casper" in two
+    # Every clue fits Odette, so no player could notice a lie.
+    none = rejected("liar", [PICKLES, GLOVES, PICKLES, ["hobby", "opera"], PICKLES], lie_at=3)
+    assert "nobody seems to lie" in none
+    assert "one witness lies" in rejected("liar", [SILVER, CHESS, PICKLES, GLOVES, SILVER])
+    assert "one witness lies" in rejected(
+        "classic", [SILVER, CHESS, PICKLES, ["accessory", "red scarf"], SILVER], lie_at=3
+    )
+
+
+def test_a_late_answer_that_is_settled_early_or_never_is_rejected():
+    assert "before the last city" in rejected("late", [PICKLES, GLOVES, SILVER, PICKLES, CHESS])
+    assert "together leave: ines, odette" in rejected(
+        "late", [PICKLES, GLOVES, PICKLES, GLOVES, PICKLES]
+    )
+    assert not rejected("late", [PICKLES, GLOVES, PICKLES, GLOVES, CHESS])
+
+
+LIAR = {
+    "twist": "liar",
+    "thief": "ines",
+    "clues": [SILVER, PICKLES, ["accessory", "red scarf"], CHESS, GLOVES],
+}
+
+
+@pytest.mark.parametrize(
+    ("key", "text"),
+    [
+        ("win", "They still wear the red scarf."),
+        ("briefing", "Not everyone tells the truth. Good luck."),
+        ("lose", "Somebody lied to you."),
+    ],
+)
+def test_no_text_contradicts_or_reveals_the_liar(key, text):
+    _, problems = checked(LIAR, lambda c: c.update({key: text}))
+    assert any(key in p for p in problems)
+
+
+def test_only_person_clues_talk_about_the_thief():
+    def also(c):
+        check_case.place(c["cities"][1])[0]["says"] = "They asked for pickles and an operator."
+
+    _, problems = checked(LIAR, also)
+    assert any("only person clues may mention pickles" in p for p in problems)
+    _, problems = checked(
+        LIAR,
+        lambda c: check_case.person(c["cities"][0])[0].update(says="Silver hair, plays chess."),
+    )
+    assert any("mentions chess" in p for p in problems)
+
+
+def test_nobody_lies_about_places():
+    c, _ = checked(LIAR)
+    lie = check_case.liars(c)[0].pop("lie")
+    check_case.place(c["cities"][0])[0].update(lie=lie, trait="accessory")
+    assert any("nobody lies about places" in p for p in check_case.failures(c))
+
+
+def test_sentences_that_do_not_follow_the_plan_go_back_to_nod():
+    def honest(c):  # nod "repairs" the lie
+        check_case.person(c["cities"][2])[0].update(says="Those green gloves again.")
+
+    _, problems = checked(LIAR, honest)
+    assert any("does not mention red scarf" in p for p in problems)
+    _, problems = checked(LIAR, lambda c: c.update(thief="mina"))
+    assert problems == ["The thief must be ines."]
+
+
+def test_what_nod_says_about_twists_does_not_count():
+    def own(c):
+        c["twist"] = "liar"
+        check_case.person(c["cities"][0])[0]["lie"] = "black"
+
+    c = copy.deepcopy(GOOD)
+    own(c)
+    assert server.problems_with(c, {}) == []  # ordered before there were twists
+    assert "twist" not in c
+    c, problems = checked(LIAR, own)
+    assert problems == []
+    assert [w["lie"] for w in check_case.liars(c)] == ["red scarf"]
+
+
+@pytest.mark.parametrize("first", [0, 1])
+def test_the_last_city_may_have_a_second_true_clue(first):
+    at_the_end = {**LIAR, "clues": [SILVER, PICKLES, GLOVES, CHESS, ["accessory", "red scarf"]]}
+
+    def second(c):
+        city = c["cities"][4]
+        other = check_case.place(city)[0]
+        other.update(kind="person", trait="food", says="They paid in pickles.")
+        city["witnesses"].sort(key=lambda w: (w is other) == first)
+
+    c, problems = checked(at_the_end, second)
+    assert problems == []
+    assert check_case.liars(c)[0]["says"] == "I noticed the red scarf."
+
+
+def test_there_is_time_to_ask_everyone_on_the_right_route():
+    c, problems = checked(
+        LIAR, lambda c: [w.update(hours=4) for x in c["cities"] for w in x["witnesses"]]
+    )
+    assert problems == []
+    assert check_case.balance(c)[0] < c["hoursAllowed"]
+
+
+def test_the_note_keeps_quiet_about_the_liar():
+    c, _ = checked(LIAR)
+    for note in ("I grew fond of the red scarf.", "Somebody in there lied to me."):
+        assert server.clean_note({**c, "note": note}) is None
+    assert server.clean_note({**c, "note": "I read about trams."})
+
+
+# ---------- From order to saved case ----------
+
+
+def test_the_plan_survives_a_repair_and_a_restart_and_is_never_served(monkeypatch):
+    monkeypatch.setattr(server, "new_plan", lambda _: LIAR)
+    (brief,) = write(monkeypatch, [draft(LIAR)])
+    assert "THE THIEF IS: ines" in brief
+    assert "City 3: the person clue is about accessory and says `red scarf`. This witness" in brief
+    assert brief.count("wrong on purpose") == 1
+    (c,) = server.saved_cases()
+    assert (c["twist"], check_case.failures(c)) == ("liar", [])
+    assert "plan" not in server.job_of(99)
+
+    # nod had the brief, the game was restarted, and the first draft needs a repair.
+    (server.CASES / "99.json").unlink()
+    monkeypatch.setattr(server, "new_plan", lambda _: pytest.fail("a second plan"))
+    server.change(99, status="running", step="check")
+    monkeypatch.setattr(
+        server, "jobs", {99: json.loads((server.CASES / "queue").read_text())["99"]}
+    )
+    sent = write(monkeypatch, [{**draft(LIAR), "title": ""}, draft(LIAR)])
+    assert "title: text missing" in sent[1]
+    assert [w["lie"] for w in check_case.liars(server.saved_cases()[0])] == ["red scarf"]
+
+
+def test_a_case_nod_got_before_there_were_twists_is_finished_without_one(monkeypatch):
+    server.change(99, step="check")
+    monkeypatch.setattr(server, "new_plan", lambda _: pytest.fail("nod does not know this plan"))
+    assert write(monkeypatch, [copy.deepcopy(GOOD)]) == [""]
+    assert "twist" not in server.saved_cases()[0]
+    assert server.jobs[99]["status"] == "done"
+    assert ORDER["place"] == server.jobs[99]["place"]

@@ -1,0 +1,12 @@
+{
+  "name": "on-the-fly-checks",
+  "description": "Tools that check the game. The game itself needs none of them",
+  "private": true,
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.61.1",
+    "@stylistic/eslint-plugin": "6.1.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}

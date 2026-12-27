@@ -1,29 +1,77 @@
-# On the Fly
+<h1 align="center">On the Fly</h1>
 
-A browser detective game. You chase a thief from place to place by questioning witnesses, working out where the thief went next, and naming the right suspect before time runs out. An AI agent researches and writes new cases.
+<p align="center">
+  <b>An AI agent writes the mystery. You catch the thief.</b><br>
+  A detective chase through real places, in your browser.
+</p>
 
-**Play it: https://on-the-fly-canvf.sprites.app**
+<p align="center">
+  <a href="https://on-the-fly-canvf.sprites.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
+      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The button says: Play the Lisbon case">
+    </picture>
+  </a>
+</p>
 
-Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Select one from the front page, or generate your own: pick Worldwide, Mumbai or Berlin, what was stolen, what the clues are about and the mood, and whether everyone can play it or only people with the link. Three are written at a time, and the rest wait in a queue.
+<h3 align="center"><a href="https://on-the-fly-canvf.sprites.app">Play it now</a></h3>
 
-**State on 27 December 2026:** the game is live and public. Two new cases have been attempted on the Sprite. The first was turned down as unfair. The second passed every check after one repair, was painted, and can be played. The older cases were written on a Mac, and several were edited by hand.
+<p align="center">
+  <a href="#how-a-case-gets-written">How a case gets written</a> &nbsp;·&nbsp;
+  <a href="#why-a-sprite">Why a Sprite</a> &nbsp;·&nbsp;
+  <a href="#run-it-locally">Run it locally</a> &nbsp;·&nbsp;
+  <a href="docs/ARCHITECTURE.md">Architecture</a>
+</p>
+
+<p align="center">Made for <a href="https://fly.io/hackmas/">Fly.io Hack-mas 2026</a></p>
+
+## The game
+
+Something has been stolen, and the thief is already on the move. Question witnesses, work out where they went next, and name the right suspect before time runs out. Some chases cross the world in five days. Others cross Mumbai or Berlin in one.
+
+<p align="center"><img src="docs/pictures/chase.jpg" width="860" alt="A chase in Lisbon. The clock shows 125 hours left. A money changer has given a clue, and three departures are on the board"></p>
+
+Played them all? Have nod write a new one: pick the place, what was stolen, what the clues are about and the mood. Then watch it work, live.
+
+<p align="center"><img src="docs/pictures/cities.jpg" width="860" alt="The same figure in Lisbon, Mumbai, Seville, Berlin, Hobart and Kraków, by sunset and by night"></p>
 
 ## How a case gets written
 
-1. **[nod](https://github.com/n8n-io/nod)**, n8n's open source personal agent, researches the places on the public web and writes the case as a JSON file.
-2. **Code** sets fair travel times and checks 12 rules, for example that no clue names the next stop.
-3. **A solver from another company** judges every route against the clues, without being told the answer. nod writes with a Claude model and the solver is an OpenAI model, so the writer does not mark its own work.
-4. If there are problems, nod gets two chances to fix them. A third unfair draft is thrown away.
-5. **An image model** paints each stop. If a picture fails, the case still plays.
+<table>
+  <tr>
+    <td width="33%"><img src="prototype/assets/how-write.jpg" alt="A small robot types at a desk at night"></td>
+    <td width="33%"><img src="prototype/assets/how-test.jpg" alt="Another robot follows footprints with a lantern"></td>
+    <td width="33%"><img src="prototype/assets/how-solve.jpg" alt="Five dark figures behind glass, and a red bag on the floor"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>nod writes it.</b> <a href="https://github.com/n8n-io/nod">nod</a>, n8n's open source personal agent, reads about real places on the web and writes a chase through five of them.</td>
+    <td valign="top"><b>Another AI tests it.</b> A model from a different company must solve the case without the answer. If a clue is unfair, nod has to fix it.</td>
+    <td valign="top"><b>You solve it.</b> Playing uses no AI at all. The page only reads the finished case.</td>
+  </tr>
+</table>
 
-Playing a case uses no AI. The checks catch unfair cases, not dull ones: see the open quality problem in the [spec](docs/SPEC.md).
+```mermaid
+flowchart LR
+  you([You choose]) --> nod[nod researches<br>and writes]
+  nod --> rules{12 rules<br>in code}
+  rules --> solver{A second AI<br>tries to solve it}
+  solver -- fair --> paint[Painted]
+  paint --> play([Ready to play])
+  rules -- broken --> nod
+  solver -- unfair --> nod
+  solver -- "unfair three times" --> bin([Thrown away])
+```
+
+**It is strict.** nod gets two chances to fix a draft. In December 2026, 2 of 12 attempts became a case you can play, at about 42 cents of AI per attempt. nod writes with a Claude model and the solver is an OpenAI model, so the writer does not mark its own work.
+
+**It is not perfect.** The checks catch unfair cases, not dull ones: see the open quality problem in the [spec](docs/SPEC.md). The older cases were written on a Mac, and several were edited by hand.
 
 ## Why a Sprite
 
-- nod needs a real computer: it runs as several Docker containers, including a browser. The Sprite runs those and the game side by side.
-- The game reads the file nod saves straight from a shared folder.
-- A Sprite pauses when idle. The game asks it to stay awake while a case is being written.
-- The OpenRouter key stays in a Sprite connector, so no AI provider key is stored on the machine.
+- **nod needs a real computer.** It runs as several Docker containers, including a browser. A [Fly Sprite](https://fly.io/sprites) runs those and the game side by side.
+- **They share a folder.** The game reads the file nod saves, straight from disk.
+- **It sleeps when nobody plays.** The game asks it to stay awake while a case is being written.
+- **No AI key on the machine.** The OpenRouter key stays in a Sprites connector.
 
 ## Run it locally
 
@@ -50,7 +98,12 @@ LLM_MODEL=anthropic/claude-haiku-5.5 ./run-nod.sh
 
 New cases cost real money on your OpenRouter account, about 40 cents an attempt, and an unfair case is thrown away.
 
-## Tests
+## For developers
+
+How the parts work together, with diagrams, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How it looks, and why, is in [docs/DESIGN.md](docs/DESIGN.md). Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
+
+<details>
+<summary><b>Tests</b></summary>
 
 ```sh
 make install                              # needs uv and Node 24 or newer
@@ -65,7 +118,10 @@ The server is tested in Python. The game itself runs in the browser, so its rule
 
 To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py` from the repo root.
 
-## Continuous integration and deployment
+</details>
+
+<details>
+<summary><b>Continuous integration and deployment</b></summary>
 
 GitHub Actions runs `make lint` with `make secrets`, `make test` and `make browser` side by side on every pull request. If a browser test fails, its screenshots and traces are kept for 7 days. One last job, `CI Success`, passes only if all of them did. After a merge to `main` the checks run again, and if `CI Success` passes, `scripts/deploy.sh`:
 
@@ -86,16 +142,22 @@ fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/prototype/hide
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 
-## Versions
+</details>
 
-[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. A pull request adds its lines as a file in [changelog.d](changelog.d/README.md), and the `release-manager` skill collects them into a version, a tag and a GitHub release. Merging deploys, with or without a release.
-
-## How it is deployed
+<details>
+<summary><b>What runs on the Sprite</b></summary>
 
 Everything runs on one Fly Sprite. The game is a Sprite service on port 8080, the only public part. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`, which shares its workspace folder with the game. A second service, `scripts/nod_gateway.py`, lets nod's server container, and not its browser, use the OpenRouter connector.
 
-How the parts work together, with diagrams, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How it looks, and why, is in [docs/DESIGN.md](docs/DESIGN.md). Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
+</details>
+
+<details>
+<summary><b>Versions</b></summary>
+
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. A pull request adds its lines as a file in [changelog.d](changelog.d/README.md), and the `release-manager` skill collects them into a version, a tag and a GitHub release. Merging deploys, with or without a release.
+
+</details>
 
 ## Credits
 
-Cases are researched and written by [nod](https://github.com/n8n-io/nod), made by [n8n](https://n8n.io).
+Cases are researched and written by [nod](https://github.com/n8n-io/nod), made by [n8n](https://n8n.io). The game runs on [Fly.io Sprites](https://fly.io/sprites).

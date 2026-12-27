@@ -8,9 +8,9 @@ Each requirement is marked **Built** (works and was tested on a Mac), **Partial*
 
 ## What it is
 
-A browser detective game. You chase a thief from place to place by questioning witnesses, working out where the thief went next, and naming the right suspect before time runs out. Press **New case** and nod, n8n's open source personal agent, researches and writes a fresh one while you wait.
+A browser detective game. You chase a thief from place to place by questioning witnesses, working out where the thief went next, and naming the right suspect before time runs out. Press **Have nod write a new one** and nod, n8n's open source personal agent, researches and writes a fresh one while you wait.
 
-It exists for fun. It should take about ten minutes to play, need no instructions beyond the title screen, and leave you knowing a few things you did not know before.
+It exists for fun. It should take about ten minutes to play, need no instructions beyond the briefing, and leave you knowing a few things you did not know before.
 
 ## Who it is for
 
@@ -19,7 +19,9 @@ It exists for fun. It should take about ten minutes to play, need no instruction
 
 ## How a case plays
 
-1. The title screen gives the theft, the deadline and three rules.
+The home page says what the game is and how a case is made, and offers one case at a time: a big picture of its city, which changes every four seconds. "All mysteries" lists every case. Both pages have a light and a dark mode, and the footer links to nod, n8n, Hack-mas and the code.
+
+1. The briefing gives the theft, the deadline and three rules.
 2. Each of the first four stops has three witnesses. Two know something about the next stop, one saw something about the thief. Each question costs time.
 3. Three routes lead out. Both place clues fit exactly one of them. A wrong turn costs the trip there and back.
 4. The notebook keeps every clue. The suspect files list five gang members with four traits each.
@@ -107,7 +109,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/brief.txt` | Instructions sent to nod |
 | `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
 | `prototype/check_case.py` | 12 rule checks for any case |
-| `prototype/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the front page. Without one, the server sends the full picture |
+| `prototype/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `prototype/cases/` | Generated cases |
 | `prototype/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `prototype/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
 | `scripts/bundle.py` | Builds the single-file game |

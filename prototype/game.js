@@ -121,11 +121,20 @@
   const files = document.getElementById("files");
   const live = document.getElementById("live");
   const CASES = globalThis.CASES || [globalThis.CASE];
-  const FEATURED = "010dc617-74a2-47e5-8e08-9434d75a7df5"; // The Lamplight Harmonium, in present-day Mumbai
-  // Shown first, by id or first stop. The second is The Gramophone Lark Affair, in Berlin.
-  const FRONT = ["london", "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "prague", FEATURED];
-  let C = CASES.find((one) => one?.id === FEATURED) || CASES.at(-1);
-  let job; // set once the server answers
+  // The cities on the home page: the case's id, or its first stop when it has none. London is left out: nod did not write it.
+  // `at` is the part of the picture that stays in view when the sides are cut off.
+  const HERO = [
+    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%" },
+    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%" },
+    { id: "1798369295620", name: "Seville", art: "seville", at: "50%" },
+    { id: "9314053b-211d-4f26-899f-dc2f4efa663a", name: "Berlin", art: "berlin", at: "50%" },
+    { id: "1798374116488", name: "Hobart", art: "hobart", at: "60%" },
+    { id: "e8de8a69-6f50-4121-ba20-45bb62d8ec23", name: "Kraków", art: "krakow", at: "35%" },
+  ];
+  const keyOf = (one) => String(one.id || one.cities[0].id);
+  let C = CASES.at(-1);
+  let online = false; // nod can only be asked when the server answers
+  let timer; // a screen has at most one, and show() stops it
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -144,7 +153,8 @@
   }
 
   function picture(file, alt, className) {
-    const img = el("img", { src: "assets/" + file + ".jpg", alt });
+    // "loading" comes first: Safari starts the download as soon as "src" is set.
+    const img = el("img", { loading: "lazy", src: "assets/" + file + ".jpg", alt });
     const frame = el("div", { class: "picture " + (className || "") }, img);
     img.addEventListener("error", () => {
       img.remove();
@@ -160,6 +170,7 @@
   const suspect = (id) => C.suspects.find((p) => p.id === id);
 
   function show(name, ...nodes) {
+    clearInterval(timer);
     document.body.dataset.screen = name;
     live.textContent = "";
     app.replaceChildren(...nodes);
@@ -170,25 +181,84 @@
     globalThis.Score?.scene(name, state?.status, state && isUrgent(C, state));
   }
 
+  const askNod = (props) => online && el("a", { href: "story", ...props }, "Have nod write a new one");
+
+  function homeScreen() {
+    document.title = "On the Fly";
+    const cities = HERO.filter((city) => CASES.some((one) => keyOf(one) === city.id));
+    const play = el("a", { class: "cta" });
+    const tag = el("span", { class: "tag" });
+    const views = cities.map((city) => ["sunset", "night"].map((sky) => {
+      const view = picture(sky + "-" + city.art, "", sky);
+      view.style.setProperty("--at", city.at);
+      return view;
+    }));
+    let at = -1;
+    const next = () => {
+      at = (at + 1) % cities.length;
+      const city = cities[at];
+      play.textContent = "Play the " + city.name + " case";
+      play.href = "#" + city.id;
+      tag.textContent = CASES.find((one) => keyOf(one) === city.id).title;
+      // A hidden picture is not downloaded, so only this one and the next are fetched.
+      views.forEach((pair, i) => pair.forEach((view) => {
+        view.hidden &&= i !== at && i !== (at + 1) % cities.length;
+        view.classList.toggle("on", i === at);
+      }));
+    };
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    views.flat().forEach((view) => { view.hidden = true; });
+    next();
+    show("home",
+      el("main", { class: "hero" },
+        el("div", { class: "pitch" },
+          el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
+          play,
+          askNod()),
+        // Pressing it also stops the changing, so a player can stay with a city.
+        el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
+          views, tag, el("span", { class: "sr" }, " Show the next place"))),
+      el("section", { class: "band" },
+        el("div", { class: "page" },
+          el("h2", {}, "How it works"),
+          el("ol", { class: "tiles" },
+            step("how-write", "A small robot types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
+              "nod is an AI agent. It reads about real places on the web, then plans a chase through five of them and writes the clues."),
+            step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
+              "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
+            step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
+              "Question witnesses, choose where to go next, and name one of five suspects before time runs out.")))));
+    timer = setInterval(() => calm.matches || play.matches(":hover, :focus") || next(), 4000);
+  }
+
+  function step(file, alt, heading, text) {
+    return el("li", {}, picture(file, alt), el("h3", {}, heading), el("p", {}, text));
+  }
+
+  function mysteriesScreen() {
+    document.title = "All mysteries | On the Fly";
+    const isHero = (one) => HERO.some((city) => city.id === keyOf(one));
+    show("mysteries",
+      el("main", { class: "page" },
+        el("h1", {}, "All mysteries"),
+        el("ul", { class: "tiles" }, [...CASES].sort((a, b) => isHero(b) - isHero(a)).map((one) => el("li", {},
+          el("a", { href: "#" + keyOf(one) },
+            picture("card-" + one.cities[0].id, ""),
+            el("h2", {}, one.title),
+            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country),
+            one.order?.who === "link" && el("p", {}, "Only people with the link see this")))))),
+      online && el("section", { class: "band" },
+        el("div", { class: "page more" },
+          el("h2", {}, "Played them all? nod can write another."),
+          askNod({ class: "cta" }))));
+  }
+
   function titleScreen() {
     document.title = C.title + " | On the Fly";
-    const watch = job?.watch;
-    const generate = job && el("a", { class: "button", href: "story" }, "Generate your own");
-    const front = FRONT.map((id) => CASES.find((one) => one.id === id || one.cities[0].id === id)).filter(Boolean);
-    const more = CASES.filter((one) => !front.includes(one));
-    const card = (one) => el("li", {},
-      el("button", { "aria-pressed": String(one === C), onclick: () => { C = one; titleScreen(); } },
-        picture("card-" + one.cities[0].id, ""),
-        el("b", {}, one.title),
-        el("span", {}, "Starts in " + one.cities[0].name + (unit(one) === 60 ? "" : ", " + one.cities[0].country)),
-        one.order?.who === "link" && el("span", {}, "Only people with the link see this")));
     show("title",
-      el("div", { class: "home" },
-        el("header", { class: "masthead" },
-          el("p", { class: "brand" }, "On the Fly"),
-          el("p", {}, "A detective chase through real places")),
+      el("main", { class: "home" },
         el("section", { class: "poster title-poster" },
-          picture("title", "A detective, seen from behind, looks up at a departures board"),
+          picture("city-" + C.cities[0].id, ""),
           el("div", { class: "title-words" },
             el("h1", {}, C.title),
             el("p", { class: "stolen" }, "Stolen: " + C.stolen),
@@ -196,30 +266,13 @@
             el("p", { class: "deadline" },
               "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
             el("div", { class: "buttons" },
-              el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case"),
-              generate))),
+              el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case")))),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
             el("li", {}, el("b", {}, "Ask around"), "Question witnesses. Some know where the thief went, some saw who it was."),
             el("li", {}, el("b", {}, "Follow the trail"), C.words?.pick || "Pick the right flight. A wrong turn costs you the trip there and back."),
-            el("li", {}, el("b", {}, "Name the thief"), "Name your suspect on the warrant before you make the arrest."))),
-        el("section", {},
-          el("h2", {}, "Select a case, or generate one"),
-          el("ul", { class: "wall" }, front.map(card),
-            job && el("li", {}, el("a", { class: "make", href: watch ? "story?case=" + watch : "story" },
-              el("b", {}, watch ? "nod is writing a case" : "Generate your own"),
-              el("span", {}, watch ? "Watch how it is going." : "Pick a place, a theft and a mood. Share it with everyone, or only by link."))))),
-        more.length > 0 && el("section", {},
-          el("h2", {}, "More cases"),
-          el("ul", { class: "wall" }, more.map(card))),
-        el("p", { class: "credit" }, "New cases are researched and written by ",
-          creditLink("https://github.com/n8n-io/nod", "nod"), ", the open source personal agent from ",
-          creditLink("https://n8n.io", "n8n"), ".")));
-  }
-
-  function creditLink(href, name) {
-    return el("a", { href, target: "_blank", rel: "noopener" }, name, el("span", { class: "sr" }, " (opens in a new tab)"));
+            el("li", {}, el("b", {}, "Name the thief"), "Name your suspect on the warrant before you make the arrest.")))));
   }
 
   function timeBar() {
@@ -365,24 +418,17 @@
     const length = 2600;
     const clock = el("p", { class: "now", "aria-hidden": "true" }, clockText(C, before.hours));
     const start = performance.now();
-    let over = false;
-    const finish = () => {
-      if (over) return;
-      over = true;
-      clearInterval(ticker);
-      done();
-    };
-    const ticker = setInterval(() => {
-      const part = Math.min(1, (performance.now() - start) / length);
-      clock.textContent = clockText(C, before.hours + Math.round((state.hours - before.hours) * part));
-      if (part === 1) finish();
-    }, 60);
     show("travel",
       el("main", { class: "travel" },
         el("h1", {}, C.cities[before.city].name + " to " + flight.name),
         el("div", { class: "flightpath" + (unit(C) === 60 ? "" : " local"), "aria-hidden": "true" }, el("i", {})),
         clock,
-        el("button", { onclick: finish }, "Skip")));
+        el("button", { onclick: done }, "Skip")));
+    timer = setInterval(() => {
+      const part = Math.min(1, (performance.now() - start) / length);
+      clock.textContent = clockText(C, before.hours + Math.round((state.hours - before.hours) * part));
+      if (part === 1) done();
+    }, 60);
   }
 
   function wrongScreen(flight) {
@@ -467,16 +513,39 @@
         C.note && el("aside", { class: "note" }, el("h2", {}, "A note from nod"), el("p", {}, C.note))));
   }
 
+  // Light or dark. index.html sets the first one before anything is drawn.
+  const look = document.documentElement.dataset;
+  const dark = document.getElementById("dark");
+  const showMode = () => dark.setAttribute("aria-pressed", String(look.mode === "dark"));
+  dark.addEventListener("click", () => {
+    look.mode = look.mode === "dark" ? "light" : "dark";
+    try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
+    showMode();
+  });
+  showMode();
+
+  // The part after # is the page: home, mysteries or a case. It works without a server, and so does the Back button.
+  const wanted = new URLSearchParams(location.search).get("case");
+  const page = () => location.hash.slice(1) || wanted;
+  function route() {
+    if (files.open) { files.onclose = null; files.close(); }
+    const found = CASES.find((one) => keyOf(one) === page());
+    if (found) { C = found; titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
+    else homeScreen();
+  }
+  // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.
+  const start = () => { addEventListener("hashchange", route); route(); };
+
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
     const api = (path) => fetch("api/" + path).then((response) => response.json());
-    const wanted = new URLSearchParams(location.search).get("case");
     // Link-only cases: the one in the address, and those this browser ordered. One still being written is skipped.
-    const linked = new Set([wanted, ...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}"))].filter((id) => /^[0-9a-f-]{36}$/.test(id)));
-    Promise.all([api("cases"), api("job"), ...[...linked].map((id) => api("case/" + id))]).then(([made, now, ...found]) => {
+    let ordered = {};
+    try { ordered = JSON.parse(localStorage.getItem("ordered") || "{}"); } catch { /* storage blocked */ }
+    const linked = new Set([page(), ...Object.values(ordered)].filter((id) => /^[0-9a-f-]{36}$/.test(id)));
+    Promise.all([api("cases"), ...[...linked].map((id) => api("case/" + id))]).then(([made, ...found]) => {
       CASES.push(...made, ...found.filter((one) => one.cities && !made.some((other) => other.id === one.id)));
-      job = now;
-      C = CASES.find((one) => String(one.id) === wanted) || CASES.find((one) => one.id === FEATURED) || C;
-    }).catch(() => {}).then(titleScreen); // without the server, the two built-in cases still play
-  } else titleScreen();
+      online = true;
+    }).catch(() => {}).then(start); // without the server, the two built-in cases still play
+  } else start();
 })();

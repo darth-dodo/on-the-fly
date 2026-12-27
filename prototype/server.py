@@ -765,7 +765,7 @@ PUBLIC = re.compile(
 
 
 def policy():
-    """The page may load only its own files. Its two inline scripts are allowed by their hash."""
+    """The page may load only its own files. Its inline scripts are allowed by their hash."""
     inline = re.findall(
         r"<script>(.*?)</script>", (HERE / "index.html").read_text(encoding="utf-8"), re.S
     )

@@ -5,3 +5,4 @@ Added: a light and a dark mode for the home page and the list of mysteries
 Added: links to Hack-mas and the code at the bottom of the page
 Changed: a case opens on a briefing with a picture of its first stop, and the Back button works between pages
 Changed: the home page no longer offers to watch a case someone else ordered
+Internal: a new README with pictures

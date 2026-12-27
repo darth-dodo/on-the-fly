@@ -11,7 +11,7 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 1. **One strong thing per screen.** If a page needs a second big idea, it needs a second page.
 2. **The picture tells the story.** No props drawn around it: no magnifying glass, pinboard, string or paper clips. We tried them, and they looked cheap and cluttered.
 3. **Plain words.** Say what happens. No slogans and no made-up quotes.
-4. **nod is a character.** It is the mustard robot with the big red pencil. The AI that tests its cases is the teal robot with the lantern.
+4. **nod is a character.** It is the mustard robot at the typewriter. The AI that tests its cases is the teal robot with the lantern.
 
 ## Colour
 

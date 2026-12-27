@@ -224,7 +224,7 @@
         el("div", { class: "page" },
           el("h2", {}, "How it works"),
           el("ol", { class: "tiles" },
-            step("how-write", "A small robot sits on Europe and draws a road with a big red pencil. The thief runs away along it", "nod writes the case",
+            step("how-write", "A small robot types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
               "nod is an AI agent. It reads about real places on the web, then plans a chase through five of them and writes the clues."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),

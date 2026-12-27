@@ -20,7 +20,7 @@
     [65, 70, 74], [64, 69, 70, 74], [64, 67, 69, 72], [62, 65, 69, 74],
     [67, 70, 74], [67, 70, 73], [65, 69, 72, 76], [61, 67, 70],
   ];
-  const CHORD_AT = [3, 0, 3, 6, 0, 3, 3, 0, 3, 6, 0, 3, 3, 3, 0, 6]; // the eighth note of each bar where its chord falls
+  const CHORD_AT = [3, 0, 3, 6, 3, 3, 3, 0, 3, 6, 0, 3, 3, 3, 0, 6]; // the eighth note of each bar where its chord falls
   // Short answers on the vibraphone, as bar: { eighth note: MIDI note }.
   const LICKS = {
     1: { 4: 74, 6: 70, 7: 69 }, 5: { 5: 76, 6: 74 }, 7: { 4: 76, 5: 73, 7: 70 },
@@ -31,7 +31,7 @@
   let on = false; // what the player wants. The browser may still be blocking it.
   try { on = localStorage.getItem("sound") === "on"; } catch { /* storage blocked: start with sound off */ }
   let mode = "calm";
-  let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, bus, timer, sleep, step, next;
+  let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, room, left, ring, bus, timer, sleep, step, next;
 
   const playing = () => on && ctx?.state === "running";
 
@@ -170,6 +170,8 @@
 
   function flourish(won) {
     const at = ctx.currentTime + 0.25; // after the notes already scheduled
+    ring.gain.setTargetAtTime(0, at - 0.1, 0.04); // chords still ringing would clash with the ending
+    freshVibes();
     if (won) [62, 66, 69, 74, 78].forEach((midi, i) => vibe(midi, at + i * 0.13));
     else [65, 64, 63, 62, 56].forEach((midi, i) => vibe(midi, at + i * 0.28));
     bass(won ? 38 : 32, at + (won ? 0.52 : 1.12));
@@ -178,6 +180,12 @@
   }
 
   // ---------- On and off ----------
+
+  function freshVibes() {
+    ring = gain(1, left);
+    vibes = gain(0.8, ring);
+    tremolo.connect(vibes.gain);
+  }
 
   function start() {
     if (!ctx) build();
@@ -188,18 +196,19 @@
     bus = gain(0, limiter);
     bus.gain.setValueAtTime(0, ctx.currentTime);
     bus.gain.setTargetAtTime(1, ctx.currentTime, 0.1);
-    const room = ctx.createConvolver();
+    if (room) room.buffer = null; // frees the old echo now, not at the next clean-up
+    room = ctx.createConvolver();
     room.buffer = echo;
     room.connect(bus);
     basses = gain(0.75, bus);
     basses.connect(gain(0.05, room));
-    const left = panned(-0.3, bus), right = panned(0.3, bus);
+    left = panned(-0.3, bus);
+    const right = panned(0.3, bus);
     left.connect(gain(0.35, room));
     right.connect(gain(0.2, room));
-    vibes = gain(0.8, left);
     drums = gain(1, right);
     tremolo.disconnect();
-    tremolo.connect(vibes.gain);
+    freshVibes();
     step = 0;
     next = ctx.currentTime + 0.1;
     timer = setInterval(schedule, 25);

@@ -164,29 +164,45 @@
 
   function titleScreen() {
     document.title = C.title + " | On the Fly";
+    const writing = job?.status === "running";
+    const generate = job && el("a", { class: "button", href: "story" }, writing ? "Watch nod write a case" : "Generate your own");
     show("title",
-      el("section", { class: "poster title-poster" },
-        picture("title", "A detective, seen from behind, looks up at a departures board"),
-        el("div", { class: "title-words" },
-          el("p", { class: "brand" }, "On the Fly: a new chase, every time"),
-          el("h1", {}, C.title),
-          el("p", { class: "stolen" }, "Stolen: " + C.stolen),
-          el("p", {}, C.briefing),
-          el("ul", { class: "howto" },
-            el("li", {}, "Question witnesses. Some know where the thief went, some saw who it was."),
-            el("li", {}, C.words?.pick || "Pick the right flight. A wrong turn costs you the trip there and back."),
-            el("li", {}, "Name your suspect on the warrant before you make the arrest.")),
-          el("p", { class: "deadline" },
-            "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
-          el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case"),
-          CASES.length > 1 && el("label", { class: "chooser" }, "Choose a case",
-            el("select", { id: "chooser", onchange: (event) => { C = CASES[event.target.value]; titleScreen(); document.getElementById("chooser").focus(); } },
-              CASES.map((one, i) => el("option", { value: i, selected: one === C }, one.title)))),
-          job && el("a", { class: "commission", href: "story" },
-            job.status === "running" ? "nod is writing a case. See how it is going" : "Commission a new case"),
-          el("p", { class: "credit" }, "New cases are researched and written by ",
-            creditLink("https://github.com/n8n-io/nod", "nod"), ", the open source personal agent from ",
-            creditLink("https://n8n.io", "n8n"), "."))));
+      el("div", { class: "home" },
+        el("header", { class: "masthead" },
+          el("p", { class: "brand" }, "On the Fly"),
+          el("p", {}, "A detective chase through real places")),
+        el("section", { class: "poster title-poster" },
+          picture("title", "A detective, seen from behind, looks up at a departures board"),
+          el("div", { class: "title-words" },
+            el("h1", {}, C.title),
+            el("p", { class: "stolen" }, "Stolen: " + C.stolen),
+            el("p", {}, C.briefing),
+            el("p", { class: "deadline" },
+              "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
+            el("div", { class: "buttons" },
+              el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case"),
+              generate),
+            job && !writing && el("p", { class: "today" }, job.left + " of " + job.perDay + " new cases left today."))),
+        el("section", {},
+          el("h2", {}, "How to play"),
+          el("ol", { class: "howto" },
+            el("li", {}, el("b", {}, "Ask around"), "Question witnesses. Some know where the thief went, some saw who it was."),
+            el("li", {}, el("b", {}, "Follow the trail"), C.words?.pick || "Pick the right flight. A wrong turn costs you the trip there and back."),
+            el("li", {}, el("b", {}, "Name the thief"), "Name your suspect on the warrant before you make the arrest."))),
+        (job || CASES.length > 1) && el("section", {},
+          el("h2", {}, "Select a case, or generate one"),
+          el("ul", { class: "wall" }, CASES.map((one) => el("li", {},
+            el("button", { "aria-pressed": String(one === C), onclick: () => { C = one; titleScreen(); } },
+              picture("city-" + one.cities[0].id, ""),
+              el("b", {}, one.title),
+              el("span", {}, "Starts in " + one.cities[0].name + (unit(one) === 60 ? "" : ", " + one.cities[0].country)),
+              one.order?.who === "link" && el("span", {}, "Only people with the link see this")))),
+            job && el("li", {}, el("a", { class: "make", href: "story" },
+              el("b", {}, writing ? "nod is writing a case" : "Generate your own"),
+              el("span", {}, writing ? "Watch how it is going." : "Pick a place, a theft and a mood. Share it with everyone, or only by link."))))),
+        el("p", { class: "credit" }, "New cases are researched and written by ",
+          creditLink("https://github.com/n8n-io/nod", "nod"), ", the open source personal agent from ",
+          creditLink("https://n8n.io", "n8n"), ".")));
   }
 
   function creditLink(href, name) {
@@ -441,12 +457,15 @@
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
     const api = (path) => fetch("api/" + path).then((response) => response.json());
-    Promise.all([api("cases"), api("job")]).then(([made, now]) => {
-      CASES.push(...made);
+    const wanted = new URLSearchParams(location.search).get("case");
+    // Link-only cases: the one in the address, and those this browser ordered. One still being written is skipped.
+    const linked = new Set([wanted, ...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}"))].filter((id) => /^[0-9a-f-]{36}$/.test(id)));
+    Promise.all([api("cases"), api("job"), ...[...linked].map((id) => api("case/" + id))]).then(([made, now, ...found]) => {
+      CASES.push(...made, ...found.filter((one) => one.cities && !made.some((other) => other.id === one.id)));
       job = now;
       // Never pull a player out of a chase that is under way.
       if (document.body.dataset.screen !== "title") return;
-      C = CASES.find((one) => String(one.id) === new URLSearchParams(location.search).get("case")) || C;
+      C = CASES.find((one) => String(one.id) === wanted) || C;
       titleScreen();
     }, () => {});
   }

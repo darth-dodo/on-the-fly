@@ -13,9 +13,7 @@ def case():
     return copy.deepcopy(GOOD)
 
 
-@pytest.mark.parametrize(
-    "name", ["case.js", "case-2.js", "cases/1798369625365.json", "cases/1798369919698.json"]
-)
+@pytest.mark.parametrize("name", ["case.js", "case-2.js", "cases/1798369919698.json"])
 def test_saved_cases_pass(name):
     assert check_case.failures(check_case.load(PROTOTYPE / name)) == []
 

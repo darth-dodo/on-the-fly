@@ -4,6 +4,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import uuid
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -13,7 +14,7 @@ import server
 from voice import LINES
 
 GOOD = check_case.load(server.HERE / "case-2.js")
-ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry"}
+ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "public"}
 
 
 @pytest.fixture
@@ -366,6 +367,36 @@ def test_the_daily_limit(ask, monkeypatch):
         server.job = {"status": "idle"}
     assert ask("/api/new", ORDER, START)[0] == 429
     assert json.loads(ask("/api/job")[1])["left"] == 0
+
+
+def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
+    ask, case, monkeypatch
+):
+    monkeypatch.setattr(server, "nod_login", dict)
+    monkeypatch.setattr(server, "ask_nod", lambda *_: case)
+    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(server, "paint", lambda *_: None)
+    case_id = json.loads(ask("/api/new", {**ORDER, "who": "link"}, START)[1])["id"]
+    deadline = time.time() + 10
+    while server.job["status"] == "running" and time.time() < deadline:
+        time.sleep(0.02)
+    assert server.job["status"] == "done"
+
+    status, body, _ = ask(f"/api/case/{case_id}")
+    assert (status, json.loads(body)["title"]) == (200, case["title"])
+    job, listed = ask("/api/job")[1].decode(), ask("/api/cases")[1].decode()
+    for secret in (case_id, case["title"]):
+        assert secret not in job
+        assert secret not in listed
+    for guess in (str(uuid.uuid4()), "../case", f"{case_id}.json", "1798369295620"):
+        assert ask(f"/api/case/{guess}")[0] == 404
+
+
+def test_cases_are_listed_oldest_first_with_old_and_new_ids(ask):
+    for c in ({"id": "b", "made": 30}, {"id": 10}, {"id": "a", "made": 20}):
+        (server.CASES / f"{c['id']}.json").write_text(json.dumps(c))
+    (server.CASES / "draft-c.json").write_text("half a ca")
+    assert [c["id"] for c in json.loads(ask("/api/cases")[1])] == [10, "a", "b"]
 
 
 def test_two_clicks_at_once_start_one_case(monkeypatch):

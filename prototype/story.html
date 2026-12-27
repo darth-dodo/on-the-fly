@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Commission a case | On the Fly</title>
+<title>Generate a case | On the Fly</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -75,6 +75,7 @@ input { accent-color: var(--brick); width: 21px; height: 21px; margin: 0; flex: 
 #board .done { color: #8fd0c2; }
 #board .now { color: #ffc95c; }
 #board .failed { color: #ff9c8c; }
+.link { padding: 12px 16px; background: var(--card); color: var(--navy); font-family: var(--type); overflow-wrap: anywhere; user-select: all; }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .next a:not(.go) { min-height: 44px; display: inline-flex; align-items: center; }
 .credit { margin-top: 22px; color: var(--cream); }
@@ -89,7 +90,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
 
 <form id="order">
   <main class="choices">
-    <h1 tabindex="-1">Commission a case</h1>
+    <h1 tabindex="-1">Generate a case</h1>
     <p>Choose the ground, the loot, the subject and the mood. An agent called nod researches real places and writes a chase nobody has played yet.</p>
     <fieldset>
       <legend>Where does it happen?</legend>
@@ -128,6 +129,13 @@ body > * { max-width: 1180px; margin-inline: auto; }
         <label><input type="radio" name="mood" value="noir"><b>Noir</b></label>
       </div>
     </fieldset>
+    <fieldset>
+      <legend>Who can play it?</legend>
+      <div class="row">
+        <label><input type="radio" name="who" value="public" checked><b>Everyone</b></label>
+        <label><input type="radio" name="who" value="link"><b>Only people with the link</b></label>
+      </div>
+    </fieldset>
   </main>
   <section class="ticket" aria-labelledby="ticket">
     <img src="assets/title.jpg" alt="">
@@ -138,12 +146,13 @@ body > * { max-width: 1180px; margin-inline: auto; }
         <div><dt>Stolen</dt><dd id="loot">Surprise me</dd></div>
         <div><dt>Clues</dt><dd id="subject">A bit of everything</dd></div>
         <div><dt>Mood</dt><dd id="mood">Dry</dd></div>
+        <div><dt>For</dt><dd id="who">Everyone</dd></div>
         <div><dt>Thief</dt><dd>That would be telling</dd></div>
       </dl>
       <button class="go" disabled>Send nod to work</button>
       <p class="problem" id="problem" role="alert"></p>
       <p><b id="left">Checking how many cases are left today.</b> Everyone shares them, and a case that fails its checks still counts.</p>
-      <p>It usually takes four to six minutes. The finished case joins the public list for anyone to play.</p>
+      <p>It usually takes four to six minutes. A case for everyone joins the public list on the front page.</p>
     </div>
   </section>
 </form>
@@ -153,10 +162,11 @@ body > * { max-width: 1180px; margin-inline: auto; }
   <p class="says"><b>nod says</b><span id="says" role="status"></span></p>
   <ol id="board"></ol>
   <p id="fact"></p>
+  <p id="link" class="link" hidden></p>
   <div class="next">
     <a class="go" id="take" hidden>Take the case</a>
     <a href="./" id="meanwhile">Play a finished case while you wait</a>
-    <a href="story" id="again" hidden>Commission another</a>
+    <a href="story" id="again" hidden>Generate another</a>
   </div>
 </main>
 

@@ -41,6 +41,10 @@
     return c.hoursAllowed - s.hours;
   }
 
+  function isUrgent(c, s) {
+    return hoursLeft(c, s) <= 24;
+  }
+
   function spend(c, s, hours) {
     const used = Math.min(s.hours + hours, c.hoursAllowed);
     return { ...s, hours: used, status: used >= c.hoursAllowed ? "timeout" : s.status };
@@ -106,7 +110,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, spanText, hoursLeft, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts,
+    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts,
   };
 
   if (typeof document === "undefined") return;
@@ -162,6 +166,7 @@
     const heading = app.querySelector("h1");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
+    globalThis.Score?.scene(name, state?.status, state && isUrgent(C, state));
   }
 
   function titleScreen() {
@@ -218,6 +223,7 @@
 
   function timeBar() {
     const left = hoursLeft(C, state);
+    const urgent = isUrgent(C, state);
     const percent = (h) => (100 * h) / C.hoursAllowed + "%";
     const days = [];
     for (let from = 0; from < C.hoursAllowed;) {
@@ -226,11 +232,11 @@
       days.push(el("span", { style: "width:" + percent(to - from) }, local ? clockText(C, from).slice(-5) : clockText(C, from).slice(0, 3)));
       from = to;
     }
-    return el("header", { class: "clock" + (left <= 24 ? " urgent" : "") },
+    return el("header", { class: "clock" + (urgent ? " urgent" : "") },
       el("p", { class: "now" }, clockText(C, state.hours)),
       el("p", { class: "left" },
         el("strong", {}, unit(C) === 60 ? String(left) : hoursText(left)), unit(C) !== 60 ? " left" : left === 1 ? " hour left" : " hours left",
-        left <= 24 && el("span", { class: "warning" }, unit(C) === 60 ? " Last day!" : " Hurry!")),
+        urgent && el("span", { class: "warning" }, unit(C) === 60 ? " Last day!" : " Hurry!")),
       el("div", { class: "bar", "aria-hidden": "true" },
         el("div", { class: "track" },
           el("i", { class: "used", style: "width:" + percent(state.hours) }),

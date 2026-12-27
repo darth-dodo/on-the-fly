@@ -140,7 +140,8 @@ test("the tune runs 16 bars before it repeats", () => {
   p.Score.scene("city", "playing", false);
   const bars = (16 * 4 * 60) / 126;
   p.notes(bars * 2 + 1);
-  const tune = p.starts.filter((n) => Number.isFinite(n.midi)); // leaves out the brushes, which have no pitch
+  assert.ok(p.starts.every((n) => !Number.isNaN(n.midi)), "a note is missing from the tune");
+  const tune = p.starts.filter((n) => n.midi !== -Infinity); // leaves out the brushes, which have no pitch
   const repeats = (length) => tune.every((n, i) => i < length || n.midi === tune[i - length].midi);
   let length = 1;
   while (!repeats(length)) length++;
@@ -161,6 +162,26 @@ test("notes vary a little in time and loudness, and never by much", () => {
     const late = most[i].at - least[i].at, louder = most[i].level / least[i].level;
     assert.ok(late > 0 && late <= 0.02, `${late} seconds late`);
     assert.ok(louder > 1.05 && louder <= 1.5, `${louder} times louder`);
+  }
+});
+
+test("the same kind of note is not played the same way twice", () => {
+  for (const scene of [["title"], ["city", "playing", false], ["city", "playing", true]]) {
+    const [plain, played] = [{ random: 0 }, {}].map((options) => {
+      const p = page(options);
+      p.press();
+      p.Score.scene(...scene);
+      p.notes(40);
+      return p.starts;
+    });
+    const kinds = Map.groupBy(plain.map((n, i) => ({ kind: n.level.toFixed(4), late: played[i].at - n.at, louder: played[i].level / n.level })), (n) => n.kind);
+    for (const [kind, notes] of kinds) {
+      if (notes.length < 10) continue;
+      for (const what of ["late", "louder"]) {
+        const different = new Set(notes.map((n) => n[what].toFixed(6))).size;
+        assert.ok(different >= 5, `${scene}: ${notes.length} notes at level ${kind}, ${different} values of ${what}`);
+      }
+    }
   }
 });
 

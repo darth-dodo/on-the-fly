@@ -65,9 +65,14 @@ To build the whole game as one offline file, `on-the-fly.html`, run `python3 scr
 
 GitHub Actions runs `make check` on every pull request. After a merge to `main` it runs the checks again and then `scripts/deploy.sh`, which:
 
-1. copies the commit to the Sprite and tries it on a spare port,
-2. waits if a case is being written, because a restart would lose it,
-3. installs it, checks `/health`, and goes back to the previous version if that fails.
+1. stops if a newer version is already live,
+2. copies the commit to the Sprite and tries it on a spare port,
+3. pauses new orders, and waits if a case is being written, because a restart would lose it,
+4. installs it and checks it on the Sprite,
+5. checks the public address: the commit, both pages, their scripts and the case list,
+6. takes orders again. If step 4 or 5 fails, it first goes back to the previous version.
+
+A pause left behind by a broken deploy ends after 5 minutes. To go back to an older version, revert the newer commit. `tests/test_deploy.py` runs these scripts against a pretend Sprite.
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 

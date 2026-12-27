@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -26,6 +27,7 @@ def case():
 def fresh(monkeypatch, tmp_path):
     """No test may touch the real cases, the real job or the network."""
     monkeypatch.setattr(server, "CASES", tmp_path)
+    monkeypatch.setattr(server, "PAUSE", tmp_path / "deploying")
     monkeypatch.setattr(server, "job", {"status": "idle", **ORDER})
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
@@ -485,6 +487,13 @@ def test_no_case_starts_without_credit(ask, monkeypatch, credits, key_limit, out
     assert len(asked) == 2  # once a minute, not once a visitor
 
 
+def test_a_running_case_is_reported_without_waiting_for_the_credit_check(ask, monkeypatch):
+    asked = balance(monkeypatch, 0.22, 45)
+    monkeypatch.setattr(server, "job", {**server.job, "status": "running"})
+    assert json.loads(ask("/api/job")[1])["status"] == "running"
+    assert asked == []
+
+
 def test_a_top_up_reopens_orders_and_an_unreadable_balance_never_closes_them(monkeypatch):
     balance(monkeypatch, 0.22, 45)
     assert server.out_of_credit()
@@ -513,6 +522,36 @@ def test_two_clicks_at_once_start_one_case(monkeypatch):
     for click in clicks:
         click.join()
     assert sorted(codes) == [202] + [409] * 7
+
+
+def test_no_case_starts_during_a_deploy_but_a_stuck_pause_ends(monkeypatch):
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    server.PAUSE.touch()
+    assert server.start_case(ORDER)[0] == 503
+    assert server.job["status"] == "idle"
+    long_ago = time.time() - 6 * 60
+    os.utime(server.PAUSE, (long_ago, long_ago))
+    assert server.start_case(ORDER)[0] == 202
+
+
+def test_a_deploy_cannot_miss_a_case_that_is_just_starting(ask, monkeypatch):
+    """The installer pauses orders, then asks for the job. An order already past the pause must show up."""
+    past_the_pause, asked = threading.Event(), threading.Event()
+
+    def slow_paused():
+        past_the_pause.set()
+        asked.wait(5)
+        time.sleep(0.2)  # the question is now waiting for the answer
+        return False
+
+    monkeypatch.setattr(server, "paused", slow_paused)
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    order = threading.Thread(target=server.start_case, args=(ORDER,))
+    order.start()
+    assert past_the_pause.wait(5)
+    threading.Timer(0.1, asked.set).start()
+    assert json.loads(ask("/api/job")[1])["status"] == "running"
+    order.join()
 
 
 def test_the_page_offers_exactly_what_the_server_accepts():

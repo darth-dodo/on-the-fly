@@ -109,7 +109,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/cases/` | Generated cases |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
-| `scripts/deploy.sh`, `install_release.sh` | Put a commit on the Sprite, and go back if it is unhealthy |
+| `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. New orders pause meanwhile and get `503` |
 | `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
@@ -214,7 +214,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 23 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 24 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

@@ -117,7 +117,8 @@
   const files = document.getElementById("files");
   const live = document.getElementById("live");
   const CASES = globalThis.CASES || [globalThis.CASE];
-  let C = CASES[0];
+  const FEATURED = 1798369919698; // The Case of the Starlight Lamp, in Bombay
+  let C = CASES.find((one) => one?.id === FEATURED) || CASES.at(-1);
   let job; // set once the server answers
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
@@ -453,7 +454,6 @@
         C.note && el("aside", { class: "note" }, el("h2", {}, "A note from nod"), el("p", {}, C.note))));
   }
 
-  titleScreen();
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
     const api = (path) => fetch("api/" + path).then((response) => response.json());
@@ -463,10 +463,7 @@
     Promise.all([api("cases"), api("job"), ...[...linked].map((id) => api("case/" + id))]).then(([made, now, ...found]) => {
       CASES.push(...made, ...found.filter((one) => one.cities && !made.some((other) => other.id === one.id)));
       job = now;
-      // Never pull a player out of a chase that is under way.
-      if (document.body.dataset.screen !== "title") return;
-      C = CASES.find((one) => String(one.id) === wanted) || C;
-      titleScreen();
-    }, () => {});
-  }
+      C = CASES.find((one) => String(one.id) === wanted) || CASES.find((one) => one.id === FEATURED) || C;
+    }).catch(() => {}).then(titleScreen); // without the server, the two built-in cases still play
+  } else titleScreen();
 })();

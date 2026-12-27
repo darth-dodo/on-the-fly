@@ -1,0 +1,9 @@
+# Added to nod's self-host compose file on the Sprite, so the game can read the cases nod saves.
+volumes:
+  workspace-data:
+    name: nod-workspace-shared
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/sprite/nod-data/workspaces

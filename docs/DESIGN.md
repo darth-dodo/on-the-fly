@@ -70,6 +70,7 @@ The home page and "All mysteries" use these roles, never the colours directly.
 - **City picture:** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city and stops the changing. Only the picture on screen and the next one are downloaded. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
 - **Mystery tile:** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.
 - **How it works:** three pictures with a short heading and at most three sentences each.
+- **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 
 ## Movement
 

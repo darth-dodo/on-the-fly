@@ -117,7 +117,11 @@
     listen(job);
     if (busy(job)) return void setTimeout(watch, 3000);
     // Seen here, so game.js need not say it again.
-    try { if (!document.hidden) localStorage.removeItem("waiting-" + following); } catch { /* storage blocked */ }
+    const seen = () => {
+      if (document.hidden) return document.addEventListener("visibilitychange", seen, { once: true });
+      try { localStorage.removeItem("waiting-" + following); } catch { /* storage blocked */ }
+    };
+    seen();
   }
 
   function ticket() {

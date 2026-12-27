@@ -362,7 +362,7 @@
     news.hidden = !job;
     news.replaceChildren(...(job ? [el("div", {},
       el("p", {}, text(job)),
-      el("span", {}, job.status === "done" ? el("a", { href: "#" + job.id }, "Play")
+      el("span", {}, job.status === "done" ? el("a", { href: "#" + job.id, onclick: () => { if (page() === job.id) route(); } }, "Play") // the address may not change
         : el("a", { href: orderAgain(job), onclick: () => setWaiting(job.id, false) }, "Try again"),
       el("button", { type: "button", onclick: () => {
         setWaiting(job.id, false);
@@ -705,6 +705,8 @@
   const refresh = () => loadMine().then(() => { redraw?.(); tell(); });
   // Back from the story page: the browser may show this page as it was, without the new case.
   addEventListener("pageshow", (event) => { if (event.persisted) refresh(); });
+  // Ordered in another tab. An answer still on its way does not know about it yet.
+  addEventListener("storage", (event) => { if (event.key === "ordered") Promise.resolve(asking).then(refresh); });
 
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
@@ -714,6 +716,7 @@
       online = true;
     }).catch(() => {}).then(() => { // without the server, the two built-in cases still play
       start();
+      if (asking) refresh(); // the list of cases failed first
       setInterval(() => { if (mine.some(busy)) refresh(); }, 5000);
     });
   } else start();

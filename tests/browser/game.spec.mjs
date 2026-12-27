@@ -364,7 +364,7 @@ test("a case that gets ready is announced on the home page until it is closed", 
   await expect(page.locator("#live")).toHaveText("Your case is ready: The Moonlit Accordion");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); // where it was
   await page.clock.runFor(100);
-  expect(await spot()).toBe(before);
+  expect(Math.abs(await spot() - before)).toBeLessThanOrEqual(1); // WebKit scrolls by whole pixels
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 
   // It never lies over the page, and nothing is asked any more.
@@ -387,6 +387,38 @@ test("a case that gets ready is announced on the home page until it is closed", 
   await page.reload();
   await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
   await expect(bar(page)).toBeHidden();
+});
+
+test("a case ordered in another tab is announced in this one", async ({ page, context }) => {
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: { id: ORDERED, ...CHOICES, status: "failed" } }));
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/story");
+  await other.evaluate((id) => {
+    localStorage.setItem("waiting-" + id, "1");
+    localStorage.setItem("ordered", JSON.stringify({ [id]: id }));
+  }, ORDERED);
+  await expect(bar(page)).toContainText("Your case could not be written");
+});
+
+test("an ending seen on the story page is not announced again, also when it came while the tab was hidden", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  await page.goto("/story?case=" + ORDERED);
+  await page.evaluate((id) => {
+    localStorage.setItem("waiting-" + id, "1");
+    Object.defineProperty(globalThis.document, "hidden", { value: true, configurable: true });
+  }, ORDERED);
+  const waiting = () => page.evaluate((id) => localStorage.getItem("waiting-" + id), ORDERED);
+  Object.assign(job, { status: "failed" });
+  await page.clock.runFor(4000);
+  await expect(page.getByText("No case this time")).toBeVisible();
+  expect(await waiting()).toBe("1");
+  await page.evaluate(() => {
+    delete globalThis.document.hidden;
+    globalThis.document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(await waiting()).toBeNull();
 });
 
 test("a case that got ready while the player was away is announced until it is opened", async ({ page }) => {

@@ -6,7 +6,7 @@ A browser detective game. You chase a thief from place to place by questioning w
 
 Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Anyone can press **New case**, but only three a day can be started, shared by all visitors.
 
-**State on 27 December 2026:** the game is live and public. Every case you can play there was written before the move to the Sprite, and several were edited by hand. One new case has been attempted on the Sprite. It ran from nod through to the solver, which turned it down as unfair, so no case has been completed there yet.
+**State on 27 December 2026:** the game is live and public. Two new cases have been attempted on the Sprite. The first was turned down as unfair. The second passed every check after one repair, was painted, and can be played. The older cases were written on a Mac, and several were edited by hand.
 
 ## How a case gets written
 

@@ -2,7 +2,7 @@
 
 Status: draft, 27 December 2026. Target: Fly.io Hack-mas 2026, which closes Saturday 2 January 2027 at 09:00 Berlin time.
 
-Each requirement is marked **Built** (works and was tested on a Mac), **Partial** or **Planned**. The game is live at https://on-the-fly-canvf.sprites.app, on a Fly Sprite. No new case has been completed there yet. This file contains no spoilers.
+Each requirement is marked **Built** (works and was tested on a Mac), **Partial** or **Planned**. The game is live at https://on-the-fly-canvf.sprites.app, on a Fly Sprite, and one new case has been written there from start to finish. This file contains no spoilers.
 
 # Part 1: Product
 
@@ -41,7 +41,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
 | P9 | Generated cases are good enough to publish without a person editing them | **Not met**, see below |
-| P10 | The game and nod run on a Fly Sprite | Partial: both run there and the game is public, but no case has been completed there |
+| P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, but a restart has not been tested |
 
 ### Content rules
 
@@ -58,7 +58,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | Blue Peacock Lantern | Haiku | Rejected twice. One clue replaced and about half the witness lines rewritten |
 | Starlight Lamp (1973 Bombay) | Haiku | Accepted, but routes did not name places, fruit was out of season and one picture was wrong. Mostly rewritten |
 
-The checks catch unfair cases. They do not catch flat, clumsy or anachronistic ones. A further attempt on the Sprite, also with Haiku, was rejected on both drafts and is not in the table. Four cases is a small sample, but none was publishable untouched. The brief was tightened after each one, and those changes have not been tested.
+The checks catch unfair cases. They do not catch flat, clumsy or anachronistic ones. Two later attempts on the Sprite, also with Haiku, are not in the table: one was rejected on both drafts, and one was accepted after a repair but has not been read for quality. Four cases is a small sample, but none was publishable untouched. The brief was tightened after each one, and those changes have not been tested.
 
 **Proposed bar:** three cases in a row that a person would publish with no edits. If Haiku cannot reach it, move nod to Sonnet and keep the cheap pictures.
 
@@ -188,19 +188,17 @@ The Sprite is `on-the-fly`, with 8 CPUs and 8 GB of memory. State on 27 December
 - **nod**: its self-host compose file plus `scripts/nod-sprite.compose.yaml`. All six containers run, using about 470 MB together when idle.
 - **Pictures**: ffmpeg is installed for `make_art.py`.
 
-One case has been attempted there. It ran for about four minutes and cost about 8 cents. nod, the bridge, the shared folder, the rule checks and the solver all worked, and the Sprite stayed awake. The case was rejected: the first draft broke a coded rule, and the second had a decoy that fit both place clues. The pipeline change above is the response to that run.
+Two cases have been attempted there. The first ran for about four minutes and cost about 8 cents. nod, the bridge, the shared folder, the rule checks and the solver all worked, and the Sprite stayed awake. The case was rejected: the first draft broke a coded rule, and the second had a decoy that fit both place clues. The pipeline change above is the response to that run. The second, started by a visitor before that change went live, passed after one repair and got all five pictures.
 
 Settled: the game reads nod's files through a shared folder, and `server.mjs` asks the Sprite to stay awake for up to an hour while a case is written.
 
 Left to do:
 
-1. Complete one case on the Sprite, pictures included.
-2. Restart the Sprite and confirm that nod, the bridge, the game and the saved cases come back.
+1. Restart the Sprite and confirm that nod, the bridge, the game and the saved cases come back.
 
 Still unknown:
 
-- **Pictures through the connector.** The run stopped before the picture step, so the script has only run with a real key.
-- **Memory.** About 7.0 of 8 GB was in use shortly after the run. Whether that is enough room for repeated runs is not known.
+- **Memory.** About 7.0 of 8 GB was in use after each run. Whether that is enough room for repeated runs is not known.
 
 ## Tests
 
@@ -212,7 +210,7 @@ Known gaps: no automated browser test, no Safari, Firefox, real phone or screen 
 
 | When | What |
 |---|---|
-| 27 to 28 December | nod and the game on the Sprite (done), first case completed there (open), restart test (open) |
+| 27 to 28 December | nod and the game on the Sprite (done), first case completed there (done), restart test (open) |
 | 29 December | Quality: test the tightened brief, choose Haiku or Sonnet |
 | 30 December | Phone, keyboard and other browser checks |
 | 31 December | Demo, description, credits and code link |

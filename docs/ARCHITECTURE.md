@@ -61,6 +61,8 @@ flowchart TB
     subgraph sprite["Fly Sprite: on-the-fly"]
         server["server.py<br/>port 8080<br/>PUBLIC"]
         cases[("cases<br/>and queue")]
+        hiddendb[("cases.db<br/>hidden cases")]
+        hide["hide.py<br/>run by hand"]
         art["make_art.py<br/>paints a case"]
         shared[("shared folder")]
         bridge["nod_gateway.py<br/>port 4311<br/>the bridge"]
@@ -71,6 +73,8 @@ flowchart TB
     router["OpenRouter"]
 
     server <--> cases
+    hide -->|"writes"| hiddendb
+    hiddendb -->|"read only"| server
     server --> art
     server -->|"messages, status"| nodserver
     nodserver --- others
@@ -92,7 +96,19 @@ Two parts need explaining:
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It passes on calls from nod's server container. It refuses nod's browser container, which opens untrusted pages and must not be able to spend money.
 - **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite, `nod-data/workspaces`, that `server.py` can read.
 
-The server uses only Python's standard library, and there is no database. The cases and the queue are files. With one machine and at most 13 open orders, that is enough, and there is nothing to install or migrate.
+The server uses only Python's standard library. The cases and the queue are plain files. With one machine and at most 13 open orders, that is enough.
+
+**The one database** is `prototype/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
+
+```sql
+CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
+```
+
+- **Only `hide.py` writes to it**, run by hand on the Sprite. `hide.py <id>` adds a row and `hide.py --show <id>` removes it. The case's own file is never touched, so hiding can always be undone.
+- **`server.py` only reads it**, on each request for the case list, one case or one job. That is why hiding works at once, without a restart or a deploy. A hidden case is missing from the list, and its own address answers "Not found".
+- **It exists only on the Sprite.** It is not in the repo, and the offline game has every public case in the repo.
+- **No file means nothing is hidden.** The server must never create it. A deploy tries the new version in `incoming/` and then copies that folder over the live one, so an empty database made during the trial would replace the real one.
+- **nod still sees hidden cases** in its list of earlier ones, so it does not write them again.
 
 ## 3. Ordering a case
 
@@ -280,7 +296,7 @@ sequenceDiagram
     end
 ```
 
-**Why stories survive.** nod is not part of the deploy, so it keeps writing. The queue, cases and pictures are never deleted, and the restarted game picks them up as in section 4. The trial copy runs in its own folder, so it cannot touch the live queue.
+**Why stories survive.** nod is not part of the deploy, so it keeps writing. The queue, cases, `cases.db` and pictures are never deleted, and the restarted game picks them up as in section 4. The trial copy runs in its own folder, so it cannot touch the live queue.
 
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story.
 
@@ -366,6 +382,8 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | OpenRouter credit runs out | New orders get a clear message. Cases under way fail with `credit` |
 | Game restarts | Orders carry on (section 4). Live lines start afresh |
 | Queue file is damaged | It is logged and skipped. The game starts with an empty queue |
+| `cases.db` is missing | Nothing is hidden: every case is back on the site |
+| `cases.db` is damaged | The case list and single cases answer with an error, so only the two built-in cases can be played. Delete the file and hide the cases again |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | New version is bad | The deploy puts the old one back (section 6) |
 | Whole site is down | `.github/workflows/watch.yml` notices, but only once a day |
@@ -381,6 +399,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
+| How is a case taken off the site? | `hide.py`. `server.py`: `hidden(CASES)` in `Handler.read` |
 | Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
 | What does nod "say" on the board? | `voice.py`: `LINES`, written by us and not by nod |
 | Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |

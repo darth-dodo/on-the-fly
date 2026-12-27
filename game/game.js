@@ -229,7 +229,22 @@
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
-              "Question witnesses, choose where to go next, and name one of five suspects before time runs out.")))));
+              "Question witnesses, choose where to go next, and name one of five suspects before time runs out.")))),
+      // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
+      el("section", { class: "page rejected" },
+        el("div", {},
+          el("h2", {}, "A case that was thrown away"),
+          el("p", {}, "This really happened, on 27 December 2026. nod was writing a case in Mumbai, and the right next stop was Marine Drive.")),
+        el("ol", {},
+          el("li", {}, el("h3", {}, "nod writes a clue"),
+            el("blockquote", {}, "“They bought chai, paid in coins, and wanted to know if the next stop was still busy on a Tuesday.”")),
+          el("li", {}, el("h3", {}, "The other AI objects"),
+            el("p", {}, "It does not know the answer. It says this clue does not fit Marine Drive.")),
+          el("li", {}, el("h3", {}, "nod repairs it"),
+            el("blockquote", {}, "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”"),
+            el("p", {}, "Marine Drive is exactly that. The new clue passes.")),
+          el("li", {}, el("h3", {}, "The case still fails"),
+            el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))));
     timer = setInterval(() => calm.matches || play.matches(":hover, :focus") || next(), 4000);
   }
 

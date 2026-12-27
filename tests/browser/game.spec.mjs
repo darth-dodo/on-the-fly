@@ -383,6 +383,19 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
   await expect(play(page)).toBeInViewport();
 });
 
+test("the home page shows a real rejected case, and it fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const section = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "A case that was thrown away" }) });
+  await expect(section).toBeVisible();
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText(["nod writes a clue", "The other AI objects", "nod repairs it", "The case still fails"]);
+  await expect(section.locator("blockquote")).toHaveText([
+    "“They bought chai, paid in coins, and wanted to know if the next stop was still busy on a Tuesday.”",
+    "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”",
+  ]);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("leaving during a flight ends the chase", async ({ page }) => {
   await page.clock.install();
   await page.goto("/#lisbon");

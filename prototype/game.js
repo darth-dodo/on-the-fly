@@ -118,7 +118,7 @@
   const live = document.getElementById("live");
   const CASES = globalThis.CASES || [globalThis.CASE];
   let C = CASES[0];
-  let job; // set once the server answers: { text, busy }
+  let job; // set once the server answers
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -179,10 +179,11 @@
           el("p", { class: "deadline" },
             "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
           el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case"),
-          CASES.filter((other) => other !== C).map((other) =>
-            el("button", { onclick: () => { C = other; titleScreen(); } }, "Switch to: " + other.title)),
-          job && el("button", { id: "new-case", disabled: job.busy, onclick: newCase }, "Write a new case"),
-          job && el("p", { id: "job", class: "job", role: "status" }, job.text),
+          CASES.length > 1 && el("label", { class: "chooser" }, "Choose a case",
+            el("select", { id: "chooser", onchange: (event) => { C = CASES[event.target.value]; titleScreen(); document.getElementById("chooser").focus(); } },
+              CASES.map((one, i) => el("option", { value: i, selected: one === C }, one.title)))),
+          job && el("a", { class: "commission", href: "story" },
+            job.status === "running" ? "nod is writing a case. See how it is going" : "Commission a new case"),
           el("p", { class: "credit" }, "New cases are researched and written by ",
             creditLink("https://github.com/n8n-io/nod", "nod"), ", the open source personal agent from ",
             creditLink("https://n8n.io", "n8n"), "."))));
@@ -432,56 +433,21 @@
             el("a", { href: f.url, target: "_blank", rel: "noopener" },
               "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
               el("span", { class: "sr" }, " (opens in a new tab)")))))
-          : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues.")));
-  }
-
-  // ---------- New cases, only when server.mjs is behind the page ----------
-
-  async function api(path, options) {
-    const response = await fetch("api/" + path, options);
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error);
-    return body;
-  }
-
-  function setJob(text, busy) {
-    job = { text, busy };
-    const line = document.getElementById("job");
-    if (!line) return;
-    line.textContent = text;
-    document.getElementById("new-case").disabled = busy;
-  }
-
-  async function newCase() {
-    setJob("Opening a new file...", true);
-    try {
-      await api("new", { method: "POST", headers: { "X-New-Case": "1" } });
-      watchJob();
-    } catch (error) { setJob(error.message, false); }
-  }
-
-  async function watchJob() {
-    try {
-      const now = await api("job");
-      if (now.status === "running") {
-        setJob(now.stage, true);
-        setTimeout(watchJob, 3000);
-      } else if (now.status === "done") {
-        await loadCases();
-        const made = CASES.find((c) => c.id === now.id);
-        setJob("New case ready: " + made.title, false);
-        // Never pull a player out of a chase that is under way.
-        if (document.body.dataset.screen === "title") { C = made; titleScreen(); }
-      } else if (now.status === "failed") setJob(now.stage, false);
-    } catch { setJob("Lost touch with the case writer. Reload to try again.", false); }
-  }
-
-  async function loadCases() {
-    for (const made of await api("cases")) if (!CASES.some((c) => c.id === made.id)) CASES.push(made);
+          : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
+        C.note && el("aside", { class: "note" }, el("h2", {}, "A note from nod"), el("p", {}, C.note))));
   }
 
   titleScreen();
+  // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
-    loadCases().then(() => { job = { text: "", busy: false }; titleScreen(); watchJob(); }, () => {});
+    const api = (path) => fetch("api/" + path).then((response) => response.json());
+    Promise.all([api("cases"), api("job")]).then(([made, now]) => {
+      CASES.push(...made);
+      job = now;
+      // Never pull a player out of a chase that is under way.
+      if (document.body.dataset.screen !== "title") return;
+      C = CASES.find((one) => String(one.id) === new URLSearchParams(location.search).get("case")) || C;
+      titleScreen();
+    }, () => {});
   }
 })();

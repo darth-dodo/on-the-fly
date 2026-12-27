@@ -121,7 +121,7 @@ test("a chase inside one city counts in minutes", () => {
 
 test("the ending explains who lied, and keeps the thief secret after a wrong arrest", () => {
   const suspects = [{ id: "x", name: "X", hair: "silver" }, { id: "y", name: "Y", hair: "black" }];
-  const lie = { role: "Barber", trait: "hair", lie: "black" };
+  const lie = { role: "barber", trait: "hair", lie: "black" };
   const liar = { ...C, suspects, twist: "liar", cities: [C.cities[0], { ...C.cities[1], witnesses: [witnesses[0], lie] }] };
   const won = G.liarText(liar, "won");
   assert.match(won, /Barber, B\..*hair says black.*X's file says silver.*only X fits/);

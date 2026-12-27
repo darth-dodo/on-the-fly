@@ -65,11 +65,29 @@ def test_every_thief_and_twist_has_fair_clues(thief, twist):
             assert left[5] == [thief]
         else:
             assert left[4] == [thief]
+        # A second true clue at the last stop leaves the same single answer.
+        for extra in (*clues, *((t, guilty[t]) for t in TRAITS)):
+            if guilty[extra[0]] == extra[1]:
+                mistakes = [len(wrong(s, (*clues, extra))) for s in SUSPECTS]
+                assert mistakes.count(int(twist == "liar")) == 1
+                assert twist != "liar" or 0 not in mistakes
     made = plan(thief, twist)
     assert (made["twist"], made["thief"]) == (twist, thief)
     c, problems = checked(made)
     assert problems == []
     assert len(check_case.liars(c)) == (twist == "liar")
+
+
+@pytest.mark.parametrize("thief", GANG)
+def test_the_lie_varies(thief):
+    guilty = next(s for s in SUSPECTS if s["id"] == thief)
+    lies = set()
+    for _ in range(60):
+        clues = plan(thief, "liar")["clues"]
+        lies |= {(stop, clues[stop][0]) for stop in wrong(guilty, clues)}
+        assert len(dict(clues)) >= 3
+    assert len({stop for stop, _ in lies}) >= 3
+    assert len({trait for _, trait in lies}) >= 3
 
 
 def test_an_impossible_twist_gives_way_to_one_that_works():
@@ -156,6 +174,46 @@ def test_only_person_clues_talk_about_the_thief():
         lambda c: check_case.person(c["cities"][0])[0].update(says="Silver hair, plays chess."),
     )
     assert any("mentions chess" in p for p in problems)
+
+
+def says(kind, text, stop=0):
+    return lambda c: next(w for w in c["cities"][stop]["witnesses"] if w["kind"] == kind).update(
+        says=text
+    )
+
+
+CLASSIC = {
+    "twist": "classic",
+    "thief": "ines",
+    "clues": [SILVER, PICKLES, GLOVES, CHESS, SILVER],
+}
+
+
+def test_in_a_classic_nobody_contradicts_the_thiefs_file():
+    _, problems = checked(CLASSIC, says("place", "They asked for extra chillies."))
+    assert any("only person clues may mention chillies" in p for p in problems)
+    _, problems = checked(CLASSIC, says("place", "They asked for extra pickles."))
+    assert problems == []
+
+
+def test_a_hair_clue_is_about_hair():
+    for text in ("They paid with a silver coin.", "A silver coin. Nice hair."):
+        _, problems = checked(LIAR, says("person", text))
+        assert any("does not mention silver hair" in p for p in problems)
+    for text in ("Silver-haired and in a hurry.", "Their hair shone like a silver coin."):
+        assert checked(LIAR, says("person", text))[1] == []
+
+
+def test_harmless_words_cost_no_repair():
+    def harmless(c):
+        c["briefing"] = "The black compass is gone. It was last seen lying on a counter."
+        c["win"] = "The compass lies safely in its case, and the truth is out."
+        says("person", "Pickles, paid for with a silver coin.", 1)(c)
+
+    black = {**LIAR, "clues": [["hair", "black"], PICKLES, GLOVES, CHESS, GLOVES]}
+    assert checked(black, harmless)[1] == []
+    _, problems = checked(black, lambda c: c.update(win="Their black hair gave it away."))
+    assert any("win mentions what the liar said" in p for p in problems)
 
 
 def test_nobody_lies_about_places():

@@ -123,7 +123,7 @@
     if (!city || status === "timeout") return "";
     const { role, trait, lie } = city.witnesses.find((w) => w.lie);
     const thief = c.suspects.find((p) => p.id === c.thief);
-    return "Who lied? " + role + ", " + city.name + ". " + (status === "won"
+    return "Who lied? " + role[0].toUpperCase() + role.slice(1) + ", " + city.name + ". " + (status === "won"
       ? "Their clue about the thief's " + trait + " says " + lie + ". " + thief.name + "'s file says " + thief[trait] +
         ". Nobody fits every clue, and only " + thief.name + " fits all the others."
       : "What they said about the thief's " + trait + " was false. Nobody fits every clue, and only one suspect fits all the others.");

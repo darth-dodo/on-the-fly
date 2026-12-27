@@ -26,7 +26,20 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import records
-from check_case import ABOUT_LIES, GANG, TRAITS, TWISTS, failures, legs, liars, load, person
+from check_case import (
+    ABOUT_LIES,
+    GANG,
+    LIE_WORDS,
+    TRAITS,
+    TWISTS,
+    failures,
+    in_words,
+    legs,
+    liars,
+    load,
+    person,
+    tells,
+)
 from hide import hidden
 from twists import plan_case
 from voice import LINES
@@ -137,10 +150,8 @@ def follow_plan(c, plan):
     truth = dict(zip(TRAITS, GANG[plan["thief"]][1:], strict=True))
     for city, (trait, value) in zip(c["cities"], plan["clues"], strict=False):
         # The last city may have a second person clue. A true one never spoils the proof.
-        told = sorted(
-            person(city), key=lambda w: value.replace("chillies", "chilli") not in w["says"].lower()
-        )
-        for w in told[:1]:
+        told = person(city)
+        for w in [w for w in told if tells(trait, value, w["says"])][:1] or told[:1]:
             w["trait"] = trait
             if value != truth[trait]:
                 w["lie"] = value
@@ -675,7 +686,7 @@ def plan_text(plan):
     """The plan for nod. It must know about the lie, or it would put it right."""
     truth = GANG[plan["thief"]][1:]
     return "\n".join(
-        f"City {stop}: the person clue is about {trait} and says `{value}`."
+        f"City {stop}: the person clue is about {trait} and says `{in_words(trait, value)}`."
         + ("" if value in truth else " This witness is wrong on purpose. Write it all the same.")
         for stop, (trait, value) in enumerate(plan["clues"], 1)
     )
@@ -706,6 +717,7 @@ def write_brief(file, order, known, plan):
         + "\n",
         "THIEF": plan["thief"],
         "CLUES": plan_text(plan),
+        "LIES": ", ".join(f'"{word}"' for word in LIE_WORDS),
         "CITIES": ", ".join(used),
         "STOLEN": ", ".join(c["stolen"] for c in known),
     }.items():

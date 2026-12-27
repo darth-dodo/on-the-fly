@@ -300,7 +300,7 @@ class PretendNod(BaseHTTPRequestHandler):
             text = json.loads(text)["text"]
             file = re.search(r"case-[0-9a-f-]{36}\.json", text)[0]
             assert file not in self.server.briefs  # each brief once
-            clues = re.findall(r"^City \d: .* about (\w+) and says `(.+?)`", text, re.M)
+            clues = re.findall(r"^City \d: .* about (\w+) and says `(.+?)(?: hair)?`", text, re.M)
             thief = re.search(r"THE THIEF IS: (\w+)", text)[1]
             self.server.briefs[file] = draft({"thief": thief, "clues": clues})
         elif self.path == "/chat/completions":

@@ -147,7 +147,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 
 Three cases at a time, and up to ten more wait in a queue. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. Every change to the queue is saved in `game/cases/queue`. After a restart, such as a deploy, the game picks up the cases nod is still writing without sending their briefs again, and the rest keep their place. A case that has passed every check is saved before it is painted, so it is never judged twice. Two cases written together may use the same places. The slowest recorded run took about six minutes.
 
-1. **Plan**: pick a random thief, never the last one, and a random twist. Then pick a fair set of five person clues, one for each stop. If the twist is impossible with these suspects, another one takes its place. The plan is saved with the job, so it stays the same after a repair or a restart. `/api/job` leaves it out.
+1. **Plan**: pick a random thief, never the last one, and a random twist. Then pick a fair set of five person clues, one for each stop, at random among those with at least three different traits, or the most there can be. If the twist is impossible with these suspects, another one takes its place. The plan is saved with the job, so it stays the same after a repair or a restart. `/api/job` leaves it out.
 2. **Write**: send nod the brief with the plan, the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
 4. **Tidy and balance**: put harmless slips right in code (a hyphen in an id, "pickles" where the field name "food" belongs), then set travel times as near to nod's as the time rules allow.
@@ -167,7 +167,9 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 - The person clues of the first four stops leave one suspect together, but no single one does. This is the classic, and the rule for cases without a twist.
 - Late answer: at least two suspects fit the clues of the first four stops, and exactly one fits all of them.
 - Liar: no suspect fits every person clue, and only the thief fits all but one. So there is one possible thief and one possible liar. The false value belongs to another suspect.
-- With a late answer or a liar, a person clue mentions one trait only, and the other witnesses mention none. The texts around the case never talk about lies or repeat the false value.
+- With a late answer or a liar, a person clue mentions one trait only, and the other witnesses mention none. The texts around the case never repeat the false value.
+- In a classic, no witness mentions a trait the thief does not have.
+- In every case with a twist, a hair clue speaks of hair, and nod's texts never say who lies or tells the truth. The brief lists the words the rule rejects (`LIE_WORDS`).
 - After asking every witness, the player can still win after the two longest wrong turns, and loses after the four shortest.
 - The right route is never the shortest one.
 

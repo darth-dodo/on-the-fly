@@ -331,8 +331,9 @@ def test_every_choice_fills_the_brief(choice, value):
     assert "{{" not in brief
     assert "Havana" in brief  # used cities, decoys included
     assert f"THE THIEF IS: {GOOD['thief']}" in brief
-    assert "City 1: the person clue is about hair and says `silver`." in brief
+    assert "City 1: the person clue is about hair and says `silver hair`." in brief
     assert "on purpose" not in brief
+    assert all(f'"{word}"' in brief for word in check_case.LIE_WORDS)
     assert ("Subject: " in brief) == (choice == "subject" and value != "any")
 
 

@@ -31,8 +31,9 @@ def plan_case(suspects, thief, twist):
     guilty = next(s for s in suspects if s["id"] == thief)
     for possible in (twist, *(other for other in TWISTS if other != twist)):
         if plans := fair_plans(suspects, guilty, possible):
-            # Hearing about the same trait again and again is dull, so the most varied plans win.
-            variety = max(len(dict(p)) for p in plans)
-            clues = random.choice([p for p in plans if len(dict(p)) == variety])
+            # Hearing about one trait again and again is dull. But if only the most varied plans won,
+            # the lie would nearly always be about the same trait.
+            variety = min(3, max(len(dict(p)) for p in plans))
+            clues = random.choice([p for p in plans if len(dict(p)) >= variety])
             return {"twist": possible, "thief": thief, "clues": [list(clue) for clue in clues]}
     raise ValueError(f"no fair clues for {thief} among these suspects")

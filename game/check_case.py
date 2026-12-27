@@ -24,8 +24,14 @@ GIVEAWAYS = {
 }
 
 
-# Only the game says whether anyone lies.
-ABOUT_LIES = re.compile(r"\b(lie|lies|lied|liar|lying|truth)\b", re.I)
+# Only the game says whether anyone lies. The brief lists the same words. A beach to lie on is fine.
+LIE_WORDS = [
+    *("liar", "liars", "lied", "told a lie", "tells a lie", "tell lies", "tells lies", "told lies"),
+    *("telling lies", "lie to you", "lies to you", "lying to you", "someone is lying"),
+    *("somebody is lying", "witness is lying", "witness lies", "them is lying", "them lies"),
+    *("tell the truth", "tells the truth", "telling the truth", "told the truth"),
+]
+ABOUT_LIES = re.compile(rf"\b({'|'.join(LIE_WORDS)})\b", re.I)
 
 
 class Broken(Exception):
@@ -100,20 +106,28 @@ def unproved(suspects, guilty, twist, early, last):
     return None if left == [guilty] else f"the person clues together leave: {', '.join(left)}"
 
 
-def hints(c, value):
-    """The suspects' traits this text mentions. Black sand is not black hair, and an operator is not an opera."""
-    traits = {f"{s[t]} hair" if t == "hair" else s[t] for s in c["suspects"] for t in TRAITS}
-    return ", ".join(
-        sorted(
-            trait
-            for trait in traits
-            if re.search(
-                rf"\b{trait.replace(' hair', '[ -]hair(ed)?').replace('chillies', 'chilli(es)?')}\b",
-                value,
-                re.I,
-            )
-        )
-    )
+def in_words(trait, value):
+    return f"{value} hair" if trait == "hair" else value
+
+
+def tells(trait, value, says):
+    """Whether a person clue says this. "Their hair is black" is fine, but a silver coin is no clue about hair."""
+    word = value.replace("chillies", "chilli")
+    pattern = rf"hair[^.!?]*{word}|{word}[^.!?]*hair" if trait == "hair" else word
+    return re.search(pattern, says, re.I)
+
+
+def shows(trait, value, says):
+    """Stricter, for texts that should not say it: black sand is not black hair, and an operator is not an opera."""
+    word = value.replace("chillies", "chilli(es)?")
+    pattern = rf"{word}[ -]hair(ed)?|hair (is|was) {word}" if trait == "hair" else word
+    return re.search(rf"\b({pattern})\b", says, re.I)
+
+
+def hints(c, says, allowed=()):
+    """The suspects' traits this text mentions, except the allowed values."""
+    traits = {(t, s[t]) for s in c["suspects"] for t in TRAITS if s[t] not in allowed}
+    return ", ".join(sorted(in_words(*trait) for trait in traits if shows(*trait, says)))
 
 
 def balance(c):
@@ -146,7 +160,7 @@ def fixed_values_and_texts(c):
     need(c.get("twist") in (None, *TWISTS), "unknown twist")
     if c.get("twist"):
         for key in ("briefing", "win", "lose", "wrongWarrant"):
-            need(not ABOUT_LIES.search(c[key]), f"{key}: must not talk about lies or the truth")
+            need(not ABOUT_LIES.search(c[key]), f"{key}: must not say who lies or tells the truth")
 
 
 def gang_matches_the_contract(c):
@@ -201,7 +215,10 @@ def no_decoy_twice_and_no_text_gives_the_thief_away(c):
             need(not mentions(name, c[key]), f"{key} mentions the thief: {name}")
     for w in liars(c):
         for key in ("briefing", "win", "lose", "wrongWarrant"):
-            need(not mentions(w["lie"], c[key]), f"{key} mentions what the liar said: {w['lie']}")
+            need(
+                not shows(w["trait"], w["lie"], c[key]),
+                f"{key} mentions what the liar said: {w['lie']}",
+            )
 
 
 def clue_counts(c):
@@ -249,34 +266,37 @@ def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
 
 def person_clues_agree_with_the_gang_table(c):
     guilty = thief(c)
-    # With these twists a second trait in one clue, or a trait from another witness, would spoil the proof.
-    strict = c.get("twist") in ("late", "liar")
+    # With a late answer or a liar, a second trait in one clue or a trait from another witness would spoil the proof.
+    # In a classic those must only be true, because the briefing says that every witness tells the truth.
+    twist = c.get("twist")
+    allowed = [guilty[t] for t in TRAITS] if twist == "classic" else []
     for city in c["cities"]:
         for w in person(city):
             said, where = w["says"].lower(), f"{city['id']} {w['role']}"
-            [(_, trait)] = claims(c, [w])
+            [(field, trait)] = claims(c, [w])
             stem = trait.replace("chillies", "chilli")
             need(stem in said, f"{where}: does not mention {trait}")
+            if twist and field == "hair":  # a silver coin is no clue about hair
+                need(tells(field, trait, said), f"{where}: does not mention {trait} hair")
             # Drop the clue's own trait first: "red scarf" is not a mention of red hair.
             rest = said.replace(stem, "")
             for s in c["suspects"]:
                 for t in TRAITS:
-                    allowed = s[t] == guilty[t] and not strict
-                    need(allowed or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
-            need(not strict or not hints(c, rest), f"{where}: mentions {hints(c, rest)}")
+                    need(s[t] == guilty[t] or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
+            if twist:
+                also = hints(c, rest, allowed)
+                need(not also, f"{where}: mentions {also}")
             need(
                 not re.search(r"\b(he|she|him|her|his|hers|man|woman|lady|gentleman)\b", said),
                 f"{where}: gender is not a contract clue",
             )
             need(
-                not c.get("twist") or not ABOUT_LIES.search(said),
-                f"{where}: must not talk about lies or the truth",
+                not twist or not ABOUT_LIES.search(said),
+                f"{where}: must not say who lies or tells the truth",
             )
-        for w in place(city) if strict else []:
-            need(
-                not hints(c, w["says"]),
-                f"{city['id']} {w['role']}: only person clues may mention {hints(c, w['says'])}",
-            )
+        for w in place(city) if twist else []:
+            also = hints(c, w["says"], allowed)
+            need(not also, f"{city['id']} {w['role']}: only person clues may mention {also}")
 
 
 def person_clues_leave_one_suspect_together_never_alone(c):

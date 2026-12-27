@@ -6,7 +6,6 @@ import re
 import shutil
 import signal
 import socket
-import sqlite3
 import subprocess
 import sys
 import threading
@@ -67,7 +66,7 @@ class Sprite:
                 ROOT / folder,
                 self.repo / folder,
                 ignore=shutil.ignore_patterns(
-                    "__pycache__", ".art", "commit.txt", "queue*", "cases.db*"
+                    "__pycache__", ".art", "commit.txt", "queue*", "*.db*"
                 ),
             )
         port = free_port()
@@ -202,21 +201,6 @@ def test_a_hidden_case_stays_hidden_after_a_deploy(sprite):
     sprite.commit()
     assert sprite.deploy().returncode == 0
     assert shown() == before - {gone}
-    assert (sprite.home / "on-the-fly-data/cases.db").is_file()
-
-    # After going back, a version from before the move still writes to the old place.
-    also = min(before - {gone})
-    with sqlite3.connect(sprite.live / "game/cases/cases.db") as old:
-        old.execute("INSERT INTO hidden (id) VALUES (?)", (also,))
-    sprite.commit()
-    assert sprite.deploy().returncode == 0
-    assert shown() == before - {gone, also}
-
-    hide[-1:] = ["--show", also]
-    subprocess.run(hide, check=True, capture_output=True)
-    sprite.commit()
-    assert sprite.deploy().returncode == 0
-    assert shown() == before - {gone}  # the old file does not win again
 
 
 def test_a_version_that_does_not_start_changes_nothing(sprite):

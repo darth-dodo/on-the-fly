@@ -112,8 +112,8 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/check_case.py` | 12 rule checks for any case |
 | `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `game/cases/` | Generated cases |
-| `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in a SQLite file on the Sprite, outside the game's folder, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
-| `game/records.py` | The database: hidden cases, and every attempt at a new case with what was unfair. Run it to see how many passed and why the others failed. It stores nothing about the visitor |
+| `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
+| `game/records.py` | Every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed. It stores nothing about the visitor |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |

@@ -10,7 +10,6 @@ import random
 import re
 import secrets
 import shutil
-import sqlite3
 import subprocess
 import sys
 import threading
@@ -469,7 +468,7 @@ def record(what, *details):
     """Keeps the history of attempts. A case must never fail because this did."""
     try:
         what(CASES, *details)
-    except (sqlite3.Error, OSError) as error:
+    except Exception as error:
         log("attempt not recorded:", repr(error))
 
 

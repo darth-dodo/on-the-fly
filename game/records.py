@@ -1,4 +1,6 @@
-"""The database: which cases are hidden, and how every attempt at a new case went.
+"""How every attempt at a new case went.
+
+Kept apart from the hidden cases in cases.db, so nothing that goes wrong here can bring one back.
 
 python3 records.py   prints how many attempts passed, why the others failed, and the last ten
 """
@@ -11,7 +13,6 @@ from pathlib import Path
 
 CASES = Path(__file__).resolve().parent / "cases"
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS attempts (
   id TEXT PRIMARY KEY, started TEXT DEFAULT CURRENT_TIMESTAMP, ended TEXT, result TEXT,
   place TEXT, loot TEXT, subject TEXT, mood TEXT, who TEXT);
@@ -26,15 +27,9 @@ SOLVER = (
 )
 
 
-def database(cases):
-    """On the Sprite it has a folder of its own, made by install_release.sh, that deploys never copy over."""
-    own = cases.parents[2] / "on-the-fly-data"
-    return (own if own.is_dir() else cases) / "cases.db"
-
-
 @contextmanager
 def opened(cases):
-    with closing(sqlite3.connect(database(cases))) as db, db:
+    with closing(sqlite3.connect(cases / "attempts.db")) as db, db:
         db.executescript(SCHEMA)
         yield db
 
@@ -81,7 +76,9 @@ def report(cases):
         # A problem that comes back after a repair counts once.
         found = {
             (attempt, kind(problem))
-            for attempt, problem in db.execute("SELECT attempt, problem FROM problems")
+            for attempt, problem in db.execute(
+                "SELECT attempt, problem FROM problems WHERE attempt IN (SELECT id FROM attempts)"
+            )
         }
     yield f"{len(attempts)} attempts"
     for result, count in Counter(a[4] for a in attempts).most_common():

@@ -387,6 +387,7 @@ def test_public_paths(ask, path):
         "/hide.py",
         "/records.py",
         "/cases/cases.db",
+        "/cases/attempts.db",
         "/cases/attempts.log",
         "/assets/..%2fserver.py",
         "/assets/../server.py",
@@ -910,12 +911,16 @@ def test_every_attempt_is_recorded_with_its_problems():
 
 
 def test_a_broken_database_does_not_stop_a_case(case, monkeypatch):
-    (server.CASES / "cases.db").write_text("not a database" * 100)
+    (server.CASES / "attempts.db").write_text("not a database" * 100)
     monkeypatch.setattr(server, "make_case", lambda *_: None)
     monkeypatch.setattr(server, "out_of_credit", lambda: False)
     assert server.start_case(ORDER)[0] == 202
     server.finish(case)
     assert server.jobs[99]["status"] == "done"
+
+
+def test_a_problem_that_cannot_be_saved_does_not_stop_a_case():
+    server.record(records.unfair_draft, "one", ["\ud800: half a character, as nod may write it"])
 
 
 def test_one_bad_entry_does_not_cost_the_others(monkeypatch):

@@ -61,7 +61,8 @@ flowchart TB
     subgraph sprite["Fly Sprite: on-the-fly"]
         server["server.py<br/>port 8080<br/>PUBLIC"]
         cases[("cases<br/>and queue")]
-        hiddendb[("cases.db<br/>hidden cases,<br/>attempts")]
+        hiddendb[("cases.db<br/>hidden cases")]
+        attempts[("attempts.db")]
         hide["hide.py<br/>run by hand"]
         art["make_art.py<br/>paints a case"]
         shared[("shared folder")]
@@ -74,7 +75,8 @@ flowchart TB
 
     server <--> cases
     hide -->|"writes"| hiddendb
-    hiddendb <--> server
+    hiddendb -->|"read only"| server
+    server --> attempts
     server --> art
     server -->|"messages, status"| nodserver
     nodserver --- others
@@ -98,20 +100,21 @@ Two parts need explaining:
 
 The server uses only Python's standard library. The cases and the queue are plain files. With one machine and at most 13 open orders, that is enough.
 
-**The one database** is `on-the-fly-data/cases.db`, a small SQLite file next to the game's folder. SQLite comes with Python, so there is nothing to install. `records.py` creates three tables in it:
+**Hidden cases** are in `game/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
 
-| Table | Holds | Written by |
-|---|---|---|
-| `hidden` | Ids of the cases that are off the site | `hide.py`, run by hand |
-| `attempts` | One row for each order: the choices, start, end and result. Nothing about the visitor | `server.py`, through `record` |
-| `problems` | What was unfair in each rejected draft | `server.py`, through `record` |
+```sql
+CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
+```
 
-- **Hiding works at once**, because `server.py` reads `hidden` on each request for the case list, one case or one job. A hidden case is missing from the list, and its own address answers "Not found". Its file is never touched, so hiding can always be undone.
-- **The history is never in the way.** If an attempt cannot be recorded, that is logged and the case goes on. `python3 game/records.py` prints a summary, without the ids of private cases.
-- **The daily limit does not use it.** `full_until` counts the orders in the saved queue: 30 a day for the whole site (`PER_DAY`), from midnight to midnight UTC.
-- **It has its own folder** because a deploy copies the new version over the game's folder. `install_release.sh` creates the folder. Without it, as on your own computer, the file is in `game/cases/`.
+- **Only `hide.py` writes to it**, run by hand on the Sprite. `hide.py <id>` adds a row and `hide.py --show <id>` removes it. The case's own file is never touched, so hiding can always be undone.
+- **`server.py` only reads it**, on each request for the case list, one case or one job. That is why hiding works at once, without a restart or a deploy. A hidden case is missing from the list, and its own address answers "Not found".
 - **It exists only on the Sprite.** It is not in the repo, and the offline game has every public case in the repo.
+- **No file means nothing is hidden.** The server must never create it. A deploy tries the new version in `incoming/` and then copies that folder over the live one, so an empty database made during the trial would replace the real one.
 - **nod still sees hidden cases** in its list of earlier ones, so it does not write them again.
+
+**Attempts** are in a second file, `game/cases/attempts.db`, so nothing that goes wrong there can bring a hidden case back. `server.py` writes to it through `records.py`: a row in `attempts` for each order, with the choices, start, end and result, and a row in `problems` for everything that was unfair in a draft. Nothing about the visitor is stored. If a row cannot be saved, that is logged and the case goes on. `python3 game/records.py` prints a summary, without the ids of private cases.
+
+**The daily limit** uses neither file. `full_until` counts the orders in the saved queue: 30 a day for the whole site (`PER_DAY`), from midnight to midnight UTC.
 
 ## 3. Ordering a case
 
@@ -386,7 +389,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | Painting fails | The case is published with plain panels |
 | OpenRouter credit runs out | New orders get a clear message. Cases under way fail with `credit` |
 | Game restarts | Orders carry on (section 4). Live lines start afresh |
-| Queue file is damaged | It is logged and skipped. The game starts with an empty queue |
+| Queue file is damaged | It is logged and skipped. The game starts with an empty queue, and the day's 30 orders are counted from zero |
 | `cases.db` is missing | Nothing is hidden: every case is back on the site |
 | `cases.db` is damaged | The case list and single cases answer with an error, so only the two built-in cases can be played. Delete the file and hide the cases again |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |

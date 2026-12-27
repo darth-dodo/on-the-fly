@@ -12,7 +12,8 @@ test-results/
 # Image drafts and the local spend ledger
 prototype/.art/
 prototype/cases/attempts.log
-prototype/cases/draft-*.json
+prototype/cases/draft-*
+prototype/cases/queue*
 .venv/
 .pytest_cache/
 .ruff_cache/

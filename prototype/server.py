@@ -260,8 +260,11 @@ def chatting(state):
     )
 
 
-def ask_nod(session, message, file):
-    """nod's chat gives each case a task of its own, and tasks run side by side. So this waits for this file's task only."""
+def ask_nod(session, message, file, sent=False):
+    """nod's chat gives each case a task of its own, and tasks run side by side. So this waits for this file's task only.
+
+    sent means that nod got the message before a restart, so it is not sent again.
+    """
 
     def at_work(state):
         return any(
@@ -269,12 +272,17 @@ def ask_nod(session, message, file):
             for task in state["tasks"]
         )
 
-    since = time.time()
+    since = 0 if sent else time.time()
+    deadline = time.time() + 15 * 60
     for text in (message, CARRY_ON.format(file=file), CARRY_ON.format(file=file)):
         with nods_ear():
-            call(NOD + "/api/messages", {"text": text}, session)
-            wait_while(chatting, session, since + 15 * 60)
-        wait_while(at_work, session, since + 15 * 60)
+            if not sent:
+                # Before a restart another brief may have gone in. This also stops a brief whose time has run out.
+                wait_while(chatting, session, deadline)
+                call(NOD + "/api/messages", {"text": text}, session)
+            sent = False
+            wait_while(chatting, session, deadline)
+        wait_while(at_work, session, deadline)
         try:
             return read_case(file, since)
         except NotSaved:
@@ -391,11 +399,62 @@ jobs = {}  # case id to job, oldest order first
 writers = ThreadPoolExecutor(AT_ONCE)
 starting = threading.Lock()
 painting = threading.Lock()  # make_art.py keeps one ledger
-PAUSE = HERE / "deploying"  # install_release.sh makes this file around a restart
+saving = threading.Lock()
+second_copy = False
 
 
 def change(case_id, **more):
-    jobs[case_id] = {**jobs.get(case_id, {}), **more}
+    """Every change is saved, so a restart loses nothing. The file sits beside the cases, which deploys never touch."""
+    with saving:
+        jobs[case_id] = {**jobs.get(case_id, {}), **more}
+        if second_copy:
+            return
+        try:
+            save(CASES / "queue", json.dumps(dict(list(jobs.items())[-200:])))
+        except OSError as error:
+            log("queue not saved:", repr(error))
+
+
+def save(path, text):
+    """In one step, so nobody ever reads half a file."""
+    part = path.with_suffix(".part")
+    part.write_text(text, encoding="utf-8")
+    part.replace(path)
+
+
+def only_copy():
+    """False when another game already works on this folder's queue. The lock lasts as long as this process."""
+    global second_copy
+    only_copy.lock = (CASES / "queue.lock").open("w")
+    try:
+        fcntl.flock(only_copy.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        second_copy = True
+        log("Another copy of the game is running here, so this one leaves the queue alone")
+    return not second_copy
+
+
+def intact(job):
+    """A newer version may have dropped a choice."""
+    return (
+        isinstance(job, dict)
+        and job.get("status") in ("queued", "running", "done", "failed")
+        and all(job.get(name) in list(accepted) for name, accepted in CHOICES.items())
+    )
+
+
+def carry_on():
+    """Takes up the saved queue after a restart. nod kept writing in the meantime."""
+    try:
+        saved = json.loads((CASES / "queue").read_text(encoding="utf-8")).items()
+        saved = {case_id: job for case_id, job in saved if intact(job)}
+    except FileNotFoundError:
+        return
+    except (OSError, ValueError, AttributeError) as error:
+        return log("queue not readable:", repr(error))
+    jobs.update(saved)
+    for case_id in [*with_status("running"), *with_status("queued")]:
+        writers.submit(make_case, case_id, {name: jobs[case_id][name] for name in CHOICES})
 
 
 def with_status(*wanted):
@@ -403,19 +462,11 @@ def with_status(*wanted):
 
 
 def summary():
-    """What anyone may know: how busy nod is, and a public case to watch. scripts/install_release.sh looks for "running"."""
+    """What anyone may know: how busy nod is, and a public case to watch."""
     now, waiting = with_status("running"), with_status("queued")
     watch = next((case_id for case_id in now if jobs[case_id]["who"] == "public"), None)
     status = "running" if now or waiting else "idle"
     return {"status": status, "writing": len(now), "waiting": len(waiting), "watch": watch}
-
-
-def paused():
-    """A deploy that died must not close the shop, so an old file no longer counts."""
-    try:
-        return time.time() - PAUSE.stat().st_mtime < 5 * 60
-    except FileNotFoundError:
-        return False
 
 
 # ---------- What nod is doing, live ----------
@@ -483,6 +534,12 @@ def at(step):
 def fail(reason):
     says = random.choice(LINES[jobs[writing.case]["mood"]][reason])
     change(writing.case, status="failed", says=says, reason=reason)
+
+
+def finish(c):
+    says = random.choice(LINES[jobs[writing.case]["mood"]]["done"])
+    change(writing.case, status="done", title=c["title"], says=says)
+    log("done", writing.case)
 
 
 def saved_cases():
@@ -567,23 +624,35 @@ def write_brief(file, order, known):
 
 def make_case(case_id, order):
     writing.case = case_id
+    step = jobs.get(case_id, {}).get("step")  # only a case from before a restart has one already
     change(case_id, id=case_id, **order)
-    theme = PLACES[order["place"]]
     file = f"case-{case_id}.json"
     finished = threading.Event()
+    ready = CASES / f"{case_id}.json"
+    accepted = CASES / f"draft-{case_id}.json"  # passed every check, but not painted yet
     try:
         keep_awake("--for", "1h")
-        at("research")
-        if out_of_credit():  # it may have run out while this case was waiting
-            return fail("credit")
+        theme = PLACES[order["place"]]
+        if ready.is_file():
+            return finish(load(ready))
+        if accepted.is_file():
+            return hang_pictures(load(accepted), theme, accepted, ready)
+        if not step:
+            at("research")
+            if out_of_credit():  # it may have run out while this case was waiting
+                return fail("credit")
         session = nod_login()
+        # Past research nod has the brief for certain. During it, nod itself knows.
+        sent = bool(step) and (
+            step != "research" or file in json.dumps(call(NOD + "/api/state", headers=session)[0])
+        )
         threading.Thread(
             target=follow_nod,
             args=(session, case_id, order["who"] == "link", finished),
             daemon=True,
         ).start()
         known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
-        c = ask_nod(session, write_brief(file, order, known), file)
+        c = ask_nod(session, write_brief(file, order, known), file, sent)
         at("check")
         problems = problems_with(c, theme)
         for draft in range(1, REPAIRS + 1):
@@ -604,16 +673,9 @@ def make_case(case_id, order):
         if problems:
             log("last draft:", problems)
             return fail("unfair")
-        at("paint")
-        with painting:
-            paint(c, theme)
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)
-        part = CASES / f"draft-{case_id}.json"
-        part.write_text(json.dumps(c, indent=2, ensure_ascii=False), encoding="utf-8")
-        part.replace(CASES / f"{case_id}.json")  # in one step, so nobody loads half a case
-        says = random.choice(LINES[order["mood"]]["done"])
-        change(case_id, status="done", title=c["title"], says=says)
-        log("done", case_id)
+        save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
+        hang_pictures(c, theme, accepted, ready)
     except Exception:
         traceback.print_exc()
         fail("credit" if out_of_credit(max_age=0) else "error")
@@ -622,6 +684,14 @@ def make_case(case_id, order):
         with starting:  # the Sprite must stay awake for the others
             if not with_status("running", "queued"):
                 keep_awake("--release")
+
+
+def hang_pictures(c, theme, accepted, ready):
+    at("paint")
+    with painting:
+        paint(c, theme)
+    accepted.replace(ready)
+    finish(c)
 
 
 def paint(c, theme):
@@ -660,8 +730,6 @@ def start_case(order):
     with starting:  # two clicks at once cannot both take the last place
         if len(with_status("running", "queued")) >= AT_ONCE + MAX_WAITING:
             return 409, {"error": "nod's queue is full. Please try again in a few minutes."}
-        if paused():
-            return 503, {"error": "The game is being updated. Please try again in a minute."}
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
         says = random.choice(LINES[order["mood"]]["queued"])
         change(case_id, id=case_id, status="queued", says=says, **order)
@@ -756,10 +824,8 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/api/cases":
             return self.reply(200, [c for c in saved_cases() if listed(c)])
         if url == "/api/job":
-            # Waits for an order that is just starting, so a deploy that sees no case can safely restart.
-            with starting:
-                return self.reply(200, summary())
-        # Apart from the job, because the front page and deploys must not wait for OpenRouter.
+            return self.reply(200, summary())
+        # Apart from the job, because the front page must not wait for OpenRouter.
         if url == "/api/credit":
             return self.reply(200, {"outOfCredit": out_of_credit()})
         if one := ONE_CASE.fullmatch(url):  # knowing the id is what lets you in
@@ -823,4 +889,10 @@ if __name__ == "__main__":
     CASES.mkdir(exist_ok=True)
     port = int(os.environ.get("PORT", "8080"))
     print(f"On the Fly: http://localhost:{port}", flush=True)
-    ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), port), Handler).serve_forever()
+    web = ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), port), Handler)
+    if only_copy():
+        carry_on()
+    try:
+        web.serve_forever()
+    except KeyboardInterrupt:
+        os._exit(0)  # without waiting for the writers: the queue is saved

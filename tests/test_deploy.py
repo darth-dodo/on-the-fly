@@ -2,18 +2,27 @@
 
 import json
 import os
+import re
 import shutil
 import signal
 import socket
 import subprocess
+import threading
 import time
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+from check_case import legs, load
 
 ROOT = Path(__file__).parent.parent
 SAVED = "prototype/cases/saved-by-a-player.json"
+GOOD = load(ROOT / "prototype/case-2.js")
+NO_CASES = (
+    "return self.reply(200, [c for c in saved_cases() if listed(c)])",
+    "return self.reply(200, [])",
+)
 
 # exec runs the rest of the line here instead of on the Sprite.
 FLYCTL = """#!/bin/sh
@@ -55,7 +64,7 @@ class Sprite:
             shutil.copytree(
                 ROOT / folder,
                 self.repo / folder,
-                ignore=shutil.ignore_patterns("__pycache__", ".art", "commit.txt", "deploying"),
+                ignore=shutil.ignore_patterns("__pycache__", ".art", "commit.txt", "queue*"),
             )
         port = free_port()
         self.site = f"http://localhost:{port}"
@@ -66,6 +75,7 @@ class Sprite:
             "LIVE_PORT": str(port),
             "SPARE_PORT": str(free_port()),
             "SITE": self.site,
+            "CHECK_SECONDS": "1",
         }
         self.git("init", "-q", "-b", "main")
         self.first = self.commit()
@@ -125,15 +135,15 @@ class Sprite:
             env={**self.env, **env},
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=120,
             check=False,
         )
 
     def restarts(self):
         return (self.home / "restarts").read_text().count("restart")
 
-    def open_and_safe(self):
-        return (self.live / SAVED).is_file() and not (self.live / "prototype/deploying").exists()
+    def saved(self):
+        return (self.live / SAVED).is_file()
 
 
 @pytest.fixture
@@ -148,7 +158,7 @@ def test_a_good_version_goes_live(sprite):
     done = sprite.deploy()
     assert done.returncode == 0, done.stdout + done.stderr
     assert sprite.version() == second
-    assert sprite.open_and_safe()
+    assert sprite.saved()
 
 
 def test_a_version_that_does_not_start_changes_nothing(sprite):
@@ -157,7 +167,7 @@ def test_a_version_that_does_not_start_changes_nothing(sprite):
     assert done.returncode != 0
     assert "Nothing was changed" in done.stdout
     assert (sprite.version(), sprite.restarts()) == (sprite.first, 1)
-    assert sprite.open_and_safe()
+    assert sprite.saved()
 
 
 def test_a_version_that_fails_only_when_live_is_rolled_back(sprite):
@@ -172,7 +182,7 @@ def test_a_version_that_fails_only_when_live_is_rolled_back(sprite):
     assert done.returncode != 0
     assert "The previous version is live again" in done.stdout
     assert sprite.version() == sprite.first
-    assert sprite.open_and_safe()
+    assert sprite.saved()
 
 
 def test_a_version_the_public_cannot_reach_is_rolled_back(sprite):
@@ -182,26 +192,141 @@ def test_a_version_the_public_cannot_reach_is_rolled_back(sprite):
     assert "The public site does not work" in done.stdout
     assert "The previous version is live again" in done.stdout
     assert sprite.version() == sprite.first
-    assert sprite.open_and_safe()
+    assert sprite.saved()
 
 
-def test_a_deploy_waits_for_a_story_to_finish(sprite):
-    server = sprite.live / "prototype/server.py"
-    writing = (
-        'jobs = {"a": {"status": "running", "who": "public"}}\n'
-        "threading.Timer(3, jobs.clear).start()\n"
+@pytest.mark.parametrize("fault", ["wrong commit", "missing script", "no cases"])
+def test_a_public_site_that_only_half_works_is_rolled_back(sprite, fault):
+    """The game is healthy on the Sprite, but the public check must notice what a player would."""
+    if fault == "wrong commit":  # only visitors from outside get the wrong answer
+        curl = sprite.home.parent / "tools/curl"
+        curl.write_text(
+            '#!/bin/sh\ncase "$*" in *http://*) exec /usr/bin/curl -H "x-public: 1" "$@" ;; esac\n'
+            'exec /usr/bin/curl "$@"\n'
+        )
+        curl.chmod(0o755)
+    sprite.commit(
+        broken={
+            "wrong commit": (
+                '"commit": COMMIT',
+                '"commit": COMMIT if "x-public" not in self.headers else "0"',
+            ),
+            "missing script": (
+                "name = PAGES.get(url, url[1:])",
+                'name = PAGES.get(url, url[1:].replace("score.js", "gone"))',
+            ),
+            "no cases": NO_CASES,
+        }[fault]
     )
-    code = server.read_text()
-    assert "\njobs = {}" in code
-    server.write_text(code.replace("\njobs = {}", "\n" + writing, 1))
-    sprite.restart()
-    began = time.time()
-    second = sprite.commit()
     done = sprite.deploy()
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert "Waiting for a case to be finished" in done.stdout
-    assert time.time() - began > 2
-    assert sprite.version() == second
+    assert done.returncode != 0
+    assert "The public site does not work" in done.stdout
+    assert sprite.version() == sprite.first
+    assert sprite.saved()
+
+
+class PretendNod(BaseHTTPRequestHandler):
+    """nod and the solver in one. nod saves its cases only once it is let go."""
+
+    def log_message(self, *_):
+        pass
+
+    def answer(self, body):
+        body = json.dumps(body).encode()
+        self.send_response(200)
+        self.send_header("Set-Cookie", "in=1; Path=/")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path != "/api/state":
+            return self.send_error(404)
+        nod = self.server
+        let_go = nod.let_go.is_set()
+        with nod.saving:  # each file is written once, before nod calls it done
+            for file in nod.briefs if let_go else ():
+                if not (nod.data / "workspaces" / file).exists():
+                    (nod.data / "workspaces" / file).write_text(json.dumps(GOOD))
+        status = "done" if let_go else "working"
+        self.answer({"turns": [], "tasks": [{"status": status, "title": f} for f in nod.briefs]})
+
+    def do_POST(self):
+        text = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        if self.path == "/api/messages":
+            self.server.briefs.append(re.search(r"case-[0-9a-f-]{36}\.json", text)[0])
+        elif self.path == "/chat/completions":
+            fair = [
+                {
+                    "givesAway": False,
+                    "fits": {
+                        f["name"]: [True, f["to"] == following["id"]] for f in city["flights"]
+                    },
+                }
+                for city, following in legs(GOOD)
+            ]
+            return self.answer({"choices": [{"message": {"content": json.dumps(fair)}}]})
+        self.answer({})
+
+
+@pytest.fixture
+def nod(tmp_path):
+    made = ThreadingHTTPServer(("127.0.0.1", 0), PretendNod)
+    made.data, made.briefs, made.let_go = tmp_path / "nod-data", [], threading.Event()
+    made.saving = threading.Lock()
+    (made.data / "workspaces").mkdir(parents=True)
+    (made.data / "access-key").write_text("key")
+    threading.Thread(target=made.serve_forever, daemon=True).start()
+    yield made
+    made.shutdown()
+
+
+@pytest.mark.parametrize("bad", [False, True], ids=["good version", "rolled back"])
+def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
+    here = f"http://127.0.0.1:{nod.server_port}"
+    sprite.env.update(
+        NOD_URL=here, OPENROUTER_BASE_URL=here, NOD_DATA_ROOT=str(nod.data), OPENROUTER_API_KEY="x"
+    )
+    hurry = {
+        "rest": ("time.sleep(4)", "time.sleep(0.1)"),
+        "tries": ("TRIES = 300_000", "TRIES = 30_000"),
+    }
+    server = sprite.live / "prototype/server.py"
+    code = server.read_text()
+    for old, new in hurry.values():
+        code = code.replace(old, new)
+    server.write_text(code)
+    sprite.restart()
+
+    def ask(path, body=None):
+        headers = {"X-New-Case": "1", "Content-Type": "application/json"}
+        data = body and json.dumps(body).encode()
+        with urllib.request.urlopen(
+            urllib.request.Request(sprite.site + path, data, headers), timeout=5
+        ) as reply:
+            return json.load(reply)
+
+    def until(true):
+        deadline = time.time() + 40
+        while not true():
+            assert time.time() < deadline, ask("/api/job")
+            time.sleep(0.05)
+
+    order = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "public"}
+    ids = [ask("/api/new", order)["id"] for _ in range(4)]
+    until(lambda: len(nod.briefs) == 3)
+    second = sprite.commit(**hurry, **({"broken": NO_CASES} if bad else {}))
+    done = sprite.deploy()
+    assert (done.returncode != 0) == bad, done.stdout + done.stderr
+    assert sprite.version() == (sprite.first if bad else second)
+    until(lambda: ask("/api/job")["writing"] == 3)
+    assert ask(f"/api/job/{ids[3]}")["ahead"] == 0
+    assert len(nod.briefs) == 3
+    nod.let_go.set()
+    until(lambda: ask("/api/job")["status"] == "idle")
+    assert [ask(f"/api/job/{i}")["status"] for i in ids] == ["done"] * 4
+    assert sorted(nod.briefs) == sorted(f"case-{i}.json" for i in ids)  # each brief once
+    assert set(ids) <= {c["id"] for c in ask("/api/cases")}
 
 
 def test_an_older_version_never_replaces_a_newer_one(sprite):

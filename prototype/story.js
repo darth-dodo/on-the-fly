@@ -83,7 +83,7 @@
     $("live").hidden = !running;
     $("peek").hidden = job.who === "link"; // the server sends no thoughts for these
     if (!running) return stream?.close();
-    if (stream) return;
+    if (stream && stream.readyState !== EventSource.CLOSED) return; // a restart can close it for good
     stream = new EventSource("api/live/" + following);
     stream.onopen = () => $("thoughts").replaceChildren(); // every connection starts from the first line
     stream.onmessage = ({ data }) => {
@@ -107,7 +107,7 @@
   async function watch() {
     let job;
     try { job = await api("job/" + following); } catch (error) {
-      if (error.gone) return location.replace("story"); // the server restarted and forgot the case
+      if (error.gone) return location.replace("story"); // a very old case
       // A short network gap must not end the wait.
       $("fact").textContent = "Lost touch with nod. Trying again.";
       drawn = "";

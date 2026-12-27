@@ -232,7 +232,7 @@ classDiagram
     class Order {
         place, loot : choice
         subject, mood : choice
-        who : public or link
+        who : link when ordered, public only in the repo
     }
     class Witness {
         role, says : text
@@ -422,7 +422,7 @@ Files without a folder are in `game/`.
 
 ## Known weak points
 
-- **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. A public case is listed with no person reading it first.
+- **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. Every ordered case is private. A public case comes into the repo by hand, in a pull request.
 - **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
 - **One visitor can spend a lot.** There is no limit per person, only 30 orders a day for the whole site. One person can use those up in about an hour, for about $12.60, and nobody else can order until midnight UTC. Four such days use up the month's $50, and the key's limit stops the rest.
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.

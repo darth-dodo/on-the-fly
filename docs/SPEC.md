@@ -44,6 +44,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P8 | The game can be shared as one file that works offline | Built |
 | P9 | Generated cases are good enough to publish without a person editing them | **Not met**, see below |
 | P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, and tests cover a restart of the game, but not of the whole Sprite |
+| P11 | A shared link shows a title, a text and a picture | Built |
 
 ### Content rules
 

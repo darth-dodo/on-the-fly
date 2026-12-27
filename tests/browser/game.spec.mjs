@@ -20,6 +20,24 @@ const test = base.extend({
 
 const TITLE = "The Heavy Luggage Affair"; // case.js, built in
 
+test("a shared link has a title, a text and a picture", async ({ page }) => {
+  for (const path of ["/", "/story"]) {
+    await page.goto(path);
+    const meta = (name) => page.locator(`meta[property="${name}"]`).getAttribute("content");
+    expect(await meta("og:title")).toBeTruthy();
+    expect(await meta("og:description")).toBeTruthy();
+    const picture = new URL(await meta("og:image")); // other sites only follow a full address
+    expect(picture.protocol).toBe("https:");
+    const size = await page.evaluate(async (src) => {
+      const image = document.createElement("img");
+      image.src = src;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }, picture.pathname);
+    expect(size.map(String)).toEqual([await meta("og:image:width"), await meta("og:image:height")]);
+  }
+});
+
 async function playToTheEnd(page) {
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: TITLE }).click();

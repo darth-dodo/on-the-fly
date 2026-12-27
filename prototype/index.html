@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>On the Fly</title>
 <link rel="icon" href="data:,">
+<script>
+var mode; try { mode = localStorage.getItem("mode"); } catch { /* storage blocked: follow the device */ }
+document.documentElement.dataset.mode = mode || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
 <style>
 :root {
   --navy: #14203a; --brick: #a13a2b; --mustard: #e0a432; --cream: #f6ead0; --card: #fdf6e4; --teal: #1d5a59;
   --poster: Futura, "Century Gothic", "Gill Sans", "Trebuchet MS", sans-serif;
   --type: "American Typewriter", "Courier New", monospace;
 }
+/* Roles for the home page and the list of mysteries. See docs/DESIGN.md */
+[data-mode] { --ground: var(--cream); --ink: var(--navy); --band: var(--teal); --edge: var(--navy); }
+[data-mode=dark] { --ground: #123c40; --ink: var(--cream); --band: var(--navy); --edge: var(--mustard); }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-padding: 110px 0 20px; }
 body {
   margin: 0; min-height: 100vh; color: var(--navy); background: var(--teal);
@@ -36,11 +44,63 @@ button {
 h1:focus { outline: none; box-shadow: none; }
 #app { display: flow-root; }
 #live { top: 0; }
-.sound { max-width: 1280px; margin: auto; padding: 8px 24px; display: flex; justify-content: flex-end; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .picture { background: var(--mustard); aspect-ratio: 3 / 2; overflow: hidden; }
 .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .missing { padding: 24px; background: var(--card); }
+
+/* Header and footer */
+.top { max-width: 1180px; margin: auto; padding: 14px 24px; display: flex; align-items: center; gap: 6px; color: var(--cream); }
+.top a { padding: 10px; color: inherit; white-space: nowrap; }
+.top .brand { margin-right: auto; padding-left: 0; font: 700 24px/1.3 var(--poster); text-decoration: none; }
+.icon { flex: none; width: 44px; height: 44px; padding: 10px; background: none; border: 0; font-size: 0; }
+.icon::before { content: ""; display: block; height: 24px; background: currentColor; mask: var(--icon) center / 24px no-repeat; }
+#sound { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5'/%3E%3C/svg%3E"); }
+#sound[aria-pressed=true] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E"); }
+#dark { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/%3E%3C/svg%3E"); }
+#dark[aria-pressed=true] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5'/%3E%3C/svg%3E"); }
+.foot { max-width: 1180px; margin: auto; padding: 28px 24px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; }
+.foot a { color: inherit; }
+/* One misplaced tap must not end a chase. */
+:is([data-screen=city], [data-screen=travel], [data-screen=wrong]) .top a { display: none; }
+:is([data-screen=city], [data-screen=travel], [data-screen=wrong]) #sound { margin-left: auto; }
+body:not([data-screen=home], [data-screen=mysteries]) :is(#dark, .foot) { display: none; }
+
+/* Home page and list of mysteries, light or dark */
+:is([data-screen=home], [data-screen=mysteries]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
+:is([data-screen=home], [data-screen=mysteries]) .top { color: inherit; }
+:is([data-screen=home], [data-screen=mysteries]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
+[data-screen=mysteries] #all { visibility: hidden; }
+.page { max-width: 1180px; margin: auto; padding: 44px 24px 72px; }
+:is(.page, .pitch) :is(h1, h2, h3) { font-family: var(--poster); font-weight: 800; line-height: 1.14; letter-spacing: 0; text-transform: none; }
+.page h1 { font-size: clamp(33px, 4.4vw, 56px); margin-bottom: 36px; }
+.cta {
+  min-width: 262px; min-height: 56px; padding: 10px 24px; display: inline-flex; align-items: center; justify-content: center;
+  font: 700 19px var(--poster); color: var(--navy); background: var(--mustard); border: 2px solid var(--edge); border-radius: 2px; text-decoration: none;
+}
+.cta:hover { background: #eebb58; }
+.hero { display: flex; flex-wrap: wrap; min-height: 700px; }
+.hero > * { flex: 1 1 500px; min-width: min(500px, 100%); }
+.pitch { padding: 28px 20px 44px max(24px, calc(50% - 566px)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; }
+.pitch h1 { font-size: clamp(33px, 4vw, 52px); }
+.pitch a:not(.cta) { padding: 8px 0; font-size: 19px; color: inherit; }
+.city { position: relative; min-height: min(100vw, 700px); padding: 0; border: 0; overflow: hidden; background: var(--band); }
+.city .picture { position: absolute; inset: 0; aspect-ratio: auto; opacity: 0; transition: opacity .8s; }
+.city .on { opacity: 1; }
+.city img { object-position: var(--at) 100%; }
+[data-mode=light] .night, [data-mode=dark] .sunset { display: none; }
+.tag { position: absolute; left: 0; bottom: 0; padding: 10px 18px; background: var(--ground); color: var(--ink); font: 700 17px/1.45 var(--type); }
+.band { background: var(--band); color: var(--cream); --line: var(--cream); }
+.band .page { padding: 72px 24px 76px; }
+.band .page > h2 { font-size: clamp(30px, 3.4vw, 42px); margin-bottom: 40px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 44px 32px; }
+.tiles a { display: block; color: inherit; text-decoration: none; }
+.tiles a:hover h2 { text-decoration: underline; }
+.tiles :is(h2, h3) { margin: 14px 0 4px; font-weight: 700; font-size: 23px; }
+.tiles h3 { margin: 18px 0 8px; font-size: 26px; }
+.tiles p { max-width: 24em; font-size: 18px; }
+.band .page.more { padding: 48px 24px 52px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
+.band .more > h2 { margin: 0; font-size: clamp(26px, 3vw, 36px); }
 
 /* Clock */
 .clock {
@@ -146,31 +206,17 @@ fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:
 /* Title, wrong turn, ending */
 .home { max-width: 1228px; margin: auto; padding: 16px 24px 40px; display: grid; gap: 30px; color: var(--cream); }
 .home h2 { margin-bottom: 14px; font-size: 1.5rem; letter-spacing: .02em; text-transform: none; }
-.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 24px; margin-bottom: -14px; }
-.brand { font: 700 1.5rem/1.3 var(--poster); }
 .title-poster { padding: 0; color: var(--navy); display: grid; grid-template-columns: 1.15fr 1fr; }
 .title-poster .picture { aspect-ratio: auto; height: 100%; min-height: 440px; margin: 0; }
 .title-words { padding: clamp(18px, 3vw, 36px); display: grid; gap: 14px; justify-items: start; align-content: center; }
 .title-words h1 { font-size: clamp(1.9rem, 4vw, 3.1rem); letter-spacing: .02em; color: var(--brick); }
 .buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
 .buttons > * { min-height: 54px; font: 700 1.15rem var(--poster); letter-spacing: 0; }
-.button { display: inline-flex; align-items: center; padding: 10px 22px; color: inherit; background: var(--mustard); border: 2px solid var(--navy); border-radius: 2px; box-shadow: 4px 4px 0 var(--navy); text-decoration: none; }
-.button:hover { background: #eebb58; }
-.credit { font-size: .95rem; }
-.credit a { color: inherit; }
 .stolen { font: 700 1.15rem var(--poster); }
 .howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; counter-reset: step; }
 .howto li { position: relative; padding-left: 52px; counter-increment: step; }
 .howto li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 38px; height: 38px; border-radius: 50%; background: var(--mustard); color: var(--navy); font: 700 1.2rem/38px var(--poster); text-align: center; }
 .howto b { display: block; font: 700 1.1rem var(--poster); }
-.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 20px; }
-.wall button { width: 100%; height: 100%; padding: 10px 10px 16px; display: grid; align-content: start; gap: 6px; text-align: left; color: var(--navy); border: 4px solid var(--card); box-shadow: 6px 6px 0 var(--navy); }
-.make { height: 100%; min-height: 150px; padding: 18px; display: grid; align-content: center; gap: 6px; color: var(--cream); border: 3px dashed var(--mustard); text-decoration: none; }
-.wall .make b { color: var(--mustard); font-size: 1.4rem; }
-.make:hover { background: #174a49; }
-.wall button:hover, .wall [aria-pressed=true] { border-color: var(--mustard); }
-.wall .picture { width: 100%; }
-.wall b { margin-top: 6px; font: 700 1.2rem/1.2 var(--poster); color: var(--brick); }
 .board li b small { display: block; margin-top: 3px; font: 400 0.85rem/1.3 Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--cream); }
 .note { padding: 14px 16px; background: var(--cream); }
 .note p { margin-top: 6px; font-family: var(--type); }
@@ -208,8 +254,8 @@ h1 small { white-space: nowrap; }
 
 @media (max-width: 860px) {
   html { scroll-padding-top: 100px; }
-  .sound { padding: 8px 14px; }
   .clock { grid-template-columns: 1fr auto; padding: 8px 14px; }
+  .top { gap: 0; padding-right: 14px; }
   .now { font-size: 1.15rem; }
   .left strong { font-size: 1.35rem; }
   .bar { grid-column: 1 / -1; }
@@ -219,9 +265,6 @@ h1 small { white-space: nowrap; }
   .home { padding: 10px 14px 32px; gap: 26px; }
   .title-poster { grid-template-columns: minmax(0, 1fr); }
   .title-poster .picture { height: auto; min-height: 0; aspect-ratio: 5 / 2; }
-  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .wall button { padding: 6px 6px 12px; }
-  .wall b { font-size: 1.05rem; }
   .single { margin: 14px; padding: 14px; }
   .verdict { flex-direction: column; align-items: flex-start; }
   .verdict .portrait { width: 180px; }
@@ -230,12 +273,21 @@ h1 small { white-space: nowrap; }
   .suspect { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; }
   .suspect .picture { grid-row: 1 / span 3; align-self: start; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
-<div class="sound"><button id="sound" type="button" aria-pressed="false" hidden>Sound: off</button></div>
+<body data-screen="home">
+<header class="top">
+  <a class="brand" href="#home">On the Fly</a>
+  <a id="all" href="#mysteries">All mysteries</a>
+  <button id="sound" class="icon" type="button" aria-pressed="false" hidden>Sound: off</button>
+  <button id="dark" class="icon" type="button" aria-pressed="false">Dark mode</button>
+</header>
 <div id="app"></div>
+<footer class="foot">
+  <span><a href="https://github.com/n8n-io/nod">nod</a> is the open source agent from <a href="https://n8n.io">n8n</a></span>
+  <span>Made for Fly.io <a href="https://fly.io/hackmas/">Hack-mas 2026</a>. The code is on <a href="https://github.com/darth-dodo/on-the-fly">GitHub</a></span>
+</footer>
 <dialog id="files" aria-label="Suspect files"></dialog>
 <div id="live" class="sr" role="status"></div>
 <noscript>This game needs JavaScript.</noscript>

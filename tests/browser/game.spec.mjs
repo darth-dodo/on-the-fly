@@ -21,7 +21,8 @@ const test = base.extend({
 const TITLE = "The Heavy Luggage Affair"; // case.js, built in
 
 async function playToTheEnd(page) {
-  await page.getByRole("button", { name: TITLE }).click();
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await page.getByRole("link", { name: TITLE }).click();
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -57,7 +58,7 @@ async function playToTheEnd(page) {
 
 test("a built-in case can be played from start to finish", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Generate your own" }).first()).toBeVisible(); // the server answered
+  await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the server answered
   await playToTheEnd(page);
 });
 
@@ -96,4 +97,81 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
 
   job = ready;
   await expect(page.locator("#take")).toHaveAttribute("href", "./?case=1");
+});
+
+const play = (page) => page.getByRole("link", { name: /^Play the .+ case$/ });
+
+test("the home page shows one city after another, and the button plays the one on screen", async ({ page }) => {
+  const cities = new Set();
+  page.on("request", (request) => /(sunset|night)-/.test(request.url()) && cities.add(request.url().split("/").at(-1)));
+  await page.clock.install();
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(play(page)).toHaveText("Play the Lisbon case");
+  expect([...cities].sort()).toEqual(["sunset-lisbon.jpg", "sunset-mumbai.jpg"]); // this one and the next, not all twelve
+  await page.clock.runFor(4100);
+  await expect(play(page)).toHaveText("Play the Mumbai case");
+
+  // It holds still for someone about to press the button.
+  await play(page).focus();
+  await page.clock.runFor(9000);
+  await expect(play(page)).toHaveText("Play the Mumbai case");
+  await page.getByRole("button", { name: "Show the next place" }).click();
+  await expect(play(page)).toHaveText("Play the Seville case");
+  await expect(page.locator(".hero .tag")).toHaveText("The Case of the Glass Astrolabe");
+
+  await play(page).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Glass Astrolabe");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+test("the city stays still when the device asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/");
+  await expect(play(page)).toHaveText("Play the Lisbon case");
+  await page.clock.runFor(20_000);
+  await expect(play(page)).toHaveText("Play the Lisbon case");
+});
+
+test("light and dark follow the device until someone chooses", async ({ page }) => {
+  const paper = () => page.evaluate(() => globalThis.getComputedStyle(globalThis.document.body).backgroundColor);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Dark mode" });
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  expect(await paper()).toBe("rgb(18, 60, 64)");
+  await expect(page.locator(".hero .on.night")).toBeVisible();
+  await expect(page.locator(".hero .on.sunset")).toBeHidden();
+  await button.click();
+  expect(await paper()).toBe("rgb(246, 234, 208)");
+  await expect(page.locator(".hero .on.sunset")).toBeVisible();
+  await page.reload();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  expect(await paper()).toBe("rgb(246, 234, 208)");
+});
+
+test("a link to a case opens it, and one to a case that is gone opens the home page", async ({ page }) => {
+  await page.goto("/?case=010dc617-74a2-47e5-8e08-9434d75a7df5");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Lamplight Harmonium");
+  await page.getByRole("link", { name: "On the Fly" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+  await page.goto("/#nothing-here");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const address of ["/#home", "/#mysteries"]) {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+    const footer = page.locator("footer");
+    await expect(footer.getByRole("link", { name: "Hack-mas 2026" })).toHaveAttribute("href", "https://fly.io/hackmas/");
+    await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/darth-dodo/on-the-fly");
+  }
+  await expect(page.locator(".tiles li h2").first()).toHaveText("The Case of the Silent Nightingale"); // home page cases first
+  await expect(page.locator(".tiles li h2").last()).not.toHaveText("The Velvet Metronome");
+  await page.goto("/#home");
+  await expect(play(page)).toBeInViewport();
 });

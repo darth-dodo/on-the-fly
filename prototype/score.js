@@ -248,7 +248,7 @@
   globalThis.Score = {
     // Called by the game each time it draws a screen.
     scene(name, status, urgent) {
-      mode = name === "title" || name === "end" ? "calm" : urgent ? "urgent" : "chase";
+      mode = ["home", "mysteries", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
       if (name === "end" && playing()) flourish(status === "won");
     },
   };

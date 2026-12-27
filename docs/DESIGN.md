@@ -2,7 +2,7 @@
 
 How On the Fly looks, and why. Read this before changing a page or making a picture.
 
-**Status:** the new home page, the "All mysteries" page and the light and dark modes are designed but not built. The live game still has one look, on teal. Rows marked "new" below are not in the code yet. Change this file in the same pull request as the design it describes.
+**Status:** the home page, the "All mysteries" page and their light and dark modes are built. The briefing, the chase and the story page still have the older look, on teal.
 
 ## The idea
 
@@ -11,7 +11,7 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 1. **One strong thing per screen.** If a page needs a second big idea, it needs a second page.
 2. **The picture tells the story.** No props drawn around it: no magnifying glass, pinboard, string or paper clips. We tried them, and they looked cheap and cluttered.
 3. **Plain words.** Say what happens. No slogans and no made-up quotes.
-4. **nod is a character.** It is the mustard robot at the typewriter. The AI that tests its cases is the teal robot with the lantern.
+4. **nod is a character.** It is the mustard robot with the big red pencil. The AI that tests its cases is the teal robot with the lantern.
 
 ## Colour
 
@@ -22,12 +22,12 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 | Card | `#fdf6e4` | Panels inside the game |
 | Mustard | `#e0a432` | The main button. Never small text on teal or cream |
 | Brick | `#a13a2b` | The red bag, and buttons inside the game. Never on teal |
-| Teal | `#1d5a59` | The band in light mode, and the page of today's game |
-| Deep teal (new) | `#123c40` | Dark page |
+| Teal | `#1d5a59` | The band in light mode, and the page of the game's own screens |
+| Deep teal | `#123c40` | Dark page |
 
-### Light and dark (new)
+### Light and dark
 
-Pages use these roles, never the colours directly.
+The home page and "All mysteries" use these roles, never the colours directly.
 
 | Role | Light | Dark | Contrast, light and dark |
 |---|---|---|---|
@@ -35,8 +35,8 @@ Pages use these roles, never the colours directly.
 | `ink`, text on it | navy | cream | 13.6 and 10.1 |
 | `band`, a full-width section | teal | navy | |
 | `bandink`, text on it | cream | cream | 6.6 and 13.6 |
-| `accent`, the main button | mustard | mustard | |
-| `onaccent`, its text | navy | navy | 7.3 and 7.3 |
+| the main button | mustard | mustard | |
+| its text | navy | navy | 7.3 and 7.3 |
 | `edge`, its border | navy | mustard | 13.6 and 5.5 against the page |
 
 - The first visit follows the device's setting. The button in the header changes it, and the choice is remembered.
@@ -67,9 +67,9 @@ Pages use these roles, never the colours directly.
 - **Main button:** mustard, 56 px high, 2 px border. One per section. It says what will happen: "Play the Lisbon case".
 - **Second choice:** an underlined link.
 - **Header:** the name on the left. On the right "All mysteries", sound, and light or dark. Icons are 24 px inside a 44 px button, and each has a spoken name.
-- **City picture (new):** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
-- **Mystery tile (new):** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.
-- **How it works (new):** three pictures with a short heading and at most three sentences each.
+- **City picture:** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city. Only the picture on screen and the next one are downloaded. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
+- **Mystery tile:** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.
+- **How it works:** three pictures with a short heading and at most three sentences each.
 
 ## Movement
 
@@ -86,9 +86,9 @@ All of them are made with `prototype/make_art.py`, which holds the shared style 
 
 | Kind | Shape | Scene |
 |---|---|---|
-| Big city picture, light (new) | Square | Sunset in broad flat bands, one low mustard sun, sunlit walls, very long navy shadows |
-| Big city picture, dark (new) | Square | Navy night, crescent moon, warm windows, one pool of lamplight |
-| How it works (new) | 3:2 | Late evening, one lamp or spotlight, one clear subject |
+| Big city picture, light | Square | Sunset in broad flat bands, one low mustard sun, sunlit walls, very long navy shadows |
+| Big city picture, dark | Square | Navy night, crescent moon, warm windows, one pool of lamplight |
+| How it works | 3:2 | Late evening, one lamp or spotlight, one clear subject |
 | Place in a case | 3:2 | As in `prototype/CONTRACT.md`, with nobody in the foreground |
 | Suspect | Square | As in `prototype/CONTRACT.md` |
 

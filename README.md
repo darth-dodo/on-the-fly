@@ -4,7 +4,7 @@ A browser detective game. You chase a thief from place to place by questioning w
 
 **Play it: https://on-the-fly-canvf.sprites.app**
 
-Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Select one from the front page, or generate your own: pick Worldwide, Mumbai or Berlin, what was stolen, what the clues are about and the mood, and whether everyone can play it or only people with the link. Three are written at a time, and the rest wait in a queue.
+Made for the Fly.io Hack-mas 2026. The finished cases are ready to play. Pick one from the home page or from "All mysteries", or have nod write a new one: pick Worldwide, Mumbai or Berlin, what was stolen, what the clues are about and the mood, and whether everyone can play it or only people with the link. Three are written at a time, and the rest wait in a queue.
 
 **State on 27 December 2026:** the game is live and public. Two new cases have been attempted on the Sprite. The first was turned down as unfair. The second passed every check after one repair, was painted, and can be played. The older cases were written on a Mac, and several were edited by hand.
 

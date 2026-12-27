@@ -85,6 +85,7 @@ summary { min-height: 44px; display: flex; align-items: center; width: fit-conte
 summary::-webkit-details-marker { display: none; }
 .hide, [open] .show { display: none; }
 [open] .hide { display: inline; }
+.remark { min-height: 2lh; } /* the longest remark, so that a new one moves nothing */
 .thoughts { list-style: none; max-height: 260px; overflow-y: auto; font: 17px/1.45 var(--type); }
 .thoughts li { padding: 8px 0; }
 #copy { min-height: 44px; padding: 8px 16px; font: inherit; color: inherit; background: none; border: 2px solid var(--ink); border-radius: 2px; cursor: pointer; }
@@ -168,7 +169,8 @@ summary::-webkit-details-marker { display: none; }
   <div class="head">
     <h1 tabindex="-1" id="heading">Your case is being written</h1>
     <p id="result"></p>
-    <p role="status"><b>nod says:</b> <span id="says"></span></p>
+    <p class="remark"><b>nod says:</b> <span id="says"></span></p>
+    <p id="stage" class="sr" role="status"></p>
     <a id="take" class="cta" href="./">Take the case</a>
   </div>
   <img id="picture" src="assets/how-write.jpg" alt="nod, a mustard yellow robot, types at a desk at night under a map of the world">

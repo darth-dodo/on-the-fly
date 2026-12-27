@@ -110,6 +110,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. New orders pause meanwhile and get `503` |
+| `scripts/watch_site.sh` | Runs `check_site.sh` every 6 hours from GitHub and keeps one `bug` issue about an outage |
 | `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
@@ -214,9 +215,9 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 24 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: linting (Ruff with its security rules for Python, ESLint for JavaScript, ShellCheck, and actionlint for the workflows), Python tests for the rule checks, server, bridge, deploy and scheduled check, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Check one case with `python3 prototype/check_case.py <file>`.
 
-Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
+Known gaps: WebKit stands in for Safari, which has not been tried itself. No Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 
 ## Plan
 

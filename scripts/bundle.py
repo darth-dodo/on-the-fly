@@ -1,6 +1,6 @@
 """Build on-the-fly.html, the whole game in one file. Run from the repo root: python3 scripts/bundle.py"""
 import base64,json,pathlib,re
-P=pathlib.Path('prototype'); h=(P/'index.html').read_text(); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
+P=pathlib.Path('game'); h=(P/'index.html').read_text(); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
 imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith('card-')}
 old='src: "assets/" + file + ".jpg"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file.replace("card-", "city-")]') # one size is enough offline

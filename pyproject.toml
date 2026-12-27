@@ -42,14 +42,14 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"] # tests are made of asserts
 # Older one-off scripts, left as written: only checks for mistakes and security, not style.
-"prototype/make_art.py" = ["C4", "E", "I", "PL", "PTH", "RUF", "SIM", "UP"]
+"game/make_art.py" = ["C4", "E", "I", "PL", "PTH", "RUF", "SIM", "UP"]
 "scripts/bundle.py" = ["ARG", "B023", "C4", "E", "I", "PL", "PTH", "RUF", "S101", "SIM", "UP"]
 
 [tool.ruff.format]
-exclude = ["prototype/make_art.py", "scripts/bundle.py"]
+exclude = ["game/make_art.py", "scripts/bundle.py"]
 
 [tool.mypy]
-files = ["prototype", "scripts"]
+files = ["game", "scripts"]
 python_version = "3.12"
 check_untyped_defs = true # the code has few type hints, so look inside every function anyway
 warn_redundant_casts = true
@@ -66,4 +66,4 @@ skips = ["B310"] # the addresses that are opened come from settings, never from 
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["prototype", "scripts"]
+pythonpath = ["game", "scripts"]

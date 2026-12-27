@@ -18,8 +18,8 @@ import pytest
 from check_case import legs, load
 
 ROOT = Path(__file__).parent.parent
-SAVED = "prototype/cases/saved-by-a-player.json"
-GOOD = load(ROOT / "prototype/case-2.js")
+SAVED = "game/cases/saved-by-a-player.json"
+GOOD = load(ROOT / "game/case-2.js")
 NO_CASES = (
     "for c in saved_cases() if listed(c) and",
     "for c in [] if listed(c) and",
@@ -61,7 +61,7 @@ class Sprite:
         }.items():
             (tools / name).write_text(text)
             (tools / name).chmod(0o755)
-        for folder in ("prototype", "scripts", "themes"):
+        for folder in ("game", "scripts", "themes"):
             shutil.copytree(
                 ROOT / folder,
                 self.repo / folder,
@@ -84,8 +84,10 @@ class Sprite:
         self.first = self.commit()
         # The first version goes live by hand, and a player's case is saved on it.
         shutil.copytree(self.repo, self.home / "on-the-fly", ignore=shutil.ignore_patterns(".git"))
-        (self.live / "prototype/commit.txt").write_text(self.first)
-        shutil.copy(next((self.live / "prototype/cases").glob("*.json")), self.live / SAVED)
+        # It still has the folder's old name, and the Sprite's service starts there.
+        old = (self.live / "game").rename(self.live / "prototype")
+        (old / "commit.txt").write_text(self.first)
+        shutil.copy(next((old / "cases").glob("*.json")), old / "cases" / Path(SAVED).name)
         self.restart()
 
     @property
@@ -106,7 +108,7 @@ class Sprite:
 
     def commit(self, **swaps):
         """Commits the repo after replacing text in server.py."""
-        file = self.repo / "prototype/server.py"
+        file = self.repo / "game/server.py"
         text = file.read_text()
         for old, new in swaps.values():
             assert text.count(old) == 1
@@ -146,7 +148,7 @@ class Sprite:
         return (self.home / "restarts").read_text().count("restart")
 
     def saved(self):
-        return (self.live / SAVED).is_file()
+        return (self.live / "prototype/cases" / Path(SAVED).name).is_file()
 
 
 @pytest.fixture
@@ -162,6 +164,28 @@ def test_a_good_version_goes_live(sprite):
     assert done.returncode == 0, done.stdout + done.stderr
     assert sprite.version() == second
     assert sprite.saved()
+
+
+def test_the_old_folder_is_renamed_and_later_deploys_still_work(sprite):
+    second = sprite.commit()
+    assert sprite.deploy().returncode == 0
+    assert (sprite.live / "prototype").readlink() == Path("game")
+    assert (sprite.live / SAVED).is_file()
+
+    port = sprite.env["LIVE_PORT"]
+    fails_live = (
+        f"import base64\nimport os as o\nif o.environ['PORT'] == '{port}': raise SystemExit\n"
+    )
+    sprite.commit(broken=("import base64\n", fails_live))
+    done = sprite.deploy()
+    assert "The previous version is live again" in done.stdout
+    assert sprite.version() == second
+
+    third = sprite.commit(fixed=(fails_live, "import base64\n"))
+    done = sprite.deploy()
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert sprite.version() == third
+    assert (sprite.live / SAVED).is_file()
 
 
 def test_a_hidden_case_stays_hidden_after_a_deploy(sprite):

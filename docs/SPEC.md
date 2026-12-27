@@ -101,17 +101,17 @@ nod is the writer. It never runs game code, and the server never runs anything n
 
 | Path | Job |
 |---|---|
-| `prototype/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
-| `prototype/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
-| `prototype/story.html`, `story.js` | The page for generating a case and watching it being written |
-| `prototype/server.py` | Static files, the API and the case pipeline. No packages, only Python |
-| `prototype/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
-| `prototype/brief.txt` | Instructions sent to nod |
+| `game/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
+| `game/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
+| `game/story.html`, `story.js` | The page for generating a case and watching it being written |
+| `game/server.py` | Static files, the API and the case pipeline. No packages, only Python |
+| `game/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
+| `game/brief.txt` | Instructions sent to nod |
 | `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
-| `prototype/check_case.py` | 12 rule checks for any case |
-| `prototype/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
-| `prototype/cases/` | Generated cases |
-| `prototype/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `prototype/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
+| `game/check_case.py` | 12 rule checks for any case |
+| `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
+| `game/cases/` | Generated cases |
+| `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
@@ -131,7 +131,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 
 ## Pipeline
 
-Three cases at a time, and up to ten more wait in a queue. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. Every change to the queue is saved in `prototype/cases/queue`. After a restart, such as a deploy, the game picks up the cases nod is still writing without sending their briefs again, and the rest keep their place. A case that has passed every check is saved before it is painted, so it is never judged twice. Two cases written together may use the same places. The slowest recorded run took about six minutes.
+Three cases at a time, and up to ten more wait in a queue. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. Every change to the queue is saved in `game/cases/queue`. After a restart, such as a deploy, the game picks up the cases nod is still writing without sending their briefs again, and the rest keep their place. A case that has passed every check is saved before it is painted, so it is never judged twice. Two cases written together may use the same places. The slowest recorded run took about six minutes.
 
 1. **Pick** a random thief, never the last one.
 2. **Write**: send nod the brief with the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
@@ -222,7 +222,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: linting (Ruff and Bandit for mistakes and security in Python, mypy for types, ESLint for JavaScript, html-validate for the pages, ShellCheck, and actionlint and zizmor for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Run `make secrets` to search the branch and its history for keys. GitHub runs all of these on every pull request. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: linting (Ruff and Bandit for mistakes and security in Python, mypy for types, ESLint for JavaScript, html-validate for the pages, ShellCheck, and actionlint and zizmor for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Run `make secrets` to search the branch and its history for keys. GitHub runs all of these on every pull request. Check one case with `python3 game/check_case.py <file>`.
 
 Known gaps: WebKit stands in for Safari, which has not been tried itself. No Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

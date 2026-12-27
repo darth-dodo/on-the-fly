@@ -27,7 +27,7 @@ export default defineConfig({
     { name: "webkit", use: devices["Desktop Safari"] },
   ],
   webServer: {
-    command: "python3 prototype/server.py",
+    command: "python3 game/server.py",
     url: address + "/health",
     // This server can never order a case or spend money, even on a machine with a key.
     env: { HOST: "127.0.0.1", PORT: process.env.GAME_PORT, NOD_URL: NOWHERE, OPENROUTER_BASE_URL: NOWHERE, OPENROUTER_API_KEY: "" },

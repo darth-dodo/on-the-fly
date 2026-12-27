@@ -18,7 +18,7 @@ fi
 
 release() { flyctl sprites exec -s "$sprite" -- sh "$home/incoming/scripts/install_release.sh" "$1"; }
 
-git archive HEAD prototype scripts themes | flyctl sprites exec -s "$sprite" --stdin -- \
+git archive HEAD game scripts themes | flyctl sprites exec -s "$sprite" --stdin -- \
   sh -c "rm -rf $home/incoming && mkdir $home/incoming && tar -x -C $home/incoming"
 release "$commit"
 if ! sh scripts/check_site.sh "$site" "$commit"; then

@@ -9,7 +9,7 @@ install: ## Install the checking tools
 	npm ci
 
 run: ## Run the game at http://localhost:8080
-	uv run python prototype/server.py
+	uv run python game/server.py
 
 test: ## Run all tests (Python and JavaScript)
 	uv run pytest -q
@@ -23,12 +23,12 @@ lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run shellcheck scripts/*.sh run-*.sh
-	uv run bandit -q -c pyproject.toml -r prototype scripts -ll
+	uv run bandit -q -c pyproject.toml -r game scripts -ll
 	uv run mypy
 	uv run actionlint
 	uv run zizmor --offline --quiet .github/workflows
 	npx eslint .
-	npx html-validate prototype/*.html
+	npx html-validate game/*.html
 
 secrets: ## Look for keys and passwords in this branch and its history. Needs Docker
 	@# gitleaks also passes when it could not read anything, so that counts as a failure here

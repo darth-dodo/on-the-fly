@@ -10,12 +10,12 @@ test-results/
 # Built by scripts/bundle.py
 /*.html
 # Image drafts and the local spend ledger
-prototype/.art/
-prototype/cases/attempts.log
-prototype/cases/draft-*
-prototype/cases/queue*
-prototype/cases/cases.db*
+game/.art/
+game/cases/attempts.log
+game/cases/draft-*
+game/cases/queue*
+game/cases/cases.db*
 .venv/
 .pytest_cache/
 .ruff_cache/
-prototype/commit.txt
+game/commit.txt

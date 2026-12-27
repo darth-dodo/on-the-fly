@@ -69,6 +69,34 @@
     if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
   }
 
+  let stream;
+  /** Follows nod live while a case is being written. The board does not depend on it. */
+  function listen(job) {
+    const running = job.status === "running";
+    $("live").hidden = !running;
+    $("peek").hidden = job.who === "link"; // the server sends no thoughts for these
+    if (!running) return stream?.close();
+    if (stream) return;
+    stream = new EventSource("api/live");
+    stream.onopen = () => $("thoughts").replaceChildren(); // every connection starts from the first line
+    stream.onmessage = ({ data }) => {
+      const { doing, thinking } = JSON.parse(data);
+      if (doing) $("doing").textContent = doing;
+      if (thinking) {
+        const item = document.createElement("li");
+        item.textContent = thinking;
+        $("thoughts").prepend(item);
+      }
+    };
+  }
+
+  $("peek").addEventListener("click", () => {
+    const show = $("thoughts").hidden;
+    $("thoughts").hidden = !show;
+    $("peek").setAttribute("aria-expanded", show);
+    $("peek").textContent = show ? "Hide nod's thoughts" : "Show nod's thoughts (spoils the case)";
+  });
+
   async function watch() {
     let job;
     try { job = await api("job"); } catch { // a short network gap must not end the wait
@@ -78,6 +106,7 @@
     }
     if (job.status === "idle") return location.reload(); // the server restarted and forgot the case
     draw(job);
+    listen(job);
     if (job.status === "running") setTimeout(watch, 3000);
   }
 

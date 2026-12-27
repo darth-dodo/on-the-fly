@@ -29,6 +29,8 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "job", {"status": "idle", **ORDER})
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
+    monkeypatch.setattr(server, "follow_nod", lambda *_: None)
+    monkeypatch.setattr(server, "told", [])
 
     def offline(*_args, **_kwargs):
         raise AssertionError("a test tried to use the network")
@@ -380,6 +382,72 @@ def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
         assert secret not in listed
     for guess in (str(uuid.uuid4()), "../case", f"{case_id}.json", "1798369295620"):
         assert ask(f"/api/case/{guess}")[0] == 404
+
+
+ITEM = {
+    "since": "2026-12-27T13:36:08.030Z",
+    "title": "Write case-secret.json",
+    "step": "I'm stuck on  the Porto leg",
+    "doing": "tool",
+    "tool": "Reading en.wikipedia.org",
+    "recent": [{"summary": "private notes"}],
+}
+
+
+@pytest.mark.parametrize(
+    "tool, doing",
+    [
+        ("Reading en.wikipedia.org", "Reading en.wikipedia.org"),
+        ("Reading case-secret file.json", "Using its tools"),
+        ("Searching for secret", "Searching the web"),
+        ("Running secret.py", "Using its tools"),
+        (None, "Thinking"),
+    ],
+)
+def test_visitors_hear_only_what_nod_does_and_thinks(tool, doing):
+    item = {**ITEM, "tool": tool}
+    assert list(server.overheard(item, private=True)) == [("doing", doing)]
+    assert list(server.overheard(item, private=False)) == [
+        ("doing", doing),
+        ("thinking", "I'm stuck on the Porto leg"),
+    ]
+
+
+def test_nods_events_are_followed_for_this_case_only(monkeypatch):
+    monkeypatch.undo()  # the real follow_nod, with a fake connection
+    monkeypatch.setattr(server, "told", [])
+    finished = threading.Event()
+    old = {**ITEM, "since": "2026-12-27T10:00:00.000Z", "step": "Something else"}
+
+    class Events(list):
+        __enter__ = lambda self: self  # noqa: E731
+        __exit__ = lambda *_: finished.set()  # noqa: E731
+
+    lines = [{"type": "refresh"}, {"type": "activity", "items": [old, ITEM, ITEM]}]
+    events = Events([b": keepalive", *(b"data: " + json.dumps(line).encode() for line in lines)])
+    monkeypatch.setattr(server.urllib.request, "urlopen", lambda *_, **__: events)
+    since = server.datetime.fromisoformat(ITEM["since"]).timestamp() - 1
+    server.follow_nod({}, since, False, finished)
+    assert server.told == [
+        {"doing": "Reading en.wikipedia.org"},
+        {"thinking": "I'm stuck on the Porto leg"},
+    ]
+
+
+def test_live_lines_are_streamed_from_the_first_and_end_with_the_case(ask, monkeypatch):
+    assert ask("/api/live")[0] == 204  # nothing is being written
+    monkeypatch.setattr(server, "job", {**server.job, "status": "running"})
+    server.tell("doing", "Thinking")
+    got = []
+    viewer = threading.Thread(target=lambda: got.append(ask("/api/live")))
+    viewer.start()
+    time.sleep(0.2)
+    monkeypatch.setattr(server, "job", {**server.job, "status": "done"})
+    server.tell("thinking", "Nearly there")
+    viewer.join(5)
+    status, body, headers = got[0]
+    assert (status, headers["Content-Type"]) == (200, "text/event-stream")
+    assert body.decode() == 'data: {"doing": "Thinking"}\n\ndata: {"thinking": "Nearly there"}\n\n'
 
 
 def test_cases_are_listed_oldest_first_with_old_and_new_ids(ask):

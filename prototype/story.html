@@ -75,6 +75,11 @@ input { accent-color: var(--brick); width: 21px; height: 21px; margin: 0; flex: 
 #board .done { color: #8fd0c2; }
 #board .now { color: #ffc95c; }
 #board .failed { color: #ff9c8c; }
+#live { display: grid; gap: 12px; justify-items: start; padding: clamp(16px, 2.4vw, 28px); background: var(--card); color: var(--navy); box-shadow: 6px 6px 0 rgba(20, 32, 58, .55); }
+#live[hidden], #thoughts[hidden] { display: none; }
+#doing { font: 700 1.15rem/1.4 var(--type); }
+#thoughts { width: 100%; max-height: 320px; overflow-y: auto; margin: 0; padding: 0; list-style: none; font-family: var(--type); }
+#thoughts li { padding: 10px 0; border-top: 1px solid #b9cbd0; }
 .link { padding: 12px 16px; background: var(--card); color: var(--navy); font-family: var(--type); overflow-wrap: anywhere; user-select: all; }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .next a:not(.go) { min-height: 44px; display: inline-flex; align-items: center; }
@@ -162,6 +167,12 @@ body > * { max-width: 1180px; margin-inline: auto; }
   <p class="says"><b>nod says</b><span id="says" role="status"></span></p>
   <ol id="board"></ol>
   <p id="fact"></p>
+  <section id="live" hidden aria-labelledby="live-title">
+    <h2 id="live-title">At nod's desk</h2>
+    <p id="doing">Getting started</p>
+    <button id="peek" class="go" type="button" aria-expanded="false" aria-controls="thoughts">Show nod's thoughts (spoils the case)</button>
+    <ol id="thoughts" aria-label="nod's thoughts, newest first" tabindex="0" hidden></ol>
+  </section>
   <p id="link" class="link" hidden></p>
   <div class="next">
     <a class="go" id="take" hidden>Take the case</a>
@@ -170,7 +181,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
   </div>
 </main>
 
-<p class="credit">Cases are researched and written by <a href="https://github.com/n8n-io/nod" rel="noopener">nod</a>, the open source personal agent from <a href="https://n8n.io" rel="noopener">n8n</a>. On this page, nod's remarks are ours.</p>
+<p class="credit">Cases are researched and written by <a href="https://github.com/n8n-io/nod" rel="noopener">nod</a>, the open source personal agent from <a href="https://n8n.io" rel="noopener">n8n</a>. On this page, nod's remarks are ours. Its thoughts are its own.</p>
 <script src="story.js"></script>
 </body>
 </html>

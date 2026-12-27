@@ -5,18 +5,33 @@
   if (!globalThis.AudioContext) return; // the button stays hidden
 
   const AHEAD = 0.2; // seconds scheduled in advance
-  const LOOP = 32; // four bars of swung eighth notes
+  const LOOP = 128; // sixteen bars of swung eighth notes
   const TEMPO = { calm: 84, chase: 126, urgent: 152 }; // beats per minute
-  // MIDI notes in D minor, one row per bar: Dm9, Gm9, Eb major 7, A7 flat 9.
-  const BASS = [[38, 41, 45, 44], [43, 46, 43, 40], [39, 46, 43, 46], [45, 43, 40, 37]];
-  const CHORDS = [[65, 69, 72, 76], [65, 69, 70, 74], [67, 70, 74], [61, 67, 70]];
-  const CHORD_AT = [3, 0, 3, 6]; // the eighth note of each bar where its chord falls
+  // MIDI notes in D minor, one row per bar. The last bass note of a bar leads into the next bar.
+  const BASS = [
+    [38, 41, 45, 44], [43, 46, 43, 40], [39, 46, 43, 46], [45, 43, 40, 37], // Dm9, Gm9, Eb major 7, A7 flat 9
+    [38, 41, 43, 45], [46, 45, 43, 41], [40, 43, 46, 44], [45, 49, 40, 42], // Dm9, Bb major 7, E half diminished, A7
+    [43, 46, 50, 47], [48, 46, 43, 40], [41, 45, 48, 45], [46, 50, 45, 41], // Gm9, C13, F major 9, Bb major 7
+    [40, 43, 46, 44], [45, 43, 40, 37], [38, 41, 45, 46], [45, 40, 43, 37], // E half diminished, A7, Dm9, A7
+  ];
+  const CHORDS = [
+    [65, 69, 72, 76], [65, 69, 70, 74], [67, 70, 74], [61, 67, 70],
+    [64, 65, 69, 72], [62, 65, 69, 72], [62, 67, 70], [67, 70, 73, 76],
+    [65, 70, 74], [64, 69, 70, 74], [64, 67, 69, 72], [62, 65, 69, 74],
+    [67, 70, 74], [67, 70, 73], [65, 69, 72, 76], [61, 67, 70],
+  ];
+  const CHORD_AT = [3, 0, 3, 6, 0, 3, 3, 0, 3, 6, 0, 3, 3, 3, 0, 6]; // the eighth note of each bar where its chord falls
+  // Short answers on the vibraphone, as bar: { eighth note: MIDI note }.
+  const LICKS = {
+    1: { 4: 74, 6: 70, 7: 69 }, 5: { 5: 76, 6: 74 }, 7: { 4: 76, 5: 73, 7: 70 },
+    9: { 2: 74, 3: 76, 5: 79 }, 11: { 5: 77, 6: 74, 7: 70 }, 14: { 3: 74, 5: 72, 6: 69 },
+  };
 
   const button = document.getElementById("sound");
   let on = false; // what the player wants. The browser may still be blocking it.
   try { on = localStorage.getItem("sound") === "on"; } catch { /* storage blocked: start with sound off */ }
   let mode = "calm";
-  let ctx, limiter, vibes, tremolo, noise, bus, timer, sleep, step, next;
+  let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, bus, timer, sleep, step, next;
 
   const playing = () => on && ctx?.state === "running";
 
@@ -32,13 +47,35 @@
     return node;
   }
 
+  function panned(side, to) {
+    const node = ctx.createStereoPanner();
+    node.pan.value = side;
+    node.connect(to);
+    return node;
+  }
+
+  // Dull, fading noise: how a small room answers a clap.
+  function smallRoom() {
+    const length = Math.round(ctx.sampleRate * 1.2);
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (const side of [0, 1]) {
+      const samples = buffer.getChannelData(side);
+      let last = 0;
+      for (let i = 0; i < length; i++) {
+        last += 0.25 * (Math.random() * 2 - 1 - last);
+        samples[i] = last * (1 - i / length) ** 4;
+      }
+    }
+    return buffer;
+  }
+
   function build() {
     ctx = new AudioContext();
     ctx.onstatechange = label;
     limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -18;
-    limiter.ratio.value = 12;
-    limiter.connect(gain(0.3, ctx.destination));
+    limiter.threshold.value = -10;
+    limiter.ratio.value = 4;
+    limiter.connect(gain(0.5, ctx.destination));
     const wobble = ctx.createOscillator();
     wobble.frequency.value = 5;
     tremolo = ctx.createGain();
@@ -48,18 +85,19 @@
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const samples = noise.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    echo = smallRoom();
   }
 
   // ---------- Instruments ----------
 
   // Every note starts and ends at silence, so its edges do not click.
-  function shape(source, at, length, level, to) {
+  function shape(source, at, length, level, to, attack = 0.005) {
     const envelope = gain(0, to);
     envelope.gain.setValueAtTime(0, at);
-    envelope.gain.linearRampToValueAtTime(level, at + 0.01);
+    envelope.gain.linearRampToValueAtTime(level, at + attack);
     envelope.gain.exponentialRampToValueAtTime(0.0001, at + length);
     source.connect(envelope);
-    source.start(at);
+    source.start(at, Math.random() * 0.7); // the offset matters only to noise: each hit uses a different piece
     source.stop(at + length + 0.02);
   }
 
@@ -70,37 +108,55 @@
     shape(source, at, length, level, to);
   }
 
-  const bass = (midi, at, level = 0.4) => tone("triangle", midi, at, 0.42, level, bus);
-
-  function vibe(midi, at) {
-    tone("sine", midi, at, 1.8, 0.09, vibes);
-    tone("sine", midi + 24, at, 0.35, 0.02, vibes); // the bright tap of the mallet
+  // A plucked string starts bright and quickly turns dull.
+  function bass(midi, at, level = 0.4) {
+    const body = ctx.createBiquadFilter();
+    body.type = "lowpass";
+    body.frequency.setValueAtTime(1200, at);
+    body.frequency.exponentialRampToValueAtTime(260, at + 0.2);
+    body.connect(basses);
+    tone("triangle", midi, at, 0.6, level, body);
+    tone("sawtooth", midi, at, 0.3, level * 0.3, body);
   }
 
-  function brush(at, level) {
+  // A vibraphone bar rings at its own pitch, two octaves up, and briefly at about ten times its pitch.
+  function vibe(midi, at, level = 0.09) {
+    tone("sine", midi, at, 2.4, level, vibes);
+    tone("sine", midi + 24, at, 0.6, level * 0.2, vibes);
+    tone("sine", midi + 40, at, 0.06, level * 0.12, vibes);
+  }
+
+  // Beats two and four get a longer sweep of the brush, the others a tap.
+  function brush(at, level, sweep) {
     const source = ctx.createBufferSource();
     const filter = ctx.createBiquadFilter();
     source.buffer = noise;
-    filter.type = "highpass";
-    filter.frequency.value = 6500;
-    filter.connect(bus);
-    shape(source, at, 0.1, level, filter);
+    filter.type = "bandpass";
+    filter.frequency.value = (sweep ? 4200 : 6500) * human();
+    filter.connect(drums);
+    shape(source, at, sweep ? 0.22 : 0.09, level, filter, sweep ? 0.04 : 0.003);
   }
 
   // ---------- The tune ----------
 
+  // No player hits every note equally hard, or exactly on time.
+  const human = () => 0.85 + Math.random() * 0.3;
+  const late = (at) => at + Math.random() * 0.012;
+
   function play(at) {
     const bar = Math.floor(step / 8), eighth = step % 8, beat = eighth / 2;
-    const onBeat = eighth % 2 === 0;
+    const onBeat = eighth % 2 === 0, backbeat = beat === 1 || beat === 3;
     if (mode === "calm") {
-      if (beat === 0 || beat === 2) bass(BASS[bar][beat], at, 0.3);
-      if (beat === 1 || beat === 3) brush(at, 0.05);
+      if (beat === 0 || beat === 2) bass(BASS[bar][beat], late(at), 0.3 * human());
+      if (backbeat) brush(late(at), 0.1 * human(), true);
     } else {
-      if (onBeat) bass(BASS[bar][beat], at);
-      if (onBeat || eighth === 3 || eighth === 7 || mode === "urgent") brush(at, beat === 1 || beat === 3 ? 0.12 : 0.06);
+      if (onBeat) bass(BASS[bar][beat], late(at), 0.4 * human());
+      if (onBeat || eighth === 3 || eighth === 7 || mode === "urgent") brush(late(at), (backbeat ? 0.2 : 0.1) * human(), backbeat);
     }
-    if (mode === "urgent" && !onBeat) bass(BASS[bar][Math.floor(beat)] + 12, at, 0.16);
-    if (eighth === CHORD_AT[bar]) CHORDS[bar].forEach((midi) => vibe(midi, at));
+    if (mode === "urgent" && !onBeat) bass(BASS[bar][Math.floor(beat)] + 12, late(at), 0.16 * human());
+    if (eighth === CHORD_AT[bar]) CHORDS[bar].forEach((midi) => vibe(midi, late(at), 0.08 * human()));
+    const answer = LICKS[bar]?.[eighth];
+    if (answer) vibe(answer, late(at), 0.1 * human());
   }
 
   function schedule() {
@@ -132,7 +188,16 @@
     bus = gain(0, limiter);
     bus.gain.setValueAtTime(0, ctx.currentTime);
     bus.gain.setTargetAtTime(1, ctx.currentTime, 0.1);
-    vibes = gain(0.8, bus);
+    const room = ctx.createConvolver();
+    room.buffer = echo;
+    room.connect(bus);
+    basses = gain(0.75, bus);
+    basses.connect(gain(0.05, room));
+    const left = panned(-0.3, bus), right = panned(0.3, bus);
+    left.connect(gain(0.35, room));
+    right.connect(gain(0.2, room));
+    vibes = gain(0.8, left);
+    drums = gain(1, right);
     tremolo.disconnect();
     tremolo.connect(vibes.gain);
     step = 0;

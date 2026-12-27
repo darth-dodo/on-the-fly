@@ -98,7 +98,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | Path | Job |
 |---|---|
 | `prototype/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
-| `prototype/score.js` | The optional background score, synthesised in the browser. Off until the player turns it on |
+| `prototype/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
 | `prototype/story.html`, `story.js` | The page for generating a case and watching it being written |
 | `prototype/server.py` | Static files, the API and the case pipeline. No packages, only Python |
 | `prototype/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
@@ -214,7 +214,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 21 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 23 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

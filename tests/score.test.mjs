@@ -6,17 +6,18 @@ import vm from "node:vm";
 const code = readFileSync(new URL("../prototype/score.js", import.meta.url), "utf8");
 
 // A page with a clock that only moves when a test says so.
-function page({ saved = {}, storage, allowed = true } = {}) {
+function page({ saved = {}, storage, allowed = true, random } = {}) {
   const contexts = [], starts = [], timers = new Map();
   let id = 0;
-  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
-  const node = () => ({ gain: param(), frequency: param(), threshold: param(), ratio: param(), connect() {}, disconnect() {}, stop() {},
-    start(at) { if (at !== undefined) starts.push({ at, midi: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)) }); } });
+  const param = () => ({ value: 0, peak: 0, setValueAtTime() {}, linearRampToValueAtTime(to) { this.peak = to; }, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const node = () => ({ gain: param(), frequency: param(), threshold: param(), ratio: param(), knee: param(), pan: param(),
+    connect(to) { this.to = to; }, disconnect() {}, stop() {},
+    start(at) { if (at !== undefined) starts.push({ at, level: this.to.gain.peak, midi: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)) }); } });
   class AudioContext {
     state = "suspended"; currentTime = 0; sampleRate = 100;
     constructor() {
       contexts.push(this);
-      for (const kind of ["Gain", "Oscillator", "BufferSource", "BiquadFilter", "DynamicsCompressor"]) this["create" + kind] = node;
+      for (const kind of ["Gain", "Oscillator", "BufferSource", "BiquadFilter", "DynamicsCompressor", "Convolver", "StereoPanner"]) this["create" + kind] = node;
     }
     createBuffer(_channels, length) { return { getChannelData: () => new Float32Array(length) }; }
     resume() { if (allowed) this.become("running"); }
@@ -30,6 +31,7 @@ function page({ saved = {}, storage, allowed = true } = {}) {
   const drop = (key) => timers.delete(key);
   const localStorage = storage || { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; } };
   const context = vm.createContext({ AudioContext, document, localStorage, setInterval: add, setTimeout: add, clearInterval: drop, clearTimeout: drop });
+  if (random !== undefined) vm.runInContext(`Math.random = () => ${random}`, context);
   vm.runInContext(code, context);
   return {
     contexts, starts, timers, saved, button, document, Score: context.Score,
@@ -127,8 +129,38 @@ test("a win rises, and both ways to lose fall", () => {
     const p = page();
     p.press();
     p.Score.scene("end", status, true);
-    const tune = p.starts.filter((_, i) => i % 2 === 0).slice(0, 5).map((n) => n.midi);
+    const tune = p.starts.filter((n, i, all) => n.at !== all[i - 1]?.at).slice(0, 5).map((n) => n.midi); // the first tone of each note
     assert.equal(tune[4] > tune[0], rises, status);
+  }
+});
+
+test("the tune runs 16 bars before it repeats", () => {
+  const p = page({ random: 0 });
+  p.press();
+  p.Score.scene("city", "playing", false);
+  const bars = (16 * 4 * 60) / 126;
+  p.notes(bars * 2 + 1);
+  const tune = p.starts.filter((n) => Number.isFinite(n.midi)); // leaves out the brushes, which have no pitch
+  const repeats = (length) => tune.every((n, i) => i < length || n.midi === tune[i - length].midi);
+  let length = 1;
+  while (!repeats(length)) length++;
+  assert.ok(length < tune.length, "never repeated");
+  const seconds = tune[length].at - tune[0].at;
+  assert.ok(Math.abs(seconds - bars) < 0.1, `repeats after ${seconds} seconds, not ${bars}`);
+});
+
+test("notes vary a little in time and loudness, and never by much", () => {
+  const [least, most] = [0, 0.999].map((random) => {
+    const p = page({ random });
+    p.press();
+    p.Score.scene("city", "playing", true);
+    p.notes(20);
+    return p.starts;
+  });
+  for (let i = 0; i < 200; i++) {
+    const late = most[i].at - least[i].at, louder = most[i].level / least[i].level;
+    assert.ok(late > 0 && late <= 0.02, `${late} seconds late`);
+    assert.ok(louder > 1.05 && louder <= 1.5, `${louder} times louder`);
   }
 });
 

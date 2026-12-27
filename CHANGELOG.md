@@ -7,7 +7,46 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-27
+## [0.2.0] The Private Eye - 2026-12-27
+
+Every case you order is now private, and the site tells you when it is ready.
+
+### Added
+- A new home page, with a big picture of a city that changes every few seconds (#43)
+- "How it works", which shows how nod writes a case and how it is tested (#43)
+- A page with all mysteries (#43)
+- A light and a dark mode for the home page and the list of mysteries (#43)
+- Links to Hack-mas and the code at the bottom of the page (#43)
+- "Your cases" on the page with all mysteries: what is waiting, being written, ready to play or failed (#54)
+- You can read nod's thoughts while it writes your private case (#54)
+- A bar says when the case you ordered is ready or could not be written. It never interrupts a chase (#60)
+- "Try again" after a failed case brings back the same place, theft, subject and mood (#60)
+- "Next case" at the end of a case, and a Share button that never names the thief (#57)
+- The home page shows a real case that was thrown away: the unfair clue, what the second AI said, and how nod repaired it (#58)
+- At most 30 new cases a day for the whole site. The story page says when new ones are possible again (#51)
+- The Ember Tortoise, a case from Hobart to Honolulu, is part of the offline game too (#50)
+- Shared links show a title, a text and a picture, and the browser tab has an icon (#47)
+
+### Changed
+- A case opens on a briefing with a picture of its first stop, and the Back button works between pages (#43)
+- The home page no longer offers to watch a case someone else ordered (#43)
+- Every new case is private. Only the browser that ordered it lists it, and anyone with its link can play it (#54)
+- At a stop on a phone or in a narrow window, the picture is lower, so the witnesses are on the first screen (#57)
+
+### Fixed
+- nod's closing note no longer talks about the clues, which could contradict the case (#57)
+- The last hour on the time bar no longer breaks over two lines (#57)
+- Pictures no longer show as yellow blocks while they load, and the next stop's picture is ready on arrival (#57)
+
+### Internal
+- A new README with pictures (#43)
+- Every attempt at a new case is recorded, with what was unfair, and `records.py` prints a summary (#51)
+- A design system in `docs/DESIGN.md`: colours, light and dark modes, type, layout and how pictures are made (#40)
+- The architecture document explains the database of hidden cases (#45)
+- The game's code moved from `prototype/` to `game/` (#46)
+- Releases have a name
+
+## [0.1.0] The First Case - 2026-12-27
 
 The first numbered version: everything built so far.
 
@@ -37,5 +76,6 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darth-dodo/on-the-fly/releases/tag/v0.1.0

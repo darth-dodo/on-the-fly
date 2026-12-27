@@ -243,7 +243,11 @@ def three_flights_per_leg_exactly_one_correct(c):
                 need(f["name"] == following["name"], f"{name}: flight name matches the city")
                 need("wrongLine" not in f, f"{name}: correct flight has a wrongLine")
             else:
-                need(f["to"] not in route, f"{name}: decoy {f['to']} is on the route")
+                need(
+                    f["to"] not in route,
+                    f"{name}: the wrong option {f['name']} is itself one of the five stops. "
+                    "Replace it with a place that is not a stop anywhere in this case",
+                )
                 text(f["wrongLine"], f"{name} to {f['to']} wrongLine")
     need(c["cities"][4]["flights"] == [], "the last city has no flights")
 

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test as base } from "@playwright/test";
 
 // Every test fails on a console error, a script error, a failed request, or a request to anywhere but the test server.
@@ -90,7 +90,11 @@ test("the offline game can be played from start to finish", async ({ page }) => 
 
 test("the offline game holds the portraits of its own suspects only", () => {
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8").match(/"thief-[a-z]+"(?=: "data:)/g);
-  expect(packed.sort()).toEqual(["bruno", "casper", "ines", "mina", "odette"].map((id) => `"thief-${id}"`));
+  const cases = new URL("../../game/cases/", import.meta.url);
+  const made = readdirSync(cases).filter((name) => name.endsWith(".json")).flatMap((name) => JSON.parse(readFileSync(new URL(name, cases), "utf8")).suspects);
+  const ids = [...new Set(made.map((one) => one.id))];
+  expect(ids.length).toBeLessThan(20); // else this test proves nothing
+  expect(packed.sort()).toEqual(ids.map((id) => `"thief-${id}"`).sort());
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {

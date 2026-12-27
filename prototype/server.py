@@ -146,6 +146,7 @@ def judge(c, answers):
             problems.append(
                 f"{city['name']}: a clue gives the next stop away, or the solver gave no answer."
             )
+        clues = [w["says"] for w in city["witnesses"] if w["kind"] == "place"]
         for f in city["flights"]:
             fit = fits.get(f["name"])
             if not isinstance(fit, list) or len(fit) != 2:
@@ -153,8 +154,12 @@ def judge(c, answers):
                 continue
             both = fit[0] is True and fit[1] is True
             if f["to"] == following["id"] and not both:
+                missed = " and ".join(
+                    f'"{clue}"' for clue, ok in zip(clues, fit, strict=False) if ok is not True
+                )
                 problems.append(
-                    f"{city['name']}: {f['name']} is the right flight, but a solver says it does not fit both place clues."
+                    f"{city['name']}: {f['name']} is the right flight, but a solver says it does not fit this clue: {missed} "
+                    "Rewrite the clue around a definite fact about that stop, or change the stop."
                 )
             if f["to"] != following["id"] and both:
                 problems.append(

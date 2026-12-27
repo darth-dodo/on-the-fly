@@ -158,6 +158,17 @@ def test_only_nods_own_fresh_small_file_is_read(tmp_path, monkeypatch):
         server.read_case("case-3.json", time.time() + 60)
 
 
+def test_a_repair_names_the_clue_that_failed():
+    city, following = server.legs(GOOD)[0]
+    right = next(f["name"] for f in city["flights"] if f["to"] == following["id"])
+    kept, failed = [w["says"] for w in city["witnesses"] if w["kind"] == "place"]
+    said = {"fits": {f["name"]: [True, False] for f in city["flights"]}, "givesAway": False}
+    problem = next(p for p in server.judge(GOOD, [said]) if "right flight" in p)
+    assert problem.startswith(f"{city['name']}: {right}")
+    assert failed in problem
+    assert kept not in problem
+
+
 def test_nod_is_told_to_carry_on_when_it_stops_early(monkeypatch):
     sent = []
 

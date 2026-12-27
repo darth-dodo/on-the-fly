@@ -152,7 +152,8 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | Call | Result |
 |---|---|
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
-| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. Always with `left` for today, and with what nod says once a case has started |
+| `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. With what nod says once a case has started |
+| `GET /api/live` | Server-sent events while a case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when nothing is running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |
 | `GET /api/case/<id>` | One case by its UUID, link-only ones included |
 | `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood", "who"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `403` no header |
@@ -212,7 +213,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 113 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: Ruff, 119 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

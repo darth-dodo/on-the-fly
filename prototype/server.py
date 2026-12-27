@@ -304,6 +304,58 @@ job = {"status": "idle"}
 starting = threading.Lock()
 
 
+# ---------- What nod is doing, live ----------
+
+news = threading.Condition()
+told = []  # lines about the current case, oldest first
+seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
+PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
+
+
+def tell(kind, text):
+    with news:
+        if text != next((line[kind] for line in reversed(told) if kind in line), None):
+            told.append({kind: text})
+            news.notify_all()
+
+
+def overheard(item, private):
+    """The two things visitors may see. nod's events also hold our brief and file names, so nothing else passes."""
+    tool = item.get("tool") or ""
+    page = PAGE.fullmatch(tool)
+    if page:
+        yield "doing", f"Reading {page[1]}"
+    elif tool.startswith("Search"):
+        yield "doing", "Searching the web"
+    else:
+        yield "doing", "Using its tools" if tool else "Thinking"
+    if item.get("step") and not private:
+        yield "thinking", " ".join(item["step"].split())[:200]
+
+
+def follow_nod(session, since, private, finished):
+    """Passes on nod's activity until the case is finished. A failure here never stops the case."""
+    while not finished.is_set():
+        try:
+            request = urllib.request.Request(NOD + "/api/events", headers=session)
+            with urllib.request.urlopen(
+                request, timeout=40
+            ) as events:  # nod sends a line every 15 s
+                for line in events:
+                    if finished.is_set():
+                        return
+                    if not line.startswith(b"data:"):
+                        continue
+                    for item in json.loads(line[5:]).get("items", []):
+                        # Only work that began after this case did.
+                        if datetime.fromisoformat(item["since"]).timestamp() >= since - 2:
+                            for kind, text in overheard(item, private):
+                                tell(kind, text)
+        except Exception as error:
+            log("live events:", repr(error))
+        finished.wait(3)
+
+
 def at(step, **more):
     """Moves the job to a step and lets nod comment on it."""
     global job
@@ -315,6 +367,8 @@ def at(step, **more):
         **more,
     }
     log(step)
+    if step not in ("research", "repair"):
+        tell("doing", "Pen down while its case is tested")
 
 
 def saved_cases():
@@ -400,10 +454,16 @@ def make_case(case_id, order):
     global job
     theme = PLACES[order["place"]]
     file = f"case-{case_id}.json"
+    finished = threading.Event()
     try:
         keep_awake("--for", "1h")
         at("research")
         session = nod_login()
+        threading.Thread(
+            target=follow_nod,
+            args=(session, time.time(), order["who"] == "link", finished),
+            daemon=True,
+        ).start()
         known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
         c = ask_nod(session, write_brief(file, order, known), file)
         at("check")
@@ -452,6 +512,7 @@ def make_case(case_id, order):
             "reason": "error",
         }
     finally:
+        finished.set()
         keep_awake("--release")
 
 
@@ -480,7 +541,7 @@ CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS, "w
 
 
 def start_case(order):
-    global job
+    global job, told
     if not isinstance(order, dict) or not all(
         isinstance(order.get(name), str) and order[name] in accepted
         for name, accepted in CHOICES.items()
@@ -491,6 +552,7 @@ def start_case(order):
         if job["status"] == "running":
             return 409, {"error": "A case is already being written. You can watch it instead."}
         started = int(time.time() * 1000)
+        told = []
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
         job = {
             "status": "running",
@@ -588,12 +650,43 @@ class Handler(BaseHTTPRequestHandler):
             hidden = ("id", "title") if job.get("who") == "link" else ()
             shown = {key: value for key, value in job.items() if key not in hidden}
             return self.reply(200, shown)
+        if url == "/api/live":
+            return self.live()
         if (one := ONE_CASE.fullmatch(url)) and (CASES / f"{one[1]}.json").is_file():
             return self.reply(200, load(CASES / f"{one[1]}.json"))
         name = PAGES.get(url, url[1:])
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():
             return self.reply(404, {"error": "Not found"})
         self.reply(200, (HERE / name).read_bytes(), TYPES[Path(name).suffix])
+
+    def live(self):
+        lines = told
+        # 204 tells the browser to stop asking. The board on the page works without this stream.
+        if (
+            self.command == "HEAD"
+            or job["status"] != "running"
+            or not seats.acquire(blocking=False)
+        ):
+            return self.reply(204, b"")
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store, no-transform")
+            self.send_header("X-Accel-Buffering", "no")
+            for name, value in HEADERS.items():
+                self.send_header(name, value)
+            self.end_headers()
+            sent = 0
+            while told is lines and job["status"] == "running":
+                with news:
+                    if len(lines) == sent:
+                        news.wait(15)
+                    fresh = lines[sent:]
+                sent += len(fresh)
+                text = "".join(f"data: {json.dumps(line)}\n\n" for line in fresh)
+                self.wfile.write(text.encode() or b": still here\n\n")
+        finally:
+            seats.release()
 
     def start(self, url):
         if url != "/api/new":

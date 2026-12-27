@@ -129,6 +129,13 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await expect(page.locator("#doing")).toHaveText("Reading a page");
   expect(order).toEqual({ place: "mumbai", loot: "any", subject: "any", mood: "noir" });
   await expect(page.locator("#stages li")).toHaveText([/Research five places: Now/, /Check the clues: Waiting/, /Waiting/, /Waiting/]);
+  // A new remark is shown, but only a new stage is announced.
+  await expect(page.locator("#stage")).toContainText("Research five places: Now");
+  await page.evaluate(() => new globalThis.MutationObserver(() => { globalThis.announced = true; }).observe(globalThis.document.getElementById("stage"), { childList: true }));
+  job.says = "Another remark.";
+  await expect(page.locator("#says")).toHaveText("Another remark.");
+  expect(await page.locator("#says").evaluate((says) => says.closest("[role=status], [aria-live]"))).toBe(null);
+  expect(await page.evaluate(() => globalThis.announced)).toBeUndefined();
   await expect(page.getByText("A spoiler")).toBeHidden();
   await page.getByText("Show nod's thoughts").click();
   await expect(page.getByText("A spoiler")).toBeVisible();

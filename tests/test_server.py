@@ -19,7 +19,7 @@ import hide
 import pytest
 import records
 import server
-from voice import LINES
+from voice import HOLD, LINES, remark
 
 GOOD = check_case.load(server.HERE / "case-2.js")
 ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
@@ -357,6 +357,37 @@ def test_nod_has_a_line_for_every_moment_in_every_mood():
     for lines in LINES.values():
         assert lines.keys() == moments
         assert all(lines.values())
+        for moment in ("queued", "research", "solve", "repair", "paint"):  # these last a while
+            assert len(set(lines[moment])) >= 6
+
+
+def test_nods_line_changes_every_20_seconds_and_repeats_only_after_all_were_used():
+    lines = LINES["noir"]["research"]
+    heard = [remark("noir", "research", "a", 1000, 1000 + n * HOLD) for n in range(len(lines))]
+    assert sorted(heard) == sorted(lines)
+    assert remark("noir", "research", "a", 1000, 1000 + HOLD - 1) == heard[0]
+    assert remark("noir", "research", "a", 1000, 1000 + len(lines) * HOLD) == heard[0]
+
+
+def test_nods_line_moves_on_by_itself_and_survives_a_restart(monkeypatch):
+    now = [1000]
+    monkeypatch.setattr(server.time, "time", lambda: now[0])
+    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    case_id = str(uuid.uuid4())
+    server.change(case_id, id=case_id, status="queued", since=now[0], **ORDER)
+    assert server.job_of(case_id)["says"] in LINES[ORDER["mood"]]["queued"]
+    server.writing.case = case_id
+    server.at("research")
+    first = server.job_of(case_id)["says"]
+    assert first in LINES[ORDER["mood"]]["research"]
+    now[0] += HOLD
+    second = server.job_of(case_id)["says"]
+    assert second != first
+    restart(monkeypatch)
+    assert server.job_of(case_id)["says"] == second
+    server.writing.case = case_id
+    server.fail("unfair")
+    assert server.job_of(case_id)["says"] in LINES[ORDER["mood"]]["unfair"]
 
 
 # ---------- The web ----------

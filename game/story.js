@@ -73,7 +73,10 @@
     });
   }
 
-  function draw(job) {
+  function draw({ says, ...job }) {
+    // The remark changes every 20 seconds, so it is not read out. The stage below is.
+    $("says").textContent = says || "";
+    $("says").parentElement.hidden = !says; // the queue forgets the remarks of old cases
     if (JSON.stringify(job) === drawn) return; // a repeated line would be read out again
     drawn = JSON.stringify(job);
     const first = $("wait").hidden;
@@ -84,10 +87,9 @@
     $("wait").hidden = false;
     $("heading").textContent = { queued: "Your case is in the queue", running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
     document.title = $("heading").textContent + " | On the Fly";
-    $("says").textContent = job.says || "";
-    $("says").parentElement.hidden = !job.says; // the queue forgets the remarks of old cases
     $("stages").hidden = !waiting;
     $("stages").replaceChildren(...stages(job));
+    $("stage").textContent = $("stages").querySelector(".now")?.textContent ?? "";
     $("take").hidden = waiting;
     $("copy").hidden = !done;
     $("other").hidden = noCredit; // the main button says the same

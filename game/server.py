@@ -41,7 +41,7 @@ from check_case import (
 )
 from hide import hidden
 from twists import new_case
-from voice import LINES
+from voice import LINES, remark
 
 HERE = Path(__file__).resolve().parent
 CASES = HERE / "cases"
@@ -616,8 +616,7 @@ def follow_nod(session, case_id, finished):
 
 def at(step):
     """Moves this thread's case to a step and lets nod comment on it."""
-    says = random.choice(LINES[jobs[writing.case]["mood"]][step])
-    change(writing.case, status="running", step=step, says=says)
+    change(writing.case, status="running", step=step, since=time.time())
     log(step)
     if step not in ("research", "repair"):
         tell(writing.case, "doing", "Pen down while its case is tested")
@@ -888,9 +887,8 @@ def start_case(order):
         if len(with_status("running", "queued")) >= AT_ONCE + MAX_WAITING:
             return 409, {"error": "nod's queue is full. Please try again in a few minutes."}
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a case
-        says = random.choice(LINES[order["mood"]]["queued"])
         day = f"{datetime.now(UTC):%F}"
-        change(case_id, id=case_id, status="queued", says=says, day=day, **order)
+        change(case_id, id=case_id, status="queued", since=time.time(), day=day, **order)
         record(records.begin, case_id, order)
         writers.submit(make_case, case_id, order)
         return 202, job_of(case_id)  # the only time the address of a case is given out
@@ -900,6 +898,9 @@ def job_of(case_id):
     waiting = with_status("queued")
     ahead = {"ahead": waiting.index(case_id)} if case_id in waiting else {}
     job = {key: value for key, value in jobs[case_id].items() if key != "plan"}  # the solution
+    if job["status"] in ("queued", "running") and "since" in job:  # else its line is saved
+        step = job.get("step", "queued")
+        job["says"] = remark(job["mood"], step, case_id, job["since"], time.time())
     return {**job, **ahead}
 
 

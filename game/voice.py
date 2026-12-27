@@ -1,31 +1,99 @@
-"""What nod says while it works. Fixed lines, so they cost nothing and always match the real stage."""
+"""What nod says while it works. Our own lines, so they cost nothing, match the real stage and spoil nothing."""
+
+import random
+
+HOLD = 20  # seconds a line stays. A stage that lasts longer than that needs about six
 
 LINES = {
     "dry": {
-        "queued": ["Three cases on my desk already. Yours is in the tray."],
+        "queued": [
+            "Three cases on my desk already. Yours is in the tray.",
+            "Your case is safe with me. It's under two others and a sandwich.",
+            "I'd start sooner, but I only have so many arms.",
+            "You're in the queue. It's a good queue. Very orderly.",
+            "I've sharpened a pencil for your case. That's as far as it's got.",
+            "Somebody ordered before you. I don't make the rules.",
+        ],
         "research": [
             "Five places, one thief, no lunch. I'm reading.",
             "I have forty tabs open. This is what I'm like.",
+            "Whoever wrote this page has strong feelings about bridges.",
+            "I've learned a great deal about drainage. None of it is usable.",
+            "Two sources disagree about a fountain. I've picked a side.",
+            "I needed one fact. I have eleven, and an interest in trams.",
         ],
         "check": ["Handing it to the checkers. They have never once said 'nice work'."],
-        "solve": ["Another AI is trying to crack it. I'm not nervous."],
-        "repair": ["They say something is unfair. It is. I'm fixing it."],
-        "paint": ["The case holds up. Now they want pictures."],
+        "solve": [
+            "Another AI is trying to crack it. I'm not nervous.",
+            "It's gone quiet in there. That's either very good or very bad.",
+            "It doesn't get the answer. It did ask.",
+            "I'm watching it think. It's like watching me, but worse dressed.",
+            "If it gets lost, that's my fault. I've been told this in writing.",
+            "It has a list of flights. I have a biscuit and some regrets.",
+        ],
+        "repair": [
+            "They say something is unfair. It is. I'm fixing it.",
+            "I've crossed out a sentence I was proud of.",
+            "Second thoughts are part of the service.",
+            "The note said 'vague'. I'd say 'atmospheric'. Changing it.",
+            "Back to my sources. They've missed me.",
+            "It made perfect sense in my head. Nobody else can get in there.",
+        ],
+        "paint": [
+            "The case holds up. Now they want pictures.",
+            "I'm told the sky can't be beige. We'll see.",
+            "Somebody is painting your stops. I've been asked to stand back.",
+            "I suggested stick figures. There was a vote.",
+            "The paint is wet. Please don't lean on the scenery.",
+            "Nearly there. I'm only holding the ladder.",
+        ],
         "done": ["Your case, detective. I know who did it, and I'm saying nothing."],
         "unfair": ["Three drafts, all unfair. I've binned it, and I'd rather not discuss it."],
         "error": ["Something broke, and for once it wasn't my prose. Try again in a while."],
         "credit": ["I've used up my credit. It turns out reading for a living isn't free."],
     },
     "cosy": {
-        "queued": ["I've three on the go just now, dear. Yours is next to the biscuits."],
+        "queued": [
+            "I've three on the go just now, dear. Yours is next to the biscuits.",
+            "Do sit down. I'll be with you as soon as I've finished these.",
+            "I've put a little ribbon on your case, so I don't lose it.",
+            "Not long now, I should think. Is it cold where you are?",
+            "I do like a full desk. It's like having visitors.",
+            "Your case is keeping warm by the stove.",
+        ],
         "research": [
             "Kettle on, slippers on, five places to read about.",
-            "I've found a lovely page about trams. I'll get back to the crime shortly.",
+            "I've found a lovely page about trams. The crime can wait.",
+            "Three thousand words about one clock tower, bless them.",
+            "I only meant to look up one thing. The tea's gone cold twice.",
+            "What a lot of nice places to steal something from.",
+            "I'm making notes in my good notebook. You're worth it.",
         ],
         "check": ["The checkers have it now. I baked, in case that helps."],
-        "solve": ["Another AI is having a go at it. I do hope they're enjoying themselves."],
-        "repair": ["A clue came back with a note on it. Quite right, too. Mending it now."],
-        "paint": ["It all holds together. Out come the paints."],
+        "solve": [
+            "Another AI is having a go. I do hope they're enjoying it.",
+            "I haven't told them the answer. It's very hard not to help.",
+            "They're frowning at it. I've offered a cushion.",
+            "If they can find the way, so can you, dear.",
+            "I'm knitting while they work. It's nearly a sleeve.",
+            "It's only fair to test it on somebody first. Like soup.",
+        ],
+        "repair": [
+            "A clue came back with a note on it. Quite right, too.",
+            "Nothing a needle and thread won't fix.",
+            "I was a little too clever there. It happens to the best of us.",
+            "I've unpicked that bit. It'll sit much better now.",
+            "They were very polite about it, I must say.",
+            "A fresh cup, and another try.",
+        ],
+        "paint": [
+            "It all holds together. Out come the paints.",
+            "There's yellow on my slippers already.",
+            "I do love this part. Everything smells of turpentine.",
+            "The pictures are drying by the window.",
+            "I asked for a cat in one of them. I don't think they heard me.",
+            "Just the last few touches, dear. Have you got your coat?",
+        ],
         "done": ["All wrapped up for you, detective. I do know who did it, but I promised."],
         "unfair": [
             "None of my three drafts was fair, and you deserve better. I've put it out with the recycling."
@@ -34,18 +102,57 @@ LINES = {
         "credit": ["I've read right through my credit. Do help yourself to a finished case."],
     },
     "noir": {
-        "queued": ["Three files open. Yours waits in the dark with the others."],
+        "queued": [
+            "Three files open. Yours waits in the dark with the others.",
+            "The night is long. So is the queue.",
+            "I wrote your name on a matchbook. I'll get to it.",
+            "There's a chair by the door. The last fellow left it warm.",
+            "Everybody wants a crime. Nobody wants to wait for one.",
+            "The phone rang twice. I let it. I've got your case.",
+        ],
         "research": [
             "Five places. One thief. The coffee was cold when I started.",
             "Every page has a story. Most of them want me to accept cookies.",
+            "I followed a footnote into a bad part of the internet.",
+            "The streetlight flickers. I read on.",
+            "Another town, another tab. They all look the same after midnight.",
+            "The facts don't talk. You have to buy them a drink first.",
         ],
         "check": ["The checkers took the file. They didn't look up."],
-        "solve": ["They put another AI on it. It asked for the light on."],
-        "repair": ["A clue didn't hold. They never do, the first time. Back to it."],
-        "paint": ["The story stands. Somebody has to paint the scene."],
+        "solve": [
+            "They put another AI on it. It asked for the light on.",
+            "It walked in cold. No name, no answer, just my word.",
+            "I watch it through the blinds. It hasn't blinked.",
+            "If there's a hole in my story, this one will find it.",
+            "It's turning the pages slowly. I don't like slowly.",
+            "It wants the truth. I only gave it clues.",
+        ],
+        "repair": [
+            "A clue didn't hold. They never do, the first time. Back to it.",
+            "I tore out the page. The next one was worse. I kept going.",
+            "Somebody talked too vaguely. It was me.",
+            "The story had a limp. I'm setting the bone.",
+            "One bad line can hang a whole case.",
+            "The typewriter and I aren't speaking. We're working.",
+        ],
+        "paint": [
+            "The story stands. Somebody has to paint the scene.",
+            "They're mixing a blue for the shadows. A lot of it.",
+            "The painter doesn't ask questions. I like that in a painter.",
+            "Wet paint and rain. Only one of them dries.",
+            "Red for the bag. There's always a bag.",
+            "The ink is dry. The paint is thinking about it.",
+        ],
         "done": ["It's on your desk, detective. I know the name. You won't get it from me."],
         "unfair": ["Three drafts. All crooked. I burned them."],
         "error": ["The line went dead. Try again in a while."],
         "credit": ["My credit's gone. The finished cases are in the drawer. Take one."],
     },
 }
+
+
+def remark(mood, step, case_id, since, now):
+    """The line for this moment. Worked out from the time, so a reload or a restart changes nothing."""
+    lines = LINES[mood][step]
+    order = random.Random(f"{case_id} {since}").sample(lines, len(lines))
+    return order[int((now - since) // HOLD) % len(lines)]

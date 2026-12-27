@@ -98,7 +98,7 @@ Two parts need explaining:
 
 The server uses only Python's standard library. The cases and the queue are plain files. With one machine and at most 13 open orders, that is enough.
 
-**The one database** is `prototype/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
+**The one database** is `game/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
 
 ```sql
 CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
@@ -297,6 +297,8 @@ sequenceDiagram
 ```
 
 **Why stories survive.** nod is not part of the deploy, so it keeps writing. The queue, cases, `cases.db` and pictures are never deleted, and the restarted game picks them up as in section 4. The trial copy runs in its own folder, so it cannot touch the live queue.
+
+**The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
 
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story.
 

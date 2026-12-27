@@ -29,7 +29,7 @@ test("a shared link has a title, a text and a picture", async ({ page }) => {
     const picture = new URL(await meta("og:image")); // other sites only follow a full address
     expect(picture.protocol).toBe("https:");
     const size = await page.evaluate(async (src) => {
-      const image = document.createElement("img");
+      const image = globalThis.document.createElement("img");
       image.src = src;
       await image.decode();
       return [image.naturalWidth, image.naturalHeight];

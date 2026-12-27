@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test as base } from "@playwright/test";
 
 // Every test fails on a console error, a script error, a failed request, or a request to anywhere but the test server.
@@ -85,6 +86,15 @@ test("the offline game can be played from start to finish", async ({ page }) => 
   await playToTheEnd(page);
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0); // a file has no address to share
+});
+
+test("the offline game holds the portraits of its own suspects only", () => {
+  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8").match(/"thief-[a-z]+"(?=: "data:)/g);
+  const cases = new URL("../../game/cases/", import.meta.url);
+  const made = readdirSync(cases).filter((name) => name.endsWith(".json")).flatMap((name) => JSON.parse(readFileSync(new URL(name, cases), "utf8")).suspects);
+  const ids = [...new Set(made.map((one) => one.id))];
+  expect(ids.length).toBeLessThan(20); // else this test proves nothing
+  expect(packed.sort()).toEqual(ids.map((id) => `"thief-${id}"`).sort());
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -746,4 +756,95 @@ test("the game works when the browser blocks storage", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }));
   await page.goto("/");
   await expect(play(page)).toBeVisible();
+});
+
+// A twist is shown before the chase, and the liar only after it. SHOTS=folder also saves pictures.
+for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "until the very last stop"], ["classic", "every witness tells the truth"], [undefined, ""]]) {
+  test(`a case with ${twist ? "the twist " + twist : "no twist"} says so, and only a liar is explained at the end`, async ({ page }, info) => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const [sample] = await (await page.request.get("/api/cases")).json();
+    const thief = sample.suspects.find((one) => one.id === sample.thief);
+    const other = sample.suspects.find((one) => one.hair !== thief.hair);
+    const liar = sample.cities[0].witnesses.find((one) => one.kind === "person");
+    if (twist === "liar") Object.assign(liar, { trait: "hair", lie: other.hair, says: `Lovely ${other.hair} hair, in all this wind.` });
+    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, twist, order: { who: "link" } } }));
+    const shot = async (name, width) => {
+      if (!process.env.SHOTS || info.project.name !== "chromium") return;
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.screenshot({ path: `${process.env.SHOTS}/twist-${twist || "none"}-${name}-${width}.png` });
+    };
+    const shots = async (name) => { await shot(name, 390); await shot(name, 1280); };
+
+    await page.goto("/#" + id);
+    const take = page.getByRole("button", { name: "Take the case" });
+    await expect(take).toBeVisible();
+    if (twist) await expect(page.locator(".title-words")).toContainText(says);
+    else await expect(page.locator(".title-words p")).toHaveCount(3);
+    await shots("briefing");
+    await take.click();
+    for (const next of sample.cities.slice(1)) {
+      await page.locator(".board li button", { hasText: next.name }).click();
+      await page.getByRole("button", { name: "Skip" }).click();
+    }
+    await expect(page.getByText("Who lied?")).toHaveCount(0);
+    await page.getByRole("button", { name: "Make the arrest" }).click();
+    if (twist) await expect(page.locator("#files")).toContainText(says);
+    await shots("files");
+    await page.getByRole("radio", { name: thief.name }).check();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Arrest " + thief.name }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Case closed" })).toBeVisible();
+    await expect(page.getByText("Who lied? " + liar.role)).toHaveCount(twist === "liar" ? 1 : 0);
+    await shots("ending");
+  });
+}
+
+// Set SHOTS to a folder to also save pictures.
+test("a new Mumbai case shows its own five suspects, each with a portrait", async ({ page }, info) => {
+  const id = "00000000-0000-4000-8000-000000000002";
+  const five = [
+    ["haroon", "Haroon Attarwala", "silver", "opera", "pastries", "red scarf", "Can name any hotel by the smell of its lobby."],
+    ["omkar", "Omkar Velankar", "black", "opera", "pastries", "bow tie", "Once returned a stolen sofa because the stairs were hard work."],
+    ["perin", "Perin Ghadiali", "silver", "sailing", "pastries", "round glasses", "Repairs clocks and is late for everything."],
+    ["meenal", "Meenal Karkera", "black", "knitting", "popcorn", "red scarf", "Reads the terms and conditions for fun, then finds the gap in them."],
+    ["evaristo", "Evaristo Luz", "silver", "knitting", "popcorn", "bow tie", "Has given the same farewell speech in nine cities."],
+  ].map(([key, name, hair, hobby, food, accessory, blurb]) => ({ id: key, name, hair, hobby, food, accessory, blurb }));
+  const made = await (await page.request.get("/api/cases")).json();
+  const sample = { ...made.find((one) => one.cities[0].country === "Mumbai"), id, suspects: five, thief: "haroon", twist: "classic",
+    win: "The bag is found before the last train.", order: { who: "link" } };
+  await page.route("**/api/case/*", (route) => route.fulfill({ json: sample }));
+  const shots = async (name) => {
+    if (!process.env.SHOTS || info.project.name !== "chromium") return;
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.screenshot({ path: `${process.env.SHOTS}/roster-${name}-${width}.png` });
+    }
+  };
+  const drawn = (image) => expect.poll(() => image.evaluate((one) => one.naturalWidth)).toBe(600);
+
+  await page.goto("/#" + id);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const next of sample.cities.slice(1)) {
+    await page.locator(".board li button", { hasText: next.name }).click();
+    await page.getByRole("button", { name: "Skip" }).click();
+  }
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  const cards = page.locator("#files .suspect");
+  await expect(cards).toHaveCount(5);
+  for (const one of five) {
+    const card = cards.filter({ hasText: one.name });
+    await expect(card).toContainText(one.blurb);
+    await card.scrollIntoViewIfNeeded();
+    await drawn(card.locator("img"));
+  }
+  await cards.first().scrollIntoViewIfNeeded();
+  await shots("files");
+  await page.getByRole("radio", { name: "Haroon Attarwala" }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator(".warrant")).toContainText("Haroon Attarwala");
+  await shots("warrant");
+  await page.getByRole("button", { name: "Arrest Haroon Attarwala" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Case closed" })).toBeVisible();
+  await drawn(page.getByRole("img", { name: "Portrait of Haroon Attarwala" }));
+  await shots("ending");
 });

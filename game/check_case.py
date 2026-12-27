@@ -6,14 +6,10 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from cast import PEOPLE
+
 TRAITS = ["hair", "hobby", "food", "accessory"]
-GANG = {
-    "ines": ["Ines Quill", "silver", "chess", "pickles", "green gloves"],
-    "bruno": ["Bruno Vantage", "black", "chess", "pastries", "red scarf"],
-    "odette": ["Odette Marlow", "red", "opera", "pickles", "green gloves"],
-    "casper": ["Casper Dray", "silver", "sailing", "chillies", "red scarf"],
-    "mina": ["Mina Farrow", "black", "opera", "chillies", "round glasses"],
-}
+TWISTS = ["classic", "late", "liar"]  # cases from before there were twists have none
 # Extra giveaways where the plain name and country check is not enough. Optional per city.
 GIVEAWAYS = {
     "budapest": r"budapest|\bbuda\b|\bpest\b|hungar|magyar",
@@ -21,6 +17,16 @@ GIVEAWAYS = {
     "nairobi": r"nairobi|kenya",
     "kyoto": r"kyoto|japan",
 }
+
+
+# Only the game says whether anyone lies. The brief lists the same words. A beach to lie on is fine.
+LIE_WORDS = [
+    *("liar", "liars", "lied", "told a lie", "tells a lie", "tell lies", "tells lies", "told lies"),
+    *("telling lies", "lie to you", "lies to you", "lying to you", "someone is lying"),
+    *("somebody is lying", "witness is lying", "witness lies", "them is lying", "them lies"),
+    *("tell the truth", "tells the truth", "telling the truth", "told the truth"),
+]
+ABOUT_LIES = re.compile(rf"\b({'|'.join(LIE_WORDS)})\b", re.I)
 
 
 class Broken(Exception):
@@ -56,6 +62,10 @@ def person(city):
     return [w for w in city["witnesses"] if w["kind"] == "person"]
 
 
+def liars(c):
+    return [w for city in c["cities"] for w in city["witnesses"] if "lie" in w]
+
+
 def thief(c):
     return next((s for s in c["suspects"] if s["id"] == c["thief"]), None)
 
@@ -65,10 +75,57 @@ def legs(c):
     return list(zip(c["cities"][:4], c["cities"][1:], strict=False))
 
 
-def matching(c, clues):
-    return [
-        s["id"] for s in c["suspects"] if all(s[w["trait"]] == thief(c)[w["trait"]] for w in clues)
-    ]
+def claims(c, witnesses):
+    """What they say about the thief, as (trait, value). Only a liar has a `lie`."""
+    return [(w["trait"], w.get("lie", thief(c)[w["trait"]])) for w in witnesses]
+
+
+def fitting(suspects, clues, wrong=0):
+    """Ids of the suspects for whom exactly this many clues are wrong."""
+    return [s["id"] for s in suspects if sum(s[t] != value for t, value in clues) == wrong]
+
+
+def unproved(suspects, guilty, twist, early, last):
+    """Why the clues do not settle the case the way the twist promises, or None. Early means the first four cities."""
+    clues = [*early, *last]
+    if twist == "liar":
+        if fits := fitting(suspects, clues):
+            return f"nobody seems to lie, all person clues fit {', '.join(fits)}"
+        left = fitting(suspects, clues, wrong=1)  # each suspect left means one possible liar
+    elif twist == "late":
+        if len(fitting(suspects, early)) < 2:
+            return "the person clues settle the case before the last city"
+        left = fitting(suspects, clues)
+    else:
+        left = fitting(suspects, early)
+    return None if left == [guilty] else f"the person clues together leave: {', '.join(left)}"
+
+
+def in_words(trait, value):
+    return f"{value} hair" if trait == "hair" else value
+
+
+def tells(trait, value, says):
+    """Whether a person clue says this. "Their hair is black" is fine, but a silver coin is no clue about hair."""
+    word = value.replace("chillies", "chilli")
+    pattern = rf"hair[^.!?]*{word}|{word}[^.!?]*hair" if trait == "hair" else word
+    return re.search(pattern, says, re.I)
+
+
+HAIR = "hair(ed)?|curls|locks|beard|moustache|ponytail|braids?|plaits?|fringe"
+
+
+def shows(trait, value, says):
+    """Stricter, for texts that should not say it: black sand is not black hair, and an operator is not an opera."""
+    word = value.replace("chillies", "chilli(es)?").replace("blond", "blonde?")
+    pattern = rf"{word}[ -]({HAIR})|hair (is|was) {word}" if trait == "hair" else word
+    return re.search(rf"\b({pattern})\b", says, re.I)
+
+
+def hints(c, says, allowed=()):
+    """The suspects' traits this text mentions, except the allowed values."""
+    traits = {(t, s[t]) for s in c["suspects"] for t in TRAITS if s[t] not in allowed}
+    return ", ".join(sorted(in_words(*trait) for trait in traits if shows(*trait, says)))
 
 
 def balance(c):
@@ -98,15 +155,20 @@ def fixed_values_and_texts(c):
     need(sentences(c["briefing"]) in (2, 3), "briefing: 2 or 3 sentences")
     for key in ("win", "lose", "wrongWarrant"):
         need(sentences(c[key]) in (1, 2, 3), f"{key}: too long")
+    need(c.get("twist") in (None, *TWISTS), "unknown twist")
+    if c.get("twist"):
+        for key in ("briefing", "win", "lose", "wrongWarrant"):
+            need(not ABOUT_LIES.search(c[key]), f"{key}: must not say who lies or tells the truth")
 
 
 def gang_matches_the_contract(c):
-    need(len(c["suspects"]) == 5, "five suspects")
-    need(
-        {s["id"]: [s["name"], *(s[t] for t in TRAITS)] for s in c["suspects"]} == GANG,
-        "suspects must copy the gang table exactly",
-    )
+    need(len(c["suspects"]) == len({s["id"] for s in c["suspects"]}) == 5, "five suspects")
     for s in c["suspects"]:
+        known = PEOPLE.get(s["id"], {})
+        need(
+            all(s[key] == known.get(key) for key in ("name", *TRAITS)),
+            "suspects must copy the gang table exactly",
+        )
         text(s["blurb"], f"{s['id']} blurb")
 
 
@@ -148,8 +210,16 @@ def no_decoy_twice_and_no_text_gives_the_thief_away(c):
     ]
     need(len(set(decoys)) == len(decoys), "a decoy city is used twice")
     for key in ("briefing", "lose", "wrongWarrant"):
-        for name in thief(c)["name"].split(" ") + [thief(c)[t] for t in TRAITS]:
+        for name in thief(c)["name"].split(" ") + [thief(c)[t] for t in TRAITS if t != "hair"]:
             need(not mentions(name, c[key]), f"{key} mentions the thief: {name}")
+        hair = thief(c)["hair"]  # a silver compass may be stolen
+        need(not shows("hair", hair, c[key]), f"{key} mentions the thief: {hair} hair")
+    for w in liars(c):
+        for key in ("briefing", "win", "lose", "wrongWarrant"):
+            need(
+                not shows(w["trait"], w["lie"], c[key]),
+                f"{key} mentions what the liar said: {w['lie']}",
+            )
 
 
 def clue_counts(c):
@@ -173,12 +243,19 @@ def three_flights_per_leg_exactly_one_correct(c):
                 need(f["name"] == following["name"], f"{name}: flight name matches the city")
                 need("wrongLine" not in f, f"{name}: correct flight has a wrongLine")
             else:
-                need(f["to"] not in route, f"{name}: decoy {f['to']} is on the route")
+                need(
+                    f["to"] not in route,
+                    f"{name}: the wrong option {f['name']} is itself one of the five stops. "
+                    "Replace it with a place that is not a stop anywhere in this case",
+                )
                 text(f["wrongLine"], f"{name} to {f['to']} wrongLine")
     need(c["cities"][4]["flights"] == [], "the last city has no flights")
 
 
 def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
+    at_home = (
+        len({city["country"] for city in c["cities"]}) == 1
+    )  # Berlin is no secret in a Berlin chase
     for city, following in legs(c):
         for w in city["witnesses"]:
             where = f"{city['id']} {w['role']}"
@@ -189,7 +266,7 @@ def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
                 )
             for name in [
                 following["name"],
-                following["country"],
+                *([] if at_home else [following["country"]]),
                 *(f["name"] for f in city["flights"]),
             ]:
                 need(name.lower() not in w["says"].lower(), f"{where}: names {name}")
@@ -197,27 +274,60 @@ def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
 
 def person_clues_agree_with_the_gang_table(c):
     guilty = thief(c)
+    # With a late answer or a liar, a second trait in one clue or a trait from another witness would spoil the proof.
+    # In a classic those must only be true, because the briefing says that every witness tells the truth.
+    twist = c.get("twist")
+    allowed = [guilty[t] for t in TRAITS] if twist == "classic" else []
     for city in c["cities"]:
         for w in person(city):
-            said, where, trait = w["says"].lower(), f"{city['id']} {w['role']}", guilty[w["trait"]]
-            need(trait.replace("chillies", "chilli") in said, f"{where}: does not mention {trait}")
-            # Drop the true trait first: "red scarf" is not a mention of red hair.
-            rest = said.replace(trait, "")
+            said, where = w["says"].lower(), f"{city['id']} {w['role']}"
+            [(field, trait)] = claims(c, [w])
+            stem = trait.replace("chillies", "chilli")
+            need(stem in said, f"{where}: does not mention {trait}")
+            if twist and field == "hair":  # a silver coin is no clue about hair
+                need(tells(field, trait, said), f"{where}: does not mention {trait} hair")
+            # Drop the clue's own trait first: "red scarf" is not a mention of red hair.
+            rest = said.replace(stem, "")
             for s in c["suspects"]:
                 for t in TRAITS:
+                    if twist and t == "hair":
+                        continue  # hints() below looks for hair, so a black coffee is fine
                     need(s[t] == guilty[t] or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
+            if twist:
+                also = hints(c, rest, allowed)
+                need(not also, f"{where}: mentions {also}")
             need(
                 not re.search(r"\b(he|she|him|her|his|hers|man|woman|lady|gentleman)\b", said),
                 f"{where}: gender is not a contract clue",
             )
+        for text in (city["arrival"], *(f"{w['role']}: {w['says']}" for w in city["witnesses"])):
+            need(
+                not twist or not ABOUT_LIES.search(text),
+                f"{city['id']}: nobody may say who lies or tells the truth: {text}",
+            )
+        for w in place(city) if twist else []:
+            also = hints(c, w["says"], allowed)
+            need(not also, f"{city['id']} {w['role']}: only person clues may mention {also}")
 
 
 def person_clues_leave_one_suspect_together_never_alone(c):
-    clues = [w for city in c["cities"][:4] for w in person(city)]
-    left = matching(c, clues)
-    need(left == [c["thief"]], f"the person clues together leave: {', '.join(left)}")
-    for w in clues:
-        need(len(matching(c, [w])) > 1, f"{w['role']}: settles the case alone")
+    early = [w for city in c["cities"][:4] for w in person(city)]
+    last, twist = person(c["cities"][4]), c.get("twist")
+    need(
+        len(liars(c)) == (twist == "liar"), "one witness lies in a liar case, and nobody elsewhere"
+    )
+    for w in liars(c):
+        need(w["kind"] == "person", f"{w['role']}: nobody lies about places")
+        need(
+            w["lie"] in [s[w["trait"]] for s in c["suspects"]],
+            f"{w['role']}: no suspect has {w['lie']}",
+        )
+    problem = unproved(c["suspects"], c["thief"], twist, claims(c, early), claims(c, last))
+    need(not problem, problem)
+    for w in early:
+        need(
+            len(fitting(c["suspects"], claims(c, [w]))) > 1, f"{w['role']}: settles the case alone"
+        )
 
 
 def time_balance_every_witness_asked(c):

@@ -1,22 +1,20 @@
 Please research and write one case for my browser game, and save it as `{{FILE}}` in your workspace. In the game a detective follows a thief across five cities by working out clues. You choose the stolen object (an invented one is fine) and the five cities. Work through it to the end without checking back with me. Don't sign in to anything, post anything or contact anyone; only read public web pages.
 
 THE THIEF IS: {{THIEF}}
+
+THE PERSON CLUES (already decided and proved fair, so copy trait and value exactly):
+{{CLUES}}
 {{THEME}}
 {{WISH}}
 
 DO NOT REUSE these cities, as stops or as decoys: {{CITIES}}.
 DO NOT REUSE these stolen objects: {{STOLEN}}.
 
-THE GANG (copy these exactly into `suspects`, adding a one-line `blurb` for each):
-ines, Ines Quill: hair silver, hobby chess, food pickles, accessory green gloves
-bruno, Bruno Vantage: hair black, hobby chess, food pastries, accessory red scarf
-odette, Odette Marlow: hair red, hobby opera, food pickles, accessory green gloves
-casper, Casper Dray: hair silver, hobby sailing, food chillies, accessory red scarf
-mina, Mina Farrow: hair black, hobby opera, food chillies, accessory round glasses
+THE GANG (for your clues only. The game adds them to the file itself, so leave `suspects` out)
+{{GANG}}
 
 JSON SHAPE
 { "title", "stolen", "briefing" (2 or 3 short sentences), "startHour": 9, "startDay": "Tuesday", "hoursAllowed": 128, "thief": suspect id,
-  "suspects": [{ "id","name","hair","hobby","food","accessory","blurb" }],
   "cities": [ five, in route order: { "id" (lowercase letters only), "name", "country", "arrival" (exactly one sentence),
      "scene" (one sentence for an illustrator: the city's most recognisable landmark and setting, no signs or writing),
      "witnesses": exactly 3 of { "role", "hours" (2 to 4), "says" (under 30 words), "kind": "place" or "person", "trait" (person clues only: hair, hobby, food or accessory) },
@@ -26,11 +24,11 @@ JSON SHAPE
   "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. It is only about your research, never about the puzzle: no clues, witnesses, suspects or decoys. It must not name or hint at the thief, any stop or any route option) }
 
 CLUE RULES
-1. Cities 1 to 4 each have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by, at least one a `person` clue.
+1. Cities 1 to 4 each have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by: one `person` clue and two that say nothing about the thief's looks or tastes, with `kind` set to "place".
 2. The two place clues together must fit exactly one of the three flights. Each decoy city must fit ONE of the two clues and be clearly ruled out by the other. No borderline cases.
 3. Never name the next city, its country, its people or any flight option in a clue, and don't mention its most famous landmark.
 4. Each place clue must state a definite fact that is true of the next stop. A question such as "which district is it in?" says nothing and is not a clue. Clues should be things a curious adult can reason about: food, currency, geography, transport, customs, history, crafts, animals, weather. Use each kind of fact only once in the whole case: if one leg uses the official language, no other leg may. Never use the same decoy city twice.
-5. A person clue must contain the thief's trait value word for word (for example "pickles" or "red scarf"), and no other suspect's value for any trait. The person clues in cities 1 to 4 must together leave exactly one suspect, but no single clue may identify the thief alone, so never use a trait value that only one suspect has. Refer to the thief as "they".
+5. Each city has exactly one person clue. It must contain the value from the list above word for word (for example "pickles", "red scarf" or "silver hair"), and no other hair, hobby, food or accessory from the gang table. No other witness may mention any of those. If a value is not the thief's own, write that witness as calmly as the others. Nobody in the case, and no text in the file, may say or hint that somebody lies, is mistaken or tells the truth, so never use these words anywhere in the file: {{LIES}}. "Lying on a beach" is fine. Refer to the thief as "they".
 6. Witnesses are ordinary people with some personality and dry humour. They report what the thief said, bought or did, which lets the player work out the place. They never recite a fact about it. No jokes at a culture's expense. Match this tone, but do not reuse these lines:
    "They wanted altitude sickness tablets. Said their next city sits more than two kilometres up."
    "They practised keeping to the left. In my car. On our roads. I have aged."
@@ -38,6 +36,7 @@ CLUE RULES
 7. Every place clue must rest on a fact you confirmed on a page you actually opened. Put that fact, in your own words, and that page's https URL in `learned` for the city where the clue is given. Check the decoys on real pages too.
 8. A `wrongLine` is one or two sentences that say which clue fitted and which one did not.
 
-9. `briefing`, `lose` and `wrongWarrant` must not name the thief or mention any of their traits. Write to the player as "you".
+9. `win` must not mention a hair, hobby, food or accessory that is not the thief's own. `briefing`, `lose` and `wrongWarrant` must not name the thief or mention any of their traits. Write to the player as "you".
 
+{{LESSONS}}
 No em dashes or en dashes anywhere. Reply in one line when the file is saved.

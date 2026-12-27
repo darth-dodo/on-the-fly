@@ -1,0 +1,392 @@
+{
+  "title": "The Tidewater Sextant",
+  "stolen": "The Tidewater Sextant",
+  "briefing": "The Tidewater Sextant vanished from a Ghent harbour office overnight. Follow the thief across Europe, one train or flight at a time, and read every witness with care.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "lourdes",
+  "cities": [
+    {
+      "id": "ghent",
+      "name": "Ghent",
+      "country": "Belgium",
+      "arrival": "The rain came down on the canal as you stepped off the train, and the sextant's trail went cold at the harbour office.",
+      "scene": "A row of tall gabled houses lines a canal, with a bell tower rising above the old rooftops.",
+      "witnesses": [
+        {
+          "role": "Ticket clerk",
+          "hours": 2,
+          "says": "They bought a ticket and asked whether the next stop takes euros. I said yes, and they looked disappointed in a very organised way.",
+          "kind": "place"
+        },
+        {
+          "role": "Map seller",
+          "hours": 3,
+          "says": "They circled a spot on my map where two rivers meet, then drew a small arrow at it and walked off without paying for the map.",
+          "kind": "place"
+        },
+        {
+          "role": "Canal boat guide",
+          "hours": 2,
+          "says": "They spent the whole tour talking about sailing lessons they never took. I said the canal does not get much wind. They agreed, rather quickly.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "lyon",
+          "name": "Lyon",
+          "hours": 9
+        },
+        {
+          "to": "zurich",
+          "name": "Zurich",
+          "hours": 18,
+          "wrongLine": "The euro clue fits Lyon and Munich, but not Zurich, since Zurich uses the Swiss franc. The river clue fits Lyon and Zurich, but not Munich."
+        },
+        {
+          "to": "munich",
+          "name": "Munich",
+          "hours": 14,
+          "wrongLine": "The euro clue fits Lyon and Munich, since Germany uses the euro. The river clue fits Lyon and Zurich, but not Munich, so Munich is the wrong stop."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lyon is in France, where the euro is the currency.",
+          "url": "https://en.wikipedia.org/wiki/Euro"
+        },
+        {
+          "fact": "Lyon is at the confluence of the rivers Rhone and Saone.",
+          "url": "https://en.wikipedia.org/wiki/Lyon"
+        },
+        {
+          "fact": "Zurich sits where the Sihl flows into the Limmat, so two rivers meet there.",
+          "url": "https://en.wikipedia.org/wiki/Sihl"
+        },
+        {
+          "fact": "Zurich is in Switzerland, which uses the Swiss franc.",
+          "url": "https://en.wikipedia.org/wiki/Swiss_franc"
+        },
+        {
+          "fact": "Germany is one of the countries that uses the euro.",
+          "url": "https://en.wikipedia.org/wiki/Euro"
+        }
+      ]
+    },
+    {
+      "id": "lyon",
+      "name": "Lyon",
+      "country": "France",
+      "arrival": "The train slid into the station under a glass roof, and the sextant had been seen on the platform.",
+      "scene": "A wide river bends past a hill crowned with a white basilica, with old houses stacked along the water.",
+      "witnesses": [
+        {
+          "role": "Baker at the station",
+          "hours": 3,
+          "says": "They bought a paper bag and asked if the next stop speaks French. I said it does, and they nodded like someone who had been told the weather.",
+          "kind": "place"
+        },
+        {
+          "role": "Newspaper seller",
+          "hours": 2,
+          "says": "They asked whether the next city is one of the four main UN office sites. I said it is, and they looked pleased, which made me suspicious.",
+          "kind": "place"
+        },
+        {
+          "role": "Kiosk attendant",
+          "hours": 2,
+          "says": "They bought popcorn at my kiosk and offered me some. I took it, because you do not refuse popcorn from a thief.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "geneva",
+          "name": "Geneva",
+          "hours": 8
+        },
+        {
+          "to": "vienna",
+          "name": "Vienna",
+          "hours": 14,
+          "wrongLine": "The UN office clue fits Geneva and Vienna, but the French clue does not fit Vienna. The French clue fits Geneva and Lausanne."
+        },
+        {
+          "to": "lausanne",
+          "name": "Lausanne",
+          "hours": 12,
+          "wrongLine": "The French clue fits Geneva and Lausanne, but Lausanne has no UN office, so it fails the UN office clue. Geneva fits both."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Geneva is the most populous city in French-speaking Romandy.",
+          "url": "https://en.wikipedia.org/wiki/Geneva"
+        },
+        {
+          "fact": "The United Nations Office at Geneva is one of the four major UN offices.",
+          "url": "https://en.wikipedia.org/wiki/United_Nations_Office_at_Geneva"
+        },
+        {
+          "fact": "The United Nations Office at Vienna is one of the four major UN office sites.",
+          "url": "https://en.wikipedia.org/wiki/United_Nations_Office_at_Vienna"
+        },
+        {
+          "fact": "Lausanne is the capital of the French-speaking canton of Vaud.",
+          "url": "https://en.wikipedia.org/wiki/Lausanne"
+        }
+      ]
+    },
+    {
+      "id": "geneva",
+      "name": "Geneva",
+      "country": "Switzerland",
+      "arrival": "The lake was flat and grey, and the sextant's trail led you to the water's edge.",
+      "scene": "A tall fountain shoots into the air above a wide blue lake, with a row of bridges behind it.",
+      "witnesses": [
+        {
+          "role": "Tram conductor",
+          "hours": 2,
+          "says": "They wanted a room with a lake view at their next stop and turned down anything else. I said that town has plenty, and they seemed pleased.",
+          "kind": "place"
+        },
+        {
+          "role": "Coin counter",
+          "hours": 3,
+          "says": "They paid for their tram ticket in coins and asked whether the next stop takes the franc. I said yes, and they counted the change twice.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 2,
+          "says": "They wore a bow tie on the train, which I found very confident of them.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "lucerne",
+          "name": "Lucerne",
+          "hours": 11
+        },
+        {
+          "to": "como",
+          "name": "Como",
+          "hours": 14,
+          "wrongLine": "The lake clue fits Lucerne, Como and Konstanz, but Como uses the euro, so it fails the Swiss franc clue. Only Lucerne fits both."
+        },
+        {
+          "to": "konstanz",
+          "name": "Konstanz",
+          "hours": 14,
+          "wrongLine": "The lake clue fits Lucerne, Como and Konstanz, but Konstanz uses the euro, so it fails the Swiss franc clue. Only Lucerne fits both."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lake Como lies in Lombardy, Italy, and is the third-largest lake in Italy.",
+          "url": "https://en.wikipedia.org/wiki/Lake_Como"
+        },
+        {
+          "fact": "Konstanz lies on Upper Lake Constance in Germany.",
+          "url": "https://en.wikipedia.org/wiki/Konstanz"
+        },
+        {
+          "fact": "Lucerne is a city in central Switzerland.",
+          "url": "https://en.wikipedia.org/wiki/Lucerne"
+        },
+        {
+          "fact": "The Swiss franc is the currency of Switzerland.",
+          "url": "https://en.wikipedia.org/wiki/Swiss_franc"
+        },
+        {
+          "fact": "Lucerne lies on the shore of Lake Lucerne.",
+          "url": "https://en.wikipedia.org/wiki/Lake_Lucerne"
+        }
+      ]
+    },
+    {
+      "id": "lucerne",
+      "name": "Lucerne",
+      "country": "Switzerland",
+      "arrival": "The mountains stood over the lake like unpaid debts, and the sextant's trail ran east out of the station.",
+      "scene": "A covered wooden footbridge with painted panels crosses a river beside a lake ringed by mountains.",
+      "witnesses": [
+        {
+          "role": "Hotel clerk",
+          "hours": 3,
+          "says": "They had me book them a room in the old town of their next stop, with a second key. I said one key per room, and they seemed to find that reassuring.",
+          "kind": "place"
+        },
+        {
+          "role": "Shop assistant",
+          "hours": 2,
+          "says": "They asked for a bag of popcorn and then asked for it with cheese. I refused, but they paid anyway.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 4,
+          "says": "They asked which river runs through the next stop, and whether it is the Salzach. I said it is, and they seemed pleased to have guessed right.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "salzburg",
+          "name": "Salzburg",
+          "hours": 10
+        },
+        {
+          "to": "innsbruck",
+          "name": "Innsbruck",
+          "hours": 14,
+          "wrongLine": "The old town clue fits Salzburg, Innsbruck and Basel, but Innsbruck is on the River Inn, not the Salzach, so it fails the river clue. Only Salzburg fits both."
+        },
+        {
+          "to": "basel",
+          "name": "Basel",
+          "hours": 12,
+          "wrongLine": "The old town clue fits Salzburg, Innsbruck and Basel, but Basel is on the Rhine, not the Salzach, so it fails the river clue. Only Salzburg fits both."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Salzburg has a historic centre, the Altstadt, known for its Baroque architecture.",
+          "url": "https://en.wikipedia.org/wiki/Salzburg"
+        },
+        {
+          "fact": "Innsbruck has an Old Town, called the Altstadt.",
+          "url": "https://en.wikipedia.org/wiki/Innsbruck"
+        },
+        {
+          "fact": "Basel has an Old Town, the Altstadt, that is part of its heritage sites.",
+          "url": "https://en.wikipedia.org/wiki/Basel"
+        },
+        {
+          "fact": "Salzburg lies on the Salzach River at the foot of the Alps.",
+          "url": "https://en.wikipedia.org/wiki/Salzburg"
+        },
+        {
+          "fact": "Innsbruck is located on the River Inn.",
+          "url": "https://en.wikipedia.org/wiki/Innsbruck"
+        },
+        {
+          "fact": "Basel is a city on the river Rhine.",
+          "url": "https://en.wikipedia.org/wiki/Basel"
+        },
+        {
+          "fact": "Lucerne is a city in central Switzerland.",
+          "url": "https://en.wikipedia.org/wiki/Lucerne"
+        }
+      ]
+    },
+    {
+      "id": "salzburg",
+      "name": "Salzburg",
+      "country": "Austria",
+      "arrival": "The old town was full of church bells and tourists, and the sextant's trail ended under a clock.",
+      "scene": "A hilltop fortress overlooks a river and a historic old town of domes and narrow streets.",
+      "witnesses": [
+        {
+          "role": "Bakery assistant",
+          "hours": 3,
+          "says": "They asked where to find a bench with a view of the river, and then they asked for a second cake, which I found rude but also a little brave.",
+          "kind": "place"
+        },
+        {
+          "role": "Concierge",
+          "hours": 2,
+          "says": "They wanted pickles with everything and kept saying the station was close. I said the station is always close here, which seemed to cheer them up.",
+          "kind": "person",
+          "trait": "food",
+          "lie": "pickles"
+        },
+        {
+          "role": "Museum guard",
+          "hours": 4,
+          "says": "They asked how long the walk to the old composer's house would take. I said ten minutes if you do not stop to look at everything, and they laughed.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Salzburg is the fourth-largest city in Austria.",
+          "url": "https://en.wikipedia.org/wiki/Salzburg"
+        },
+        {
+          "fact": "Wolfgang Amadeus Mozart was a Classical composer.",
+          "url": "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart"
+        }
+      ]
+    }
+  ],
+  "win": "You find the Tidewater Sextant in the last room, still smelling of salt, and the thief is not too hard to read once you see the pattern.",
+  "lose": "The thief slips out of the old town with the sextant, and you are left with only a train timetable and a lot of questions.",
+  "wrongWarrant": "The warrant is for the wrong person, and the bureau will be asking you to explain yourself in a very long meeting.",
+  "note": null,
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    }
+  ],
+  "id": "b6424e9c-999f-4aec-a2e0-50c6148f8f06",
+  "made": 1798399853262,
+  "order": {
+    "place": "world",
+    "loot": "any",
+    "subject": "any",
+    "mood": "noir",
+    "who": "public"
+  }
+}

@@ -1,4 +1,5 @@
 import copy
+import functools
 import gzip
 import json
 import shutil
@@ -23,6 +24,18 @@ from voice import LINES
 GOOD = check_case.load(server.HERE / "case-2.js")
 ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
 
+# What our code would have planned for GOOD.
+PLAN = {
+    "twist": "classic",
+    "thief": GOOD["thief"],
+    "suspects": [s["id"] for s in GOOD["suspects"]],
+    "clues": [
+        [w["trait"], check_case.thief(GOOD)[w["trait"]]]
+        for city in GOOD["cities"]
+        for w in check_case.person(city)
+    ],
+}
+
 
 @pytest.fixture
 def case():
@@ -40,6 +53,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
     monkeypatch.setattr(server, "follow_nod", lambda *_: None)
+    monkeypatch.setattr(server, "new_plan", lambda *_: PLAN)
     monkeypatch.setattr(server, "told", {})
     monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
 
@@ -184,6 +198,7 @@ def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
         f"I like {guilty['food']}.",
         f"I miss {case['cities'][3]['name']}.",
         "I nearly picked Havana.",
+        "A silver spoon turned up.",
         "I was convinced a tea order was a clue. It was just tea.",
         "Two Witnesses kept me up all night.",
         "That tea order was a red herring.",
@@ -315,10 +330,13 @@ def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
     [(name, value) for name, values in server.CHOICES.items() for value in values],
 )
 def test_every_choice_fills_the_brief(choice, value):
-    brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD])
+    brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD], PLAN)
     assert "{{" not in brief
     assert "Havana" in brief  # used cities, decoys included
-    assert f"THE THIEF IS: {GOOD['thief']}" not in brief
+    assert f"THE THIEF IS: {GOOD['thief']}" in brief
+    assert "City 1: the person clue is about hair and says `silver hair`." in brief
+    assert "on purpose" not in brief
+    assert all(f'"{word}"' in brief for word in check_case.LIE_WORDS)
     assert ("Subject: " in brief) == (choice == "subject" and value != "any")
 
 
@@ -956,6 +974,73 @@ def test_every_attempt_is_recorded_with_its_problems():
     assert "   1  five suspects" in said
     assert "world  any  dry  unfair  2  0" in said
     assert "secret" not in said  # the id is the key to a private case
+
+
+def finished(case_id, *problems):
+    records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
+    records.unfair_draft(server.CASES, case_id, problems)
+    records.end(server.CASES, case_id, "unfair")
+
+
+def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
+    brief = functools.partial(server.write_brief, "case-1.json", ORDER, [GOOD], PLAN)
+    both = "Lima: Quito is a decoy, but a solver says it fits both place clues."
+    vague = (
+        'Lima: Quito is the right flight, but a solver says it does not fit this clue: "Secret."'
+    )
+    finished("one", both, vague, vague)
+    records.begin(server.CASES, "unfinished", {**ORDER, "who": "link"})
+    records.unfair_draft(server.CASES, "unfinished", [both])
+    assert "RECENT CASES" not in brief()  # once is no pattern
+    finished("two", both, "something new: nobody has advice for this")
+    finished("three", both, vague)
+    assert records.lessons(server.CASES) == [
+        records.ADVICE["solver: fits both place clues"],
+        records.ADVICE["solver: does not fit this clue"],
+    ]
+    assert "A decoy fitted both clues" in brief()
+    assert "Quito" not in brief()
+    assert "Secret" not in brief()
+    for number in range(20):  # it has learned
+        finished(f"later {number}")
+    assert records.lessons(server.CASES) == []
+
+
+def test_an_outage_is_no_lesson_for_nod(case):
+    silent = server.judge(copy.deepcopy(case), None)
+    for number in range(3):
+        finished(f"silent {number}", *silent)
+        finished(f"down {number}", "stopped: URLError('refused')")
+    assert records.lessons(server.CASES) == []
+    for number in range(3):
+        finished(f"unsaved {number}", "stopped without a file: NotSaved('case-1.json')")
+    assert records.lessons(server.CASES) == [records.ADVICE["stopped without a file"]]
+
+
+def test_advice_belongs_to_a_problem_that_exists():
+    kinds = {check_case.label(rule) for rule in check_case.RULES}
+    kinds |= {f"solver: {said}" for said in records.SOLVER} | {"stopped without a file"}
+    assert set(records.ADVICE) <= kinds
+
+
+def test_a_broken_record_does_not_stop_a_brief():
+    (server.CASES / "attempts.db").write_text("not a database" * 100)
+    assert "RECENT CASES" not in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+
+
+def test_a_worldwide_case_stays_worldwide(monkeypatch):
+    monkeypatch.setattr(server, "solve", lambda _: None)
+    monkeypatch.setattr(server, "judge", lambda *_: [])
+    monkeypatch.setattr(server, "at", lambda _: None)
+    at_home = copy.deepcopy(GOOD)
+    for city in at_home["cities"]:
+        city["country"] = "Berlin"
+    assert any("around the world" in p for p in server.problems_with(copy.deepcopy(at_home), {}))
+    berlin = server.PLACES["berlin"]
+    assert not any("around the world" in p for p in server.problems_with(at_home, berlin))
+    assert "at least four countries" in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    in_berlin = {**ORDER, "place": "berlin"}
+    assert "at least four countries" not in server.write_brief("1", in_berlin, [GOOD], PLAN)
 
 
 def test_a_broken_database_does_not_stop_a_case(case, monkeypatch):

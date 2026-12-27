@@ -25,6 +25,25 @@ SOLVER = (
     "does not fit this clue",
     "fits both place clues",
 )
+# What nod is told about a problem that keeps coming back. Always our own words: a draft holds text from web pages
+# and belongs to a private case, so it must never reach another one.
+ADVICE = {
+    "solver: does not fit this clue": "A clue did not point to the next stop. Rest each one on a fact that is widely "
+    "known about that very stop, and let the witness say it plainly. An old town, a quiet hall or a nice view fits "
+    "anywhere, and a detail that only one web page mentions helps nobody.",
+    "solver: fits both place clues": "A decoy fitted both clues. Before you save, try every decoy against both clues, "
+    "like a player who wants to go there. If you cannot name the fact that rules it out, take another decoy.",
+    "solver: gives the next stop away": "A clue named the next stop, its country or its people. Do not do "
+    "that in any form, not even as an adjective.",
+    "route arrivals and witnesses": "A witness talked too long, or a field was missing or wrong. Count the words of every "
+    "witness, 29 at most, and compare every field with the JSON shape.",
+    "no quote names the next city its country or a flight option": "A witness named the next stop or a flight option. "
+    "Search every witness for those names before you save.",
+    "person clues agree with the gang table": "A person clue left out its value, called the thief he or she, or a "
+    "witness mentioned the looks or tastes of somebody else. Check each one against the list.",
+    "https source for every city with place clues": "A fact had no source. Give every place clue its page in `learned`.",
+    "stopped without a file": "The file was not saved. Save your best version early and improve it: checks and repairs follow.",
+}
 
 
 @contextmanager
@@ -65,12 +84,25 @@ def kind(problem):
     return f"solver: {said}" if said else re.split(r":| \(", problem)[0]
 
 
+def lessons(cases, attempts=20, most=3):
+    """Advice on the problems that came back most in the latest finished attempts. One bad case is no pattern."""
+    with opened(cases) as db:
+        rows = db.execute(
+            "SELECT attempt, problem FROM problems WHERE attempt IN (SELECT id FROM attempts "
+            "WHERE ended IS NOT NULL ORDER BY ended DESC, rowid DESC LIMIT ?)",
+            (attempts,),
+        ).fetchall()
+    kinds = {(attempt, kind(problem)) for attempt, problem in rows}
+    counts = Counter(name for _, name in kinds if name in ADVICE)
+    return [ADVICE[name] for name, count in counts.most_common(most) if count > 1]
+
+
 def report(cases):
     """Without case ids, because the id of a private case is its key."""
     with opened(cases) as db:
         attempts = db.execute(
             "SELECT started, place, subject, mood, COALESCE(result, 'not finished'), "
-            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id), "
+            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%'), "
             "ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440) FROM attempts ORDER BY started, rowid"
         ).fetchall()
         # A problem that comes back after a repair counts once.

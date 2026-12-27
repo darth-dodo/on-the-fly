@@ -102,7 +102,7 @@ The picture shown when a link is shared, `game/assets/share.jpg`, is 1200 by 630
 
 In the big city pictures there is one small figure, seen from behind: long navy coat, brimmed hat, small brick red bag, long shadow falling towards us.
 
-A suspect's hair and accessory are clues, so a picture of one must match `game/CONTRACT.md`: Ines wears green gloves, not teal ones.
+A suspect's hair and accessory are clues, so a picture of one must match `game/cast.py`: Ines wears green gloves, not teal ones.
 
 ## Before a page is done
 

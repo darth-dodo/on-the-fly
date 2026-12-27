@@ -1,0 +1,15 @@
+{
+  "brief": "The whole chase happens on one day in December 1973, inside Bombay (use the name Bombay, never Mumbai). It runs through five places in the city: neighbourhoods, stations, markets, docks or other public places, not five cities. Wherever the rules say city, read place. Decoys are also real places in Bombay that existed in 1973.\n- `id`: lowercase letters, such as \"sassoondock\". `name`: the place's name as people said it in 1973 (for example Victoria Terminus or VT, not CSMT). `country`: always exactly \"Bombay, 1973\".\n- Travel is by black and yellow taxi, red double-decker bus and local train. The `flights` list means routes across the city; write no line that mentions flying. `hours` are units of five minutes, whole numbers from 5 to 13.\n- The game day starts at 09:00 and ends at 19:40.\n- Clues rest on what is particular to each Bombay place: trades and markets, food and cafes, which railway line serves it, which side of the city or shore it is on, mills, docks, cinemas, communities, history, landscape. A player who does not know Bombay must be able to reason from the clue and the route options, so each route option also needs `hint`: under 12 words, one plain neutral fact about that place, true for it, that never repeats a clue's words.\n- Everything must be true of 1973. Check opening and closing dates: trams had already gone (1964), and nothing that opened later may appear. If a page only describes the place today, do not assume it was the same then.\n- The stolen object is invented, with a Bombay film, music, railway or cafe flavour, and not sacred.\n- Tone: warm, quick, funny, everyday Bombay as its own people would tell it. No poverty as scenery, no gangster or film cliches, no jokes at any community's expense, no real named people, no brand as the butt of a joke.\n- `scene`: must say December 1973 and describe period cars, buses, trains or clothes where they fit.\n- In `flights`, `name` is always the destination's own place name, never the vehicle.\n- Food, festivals and weather must fit December: no mangoes, no monsoon, no winter coats.",
+  "set": {
+    "unitMinutes": 5,
+    "setting": "Bombay, India, in December 1973.",
+    "words": {
+      "departures": "Taxis and trains",
+      "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+      "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+      "wrongPicture": "city-wrongbombay",
+      "wrongAlt": "A busy Bombay railway platform"
+    }
+  },
+  "wrongScene": "Bombay, December 1973, an open suburban railway platform just after a local train has left. A few people in light cotton shirts and saris walk away. In the distance the plain flat back of an old boxy 1950s electric train, no streamlining. Wide empty platform, bright warm light. All signs are blank flat colour."
+}

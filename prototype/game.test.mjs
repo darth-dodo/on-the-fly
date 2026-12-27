@@ -1,0 +1,115 @@
+import { test } from "node:test";
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const context = vm.createContext({});
+vm.runInContext(readFileSync(new URL("./game.js", import.meta.url), "utf8"), context);
+const G = context.Game;
+
+// A small case of its own, so these tests do not depend on case.js.
+const witnesses = [2, 3, 4].map((hours, i) => ({ role: "Witness " + i, hours, says: "Clue " + i }));
+const learned = (id) => [{ fact: "Fact " + id, url: "https://example.org/" + id }];
+const C = {
+  startHour: 9, startDay: "Tuesday", hoursAllowed: 128, thief: "x",
+  suspects: [{ id: "x", name: "X" }, { id: "y", name: "Y" }],
+  cities: [
+    { id: "a", name: "A", witnesses, learned: learned("a"), flights: [
+      { to: "n", name: "N", hours: 20, wrongLine: "No." }, { to: "b", name: "B", hours: 10 }, { to: "m", name: "M", hours: 30, wrongLine: "No." }] },
+    { id: "b", name: "B", witnesses, learned: learned("b"), flights: [{ to: "c", name: "C", hours: 10 }] },
+    { id: "c", name: "C", witnesses, learned: learned("c"), flights: [] },
+  ],
+};
+const start = () => G.newGame(C);
+const atEnd = () => G.fly(C, G.fly(C, start(), "b"), "c");
+
+test("the right flight advances and spends its hours", () => {
+  const s = G.fly(C, start(), "b");
+  assert.equal(s.city, 1);
+  assert.equal(s.hours, 10);
+  assert.equal(s.trail.map((t) => t.name).join(), "A,B");
+});
+
+test("a decoy costs its hours, stays put and is then disabled", () => {
+  const s = G.fly(C, start(), "n");
+  assert.equal(s.city, 0);
+  assert.equal(s.hours, 20);
+  assert.equal(s.trail[1].wrong, true);
+  assert.equal(G.wasTried(C, s, "n"), true);
+  assert.equal(G.fly(C, s, "n"), s);
+  assert.equal(G.fly(C, s, "b").city, 1);
+});
+
+test("the board shows one way times, so a decoy's return trip does not give it away", () => {
+  const [decoy, right] = C.cities[0].flights;
+  assert.equal(G.oneWayHours(C, start(), decoy), 10);
+  assert.equal(G.oneWayHours(C, start(), right), 10);
+});
+
+test("a flight not on the board does nothing", () => {
+  const s = start();
+  assert.equal(G.fly(C, s, "c"), s);
+});
+
+test("a witness can be asked only once, and per city", () => {
+  const s = G.ask(C, start(), 1);
+  assert.equal(s.hours, 3);
+  assert.equal(s.notes.length, 1);
+  assert.equal(s.notes[0].says, "Clue 1");
+  assert.equal(G.ask(C, s, 1), s);
+  assert.equal(G.ask(C, G.fly(C, s, "b"), 1).notes.length, 2);
+});
+
+test("right, wrong and missing warrants", () => {
+  const s = atEnd();
+  assert.equal(G.arrest(C, s), s);
+  assert.equal(G.arrest(C, G.setWarrant(C, s, "x")).status, "won");
+  assert.equal(G.arrest(C, G.setWarrant(C, s, "y")).status, "wrongWarrant");
+  const changed = G.setWarrant(C, G.setWarrant(C, s, "y"), "x");
+  assert.equal(changed.hours, s.hours);
+  assert.equal(G.arrest(C, changed).status, "won");
+});
+
+test("no arrest before the last city", () => {
+  const s = G.setWarrant(C, start(), "x");
+  assert.equal(G.canArrest(C, s), false);
+  assert.equal(G.arrest(C, s), s);
+});
+
+test("asking a witness can run out the clock, exactly at the deadline", () => {
+  const s = G.ask(C, { ...start(), hours: 126 }, 0);
+  assert.equal(s.status, "timeout");
+  assert.equal(s.hours, 128);
+  assert.equal(G.ask(C, { ...start(), hours: 125 }, 0).status, "playing");
+});
+
+test("a flight that crosses the deadline loses, even the right one", () => {
+  const s = G.fly(C, { ...start(), hours: 120 }, "b");
+  assert.equal(s.status, "timeout");
+  assert.equal(s.city, 0);
+  assert.equal(G.hoursLeft(C, s), 0);
+  assert.equal(G.fly(C, s, "b"), s);
+  assert.equal(G.ask(C, s, 0), s);
+});
+
+test("clock text", () => {
+  assert.equal(G.clockText(C, 0), "Tuesday 09:00");
+  assert.equal(G.clockText(C, 15), "Wednesday 00:00");
+  assert.equal(G.clockText(C, 128), "Sunday 17:00");
+});
+
+test("only facts from solved legs are shown", () => {
+  assert.equal(G.earnedFacts(C, start()).length, 0);
+  assert.equal(G.earnedFacts(C, G.fly(C, start(), "b")).length, 1);
+  assert.equal(G.earnedFacts(C, atEnd()).length, 3);
+});
+
+test("a chase inside one city counts in minutes", () => {
+  const local = { ...C, unitMinutes: 5 };
+  assert.equal(G.clockText(local, 128), "Tuesday 19:40");
+  assert.equal(G.spanText(local, 5), "25 min");
+  assert.equal(G.spanText(local, 12), "1 h");
+  assert.equal(G.spanText(local, 13), "1 h 5 min");
+  assert.equal(G.clockText(C, 20), "Wednesday 05:00");
+  assert.equal(G.spanText(C, 1), "1 hour");
+});

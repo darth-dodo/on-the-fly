@@ -1,0 +1,358 @@
+{
+  "title": "The Case of the Starlight Lamp",
+  "stolen": "The Starlight Talkies projector lamp",
+  "briefing": "The brass projector lamp of the Starlight Talkies has vanished, and tonight's audience has already bought its samosas. It is a Tuesday in December 1973. Follow the trail across Bombay before the evening is over.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "mina",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A quick-witted dock regular who never sits still."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "A cheerful talker who knows every shortcut in the city."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A polished charmer who keeps her plans to herself."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "A loud, generous type with a soft spot for old ships."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "A quiet, careful planner who always carries a spare ticket."
+    }
+  ],
+  "cities": [
+    {
+      "id": "sassoondocks",
+      "name": "Sassoon Docks",
+      "country": "Bombay, 1973",
+      "arrival": "Sassoon Docks has been awake for hours, the catch is in, and your shoes will never be the same.",
+      "scene": "Sassoon Docks in December 1973, with fishing boats tied up at the quay, fish baskets on hand carts, and a black-and-yellow taxi waiting by the gate.",
+      "witnesses": [
+        {
+          "role": "Fish-crate loader",
+          "hours": 4,
+          "says": "They bought an empty crate off me, to fill with oranges and guavas at their next stop. I said wash it first. They said what for.",
+          "kind": "place"
+        },
+        {
+          "role": "Port Trust clerk",
+          "hours": 4,
+          "says": "They wanted a building with pointed stone arches, very Gothic, older than my grandfather. I said he is also difficult to get into before ten.",
+          "kind": "place"
+        },
+        {
+          "role": "Tea-stall owner",
+          "hours": 3,
+          "says": "Black hair under a cap, paid in coins, and never once looked at the change.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "crawfordmarket",
+          "name": "Crawford Market",
+          "hours": 9,
+          "hint": "Stone market hall, completed in 1869"
+        },
+        {
+          "to": "bhuleshwar",
+          "name": "Bhuleshwar",
+          "hours": 18,
+          "wrongLine": "Bhuleshwar has all the fruit you could want, but it is a maze of lanes, not a Gothic hall.",
+          "hint": "Open market lanes around old temples"
+        },
+        {
+          "to": "rajabaitower",
+          "name": "Rajabai Clock Tower",
+          "hours": 16,
+          "wrongLine": "The tower is as Gothic as they come, but nobody here will sell you an orange.",
+          "hint": "University tower, completed in 1878"
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Crawford Market was completed in 1869. It was Bombay's main wholesale fruit market until 1996.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        },
+        {
+          "fact": "Bhuleshwar is known for its fruit and vegetable market and its many temples.",
+          "url": "https://en.wikipedia.org/wiki/Bhuleshwar"
+        },
+        {
+          "fact": "The Rajabai Clock Tower was built in a mix of Venetian and Gothic styles.",
+          "url": "https://en.wikipedia.org/wiki/Rajabai_Clock_Tower"
+        }
+      ]
+    },
+    {
+      "id": "crawfordmarket",
+      "name": "Crawford Market",
+      "country": "Bombay, 1973",
+      "arrival": "Crawford Market is all crates, bargaining and advice you did not ask for.",
+      "scene": "Crawford Market in December 1973, with its Gothic arches and stone frontage, fruit crates on hand carts, and a red double-decker bus pulling up outside.",
+      "witnesses": [
+        {
+          "role": "Porter",
+          "hours": 4,
+          "says": "They were asking about Central Railway trains. I offered to carry the crate. They hugged it like a cousin.",
+          "kind": "place"
+        },
+        {
+          "role": "Newspaper seller",
+          "hours": 4,
+          "says": "They said they could not miss their station even if they fell asleep, because the tracks run out there.",
+          "kind": "place"
+        },
+        {
+          "role": "Fruit seller",
+          "hours": 4,
+          "says": "They hummed opera while haggling over a basket of guavas, and lost the argument badly.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "victoriaterminus",
+          "name": "Victoria Terminus",
+          "hours": 7,
+          "hint": "Domed station, headquarters of its railway"
+        },
+        {
+          "to": "churchgate",
+          "name": "Churchgate",
+          "hours": 12,
+          "wrongLine": "The tracks do run out at Churchgate, but it belongs to the Western line.",
+          "hint": "First station on the Western Railway's suburban line"
+        },
+        {
+          "to": "byculla",
+          "name": "Byculla",
+          "hours": 10,
+          "wrongLine": "Byculla is on the right railway, but the trains stop, sigh and carry on.",
+          "hint": "On the same railway as VT, a few stops north"
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Victoria Terminus is the headquarters of the Central Railway, and its lines end there. It has since been renamed.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Maharaj_Terminus"
+        },
+        {
+          "fact": "Churchgate is the southern terminus of the Western line.",
+          "url": "https://en.wikipedia.org/wiki/Churchgate_railway_station"
+        },
+        {
+          "fact": "Byculla is a station on the Central line.",
+          "url": "https://en.wikipedia.org/wiki/Byculla_railway_station"
+        }
+      ]
+    },
+    {
+      "id": "victoriaterminus",
+      "name": "Victoria Terminus",
+      "country": "Bombay, 1973",
+      "arrival": "Victoria Terminus rises over the traffic like a cathedral that happens to sell platform tickets.",
+      "scene": "Victoria Terminus in December 1973, with its Victorian Gothic domes and arches, porters with brass-tagged luggage, and a black-and-yellow taxi at the forecourt.",
+      "witnesses": [
+        {
+          "role": "Peanut seller",
+          "hours": 4,
+          "says": "They bought a paper cone of peanuts to eat while the sun went down over the sea. I said buy two, the sun is slow.",
+          "kind": "place"
+        },
+        {
+          "role": "Ticket inspector",
+          "hours": 4,
+          "says": "They said the place is packed for the Ganesh festival, but in December you can actually find somewhere to stand.",
+          "kind": "place"
+        },
+        {
+          "role": "Chai vendor",
+          "hours": 4,
+          "says": "They asked for chillies on everything, even on my chai. Brave, but I respect it.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "chowpatty",
+          "name": "Girgaon Chowpatty",
+          "hours": 9,
+          "hint": "City beach at the top of Marine Drive"
+        },
+        {
+          "to": "lalbaug",
+          "name": "Lalbaug",
+          "hours": 16,
+          "wrongLine": "Lalbaug is packed for the Ganesh festival, but the sun goes down behind the mills, not the sea.",
+          "hint": "Mill district with a famous Ganesh idol since 1934"
+        },
+        {
+          "to": "hajiali",
+          "name": "Haji Ali",
+          "hours": 18,
+          "wrongLine": "The sunset at Haji Ali is splendid, but this is a Muslim shrine, not a Ganesh festival ground.",
+          "hint": "Muslim saint's shrine on an islet, reached by a causeway"
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Clay idols are carried into the sea at Girgaon Chowpatty at the end of the Ganesh festival.",
+          "url": "https://en.wikipedia.org/wiki/Chowpatty"
+        },
+        {
+          "fact": "Lalbaug's public Ganesh festival group was founded in 1934.",
+          "url": "https://en.wikipedia.org/wiki/Lalbaugcha_Raja"
+        },
+        {
+          "fact": "Haji Ali Dargah stands on an islet linked to the city by a narrow causeway.",
+          "url": "https://en.wikipedia.org/wiki/Haji_Ali_Dargah"
+        }
+      ]
+    },
+    {
+      "id": "chowpatty",
+      "name": "Girgaon Chowpatty",
+      "country": "Bombay, 1973",
+      "arrival": "Girgaon Chowpatty at the end of the day: sand, sea breeze, and somebody's cricket ball at your feet.",
+      "scene": "Girgaon Chowpatty in December 1973, a sandy beach with families and food stalls, and a red double-decker bus on the road behind the sea wall.",
+      "witnesses": [
+        {
+          "role": "Balloon seller",
+          "hours": 4,
+          "says": "They asked if the interval was long enough for two samosas. I said that depends on the film.",
+          "kind": "place"
+        },
+        {
+          "role": "Paan seller",
+          "hours": 4,
+          "says": "They were pleased that it was only a short walk from the harbour. They had been carrying that crate all day.",
+          "kind": "place"
+        },
+        {
+          "role": "Bus conductor",
+          "hours": 3,
+          "says": "Black hair, lovely shoes, and they tipped me a whole rupee for a two-stop ride.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "regalcinema",
+          "name": "Regal Cinema",
+          "hours": 9,
+          "hint": "Art Deco picture house at the start of Colaba Causeway"
+        },
+        {
+          "to": "liberty",
+          "name": "Liberty Cinema",
+          "hours": 14,
+          "wrongLine": "The Liberty has a fine interval, but it is nowhere near the harbour.",
+          "hint": "Art Deco picture house near Marine Lines station"
+        },
+        {
+          "to": "gateway",
+          "name": "Gateway of India",
+          "hours": 18,
+          "wrongLine": "You could not get closer to the harbour, but the Gateway has no interval and no samosa counter.",
+          "hint": "Stone arch on the Colaba waterfront"
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Regal is an Art Deco cinema on Colaba Causeway. It opened in 1933.",
+          "url": "https://en.wikipedia.org/wiki/Regal_Cinema"
+        },
+        {
+          "fact": "The Liberty is an Art Deco cinema built in the 1940s.",
+          "url": "https://en.wikipedia.org/wiki/Liberty_Cinema"
+        },
+        {
+          "fact": "The Gateway of India stands on the waterfront and was completed in 1924.",
+          "url": "https://en.wikipedia.org/wiki/Gateway_of_India"
+        }
+      ]
+    },
+    {
+      "id": "regalcinema",
+      "name": "Regal Cinema",
+      "country": "Bombay, 1973",
+      "arrival": "The Regal is lit up for the evening show, and the queue has opinions about the queue.",
+      "scene": "The Regal Cinema in December 1973, its art deco front lit for the evening show, a queue of people in woollen coats, and a black-and-yellow taxi at the kerb.",
+      "witnesses": [
+        {
+          "role": "Man in the queue",
+          "hours": 3,
+          "says": "They pushed in ahead of me with a crate. Said it was for the projectionist. Nobody brings a projectionist anything.",
+          "kind": "place"
+        },
+        {
+          "role": "Snack counter man",
+          "hours": 4,
+          "says": "They asked for extra chillies on the samosa, then extra chillies on the chillies.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Usher",
+          "hours": 4,
+          "says": "They hummed opera in the foyer and then pretended they hadn't.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You make the arrest in the foyer of the Regal, between the ticket window and the snack counter. The Starlight gets its lamp back, and the evening show starts only twenty minutes late, which everyone agrees is early.",
+  "lose": "The evening is over and the trail has gone cold. At the Starlight Talkies, someone's uncle is describing the film aloud.",
+  "wrongWarrant": "Wrong name on the warrant. While you apologise, the real thief slips out with the crowd at the interval.",
+  "unitMinutes": 5,
+  "setting": "Bombay, India, in December 1973.",
+  "words": {
+    "departures": "Taxis and trains",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongbombay",
+    "wrongAlt": "A busy Bombay railway platform"
+  },
+  "id": 1798369919698
+}

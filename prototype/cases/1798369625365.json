@@ -1,0 +1,320 @@
+{
+  "title": "The Case of the Blue Peacock Lantern",
+  "stolen": "The Blue Peacock Lantern",
+  "briefing": "A blue peacock lantern vanished from a Jaipur museum while the guards were changing shifts. Follow the trail across five cities and get it back before your time runs out.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ines",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A quiet collector of rare lanterns who always wears gloves in public."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "A loud dealer in antiques who talks more than he listens."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A former singer who knows every backstage door in Europe."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "A retired ferry captain who still reads the weather like a map."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "A museum archivist who remembers every catalogue number."
+    }
+  ],
+  "cities": [
+    {
+      "id": "jaipur",
+      "name": "Jaipur",
+      "country": "India",
+      "arrival": "Jaipur is pink at dawn, wide awake, and already trying to sell you a very good blanket.",
+      "scene": "The pink sandstone facade of the Hawa Mahal rises above a busy street lined with market stalls.",
+      "witnesses": [
+        {
+          "role": "Taxi driver",
+          "hours": 4,
+          "says": "They asked which side people drive on where they were going. The left, same as here, I said. They looked relieved. I was not.",
+          "kind": "place"
+        },
+        {
+          "role": "Ticket clerk",
+          "hours": 4,
+          "says": "They asked if they were flying to a city or a country. I said both, and they called that efficient.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 4,
+          "says": "Their silver hair was hidden under a cap, but they still tipped well and asked for a quiet seat.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "singapore",
+          "name": "Singapore",
+          "hours": 7
+        },
+        {
+          "to": "colombo",
+          "name": "Colombo",
+          "hours": 18,
+          "wrongLine": "The traffic clue fits because Sri Lanka drives on the left, but Colombo is not a city-state, so the political clue rules it out."
+        },
+        {
+          "to": "kualalumpur",
+          "name": "Kuala Lumpur",
+          "hours": 12,
+          "wrongLine": "The traffic clue fits because Malaysia drives on the left, but Kuala Lumpur is part of a larger country, so the city-state clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Singapore drives on the left side of the road.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Singapore is a city-state, a country made up of one city.",
+          "url": "https://en.wikipedia.org/wiki/Singapore"
+        }
+      ]
+    },
+    {
+      "id": "singapore",
+      "name": "Singapore",
+      "country": "Singapore",
+      "arrival": "Singapore meets you with cold air conditioning, warm rain and a queue that turns out to be for noodles.",
+      "scene": "The curved glass towers of a bayfront skyline reflect the water beside a long promenade of palm trees.",
+      "witnesses": [
+        {
+          "role": "Shopkeeper",
+          "hours": 4,
+          "says": "They asked about the old pearl diving boats and whether divers still went out to the reefs.",
+          "kind": "place"
+        },
+        {
+          "role": "Bank teller",
+          "hours": 4,
+          "says": "They changed everything into riyals, then counted it twice. I counted it a third time, out of spite.",
+          "kind": "place"
+        },
+        {
+          "role": "Tea seller",
+          "hours": 3,
+          "says": "They ordered pickles with their lunch and asked me to pack a jar of them for the road.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "doha",
+          "name": "Doha",
+          "hours": 10
+        },
+        {
+          "to": "manama",
+          "name": "Manama",
+          "hours": 18,
+          "wrongLine": "The pearl clue fits because Manama had a big pearl trade, but its currency is the dinar, so the riyal clue rules it out."
+        },
+        {
+          "to": "kuwaitcity",
+          "name": "Kuwait City",
+          "hours": 16,
+          "wrongLine": "The pearl clue fits because Kuwait City had a pearl trade, but its currency is the dinar, so the riyal clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Pearl diving was once the main income of Qatar before oil exports began in 1949.",
+          "url": "https://en.wikipedia.org/wiki/Qatar"
+        },
+        {
+          "fact": "The currency of Qatar is the riyal.",
+          "url": "https://en.wikipedia.org/wiki/Qatari_riyal"
+        }
+      ]
+    },
+    {
+      "id": "doha",
+      "name": "Doha",
+      "country": "Qatar",
+      "arrival": "Doha glitters across the bay as you check in, long after dark and long after dinner.",
+      "scene": "A row of white towers stands along a sweeping bay with dhow boats moored at the water's edge.",
+      "witnesses": [
+        {
+          "role": "Tour guide",
+          "hours": 4,
+          "says": "They tried to book a beach day for the next stop. I showed them a map. No coast, in any direction. They sulked.",
+          "kind": "place"
+        },
+        {
+          "role": "Bookseller",
+          "hours": 4,
+          "says": "They drew the national flag on a napkin, two pointed pennants, one above the other. I said flags are rectangles. They said not this one.",
+          "kind": "place"
+        },
+        {
+          "role": "Cafe owner",
+          "hours": 4,
+          "says": "They spent the whole evening at the board, playing chess with my nephew and winning every game.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kathmandu",
+          "name": "Kathmandu",
+          "hours": 6
+        },
+        {
+          "to": "thimphu",
+          "name": "Thimphu",
+          "hours": 20,
+          "wrongLine": "Thimphu has no coast either, but Bhutan's flag is an ordinary rectangle with a dragon on it."
+        },
+        {
+          "to": "lhasa",
+          "name": "Lhasa",
+          "hours": 10,
+          "wrongLine": "Lhasa is a long way from any sea, but the flag that flies there is a rectangle."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Nepal is landlocked, and so are Bhutan and Tibet.",
+          "url": "https://en.wikipedia.org/wiki/Nepal"
+        },
+        {
+          "fact": "Nepal's national flag is the only non-rectangular national flag in the world.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_Nepal"
+        }
+      ]
+    },
+    {
+      "id": "kathmandu",
+      "name": "Kathmandu",
+      "country": "Nepal",
+      "arrival": "Kathmandu greets you with temple bells, scooters and a hotel clerk who has been expecting someone shorter.",
+      "scene": "Ancient brick temples with steep tiered roofs stand in a sunlit square beside a busy market.",
+      "witnesses": [
+        {
+          "role": "Stall owner",
+          "hours": 4,
+          "says": "They had tickets for a dance drama: faces painted green, enormous headdresses, performed all night. They asked me where one naps.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel clerk",
+          "hours": 4,
+          "says": "They bought two umbrellas for the coast. For the monsoon, they said. One for each direction it comes from.",
+          "kind": "place"
+        },
+        {
+          "role": "Bag checker",
+          "hours": 3,
+          "says": "They returned my bag wearing green gloves the whole time, even when it was hot.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kochi",
+          "name": "Kochi",
+          "hours": 7
+        },
+        {
+          "to": "goa",
+          "name": "Goa",
+          "hours": 20,
+          "wrongLine": "Goa gets the monsoon and has the coast, but that painted-face dance drama belongs to Kerala, further south."
+        },
+        {
+          "to": "yangon",
+          "name": "Yangon",
+          "hours": 12,
+          "wrongLine": "Yangon has a serious monsoon, but the dance drama with green painted faces comes from Kerala in India."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kathakali, from Kerala, uses vividly painted faces, green for noble characters, and large headdresses. It was traditionally performed all night.",
+          "url": "https://en.wikipedia.org/wiki/Kathakali"
+        },
+        {
+          "fact": "Heavy monsoon rain falls on this port city, which lies on the windward side of the Western Ghats.",
+          "url": "https://en.wikipedia.org/wiki/Kochi"
+        }
+      ]
+    },
+    {
+      "id": "kochi",
+      "name": "Kochi",
+      "country": "India",
+      "arrival": "Kochi smells of cardamom and sea, and a row of great fishing nets dips into the harbour as if nodding hello.",
+      "scene": "Long wooden fishing nets stand against a harbour waterfront with old colonial buildings behind them.",
+      "witnesses": [
+        {
+          "role": "Night cook",
+          "hours": 3,
+          "says": "They bought pickles at my stall and said they were staying close by.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Harbour guard",
+          "hours": 4,
+          "says": "I saw them near the harbour at dusk, looking at the boats for a long time.",
+          "kind": "place"
+        },
+        {
+          "role": "Cafe owner",
+          "hours": 4,
+          "says": "They ordered a coffee and said they would stay close by until the rain stops.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch Ines Quill at the harbour with the lantern in hand, and the museum gets its treasure back.",
+  "lose": "The thief slips away with the lantern before you reach the harbour, and the trail goes cold.",
+  "wrongWarrant": "You accuse the wrong person, the real thief walks free, and the lantern stays hidden.",
+  "id": 1798369625365
+}

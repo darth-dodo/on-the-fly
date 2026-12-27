@@ -1,0 +1,352 @@
+{
+  "title": "The Case of the Glass Astrolabe",
+  "stolen": "The Glass Astrolabe of Aldana",
+  "briefing": "The Glass Astrolabe of Aldana vanished from a Seville observatory overnight. The trail runs across four more cities, and each one holds a clue about where the thief goes next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "bruno",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A sharp-eyed collector who always wears her green gloves, even indoors."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "A quiet courier with a red scarf and a sweet tooth for pastries."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "A dramatic singer who knows every backstage door in town."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "A former ship's cook who loves a spicy meal and a fast boat."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "A museum archivist who reads everything twice and notices small things."
+    }
+  ],
+  "cities": [
+    {
+      "id": "seville",
+      "name": "Seville",
+      "country": "Spain",
+      "arrival": "The detective steps off the night train into Seville's orange-scented plaza, where the observatory's broken glass still glitters.",
+      "scene": "The Giralda bell tower rises above a sunny plaza lined with orange trees and horse-drawn carriages.",
+      "witnesses": [
+        {
+          "role": "Currency exchange clerk",
+          "hours": 4,
+          "says": "My cousin moved to the next stop on the route, and she says English is one of the official languages there. Her forms come in English too.",
+          "kind": "place"
+        },
+        {
+          "role": "Ferry ticket seller",
+          "hours": 3,
+          "says": "My sister lives over there and says the clocks never change, and they run on Greenwich time all year.",
+          "kind": "place"
+        },
+        {
+          "role": "Bakery owner",
+          "hours": 4,
+          "says": "The one you want has black hair and paid in exact coins, never once looking up.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "accra",
+          "name": "Accra",
+          "hours": 7
+        },
+        {
+          "to": "lagos",
+          "name": "Lagos",
+          "hours": 12,
+          "wrongLine": "Lagos fits the English clue, but it keeps West Africa Time, an hour ahead of Greenwich, so the clock clue rules it out."
+        },
+        {
+          "to": "dakar",
+          "name": "Dakar",
+          "hours": 20,
+          "wrongLine": "Dakar keeps Greenwich time, but French is its official language, so the English clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "English is the official language of Ghana.",
+          "url": "https://en.wikipedia.org/wiki/Ghana"
+        },
+        {
+          "fact": "Ghana keeps Greenwich Mean Time all year.",
+          "url": "https://en.wikipedia.org/wiki/Ghana"
+        },
+        {
+          "fact": "Nigeria's official language is English, and it uses West Africa Time.",
+          "url": "https://en.wikipedia.org/wiki/Nigeria"
+        },
+        {
+          "fact": "Senegal's official language is French, and it uses the CFA franc.",
+          "url": "https://en.wikipedia.org/wiki/Senegal"
+        }
+      ]
+    },
+    {
+      "id": "accra",
+      "name": "Accra",
+      "country": "Ghana",
+      "arrival": "The detective lands in Accra's humid heat, where a dockworker is already talking about a courier who bought a ticket south.",
+      "scene": "A wide ceremonial square with a tall monument and a white arch under a bright, hazy sky.",
+      "witnesses": [
+        {
+          "role": "Night porter",
+          "hours": 3,
+          "says": "My friend down there says English is one of the official languages, so he never needed a translator.",
+          "kind": "place"
+        },
+        {
+          "role": "Dockside cook",
+          "hours": 4,
+          "says": "It lies in the southern hemisphere, so its summer arrives while ours is deep winter.",
+          "kind": "place"
+        },
+        {
+          "role": "Chess club host",
+          "hours": 3,
+          "says": "The one you want plays chess every evening and hates losing a game.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "capetown",
+          "name": "Cape Town",
+          "hours": 10
+        },
+        {
+          "to": "lagos",
+          "name": "Lagos",
+          "hours": 18,
+          "wrongLine": "Lagos fits the English clue, but it lies north of the equator, so the southern hemisphere clue rules it out."
+        },
+        {
+          "to": "luanda",
+          "name": "Luanda",
+          "hours": 16,
+          "wrongLine": "Luanda lies in the southern hemisphere, but Portuguese is its official language, so the English clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "English is one of the official languages of South Africa.",
+          "url": "https://en.wikipedia.org/wiki/South_Africa"
+        },
+        {
+          "fact": "South Africa lies in the Southern Hemisphere.",
+          "url": "https://en.wikipedia.org/wiki/South_Africa"
+        },
+        {
+          "fact": "Angola's official language is Portuguese, and it has a coast on the Atlantic Ocean.",
+          "url": "https://en.wikipedia.org/wiki/Angola"
+        },
+        {
+          "fact": "Nigeria borders the Gulf of Guinea and lies north of the equator.",
+          "url": "https://en.wikipedia.org/wiki/Nigeria"
+        }
+      ]
+    },
+    {
+      "id": "capetown",
+      "name": "Cape Town",
+      "country": "South Africa",
+      "arrival": "The detective reaches Cape Town at dawn, where a harbour clerk remembers a courier asking about the next boat out.",
+      "scene": "A flat-topped mountain looms over a busy harbour with cranes, sailboats and a waterfront of old brick warehouses.",
+      "witnesses": [
+        {
+          "role": "Hotel receptionist",
+          "hours": 4,
+          "says": "Their parliament works in English, which my cousin found very reassuring on her first trip.",
+          "kind": "place"
+        },
+        {
+          "role": "Fisherman",
+          "hours": 3,
+          "says": "The coast there looks out on the Indian Ocean, so the boats never see the Atlantic.",
+          "kind": "place"
+        },
+        {
+          "role": "Market stall owner",
+          "hours": 4,
+          "says": "The one you want wears a red scarf even on hot afternoons, and waves it when laughing.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "portlouis",
+          "name": "Port Louis",
+          "hours": 8
+        },
+        {
+          "to": "windhoek",
+          "name": "Windhoek",
+          "hours": 14,
+          "wrongLine": "Windhoek fits the English clue, but its coast faces the Atlantic, so the Indian Ocean clue rules it out."
+        },
+        {
+          "to": "maputo",
+          "name": "Maputo",
+          "hours": 20,
+          "wrongLine": "Maputo faces the Indian Ocean, but Portuguese is its official language, so the English clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Mauritius's parliament works in English.",
+          "url": "https://en.wikipedia.org/wiki/Mauritius"
+        },
+        {
+          "fact": "Mauritius is an island nation in the Indian Ocean.",
+          "url": "https://en.wikipedia.org/wiki/Mauritius"
+        },
+        {
+          "fact": "English is the official language of Namibia, and its coast faces the Atlantic Ocean.",
+          "url": "https://en.wikipedia.org/wiki/Namibia"
+        },
+        {
+          "fact": "Mozambique's official language is Portuguese, and it has a coast on the Indian Ocean.",
+          "url": "https://en.wikipedia.org/wiki/Mozambique"
+        }
+      ]
+    },
+    {
+      "id": "portlouis",
+      "name": "Port Louis",
+      "country": "Mauritius",
+      "arrival": "The detective arrives in Port Louis, where a street vendor says a courier paid for a seat on the next flight out in cash.",
+      "scene": "A busy waterfront market with colourful stalls, a harbour, and green mountains rising behind the rooftops.",
+      "witnesses": [
+        {
+          "role": "Street vendor",
+          "hours": 3,
+          "says": "Shops there take rupees, and nobody blinks when I count my change in coins.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum guard",
+          "hours": 4,
+          "says": "It sits on the Asian continent, and its harbour looks out over the Arabian Sea.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 3,
+          "says": "The one you want has black hair and never sits still while waiting for a lift.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "mumbai",
+          "name": "Mumbai",
+          "hours": 7
+        },
+        {
+          "to": "victoria",
+          "name": "Victoria",
+          "hours": 22,
+          "wrongLine": "Victoria uses rupees, but it sits on islands in the Indian Ocean rather than the Asian continent, so the Asia clue rules it out."
+        },
+        {
+          "to": "muscat",
+          "name": "Muscat",
+          "hours": 10,
+          "wrongLine": "Muscat is in Asia, but Oman uses the rial, so the rupee clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "India uses the rupee as its currency.",
+          "url": "https://en.wikipedia.org/wiki/India"
+        },
+        {
+          "fact": "India is in South Asia, and its western coast faces the Arabian Sea.",
+          "url": "https://en.wikipedia.org/wiki/India"
+        },
+        {
+          "fact": "Seychelles uses the rupee, and its capital is Victoria.",
+          "url": "https://en.wikipedia.org/wiki/Seychelles"
+        },
+        {
+          "fact": "Oman uses the rial and lies in Asia.",
+          "url": "https://en.wikipedia.org/wiki/Oman"
+        }
+      ]
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "country": "India",
+      "arrival": "The detective steps into Mumbai's monsoon-damp streets, where the trail of the courier has gone cold for nearly an hour.",
+      "scene": "A grand stone archway stands at the edge of a busy waterfront, with small boats bobbing in the harbour beyond.",
+      "witnesses": [
+        {
+          "role": "Ferry staff",
+          "hours": 4,
+          "says": "A busy crowd left the waterfront steps just minutes ago, heading toward the taxi rank.",
+          "kind": "place"
+        },
+        {
+          "role": "Chai seller",
+          "hours": 3,
+          "says": "Someone bought two cups and left in a hurry, which is not how tourists usually behave.",
+          "kind": "place"
+        },
+        {
+          "role": "Parking attendant",
+          "hours": 4,
+          "says": "The one you want wears a red scarf and is still in the area, I'd bet my tea stall.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch Bruno Vantage at the waterfront with the Glass Astrolabe still in the bag, and the observatory gets its treasure back.",
+  "lose": "The thief slips away by boat before dawn, and the Glass Astrolabe is never seen again.",
+  "wrongWarrant": "You have arrested the wrong courier, and the real thief is still free.",
+  "id": 1798369295620
+}

@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+.serena/
+__pycache__/
+node_modules/
+# Built by scripts/bundle.py
+/*.html
+# Image drafts and the local spend ledger
+prototype/.art/
+prototype/cases/attempts.log
+prototype/cases/draft-*.json

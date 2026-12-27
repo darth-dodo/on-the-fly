@@ -1,0 +1,146 @@
+"""Make the prototype's 12 images through OpenRouter.
+
+python3 make_art.py [name ...]   e.g. title city-london
+python3 make_art.py "city-lima=scene to draw"   for a generated case
+Existing files are skipped: delete one to redo it.
+"""
+import base64, json, os, re, subprocess, sys, urllib.error, urllib.request
+from pathlib import Path
+
+MODEL = os.environ.get("IMAGE_MODEL", "meta/muse-image-2")
+CAP = 5.00       # US dollars, all runs together
+RESERVE = 0.25   # booked before each call, replaced by the real cost after it
+MAX_BYTES = 350_000
+ENV = Path(__file__).resolve().parents[2] / "cantastorie/.env"
+OUT = Path(__file__).resolve().parent / "assets"
+TMP = Path(__file__).resolve().parent / ".art"
+LEDGER = TMP / "spend.json"
+API = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+
+STYLE = (
+    "Full bleed flat screen-print illustration in a mid-century travel art style. Bold simplified shapes, "
+    "hard edges, flat areas of colour, no outlines, no gradients, no photorealism. Strictly limited palette: "
+    "ink navy, brick red, mustard yellow, warm cream, muted teal. Light paper grain. "
+    "Full bleed: the scene and its background colour run off all four edges of the canvas. "
+    "No border, no margin, no frame, no paper edge around the picture. "
+    "Absolutely no text, letters, numbers, signage, logos, flags, signatures or watermarks anywhere. "
+)
+CITY = STYLE + ("Wide landscape scene. The lower third is calm and simple, large quiet flat shapes "
+                "with little detail. No people in the foreground. Scene: ")
+FACE = STYLE + (
+    "Square head and shoulders portrait of one invented adult, a charming rogue with a sly, warm half smile, "
+    "facing the viewer in three quarter view, fully clothed, no hat, centred, whole head visible with space above. "
+    "Plain flat muted teal background with one large mustard circle behind the head. "
+    "Natural human skin tone in flat colour, simple well formed face. "
+    "Not based on any real person or existing character. Person: ")
+
+PROMPTS = {
+    "title": STYLE + "Wide landscape scene. A lone detective in a navy raincoat with short plain solid navy hair and no hat, "
+             "long coat to the knee, dark navy trousers and shoes, no red on the figure, holding a small mustard suitcase, seen from directly behind, standing in a grand station hall and looking up "
+             "at a large departures board. The board shows only rows of plain blank coloured rectangles, no characters at all. "
+             "The lower third is a calm, empty floor with a long shadow.",
+    "city-london": CITY + "London, Tower Bridge over the Thames at dusk, seen from the river bank, calm river below. "
+                   "Teal and navy sky and teal water, both touching the left and right edges of the canvas.",
+    "city-budapest": CITY + "Budapest, the Hungarian Parliament building with its central dome and spires, "
+                     "seen across a calm Danube at golden hour. "
+                     "Solid mustard sky filling the top corners, plain teal water filling the bottom corners.",
+    "city-istanbul": CITY + "Istanbul, skyline with a great domed mosque and slender minarets, Galata Tower on a hill, "
+                     "one small ferry on the calm Bosphorus, gulls in the sky.",
+    "city-nairobi": CITY + "Nairobi, the modern city skyline with the round tower of the Kenyatta International Convention Centre, "
+                    "seen from the grassland of Nairobi National Park, flat topped acacia trees and one giraffe in the middle distance.",
+    "city-kyoto": CITY + "Kyoto, the five storey Yasaka Pagoda above traditional tiled wooden rooftops, "
+                  "soft teal hills behind, "
+                  "one maple branch in an upper corner. Solid mustard sky filling the top corners. The bottom third is only "
+                  "a wide, plain, empty stone lane in flat cream and teal, reaching both side edges.",
+    "city-lisbon": CITY + "Lisbon, a yellow vintage tram climbing a steep street of tiled pastel houses, the river Tagus beyond, calm cobbled street below. No readable signs.",
+    "city-mexicocity": CITY + "Mexico City, the Palacio de Bellas Artes with its layered dome, jacaranda trees, distant volcanoes, calm empty plaza below. No readable signs.",
+    "city-quebeccity": CITY + "Quebec City in winter, the Chateau Frontenac on its cliff above old stone houses and ramparts, calm snowy ground below. No readable signs.",
+    "city-marrakech": CITY + "Marrakech, the square Koutoubia minaret above low red walls and palm trees, Atlas mountains beyond, calm sandy ground below. No readable signs.",
+    "city-valletta": CITY + "Valletta, honey coloured harbour bastions, the large dome and slim spire of the skyline, a small painted boat, calm harbour water below. No readable signs.",
+    "city-wrong": CITY + "a generic modern airport arrivals hall, empty baggage carousel with one lonely suitcase, "
+                  "tall windows with a parked plane outside, wide empty floor. All screens are blank flat colour.",
+    "thief-ines": FACE + "a woman in her fifties, sleek chin length silver hair, plain solid navy high collared coat with no red on it, light natural skin, "
+                  "one hand raised to her chin wearing a bright green glove, the green glove clearly visible.",
+    "thief-bruno": FACE + "a broad shouldered man in his forties, wavy black hair and a neat black moustache, "
+                   "mustard jacket, a thick brick red scarf wrapped around his neck. No glasses. Hands not visible.",
+    "thief-odette": FACE + "a woman in her thirties, big curly red hair, cream blouse and navy waistcoat, "
+                    "one hand raised to her collar wearing a bright green glove, the green glove clearly visible. No scarf.",
+    "thief-casper": FACE + "a lean man in his sixties, swept back silver hair and short silver beard, navy sailor's pea coat, "
+                    "a brick red scarf knotted at his neck. No glasses. Hands not visible.",
+    "thief-mina": FACE + "a woman in her late twenties, short black bob with a straight fringe, large round glasses "
+                  "with thin dark frames, mustard roll neck jumper and navy jacket. No scarf. Hands not visible.",
+}
+
+
+def api_key():
+    if "OPENROUTER_API_KEY" in os.environ:  # empty when a Sprites connector adds the key
+        return os.environ["OPENROUTER_API_KEY"]
+    found = re.search(r"^(?:export\s+)?OPENROUTER_API_KEY\s*=\s*[\"']?([^\"'\s#]+)", ENV.read_text(), re.M)
+    if not found:
+        sys.exit("OPENROUTER_API_KEY not found")
+    return found.group(1)
+
+
+def spent():
+    return json.loads(LEDGER.read_text()) if LEDGER.exists() else 0.0
+
+
+def generate(name, key):
+    before = spent()
+    if before + RESERVE > CAP:
+        sys.exit(f"Stopped at the spending cap: ${before:.4f} used")
+    LEDGER.write_text(json.dumps(before + RESERVE))
+    body = {"model": MODEL, "prompt": PROMPTS[name], "resolution": "1K",
+            "aspect_ratio": "1:1" if name.startswith("thief") else "3:2"}
+    request = urllib.request.Request(
+        API + "/images", json.dumps(body).encode(),
+        {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})})
+    try:
+        with urllib.request.urlopen(request, timeout=240) as response:
+            reply = json.load(response)
+    except urllib.error.HTTPError as error:
+        LEDGER.write_text(json.dumps(before))  # failed generations are not billed
+        sys.exit(f"{name}: HTTP {error.code} {error.read(500).decode(errors='replace')}")
+    cost = reply.get("usage", {}).get("cost")
+    if cost is None:
+        cost = RESERVE
+    LEDGER.write_text(json.dumps(before + cost))
+    raw = TMP / f"{name}.raw"
+    raw.write_bytes(base64.b64decode(reply["data"][0]["b64_json"]))
+    print(f"{name}: ${cost:.4f}, total ${before + cost:.4f}", flush=True)
+    return raw
+
+
+def save_jpeg(raw, target):
+    width = "600" if target.name.startswith("thief") else "1200"
+    small = TMP / target.name
+    for quality in (3, 5, 8, 12, 18):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-vf", f"scale={width}:-2",
+                        "-q:v", str(quality), str(small)],
+                       check=True, capture_output=True)
+        if small.stat().st_size < MAX_BYTES:
+            target.write_bytes(small.read_bytes())
+            return
+    sys.exit(f"{target.name}: still over {MAX_BYTES} bytes")
+
+
+if __name__ == "__main__":
+    names = []
+    for arg in sys.argv[1:] or list(PROMPTS):
+        name, _, scene = arg.partition("=")
+        if scene:
+            if not re.fullmatch(r"city-[a-z]+", name):
+                sys.exit(f"Bad name: {name}")
+            PROMPTS[name] = CITY + scene
+        names.append(name)
+    if unknown := set(names) - set(PROMPTS):
+        sys.exit(f"Unknown: {', '.join(unknown)}")
+    OUT.mkdir(exist_ok=True)
+    TMP.mkdir(parents=True, exist_ok=True)
+    key = api_key()
+    for name in names:
+        target = OUT / f"{name}.jpg"
+        if target.exists():
+            print(f"{name}: exists, skipped")
+            continue
+        save_jpeg(generate(name, key), target)

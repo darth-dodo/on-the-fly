@@ -1,0 +1,105 @@
+globalThis.CASE = {
+  title: "The Heavy Luggage Affair",
+  stolen: "The Rosetta Stone",
+  briefing: "The Rosetta Stone has vanished from the British Museum, and one of five known thieves has it. Follow the trail, work out who it is, and make the arrest by Sunday at 17:00. Every question and every flight costs hours.",
+  startHour: 9,
+  startDay: "Tuesday",
+  hoursAllowed: 128,
+  thief: "ines",
+  suspects: [
+    { id: "ines", name: "Ines Quill", hair: "silver", hobby: "chess", food: "pickles", accessory: "green gloves", blurb: "Plans nine moves ahead and never leaves a fingerprint." },
+    { id: "bruno", name: "Bruno Vantage", hair: "black", hobby: "chess", food: "pastries", accessory: "red scarf", blurb: "Charming, patient, and usually covered in crumbs." },
+    { id: "odette", name: "Odette Marlow", hair: "red", hobby: "opera", food: "pickles", accessory: "green gloves", blurb: "Hums the overture on the way in and the finale on the way out." },
+    { id: "casper", name: "Casper Dray", hair: "silver", hobby: "sailing", food: "chillies", accessory: "red scarf", blurb: "Knows every harbour and owes money in most of them." },
+    { id: "mina", name: "Mina Farrow", hair: "black", hobby: "opera", food: "chillies", accessory: "round glasses", blurb: "Reads the small print, then steals the document." },
+  ],
+  cities: [
+    {
+      id: "london", name: "London", country: "United Kingdom",
+      arrival: "The gallery has one empty plinth, two embarrassed guards and a queue that has not noticed yet.",
+      witnesses: [
+        { role: "Museum guide", hours: 2, kind: "place", says: "They asked if I knew towns that face each other across a river. Theirs did, until somebody merged the lot into one city. Imagine the committee meetings." },
+        { role: "Swimwear shop assistant", hours: 3, kind: "place", says: "One swimsuit, one woolly hat. Apparently people there sit outdoors in naturally hot water while it snows. I sold them a bigger towel." },
+        { role: "Cloakroom attendant", hours: 2, kind: "person", trait: "accessory", says: "Handed me a coat but kept the green gloves on. Even to sign the form. Lovely manners, dreadful handwriting." },
+      ],
+      flights: [
+        { to: "reykjavik", name: "Reykjavik", hours: 16, wrongLine: "Plenty of hot water, and nobody has seen your thief in it. This city was never a set of towns facing each other across a river." },
+        { to: "budapest", name: "Budapest", hours: 5 },
+        { to: "prague", name: "Prague", hours: 8, wrongLine: "Old towns on both banks, joined into one: so far, so good. But there are no hot springs to sit in here, and no thief either." },
+      ],
+      learned: [
+        { fact: "Budapest became one city in 1873, when Buda and Obuda on the west bank of the Danube were joined with Pest on the east bank.", url: "https://en.wikipedia.org/wiki/Budapest" },
+        { fact: "Budapest has natural hot springs, and some of its baths keep outdoor thermal pools open through the winter.", url: "https://dailynewshungary.com/these-are-the-budapest-baths-where-you-can-relax-in-outdoor-thermal-pools-even-in-wintertime/" },
+      ],
+    },
+    {
+      id: "budapest", name: "Budapest", country: "Hungary",
+      arrival: "Steam drifts off the baths, and a very heavy suitcase has left grooves in the hotel carpet.",
+      witnesses: [
+        { role: "Antique map dealer", hours: 3, kind: "place", says: "I looked up their next stop in my grandfather's school atlas. Same dot, completely different name. He would have insisted the atlas was right." },
+        { role: "Deli owner", hours: 2, kind: "person", trait: "food", says: "Bought a whole jar of pickles, then came back for the jar behind it. I respect that. I did not ask questions." },
+        { role: "Tea merchant", hours: 3, kind: "place", says: "They wanted practice holding a hot little glass shaped like a pear. Black tea, they said, and refusing a second would be awkward." },
+      ],
+      flights: [
+        { to: "istanbul", name: "Istanbul", hours: 6 },
+        { to: "baku", name: "Baku", hours: 10, wrongLine: "The tea arrives in a pear-shaped glass, exactly as described. But old atlases already call this city Baku, and the trail is cold." },
+        { to: "oslo", name: "Oslo", hours: 16, wrongLine: "An old atlas would say Kristiania, so the name fits. Ask for tea in a pear-shaped glass, though, and you get a mug and a kind look." },
+      ],
+      learned: [
+        { fact: "Istanbul was long known abroad as Constantinople. From 1930 Turkey asked other countries to use the Turkish name.", url: "https://en.wikipedia.org/wiki/Names_of_Istanbul" },
+        { fact: "Tea in Türkiye and Azerbaijan is served hot in pear-shaped vessels, often glass. UNESCO lists the two countries' tea culture together.", url: "https://ich.unesco.org/en/RL/01685" },
+      ],
+    },
+    {
+      id: "istanbul", name: "Istanbul", country: "Türkiye",
+      arrival: "The ferries are running, the gulls are shouting, and somebody has just tipped a porter very generously.",
+      witnesses: [
+        { role: "Retired train driver", hours: 2, kind: "place", says: "My sort of city, where they are going. In the 1890s it was a stop for railway builders and little else. The trains came first, then everybody else." },
+        { role: "Cafe regular", hours: 3, kind: "person", trait: "hobby", says: "Beat me at chess in eleven moves, then apologised. The apology was the worst part." },
+        { role: "Alarm clock repairer", hours: 2, kind: "place", says: "They said sunrise there barely shifts all year, so one alarm setting does. Still took a jumper. High ground, cool evenings." },
+      ],
+      flights: [
+        { to: "novosibirsk", name: "Novosibirsk", hours: 20, wrongLine: "A true railway town, born beside a bridge site in 1893. But this far north the sunrise moves by hours over the year, and your thief is elsewhere." },
+        { to: "kigali", name: "Kigali", hours: 22, wrongLine: "High ground, steady sunrises, cool evenings: all correct. But this city began as an official's hilltop headquarters, not a railway stop." },
+        { to: "nairobi", name: "Nairobi", hours: 11 },
+      ],
+      learned: [
+        { fact: "Nairobi was founded in 1898 as a depot for the railway being built inland from the coast, and the line reached it in 1899.", url: "https://en.wikipedia.org/wiki/Nairobi" },
+        { fact: "Nairobi is just south of the equator, so its sunrise times vary little over the year. All through June 2026 the sun was due up between 06:29 and 06:34.", url: "https://www.timeanddate.com/sun/kenya/nairobi?month=6" },
+        { fact: "Nairobi stands about 1,795 metres above sea level, which keeps its evenings cool.", url: "https://en.wikipedia.org/wiki/Nairobi" },
+      ],
+    },
+    {
+      id: "nairobi", name: "Nairobi", country: "Kenya",
+      arrival: "The evening is cooler than you packed for, and the airport scales are still recovering from one passenger's bag.",
+      witnesses: [
+        { role: "History teacher", hours: 3, kind: "place", says: "They are off to a former capital. The court packed up in the 1860s and the title never came back. I gave them homework." },
+        { role: "Currency exchange clerk", hours: 2, kind: "place", says: "They asked for small change and got coins with a hole through the middle. They held one up and winked at me through it. Unprofessional." },
+        { role: "Hotel barber", hours: 3, kind: "person", trait: "hair", says: "Silver hair, and proud of it. I offered to colour it and was looked at as if I had suggested arson." },
+      ],
+      flights: [
+        { to: "copenhagen", name: "Copenhagen", hours: 24, wrongLine: "There is a hole in your change, just as promised. But this city is still very much a capital, and the thief is not in it." },
+        { to: "kyoto", name: "Kyoto", hours: 20 },
+        { to: "turin", name: "Turin", hours: 24, wrongLine: "It lost the title of capital in 1865, so the history fits. But the change here is in euros, and not one coin has a hole in it." },
+      ],
+      learned: [
+        { fact: "Kyoto was Japan's imperial capital for more than a thousand years, until the court moved to Tokyo in 1869.", url: "https://en.wikipedia.org/wiki/Kyoto" },
+        { fact: "Two Japanese coins, the 5 yen and the 50 yen, have a hole in the centre.", url: "https://en.wikipedia.org/wiki/50_yen_coin" },
+      ],
+    },
+    {
+      id: "kyoto", name: "Kyoto", country: "Japan",
+      arrival: "The lanes are quiet, the lanterns are lit, and something very heavy has been wheeled this way recently.",
+      witnesses: [
+        { role: "Taxi driver", hours: 2, kind: "place", says: "One passenger, one enormous case. My suspension has not forgiven either of them. I dropped them two streets from here." },
+        { role: "Innkeeper", hours: 3, kind: "person", trait: "hobby", says: "The guest upstairs is playing chess against themselves and losing politely. They have paid until tonight, so I would hurry." },
+        { role: "Night porter", hours: 2, kind: "place", says: "Somebody asked me which floor could hold the weight of a small car. I said the ground one. They are still down there." },
+      ],
+      flights: [],
+      learned: [],
+    },
+  ],
+  win: "Ines Quill puts down a pickle, looks at the warrant and tips over her king. The Rosetta Stone goes home, with excess baggage to pay.",
+  lose: "Sunday, 17:00. The trail has gone cold, and somewhere a thief is using the Rosetta Stone as a coffee table.",
+  wrongWarrant: "The name on the warrant is not the name of the person in front of you. By the time the paperwork is sorted out, the real thief has gone.",
+};

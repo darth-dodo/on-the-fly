@@ -66,7 +66,7 @@ class Sprite:
                 ROOT / folder,
                 self.repo / folder,
                 ignore=shutil.ignore_patterns(
-                    "__pycache__", ".art", "commit.txt", "queue*", "cases.db*"
+                    "__pycache__", ".art", "commit.txt", "queue*", "*.db*"
                 ),
             )
         port = free_port()

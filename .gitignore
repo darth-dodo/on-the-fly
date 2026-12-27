@@ -15,6 +15,7 @@ game/cases/attempts.log
 game/cases/draft-*
 game/cases/queue*
 game/cases/cases.db*
+game/cases/attempts.db*
 .venv/
 .pytest_cache/
 .ruff_cache/

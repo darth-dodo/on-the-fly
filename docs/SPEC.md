@@ -113,6 +113,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `game/cases/` | Generated cases |
 | `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
+| `game/records.py` | Every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed. It stores nothing about the visitor |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
@@ -160,7 +161,7 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | Call | Result |
 |---|---|
 | `GET /api/cases` | All public generated cases that are not hidden, including answers. Reading ahead in the browser tools is accepted |
-| `GET /api/job` | `running` or `idle`, how many cases are being `writing` and `waiting`, and `watch`: the id of a public case being written |
+| `GET /api/job` | `running` or `idle`, how many cases are being `writing` and `waiting`, `watch`: the id of a public case being written, and `again`: when orders are possible again once the day's 30 are used up, in milliseconds, otherwise null. Orders then get `429` with the same `again` |
 | `GET /api/job/<id>` | One case: `queued` with how many are `ahead`, `running` with a step, `done` with a title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says. `404` for an unknown or hidden id |
 | `GET /api/credit` | `{"outOfCredit"}`: true when less than $0.50 of OpenRouter credit, or of the key's monthly limit, is left. Read at most once a minute. Orders then get `503`. False when the balance cannot be read |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when it is not running or 50 people are watching |
@@ -197,7 +198,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
-- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so public use is held back by the queue (three cases at a time, ten waiting) and the spending limits. There is no daily limit.
+- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so public use is held back by the queue (three cases at a time, ten waiting), 30 orders a day for the whole site, and the spending limits.
 - nod's own page must never be public. Only the game's port is.
 
 ## Running on the Sprite
@@ -242,7 +243,7 @@ Known gaps: WebKit stands in for Safari, which has not been tried itself. No Fir
 - The site is public.
 - The server is Python with no packages. The game in the browser stays JavaScript.
 - Players pick a place, a theft, a subject and a mood from fixed lists. Free text would let strangers write instructions for nod.
-- Visitors can generate a case. There is no daily limit: three cases are written at a time, ten more can wait, and the spending caps stop the rest. Finished cases are always playable.
+- Visitors can generate a case. Three cases are written at a time, ten more can wait, and the whole site takes 30 orders a day (midnight to midnight UTC). At about 42 cents each that is $12.60, so four busy days can still use up the month's $50. Then the spending caps stop the rest. Finished cases are always playable.
 
 ## Decisions needed
 

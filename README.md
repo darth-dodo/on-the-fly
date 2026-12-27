@@ -140,6 +140,12 @@ To take a case off the site, or bring it back with `--show`, run this. It works 
 fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/hide.py <id>
 ```
 
+To see how many attempts at a new case passed and why the others failed:
+
+```sh
+fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/records.py
+```
+
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 
 </details>

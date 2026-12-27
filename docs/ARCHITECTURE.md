@@ -62,6 +62,7 @@ flowchart TB
         server["server.py<br/>port 8080<br/>PUBLIC"]
         cases[("cases<br/>and queue")]
         hiddendb[("cases.db<br/>hidden cases")]
+        attempts[("attempts.db")]
         hide["hide.py<br/>run by hand"]
         art["make_art.py<br/>paints a case"]
         shared[("shared folder")]
@@ -75,6 +76,7 @@ flowchart TB
     server <--> cases
     hide -->|"writes"| hiddendb
     hiddendb -->|"read only"| server
+    server --> attempts
     server --> art
     server -->|"messages, status"| nodserver
     nodserver --- others
@@ -98,7 +100,7 @@ Two parts need explaining:
 
 The server uses only Python's standard library. The cases and the queue are plain files. With one machine and at most 13 open orders, that is enough.
 
-**The one database** is `game/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
+**Hidden cases** are in `game/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
 
 ```sql
 CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
@@ -109,6 +111,10 @@ CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
 - **It exists only on the Sprite.** It is not in the repo, and the offline game has every public case in the repo.
 - **No file means nothing is hidden.** The server must never create it. A deploy tries the new version in `incoming/` and then copies that folder over the live one, so an empty database made during the trial would replace the real one.
 - **nod still sees hidden cases** in its list of earlier ones, so it does not write them again.
+
+**Attempts** are in a second file, `game/cases/attempts.db`, so nothing that goes wrong there can bring a hidden case back. `server.py` writes to it through `records.py`: a row in `attempts` for each order, with the choices, start, end and result, and a row in `problems` for everything that was unfair in a draft. Nothing about the visitor is stored. If a row cannot be saved, that is logged and the case goes on. `python3 game/records.py` prints a summary, without the ids of private cases.
+
+**The daily limit** uses neither file. `full_until` counts the orders in the saved queue: 30 a day for the whole site (`PER_DAY`), from midnight to midnight UTC.
 
 ## 3. Ordering a case
 
@@ -364,7 +370,7 @@ Playing uses no AI. Writing costs about 42 cents an attempt, nearly all of it no
 
 These limits hold it back, from softest to hardest:
 
-1. **The queue**: three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`).
+1. **The queue**: three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 30 orders a day for the whole site (`PER_DAY`).
 2. **The credit check**: `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
 3. **Pictures**: $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
 4. **The OpenRouter key**: $50 a month, set at OpenRouter, so no bug here can pass it.
@@ -383,7 +389,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | Painting fails | The case is published with plain panels |
 | OpenRouter credit runs out | New orders get a clear message. Cases under way fail with `credit` |
 | Game restarts | Orders carry on (section 4). Live lines start afresh |
-| Queue file is damaged | It is logged and skipped. The game starts with an empty queue |
+| Queue file is damaged | It is logged and skipped. The game starts with an empty queue, and the day's 30 orders are counted from zero |
 | `cases.db` is missing | Nothing is hidden: every case is back on the site |
 | `cases.db` is damaged | The case list and single cases answer with an error, so only the two built-in cases can be played. Delete the file and hide the cases again |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
@@ -418,7 +424,7 @@ Files without a folder are in `game/`.
 
 - **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. A public case is listed with no person reading it first.
 - **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
-- **One visitor can spend a lot.** There is no limit per person or per day. Three cases at a time, about six minutes and 42 cents each, is roughly $12 an hour. Someone who kept the queue full could use up the month's $50 in an afternoon. The key's limit is what stops them.
+- **One visitor can spend a lot.** There is no limit per person, only 30 orders a day for the whole site. One person can use those up in about an hour, for about $12.60, and nobody else can order until midnight UTC. Four such days use up the month's $50, and the key's limit stops the rest.
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
 - **Cases written together can overlap.** Each brief lists the places used by finished cases only. Pictures are named after the place, so a second case set there reuses the first one's picture.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.

@@ -36,7 +36,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P2 | Every case is solvable from its clues, and code enforces the rules in Part 2 | Built |
 | P3 | A player can start a new case and see what stage it has reached | Built |
 | P4 | New cases avoid the places and stolen objects of earlier ones, and the last thief | Built |
-| P5 | A case can follow a theme, such as India or 1973 Bombay | Done: the player picks a place, a theft and a mood on `/story` |
+| P5 | A case can follow a theme, such as India or 1973 Bombay | Done: the player picks a place, a theft, a subject for the clues and a mood on `/story` |
 | P6 | Each case has its own pictures. If one fails, the case still plays | Built |
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
@@ -108,6 +108,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/cases/` | Generated cases |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
+| `scripts/deploy.sh`, `install_release.sh` | Put a commit on the Sprite, and go back if it is unhealthy |
 | `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
@@ -119,14 +120,14 @@ nod is the writer. It never runs game code, and the server never runs anything n
 - A decoy flight's `hours` cover both ways. The page shows half, so the right route does not stand out.
 - Optional, for a chase inside one city: `unitMinutes` (one time unit in minutes, 5 inside a city), `words` (labels such as "Taxis and trains"), `setting` (told to the solver) and `hint` on each flight. Only a theme can set the first three. Anything nod writes there is dropped.
 - `note`: one or two sentences from nod, shown on the end screen. It is dropped if it is too long or names the thief, a trait, a stop or a route option.
-- `order`: the place, theft and mood the player picked.
+- `order`: the place, theft, subject and mood the player picked.
 
 ## Pipeline
 
 One case at a time. The slowest recorded run took about six minutes.
 
 1. **Pick** a random thief, never the last one.
-2. **Write**: send nod the brief with the theme, the player's choices and everything already used. Limit: 15 minutes.
+2. **Write**: send nod the brief with the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
 4. **Balance**: set travel times as near to nod's as the time rules allow.
 5. **Check** the 12 rules in code.
@@ -152,8 +153,8 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 |---|---|
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
 | `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. Always with `left` for today, and with what nod says once a case has started |
-| `GET /health` | `200` when the server is up |
-| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "mood"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `429` daily limit, `403` no header |
+| `GET /health` | `200` and the live commit when the server is up |
+| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `429` daily limit, `403` no header |
 
 ## Settings
 
@@ -209,7 +210,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 106 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: Ruff, 107 Python tests for the rule checks, server and bridge, and 12 JavaScript tests for the game. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 
@@ -227,7 +228,7 @@ Known gaps: no automated browser test, no Safari, Firefox, real phone or screen 
 
 - The site is public.
 - The server is Python with no packages. The game in the browser stays JavaScript.
-- Players pick a place, a theft and a mood from fixed lists. Free text would let strangers write instructions for nod.
+- Players pick a place, a theft, a subject and a mood from fixed lists. Free text would let strangers write instructions for nod.
 - Visitors can commission a case. Three a day are shared by everyone, and finished cases are always playable.
 
 ## Decisions needed

@@ -90,7 +90,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
 <form id="order">
   <main class="choices">
     <h1 tabindex="-1">Commission a case</h1>
-    <p>Choose the ground, the loot and the mood. An agent called nod researches real places and writes a chase nobody has played yet.</p>
+    <p>Choose the ground, the loot, the subject and the mood. An agent called nod researches real places and writes a chase nobody has played yet.</p>
     <fieldset>
       <legend>Where does it happen?</legend>
       <div class="places">
@@ -110,6 +110,17 @@ body > * { max-width: 1180px; margin-inline: auto; }
       </div>
     </fieldset>
     <fieldset>
+      <legend>What should the clues be about?</legend>
+      <div class="row">
+        <label><input type="radio" name="subject" value="any" checked><b>A bit of everything</b></label>
+        <label><input type="radio" name="subject" value="science"><b>Science</b></label>
+        <label><input type="radio" name="subject" value="art"><b>Art</b></label>
+        <label><input type="radio" name="subject" value="history"><b>History</b></label>
+        <label><input type="radio" name="subject" value="food"><b>Food</b></label>
+        <label><input type="radio" name="subject" value="nature"><b>Nature</b></label>
+      </div>
+    </fieldset>
+    <fieldset>
       <legend>How should it read?</legend>
       <div class="row">
         <label><input type="radio" name="mood" value="dry" checked><b>Dry</b></label>
@@ -125,6 +136,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
       <dl>
         <div><dt>Ground</dt><dd id="place">Worldwide</dd></div>
         <div><dt>Stolen</dt><dd id="loot">Surprise me</dd></div>
+        <div><dt>Clues</dt><dd id="subject">A bit of everything</dd></div>
         <div><dt>Mood</dt><dd id="mood">Dry</dd></div>
         <div><dt>Thief</dt><dd>That would be telling</dd></div>
       </dl>

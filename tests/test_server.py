@@ -13,7 +13,7 @@ import server
 from voice import LINES
 
 GOOD = check_case.load(server.HERE / "case-2.js")
-ORDER = {"place": "world", "loot": "any", "mood": "dry"}
+ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry"}
 
 
 @pytest.fixture
@@ -147,15 +147,44 @@ def test_only_nods_own_fresh_small_file_is_read(tmp_path, monkeypatch):
     secret = tmp_path / "secret.json"
     secret.write_text('{"key": 1}')
     (folder / "case-1.json").symlink_to(secret)
-    with pytest.raises(RuntimeError, match="without saving"):
+    with pytest.raises(server.NotSaved):
         server.read_case("case-1.json", time.time())
     (folder / "case-2.json").write_text(" " * 200_000)
-    with pytest.raises(RuntimeError, match="without saving"):
+    with pytest.raises(server.NotSaved):
         server.read_case("case-2.json", time.time())
     (folder / "case-3.json").write_text('{"win": "Done \u2014 at last"}')
     assert server.read_case("case-3.json", time.time()) == {"win": "Done, at last"}
-    with pytest.raises(RuntimeError, match="without saving"):
+    with pytest.raises(server.NotSaved):
         server.read_case("case-3.json", time.time() + 60)
+
+
+def test_nod_is_told_to_carry_on_when_it_stops_early(monkeypatch):
+    sent = []
+
+    def nod(_url, body=None, *_args, **_kwargs):
+        if body:
+            sent.append(body["text"])
+        return {"turns": [{"status": "succeeded"}]}, {}
+
+    def saved_after(messages):
+        def read(file, _since):
+            if len(sent) < messages:
+                raise server.NotSaved(file)
+            return "a case"
+
+        return read
+
+    monkeypatch.setattr(server, "call", nod)
+    monkeypatch.setattr(server.time, "sleep", lambda _: None)
+    monkeypatch.setattr(server, "read_case", saved_after(2))
+    assert server.ask_nod({}, "the brief", "case-1.json") == "a case"
+    assert sent[0] == "the brief"
+    assert "case-1.json" in sent[1]
+    sent.clear()
+    monkeypatch.setattr(server, "read_case", saved_after(9))
+    with pytest.raises(server.NotSaved):
+        server.ask_nod({}, "the brief", "case-1.json")
+    assert len(sent) == 3
 
 
 # ---------- One case from start to finish ----------
@@ -206,15 +235,16 @@ def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
     assert (server.job["status"], server.job["reason"]) == ("failed", "error")
 
 
-@pytest.mark.parametrize("place", server.PLACES)
-@pytest.mark.parametrize("loot", server.LOOT)
-def test_every_order_fills_the_brief(place, loot):
-    brief = server.write_brief(
-        "case-1.json", {"place": place, "loot": loot, "mood": "noir"}, [GOOD]
-    )
+@pytest.mark.parametrize(
+    ("choice", "value"),
+    [(name, value) for name, values in server.CHOICES.items() for value in values],
+)
+def test_every_choice_fills_the_brief(choice, value):
+    brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD])
     assert "{{" not in brief
     assert "Havana" in brief  # used cities, decoys included
     assert f"THE THIEF IS: {GOOD['thief']}" not in brief
+    assert ("Subject: " in brief) == (choice == "subject" and value != "any")
 
 
 def test_nod_has_a_line_for_every_moment_in_every_mood():
@@ -342,6 +372,6 @@ def test_two_clicks_at_once_start_one_case(monkeypatch):
 
 def test_the_page_offers_exactly_what_the_server_accepts():
     page = Path(server.HERE, "story.html").read_text()
-    for name, accepted in (("place", server.PLACES), ("loot", server.LOOT), ("mood", server.MOODS)):
+    for name, accepted in server.CHOICES.items():
         offered = [part.split('"')[0] for part in page.split(f'name="{name}" value="')[1:]]
         assert offered == list(accepted)

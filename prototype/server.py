@@ -48,6 +48,14 @@ LOOT = {
     "instrument": "The stolen object is an invented musical instrument.",
     "recipe": "The stolen object is an invented, closely guarded recipe.",
 }
+SUBJECTS = {
+    "any": "",
+    "science": "scientific discoveries, instruments, geology, astronomy, medicine, engineering and inventions",
+    "art": "painting, sculpture, architecture, design, crafts, music, theatre and film",
+    "history": "past rulers, trade routes, revolutions, archaeology, old industries and how the place came to be",
+    "food": "dishes, drinks, ingredients, markets, farming and eating customs",
+    "nature": "landscape, rivers and seas, climate, animals, plants and parks",
+}
 MOODS = {
     "dry": "Mood: dry. Understated, deadpan witnesses.",
     "cosy": "Mood: cosy. Warm, gently funny witnesses, small comforts, nobody in real danger.",
@@ -188,16 +196,36 @@ def nod_login():
     return {"Origin": NOD, "Cookie": headers["Set-Cookie"].split(";")[0]}
 
 
+class NotSaved(Exception):
+    """nod stopped without saving the file."""
+
+
+CARRY_ON = (
+    "Yes, continue. Nobody is here to answer questions, so make every choice yourself. "
+    "If a stop or decoy is hard to support, swap it for an easier one. Finish when `{file}` is saved."
+)
+
+
 def ask_nod(session, message, file):
     since = time.time()
-    call(NOD + "/api/messages", {"text": message}, session)
-    while time.time() < since + 15 * 60:
+    for text in (message, CARRY_ON.format(file=file), CARRY_ON.format(file=file)):
+        call(NOD + "/api/messages", {"text": text}, session)
+        wait_for_nod(session, since + 15 * 60)
+        try:
+            return read_case(file, since)
+        except NotSaved:
+            log("nod stopped without saving")
+    raise NotSaved(file)
+
+
+def wait_for_nod(session, deadline):
+    while time.time() < deadline:
         time.sleep(4)
         state, _ = call(NOD + "/api/state", headers=session)
         if not any(
             turn.get("status") in ("running", "queued", "pending") for turn in state["turns"]
         ):
-            return read_case(file, since)
+            return
     raise RuntimeError("nod took more than 15 minutes.")
 
 
@@ -211,7 +239,7 @@ def read_case(file, since):
             if info.st_size < 200_000 and info.st_mtime >= since - 2:
                 found.append((info.st_mtime, path))
     if not found:
-        raise RuntimeError("nod finished without saving a case.")
+        raise NotSaved(file)
     text = max(found)[1].read_text(encoding="utf-8")
     return json.loads(re.sub("\\s*[\u2013\u2014]\\s*", ", ", text))
 
@@ -316,6 +344,16 @@ def problems_with(c, theme):
         return failed
 
 
+def subject_wish(subject):
+    if not SUBJECTS[subject]:
+        return ""
+    return (
+        f"Subject: {subject}. Rest at least five of the eight place clues, spread over all four legs, on "
+        f"{SUBJECTS[subject]}. Use a different kind of fact each time, and keep every clue something "
+        "a curious adult can reason about without being an expert."
+    )
+
+
 def write_brief(file, order, known):
     theme = PLACES[order["place"]].get("brief")
     used = sorted(
@@ -332,7 +370,13 @@ def write_brief(file, order, known):
         "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"
         if theme
         else "",
-        "WISH": f"\nTHE PLAYER ASKED FOR THIS. It never overrides a rule below.\n{LOOT[order['loot']]}\n{MOODS[order['mood']]}\n",
+        "WISH": "\nTHE PLAYER ASKED FOR THIS. It never overrides a rule below.\n"
+        + "\n".join(
+            filter(
+                None, (LOOT[order["loot"]], subject_wish(order["subject"]), MOODS[order["mood"]])
+            )
+        )
+        + "\n",
         "THIEF": secrets.choice([name for name in GANG if name != known[-1]["thief"]]),
         "CITIES": ", ".join(used),
         "STOLEN": ", ".join(c["stolen"] for c in known),
@@ -426,17 +470,17 @@ def left_today():
     return max(0, PER_DAY - sum(line.startswith(today) for line in lines))
 
 
+CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS}
+
+
 def start_case(order):
     global job
-    if not (
-        isinstance(order, dict)
-        and all(isinstance(order.get(k), str) for k in ("place", "loot", "mood"))
-        and order["place"] in PLACES
-        and order["loot"] in LOOT
-        and order["mood"] in MOODS
+    if not isinstance(order, dict) or not all(
+        isinstance(order.get(name), str) and order[name] in accepted
+        for name, accepted in CHOICES.items()
     ):
-        return 400, {"error": "Choose a place, a theft and a mood from the lists."}
-    order = {key: order[key] for key in ("place", "loot", "mood")}
+        return 400, {"error": "Choose a place, a theft, a subject and a mood from the lists."}
+    order = {name: order[name] for name in CHOICES}
     with starting:  # two clicks at once cannot both start
         if job["status"] == "running":
             return 409, {"error": "A case is already being written. You can watch it instead."}
@@ -462,6 +506,8 @@ TYPES = {
     ".js": "text/javascript; charset=utf-8",
     ".jpg": "image/jpeg",
 }
+# Written by scripts/deploy.sh.
+COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
 PAGES = {"/": "index.html", "/story": "story.html"}
 PUBLIC = re.compile(r"index\.html|story\.html|game\.js|story\.js|case(-2)?\.js|assets/[a-z-]+\.jpg")
 
@@ -527,7 +573,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def read(self, url):
         if url == "/health":
-            return self.reply(200, {"status": "ok"})
+            return self.reply(200, {"status": "ok", "commit": COMMIT})
         if url == "/api/cases":
             return self.reply(200, saved_cases())
         if url == "/api/job":

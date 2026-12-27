@@ -111,6 +111,16 @@ def generate(name, key):
     return raw
 
 
+def save_card(picture):
+    """A small copy for the front page, where a case is shown by its first place."""
+    card = picture.name.replace("city-", "card-")
+    if card == picture.name or (OUT / card).exists():
+        return
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-vf", "scale=640:-2", "-q:v", "5", str(TMP / card)],
+                   check=True, capture_output=True)
+    (TMP / card).replace(OUT / card)
+
+
 def save_jpeg(raw, target):
     width = "600" if target.name.startswith("thief") else "1200"
     small = TMP / target.name
@@ -142,5 +152,9 @@ if __name__ == "__main__":
         target = OUT / f"{name}.jpg"
         if target.exists():
             print(f"{name}: exists, skipped")
-            continue
-        save_jpeg(generate(name, key), target)
+        else:
+            save_jpeg(generate(name, key), target)
+        try:
+            save_card(target)
+        except (OSError, subprocess.CalledProcessError) as error:  # the front page then shows the full picture
+            print(f"{name}: no card, {error!r}")

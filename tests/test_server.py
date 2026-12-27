@@ -1,5 +1,9 @@
 import copy
+import gzip
 import json
+import shutil
+import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -394,6 +398,72 @@ def test_public_paths(ask, path):
 )
 def test_private_paths(ask, path):
     assert ask(path)[0] == 404
+
+
+@pytest.mark.parametrize("path", ["/", "/game.js", "/api/cases", "/api/case/{id}"])
+def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
+    case_id = str(uuid.uuid4())
+    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
+    path = path.format(id=case_id)
+    _, plain, headers = ask(path)
+    assert (headers["Content-Encoding"], headers["Vary"]) == (None, "Accept-Encoding")
+    _, packed, headers = ask(path, headers={"Accept-Encoding": "gzip, br"})
+    assert (headers["Content-Encoding"], headers["Vary"]) == ("gzip", "Accept-Encoding")
+    assert int(headers["Content-Length"]) == len(packed) < len(plain) / 2
+    assert gzip.decompress(packed) == plain
+
+
+def test_pictures_are_not_compressed_again(ask):
+    assert (
+        ask("/assets/title.jpg", headers={"Accept-Encoding": "gzip"})[2]["Content-Encoding"] is None
+    )
+
+
+def test_a_card_without_a_small_picture_shows_the_full_one(ask, monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "HERE", tmp_path)
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets/city-hobart.jpg").write_bytes(b"full")
+    assert ask("/assets/card-hobart.jpg")[:2] == (200, b"full")
+    (tmp_path / "assets/card-hobart.jpg").write_bytes(b"small")
+    assert ask("/assets/card-hobart.jpg")[:2] == (200, b"small")
+    assert ask("/assets/card-nowhere.jpg")[0] == 404
+
+
+def test_an_empty_reply_stays_empty_for_browsers_that_ask_for_gzip(ask):
+    status, body, headers = ask(f"/api/live/{uuid.uuid4()}", headers={"Accept-Encoding": "gzip"})
+    assert (status, body, headers["Content-Encoding"]) == (204, b"", None)
+
+
+@pytest.mark.parametrize("works", [True, False])
+def test_an_older_picture_gets_a_card_and_a_failed_card_loses_nothing(tmp_path, works):
+    """ffmpeg is a stand-in, and the picture exists already, so nothing is paid for."""
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets/city-lima.jpg").write_bytes(b"full")
+    shutil.copy(server.HERE / "make_art.py", tmp_path)
+    ffmpeg = tmp_path / "ffmpeg"
+    ffmpeg.write_text(
+        '#!/bin/sh\nfor last; do :; done\necho small > "$last"\n'
+        if works
+        else "#!/bin/sh\nexit 1\n"
+    )
+    ffmpeg.chmod(0o755)
+    done = subprocess.run(
+        [sys.executable, tmp_path / "make_art.py", "city-lima=a harbour"],
+        env={"PATH": f"{tmp_path}:/bin:/usr/bin", "OPENROUTER_API_KEY": "none"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "assets/city-lima.jpg").read_bytes() == b"full"
+    assert (tmp_path / "assets/card-lima.jpg").exists() == works
+
+
+def test_every_case_in_the_repo_has_a_small_card_picture():
+    files = [server.HERE / "case.js", server.HERE / "case-2.js"]
+    for file in [*files, *(server.HERE / "cases").glob("*.json")]:
+        card = server.HERE / f"assets/card-{check_case.load(file)['cities'][0]['id']}.jpg"
+        assert card.stat().st_size < 80_000
 
 
 @pytest.mark.parametrize("who", ["public", "link"])

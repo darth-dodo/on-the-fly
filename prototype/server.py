@@ -25,12 +25,10 @@ from voice import LINES
 
 HERE = Path(__file__).resolve().parent
 CASES = HERE / "cases"
-ATTEMPTS = CASES / "attempts.log"
 NOD = os.environ.get("NOD_URL", "http://localhost:4310")
 NOD_DATA = Path(os.environ.get("NOD_DATA_ROOT", HERE.parent.parent / "nod/.local"))
 OPENROUTER = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 SOLVER = os.environ.get("SOLVER_MODEL", "openai/gpt-6-luna")
-PER_DAY = int(os.environ.get("CASES_PER_DAY", "3"))
 TRIES = 300_000  # random sets of flight hours to try, about 1.5 seconds
 
 # Everything a visitor can choose. Fixed lists, because free text would let strangers write instructions for nod.
@@ -477,12 +475,6 @@ def paint(c, theme):
         log("pictures:", repr(error))
 
 
-def left_today():
-    today = datetime.now(UTC).date().isoformat()
-    lines = ATTEMPTS.read_text().splitlines() if ATTEMPTS.exists() else []
-    return max(0, PER_DAY - sum(line.startswith(today) for line in lines))
-
-
 WHO = ("public", "link")  # on everyone's list, or only for people with the link
 CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS, "who": WHO}
 
@@ -498,10 +490,6 @@ def start_case(order):
     with starting:  # two clicks at once cannot both start
         if job["status"] == "running":
             return 409, {"error": "A case is already being written. You can watch it instead."}
-        if not left_today():
-            return 429, {"error": "That is all the new cases for today. Come back tomorrow."}
-        with ATTEMPTS.open("a") as attempts:
-            attempts.write(datetime.now(UTC).isoformat() + "\n")
         started = int(time.time() * 1000)
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
         job = {
@@ -529,7 +517,7 @@ TYPES = {
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
 ONE_CASE = re.compile(r"/api/case/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
 PAGES = {"/": "index.html", "/story": "story.html"}
-PUBLIC = re.compile(r"index\.html|story\.html|game\.js|story\.js|case(-2)?\.js|assets/[a-z-]+\.jpg")
+PUBLIC = re.compile(r"(?:index|story)\.html|game\.js|story\.js|case(-2)?\.js|assets/[a-z-]+\.jpg")
 
 
 def policy():
@@ -599,7 +587,7 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/api/job":
             hidden = ("id", "title") if job.get("who") == "link" else ()
             shown = {key: value for key, value in job.items() if key not in hidden}
-            return self.reply(200, {**shown, "left": left_today(), "perDay": PER_DAY})
+            return self.reply(200, shown)
         if (one := ONE_CASE.fullmatch(url)) and (CASES / f"{one[1]}.json").is_file():
             return self.reply(200, load(CASES / f"{one[1]}.json"))
         name = PAGES.get(url, url[1:])

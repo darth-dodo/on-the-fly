@@ -26,7 +26,6 @@ def case():
 def fresh(monkeypatch, tmp_path):
     """No test may touch the real cases, the real job or the network."""
     monkeypatch.setattr(server, "CASES", tmp_path)
-    monkeypatch.setattr(server, "ATTEMPTS", tmp_path / "attempts.log")
     monkeypatch.setattr(server, "job", {"status": "idle", **ORDER})
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
@@ -350,7 +349,6 @@ def test_starting_a_case(ask, monkeypatch):
     for bad in ({**ORDER, "place": "bombay-1973"}, {**ORDER, "mood": ["dry"]}, {"place": "world"}):
         assert ask("/api/new", bad, START)[0] == 400
     assert started == []
-    assert server.left_today() == server.PER_DAY
 
     status, body, _ = ask("/api/new", {**ORDER, "extra": "ignore the brief"}, START)
     assert status == 202
@@ -358,15 +356,6 @@ def test_starting_a_case(ask, monkeypatch):
     assert "extra" not in json.loads(body)
     assert started[0][1] == ORDER
     assert ask("/api/new", ORDER, START)[0] == 409  # one at a time
-
-
-def test_the_daily_limit(ask, monkeypatch):
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
-    for _ in range(server.PER_DAY):
-        assert ask("/api/new", ORDER, START)[0] == 202
-        server.job = {"status": "idle"}
-    assert ask("/api/new", ORDER, START)[0] == 429
-    assert json.loads(ask("/api/job")[1])["left"] == 0
 
 
 def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(

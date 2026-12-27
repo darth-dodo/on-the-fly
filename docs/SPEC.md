@@ -155,13 +155,13 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | `GET /api/job` | `idle`, `running` with a step, `done` with an id and title, or `failed` with a reason. Always with `left` for today, and with what nod says once a case has started |
 | `GET /health` | `200` and the live commit when the server is up |
 | `GET /api/case/<id>` | One case by its UUID, link-only ones included |
-| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood", "who"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `429` daily limit, `403` no header |
+| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood", "who"}` from the fixed lists. `202` started, `400` not on the lists, `409` already running, `403` no header |
 
 ## Settings
 
-`NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `CASES_PER_DAY` (3), `PORT` (8080), `HOST` (127.0.0.1).
+`NOD_URL`, `NOD_DATA_ROOT`, `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` (optional), `SOLVER_MODEL`, `IMAGE_MODEL`, `PORT` (8080), `HOST` (127.0.0.1).
 
-On the Sprite, `OPENROUTER_BASE_URL` is the connector's gateway address plus `/v1`, `OPENROUTER_API_KEY` is set but empty, `NOD_DATA_ROOT` is `/home/sprite/nod-data` and `CASES_PER_DAY` is 3. The key must be set, even if empty, or `make_art.py` looks for one in a file.
+On the Sprite, `OPENROUTER_BASE_URL` is the connector's gateway address plus `/v1`, `OPENROUTER_API_KEY` is set but empty and `NOD_DATA_ROOT` is `/home/sprite/nod-data`. The key must be set, even if empty, or `make_art.py` looks for one in a file.
 
 `scripts/nod_gateway.py` has its own settings: `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1) and `PORT` (4311).
 
@@ -175,7 +175,7 @@ nod ignores a changed `LLM_MODEL` after its first start. Change its model in the
 | Solving | `openai/gpt-6-luna` | Under 1 cent |
 | Pictures | `meta/muse-image-2` | 1 cent each, 5 or 6 a case |
 
-A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 a month in nod, $5 in total for pictures, three cases a day, and $5 a month of Fly usage on the Sprite.
+A case costs roughly 10 to 20 cents. The one written on Sonnet cost 58 cents before pictures. Limits: $50 a month on the OpenRouter key behind the connector, $5 a month in nod, $5 in total for pictures, and $5 a month of Fly usage on the Sprite.
 
 ## Security
 
@@ -231,7 +231,7 @@ Known gaps: no automated browser test, no Safari, Firefox, real phone or screen 
 - The site is public.
 - The server is Python with no packages. The game in the browser stays JavaScript.
 - Players pick a place, a theft, a subject and a mood from fixed lists. Free text would let strangers write instructions for nod.
-- Visitors can generate a case. Three a day are shared by everyone, and finished cases are always playable.
+- Visitors can generate a case. There is no daily limit: only one case is written at a time, and the spending caps stop the rest. Finished cases are always playable.
 
 ## Decisions needed
 

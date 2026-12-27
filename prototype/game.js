@@ -117,7 +117,8 @@
   const files = document.getElementById("files");
   const live = document.getElementById("live");
   const CASES = globalThis.CASES || [globalThis.CASE];
-  const FEATURED = 1798369919698; // The Case of the Starlight Lamp, in Bombay
+  const FRONT = ["london", "berlin", "prague", "sassoondocks"]; // first stops of the cases shown first; the last is in Mumbai
+  const FEATURED = 1798369919698; // The Case of the Starlight Lamp, in Mumbai
   let C = CASES.find((one) => one?.id === FEATURED) || CASES.at(-1);
   let job; // set once the server answers
   if (!C) {
@@ -167,6 +168,14 @@
     document.title = C.title + " | On the Fly";
     const writing = job?.status === "running";
     const generate = job && el("a", { class: "button", href: "story" }, writing ? "Watch nod write a case" : "Generate your own");
+    const front = FRONT.map((id) => CASES.find((one) => one.cities[0].id === id)).filter(Boolean);
+    const more = CASES.filter((one) => !front.includes(one));
+    const card = (one) => el("li", {},
+      el("button", { "aria-pressed": String(one === C), onclick: () => { C = one; titleScreen(); } },
+        picture("city-" + one.cities[0].id, ""),
+        el("b", {}, one.title),
+        el("span", {}, "Starts in " + one.cities[0].name + (unit(one) === 60 ? "" : ", " + one.cities[0].country)),
+        one.order?.who === "link" && el("span", {}, "Only people with the link see this")));
     show("title",
       el("div", { class: "home" },
         el("header", { class: "masthead" },
@@ -182,25 +191,22 @@
               "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
             el("div", { class: "buttons" },
               el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case"),
-              generate),
-            job && !writing && el("p", { class: "today" }, job.left + " of " + job.perDay + " new cases left today."))),
+              generate))),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
             el("li", {}, el("b", {}, "Ask around"), "Question witnesses. Some know where the thief went, some saw who it was."),
             el("li", {}, el("b", {}, "Follow the trail"), C.words?.pick || "Pick the right flight. A wrong turn costs you the trip there and back."),
             el("li", {}, el("b", {}, "Name the thief"), "Name your suspect on the warrant before you make the arrest."))),
-        (job || CASES.length > 1) && el("section", {},
+        el("section", {},
           el("h2", {}, "Select a case, or generate one"),
-          el("ul", { class: "wall" }, CASES.map((one) => el("li", {},
-            el("button", { "aria-pressed": String(one === C), onclick: () => { C = one; titleScreen(); } },
-              picture("city-" + one.cities[0].id, ""),
-              el("b", {}, one.title),
-              el("span", {}, "Starts in " + one.cities[0].name + (unit(one) === 60 ? "" : ", " + one.cities[0].country)),
-              one.order?.who === "link" && el("span", {}, "Only people with the link see this")))),
+          el("ul", { class: "wall" }, front.map(card),
             job && el("li", {}, el("a", { class: "make", href: "story" },
               el("b", {}, writing ? "nod is writing a case" : "Generate your own"),
               el("span", {}, writing ? "Watch how it is going." : "Pick a place, a theft and a mood. Share it with everyone, or only by link."))))),
+        more.length > 0 && el("section", {},
+          el("h2", {}, "More cases"),
+          el("ul", { class: "wall" }, more.map(card))),
         el("p", { class: "credit" }, "New cases are researched and written by ",
           creditLink("https://github.com/n8n-io/nod", "nod"), ", the open source personal agent from ",
           creditLink("https://n8n.io", "n8n"), ".")));

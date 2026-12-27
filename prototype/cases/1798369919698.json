@@ -1,7 +1,7 @@
 {
   "title": "The Case of the Starlight Lamp",
   "stolen": "The Starlight Talkies projector lamp",
-  "briefing": "The brass projector lamp of the Starlight Talkies has vanished, and tonight's audience has already bought its samosas. It is a Tuesday in December 1973. Follow the trail across Bombay before the evening is over.",
+  "briefing": "The brass projector lamp of the Starlight Talkies has vanished, and tonight's audience has already bought its samosas. It is a Tuesday in December 1973. Follow the trail across Mumbai before the evening is over.",
   "startHour": 9,
   "startDay": "Tuesday",
   "hoursAllowed": 128,
@@ -57,7 +57,7 @@
     {
       "id": "sassoondocks",
       "name": "Sassoon Docks",
-      "country": "Bombay, 1973",
+      "country": "Mumbai, 1973",
       "arrival": "Sassoon Docks has been awake for hours, the catch is in, and your shoes will never be the same.",
       "scene": "Sassoon Docks in December 1973, with fishing boats tied up at the quay, fish baskets on hand carts, and a black-and-yellow taxi waiting by the gate.",
       "witnesses": [
@@ -105,7 +105,7 @@
       ],
       "learned": [
         {
-          "fact": "Crawford Market was completed in 1869. It was Bombay's main wholesale fruit market until 1996.",
+          "fact": "Crawford Market was completed in 1869. It was Mumbai's main wholesale fruit market until 1996.",
           "url": "https://en.wikipedia.org/wiki/Crawford_Market"
         },
         {
@@ -121,7 +121,7 @@
     {
       "id": "crawfordmarket",
       "name": "Crawford Market",
-      "country": "Bombay, 1973",
+      "country": "Mumbai, 1973",
       "arrival": "Crawford Market is all crates, bargaining and advice you did not ask for.",
       "scene": "Crawford Market in December 1973, with its Gothic arches and stone frontage, fruit crates on hand carts, and a red double-decker bus pulling up outside.",
       "witnesses": [
@@ -185,7 +185,7 @@
     {
       "id": "victoriaterminus",
       "name": "Victoria Terminus",
-      "country": "Bombay, 1973",
+      "country": "Mumbai, 1973",
       "arrival": "Victoria Terminus rises over the traffic like a cathedral that happens to sell platform tickets.",
       "scene": "Victoria Terminus in December 1973, with its Victorian Gothic domes and arches, porters with brass-tagged luggage, and a black-and-yellow taxi at the forecourt.",
       "witnesses": [
@@ -249,7 +249,7 @@
     {
       "id": "chowpatty",
       "name": "Girgaon Chowpatty",
-      "country": "Bombay, 1973",
+      "country": "Mumbai, 1973",
       "arrival": "Girgaon Chowpatty at the end of the day: sand, sea breeze, and somebody's cricket ball at your feet.",
       "scene": "Girgaon Chowpatty in December 1973, a sandy beach with families and food stalls, and a red double-decker bus on the road behind the sea wall.",
       "witnesses": [
@@ -313,7 +313,7 @@
     {
       "id": "regalcinema",
       "name": "Regal Cinema",
-      "country": "Bombay, 1973",
+      "country": "Mumbai, 1973",
       "arrival": "The Regal is lit up for the evening show, and the queue has opinions about the queue.",
       "scene": "The Regal Cinema in December 1973, its art deco front lit for the evening show, a queue of people in woollen coats, and a black-and-yellow taxi at the kerb.",
       "witnesses": [
@@ -346,13 +346,13 @@
   "lose": "The evening is over and the trail has gone cold. At the Starlight Talkies, someone's uncle is describing the film aloud.",
   "wrongWarrant": "Wrong name on the warrant. While you apologise, the real thief slips out with the crowd at the interval.",
   "unitMinutes": 5,
-  "setting": "Bombay, India, in December 1973.",
+  "setting": "Mumbai, India, in December 1973.",
   "words": {
     "departures": "Taxis and trains",
     "oneWay": "Times are one way. A wrong turn costs the trip back too.",
     "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
     "wrongPicture": "city-wrongbombay",
-    "wrongAlt": "A busy Bombay railway platform"
+    "wrongAlt": "A busy Mumbai railway platform"
   },
   "id": 1798369919698
 }

@@ -107,7 +107,6 @@
   ticket();
   api("job").then((job) => {
     if (job.status === "running") return watch();
-    $("left").textContent = job.left + " of " + job.perDay + " cases left today.";
-    button.disabled = !job.left;
-  }, () => { $("left").textContent = "nod can't be reached right now."; });
+    button.disabled = false;
+  }, () => { $("problem").textContent = "nod can't be reached right now."; });
 })();

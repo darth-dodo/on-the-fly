@@ -86,7 +86,7 @@ python3 game/server.py
 **Write new cases.** This takes more setup, and the scripts assume the author's folder layout:
 
 - a working checkout of [nod](https://github.com/n8n-io/nod) in `../nod`, with Docker running and Node 24.21 or newer
-- `../cantastorie/.env` containing `OPENROUTER_API_KEY=...`. That is another project, used here only for the key
+- an OpenRouter API key, in the `.env` file named at the top of `run-game.sh`
 - ffmpeg, for the pictures
 
 Then, in two terminals:

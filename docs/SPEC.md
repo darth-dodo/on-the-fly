@@ -214,7 +214,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 23 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: Ruff, 120 Python tests for the rule checks, server and bridge, and 24 JavaScript tests for the game and its score. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: no automated browser test, no Safari, Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

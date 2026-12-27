@@ -1,4 +1,7 @@
-"""What nod says while it works. Our own lines, so they cost nothing, match the real stage and spoil nothing."""
+"""What nod says while it works. Our own lines, so they cost nothing, match the real stage and spoil nothing.
+
+They name no sight, place or clue: a player would take it for a hint.
+"""
 
 import random
 
@@ -17,10 +20,10 @@ LINES = {
         "research": [
             "Five places, one thief, no lunch. I'm reading.",
             "I have forty tabs open. This is what I'm like.",
-            "Whoever wrote this page has strong feelings about bridges.",
-            "I've learned a great deal about drainage. None of it is usable.",
-            "Two sources disagree about a fountain. I've picked a side.",
-            "I needed one fact. I have eleven, and an interest in trams.",
+            "Whoever wrote this page has strong feelings about commas.",
+            "I've learned a great deal today. None of it is usable.",
+            "Two sources disagree about a date. I've picked a side.",
+            "I needed one fact. I have eleven, and a new hobby.",
         ],
         "check": ["Handing it to the checkers. They have never once said 'nice work'."],
         "solve": [
@@ -29,13 +32,13 @@ LINES = {
             "It doesn't get the answer. It did ask.",
             "I'm watching it think. It's like watching me, but worse dressed.",
             "If it gets lost, that's my fault. I've been told this in writing.",
-            "It has a list of flights. I have a biscuit and some regrets.",
+            "It has my clues. I have a biscuit and some regrets.",
         ],
         "repair": [
             "They say something is unfair. It is. I'm fixing it.",
             "I've crossed out a sentence I was proud of.",
             "Second thoughts are part of the service.",
-            "The note said 'vague'. I'd say 'atmospheric'. Changing it.",
+            "The note was short. It didn't need to be longer.",
             "Back to my sources. They've missed me.",
             "It made perfect sense in my head. Nobody else can get in there.",
         ],
@@ -45,7 +48,7 @@ LINES = {
             "Somebody is painting your stops. I've been asked to stand back.",
             "I suggested stick figures. There was a vote.",
             "The paint is wet. Please don't lean on the scenery.",
-            "Nearly there. I'm only holding the ladder.",
+            "I'm not painting. I'm only holding the ladder.",
         ],
         "done": ["Your case, detective. I know who did it, and I'm saying nothing."],
         "unfair": ["Three drafts, all unfair. I've binned it, and I'd rather not discuss it."],
@@ -57,14 +60,14 @@ LINES = {
             "I've three on the go just now, dear. Yours is next to the biscuits.",
             "Do sit down. I'll be with you as soon as I've finished these.",
             "I've put a little ribbon on your case, so I don't lose it.",
-            "Not long now, I should think. Is it cold where you are?",
+            "I haven't forgotten you, dear. Is it cold where you are?",
             "I do like a full desk. It's like having visitors.",
             "Your case is keeping warm by the stove.",
         ],
         "research": [
             "Kettle on, slippers on, five places to read about.",
-            "I've found a lovely page about trams. The crime can wait.",
-            "Three thousand words about one clock tower, bless them.",
+            "I've found such a lovely page. The crime can wait.",
+            "Three thousand words on one page, bless them.",
             "I only meant to look up one thing. The tea's gone cold twice.",
             "What a lot of nice places to steal something from.",
             "I'm making notes in my good notebook. You're worth it.",
@@ -90,9 +93,9 @@ LINES = {
             "It all holds together. Out come the paints.",
             "There's yellow on my slippers already.",
             "I do love this part. Everything smells of turpentine.",
-            "The pictures are drying by the window.",
+            "I've opened a window, so the paint can dry.",
             "I asked for a cat in one of them. I don't think they heard me.",
-            "Just the last few touches, dear. Have you got your coat?",
+            "While they paint, dear: have you got your coat?",
         ],
         "done": ["All wrapped up for you, detective. I do know who did it, but I promised."],
         "unfair": [
@@ -115,7 +118,7 @@ LINES = {
             "Every page has a story. Most of them want me to accept cookies.",
             "I followed a footnote into a bad part of the internet.",
             "The streetlight flickers. I read on.",
-            "Another town, another tab. They all look the same after midnight.",
+            "Another page, another tab. They all look the same after midnight.",
             "The facts don't talk. You have to buy them a drink first.",
         ],
         "check": ["The checkers took the file. They didn't look up."],
@@ -130,7 +133,7 @@ LINES = {
         "repair": [
             "A clue didn't hold. They never do, the first time. Back to it.",
             "I tore out the page. The next one was worse. I kept going.",
-            "Somebody talked too vaguely. It was me.",
+            "Somebody made a mistake. It was me.",
             "The story had a limp. I'm setting the bone.",
             "One bad line can hang a whole case.",
             "The typewriter and I aren't speaking. We're working.",
@@ -152,7 +155,7 @@ LINES = {
 
 
 def remark(mood, step, case_id, since, now):
-    """The line for this moment. Worked out from the time, so a reload or a restart changes nothing."""
+    """The line for this moment. Worked out from the time the step began, so a reload changes nothing."""
     lines = LINES[mood][step]
     order = random.Random(f"{case_id} {since}").sample(lines, len(lines))
     return order[int((now - since) // HOLD) % len(lines)]

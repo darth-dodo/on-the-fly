@@ -257,7 +257,9 @@ classDiagram
     }
     class Job {
         id : same as its case
-        status, step?, says : text
+        status, step? : text
+        since? : when the step began
+        says : saved at the end, until then worked out for each reply
         title? : when done
         reason? : when failed
         plan? : suspects, thief, twist, clues

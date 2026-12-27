@@ -61,7 +61,7 @@
       item.className = kind;
       item.innerHTML = "<span class=\"sr\"></span>";
       item.prepend(name);
-      item.querySelector("span").textContent = ": " + word;
+      item.querySelector("span").textContent = ": " + word + ". ";
       if (index === now) {
         const small = document.createElement("small");
         const writing = ["research", "repair"].includes(job.step);
@@ -89,7 +89,7 @@
     document.title = $("heading").textContent + " | On the Fly";
     $("stages").hidden = !waiting;
     $("stages").replaceChildren(...stages(job));
-    $("stage").textContent = $("stages").querySelector(".now")?.textContent ?? "";
+    $("stage").textContent = waiting && $("stages").querySelector(".now")?.textContent || "";
     $("take").hidden = waiting;
     $("copy").hidden = !done;
     $("other").hidden = noCredit; // the main button says the same

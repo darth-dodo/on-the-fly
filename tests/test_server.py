@@ -27,6 +27,7 @@ ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who"
 PLAN = {
     "twist": "classic",
     "thief": GOOD["thief"],
+    "suspects": [s["id"] for s in GOOD["suspects"]],
     "clues": [
         [w["trait"], check_case.thief(GOOD)[w["trait"]]]
         for city in GOOD["cities"]
@@ -51,7 +52,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "TRIES", 30_000)
     monkeypatch.setattr(server, "keep_awake", lambda *_: None)
     monkeypatch.setattr(server, "follow_nod", lambda *_: None)
-    monkeypatch.setattr(server, "new_plan", lambda _: PLAN)
+    monkeypatch.setattr(server, "new_plan", lambda *_: PLAN)
     monkeypatch.setattr(server, "told", {})
     monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
 
@@ -196,6 +197,7 @@ def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
         f"I like {guilty['food']}.",
         f"I miss {case['cities'][3]['name']}.",
         "I nearly picked Havana.",
+        "A silver spoon turned up.",
         "I was convinced a tea order was a clue. It was just tea.",
         "Two Witnesses kept me up all night.",
         "That tea order was a red herring.",

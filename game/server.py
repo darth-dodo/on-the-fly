@@ -8,7 +8,6 @@ import json
 import os
 import random
 import re
-import secrets
 import shutil
 import subprocess
 import sys
@@ -26,22 +25,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import records
+from cast import CAST, PEOPLE
 from check_case import (
     ABOUT_LIES,
-    GANG,
     LIE_WORDS,
     TRAITS,
-    TWISTS,
     failures,
     in_words,
     legs,
     liars,
     load,
+    mentions,
     person,
     tells,
 )
 from hide import hidden
-from twists import plan_case
+from twists import new_case
 from voice import LINES
 
 HERE = Path(__file__).resolve().parent
@@ -119,7 +118,7 @@ def tidy(c):
             city["id"] = plain_id(city["id"])
         for f in flights:
             f["to"] = plain_id(f["to"])
-    field = {value: TRAITS[k] for _, *values in GANG.values() for k, value in enumerate(values)}
+    field = {s[t]: t for s in CAST for t in TRAITS}
     for city in c["cities"]:
         for w in city["witnesses"]:
             if w["kind"] == "place":
@@ -128,14 +127,13 @@ def tidy(c):
                 w["trait"] = field.get(str(w.get("trait")).lower())
 
 
-def new_plan(known):
-    """Who the thief is, the twist, and what each person witness says. The twist never depends on the thief."""
-    suspects = [
-        {"id": name, **dict(zip(TRAITS, traits, strict=True))}
-        for name, (_, *traits) in GANG.items()
+def new_plan(known, place):
+    """The suspects, the thief, the twist and the person clues. Cases being written count as earlier ones too."""
+    plans = [
+        jobs[case_id]["plan"] for case_id in with_status("running") if jobs[case_id].get("plan")
     ]
-    thief = secrets.choice([name for name in GANG if name != known[-1]["thief"]])
-    return plan_case(suspects, thief, secrets.choice(TWISTS))
+    past = [(c.get("thief"), [s["id"] for s in c.get("suspects", [])]) for c in known]
+    return new_case(place, past + [(p["thief"], p["suspects"]) for p in plans])
 
 
 def follow_plan(c, plan):
@@ -146,8 +144,11 @@ def follow_plan(c, plan):
     if not plan:  # ordered before there were twists
         return []
     problems = [] if c["thief"] == plan["thief"] else [f"The thief must be {plan['thief']}."]
-    c.update(thief=plan["thief"], twist=plan["twist"])
-    truth = dict(zip(TRAITS, GANG[plan["thief"]][1:], strict=True))
+    five = [{**PEOPLE[name]} for name in plan["suspects"]]
+    for s in five:
+        del s["home"]
+    c.update(thief=plan["thief"], twist=plan["twist"], suspects=five)
+    truth = PEOPLE[plan["thief"]]
     for city, (trait, value) in zip(c["cities"], plan["clues"], strict=False):
         # The last city may have a second person clue. A true one never spoils the proof.
         told = person(city)
@@ -259,8 +260,10 @@ def clean_note(c):
     ):
         return None
     guilty = next(s for s in c["suspects"] if s["id"] == c["thief"])
-    secret = guilty["name"].split() + [guilty[t] for t in TRAITS]
-    secret += [w["lie"] for w in liars(c)]
+    puzzle = guilty["name"].split() + [guilty[t] for t in TRAITS] + [w["lie"] for w in liars(c)]
+    if any(mentions(word, note) for word in puzzle):  # whole words, or "tired" would mean red hair
+        return None
+    secret = []
     if c.get("twist") and ABOUT_LIES.search(note):
         return None
     for city in c["cities"]:
@@ -684,10 +687,14 @@ def subject_wish(subject):
 
 def plan_text(plan):
     """The plan for nod. It must know about the lie, or it would put it right."""
-    truth = GANG[plan["thief"]][1:]
+    truth = PEOPLE[plan["thief"]]
     return "\n".join(
         f"City {stop}: the person clue is about {trait} and says `{in_words(trait, value)}`."
-        + ("" if value in truth else " This witness is wrong on purpose. Write it all the same.")
+        + (
+            ""
+            if value == truth[trait]
+            else " This witness is wrong on purpose. Write it all the same."
+        )
         for stop, (trait, value) in enumerate(plan["clues"], 1)
     )
 
@@ -716,6 +723,10 @@ def write_brief(file, order, known, plan):
         )
         + "\n",
         "THIEF": plan["thief"],
+        "GANG": "\n".join(
+            f"{s['id']}, {s['name']}: " + ", ".join(f"{t} {s[t]}" for t in TRAITS)
+            for s in (PEOPLE[name] for name in plan["suspects"])
+        ),
         "CLUES": plan_text(plan),
         "LIES": ", ".join(f'"{word}"' for word in LIE_WORDS),
         "CITIES": ", ".join(used),
@@ -725,12 +736,13 @@ def write_brief(file, order, known, plan):
     return brief
 
 
-def plan_of(case_id, known, sent):
+def plan_of(case_id, place, known, sent):
     """Saved with the job, because nod gets it only once: a restart must not change it.
 
     None if nod got its brief from a version without twists."""
     if not jobs[case_id].get("plan") and not sent:
-        change(case_id, plan=new_plan(known))
+        with starting:  # two cases that start together must not get the same suspects
+            change(case_id, plan=new_plan(known, place))
         log("twist", jobs[case_id]["plan"]["twist"])
     return jobs[case_id].get("plan")
 
@@ -761,7 +773,7 @@ def make_case(case_id, order):
             step != "research" or file in json.dumps(call(NOD + "/api/state", headers=session)[0])
         )
         known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
-        plan = plan_of(case_id, known, sent)
+        plan = plan_of(case_id, order["place"], known, sent)
         threading.Thread(
             target=follow_nod,
             args=(session, case_id, finished),

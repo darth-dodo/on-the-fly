@@ -10,16 +10,11 @@ THE PERSON CLUES (already decided and proved fair, so copy trait and value exact
 DO NOT REUSE these cities, as stops or as decoys: {{CITIES}}.
 DO NOT REUSE these stolen objects: {{STOLEN}}.
 
-THE GANG (copy these exactly into `suspects`, adding a one-line `blurb` for each):
-ines, Ines Quill: hair silver, hobby chess, food pickles, accessory green gloves
-bruno, Bruno Vantage: hair black, hobby chess, food pastries, accessory red scarf
-odette, Odette Marlow: hair red, hobby opera, food pickles, accessory green gloves
-casper, Casper Dray: hair silver, hobby sailing, food chillies, accessory red scarf
-mina, Mina Farrow: hair black, hobby opera, food chillies, accessory round glasses
+THE GANG (for your clues only. The game adds them to the file itself, so leave `suspects` out)
+{{GANG}}
 
 JSON SHAPE
 { "title", "stolen", "briefing" (2 or 3 short sentences), "startHour": 9, "startDay": "Tuesday", "hoursAllowed": 128, "thief": suspect id,
-  "suspects": [{ "id","name","hair","hobby","food","accessory","blurb" }],
   "cities": [ five, in route order: { "id" (lowercase letters only), "name", "country", "arrival" (exactly one sentence),
      "scene" (one sentence for an illustrator: the city's most recognisable landmark and setting, no signs or writing),
      "witnesses": exactly 3 of { "role", "hours" (2 to 4), "says" (under 30 words), "kind": "place" or "person", "trait" (person clues only: hair, hobby, food or accessory) },

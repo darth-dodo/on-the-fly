@@ -142,7 +142,7 @@ sequenceDiagram
         N-->>S: /api/events, read by follow_nod
         S-->>B: "Reading example.org"
     and The work
-        Note over W: pick thief, twist<br/>and person clues
+        Note over W: pick suspects, thief,<br/>twist and person clues
         W->>N: POST /api/messages with the brief
         N->>O: research and write
         W->>N: GET /api/state every 4 s: done?
@@ -163,7 +163,7 @@ Why it works this way:
 - **Fixed choices.** The player picks a place, a theft, a subject and a mood, or presses "Surprise me" and the browser picks. `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod.
 - **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice.
 - **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times. `tidy` fixes harmless slips. nod's few repairs are then spent on clues, which only it can fix.
-- **Code plans the person clues.** `twists.py` picks a set that is proved fair before nod starts, and nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with its own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
+- **Code plans the person clues.** `twists.py` picks the suspects and a set of clues that is proved fair before nod starts, and nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with its own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **Rules and solver report together.** `problems_with` collects both lists, because nod gets only two repairs.
 - **The live lines are decoration.** They pass through a narrow filter, `overheard`. If they fail, the case and the stages on the page carry on.
 
@@ -260,7 +260,7 @@ classDiagram
         status, step?, says : text
         title? : when done
         reason? : when failed
-        plan? : thief, twist and clues
+        plan? : suspects, thief, twist, clues
     }
     Case "1" *-- "5" Suspect : suspects
     Case "1" *-- "5" City : cities
@@ -272,7 +272,7 @@ classDiagram
     Job ..> Order : copies its fields
 ```
 
-- The five suspects are the same in every case. `GANG` in `check_case.py` holds them, and a rule rejects any change.
+- The five suspects come from the 20 in `cast.py`, and a rule rejects any change to them. nod gets their traits in the brief, and `follow_plan` adds them to the draft. Cases from before there was a cast all have the same five.
 - The last city has no flights: the chase ends there.
 - A decoy's `hours` cover the trip there and back. The page shows half, or the right route would stand out.
 - The server sets `id`, `made`, `order`, `twist` and `lie`, and checks `note`. Only a theme file (`themes/mumbai.json`, `themes/berlin.json`) can set `unitMinutes`, `setting` and `words`, which turn a world tour into a chase inside one city.
@@ -350,7 +350,7 @@ Many things happen at once in one Python process: one thread for each web reques
 
 | Lock | Guards | Without it |
 |---|---|---|
-| `starting` | "Is there room?" plus adding the job, and "is anyone left?" plus letting the Sprite sleep | Quick clicks could overfill the queue |
+| `starting` | "Is there room?" plus adding the job, picking the suspects, and "is anyone left?" plus letting the Sprite sleep | Quick clicks could overfill the queue, and two cases could get the same suspects |
 | `saving` | Changes to `jobs` and the queue file | Two threads could write the file at once |
 | `painting` | `make_art.py`, one case at a time | Two runs could each miss the other's spending |
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
@@ -409,7 +409,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
 | What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
-| Who chooses the twist and the person clues? | `server.py`: `new_plan`, `follow_plan`. `twists.py` |
+| Who chooses the suspects, the twist and the person clues? | `server.py`: `new_plan`, `follow_plan`. `twists.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |

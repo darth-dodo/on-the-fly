@@ -1,4 +1,4 @@
-"""The 20 suspects a case can choose from. Nothing uses this yet: it is waiting for issue #49.
+"""The 20 suspects a case can choose from. twists.py picks five for each new case.
 
 `home` is the city where a suspect is a local, or empty for the rest of the world.
 Hair and accessory are painted into `assets/thief-<id>.jpg`, so change them together.
@@ -206,3 +206,5 @@ CAST = [
         "blurb": "Speaks six languages and says nothing in all of them.",
     },
 ]
+
+PEOPLE = {person["id"]: person for person in CAST}

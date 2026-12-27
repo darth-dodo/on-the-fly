@@ -30,7 +30,7 @@ After an order the same page follows the case: its place in the queue, then the 
 1. The briefing gives the theft, the deadline and three rules.
 2. Each of the first four stops has three witnesses. Two know something about the next stop, one saw something about the thief. Each question costs time.
 3. Three routes lead out. Both place clues fit exactly one of them. A wrong turn costs the trip there and back.
-4. The notebook keeps every clue. The suspect files list five gang members with four traits each.
+4. The notebook keeps every clue. The suspect files list five suspects with four traits each. New cases take five from a cast of 20.
 5. New cases have a twist about the thief, and the briefing and the suspect files say which. Cases from before have none.
    - **The late answer**: at least two suspects fit until the last stop.
    - **The liar**: exactly one witness lies about the thief. Nobody lies about places.
@@ -120,7 +120,8 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/brief.txt` | Instructions sent to nod |
 | `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
 | `game/check_case.py` | 12 rule checks for any case, with the proof of its twist |
-| `game/twists.py` | Plans which trait each person witness talks about, for a thief, a twist and any five suspects |
+| `game/cast.py` | The 20 suspects: name, home city, four traits and a line about each. Their portraits are `assets/thief-<id>.jpg` |
+| `game/twists.py` | Picks five suspects, the thief and the twist, and plans which trait each person witness talks about |
 | `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `game/cases/` | Generated cases |
 | `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
@@ -141,13 +142,14 @@ nod is the writer. It never runs game code, and the server never runs anything n
 - Optional, for a chase inside one city: `unitMinutes` (one time unit in minutes, 5 inside a city), `words` (labels such as "Taxis and trains"), `setting` (told to the solver) and `hint` on each flight. Only a theme can set the first three. Anything nod writes there is dropped.
 - `note`: one or two sentences from nod, shown on the end screen. It is about the research only. It is dropped if it is too long, talks about the puzzle (clues, witnesses, suspects, the thief, decoys) or names the thief, a trait, a stop or a route option.
 - `twist`: `classic`, `late` or `liar`, and `lie` on the one witness who lies: the false value. Only the server sets them. Anything nod writes there is dropped.
+- `suspects`: in new cases the server adds them from `game/cast.py`. nod is told their traits and leaves them out of its file.
 - `order`: the place, theft, subject and mood the player picked, and `who` can play: `public` or `link`.
 
 ## Pipeline
 
 Three cases at a time, and up to ten more wait in a queue. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. Every change to the queue is saved in `game/cases/queue`. After a restart, such as a deploy, the game picks up the cases nod is still writing without sending their briefs again, and the rest keep their place. A case that has passed every check is saved before it is painted, so it is never judged twice. Two cases written together may use the same places. The slowest recorded run took about six minutes.
 
-1. **Plan**: pick a random thief, never the last one, and a random twist. Then pick a fair set of five person clues, one for each stop, at random among those with at least three different traits, or the most there can be. If the twist is impossible with these suspects, another one takes its place. The plan is saved with the job, so it stays the same after a repair or a restart. `/api/job` leaves it out.
+1. **Plan**: pick five of the 20 suspects, a twist and a thief. At most three of the five were in the case before. Mumbai and Berlin get at least three locals. Each of the five could be the thief in all three twists, and for at least four a late answer works with two different traits in the first four clues, so that twist hardly narrows it down. The thief is never the last one, and whoever has been guilty least often is more likely. "Before" means the saved cases and those being written. Then pick a fair set of five person clues, one for each stop, at random among those with at least three different traits, or the most there can be. If the twist is impossible with these suspects, another one takes its place. The plan is saved with the job, so it stays the same after a repair or a restart. `/api/job` leaves it out.
 2. **Write**: send nod the brief with the plan, the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
 4. **Tidy and balance**: put harmless slips right in code (a hyphen in an id, "pickles" where the field name "food" belongs), then set travel times as near to nod's as the time rules allow.

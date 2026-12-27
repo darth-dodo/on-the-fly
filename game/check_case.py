@@ -6,15 +6,10 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from cast import PEOPLE
+
 TRAITS = ["hair", "hobby", "food", "accessory"]
 TWISTS = ["classic", "late", "liar"]  # cases from before there were twists have none
-GANG = {
-    "ines": ["Ines Quill", "silver", "chess", "pickles", "green gloves"],
-    "bruno": ["Bruno Vantage", "black", "chess", "pastries", "red scarf"],
-    "odette": ["Odette Marlow", "red", "opera", "pickles", "green gloves"],
-    "casper": ["Casper Dray", "silver", "sailing", "chillies", "red scarf"],
-    "mina": ["Mina Farrow", "black", "opera", "chillies", "round glasses"],
-}
 # Extra giveaways where the plain name and country check is not enough. Optional per city.
 GIVEAWAYS = {
     "budapest": r"budapest|\bbuda\b|\bpest\b|hungar|magyar",
@@ -122,7 +117,7 @@ HAIR = "hair(ed)?|curls|locks|beard|moustache|ponytail|braids?|plaits?|fringe"
 
 def shows(trait, value, says):
     """Stricter, for texts that should not say it: black sand is not black hair, and an operator is not an opera."""
-    word = value.replace("chillies", "chilli(es)?")
+    word = value.replace("chillies", "chilli(es)?").replace("blond", "blonde?")
     pattern = rf"{word}[ -]({HAIR})|hair (is|was) {word}" if trait == "hair" else word
     return re.search(rf"\b({pattern})\b", says, re.I)
 
@@ -167,12 +162,13 @@ def fixed_values_and_texts(c):
 
 
 def gang_matches_the_contract(c):
-    need(len(c["suspects"]) == 5, "five suspects")
-    need(
-        {s["id"]: [s["name"], *(s[t] for t in TRAITS)] for s in c["suspects"]} == GANG,
-        "suspects must copy the gang table exactly",
-    )
+    need(len(c["suspects"]) == len({s["id"] for s in c["suspects"]}) == 5, "five suspects")
     for s in c["suspects"]:
+        known = PEOPLE.get(s["id"], {})
+        need(
+            all(s[key] == known.get(key) for key in ("name", *TRAITS)),
+            "suspects must copy the gang table exactly",
+        )
         text(s["blurb"], f"{s['id']} blurb")
 
 

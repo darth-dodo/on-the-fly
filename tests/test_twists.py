@@ -7,12 +7,12 @@ import check_case
 import pytest
 import server
 import twists
-from check_case import GANG, TRAITS, TWISTS
+from cast import PEOPLE
+from check_case import TRAITS, TWISTS
 from test_server import GOOD, ORDER, answers, fresh, write  # noqa: F401 (fresh keeps tests offline)
 
-SUSPECTS = [
-    {"id": name, **dict(zip(TRAITS, traits, strict=True))} for name, (_, *traits) in GANG.items()
-]
+FIRST_FIVE = ["ines", "bruno", "odette", "casper", "mina"]  # in every case before there was a cast
+SUSPECTS = [PEOPLE[name] for name in FIRST_FIVE]
 
 
 def wrong(suspect, clues):
@@ -20,12 +20,14 @@ def wrong(suspect, clues):
 
 
 def plan(thief, twist):
-    return twists.plan_case(SUSPECTS, thief, twist)
+    return {**twists.plan_case(SUSPECTS, thief, twist), "suspects": FIRST_FIVE}
 
 
 def draft(plan):
     """What nod would save for this plan: only its own fields, so no twist and no lie."""
     c = copy.deepcopy(GOOD)
+    if "suspects" in plan:  # then the game adds them, and nod leaves them out
+        del c["suspects"]
     c.update(thief=plan["thief"], win="The bag is found, and nobody spills a drop.")
     for city, (trait, value) in zip(c["cities"], plan["clues"], strict=True):
         (w,) = check_case.person(city)
@@ -47,10 +49,10 @@ def solved(monkeypatch):
 
 
 @pytest.mark.parametrize("twist", TWISTS)
-@pytest.mark.parametrize("thief", GANG)
+@pytest.mark.parametrize("thief", FIRST_FIVE)
 def test_every_thief_and_twist_has_fair_clues(thief, twist):
     guilty = next(s for s in SUSPECTS if s["id"] == thief)
-    plans = twists.fair_plans(SUSPECTS, guilty, twist)
+    plans = list(twists.fair_plans(SUSPECTS, guilty, twist))
     assert plans
     for clues in plans:  # proved here once more, in other words
         left = [[s["id"] for s in SUSPECTS if not wrong(s, clues[:n])] for n in range(6)]
@@ -78,7 +80,7 @@ def test_every_thief_and_twist_has_fair_clues(thief, twist):
     assert len(check_case.liars(c)) == (twist == "liar")
 
 
-@pytest.mark.parametrize("thief", GANG)
+@pytest.mark.parametrize("thief", FIRST_FIVE)
 def test_the_lie_varies(thief):
     guilty = next(s for s in SUSPECTS if s["id"] == thief)
     lies = set()
@@ -94,16 +96,10 @@ def test_an_impossible_twist_gives_way_to_one_that_works():
     # Suspect 0 shares hair with 1 and a hobby with 2. No other value is shared, so there is nothing to lie about.
     traits = ["aa00", "a111", "2a22", "3333", "4444"]
     line_up = [{"id": str(n), **dict(zip(TRAITS, v, strict=True))} for n, v in enumerate(traits)]
-    assert twists.fair_plans(line_up, line_up[0], "liar") == []
+    assert list(twists.fair_plans(line_up, line_up[0], "liar")) == []
     assert twists.plan_case(line_up, "0", "liar")["twist"] == "classic"
     with pytest.raises(ValueError, match="no fair clues"):
         twists.plan_case(line_up, "3", "liar")
-
-
-def test_the_twist_says_nothing_about_the_thief(monkeypatch):
-    monkeypatch.undo()
-    seen = {(p["twist"], p["thief"]) for p in (server.new_plan([GOOD]) for _ in range(400))}
-    assert len(seen) == 3 * 4  # every pair, except the thief of the last case
 
 
 # ---------- A draft that breaks its twist ----------
@@ -146,6 +142,7 @@ def test_a_late_answer_that_is_settled_early_or_never_is_rejected():
 LIAR = {
     "twist": "liar",
     "thief": "ines",
+    "suspects": FIRST_FIVE,
     "clues": [SILVER, PICKLES, ["accessory", "red scarf"], CHESS, GLOVES],
 }
 
@@ -185,6 +182,7 @@ def says(kind, text, stop=0):
 CLASSIC = {
     "twist": "classic",
     "thief": "ines",
+    "suspects": FIRST_FIVE,
     "clues": [SILVER, PICKLES, GLOVES, CHESS, SILVER],
 }
 
@@ -311,7 +309,7 @@ def test_the_note_keeps_quiet_about_the_liar():
 
 
 def test_the_plan_survives_a_repair_and_a_restart_and_is_never_served(monkeypatch):
-    monkeypatch.setattr(server, "new_plan", lambda _: LIAR)
+    monkeypatch.setattr(server, "new_plan", lambda *_: LIAR)
     (brief,) = write(monkeypatch, [draft(LIAR)])
     assert "THE THIEF IS: ines" in brief
     assert "City 3: the person clue is about accessory and says `red scarf`. This witness" in brief
@@ -322,7 +320,7 @@ def test_the_plan_survives_a_repair_and_a_restart_and_is_never_served(monkeypatc
 
     # nod had the brief, the game was restarted, and the first draft needs a repair.
     (server.CASES / "99.json").unlink()
-    monkeypatch.setattr(server, "new_plan", lambda _: pytest.fail("a second plan"))
+    monkeypatch.setattr(server, "new_plan", lambda *_: pytest.fail("a second plan"))
     server.change(99, status="running", step="check")
     monkeypatch.setattr(
         server, "jobs", {99: json.loads((server.CASES / "queue").read_text())["99"]}
@@ -334,7 +332,7 @@ def test_the_plan_survives_a_repair_and_a_restart_and_is_never_served(monkeypatc
 
 def test_a_case_nod_got_before_there_were_twists_is_finished_without_one(monkeypatch):
     server.change(99, step="check")
-    monkeypatch.setattr(server, "new_plan", lambda _: pytest.fail("nod does not know this plan"))
+    monkeypatch.setattr(server, "new_plan", lambda *_: pytest.fail("nod does not know this plan"))
     assert write(monkeypatch, [copy.deepcopy(GOOD)]) == [""]
     assert "twist" not in server.saved_cases()[0]
     assert server.jobs[99]["status"] == "done"

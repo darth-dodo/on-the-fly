@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.error
 import urllib.request
 import uuid
@@ -78,6 +79,29 @@ def proposed(hours):
         return min(13, max(5, round(hours) or 9))
     except (TypeError, ValueError, OverflowError):
         return 9
+
+
+def plain_id(name):
+    """Kottbusser-Tör becomes kottbussertor."""
+    return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", name).lower()) or name
+
+
+def tidy(c):
+    """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
+    flights = [f for city in c["cities"] for f in city["flights"]]
+    names = {city["id"] for city in c["cities"]} | {f["to"] for f in flights}
+    if len({plain_id(name) for name in names}) == len(names):  # two places must never become one
+        for city in c["cities"]:
+            city["id"] = plain_id(city["id"])
+        for f in flights:
+            f["to"] = plain_id(f["to"])
+    field = {value: TRAITS[k] for _, *values in GANG.values() for k, value in enumerate(values)}
+    for city in c["cities"]:
+        for w in city["witnesses"]:
+            if w["kind"] == "place":
+                w.pop("trait", None)
+            elif w.get("trait") not in TRAITS:  # nod often writes "pickles" where "food" belongs
+                w["trait"] = field.get(str(w.get("trait")).lower())
 
 
 def balance_hours(c):
@@ -204,9 +228,13 @@ class NotSaved(Exception):
     """nod stopped without saving the file."""
 
 
+REPAIRS = 2  # chances to fix an unfair draft before the case is thrown away
+
 CARRY_ON = (
     "Yes, continue. Nobody is here to answer questions, so make every choice yourself. "
-    "If a stop or decoy is hard to support, swap it for an easier one. Finish when `{file}` is saved."
+    "If a stop or decoy is hard to support, swap it for an easier one. "
+    "Never invent a fact, but save your best version even if a decoy is not settled: "
+    "the checks come next, and you can fix what they find. Finish when `{file}` is saved."
 )
 
 
@@ -426,6 +454,7 @@ def problems_with(c, theme):
         for key in ("unitMinutes", "setting", "words"):
             c.pop(key, None)
         c.update(theme.get("set", {}))
+        tidy(c)
         balance_hours(c)
     except Unfair as problem:
         return [str(problem)]
@@ -435,7 +464,7 @@ def problems_with(c, theme):
         ]
     failed = failures(c)
     at("solve")
-    # nod gets one repair, so it needs the solver's problems together with the failed rules.
+    # nod gets few repairs, so it needs the solver's problems together with the failed rules.
     try:
         return failed + judge(c, solve(c))
     except Exception as error:
@@ -504,27 +533,30 @@ def make_case(case_id, order):
         c = ask_nod(session, write_brief(file, order, known), file)
         at("check")
         problems = problems_with(c, theme)
-        if problems:
-            log("first draft:", problems)
+        for draft in range(1, REPAIRS + 1):
+            if not problems:
+                break
+            log(f"draft {draft}:", problems)
             at("repair")
             c = ask_nod(
                 session,
                 f"Checks on `{file}` found these problems. Fix them, keep to the original brief, confirm any new fact "
-                "on a page you open, and save the file again under the same name.\n- "
+                "on a page you open, and save the file again under the same name. Change nothing that is not listed, and "
+                "check that each decoy you touch still fits exactly one of its two clues.\n- "
                 + "\n- ".join(problems),
                 file,
             )
             at("check")
             problems = problems_with(c, theme)
-            if problems:
-                log("second draft:", problems)
-                job = {
-                    **job,
-                    "status": "failed",
-                    "says": random.choice(LINES[order["mood"]]["unfair"]),
-                    "reason": "unfair",
-                }
-                return
+        if problems:
+            log("last draft:", problems)
+            job = {
+                **job,
+                "status": "failed",
+                "says": random.choice(LINES[order["mood"]]["unfair"]),
+                "reason": "unfair",
+            }
+            return
         at("paint")
         paint(c, theme)
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)

@@ -14,6 +14,7 @@ prototype/.art/
 prototype/cases/attempts.log
 prototype/cases/draft-*
 prototype/cases/queue*
+prototype/cases/cases.db*
 .venv/
 .pytest_cache/
 .ruff_cache/

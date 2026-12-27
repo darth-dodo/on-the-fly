@@ -107,6 +107,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/check_case.py` | 12 rule checks for any case |
 | `prototype/make_art.py` | Pictures, with a $5 lifetime cap |
 | `prototype/cases/` | Generated cases |
+| `prototype/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `prototype/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |

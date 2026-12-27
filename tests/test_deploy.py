@@ -7,6 +7,7 @@ import shutil
 import signal
 import socket
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
@@ -20,8 +21,8 @@ ROOT = Path(__file__).parent.parent
 SAVED = "prototype/cases/saved-by-a-player.json"
 GOOD = load(ROOT / "prototype/case-2.js")
 NO_CASES = (
-    "return self.reply(200, [c for c in saved_cases() if listed(c)])",
-    "return self.reply(200, [])",
+    "for c in saved_cases() if listed(c) and",
+    "for c in [] if listed(c) and",
 )
 
 # exec runs the rest of the line here instead of on the Sprite.
@@ -64,7 +65,9 @@ class Sprite:
             shutil.copytree(
                 ROOT / folder,
                 self.repo / folder,
-                ignore=shutil.ignore_patterns("__pycache__", ".art", "commit.txt", "queue*"),
+                ignore=shutil.ignore_patterns(
+                    "__pycache__", ".art", "commit.txt", "queue*", "cases.db*"
+                ),
             )
         port = free_port()
         self.site = f"http://localhost:{port}"
@@ -159,6 +162,21 @@ def test_a_good_version_goes_live(sprite):
     assert done.returncode == 0, done.stdout + done.stderr
     assert sprite.version() == second
     assert sprite.saved()
+
+
+def test_a_hidden_case_stays_hidden_after_a_deploy(sprite):
+    def shown():
+        with urllib.request.urlopen(sprite.site + "/api/cases", timeout=5) as reply:
+            return {str(c["id"]) for c in json.load(reply)}
+
+    before = shown()
+    gone = min(before)
+    hide = [sys.executable, sprite.live / "prototype/hide.py", gone]
+    subprocess.run(hide, check=True, capture_output=True)
+    assert shown() == before - {gone}  # at once, without a restart
+    sprite.commit()
+    assert sprite.deploy().returncode == 0
+    assert shown() == before - {gone}
 
 
 def test_a_version_that_does_not_start_changes_nothing(sprite):

@@ -53,17 +53,21 @@ New cases cost real money on your OpenRouter account, about 40 cents an attempt,
 ## Tests
 
 ```sh
-make install   # needs uv
-make check     # lint and all tests, the same as CI
+make install                              # needs uv and Node 24 or newer
+make check                                # lint, security rules and all tests except the browser ones
+npx playwright install chromium webkit    # once, for the next line
+make browser                              # plays the game in Chromium and WebKit, and tries the offline file
 ```
 
-The server is tested in Python. The game itself runs in the browser, so its rules are tested with Node.
+`package.json` and `pyproject.toml` list only tools that check the game. The game and its server need none of them.
+
+The server is tested in Python. The game itself runs in the browser, so its rules are tested with Node, and whole games are played with Playwright. The browser tests use a local server and never order a real case.
 
 To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py` from the repo root.
 
 ## Continuous integration and deployment
 
-GitHub Actions runs `make check` on every pull request. After a merge to `main` it runs the checks again and then `scripts/deploy.sh`, which:
+GitHub Actions runs `make lint`, `make test` and `make browser` side by side on every pull request. If a browser test fails, its screenshots and traces are kept for 7 days. One last job, `CI Success`, passes only if all of them did. After a merge to `main` the checks run again, and if `CI Success` passes, `scripts/deploy.sh`:
 
 1. stops if a newer version is already live,
 2. copies the commit to the Sprite and tries it on a spare port,
@@ -73,6 +77,8 @@ GitHub Actions runs `make check` on every pull request. After a merge to `main` 
 6. takes orders again. If step 4 or 5 fails, it first goes back to the previous version.
 
 A pause left behind by a broken deploy ends after 5 minutes. To go back to an older version, revert the newer commit. `tests/test_deploy.py` runs these scripts against a pretend Sprite.
+
+Once a day, GitHub runs `scripts/check_site.sh` against the public address. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 

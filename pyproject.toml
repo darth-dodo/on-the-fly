@@ -6,7 +6,7 @@ description = "A detective chase game with cases written by n8n's agent, nod"
 requires-python = ">=3.12"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.14"]
+dev = ["actionlint-py==1.7.12.25", "pytest>=8", "ruff>=0.14", "shellcheck-py==0.12.0.1"]
 
 [tool.uv]
 package = false
@@ -14,17 +14,29 @@ package = false
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = ["prototype/make_art.py", "scripts/bundle.py"] # older one-off scripts, left as written
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "PTH", "ERA", "PL", "RUF"]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "PTH", "ERA", "PL", "RUF", "S"] # S is security, the rules of Bandit
 ignore = [
     "E501",    # line too long (handled by formatter)
     "PLR2004", # magic value comparison
     "PLW0603", # the server keeps its one job in a module variable
     "PLR0912", # the hour search reads best in one piece
     "PLR0911", # request routing returns once per route
+    "S310",    # the addresses that are opened come from settings, never from visitors
+    "S311",    # random numbers shape a case, they protect nothing
+    "S603",    # commands run as lists without a shell
+    "S607",    # commands are found on the PATH
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"] # tests are made of asserts
+# Older one-off scripts, left as written: only checks for mistakes and security, not style.
+"prototype/make_art.py" = ["C4", "E", "I", "PL", "PTH", "RUF", "SIM", "UP"]
+"scripts/bundle.py" = ["ARG", "B023", "C4", "E", "I", "PL", "PTH", "RUF", "S101", "SIM", "UP"]
+
+[tool.ruff.format]
+exclude = ["prototype/make_art.py", "scripts/bundle.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

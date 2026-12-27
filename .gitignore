@@ -5,6 +5,8 @@
 .serena/
 __pycache__/
 node_modules/
+# Left by a failed browser test
+test-results/
 # Built by scripts/bundle.py
 /*.html
 # Image drafts and the local spend ledger

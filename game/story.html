@@ -158,13 +158,6 @@ body > * { max-width: 1180px; margin-inline: auto; }
         <label><input type="radio" name="mood" value="noir"><b>Noir</b></label>
       </div>
     </fieldset>
-    <fieldset>
-      <legend>Who can play it?</legend>
-      <div class="row">
-        <label><input type="radio" name="who" value="public" checked><b>Everyone</b></label>
-        <label><input type="radio" name="who" value="link"><b>Only people with the link</b></label>
-      </div>
-    </fieldset>
   </main>
   <section class="ticket" aria-labelledby="ticket">
     <img src="assets/title.jpg" alt="">
@@ -175,14 +168,13 @@ body > * { max-width: 1180px; margin-inline: auto; }
         <div><dt>Stolen</dt><dd id="loot">Surprise me</dd></div>
         <div><dt>Clues</dt><dd id="subject">A bit of everything</dd></div>
         <div><dt>Mood</dt><dd id="mood">Dry</dd></div>
-        <div><dt>For</dt><dd id="who">Everyone</dd></div>
         <div><dt>Thief</dt><dd>That would be telling</dd></div>
       </dl>
       <button class="go" type="submit" disabled>Send nod to work</button>
       <p class="problem" id="problem" role="alert"></p>
       <p id="going" hidden>nod is still on your last case. <a>See how it is going</a></p>
       <p>nod writes three cases at a time, and the rest wait in a queue. It throws a case away if its clues are still unfair after two repairs.</p>
-      <p>It usually takes four to six minutes. A case for everyone joins the public list on the front page.</p>
+      <p>It usually takes four to six minutes. Your case is private: only you see it, and anyone you send its link to. It waits for you under "All mysteries".</p>
     </div>
   </section>
 </form>

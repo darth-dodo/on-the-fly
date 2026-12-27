@@ -134,6 +134,7 @@
   const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
   let online = false; // nod can only be asked when the server answers
+  let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
@@ -238,19 +239,60 @@
   function mysteriesScreen() {
     document.title = "All mysteries | On the Fly";
     const isHero = (one) => HERO.some((city) => city.id === keyOf(one));
+    const chosen = CASES.filter((one) => one.order?.who !== "link");
+    const list = el("ul");
+    const yours = el("section", { class: "yours" }, el("h2", {}, "Your cases"), list,
+      el("p", {}, "Only this browser shows them. Anyone you send a link to can play that case."));
+    const draw = () => {
+      const row = [...list.children].findIndex((item) => item.contains(document.activeElement));
+      yours.hidden = !mine.length;
+      list.replaceChildren(...mine.map(yourCase));
+      list.children[row]?.querySelector("a").focus();
+    };
+    draw();
     show("mysteries",
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
-        el("ul", { class: "tiles" }, [...CASES].sort((a, b) => isHero(b) - isHero(a)).map((one) => el("li", {},
+        yours,
+        el("ul", { class: "tiles" }, chosen.sort((a, b) => isHero(b) - isHero(a)).map((one) => el("li", {},
           el("a", { href: "#" + keyOf(one) },
             picture("card-" + one.cities[0].id, ""),
             el("h2", {}, one.title),
-            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country),
-            one.order?.who === "link" && el("p", {}, "Only people with the link see this")))))),
+            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country)))))),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },
           el("h2", {}, "Played them all? nod can write another."),
           askNod({ class: "cta" }))));
+    timer = setInterval(async () => {
+      if (!mine.some(busy)) return;
+      const before = mine;
+      await loadMine();
+      if (!list.isConnected || JSON.stringify(mine) === JSON.stringify(before)) return;
+      draw();
+      const ready = mine.find((job) => job.status === "done" && before.some((old) => old.id === job.id && busy(old)));
+      if (ready) live.textContent = ready.title + " is ready to play";
+    }, 5000);
+  }
+
+  function yourCase(job) {
+    const place = { mumbai: "Mumbai", berlin: "Berlin" }[job.place] || "Worldwide";
+    const name = job.title || "A new case, " + place;
+    const link = (href, text) => el("a", { href }, text, el("span", { class: "sr" }, ": " + name));
+    const copy = async ({ currentTarget }) => {
+      const url = new URL("./?case=" + job.id, location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        currentTarget.firstChild.data = live.textContent = "Link copied";
+      } catch { prompt("Copy this link", url); }
+    };
+    const [status, ...actions] = {
+      queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
+      running: () => ["Being written", link("story?case=" + job.id, "Watch")],
+      done: () => ["Ready, " + place, link("#" + job.id, "Play"),
+        el("button", { type: "button", onclick: copy }, "Copy link", el("span", { class: "sr" }, ": " + name))],
+      failed: () => ["Could not be written", link("story", "Try again")],
+    }[job.status]();
+    return el("li", {}, el("div", {}, el("h3", {}, name), el("p", {}, status)), el("span", {}, actions));
   }
 
   function titleScreen() {
@@ -536,15 +578,28 @@
   // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.
   const start = () => { addEventListener("hashchange", route); route(); };
 
+  const api = (path) => fetch("api/" + path).then((response) => response.json());
+  const isId = (id) => /^[0-9a-f-]{36}$/.test(id);
+  const busy = (job) => job.status === "queued" || job.status === "running";
+  const add = (one) => { if (one.cities && !CASES.some((other) => keyOf(other) === keyOf(one))) CASES.push(one); };
+
+  /** Asks about the cases this browser ordered. story.js keeps the list. "following" is the last one, which used to be left out. */
+  async function loadMine() {
+    try {
+      const ordered = Object.values(JSON.parse(localStorage.getItem("ordered") || "{}"));
+      const ids = new Set([...ordered, localStorage.getItem("following")].filter(isId));
+      const jobs = (await Promise.all([...ids].map((id) => api("job/" + id)))).filter((job) => job.status);
+      const ready = jobs.filter((job) => job.status === "done" && !CASES.some((one) => keyOf(one) === job.id));
+      (await Promise.all(ready.map((job) => api("case/" + job.id)))).forEach(add);
+      mine = jobs.reverse();
+    } catch { /* storage blocked or no answer: the list stays as it was */ }
+  }
+
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {
-    const api = (path) => fetch("api/" + path).then((response) => response.json());
-    // Link-only cases: the one in the address, and those this browser ordered. One still being written is skipped.
-    let ordered = {};
-    try { ordered = JSON.parse(localStorage.getItem("ordered") || "{}"); } catch { /* storage blocked */ }
-    const linked = new Set([page(), ...Object.values(ordered)].filter((id) => /^[0-9a-f-]{36}$/.test(id)));
-    Promise.all([api("cases"), ...[...linked].map((id) => api("case/" + id))]).then(([made, ...found]) => {
-      CASES.push(...made, ...found.filter((one) => one.cities && !made.some((other) => other.id === one.id)));
+    // The one in the address may be someone else's private case.
+    Promise.all([api("cases"), isId(page()) ? api("case/" + page()) : {}, loadMine()]).then(([made, linked]) => {
+      [...made, linked].forEach(add);
       online = true;
     }).catch(() => {}).then(start); // without the server, the two built-in cases still play
   } else start();

@@ -461,7 +461,7 @@ def carry_on():
         return log("queue not readable:", repr(error))
     jobs.update(saved)
     for case_id in [*with_status("running"), *with_status("queued")]:
-        writers.submit(make_case, case_id, {name: jobs[case_id][name] for name in CHOICES})
+        writers.submit(make_case, case_id, order_of(jobs[case_id]))
 
 
 def record(what, *details):
@@ -487,15 +487,13 @@ def with_status(*wanted):
 
 
 def summary():
-    """What anyone may know: how busy nod is, and a public case to watch."""
+    """What anyone may know: how busy nod is."""
     now, waiting = with_status("running"), with_status("queued")
-    watch = next((case_id for case_id in now if jobs[case_id]["who"] == "public"), None)
     status = "running" if now or waiting else "idle"
     return {
         "status": status,
         "writing": len(now),
         "waiting": len(waiting),
-        "watch": watch,
         "again": full_until(),
     }
 
@@ -505,6 +503,10 @@ def summary():
 news = threading.Condition()
 told: dict[str, list] = {}  # case id to its lines, oldest first
 seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
+ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+CASE_FILE = re.compile(
+    r"(?:draft-|case-)*[0-9a-f]{8}[-_][0-9a-f_-]+(?:\.json)?", re.I
+)  # or a part of an id
 PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
 
@@ -516,21 +518,22 @@ def tell(case_id, kind, text):
             news.notify_all()
 
 
-def overheard(item, private):
-    """The two things visitors may see. nod's events also hold our brief and file names, so nothing else passes."""
+def overheard(item):
+    """The two things the person who ordered may see. nod's events also hold our brief and file names, so nothing else passes."""
     tool = item.get("tool") or ""
     page = PAGE.fullmatch(tool)
-    if page:
+    if page and not CASE_FILE.search(tool):
         yield "doing", f"Reading {page[1]}"
     elif tool.startswith("Search"):
         yield "doing", "Searching the web"
     else:
         yield "doing", "Using its tools" if tool else "Thinking"
-    if item.get("step") and not private:
-        yield "thinking", " ".join(item["step"].split())[:200]
+    if item.get("step"):
+        # nod may see the files of other cases, and an id is the key to a private one.
+        yield "thinking", CASE_FILE.sub("a case file", " ".join(item["step"].split()))[:200]
 
 
-def follow_nod(session, case_id, private, finished):
+def follow_nod(session, case_id, finished):
     """Passes on nod's activity on this case until the case is finished. A failure here never stops the case."""
     while not finished.is_set():
         try:
@@ -546,7 +549,7 @@ def follow_nod(session, case_id, private, finished):
                     for item in json.loads(line[5:]).get("items", []):
                         # nod names each task after the file it was asked to save.
                         if f"case-{case_id}" in (item.get("title") or ""):
-                            for kind, text in overheard(item, private):
+                            for kind, text in overheard(item):
                                 tell(case_id, kind, text)
         except Exception as error:
             log("live events:", repr(error))
@@ -576,7 +579,7 @@ def finish(c):
 
 
 def saved_cases():
-    """Every finished case, link-only ones included, oldest first."""
+    """Every finished case, private ones included, oldest first."""
     made = [load(f) for f in CASES.glob("*.json") if not f.name.startswith("draft-")]
     return sorted(
         made, key=lambda c: c.get("made") or c["id"]
@@ -584,6 +587,7 @@ def saved_cases():
 
 
 def listed(c):
+    """Only the cases in the repo. Everything ordered is private."""
     return c.get("order", {}).get("who") != "link"
 
 
@@ -666,10 +670,11 @@ def make_case(case_id, order):
     try:
         keep_awake("--for", "1h")
         theme = PLACES[order["place"]]
-        if ready.is_file():
-            return finish(load(ready))
-        if accepted.is_file():
-            return hang_pictures(load(accepted), theme, accepted, ready)
+        for saved in (ready, accepted):
+            if saved.is_file():
+                c = {**load(saved), "order": order}  # one from an older version may be public
+                save(saved, json.dumps(c, indent=2, ensure_ascii=False))
+                return finish(c) if saved == ready else hang_pictures(c, theme, accepted, ready)
         if not step:
             at("research")
             if out_of_credit():  # it may have run out while this case was waiting
@@ -681,7 +686,7 @@ def make_case(case_id, order):
         )
         threading.Thread(
             target=follow_nod,
-            args=(session, case_id, order["who"] == "link", finished),
+            args=(session, case_id, finished),
             daemon=True,
         ).start()
         known = [load(HERE / "case.js"), load(HERE / "case-2.js"), *saved_cases()]
@@ -749,8 +754,12 @@ def paint(c, theme):
         log("pictures:", repr(error))
 
 
-WHO = ("public", "link")  # on everyone's list, or only for people with the link
-CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS, "who": WHO}
+CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS}
+
+
+def order_of(choices):
+    """Every order is private, whatever was asked for: only people with the link can play it."""
+    return {**{name: choices[name] for name in CHOICES}, "who": "link"}
 
 
 def start_case(order):
@@ -759,7 +768,7 @@ def start_case(order):
         for name, accepted in CHOICES.items()
     ):
         return 400, {"error": "Choose one answer from each list."}
-    order = {name: order[name] for name in CHOICES}
+    order = order_of(order)
     if out_of_credit():
         return 503, {"error": "nod is out of credit.", "outOfCredit": True}
     with starting:  # two clicks at once cannot both take the last place
@@ -770,13 +779,13 @@ def start_case(order):
             }
         if len(with_status("running", "queued")) >= AT_ONCE + MAX_WAITING:
             return 409, {"error": "nod's queue is full. Please try again in a few minutes."}
-        case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
+        case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a case
         says = random.choice(LINES[order["mood"]]["queued"])
         day = f"{datetime.now(UTC):%F}"
         change(case_id, id=case_id, status="queued", says=says, day=day, **order)
         record(records.begin, case_id, order)
         writers.submit(make_case, case_id, order)
-        return 202, job_of(case_id)  # the only time the address of a link-only case is given out
+        return 202, job_of(case_id)  # the only time the address of a case is given out
 
 
 def job_of(case_id):
@@ -794,7 +803,7 @@ TYPES = {
 }
 # Written by scripts/deploy.sh.
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
-ONE_CASE = re.compile(r"/api/(case|job|live)/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})")
+ONE_CASE = re.compile(rf"/api/(case|job|live)/({ID})")
 PAGES = {"/": "index.html", "/story": "story.html"}
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
@@ -884,11 +893,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.live(case_id)
             if case_id in hidden(CASES):
                 return self.reply(404, {"error": "Not found"})
-            if kind == "job" and case_id in jobs:
-                return self.reply(200, job_of(case_id))
             file = CASES / f"{case_id}.json"
-            if kind == "case" and file.is_file():
-                return self.reply(200, load(file))
+            if kind == "job" and case_id in jobs:
+                job = job_of(case_id)
+                if job["status"] != "done" or file.is_file():  # it may have been deleted
+                    return self.reply(200, job)
+            if file.is_file():
+                c = load(file)
+                # The queue forgets old jobs, but whoever ordered the case still finds it.
+                done = {"id": case_id, "status": "done", "title": c["title"], **c.get("order", {})}
+                return self.reply(200, c if kind == "case" else done)
             return self.reply(404, {"error": "Not found"})
         name = PAGES.get(url, url[1:])
         if name.startswith("assets/card-") and not (HERE / name).is_file():

@@ -19,7 +19,7 @@ It exists for fun. It should take about ten minutes to play, need no instruction
 
 ## How a case plays
 
-The home page says what the game is and how a case is made, and offers one case at a time: a big picture of its city, which changes every four seconds. "All mysteries" lists every case. Both pages have a light and a dark mode, and the footer links to nod, n8n, Hack-mas and the code.
+The home page says what the game is and how a case is made, and offers one case at a time: a big picture of its city, which changes every four seconds. "All mysteries" lists the cases in the repo. Above them, "Your cases" lists what this browser ordered, with its state. Both pages have a light and a dark mode, and the footer links to nod, n8n, Hack-mas and the code.
 
 1. The briefing gives the theft, the deadline and three rules.
 2. Each of the first four stops has three witnesses. Two know something about the next stop, one saw something about the thief. Each question costs time.
@@ -160,14 +160,14 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 
 | Call | Result |
 |---|---|
-| `GET /api/cases` | All public generated cases that are not hidden, including answers. Reading ahead in the browser tools is accepted |
-| `GET /api/job` | `running` or `idle`, how many cases are being `writing` and `waiting`, `watch`: the id of a public case being written, and `again`: when orders are possible again once the day's 30 are used up, in milliseconds, otherwise null. Orders then get `429` with the same `again` |
+| `GET /api/cases` | All generated cases in the repo that are not hidden, including answers. Reading ahead in the browser tools is accepted |
+| `GET /api/job` | `running` or `idle`, how many cases are being `writing` and `waiting`, and `again`: when orders are possible again once the day's 30 are used up, in milliseconds, otherwise null. Orders then get `429` with the same `again` |
 | `GET /api/job/<id>` | One case: `queued` with how many are `ahead`, `running` with a step, `done` with a title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says. `404` for an unknown or hidden id |
 | `GET /api/credit` | `{"outOfCredit"}`: true when less than $0.50 of OpenRouter credit, or of the key's monthly limit, is left. Read at most once a minute. Orders then get `503`. False when the balance cannot be read |
-| `GET /api/live/<id>` | Server-sent events while that case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when it is not running or 50 people are watching |
+| `GET /api/live/<id>` | Server-sent events while that case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |
-| `GET /api/case/<id>` | One case by its UUID, link-only ones included. `404` for an unknown or hidden id |
-| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood", "who"}` from the fixed lists. `202` in the queue, `400` not on the lists, `409` queue full, `403` no header |
+| `GET /api/case/<id>` | One case by its UUID, private ones included. `404` for an unknown or hidden id |
+| `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood"}` from the fixed lists. The case is always private. `202` in the queue, `400` not on the lists, `409` queue full, `403` no header |
 
 ## Settings
 
@@ -194,7 +194,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 - No AI provider key is stored in the repo or on the Sprite. nod's own generated passwords are in a private file on the Sprite, and its login token is copied to another, `/home/sprite/nod-data/access-key`, so the game can sign in to nod. On a Mac, keys are read from a neighbouring project at launch. On the Sprite, the connector adds them. It works only for Sprites whose names start with `on-the-fly`.
 - The bridge accepts only nod's outbound network and plain `/v1/` paths. In a test on the Sprite, nod's server container could use it, the browser container got a 403 and the workspace container was refused.
 - nod reads the open web, so its output is treated as untrusted. It is parsed, checked, size limited and shown as text, never as HTML.
-- A link-only case is unlisted, not locked: anyone with the link can play it. Its address goes only to the browser that ordered it, and `/api/job` never mentions it.
+- Every ordered case is private, which means unlisted, not locked: anyone with the link can play it, and can read nod's thoughts while it is written. Its address goes only to the browser that ordered it, and `/api/job` never mentions it. To make a good one public, add its file to `game/cases/` in the repo with `"who": "public"`.
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.

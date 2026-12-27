@@ -110,6 +110,15 @@ body:not([data-screen=home], [data-screen=mysteries]) :is(#dark, .foot) { displa
 .tiles :is(h2, h3) { margin: 14px 0 4px; font-weight: 700; font-size: 23px; }
 .tiles h3 { margin: 18px 0 8px; font-size: 26px; }
 .tiles p { max-width: 24em; font-size: 18px; }
+.yours { margin-bottom: 64px; }
+.yours h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 14px; }
+.yours > p { margin-top: 14px; }
+.yours li { padding: 14px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-top: 2px solid var(--line); }
+.yours li:last-child { border-bottom: 2px solid var(--line); }
+.yours li div { flex: 1 1 240px; }
+.yours li > span { display: flex; gap: 12px; }
+.yours h3 { font-size: 21px; }
+.yours li :is(a, button) { min-height: 44px; padding: 8px 16px; display: inline-flex; align-items: center; color: inherit; background: none; border: 2px solid var(--line); border-radius: 2px; }
 .band .page.more { padding: 48px 24px 52px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
 .band .more > h2 { margin: 0; font-size: clamp(26px, 3vw, 36px); }
 

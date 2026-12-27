@@ -34,7 +34,7 @@
 
   // The case this page follows. Its address brings people back to it.
   let following = new URLSearchParams(location.search).get("case");
-  // Link-only cases this browser ordered. game.js reads this list too.
+  // The cases this browser ordered. game.js reads this list too.
   const ordered = () => JSON.parse(localStorage.getItem("ordered") || "{}");
   const busy = (job) => job.status === "running" || job.status === "queued";
 
@@ -49,9 +49,7 @@
     $("says").textContent = job.says;
     $("fact").textContent = job.status === "queued"
       ? (job.ahead ? `${job.ahead} ahead of yours in the queue.` : "Yours is next.") + " You can close this page and come back to the same address."
-      : job.status === "done" && job.who === "link"
-        ? "It passed every check. Share this link to let others play. The browser that ordered it also shows it on the front page."
-      : job.status === "done" ? job.title + " passed every check and has joined the public list."
+      : job.status === "done" ? job.title + " passed every check. Share this link to let others play. The browser that ordered it also shows it under \"All mysteries\"."
       : job.status === "running" ? "You can close this page and come back: the work carries on."
       : job.reason === "credit" ? NO_CREDIT
       : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
@@ -72,7 +70,7 @@
     $("take").hidden = !id && !failed;
     $("take").textContent = failed ? "Play a finished case" : "Take the case";
     $("take").href = id ? "./?case=" + id : "./";
-    $("link").hidden = !id || job.who !== "link";
+    $("link").hidden = !id;
     $("link").textContent = $("take").href;
     $("meanwhile").hidden = !busy(job);
     $("again").hidden = job.reason === "credit";
@@ -84,7 +82,6 @@
   function listen(job) {
     const running = job.status === "running";
     $("live").hidden = !running;
-    $("peek").hidden = job.who === "link"; // the server sends no thoughts for these
     if (!running) return stream?.close();
     if (stream && stream.readyState !== EventSource.CLOSED) return; // a restart can close it for good
     stream = new EventSource("api/live/" + following);
@@ -135,9 +132,12 @@
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      if (job.who === "link") localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
-      localStorage.setItem("following", following = job.id);
-      history.replaceState(null, "", "story?case=" + job.id);
+      following = job.id;
+      history.replaceState(null, "", "story?case=" + job.id); // the only key to the case, so it comes first
+      try {
+        localStorage.setItem("following", job.id);
+        localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
+      } catch { /* storage blocked: the address still brings people back */ }
       draw(job);
       watch();
     } catch (error) {
@@ -148,7 +148,8 @@
 
   ticket();
   if (following) return void watch();
-  const last = localStorage.getItem("following");
+  let last;
+  try { last = localStorage.getItem("following"); } catch { /* storage blocked */ }
   if (last) api("job/" + last).then((job) => {
     $("going").hidden = !busy(job);
     $("going").querySelector("a").href = "story?case=" + last;

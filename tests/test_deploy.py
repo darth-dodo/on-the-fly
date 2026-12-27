@@ -368,7 +368,10 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
     until(lambda: ask("/api/job")["status"] == "idle")
     assert [ask(f"/api/job/{i}")["status"] for i in ids] == ["done"] * 4
     assert sorted(nod.briefs) == sorted(f"case-{i}.json" for i in ids)  # each brief once
-    assert set(ids) <= {c["id"] for c in ask("/api/cases")}
+    assert [ask(f"/api/case/{i}")["id"] for i in ids] == ids
+    assert not set(ids) & {
+        c["id"] for c in ask("/api/cases")
+    }  # private, even when asked to be public
 
 
 def test_an_older_version_never_replaces_a_newer_one(sprite):

@@ -87,16 +87,16 @@ test("the offline game can be played from start to finish", async ({ page }) => 
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
   // Nothing here reaches the server: a real order costs money.
-  const ready = { id: 1, status: "done", step: "paint", who: "public", title: "A test case", says: "Done." };
+  const ready = { id: 1, status: "done", step: "paint", title: "A test case", says: "Done." };
   let job;
-  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, watch: null } }));
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
   await page.route("**/api/job/1", (route) => route.fulfill({ json: job }));
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
   await page.route("**/api/live/1", (route) => route.fulfill({ contentType: "text/event-stream", body: 'data: {"doing": "Reading a page"}\n\n' }));
   let order;
   await page.route("**/api/new", (route) => {
     order = route.request().postDataJSON();
-    job = { id: 1, status: "queued", ahead: 2, who: "public", says: "In the tray." };
+    job = { id: 1, status: "queued", ahead: 2, says: "In the tray." };
     return route.fulfill({ json: job });
   });
 
@@ -117,9 +117,82 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await expect(page.locator("#take")).toHaveAttribute("href", "./?case=1");
 });
 
+test("your own cases are listed for you, whatever their state, and for nobody else", async ({ page, browser, baseURL }) => {
+  const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
+  const jobs = {
+    [id(1)]: { status: "failed", place: "world", reason: "unfair" },
+    [id(2)]: { status: "done", place: "berlin", title: "A private case" },
+    [id(3)]: { status: "running", place: "mumbai", step: "research" },
+    [id(4)]: { status: "queued", place: "world", ahead: 2 },
+  };
+  let down = id(4); // no answer about this one at first
+  await page.route("**/api/job/*", (route) => {
+    const one = route.request().url().split("/").at(-1);
+    if (one === down) return route.fulfill({ status: 200, body: "" });
+    return route.fulfill({ json: { id: one, ...jobs[one] } });
+  });
+  const made = await (await page.request.get("/api/cases")).json();
+  await page.route("**/api/case/*", (route) => {
+    const one = route.request().url().split("/").at(-1);
+    return route.fulfill({ json: { ...made[0], id: one, title: jobs[one].title, order: { who: "link" } } });
+  });
+  await page.addInitScript((ids) => {
+    localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(ids.map((one) => [one, one]))));
+  }, Object.keys(jobs));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto("/#mysteries");
+  const rows = page.locator(".yours li");
+  await expect(rows).toHaveText([/No answer/, /Being written/, /A private case/, /Could not be written/]);
+  down = "";
+  await page.clock.runFor(6000);
+  await expect(rows).toHaveText([/2 ahead of yours.*Watch/, /Being written.*Watch/, /A private case.*Ready.*Play.*Copy link/, /Could not be written.*Try again/]);
+  await expect(page.locator(".tiles").getByText("A private case")).toHaveCount(0);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+
+  // Something else changes: the keyboard stays on the same button.
+  await rows.nth(2).getByRole("button", { name: "Copy link" }).focus();
+  Object.assign(jobs[id(4)], { ahead: 1 });
+  await page.clock.runFor(6000);
+  await expect(rows.nth(0)).toContainText("1 ahead of yours");
+  await expect(rows.nth(2).getByRole("button", { name: "Copy link" })).toBeFocused();
+
+  // One gets ready while the page is open. The keyboard stays on its row.
+  await rows.nth(1).getByRole("link").focus();
+  Object.assign(jobs[id(3)], { status: "done", title: "Another private case" });
+  await page.clock.runFor(6000);
+  await expect(rows.nth(1)).toContainText("Another private case");
+  await expect(rows.nth(1).getByRole("link", { name: "Play" })).toBeFocused();
+  await page.reload();
+  await expect(rows).toHaveCount(4);
+  await rows.nth(1).getByRole("link", { name: "Play" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Another private case" })).toBeVisible();
+
+  const other = await (await browser.newContext({ baseURL })).newPage();
+  await other.goto("/#mysteries");
+  await expect(other.locator(".tiles li").first()).toBeVisible();
+  await expect(other.getByText("Your cases")).toBeHidden();
+  await other.context().close();
+});
+
+test("a case ordered on the story page is listed after going back", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "running", place: "mumbai" } }));
+  await page.clock.install();
+  await page.goto("/#mysteries");
+  await expect(page.getByRole("heading", { name: "All mysteries" })).toBeVisible();
+  // What the browser does when it shows a page from memory. Playwright switches the real thing off.
+  await page.evaluate((one) => {
+    localStorage.setItem("ordered", JSON.stringify({ [one]: one }));
+    globalThis.dispatchEvent(new globalThis.PageTransitionEvent("pageshow", { persisted: true }));
+  }, id);
+  await page.clock.runFor(6000);
+  await expect(page.locator(".yours li")).toContainText("Being written");
+});
+
 test("when the day's cases are used up, the story page says until when and offers a finished one", async ({ page }) => {
   const again = new Date(2026, 11, 28, 1).getTime();
-  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, watch: null, again } }));
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, again } }));
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
   await page.goto("/story");
   await expect(page.locator("#intro")).toContainText(/possible from 0?1:00/);

@@ -21,7 +21,7 @@ import server
 from voice import LINES
 
 GOOD = check_case.load(server.HERE / "case-2.js")
-ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "public"}
+ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
 
 
 @pytest.fixture
@@ -530,14 +530,12 @@ def test_starting_a_case(ask, monkeypatch):
     assert started == [(json.loads(body)["id"], ORDER)]
 
 
-def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
-    ask, case, monkeypatch
-):
+def test_every_order_is_private_even_when_it_asks_to_be_public(ask, case, monkeypatch):
     monkeypatch.setattr(server, "nod_login", dict)
     monkeypatch.setattr(server, "ask_nod", lambda *_: case)
     monkeypatch.setattr(server, "solve", answers)
     monkeypatch.setattr(server, "paint", lambda *_: None)
-    case_id = json.loads(ask("/api/new", {**ORDER, "who": "link"}, START)[1])["id"]
+    case_id = json.loads(ask("/api/new", {**ORDER, "who": "public"}, START)[1])["id"]
     deadline = time.time() + 10
     while server.jobs[case_id]["status"] != "done" and time.time() < deadline:
         time.sleep(0.02)
@@ -545,12 +543,43 @@ def test_a_link_only_case_shows_its_address_only_to_the_person_who_ordered_it(
 
     status, body, _ = ask(f"/api/case/{case_id}")
     assert (status, json.loads(body)["title"]) == (200, case["title"])
+    assert json.loads(body)["order"]["who"] == "link"
     job, listed = ask("/api/job")[1].decode(), ask("/api/cases")[1].decode()
     for secret in (case_id, case["title"]):
         assert secret not in job
         assert secret not in listed
     for guess in (str(uuid.uuid4()), "../case", f"{case_id}.json", "1798369295620"):
         assert ask(f"/api/case/{guess}")[0] == 404
+    server.jobs.clear()  # the queue file forgets old cases, but not the person who ordered one
+    old = json.loads(ask(f"/api/job/{case_id}")[1])
+    assert (old["status"], old["title"]) == ("done", case["title"])
+    server.jobs[case_id] = {"id": case_id, "status": "done"}
+    (server.CASES / f"{case_id}.json").unlink()  # deleted by hand
+    assert ask(f"/api/job/{case_id}")[0] == 404
+
+
+@pytest.mark.parametrize("status", ["queued", "running"])
+def test_a_public_order_from_an_older_version_is_finished_as_a_private_one(monkeypatch, status):
+    started = []
+    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    case_id = str(uuid.uuid4())
+    job = {"id": case_id, "status": status, "says": "", **ORDER, "who": "public"}
+    (server.CASES / "queue").write_text(json.dumps({case_id: job}))
+    restart(monkeypatch)
+    server.writers.shutdown()
+    assert started == [(case_id, {**ORDER, "who": "link"})]
+
+
+@pytest.mark.parametrize("name", ["draft-{}.json", "{}.json"])
+def test_a_case_saved_by_an_older_version_is_finished_as_a_private_one(case, monkeypatch, name):
+    monkeypatch.setattr(server, "paint", lambda *_: None)
+    case_id = str(uuid.uuid4())
+    draft = {**case, "id": case_id, "made": 1, "order": {**ORDER, "who": "public"}}
+    (server.CASES / name.format(case_id)).write_text(json.dumps(draft))
+    server.make_case(case_id, server.order_of(ORDER))
+    (done,) = server.saved_cases()
+    assert done["order"]["who"] == "link"
+    assert not server.listed(done)
 
 
 ITEM = {
@@ -573,13 +602,23 @@ ITEM = {
         (None, "Thinking"),
     ],
 )
-def test_visitors_hear_only_what_nod_does_and_thinks(tool, doing):
+def test_the_person_who_ordered_hears_only_what_nod_does_and_thinks(tool, doing):
     item = {**ITEM, "tool": tool}
-    assert list(server.overheard(item, private=True)) == [("doing", doing)]
-    assert list(server.overheard(item, private=False)) == [
+    assert list(server.overheard(item)) == [
         ("doing", doing),
         ("thinking", "I'm stuck on the Porto leg"),
     ]
+
+
+def test_nods_words_never_hold_the_key_to_another_case():
+    other = str(uuid.uuid4())
+    step = f"I see case-{other}.json and {other[:-1].upper()} next to mine"
+    for tool in (f"Reading case-{other}.json", f"Reading {other}.example.com"):
+        said = list(server.overheard({**ITEM, "tool": tool, "step": step}))
+        assert said == [
+            ("doing", "Using its tools"),
+            ("thinking", "I see a case file and a case file next to mine"),
+        ]
 
 
 def test_nods_events_are_followed_for_this_case_only(monkeypatch):
@@ -595,7 +634,7 @@ def test_nods_events_are_followed_for_this_case_only(monkeypatch):
     lines = [{"type": "refresh"}, {"type": "activity", "items": [old, ITEM, ITEM]}]
     events = Events([b": keepalive", *(b"data: " + json.dumps(line).encode() for line in lines)])
     monkeypatch.setattr(server.urllib.request, "urlopen", lambda *_, **__: events)
-    server.follow_nod({}, "secret", False, finished)
+    server.follow_nod({}, "secret", finished)
     assert list(server.told) == ["secret"]
     assert server.told["secret"] == [
         {"doing": "Reading en.wikipedia.org"},
@@ -720,14 +759,12 @@ def test_three_cases_are_written_at_once_and_the_rest_wait_their_turn(ask, monke
         assert len(order_of_work) == count
 
     monkeypatch.setattr(server, "make_case", slow)
-    first = {**ORDER, "who": "link"}
-    ids = [server.start_case(first if n == 0 else ORDER)[1]["id"] for n in range(5)]
+    ids = [server.start_case(ORDER)[1]["id"] for _ in range(5)]
     until(3)
     assert json.loads(ask("/api/job")[1]) == {
         "status": "running",
         "writing": 3,
         "waiting": 2,
-        "watch": ids[1],  # never the link-only one
         "again": None,
     }
     assert [json.loads(ask(f"/api/job/{i}")[1]).get("ahead") for i in ids[2:]] == [None, 0, 1]

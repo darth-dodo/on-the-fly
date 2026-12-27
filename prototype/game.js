@@ -178,7 +178,7 @@
     const more = CASES.filter((one) => !front.includes(one));
     const card = (one) => el("li", {},
       el("button", { "aria-pressed": String(one === C), onclick: () => { C = one; titleScreen(); } },
-        picture("city-" + one.cities[0].id, ""),
+        picture("card-" + one.cities[0].id, ""),
         el("b", {}, one.title),
         el("span", {}, "Starts in " + one.cities[0].name + (unit(one) === 60 ? "" : ", " + one.cities[0].country)),
         one.order?.who === "link" && el("span", {}, "Only people with the link see this")));

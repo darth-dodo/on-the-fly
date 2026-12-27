@@ -2,6 +2,7 @@
 
 import base64
 import fcntl
+import gzip
 import hashlib
 import json
 import os
@@ -791,6 +792,11 @@ class Handler(BaseHTTPRequestHandler):
         body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind)
+        if kind != "image/jpeg":  # pictures are compressed already
+            self.send_header("Vary", "Accept-Encoding")
+            if "gzip" in self.headers.get("Accept-Encoding", ""):
+                body = gzip.compress(body, 6)
+                self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
         self.send_header(
             "Cache-Control", "public, max-age=86400" if kind == "image/jpeg" else "no-cache"
@@ -838,6 +844,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, load(CASES / f"{case_id}.json"))
             return self.reply(404, {"error": "Not found"})
         name = PAGES.get(url, url[1:])
+        if name.startswith("assets/card-") and not (HERE / name).is_file():
+            name = name.replace("card-", "city-", 1)  # made before cards had their own size
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():
             return self.reply(404, {"error": "Not found"})
         self.reply(200, (HERE / name).read_bytes(), TYPES[Path(name).suffix])

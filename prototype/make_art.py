@@ -111,6 +111,14 @@ def generate(name, key):
     return raw
 
 
+def save_card(name, picture):
+    """A small copy for the front page, where a case is shown by its first place."""
+    card = name.replace("city-", "card-")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-vf", "scale=640:-2", "-q:v", "5", str(TMP / card)],
+                   check=True, capture_output=True)
+    (TMP / card).replace(OUT / card)
+
+
 def save_jpeg(raw, target):
     width = "600" if target.name.startswith("thief") else "1200"
     small = TMP / target.name
@@ -119,6 +127,8 @@ def save_jpeg(raw, target):
                         "-q:v", str(quality), str(small)],
                        check=True, capture_output=True)
         if small.stat().st_size < MAX_BYTES:
+            if target.name.startswith("city-"):
+                save_card(target.name, small)
             small.replace(target)  # in one step, because a picture that exists is never made again
             return
     sys.exit(f"{target.name}: still over {MAX_BYTES} bytes")

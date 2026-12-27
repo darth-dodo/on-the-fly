@@ -105,7 +105,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/brief.txt` | Instructions sent to nod |
 | `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
 | `prototype/check_case.py` | 12 rule checks for any case |
-| `prototype/make_art.py` | Pictures, with a $5 lifetime cap |
+| `prototype/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the front page. Without one, the server sends the full picture |
 | `prototype/cases/` | Generated cases |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |

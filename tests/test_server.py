@@ -1,4 +1,5 @@
 import copy
+import gzip
 import json
 import threading
 import time
@@ -391,6 +392,42 @@ def test_public_paths(ask, path):
 )
 def test_private_paths(ask, path):
     assert ask(path)[0] == 404
+
+
+@pytest.mark.parametrize("path", ["/", "/game.js", "/api/cases", "/api/case/{id}"])
+def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
+    case_id = str(uuid.uuid4())
+    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
+    path = path.format(id=case_id)
+    _, plain, headers = ask(path)
+    assert (headers["Content-Encoding"], headers["Vary"]) == (None, "Accept-Encoding")
+    _, packed, headers = ask(path, headers={"Accept-Encoding": "gzip, br"})
+    assert (headers["Content-Encoding"], headers["Vary"]) == ("gzip", "Accept-Encoding")
+    assert int(headers["Content-Length"]) == len(packed) < len(plain) / 2
+    assert gzip.decompress(packed) == plain
+
+
+def test_pictures_are_not_compressed_again(ask):
+    assert (
+        ask("/assets/title.jpg", headers={"Accept-Encoding": "gzip"})[2]["Content-Encoding"] is None
+    )
+
+
+def test_a_card_without_a_small_picture_shows_the_full_one(ask, monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "HERE", tmp_path)
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets/city-hobart.jpg").write_bytes(b"full")
+    assert ask("/assets/card-hobart.jpg")[:2] == (200, b"full")
+    (tmp_path / "assets/card-hobart.jpg").write_bytes(b"small")
+    assert ask("/assets/card-hobart.jpg")[:2] == (200, b"small")
+    assert ask("/assets/card-nowhere.jpg")[0] == 404
+
+
+def test_every_case_in_the_repo_has_a_small_card_picture():
+    files = [server.HERE / "case.js", server.HERE / "case-2.js"]
+    for file in [*files, *(server.HERE / "cases").glob("*.json")]:
+        card = server.HERE / f"assets/card-{check_case.load(file)['cities'][0]['id']}.jpg"
+        assert card.stat().st_size < 80_000
 
 
 def test_head_has_no_body(ask):

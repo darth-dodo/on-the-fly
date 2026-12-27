@@ -107,7 +107,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
 </header>
 
 <form id="order">
-  <main class="choices">
+  <main class="choices" aria-label="Your choices">
     <h1 tabindex="-1">Generate a case</h1>
     <p id="intro">Choose the place, the loot, the subject and the mood. An agent called nod researches real places and writes a chase nobody has played yet.</p>
     <fieldset>
@@ -167,7 +167,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
         <div><dt>For</dt><dd id="who">Everyone</dd></div>
         <div><dt>Thief</dt><dd>That would be telling</dd></div>
       </dl>
-      <button class="go" disabled>Send nod to work</button>
+      <button class="go" type="submit" disabled>Send nod to work</button>
       <p class="problem" id="problem" role="alert"></p>
       <p id="going" hidden>nod is still on your last case. <a>See how it is going</a></p>
       <p>nod writes three cases at a time, and the rest wait in a queue. It throws a case away if its clues are still unfair after two repairs.</p>
@@ -176,7 +176,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
   </section>
 </form>
 
-<main id="wait" hidden>
+<main id="wait" aria-labelledby="heading" hidden>
   <h1 tabindex="-1" id="heading">Your case is being written</h1>
   <p class="says"><b>nod says</b><span id="says" role="status"></span></p>
   <ol id="board"></ol>

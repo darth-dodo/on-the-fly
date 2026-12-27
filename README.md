@@ -67,7 +67,7 @@ To build the whole game as one offline file, `on-the-fly.html`, run `python3 scr
 
 ## Continuous integration and deployment
 
-GitHub Actions runs `make lint`, `make test` and `make browser` side by side on every pull request. If a browser test fails, its screenshots and traces are kept for 7 days. One last job, `CI Success`, passes only if all of them did. After a merge to `main` the checks run again, and if `CI Success` passes, `scripts/deploy.sh`:
+GitHub Actions runs `make lint` with `make secrets`, `make test` and `make browser` side by side on every pull request. If a browser test fails, its screenshots and traces are kept for 7 days. One last job, `CI Success`, passes only if all of them did. After a merge to `main` the checks run again, and if `CI Success` passes, `scripts/deploy.sh`:
 
 1. stops if a newer version is already live,
 2. copies the commit to the Sprite and tries it on a spare port,

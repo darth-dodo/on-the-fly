@@ -452,7 +452,7 @@ ITEM = {
 
 
 @pytest.mark.parametrize(
-    "tool, doing",
+    ("tool", "doing"),
     [
         ("Reading en.wikipedia.org", "Reading en.wikipedia.org"),
         ("Reading case-secret file.json", "Using its tools"),
@@ -517,14 +517,14 @@ def test_cases_are_listed_oldest_first_with_old_and_new_ids(ask):
     assert [c["id"] for c in json.loads(ask("/api/cases")[1])] == [10, "a", "b"]
 
 
-def balance(monkeypatch, credits, key_limit):
+def balance(monkeypatch, left, key_limit):
     """Pretends to be OpenRouter. Returns the list of questions asked."""
     asked = []
 
     def reply(url, **_):
         asked.append(url)
         if url.endswith("/credits"):
-            return {"data": {"total_credits": 250, "total_usage": 250 - credits}}, {}
+            return {"data": {"total_credits": 250, "total_usage": 250 - left}}, {}
         return {"data": {"limit_remaining": key_limit}}, {}
 
     monkeypatch.setattr(server, "call", reply)
@@ -532,12 +532,12 @@ def balance(monkeypatch, credits, key_limit):
 
 
 @pytest.mark.parametrize(
-    ("credits", "key_limit", "out"),
+    ("left", "key_limit", "out"),
     [(0.49, 45, True), (20, 0.49, True), (0.51, 45, False), (20, None, False)],
 )
-def test_no_case_starts_without_credit(ask, monkeypatch, credits, key_limit, out):
+def test_no_case_starts_without_credit(ask, monkeypatch, left, key_limit, out):
     monkeypatch.setattr(server, "make_case", lambda *_: None)
-    asked = balance(monkeypatch, credits, key_limit)
+    asked = balance(monkeypatch, left, key_limit)
     assert json.loads(ask("/api/credit")[1]) == {"outOfCredit": out}
     status, body, _ = ask("/api/new", ORDER, START)
     assert (status, json.loads(body).get("outOfCredit", False)) == (503 if out else 202, out)
@@ -766,7 +766,7 @@ def test_a_second_copy_leaves_the_queue_alone(monkeypatch):
     server.change(99, status="running")
     saved = (server.CASES / "queue").read_text()
     assert server.only_copy()
-    first = server.only_copy.lock
+    first = server.locks[-1]
     assert not server.only_copy()
     server.change(99, status="failed")
     assert (server.CASES / "queue").read_text() == saved

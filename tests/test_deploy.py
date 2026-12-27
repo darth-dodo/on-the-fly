@@ -188,10 +188,12 @@ def test_a_version_the_public_cannot_reach_is_rolled_back(sprite):
 def test_a_deploy_waits_for_a_story_to_finish(sprite):
     server = sprite.live / "prototype/server.py"
     writing = (
-        'job = {"status": "running"}\n'
-        'threading.Timer(3, lambda: globals().update(job={"status": "idle"})).start()\n'
+        'jobs = {"a": {"status": "running", "who": "public"}}\n'
+        "threading.Timer(3, jobs.clear).start()\n"
     )
-    server.write_text(server.read_text().replace('job = {"status": "idle"}\n', writing, 1))
+    code = server.read_text()
+    assert "\njobs = {}" in code
+    server.write_text(code.replace("\njobs = {}", "\n" + writing, 1))
     sprite.restart()
     began = time.time()
     second = sprite.commit()

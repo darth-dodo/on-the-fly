@@ -171,8 +171,8 @@
 
   function titleScreen() {
     document.title = C.title + " | On the Fly";
-    const writing = job?.status === "running";
-    const generate = job && el("a", { class: "button", href: "story" }, writing ? "Watch nod write a case" : "Generate your own");
+    const watch = job?.watch;
+    const generate = job && el("a", { class: "button", href: "story" }, "Generate your own");
     const front = FRONT.map((id) => CASES.find((one) => one.cities[0].id === id)).filter(Boolean);
     const more = CASES.filter((one) => !front.includes(one));
     const card = (one) => el("li", {},
@@ -206,9 +206,9 @@
         el("section", {},
           el("h2", {}, "Select a case, or generate one"),
           el("ul", { class: "wall" }, front.map(card),
-            job && el("li", {}, el("a", { class: "make", href: "story" },
-              el("b", {}, writing ? "nod is writing a case" : "Generate your own"),
-              el("span", {}, writing ? "Watch how it is going." : "Pick a place, a theft and a mood. Share it with everyone, or only by link."))))),
+            job && el("li", {}, el("a", { class: "make", href: watch ? "story?case=" + watch : "story" },
+              el("b", {}, watch ? "nod is writing a case" : "Generate your own"),
+              el("span", {}, watch ? "Watch how it is going." : "Pick a place, a theft and a mood. Share it with everyone, or only by link."))))),
         more.length > 0 && el("section", {},
           el("h2", {}, "More cases"),
           el("ul", { class: "wall" }, more.map(card))),

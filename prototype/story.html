@@ -169,7 +169,8 @@ body > * { max-width: 1180px; margin-inline: auto; }
       </dl>
       <button class="go" disabled>Send nod to work</button>
       <p class="problem" id="problem" role="alert"></p>
-      <p>nod writes one case at a time, and throws a case away if its clues are still unfair after two repairs.</p>
+      <p id="going" hidden>nod is still on your last case. <a>See how it is going</a></p>
+      <p>nod writes three cases at a time, and the rest wait in a queue. It throws a case away if its clues are still unfair after two repairs.</p>
       <p>It usually takes four to six minutes. A case for everyone joins the public list on the front page.</p>
     </div>
   </section>
@@ -190,7 +191,7 @@ body > * { max-width: 1180px; margin-inline: auto; }
   <div class="next">
     <a class="go" id="take" hidden>Take the case</a>
     <a href="./" id="meanwhile">Play a finished case while you wait</a>
-    <a href="story" id="again" hidden>Generate another</a>
+    <a href="story" id="again">Generate another</a>
   </div>
 </main>
 

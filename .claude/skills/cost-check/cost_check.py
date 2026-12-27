@@ -41,8 +41,10 @@ lines = [
     for e in events
     if datetime.fromtimestamp(e["at_ms"] / 1000, UTC).strftime("%Y-%m") == now.strftime("%Y-%m")
 ]
-started = sum(bool(re.search(r"Z nod is researching|\+00:00 research$", line)) for line in lines)
-passed = sum(bool(re.search(r"\+00:00 done ", line)) for line in lines)
+started = sum(
+    bool(re.search(r"Z nod is researching|\+00:00 (\w{1,8} )?research$", line)) for line in lines
+)
+passed = sum(bool(re.search(r"\+00:00 (\w{1,8} )?done ", line)) for line in lines)
 
 more_started, more_passed = (int(n) for n in sys.argv[1:3]) if len(sys.argv) > 2 else (0, 0)
 ai = key["usage_monthly"]

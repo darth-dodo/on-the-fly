@@ -2,6 +2,7 @@
 
 LINES = {
     "dry": {
+        "queued": ["Three cases on my desk already. Yours is in the tray."],
         "research": [
             "Five places, one thief, no lunch. I'm reading.",
             "I have forty tabs open. This is what I'm like.",
@@ -16,6 +17,7 @@ LINES = {
         "credit": ["I've used up my credit. It turns out reading for a living isn't free."],
     },
     "cosy": {
+        "queued": ["I've three on the go just now, dear. Yours is next to the biscuits."],
         "research": [
             "Kettle on, slippers on, five places to read about.",
             "I've found a lovely page about trams. I'll get back to the crime shortly.",
@@ -32,6 +34,7 @@ LINES = {
         "credit": ["I've read right through my credit. Do help yourself to a finished case."],
     },
     "noir": {
+        "queued": ["Three files open. Yours waits in the dark with the others."],
         "research": [
             "Five places. One thief. The coffee was cold when I started.",
             "Every page has a story. Most of them want me to accept cookies.",

@@ -14,7 +14,7 @@
   async function api(path, options) {
     const response = await fetch("api/" + path, options);
     const body = await response.json();
-    if (!response.ok) throw Object.assign(new Error(body.error), body);
+    if (!response.ok) throw Object.assign(new Error(body.error), body, { gone: response.status === 404 });
     return body;
   }
 
@@ -29,10 +29,11 @@
     return ["now", job.step === "repair" ? "Fixing" : "Now"];
   }
 
-  // Only the browser that ordered a link-only case knows its address.
-  // game.js reads this list too.
+  // The case this page follows. Its address brings people back to it.
+  let following = new URLSearchParams(location.search).get("case");
+  // Link-only cases this browser ordered. game.js reads this list too.
   const ordered = () => JSON.parse(localStorage.getItem("ordered") || "{}");
-  const mine = (job) => job.who === "link" ? ordered()[job.started] : job.id;
+  const busy = (job) => job.status === "running" || job.status === "queued";
 
   function draw(job) {
     if (JSON.stringify(job) === drawn) return; // a repeated line would be read out again
@@ -40,12 +41,13 @@
     const first = $("wait").hidden;
     form.hidden = true;
     $("wait").hidden = false;
-    $("heading").textContent = { running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
+    $("heading").textContent = { queued: "Your case is in the queue", running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
     document.title = $("heading").textContent + " | On the Fly";
     $("says").textContent = job.says;
-    $("fact").textContent = job.status === "done" && job.who === "link" ? mine(job)
-        ? "It passed every check. Share this link to let others play. This browser also shows the case on the front page."
-        : "It passed every check. The person who asked for it has the only link."
+    $("fact").textContent = job.status === "queued"
+        ? (job.ahead ? `${job.ahead} ahead of yours in the queue.` : "Yours is next.") + " You can close this page and come back to the same address."
+      : job.status === "done" && job.who === "link"
+        ? "It passed every check. Share this link to let others play. The browser that ordered it also shows it on the front page."
       : job.status === "done" ? job.title + " passed every check and has joined the public list."
       : job.status === "running" ? "You can close this page and come back: the work carries on."
       : job.reason === "credit" ? NO_CREDIT
@@ -62,15 +64,15 @@
       state.className = "state " + kind;
       return item;
     }));
-    const id = job.status === "done" && mine(job);
+    const id = job.status === "done" && job.id;
     const failed = job.status === "failed";
     $("take").hidden = !id && !failed;
     $("take").textContent = failed ? "Play a finished case" : "Take the case";
     $("take").href = id ? "./?case=" + id : "./";
     $("link").hidden = !id || job.who !== "link";
     $("link").textContent = $("take").href;
-    $("meanwhile").hidden = job.status !== "running";
-    $("again").hidden = job.status === "running" || job.reason === "credit";
+    $("meanwhile").hidden = !busy(job);
+    $("again").hidden = job.reason === "credit";
     if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
   }
 
@@ -82,7 +84,7 @@
     $("peek").hidden = job.who === "link"; // the server sends no thoughts for these
     if (!running) return stream?.close();
     if (stream) return;
-    stream = new EventSource("api/live");
+    stream = new EventSource("api/live/" + following);
     stream.onopen = () => $("thoughts").replaceChildren(); // every connection starts from the first line
     stream.onmessage = ({ data }) => {
       const { doing, thinking } = JSON.parse(data);
@@ -104,15 +106,16 @@
 
   async function watch() {
     let job;
-    try { job = await api("job"); } catch { // a short network gap must not end the wait
+    try { job = await api("job/" + following); } catch (error) {
+      if (error.gone) return location.replace("story"); // the server restarted and forgot the case
+      // A short network gap must not end the wait.
       $("fact").textContent = "Lost touch with nod. Trying again.";
       drawn = "";
       return setTimeout(watch, 5000);
     }
-    if (job.status === "idle") return location.reload(); // the server restarted and forgot the case
     draw(job);
     listen(job);
-    if (job.status === "running") setTimeout(watch, 3000);
+    if (busy(job)) setTimeout(watch, 3000);
   }
 
   function ticket() {
@@ -129,7 +132,9 @@
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      if (job.who === "link") localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.started]: job.id }));
+      if (job.who === "link") localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
+      localStorage.setItem("following", following = job.id);
+      history.replaceState(null, "", "story?case=" + job.id);
       draw(job);
       watch();
     } catch (error) {
@@ -139,8 +144,13 @@
   });
 
   ticket();
-  api("job").then(async (job) => {
-    if (job.status === "running") return watch();
+  if (following) return void watch();
+  const last = localStorage.getItem("following");
+  if (last) api("job/" + last).then((job) => {
+    $("going").hidden = !busy(job);
+    $("going").querySelector("a").href = "story?case=" + last;
+  }, () => {}); // finished long ago, or forgotten
+  api("job").then(async () => {
     const { outOfCredit } = await api("credit").catch(() => ({})); // the server checks again on every order
     button.disabled = !!outOfCredit;
     // At the top as well, so nobody fills in the form first.

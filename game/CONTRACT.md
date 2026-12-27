@@ -2,7 +2,7 @@
 
 Historical: this describes the first case only. The current spec is `docs/SPEC.md`.
 
-Throwaway prototype. One question: is chasing a thief city to city with clues fun?
+One question: is chasing a thief city to city with clues fun?
 Everything is static and must work by opening `index.html` from disk (file://), with no build, no server and no network.
 "City Chase" is a working title. Everything is original: no Carmen Sandiego names, characters, artwork, phrases or music.
 No em dashes or en dashes in any text or comment.

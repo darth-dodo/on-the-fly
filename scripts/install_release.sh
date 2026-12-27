@@ -51,7 +51,8 @@ kill $trial
 
 # The folder used to be called prototype. The Sprite's service still starts there, so a link keeps that name working.
 if [ ! -L on-the-fly/prototype ]; then
-  [ ! -d on-the-fly/prototype ] || mv on-the-fly/prototype on-the-fly/game
+  # Not mv, which may copy, or move into a game folder that is already there. This stops instead.
+  [ ! -d on-the-fly/prototype ] || python3 -c 'import os; os.rename("on-the-fly/prototype", "on-the-fly/game")'
   ln -s game on-the-fly/prototype || { mv on-the-fly/game on-the-fly/prototype; exit 1; }
 fi
 

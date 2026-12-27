@@ -282,6 +282,8 @@ sequenceDiagram
 
 **Why stories survive.** nod is not part of the deploy, so it keeps writing. The queue, cases and pictures are never deleted, and the restarted game picks them up as in section 4. The trial copy runs in its own folder, so it cannot touch the live queue.
 
+**The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
+
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story.
 
 ## 7. Playing a case

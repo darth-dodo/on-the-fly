@@ -14,6 +14,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import check_case
+import hide
 import pytest
 import server
 from voice import LINES
@@ -382,6 +383,8 @@ def test_public_paths(ask, path):
         "/server.py",
         "/voice.py",
         "/brief.txt",
+        "/hide.py",
+        "/cases/cases.db",
         "/cases/attempts.log",
         "/assets/..%2fserver.py",
         "/assets/../server.py",
@@ -463,6 +466,41 @@ def test_every_case_in_the_repo_has_a_small_card_picture():
         assert card.stat().st_size < 80_000
 
 
+@pytest.mark.parametrize("who", ["public", "link"])
+def test_a_hidden_case_is_gone_until_it_is_shown_again(ask, case, who):
+    case_id = str(uuid.uuid4())
+    file = server.CASES / f"{case_id}.json"
+    file.write_text(json.dumps({**case, "id": case_id, "made": 1, "order": {**ORDER, "who": who}}))
+    old = server.CASES / "1798369919698.json"  # the first cases have a number as id
+    old.write_text(json.dumps({**case, "id": 1798369919698}))
+
+    def seen():
+        listed = {str(c["id"]) for c in json.loads(ask("/api/cases")[1])}
+        return listed, ask(f"/api/case/{case_id}")[0]
+
+    everything = ({old.stem, case_id} if who == "public" else {old.stem}, 200)
+    assert seen() == everything
+    assert not (server.CASES / "cases.db").exists()  # looking must not create it
+
+    for one in (case_id, old.stem, case_id):  # hiding twice is fine
+        hide.main([one], server.CASES)
+    assert seen() == (set(), 404)
+    assert file.is_file()
+    assert len(server.saved_cases()) == 2  # nod still sees them, so they are not written again
+
+    for one in (case_id, old.stem):
+        hide.main(["--show", one], server.CASES)
+    assert seen() == everything
+
+
+@pytest.mark.parametrize("args", [["nope"], ["--hide", "1"], ["--show"], ["1", "1"]])
+def test_a_mistyped_hide_command_changes_nothing(case, args):
+    (server.CASES / "1.json").write_text(json.dumps({**case, "id": 1}))
+    with pytest.raises(SystemExit):
+        hide.main(args, server.CASES)
+    assert hide.hidden(server.CASES) == set()
+
+
 def test_head_has_no_body(ask):
     assert ask("/", method="HEAD")[:2] == (200, b"")
 
@@ -522,7 +560,7 @@ ITEM = {
 
 
 @pytest.mark.parametrize(
-    "tool, doing",
+    ("tool", "doing"),
     [
         ("Reading en.wikipedia.org", "Reading en.wikipedia.org"),
         ("Reading case-secret file.json", "Using its tools"),
@@ -587,14 +625,14 @@ def test_cases_are_listed_oldest_first_with_old_and_new_ids(ask):
     assert [c["id"] for c in json.loads(ask("/api/cases")[1])] == [10, "a", "b"]
 
 
-def balance(monkeypatch, credits, key_limit):
+def balance(monkeypatch, left, key_limit):
     """Pretends to be OpenRouter. Returns the list of questions asked."""
     asked = []
 
     def reply(url, **_):
         asked.append(url)
         if url.endswith("/credits"):
-            return {"data": {"total_credits": 250, "total_usage": 250 - credits}}, {}
+            return {"data": {"total_credits": 250, "total_usage": 250 - left}}, {}
         return {"data": {"limit_remaining": key_limit}}, {}
 
     monkeypatch.setattr(server, "call", reply)
@@ -602,12 +640,12 @@ def balance(monkeypatch, credits, key_limit):
 
 
 @pytest.mark.parametrize(
-    ("credits", "key_limit", "out"),
+    ("left", "key_limit", "out"),
     [(0.49, 45, True), (20, 0.49, True), (0.51, 45, False), (20, None, False)],
 )
-def test_no_case_starts_without_credit(ask, monkeypatch, credits, key_limit, out):
+def test_no_case_starts_without_credit(ask, monkeypatch, left, key_limit, out):
     monkeypatch.setattr(server, "make_case", lambda *_: None)
-    asked = balance(monkeypatch, credits, key_limit)
+    asked = balance(monkeypatch, left, key_limit)
     assert json.loads(ask("/api/credit")[1]) == {"outOfCredit": out}
     status, body, _ = ask("/api/new", ORDER, START)
     assert (status, json.loads(body).get("outOfCredit", False)) == (503 if out else 202, out)
@@ -836,7 +874,7 @@ def test_a_second_copy_leaves_the_queue_alone(monkeypatch):
     server.change(99, status="running")
     saved = (server.CASES / "queue").read_text()
     assert server.only_copy()
-    first = server.only_copy.lock
+    first = server.locks[-1]
     assert not server.only_copy()
     server.change(99, status="failed")
     assert (server.CASES / "queue").read_text() == saved

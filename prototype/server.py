@@ -26,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from check_case import GANG, TRAITS, failures, legs, load
+from hide import hidden
 from voice import LINES
 
 HERE = Path(__file__).resolve().parent
@@ -118,10 +119,10 @@ def balance_hours(c):
     if len(route) != 4 or any(len(city["flights"]) != 3 for city, _ in route):
         raise Unfair("The case needs five cities, with three flights from each of the first four.")
     right = [
-        next((k for k, f in enumerate(city["flights"]) if f["to"] == following["id"]), None)
+        next((k for k, f in enumerate(city["flights"]) if f["to"] == following["id"]), -1)
         for city, following in route
     ]
-    if None in right:
+    if -1 in right:
         raise Unfair("A city has no flight to the next stop.")
     for (city, following), r in zip(route, right, strict=True):
         for f in city["flights"]:
@@ -172,7 +173,9 @@ def judge(c, answers):
             if isinstance(answers, list) and i < len(answers) and isinstance(answers[i], dict)
             else {}
         )
-        fits = said.get("fits") if isinstance(said.get("fits"), dict) else {}
+        fits = said.get("fits")
+        if not isinstance(fits, dict):
+            fits = {}
         if said.get("givesAway") is not False:
             problems.append(
                 f"{city['name']}: a clue gives the next stop away, or the solver gave no answer."
@@ -358,7 +361,7 @@ def solve(c):
 
 
 CASE_COST = 0.5  # dollars. An attempt costs about 0.42 on average
-credit = {"checked": 0, "out": False}
+credit = {"checked": 0.0, "out": False}
 checking = (
     threading.Lock()
 )  # guards credit. Everyone waits for one answer, so no order slips past it
@@ -396,12 +399,13 @@ def keep_awake(*args):
 
 AT_ONCE = 3
 MAX_WAITING = 10  # every order costs money, so the queue has an end
-jobs = {}  # case id to job, oldest order first
+jobs: dict[str, dict] = {}  # case id to job, oldest order first
 writers = ThreadPoolExecutor(AT_ONCE)
 starting = threading.Lock()
 painting = threading.Lock()  # make_art.py keeps one ledger
 saving = threading.Lock()
 second_copy = False
+locks: list = []  # kept open, because closing the file gives the lock up
 
 
 def change(case_id, **more):
@@ -426,9 +430,9 @@ def save(path, text):
 def only_copy():
     """False when another game already works on this folder's queue. The lock lasts as long as this process."""
     global second_copy
-    only_copy.lock = (CASES / "queue.lock").open("w")
+    locks.append((CASES / "queue.lock").open("w"))
     try:
-        fcntl.flock(only_copy.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(locks[-1], fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         second_copy = True
         log("Another copy of the game is running here, so this one leaves the queue alone")
@@ -473,7 +477,7 @@ def summary():
 # ---------- What nod is doing, live ----------
 
 news = threading.Condition()
-told = {}  # case id to its lines, oldest first
+told: dict[str, list] = {}  # case id to its lines, oldest first
 seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
 PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
@@ -828,7 +832,10 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/health":
             return self.reply(200, {"status": "ok", "commit": COMMIT})
         if url == "/api/cases":
-            return self.reply(200, [c for c in saved_cases() if listed(c)])
+            gone = hidden(CASES)
+            return self.reply(
+                200, [c for c in saved_cases() if listed(c) and str(c["id"]) not in gone]
+            )
         if url == "/api/job":
             return self.reply(200, summary())
         # Apart from the job, because the front page must not wait for OpenRouter.
@@ -840,8 +847,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.live(case_id)
             if kind == "job" and case_id in jobs:
                 return self.reply(200, job_of(case_id))
-            if kind == "case" and (CASES / f"{case_id}.json").is_file():
-                return self.reply(200, load(CASES / f"{case_id}.json"))
+            file = CASES / f"{case_id}.json"
+            if kind == "case" and file.is_file() and case_id not in hidden(CASES):
+                return self.reply(200, load(file))
             return self.reply(404, {"error": "Not found"})
         name = PAGES.get(url, url[1:])
         if name.startswith("assets/card-") and not (HERE / name).is_file():

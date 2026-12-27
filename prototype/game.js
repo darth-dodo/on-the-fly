@@ -403,7 +403,7 @@
     files.replaceChildren(
       el("form", { method: "dialog" },
         el("div", { class: "files-head" },
-          el("h2", { id: "files-title" }, "Suspect files"),
+          el("h2", {}, "Suspect files"),
           el("button", { class: "primary" }, "Done")),
         el("p", {}, message || "Pick the name for your warrant. You can change it at any time."),
         el("fieldset", {},

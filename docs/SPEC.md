@@ -41,7 +41,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
 | P9 | Generated cases are good enough to publish without a person editing them | **Not met**, see below |
-| P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, but a restart has not been tested |
+| P10 | The game and nod run on a Fly Sprite | Partial: a case has been written and painted there, and tests cover a restart of the game, but not of the whole Sprite |
 
 ### Content rules
 
@@ -77,6 +77,8 @@ Accounts, leaderboards, multiplayer, saved progress, translations, a case editor
 
 ## Shape
 
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts work together, with diagrams.
+
 ```
 Browser                Fly Sprite "on-the-fly"                         Outside
 index.html  --HTTP-->  server.py ---------message------> nod ---------> public web pages
@@ -107,6 +109,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/check_case.py` | 12 rule checks for any case |
 | `prototype/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the front page. Without one, the server sends the full picture |
 | `prototype/cases/` | Generated cases |
+| `prototype/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `prototype/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
@@ -191,7 +194,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
-- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so the cap on public use is three attempts a day, shared by everyone. Failed attempts count, and the day changes at midnight UTC.
+- `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so public use is held back by the queue (three cases at a time, ten waiting) and the spending limits. There is no daily limit.
 - nod's own page must never be public. Only the game's port is.
 
 ## Running on the Sprite
@@ -217,7 +220,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: linting (Ruff with its security rules for Python, ESLint for JavaScript, ShellCheck, and actionlint for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Check one case with `python3 prototype/check_case.py <file>`.
+Run `make check`: linting (Ruff and Bandit for mistakes and security in Python, mypy for types, ESLint for JavaScript, html-validate for the pages, ShellCheck, and actionlint and zizmor for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Run `make secrets` to search the branch and its history for keys. GitHub runs all of these on every pull request. Check one case with `python3 prototype/check_case.py <file>`.
 
 Known gaps: WebKit stands in for Safari, which has not been tried itself. No Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 
@@ -236,7 +239,7 @@ Known gaps: WebKit stands in for Safari, which has not been tried itself. No Fir
 - The site is public.
 - The server is Python with no packages. The game in the browser stays JavaScript.
 - Players pick a place, a theft, a subject and a mood from fixed lists. Free text would let strangers write instructions for nod.
-- Visitors can generate a case. There is no daily limit: only one case is written at a time, and the spending caps stop the rest. Finished cases are always playable.
+- Visitors can generate a case. There is no daily limit: three cases are written at a time, ten more can wait, and the spending caps stop the rest. Finished cases are always playable.
 
 ## Decisions needed
 

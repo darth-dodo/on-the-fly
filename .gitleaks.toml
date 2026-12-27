@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+# The default rules only find this key next to a name such as API_KEY.
+[[rules]]
+id = "openrouter-key"
+description = "OpenRouter API key"
+regex = '''sk-or-v1-[0-9a-f]{64}'''
+keywords = ["sk-or-v1-"]

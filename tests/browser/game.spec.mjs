@@ -175,6 +175,21 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   await other.context().close();
 });
 
+test("a case ordered on the story page is listed after going back", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "running", place: "mumbai" } }));
+  await page.clock.install();
+  await page.goto("/#mysteries");
+  await expect(page.getByRole("heading", { name: "All mysteries" })).toBeVisible();
+  // What the browser does when it shows a page from memory. Playwright switches the real thing off.
+  await page.evaluate((one) => {
+    localStorage.setItem("ordered", JSON.stringify({ [one]: one }));
+    globalThis.dispatchEvent(new globalThis.PageTransitionEvent("pageshow", { persisted: true }));
+  }, id);
+  await page.clock.runFor(6000);
+  await expect(page.locator(".yours li")).toContainText("Being written");
+});
+
 test("when the day's cases are used up, the story page says until when and offers a finished one", async ({ page }) => {
   const again = new Date(2026, 11, 28, 1).getTime();
   await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, again } }));

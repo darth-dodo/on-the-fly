@@ -612,7 +612,7 @@ def test_the_person_who_ordered_hears_only_what_nod_does_and_thinks(tool, doing)
 
 def test_nods_words_never_hold_the_key_to_another_case():
     other = str(uuid.uuid4())
-    step = f"I see case-{other}.json and {other.upper()} next to mine"
+    step = f"I see case-{other}.json and {other[:-1].upper()} next to mine"
     for tool in (f"Reading case-{other}.json", f"Reading {other}.example.com"):
         said = list(server.overheard({**ITEM, "tool": tool, "step": step}))
         assert said == [

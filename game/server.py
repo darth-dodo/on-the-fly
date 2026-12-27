@@ -504,7 +504,9 @@ news = threading.Condition()
 told: dict[str, list] = {}  # case id to its lines, oldest first
 seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
 ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
-CASE_FILE = re.compile(rf"(?:draft-|case-)*{ID}(?:\.json)?", re.I)
+CASE_FILE = re.compile(
+    r"(?:draft-|case-)*[0-9a-f]{8}[-_][0-9a-f_-]+(?:\.json)?", re.I
+)  # or a part of an id
 PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
 

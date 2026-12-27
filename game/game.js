@@ -255,8 +255,8 @@
       yours.hidden = !mine.length;
       if (rows.size === old.size && [...rows].every(([id, one]) => one === old.get(id))) return;
       list.replaceChildren(...[...rows.values()].map((one) => one.item));
-      if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus();
-      const over = mine.find((job) => !busy(job) && old.has(job.id) && busy(old.get(job.id).job));
+      if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus({ preventScroll: true });
+      const over = mine.find((job) => !busy(job) && ["queued", "running"].includes(old.get(job.id)?.job.status));
       if (over) live.textContent = over.status === "done" ? over.title + " is ready to play" : "Your case could not be written";
     };
     draw();
@@ -586,7 +586,7 @@
   const start = () => { addEventListener("hashchange", route); route(); };
 
   const api = async (path) => {
-    const response = await fetch("api/" + path);
+    const response = await fetch("api/" + path, { signal: AbortSignal.timeout(10_000) }); // one that hangs must not stop the rest
     if (!response.ok && response.status !== 404) throw new Error(path);
     return response.json();
   };
@@ -616,6 +616,9 @@
     });
     return asking;
   }
+
+  // Back from the story page: the browser may show this page as it was, without the new case.
+  addEventListener("pageshow", (event) => { if (event.persisted) loadMine(); });
 
   // Generated cases, only when the server is behind the page.
   if (location.protocol.startsWith("http")) {

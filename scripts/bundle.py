@@ -1,7 +1,7 @@
 """Build on-the-fly.html, the whole game in one file. Run from the repo root: python3 scripts/bundle.py"""
 import base64,json,pathlib,re
 P=pathlib.Path('game'); h=(P/'index.html').read_text(); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
-imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith('card-')}
+imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith(('card-','share'))}
 old='src: "assets/" + file + ".jpg"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file.replace("card-", "city-")]') # one size is enough offline
 def js(s): return s.replace('</script','<\\/script')
@@ -9,5 +9,6 @@ for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('scor
     h,n=re.subn(r'<script[^>]*src="(?:\./)?'+re.escape(name)+r'"[^>]*></script>',lambda m:'<script>\n'+js(body)+'\n</script>',h); assert n==1,name
 made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('draft-') for c in [json.loads(f.read_text())] if c.get('order',{}).get('who')!='link']
 h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(globalThis.CASE, ...'+js(json.dumps(made))+');</script>')
+h=re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n','',h) # a file on disk has no link preview
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'
 pathlib.Path('on-the-fly.html').write_text(h)

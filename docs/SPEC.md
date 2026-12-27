@@ -8,7 +8,7 @@ Each requirement is marked **Built** (works and was tested on a Mac), **Partial*
 
 ## What it is
 
-A browser detective game. You chase a thief from place to place by questioning witnesses, working out where the thief went next, and naming the right suspect before time runs out. Press **Have nod write a new one** and nod, n8n's open source personal agent, researches and writes a fresh one while you wait.
+A browser detective game. You chase a thief from place to place by questioning witnesses, working out where the thief went next, and naming the right suspect before time runs out. Press **Have nod write a new one** and nod, n8n's open source personal agent, researches and writes a fresh one while you wait. **Surprise me** orders one in a single click.
 
 It exists for fun. It should take about ten minutes to play, need no instructions beyond the briefing, and leave you knowing a few things you did not know before.
 
@@ -19,9 +19,13 @@ It exists for fun. It should take about ten minutes to play, need no instruction
 
 ## How a case plays
 
-The home page says what the game is and how a case is made, and offers one case at a time: a big picture of its city, which changes every four seconds. Below "How it works" it tells one real rejected case in four steps: an unfair clue, the objection of the second AI, nod's repair, and why the case was thrown away anyway. "All mysteries" lists the cases in the repo. Above them, "Your cases" lists what this browser ordered, with its state. Both pages have a light and a dark mode, and the footer links to nod, n8n, Hack-mas and the code.
+The home page says what the game is and how a case is made, and offers one case at a time: a big picture of its city, which changes every four seconds. Below "How it works" it tells one real rejected case in four steps: an unfair clue, the objection of the second AI, nod's repair, and why the case was thrown away anyway. "All mysteries" lists the cases in the repo. Above them, "Your cases" lists what this browser ordered, with its state. Both pages and the story page share a light and a dark mode, and their footer links to nod, n8n, Hack-mas and the code.
 
 When a case this browser saw waiting or being written is finished, a bar under the header says so once: "Play" when it is ready, "Try again" when it failed. It stays until the player opens the case, tries again or closes it, also if the case finished while they were away. It never shows during a chase: it waits for the ending or the next page. "All mysteries" has no bar, because "Your cases" already shows the state there. The game asks the server every five seconds, and only while a case is waiting or being written. "Try again" opens the form with the same four choices and orders nothing by itself.
+
+The story page (`/story`) orders a case in two ways. "Surprise me" orders at once: the browser picks the place and the mood at random, and leaves the theft and the subject of the clues open. Under it, "Or choose" asks for place, theft, subject and mood, each with an answer already selected. When the day's cases are used up, nod is out of credit or it cannot be reached, both buttons are off and the page says why.
+
+After an order the same page follows the case: its place in the queue, then the four stages, a remark from nod and what nod is doing. Its thoughts spoil the case, so they stay closed until the player opens them. A ready case has "Take the case" and a button that copies its link. A failed one says why and has "Try again", or a link to the finished cases when the credit is gone.
 
 1. The briefing gives the theft, the deadline and three rules.
 2. Each of the first four stops has three witnesses. Two know something about the next stop, one saw something about the thief. Each question costs time.
@@ -40,7 +44,7 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P2 | Every case is solvable from its clues, and code enforces the rules in Part 2 | Built |
 | P3 | A player can start a new case and see what stage it has reached | Built |
 | P4 | New cases avoid the places and stolen objects of earlier ones, and the last thief | Built |
-| P5 | A case can follow a theme, such as India or 1973 Bombay | Done: the player picks a place, a theft, a subject for the clues and a mood on `/story` |
+| P5 | A case can follow a theme, such as India or 1973 Bombay | Done: the player picks a place, a theft, a subject for the clues and a mood on `/story`, or presses "Surprise me" |
 | P6 | Each case has its own pictures. If one fails, the case still plays | Built |
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
@@ -106,7 +110,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 |---|---|
 | `game/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
 | `game/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
-| `game/story.html`, `story.js` | The page for generating a case and watching it being written |
+| `game/story.html`, `story.js` | The page for ordering a case and watching it being written |
 | `game/server.py` | Static files, the API and the case pipeline. No packages, only Python |
 | `game/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
 | `game/brief.txt` | Instructions sent to nod |
@@ -226,7 +230,7 @@ Still unknown:
 
 ## Tests
 
-Run `make check`: linting (Ruff and Bandit for mistakes and security in Python, mypy for types, ESLint for JavaScript, html-validate for the pages, ShellCheck, and actionlint and zizmor for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order a pretend case on the story page. Those tests fail on any console error, failed request or request to another site. Run `make secrets` to search the branch and its history for keys. GitHub runs all of these on every pull request. Check one case with `python3 game/check_case.py <file>`.
+Run `make check`: linting (Ruff and Bandit for mistakes and security in Python, mypy for types, ESLint for JavaScript, html-validate for the pages, ShellCheck, and actionlint and zizmor for the workflows), Python tests for the rule checks, server, bridge, and deploy, and JavaScript tests for the game and its score. Run `make browser` to play a built-in case from start to finish in Chromium and WebKit, on the server and in the offline file, and to order pretend cases on the story page. Those tests fail on any console error, failed request or request to another site. Run `make secrets` to search the branch and its history for keys. GitHub runs all of these on every pull request. Check one case with `python3 game/check_case.py <file>`.
 
 Known gaps: WebKit stands in for Safari, which has not been tried itself. No Firefox, real phone or screen reader check, and the Glass Astrolabe fails one newer rule because it uses the same decoy twice.
 

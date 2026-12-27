@@ -128,7 +128,7 @@ sequenceDiagram
     participant N as nod
     participant O as OpenRouter
 
-    B->>S: POST /api/new with five choices
+    B->>S: POST /api/new with four choices
     S->>O: enough credit left?
     S-->>B: 202, queued, with the case id
     S->>W: make_case, when free
@@ -159,11 +159,11 @@ sequenceDiagram
 
 Why it works this way:
 
-- **Fixed choices.** The player picks a place, a theft, a subject, a mood and who may play. `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod.
+- **Fixed choices.** The player picks a place, a theft, a subject and a mood, or presses "Surprise me" and the browser picks. `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod.
 - **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice.
 - **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times. `tidy` fixes harmless slips. nod's few repairs are then spent on clues, which only it can fix.
 - **Rules and solver report together.** `problems_with` collects both lists, because nod gets only two repairs.
-- **The live lines are decoration.** They pass through a narrow filter, `overheard`. If they fail, the case and the progress board carry on.
+- **The live lines are decoration.** They pass through a narrow filter, `overheard`. If they fail, the case and the stages on the page carry on.
 
 ## 4. The life of a case
 
@@ -409,7 +409,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case taken off the site? | `hide.py`. `server.py`: `hidden(CASES)` in `Handler.read` |
 | Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
-| What does nod "say" on the board? | `voice.py`: `LINES`, written by us and not by nod |
+| What does nod "say" on the story page? | `voice.py`: `LINES`, written by us and not by nod |
 | Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |
 | How are pictures made? | `server.py`: `paint`. `make_art.py`: `generate` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |

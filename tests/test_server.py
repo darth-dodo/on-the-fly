@@ -373,7 +373,7 @@ def ask():
         "/game.js",
         "/score.js",
         "/case.js",
-        "/assets/title.jpg",
+        "/assets/how-write.jpg",
         "/api/cases",
         "/api/job",
         "/health",
@@ -428,7 +428,8 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
 
 def test_pictures_are_not_compressed_again(ask):
     assert (
-        ask("/assets/title.jpg", headers={"Accept-Encoding": "gzip"})[2]["Content-Encoding"] is None
+        ask("/assets/how-write.jpg", headers={"Accept-Encoding": "gzip"})[2]["Content-Encoding"]
+        is None
     )
 
 

@@ -1,8 +1,8 @@
-// The story page: a form for a new case, then a board that follows the real stages.
+// The story page: order a new case, then follow it through the real stages.
 (() => {
   const $ = (id) => document.getElementById(id);
   const form = $("order");
-  const button = form.querySelector("button");
+  const buttons = [$("surprise"), $("send")];
   const STAGES = [
     ["research", "Research five places", "nod reads real pages about each stop"],
     ["check", "Check the clues", "Twelve rules, so the chase can be won and lost"],
@@ -18,18 +18,31 @@
     return body;
   }
 
-  const NO_CREDIT = "nod is out of credit and can't write new cases for now. There are finished ones ready to play.";
+  // Light or dark, shared with the home page. story.html sets the first one before anything is drawn.
+  const look = document.documentElement.dataset;
+  const showMode = () => $("dark").setAttribute("aria-pressed", String(look.mode === "dark"));
+  $("dark").addEventListener("click", () => {
+    look.mode = look.mode === "dark" ? "light" : "dark";
+    try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
+    showMode();
+  });
+  showMode();
 
-  const fullUntil = (again) => "nod has reached its limit of new cases for today. New ones are possible from "
-    + new Date(again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ". There are finished ones ready to play.";
+  const NO_CREDIT = "nod is out of credit and can't write new cases for now.";
 
-  /** The word on the board for one stage. */
-  function stateOf(index, job) {
-    const now = STAGES.findIndex(([step]) => step === (job.step === "repair" ? "check" : job.step));
-    if (job.status === "done" || index < now) return ["done", "Done"];
-    if (index > now) return ["", job.status === "failed" ? "Cancelled" : "Waiting"];
-    if (job.status === "failed") return ["failed", "Failed"];
-    return ["now", job.step === "repair" ? "Fixing" : "Now"];
+  const allow = (yes) => buttons.forEach((one) => { one.disabled = !yes; });
+
+  /** No new cases for now. The reason is at the top, and in short next to the lower button. */
+  function close(reason, short) {
+    allow(false);
+    $("intro").textContent = reason;
+    $("why").textContent = short;
+    $("usual").hidden = true;
+    $("finished").hidden = false;
+  }
+  function closeUntil(again) {
+    const time = new Date(again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    close(`nod has reached its limit of new cases for today. New ones are possible from ${time}.`, `New cases are possible from ${time}.`);
   }
 
   // The case this page follows. Its address brings people back to it.
@@ -38,47 +51,88 @@
   const ordered = () => JSON.parse(localStorage.getItem("ordered") || "{}");
   const busy = (job) => job.status === "running" || job.status === "queued";
 
+  let doing = ""; // what nod is doing, from the live stream
+
+  function stages(job) {
+    const now = STAGES.findIndex(([step]) => step === (job.step === "repair" ? "check" : job.step)); // -1 in the queue
+    return STAGES.map(([, name, line], index) => {
+      const [kind, word] = index < now ? ["done", "Done"] : index > now ? ["", "Waiting"] : ["now", job.step === "repair" ? "Fixing" : "Now"];
+      const item = document.createElement("li");
+      item.className = kind;
+      item.innerHTML = "<span class=\"sr\"></span>";
+      item.prepend(name);
+      item.querySelector("span").textContent = ": " + word;
+      if (index === now) {
+        const small = document.createElement("small");
+        const writing = ["research", "repair"].includes(job.step);
+        if (writing) small.id = "doing";
+        small.textContent = writing && doing || line;
+        item.append(small);
+      }
+      return item;
+    });
+  }
+
   function draw(job) {
     if (JSON.stringify(job) === drawn) return; // a repeated line would be read out again
     drawn = JSON.stringify(job);
     const first = $("wait").hidden;
+    const waiting = busy(job);
+    const done = job.status === "done";
+    const noCredit = job.reason === "credit";
     form.hidden = true;
     $("wait").hidden = false;
     $("heading").textContent = { queued: "Your case is in the queue", running: "Your case is being written", done: "Your case is ready", failed: "No case this time" }[job.status];
     document.title = $("heading").textContent + " | On the Fly";
     $("says").textContent = job.says;
-    $("fact").textContent = job.status === "queued"
+    $("stages").hidden = !waiting;
+    $("stages").replaceChildren(...stages(job));
+    $("take").hidden = waiting;
+    $("copy").hidden = !done;
+    $("other").hidden = noCredit; // the main button says the same
+    $("note").textContent = job.status === "queued"
       ? (job.ahead ? `${job.ahead} ahead of yours in the queue.` : "Yours is next.") + " You can close this page and come back to the same address."
-      : job.status === "done" ? job.title + " passed every check. Share this link to let others play. The browser that ordered it also shows it under \"All mysteries\"."
-      : job.status === "running" ? "You can close this page and come back: the work carries on."
-      : job.reason === "credit" ? NO_CREDIT
-      : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
-    $("board").replaceChildren(...STAGES.map(([, name, line], index) => {
-      const [kind, word] = stateOf(index, job);
-      const item = document.createElement("li");
-      item.innerHTML = "<span><b></b><small></small></span><b></b>";
-      const [title, state] = item.querySelectorAll("b");
-      title.textContent = name;
-      state.textContent = word;
-      item.querySelector("small").textContent = line;
-      title.className = kind;
-      state.className = "state " + kind;
-      return item;
-    }));
-    const id = job.status === "done" && job.id;
-    const failed = job.status === "failed";
-    $("take").hidden = !id && !failed;
-    $("take").textContent = failed ? "Play a finished case" : "Take the case";
-    $("take").href = id ? "./?case=" + id : "./";
-    $("link").hidden = !id;
-    $("link").textContent = $("take").href;
-    $("meanwhile").hidden = !busy(job);
-    $("again").hidden = job.reason === "credit";
-    if (first) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
+      : waiting ? "You can close this page and come back: the work carries on."
+      : done ? "Share the link to let others play:" : "";
+    if (done) {
+      const title = document.createElement("b");
+      title.textContent = job.title;
+      $("result").replaceChildren(title, " passed every check.");
+      $("take").href = "./?case=" + job.id;
+      $("other").textContent = "Have nod write another";
+      $("other").href = "story";
+      show("how-solve", "50%", "Five suspects stand in silhouette behind a lit window, with a red bag on the ground outside");
+    } else if (!waiting) {
+      const { place, loot, subject, mood } = job;
+      $("result").textContent = noCredit ? NO_CREDIT
+        : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
+      $("take").textContent = noCredit ? "Play a finished case" : "Try again";
+      $("take").href = noCredit ? "./#mysteries" : "story?" + new URLSearchParams({ place, loot, subject, mood });
+      $("other").textContent = "Play a finished case";
+      show("city-wrong", "62%", "A lone red suitcase on a baggage belt in an empty airport");
+    }
+    // At the end too: what had the focus may be gone.
+    if (first || !waiting) { scrollTo(0, 0); $("heading").focus({ preventScroll: true }); }
   }
 
+  /** The picture for the end of the wait. `at` is the part that stays in view when the sides are cut off. */
+  function show(file, at, alt) {
+    $("picture").src = "assets/" + file + ".jpg";
+    $("picture").alt = alt;
+    $("wait").style.setProperty("--at", at);
+  }
+
+  $("copy").addEventListener("click", async () => {
+    const url = $("take").href;
+    $("copied").textContent = "";
+    try {
+      await navigator.clipboard.writeText(url);
+      $("copy").textContent = $("copied").textContent = "Link copied";
+    } catch { prompt("Copy this link", url); }
+  });
+
   let stream;
-  /** Follows nod live while a case is being written. The board does not depend on it. */
+  /** Follows nod live while a case is being written. The stages do not depend on it. */
   function listen(job) {
     const running = job.status === "running";
     $("live").hidden = !running;
@@ -87,8 +141,11 @@
     stream = new EventSource("api/live/" + following);
     stream.onopen = () => $("thoughts").replaceChildren(); // every connection starts from the first line
     stream.onmessage = ({ data }) => {
-      const { doing, thinking } = JSON.parse(data);
-      if (doing) $("doing").textContent = doing;
+      const { doing: now, thinking } = JSON.parse(data);
+      if (now) {
+        doing = now.startsWith("Pen down") ? "" : now; // server.py says this while others work, and a repair may follow
+        if (doing && $("doing")) $("doing").textContent = doing;
+      }
       if (thinking) {
         const item = document.createElement("li");
         item.textContent = thinking;
@@ -97,19 +154,12 @@
     };
   }
 
-  $("peek").addEventListener("click", () => {
-    const show = $("thoughts").hidden;
-    $("thoughts").hidden = !show;
-    $("peek").setAttribute("aria-expanded", show);
-    $("peek").textContent = show ? "Hide nod's thoughts" : "Show nod's thoughts (spoils the case)";
-  });
-
   async function watch() {
     let job;
     try { job = await api("job/" + following); } catch (error) {
       if (error.gone) return location.replace("story"); // a very old case
-      // A short network gap must not end the wait.
-      $("fact").textContent = "Lost touch with nod. Trying again.";
+      // A short network gap must not end the wait. The form is still there if this was the first try.
+      $("note").textContent = $("intro").textContent = "Lost touch with nod. Trying again.";
       drawn = "";
       return setTimeout(watch, 5000);
     }
@@ -124,19 +174,13 @@
     seen();
   }
 
-  function ticket() {
-    for (const input of form.querySelectorAll(":checked")) $(input.name).textContent = input.closest("label").querySelector("b").textContent;
-  }
-
-  form.addEventListener("change", ticket);
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    button.disabled = true;
+  async function order(button, choices) {
+    allow(false); // at once, so a double click orders one case
     $("problem").textContent = "";
     try {
       const job = await api("new", {
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify(choices),
       });
       following = job.id;
       history.replaceState(null, "", "story?case=" + job.id); // the only key to the case, so it comes first
@@ -148,15 +192,26 @@
       draw(job);
       watch();
     } catch (error) {
-      $("problem").textContent = error.outOfCredit ? NO_CREDIT : error.again ? fullUntil(error.again) : error.message;
-      button.disabled = !!(error.outOfCredit || error.again);
+      if (error.outOfCredit) return close(NO_CREDIT, "nod is out of credit.");
+      if (error.again) return closeUntil(error.again);
+      button.after($("problem"));
+      $("problem").textContent = error.message;
+      allow(true);
+      button.focus();
     }
+  }
+
+  const pick = (name) => form.elements[name][Math.floor(Math.random() * form.elements[name].length)].value;
+  // Not a submit button: Enter in the form must send the player's own choices.
+  $("surprise").addEventListener("click", () => order($("surprise"), { place: pick("place"), loot: "any", subject: "any", mood: pick("mood") }));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    order($("send"), Object.fromEntries(new FormData(form)));
   });
 
   // "Try again" brings the choices of the failed case along.
   const choices = new URLSearchParams(location.search);
   for (const input of form.querySelectorAll("input")) if (choices.get(input.name) === input.value) input.checked = true;
-  ticket();
   if (following) return void watch();
   let last;
   try { last = localStorage.getItem("following"); } catch { /* storage blocked */ }
@@ -166,9 +221,8 @@
   }, () => {}); // finished long ago, or forgotten
   api("job").then(async ({ again }) => {
     const { outOfCredit } = await api("credit").catch(() => ({})); // the server checks again on every order
-    const closed = outOfCredit ? NO_CREDIT : again && fullUntil(again);
-    button.disabled = !!closed;
-    // At the top as well, so nobody fills in the form first.
-    if (closed) $("intro").textContent = $("problem").textContent = closed;
-  }, () => { $("problem").textContent = "nod can't be reached right now."; });
+    if (outOfCredit) close(NO_CREDIT, "nod is out of credit.");
+    else if (again) closeUntil(again);
+    else allow(true);
+  }, () => close("nod can't be reached right now.", "nod can't be reached right now."));
 })();

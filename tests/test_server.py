@@ -184,6 +184,8 @@ def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
         f"I like {guilty['food']}.",
         f"I miss {case['cities'][3]['name']}.",
         "I nearly picked Havana.",
+        "I was convinced a tea order was a clue. It was just tea.",
+        "Two Witnesses kept me up all night.",
     ):
         assert server.clean_note({**case, "note": note}) is None, note
 

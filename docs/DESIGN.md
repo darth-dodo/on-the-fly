@@ -1,0 +1,104 @@
+# Design system
+
+How On the Fly looks, and why. Read this before changing a page or making a picture.
+
+**Status:** the new home page, the "All mysteries" page and the light and dark modes are designed but not built. The live game still has one look, on teal. Rows marked "new" below are not in the code yet. Change this file in the same pull request as the design it describes.
+
+## The idea
+
+A mystery told in travel posters. Someone in a long coat is always just leaving, with a red bag and a long shadow.
+
+1. **One strong thing per screen.** If a page needs a second big idea, it needs a second page.
+2. **The picture tells the story.** No props drawn around it: no magnifying glass, pinboard, string or paper clips. We tried them, and they looked cheap and cluttered.
+3. **Plain words.** Say what happens. No slogans and no made-up quotes.
+4. **nod is a character.** It is the mustard robot at the typewriter. The AI that tests its cases is the teal robot with the lantern.
+
+## Colour
+
+| Name | Value | Use |
+|---|---|---|
+| Navy | `#14203a` | Text on light colours, shadows, the dark band |
+| Cream | `#f6ead0` | Light page, text on dark colours |
+| Card | `#fdf6e4` | Panels inside the game |
+| Mustard | `#e0a432` | The main button. Never small text on teal or cream |
+| Brick | `#a13a2b` | The red bag, and buttons inside the game. Never on teal |
+| Teal | `#1d5a59` | The band in light mode, and the page of today's game |
+| Deep teal (new) | `#123c40` | Dark page |
+
+### Light and dark (new)
+
+Pages use these roles, never the colours directly.
+
+| Role | Light | Dark | Contrast, light and dark |
+|---|---|---|---|
+| `ground`, the page | cream | deep teal | |
+| `ink`, text on it | navy | cream | 13.6 and 10.1 |
+| `band`, a full-width section | teal | navy | |
+| `bandink`, text on it | cream | cream | 6.6 and 13.6 |
+| `accent`, the main button | mustard | mustard | |
+| `onaccent`, its text | navy | navy | 7.3 and 7.3 |
+| `edge`, its border | navy | mustard | 13.6 and 5.5 against the page |
+
+- The first visit follows the device's setting. The button in the header changes it, and the choice is remembered.
+- **Light is sunset, dark is night.** Each big city picture comes in both. The other pictures are the same in both modes.
+- Text needs a contrast of at least 4.5, or 3 when it is 24 px or larger.
+
+## Type
+
+| Use | Font | Size |
+|---|---|---|
+| Headings, buttons, names | Futura, then Century Gothic, Gill Sans, Trebuchet MS | Page heading 33 to 56 px, line height 1.14 |
+| Reading | Iowan Old Style, then Palatino, Georgia | 17 to 19 px, line height 1.45 |
+| Clues, notes, case titles on pictures | American Typewriter, then Courier New | 16 to 20 px |
+
+- These fonts are already on the player's device. The page loads none, so letters differ a little between devices: leave room.
+- New pages use normal capitals in headings. The game's own screens still use all capitals.
+- Typewriter lettering means "this is evidence". Do not use it for decoration.
+
+## Layout
+
+- Content is at most 1180 px wide, with 24 px at the sides. The big city picture runs to the edge of the window.
+- It works from 390 px up without sideways scrolling. On a phone everything becomes one column, with the headline and button first and the picture after them.
+- Flat shapes. Corners are square, or 2 px on buttons. No gradients, no blur, no soft shadows.
+- Leave space empty. Do not fill it.
+
+## Parts
+
+- **Main button:** mustard, 56 px high, 2 px border. One per section. It says what will happen: "Play the Lisbon case".
+- **Second choice:** an underlined link.
+- **Header:** the name on the left. On the right "All mysteries", sound, and light or dark. Icons are 24 px inside a 44 px button, and each has a spoken name.
+- **City picture (new):** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
+- **Mystery tile (new):** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.
+- **How it works (new):** three pictures with a short heading and at most three sentences each.
+
+## Movement
+
+- Pictures fade in 0.8 seconds. Nothing slides, spins or bounces.
+- When the device asks for reduced motion, the city changes only when it is pressed.
+
+## Pictures
+
+All of them are made with `prototype/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent.
+
+- Flat screen print in navy, brick, mustard, cream and teal, with light paper grain, filling the whole frame.
+- No words, letters, numbers, flags or logos, and nobody who resembles a real person.
+- Real places must be recognisable.
+
+| Kind | Shape | Scene |
+|---|---|---|
+| Big city picture, light (new) | Square | Sunset in broad flat bands, one low mustard sun, sunlit walls, very long navy shadows |
+| Big city picture, dark (new) | Square | Navy night, crescent moon, warm windows, one pool of lamplight |
+| How it works (new) | 3:2 | Late evening, one lamp or spotlight, one clear subject |
+| Place in a case | 3:2 | As in `prototype/CONTRACT.md`, with nobody in the foreground |
+| Suspect | Square | As in `prototype/CONTRACT.md` |
+
+In the big city pictures there is one small figure, seen from behind: long navy coat, brimmed hat, small brick red bag, long shadow falling towards us.
+
+A suspect's hair and accessory are clues, so a picture of one must match `prototype/CONTRACT.md`: Ines wears green gloves, not teal ones.
+
+## Before a page is done
+
+- Looked at in light and dark, at 390 and 1280 px.
+- Every button is at least 44 px high and works with the keyboard, with a visible outline.
+- Pictures that say something have a description. Decorative ones have an empty one.
+- The words are true. The older cases were partly edited by hand and London was not written by nod, so it does not appear under "An AI agent writes the mystery".

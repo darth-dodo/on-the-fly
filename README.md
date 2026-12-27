@@ -90,7 +90,7 @@ Saved cases and pictures on the Sprite are never removed. The deploy needs one r
 
 Everything runs on one Fly Sprite. The game is a Sprite service on port 8080, the only public part. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`, which shares its workspace folder with the game. A second service, `scripts/nod_gateway.py`, lets nod's server container, and not its browser, use the OpenRouter connector.
 
-How the parts work together, with diagrams, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
+How the parts work together, with diagrams, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How it looks, and why, is in [docs/DESIGN.md](docs/DESIGN.md). Settings, security, costs and known gaps are in [docs/SPEC.md](docs/SPEC.md).
 
 ## Credits
 

@@ -24,6 +24,10 @@ def draw(target, scene, names):
     sheets = [HERE / f"{name}.jpg" for name in names]
     if missing := [sheet.stem for sheet in sheets if not sheet.exists()]:
         sys.exit(f"No sheet for: {', '.join(missing)}")
+    if (
+        target.suffix != ".png" or not target.parent.is_dir()
+    ):  # checked first, because the next step costs money
+        sys.exit(f"{target} must be a .png in a folder that exists")
     if target.exists():
         sys.exit(f"{target} exists already")
     make_art.PROMPTS["scene"] = f"{make_art.STYLE}{RULES}{', '.join(names)}. Scene: {scene}"

@@ -11,7 +11,7 @@ python3 characters/draw.py waving.png "nod waves goodbye to a red train at sunse
 python3 characters/draw.py chase.png "Omkar runs past nod in a station hall" nod omkar
 ```
 
-One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Look at the result next to the sheet before you use it.
+One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Every checkout counts for itself, so draw in one place, and one picture at a time. Look at the result next to the sheet before you use it.
 
 **Example:** the picture below was drawn from nod's sheet.
 

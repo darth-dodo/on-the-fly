@@ -45,7 +45,7 @@
     document.title = $("heading").textContent + " | On the Fly";
     $("says").textContent = job.says;
     $("fact").textContent = job.status === "queued"
-        ? (job.ahead ? `${job.ahead} ahead of yours in the queue.` : "Yours is next.") + " You can close this page and come back to the same address."
+      ? (job.ahead ? `${job.ahead} ahead of yours in the queue.` : "Yours is next.") + " You can close this page and come back to the same address."
       : job.status === "done" && job.who === "link"
         ? "It passed every check. Share this link to let others play. The browser that ordered it also shows it on the front page."
       : job.status === "done" ? job.title + " passed every check and has joined the public list."
@@ -107,7 +107,7 @@
   async function watch() {
     let job;
     try { job = await api("job/" + following); } catch (error) {
-      if (error.gone) return location.replace("story"); // the server restarted and forgot the case
+      if (error.gone) return location.replace("story"); // a very old case
       // A short network gap must not end the wait.
       $("fact").textContent = "Lost touch with nod. Trying again.";
       drawn = "";

@@ -13,6 +13,7 @@ test-results/
 prototype/.art/
 prototype/cases/attempts.log
 prototype/cases/draft-*.json
+prototype/cases/queue*
 .venv/
 .pytest_cache/
 .ruff_cache/

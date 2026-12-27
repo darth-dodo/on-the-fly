@@ -71,12 +71,10 @@ GitHub Actions runs `make lint`, `make test` and `make browser` side by side on 
 
 1. stops if a newer version is already live,
 2. copies the commit to the Sprite and tries it on a spare port,
-3. pauses new orders, and waits if a case is being written, because a restart would lose it,
-4. installs it and checks it on the Sprite,
-5. checks the public address: the commit, both pages, their scripts and the case list,
-6. takes orders again. If step 4 or 5 fails, it first goes back to the previous version.
+3. installs it and checks it on the Sprite,
+4. checks the public address: the commit, both pages, their scripts and the case list. If step 3 or 4 fails, it goes back to the previous version.
 
-A pause left behind by a broken deploy ends after 5 minutes. To go back to an older version, revert the newer commit. `tests/test_deploy.py` runs these scripts against a pretend Sprite.
+A deploy never waits for stories. The game saves its queue, and after a restart it picks up the cases nod is still writing. To go back to an older version, revert the newer commit. `tests/test_deploy.py` runs these scripts against a pretend Sprite.
 
 Once a day, GitHub runs `scripts/check_site.sh` against the public address. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
 

@@ -1,6 +1,5 @@
 import copy
 import json
-import os
 import threading
 import time
 import urllib.error
@@ -28,7 +27,6 @@ def case():
 def fresh(monkeypatch, tmp_path):
     """No test may touch the real cases, the real job or the network."""
     monkeypatch.setattr(server, "CASES", tmp_path)
-    monkeypatch.setattr(server, "PAUSE", tmp_path / "deploying")
     monkeypatch.setattr(server, "jobs", {99: {"id": 99, "status": "running", **ORDER}})
     server.writing.case = 99
     monkeypatch.setattr(server, "writers", ThreadPoolExecutor(server.AT_ONCE))
@@ -213,7 +211,7 @@ def test_nod_is_told_to_carry_on_when_it_stops_early(monkeypatch):
 def write(monkeypatch, drafts, solver=answers):
     sent, drafts = [], iter(drafts)
 
-    def ask(_session, message, _file):
+    def ask(_session, message, *_):
         sent.append(message)
         return next(drafts)
 
@@ -247,7 +245,7 @@ def test_an_unfair_draft_gets_one_repair(case, monkeypatch):
 def test_two_unfair_drafts_are_thrown_away(case, monkeypatch):
     write(monkeypatch, [{**copy.deepcopy(case), "title": ""}, {**case, "title": ""}])
     assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "unfair")
-    assert list(server.CASES.iterdir()) == []
+    assert list(server.CASES.glob("*.json")) == []
 
 
 def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
@@ -524,7 +522,7 @@ def test_an_order_waits_for_a_credit_check_that_is_still_running(monkeypatch):
     assert len(asked) == 2  # both used the same answer
 
 
-def test_the_front_page_and_deploys_never_wait_for_openrouter(ask, monkeypatch):
+def test_the_front_page_never_waits_for_openrouter(ask, monkeypatch):
     asked = balance(monkeypatch, 0.22, 45)
     assert ask("/api/job")[0] == ask("/api/cases")[0] == 200
     assert asked == []
@@ -652,35 +650,68 @@ def test_many_clicks_at_once_never_overfill_the_queue(monkeypatch):
     assert sorted(codes) == [202] * 13 + [409] * 7
 
 
-def test_no_case_starts_during_a_deploy_but_a_stuck_pause_ends(monkeypatch):
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
-    server.PAUSE.touch()
-    assert server.start_case(ORDER)[0] == 503
-    assert server.with_status("queued") == []
-    long_ago = time.time() - 6 * 60
-    os.utime(server.PAUSE, (long_ago, long_ago))
-    assert server.start_case(ORDER)[0] == 202
+def restart(monkeypatch):
+    """Forgets everything in memory, as a new process would, and takes up the saved queue."""
+    monkeypatch.setattr(server, "jobs", {})
+    monkeypatch.setattr(server, "writers", ThreadPoolExecutor(server.AT_ONCE))
+    server.carry_on()
 
 
-def test_a_deploy_cannot_miss_a_case_that_is_just_starting(ask, monkeypatch):
-    """The installer pauses orders, then asks for the job. An order already past the pause must show up."""
-    past_the_pause, asked = threading.Event(), threading.Event()
-
-    def slow_paused():
-        past_the_pause.set()
-        asked.wait(5)
-        time.sleep(0.2)  # the question is now waiting for the answer
-        return False
-
+def test_a_restart_keeps_every_case_its_order_and_its_choices(monkeypatch):
     server.jobs.clear()
-    monkeypatch.setattr(server, "paused", slow_paused)
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
-    order = threading.Thread(target=server.start_case, args=(ORDER,))
-    order.start()
-    assert past_the_pause.wait(5)
-    threading.Timer(0.1, asked.set).start()
-    assert json.loads(ask("/api/job")[1])["status"] == "running"
-    order.join()
+    server.change("old", id="old", status="done", title="Finished", **ORDER)
+    for name, status in (("a", "running"), ("b", "running"), ("c", "queued"), ("d", "queued")):
+        server.change(name, id=name, status=status, **{**ORDER, "mood": "noir"})
+    taken = []
+    monkeypatch.setattr(server, "make_case", lambda *args: taken.append(args))
+    monkeypatch.setattr(server, "AT_ONCE", 1)  # one at a time, to see the order
+    restart(monkeypatch)
+    server.writers.shutdown()
+    assert taken == [(name, {**ORDER, "mood": "noir"}) for name in "abcd"]
+    assert server.jobs["old"]["title"] == "Finished"
+
+
+@pytest.mark.parametrize(
+    "text", ["", "half a que", "[]", '{"a": {"status": "running"}}', '{"a": 1}']
+)
+def test_a_damaged_queue_does_not_stop_the_game(monkeypatch, text):
+    (server.CASES / "queue").write_text(text)
+    monkeypatch.setattr(server, "make_case", lambda *_: pytest.fail("started a case"))
+    restart(monkeypatch)
+    assert server.jobs == {}
+
+
+@pytest.mark.parametrize(
+    ("step", "nod_has_it", "briefs"),
+    [("research", True, 0), ("research", False, 1), ("check", False, 0), ("repair", False, 0)],
+)
+def test_nod_is_never_asked_twice_for_the_same_case(case, monkeypatch, step, nod_has_it, briefs):
+    server.change(99, step=step)
+    sent = []
+
+    def nod(_url, body=None, *_args, **_kwargs):
+        if body:
+            sent.append(body["text"])
+        messages = [{"text": "save it as case-99.json"}] if nod_has_it else []
+        return {"turns": [], "tasks": [], "messages": messages}, {}
+
+    monkeypatch.setattr(server, "nod_login", dict)
+    monkeypatch.setattr(server, "call", nod)
+    monkeypatch.setattr(server.time, "sleep", lambda _: None)
+    monkeypatch.setattr(server, "read_case", lambda *_: case)
+    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(server, "paint", lambda *_: None)
+    monkeypatch.setattr(server, "out_of_credit", lambda **_: False)
+    server.make_case(99, ORDER)
+    assert len(sent) == briefs
+    assert server.jobs[99]["status"] == "done"
+
+
+def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(case, monkeypatch):
+    (server.CASES / "99.json").write_text(json.dumps(case))
+    server.change(99, step="paint")
+    assert write(monkeypatch, []) == []
+    assert (server.jobs[99]["status"], server.jobs[99]["title"]) == ("done", case["title"])
 
 
 def test_the_page_offers_exactly_what_the_server_accepts():

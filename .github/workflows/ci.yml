@@ -89,8 +89,7 @@ jobs:
     needs: success
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Longer than the 40 minutes install_release.sh waits for a case that is being written.
-    timeout-minutes: 50
+    timeout-minutes: 15
     concurrency:
       group: deploy
       cancel-in-progress: false

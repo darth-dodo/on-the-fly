@@ -21,9 +21,7 @@ release() { flyctl sprites exec -s "$sprite" -- sh "$home/incoming/scripts/insta
 git archive HEAD prototype scripts themes | flyctl sprites exec -s "$sprite" --stdin -- \
   sh -c "rm -rf $home/incoming && mkdir $home/incoming && tar -x -C $home/incoming"
 release "$commit"
-if sh scripts/check_site.sh "$site" "$commit"; then
-  release --done || echo "Could not reopen orders. They reopen by themselves within 5 minutes."
-else
+if ! sh scripts/check_site.sh "$site" "$commit"; then
   echo "The public site does not work, going back to the previous version"
   release --back
   exit 1

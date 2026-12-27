@@ -109,7 +109,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `prototype/cases/` | Generated cases |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
-| `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. New orders pause meanwhile and get `503` |
+| `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
 | `.github/workflows/watch.yml` | Runs `check_site.sh` once a day from GitHub. A failed run is the alarm |
 | `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
@@ -126,7 +126,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 
 ## Pipeline
 
-Three cases at a time, and up to ten more wait in a queue. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. The queue is in memory, so a restart loses it. Two cases written together may use the same places. The slowest recorded run took about six minutes.
+Three cases at a time, and up to ten more wait in a queue. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. Every change to the queue is saved in `prototype/cases/queue`. After a restart, such as a deploy, the game picks up the cases nod is still writing without sending their briefs again, and the rest keep their place. Two cases written together may use the same places. The slowest recorded run took about six minutes.
 
 1. **Pick** a random thief, never the last one.
 2. **Write**: send nod the brief with the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
@@ -155,7 +155,7 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 |---|---|
 | `GET /api/cases` | All generated cases, including answers. Reading ahead in the browser tools is accepted |
 | `GET /api/job` | `running` or `idle`, how many cases are being `writing` and `waiting`, and `watch`: the id of a public case being written |
-| `GET /api/job/<id>` | One case: `queued` with how many are `ahead`, `running` with a step, `done` with a title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says. `404` after a restart |
+| `GET /api/job/<id>` | One case: `queued` with how many are `ahead`, `running` with a step, `done` with a title, or `failed` with a reason (`unfair`, `credit` or `error`). With what nod says. `404` for an unknown id |
 | `GET /api/credit` | `{"outOfCredit"}`: true when less than $0.50 of OpenRouter credit, or of the key's monthly limit, is left. Read at most once a minute. Orders then get `503`. False when the balance cannot be read |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. No thoughts for link-only cases. `204` when it is not running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |

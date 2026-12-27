@@ -1,14 +1,12 @@
 #!/bin/sh
 # Runs on the Sprite, started by deploy.sh:
 #   install_release.sh <commit>  tries the new version on a spare port, installs it, and goes back if it is unhealthy
-#   install_release.sh --done    lets players order cases again, once the public site has been checked
 #   install_release.sh --back    puts the previous version back
-# Saved cases, pictures and spending records in the live folder are never removed.
+# Saved cases, the queue, pictures and spending records in the live folder are never removed.
 set -eu
 cd "${SPRITE_HOME:-/home/sprite}"
 live=${LIVE_PORT:-8080}
 spare=${SPARE_PORT:-8092}
-pause=on-the-fly/prototype/deploying # while this file is new, the server takes no orders
 
 healthy() { # port, commit, tries
   for _ in $(seq "$3"); do
@@ -36,10 +34,10 @@ go_back() {
   fi
 }
 
-case $1 in
-  --done) rm -f "$pause"; exit 0 ;;
-  --back) trap 'rm -f "$pause"' EXIT; go_back; exit 0 ;;
-esac
+if [ "$1" = --back ]; then
+  go_back
+  exit 0
+fi
 
 commit=$1
 echo "$commit" > incoming/prototype/commit.txt
@@ -47,26 +45,14 @@ echo "$commit" > incoming/prototype/commit.txt
 echo "Trying $commit on a spare port"
 (cd incoming/prototype && HOST=127.0.0.1 PORT=$spare exec python3 server.py) &
 trial=$!
-trap 'kill $trial 2>/dev/null || true; rm -f "$pause"' EXIT
+trap 'kill $trial 2>/dev/null || true' EXIT
 healthy "$spare" "$commit" 15 || { echo "The new version does not start. Nothing was changed."; exit 1; }
 kill $trial
 
-# A restart would throw away a case that is being written. The writer gives up after about half an hour.
-# Pausing orders before looking means no case can start between the look and the restart.
-tries=0
-while touch "$pause"; curl -s -m 5 "localhost:$live/api/job" | grep -q '"running"'; do
-  rm -f "$pause"
-  tries=$((tries + 1))
-  [ $tries -le 120 ] || { echo "A case has been running for 40 minutes. Nothing was changed."; exit 1; }
-  [ $tries -gt 1 ] || echo "Waiting for a case to be finished"
-  sleep 20
-done
-
+# The game saves its queue and carries on after the restart, so stories do not matter here.
 rm -rf previous && mkdir previous
-tar -C on-the-fly --exclude=./prototype/cases --exclude=./prototype/assets --exclude=./prototype/.art \
-  --exclude=./prototype/deploying -c . | tar -C previous -x
+tar -C on-the-fly --exclude=./prototype/cases --exclude=./prototype/assets --exclude=./prototype/.art -c . | tar -C previous -x
 if put incoming && healthy "$live" "$commit" 30; then
-  trap - EXIT # orders stay paused until deploy.sh has checked the public site
   echo "Installed: $commit"
 else
   echo "Unhealthy, going back to the previous version"

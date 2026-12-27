@@ -216,6 +216,36 @@ def test_harmless_words_cost_no_repair():
     assert any("win mentions what the liar said" in p for p in problems)
 
 
+def test_a_colour_that_is_not_about_hair_is_no_clue():
+    assert checked(LIAR, lambda c: c.update(briefing="A silver compass is gone. Find it."))[1] == []
+    _, problems = checked(
+        LIAR, lambda c: c.update(lose="Somewhere, silver hair blows in the wind.")
+    )
+    assert any("lose mentions the thief: silver hair" in p for p in problems)
+    text = "Pickles, a black coffee, and they went red."
+    assert checked(LIAR, says("person", text, 1))[1] == []
+    for text in ("Pickles, and lovely black curls.", "Pickles. Their hair was black."):
+        _, problems = checked(LIAR, says("person", text, 1))
+        assert any("mentions black hair" in p for p in problems)
+
+
+@pytest.mark.parametrize("twist", ["LIAR", "CLASSIC"])
+def test_nobody_in_the_story_talks_about_lying(twist):
+    def arrival(c):
+        c["cities"][1]["arrival"] = "You land, and somebody is lying."
+
+    def role(c):
+        check_case.place(c["cities"][1])[0]["role"] = "liar"
+
+    for change in (
+        says("place", "Do not trust the others, one of them lied to you."),
+        arrival,
+        role,
+    ):
+        _, problems = checked(globals()[twist], change)
+        assert any("nobody may say who lies" in p for p in problems)
+
+
 def test_nobody_lies_about_places():
     c, _ = checked(LIAR)
     lie = check_case.liars(c)[0].pop("lie")

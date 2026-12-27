@@ -117,10 +117,13 @@ def tells(trait, value, says):
     return re.search(pattern, says, re.I)
 
 
+HAIR = "hair(ed)?|curls|locks|beard|moustache|ponytail|braids?|plaits?|fringe"
+
+
 def shows(trait, value, says):
     """Stricter, for texts that should not say it: black sand is not black hair, and an operator is not an opera."""
     word = value.replace("chillies", "chilli(es)?")
-    pattern = rf"{word}[ -]hair(ed)?|hair (is|was) {word}" if trait == "hair" else word
+    pattern = rf"{word}[ -]({HAIR})|hair (is|was) {word}" if trait == "hair" else word
     return re.search(rf"\b({pattern})\b", says, re.I)
 
 
@@ -211,8 +214,10 @@ def no_decoy_twice_and_no_text_gives_the_thief_away(c):
     ]
     need(len(set(decoys)) == len(decoys), "a decoy city is used twice")
     for key in ("briefing", "lose", "wrongWarrant"):
-        for name in thief(c)["name"].split(" ") + [thief(c)[t] for t in TRAITS]:
+        for name in thief(c)["name"].split(" ") + [thief(c)[t] for t in TRAITS if t != "hair"]:
             need(not mentions(name, c[key]), f"{key} mentions the thief: {name}")
+        hair = thief(c)["hair"]  # a silver compass may be stolen
+        need(not shows("hair", hair, c[key]), f"{key} mentions the thief: {hair} hair")
     for w in liars(c):
         for key in ("briefing", "win", "lose", "wrongWarrant"):
             need(
@@ -282,6 +287,8 @@ def person_clues_agree_with_the_gang_table(c):
             rest = said.replace(stem, "")
             for s in c["suspects"]:
                 for t in TRAITS:
+                    if twist and t == "hair":
+                        continue  # hints() below looks for hair, so a black coffee is fine
                     need(s[t] == guilty[t] or not mentions(s[t], rest), f"{where}: mentions {s[t]}")
             if twist:
                 also = hints(c, rest, allowed)
@@ -290,9 +297,10 @@ def person_clues_agree_with_the_gang_table(c):
                 not re.search(r"\b(he|she|him|her|his|hers|man|woman|lady|gentleman)\b", said),
                 f"{where}: gender is not a contract clue",
             )
+        for text in (city["arrival"], *(f"{w['role']}: {w['says']}" for w in city["witnesses"])):
             need(
-                not twist or not ABOUT_LIES.search(said),
-                f"{where}: must not say who lies or tells the truth",
+                not twist or not ABOUT_LIES.search(text),
+                f"{city['id']}: nobody may say who lies or tells the truth: {text}",
             )
         for w in place(city) if twist else []:
             also = hints(c, w["says"], allowed)

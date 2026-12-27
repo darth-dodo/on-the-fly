@@ -1,7 +1,7 @@
 # Written by npm ci, so the tools are installed again only when the lock file changes.
 NODE_TOOLS := node_modules/.package-lock.json
 
-.PHONY: install run test browser lint format check
+.PHONY: install run test browser lint secrets format check
 .DEFAULT_GOAL := check
 
 install: ## Install the checking tools
@@ -19,12 +19,21 @@ browser: $(NODE_TOOLS) ## Play the game in real browsers. BROWSER=webkit runs on
 	python3 scripts/bundle.py
 	npx playwright test $(if $(BROWSER),--project=$(BROWSER))
 
-lint: $(NODE_TOOLS) ## Check style, common mistakes and security without changing files
+lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without changing files
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run shellcheck scripts/*.sh run-*.sh
+	uv run bandit -q -c pyproject.toml -r prototype scripts -ll
+	uv run mypy
 	uv run actionlint
+	uv run zizmor --offline --quiet .github/workflows
 	npx eslint .
+	npx html-validate prototype/*.html
+
+secrets: ## Look for keys and passwords in the whole Git history. Needs Docker
+	docker run --rm -v "$$(git rev-parse --path-format=absolute --git-common-dir)":/repo.git:ro \
+	  zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+	  git /repo.git --redact --no-banner
 
 format: $(NODE_TOOLS) ## Fix style
 	uv run ruff check --fix .

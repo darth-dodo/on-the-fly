@@ -6,7 +6,15 @@ description = "A detective chase game with cases written by n8n's agent, nod"
 requires-python = ">=3.12"
 
 [dependency-groups]
-dev = ["actionlint-py==1.7.12.25", "pytest>=8", "ruff>=0.14", "shellcheck-py==0.12.0.1"]
+dev = [
+    "actionlint-py==1.7.12.25",
+    "bandit==1.9.4",
+    "mypy==2.5.0",
+    "pytest>=8",
+    "ruff>=0.14",
+    "shellcheck-py==0.12.0.1",
+    "zizmor==1.33.1",
+]
 
 [tool.uv]
 package = false
@@ -16,7 +24,9 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "PTH", "ERA", "PL", "RUF", "S"] # S is security, the rules of Bandit
+select = [
+    "E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "PTH", "ERA", "PL", "RUF", "S", # S is security, the rules of Bandit
+    "A", "DTZ", "ISC", "LOG", "PERF", "PGH", "PIE", "PT", "RSE", "SLF", "T10"]
 ignore = [
     "E501",    # line too long (handled by formatter)
     "PLR2004", # magic value comparison
@@ -37,6 +47,22 @@ ignore = [
 
 [tool.ruff.format]
 exclude = ["prototype/make_art.py", "scripts/bundle.py"]
+
+[tool.mypy]
+files = ["prototype", "scripts"]
+python_version = "3.12"
+check_untyped_defs = true # the code has few type hints, so look inside every function anyway
+warn_redundant_casts = true
+warn_unreachable = true
+warn_unused_ignores = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = "nod_gateway" # its address always has a host name. A change to this file restarts nod's connection
+disable_error_code = ["arg-type"]
+
+[tool.bandit]
+skips = ["B310"] # the addresses that are opened come from settings, never from visitors
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

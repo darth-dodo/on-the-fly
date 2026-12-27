@@ -287,7 +287,7 @@
     try {
       await navigator.clipboard.writeText(text);
       button.firstChild.data = live.textContent = "Link copied";
-    } catch { prompt("Copy this link", text); }
+    } catch { prompt("Copy this", text); }
   }
 
   /** Never names the thief: the friend still has to find out. */
@@ -297,7 +297,7 @@
       : C.title + " got away from me. Can you do better?";
     const url = linkTo(keyOf(C));
     if (navigator.share) {
-      try { return await navigator.share({ text, url }); } catch (error) { if (error.name === "AbortError") return; }
+      try { return await navigator.share({ text, url }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
     }
     await copy(currentTarget, text + " " + url);
   }

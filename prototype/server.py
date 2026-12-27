@@ -302,6 +302,15 @@ def keep_awake(*args):
 
 job = {"status": "idle"}
 starting = threading.Lock()
+PAUSE = HERE / "deploying"  # install_release.sh makes this file around a restart
+
+
+def paused():
+    """A deploy that died must not close the shop, so an old file no longer counts."""
+    try:
+        return time.time() - PAUSE.stat().st_mtime < 5 * 60
+    except FileNotFoundError:
+        return False
 
 
 # ---------- What nod is doing, live ----------
@@ -551,6 +560,8 @@ def start_case(order):
     with starting:  # two clicks at once cannot both start
         if job["status"] == "running":
             return 409, {"error": "A case is already being written. You can watch it instead."}
+        if paused():
+            return 503, {"error": "The game is being updated. Please try again in a minute."}
         started = int(time.time() * 1000)
         told = []
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a link-only case
@@ -649,8 +660,11 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/api/cases":
             return self.reply(200, [c for c in saved_cases() if listed(c)])
         if url == "/api/job":
-            hidden = ("id", "title") if job.get("who") == "link" else ()
-            shown = {key: value for key, value in job.items() if key not in hidden}
+            # Waits for an order that is just starting, so a deploy that sees no case can safely restart.
+            with starting:
+                now = job
+            hidden = ("id", "title") if now.get("who") == "link" else ()
+            shown = {key: value for key, value in now.items() if key not in hidden}
             return self.reply(200, shown)
         if url == "/api/live":
             return self.live()

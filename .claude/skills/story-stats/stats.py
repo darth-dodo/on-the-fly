@@ -3,7 +3,8 @@
 python3 stats.py            asks the Sprite, by sending it this file
 python3 stats.py <cases>    reads a local folder of cases
 
-Never prints a title, a whole id or the city of a private story: an id opens it, and a title could tell who ordered it.
+Never prints the title, an id or the stops of a private story: an id opens it, and a title could tell who ordered it.
+The place somebody chose, such as Berlin, is shown.
 """
 
 import json
@@ -42,6 +43,15 @@ def played(count):
     )
 
 
+def hidden(cases):
+    if not (cases / "cases.db").is_file():
+        return set()
+    db = sqlite3.connect(f"file:{cases / 'cases.db'}?mode=ro", uri=True, timeout=10)
+    found = {row[0] for row in db.execute("SELECT id FROM hidden")}
+    db.close()
+    return found
+
+
 def stats(cases):
     db = sqlite3.connect(f"file:{cases / 'attempts.db'}?mode=ro", uri=True, timeout=10)
     plays: dict[str, Counter] = {}
@@ -55,10 +65,11 @@ def stats(cases):
         for row in db.execute(
             "SELECT id, started, result, ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440), "
             "(SELECT SUM(cost) FROM calls WHERE attempt = id), "
-            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id) FROM attempts"
+            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%') FROM attempts"
         )
     }
     db.close()
+    taken_off = hidden(cases)
     public, private = dict(BUILT_IN), {}
     for file in cases.glob("*.json"):
         if not file.name.startswith("draft-"):
@@ -69,18 +80,19 @@ def stats(cases):
             else:
                 public[file.stem] = c["title"]
 
-    yield f"Plays are counted since {since or 'now: nobody has played yet'}. Stops, ranks, buyer and liar only since 28 December 2026, 11:23 Berlin."
+    yield f"Plays are counted since {since or 'now: nobody has played yet'}. Stops, ranks, buyer and liar only since 28 December 2026, 11:26 Berlin."
     yield "\nPublic stories"
     for case_id in sorted(public, key=lambda one: -plays.get(one, Counter())["started"]):
-        yield f"  {public[case_id]}: {played(plays.get(case_id))}"
+        yield f"  {public[case_id]}{' (hidden)' if case_id in taken_off else ''}: {played(plays.get(case_id))}"
 
     total = sum((plays.get(one, Counter()) for one in private), Counter())
-    yield f"\nPrivate stories: {len(private)} on the site, {played(total)}"
+    yield f"\nPrivate stories: {len(private)} saved, {played(total)}"
     for case_id in sorted(private, key=lambda one: orders.get(one, ("",))[0]):
         order = private[case_id]
         started, _, minutes, cost, drafts = orders.get(case_id, (None,) * 5)
         chosen = ", ".join(str(order.get(key, "?")) for key in ("place", "loot", "subject", "mood"))
-        yield f"  {f'{started} UTC' if started else 'before the records'}  {chosen}"
+        off = "  (hidden)" if case_id in taken_off else ""
+        yield f"  {f'{started} UTC' if started else 'before the records'}  {chosen}{off}"
         made = [
             f"{minutes:.0f} minutes" if minutes is not None else "",
             f"${cost:.2f} for nod" if cost else "",
@@ -119,6 +131,9 @@ def ask_the_sprite():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        print("\n".join(stats(Path(sys.argv[1]))))
+        try:
+            print("\n".join(stats(Path(sys.argv[1]))))
+        except Exception as error:  # its text can hold the name of a file, which is the id
+            sys.exit(f"The records could not be read: {type(error).__name__}")
     else:
         ask_the_sprite()

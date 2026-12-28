@@ -498,7 +498,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - After `--undo`, whoever has the address can still open the case. One that is also in the repo becomes public again with the next deploy.
 - To have a case in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
 - The `cost-check` skill shows what has been spent and which limit is closest.
-- The `story-stats` skill shows the plays of each story, and one line for each private story: what was chosen, time, cost and plays, never its title, city or id.
+- The `story-stats` skill shows the plays of each story, and one line for each private story: what was chosen, time, cost and plays, never its title, stops or id.
 - **The daily check.** GitHub runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
 
 ## Tests

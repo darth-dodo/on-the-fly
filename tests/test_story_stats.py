@@ -2,6 +2,9 @@
 
 import importlib.util
 import json
+import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -41,7 +44,7 @@ def report(tmp_path):
 
 
 def test_a_private_story_is_counted_but_not_given_away(report):
-    assert "Private stories: 1 on the site, 1 started: 1 out of time" in report
+    assert "Private stories: 1 saved, 1 started: 1 out of time" in report
     assert "berlin, any, art, noir" in report
     for secret in ("Secret", "secretcity", KEY, KEY[:8], GONE[:8]):
         assert secret not in report
@@ -60,3 +63,23 @@ def test_deleted_stories_still_count(report):
 def test_it_knows_every_word_and_story_the_game_counts():
     assert {"started", *stats.ENDINGS, *stats.MORE} == set(records.PLAYS)
     assert records.BUILT_IN == stats.BUILT_IN
+
+
+def test_an_error_hides_the_id(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    (tmp_path / f"{KEY}.json").symlink_to(tmp_path / "gone")
+    done = subprocess.run(
+        [sys.executable, str(SKILL), str(tmp_path)], capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 1
+    assert "FileNotFoundError" in done.stderr
+    assert KEY not in done.stdout + done.stderr
+
+
+def test_a_hidden_story_is_marked(tmp_path):
+    (tmp_path / "open.json").write_text(json.dumps({"title": "Open Title"}))
+    records.begin(tmp_path, KEY, ORDER)
+    with sqlite3.connect(tmp_path / "cases.db") as db:
+        db.execute("CREATE TABLE hidden (id TEXT)")
+        db.execute("INSERT INTO hidden VALUES ('open')")
+    assert "Open Title (hidden): not played yet" in "\n".join(stats.stats(tmp_path))

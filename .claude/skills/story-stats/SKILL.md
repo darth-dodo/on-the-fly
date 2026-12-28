@@ -20,9 +20,9 @@ python3 .claude/skills/story-stats/stats.py
 
 - Read the first line of the output: a zero from before that date means "not counted", not "nobody".
 - Under 20 plays, say that it is a small sample.
-- The counters know no players. Never guess who played or ordered.
+- The counters know no players. Never guess who played or ordered. Anybody with a script can add to them, so they are a hint, not proof.
 - The cost is nod's part only. For the whole bill use `cost-check`, and for problems, time and calls `game/records.py`.
 
 ## Private stories
 
-The script never prints a title, a link, a city or an id. Do not look them up for a report. Keep the lines about single private stories out of the repo, issues and pull requests, because they are public. Totals are fine.
+The script never prints their title, link, stops or id, only what was chosen. Do not look them up for a report. Keep the lines about single private stories out of the repo, issues and pull requests, because they are public. Totals are fine.

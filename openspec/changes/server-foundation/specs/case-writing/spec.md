@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How an order becomes a case: the queue and its limits, restarts, repairs, and what never counts as fair. It describes today's server together with #143, and must hold for the new one.
+How an order becomes a case: the queue and its limits, restarts, repairs, and what never counts as fair. It describes today's server and must hold for the new one.
 
 ## ADDED Requirements
 
@@ -100,15 +100,23 @@ A case SHALL be saved only after our rules and the solver have both judged its l
 
 ### Requirement: Two repairs, the small one first
 
-A draft SHALL get at most two repairs. When only the words of place clues are wrong, a small AI call SHALL rewrite just those. Everything else goes back to nod. If the case is still wrong after a small call, nod makes the next repair, unless all that is left could be let through anyway.
+A draft SHALL get at most two repairs. When only the words of place clues are wrong, a small AI call SHALL rewrite just those, and a role only if a word of it clashes with the options. Everything else goes back to nod. If the case is still wrong after a small call, nod makes the next repair, unless all that is left could be let through anyway.
 
 #### Scenario: One bad clue
 - **WHEN** the solver objects to one place clue and nothing else is wrong
 - **THEN** one small call rewrites that clue, everything else stays as it was, and the whole case is judged again
 
+#### Scenario: One rewritten clue breaks a rule
+- **WHEN** a small call answers with good clues and one that breaks one of our rules
+- **THEN** a second question asks only for that one, and the good ones stay
+
 #### Scenario: A bad small repair
-- **WHEN** the answer of the small call is broken or breaks one of our rules
-- **THEN** it is thrown away, and nod makes that repair
+- **WHEN** something still breaks a rule after the second question
+- **THEN** the small repair is dropped, nod makes that repair from its own file, and it counts as one repair
+
+#### Scenario: No words can save a leg
+- **WHEN** the small call says that no words can save a leg
+- **THEN** there is no second question, and nod is told that this leg needs another wrong route or other facts
 
 #### Scenario: The small repair was not enough
 - **WHEN** the solver still objects to a fitting route after one small call
@@ -141,11 +149,3 @@ Failures of pictures, records and the live lines SHALL never stop a case.
 #### Scenario: The records cannot be written
 - **WHEN** the database of the records is broken
 - **THEN** the case is still written and finished
-
-### Requirement: Our own AI calls have a known number and cost
-
-The server SHALL note the cost of each call to the solver and of each small repair, and no library SHALL repeat a call beyond our own rule.
-
-#### Scenario: OpenRouter fails
-- **WHEN** OpenRouter answers every call of the solver with 503
-- **THEN** exactly two calls arrive there for one check of a draft

@@ -147,18 +147,80 @@ Saved cases keep all their fields, also unknown ones, because old cases must loa
 
 **Lost:** models everywhere. All rules, tests and old files would change at once, for no safety that the edges do not give.
 
-### 13. Pydantic AI: later, only if the owner says yes, and behind the measurements
+### 13. Pydantic AI for our own AI calls: yes
 
-Tried against a pretend OpenRouter:
+Decided by the owner on 28 December 2026, to give the inputs and outputs of these calls a fixed structure. It covers the small repair and the solver. nod stays the writer. The evals of #140 are the check before each of the two goes live, not a condition for building it.
 
-- **Address and key.** `OpenRouterProvider(base_url=..., api_key=...)` works with the connector's address. An empty key is refused, and on the Sprite the key is empty, because the connector adds the real one. So it gets a placeholder word. That sends `Authorization: Bearer <word>`, where today no such header is sent. Whether the connector replaces it must be tried on the Sprite first.
-- **Cost.** `result.usage.cost` was the cost that OpenRouter reported, the number we log today.
-- **Repeated calls.** The client underneath sends a failed call up to 3 times by itself. Wrong output is asked for again, 2 calls in all. Our own code already repeats once, so these would multiply. Both are switched off, and our rule stays the only one.
-- **Typed answers change the question.** By default the answer is asked for as a tool call, and with `PromptedOutput` a text and a format are added to our prompt. The solver decides which cases are thrown away, and #137 tuned its prompt by measuring. So typed answers are a change of the solver, not of the plumbing.
+Everything marked "tried" ran against a pretend OpenRouter. No real AI call was made.
 
-Therefore: first the evals of #140, on today's code. Then Pydantic AI, with plain text output and then with typed output. The better one stays, if it is at least as good as today's.
+**What goes in.** A `Leg` has the city where its witnesses stand, three `Option`s (`option_1` to `option_3`, each with a name and its facts, `fact_1` to `fact_3`), two `Clue`s (role and words), and what the prompt needs today: the next stop, the line after a wrong turn, the taken words. The solver gets the same models without the next stop, the lines and the roles. An `Objection` has its text, its leg, and the clues and roles it is about. The prompt text is built from these models. First they produce exactly today's text, which a test compares. Only then the output changes.
 
-**An honest view:** what it replaces is one function of about 15 lines (`chat` in #143), for about 65 MB of memory and 11 more packages. It pays off if more kinds of AI call follow. For two calls it is a matter of taste.
+**What comes out.**
+
+```python
+class Fit(BaseModel):  # solver: which fact proves the clue, or null
+    clue_1: Fact | None  # Fact = Literal["fact_1", "fact_2", "fact_3"]
+    clue_2: Fact | None
+
+
+class LegVerdict(BaseModel):
+    option_1: Fit
+    option_2: Fit
+    option_3: Fit
+    outside_1: str | None  # what a player would have to know
+    outside_2: str | None
+    gives_away: bool
+
+
+class LegRepair(BaseModel):  # small repair, made for each request
+    grid: Grid  # clue_1, clue_2: the options each fits. Written before the words
+    new: NewWords | None  # null: no words can save this leg
+```
+
+`NewWords` is made for each request with `create_model`. It has a field for each clue that was asked for, and one for a role only where a role was asked for. So nothing else can be answered.
+
+The solver names a fact by its number instead of copying it. A copy that is not word for word costs a second call today, and that can no longer happen. But copying may also help the model to judge, so the evals must show that this is no worse. If it is worse, the text of the fact comes back as a string, and today's comparison with it.
+
+**How the answer is asked for: `NativeOutput`.** The provider keeps to the schema while it writes.
+
+- **Thinking stays.** Tried: the request carries `reasoning` with today's effort beside the schema, for both models.
+- **`ToolOutput` lost.** With thinking, Pydantic AI can only offer the tool to Claude and not force it, so an answer in plain text is refused. If the tool is forced, OpenRouter silently drops the thinking (Pydantic AI's documentation). With less thinking the solver turned down fair cases twice as often.
+- **`PromptedOutput` lost.** It adds the schema to our prompt, and nothing makes the model keep to it.
+- **Written out, never left to the library.** For the same bare type it chose the native way for Sonnet and a forced tool for Luna (tried).
+- **`require_parameters: true` is needed.** OpenRouter's list says that both models support `structured_outputs`. But of the five providers of claude-sonnet-5.6, two do not (28 December). This setting keeps our calls away from them.
+
+**The schema holds nothing from the case.** Anthropic compiles each new schema before the model starts, for up to 180 seconds, and answers 429 when there are too many different ones. So names and facts are in the prompt, and the schema only knows `option_2` and `fact_1`. The solver has one schema for all cases. The repair has one for each set of clues it was asked for. Descriptions are part of the schema, so they are fixed too.
+
+**What a type guarantees, and what stays our code.**
+
+- **Type:** the shape, every leg, option and clue answered, only known numbers, a role only where it was asked for.
+- **Our code:** the rules in `check_case.py`, the length of a clue, words that clash, `fact_3` of an option that has two facts, and everything about fairness. Anthropic does not enforce lengths, and no type knows whether a clue is fair.
+
+**Paid work is never thrown away for its shape.** This happened with a real case: an extra field `note`. Tried with the models above:
+
+- An extra field is ignored, at every depth.
+- A word that is missing or of the wrong type becomes an empty text. Our rules refuse just that one, and the good ones stay.
+- The grid is in the schema but not checked when read (`SkipValidation`). It helps the model to think, and we never use it. When it was checked, one wrong option in it lost all the good words.
+- A leg without `new` counts as unanswered, not as `null`. Only a written `null` sends the leg to nod.
+
+**The second try stays our own loop.** An output validator with `ModelRetry` was tried as the alternative. It is not simpler:
+
+- It asks for the whole first schema again, so the model rewrites the good clues too, and pays for them. In the try it changed a good one. Our own store of good clues is needed all the same.
+- If the second call fails, the run ends with an error and the first answer is only in that store.
+
+In our loop the second question continues the conversation (`message_history`) with a smaller type: only the clues that are still wrong. One budget of two calls for each small repair, as today. Pydantic AI sends the model's thinking back with it, which today's code does not. That is what Anthropic expects, but it adds tokens, so the evals note the cost.
+
+**No hidden repeats.** `max_retries=0` for the client, `retries={"output": 0}` for the agent, and `UsageLimits(request_limit=1)` for each run. Tried: a 503 and an unreadable answer were one call each. Our own rules for a second call stay the only ones.
+
+**The cost of every call reaches `records.py`.** Each run gets its own `RunUsage`, so cost and tokens are known even when the answer is refused or cut off (tried). It becomes a row in `calls`, like nod's calls, with one new column for the thinking tokens. Today the solver's cost is only in the server's log, and the thinking of neither call is kept. Older versions name the columns they write, so they work with the new one.
+
+**The connector.** Pydantic AI refuses an empty key, and on the Sprite the key is empty, because the connector adds the real one. A placeholder word then goes out as `Authorization: Bearer <word>`, where today no such header is sent. It must be tried on the Sprite before anything is built on it. If the connector does not replace it, an HTTP client of our own removes the header.
+
+**Loaded only when needed.** Loading it costs about 65 MB and less than a second. So `solving.py` imports it inside the functions that call an AI, and a server that writes no case, like the trial of a deploy, never loads it. Three writer threads at once worked (45 calls, no error).
+
+**Tests** use `FunctionModel` and `TestModel`, with `ALLOW_MODEL_REQUESTS = False`. `TestModel` needs a profile that allows native output. The stand-in for OpenRouter in the scenarios answers in the new shape when the request has a schema. The scenarios themselves do not change.
+
+**What speaks against it:** 11 more packages and the memory, for two kinds of call. The code gets clearer, not much shorter: reading and checking the shape goes, while the prompts, the rules and the loop stay. And a schema can change how a model judges, which only the evals can show.
 
 ### 14. SQLModel: later, only if the owner says yes, and advised against
 
@@ -197,11 +259,13 @@ So about 30 MB more for the web part and about 95 MB more with Pydantic AI. Duri
 - **[The install fails or takes long]** It happens before the switch. The old version runs until the trial has answered.
 - **[The package server cannot be reached]** No deploy with new packages then. Deploys without new packages find their folder and need no download. Group 2 checks that.
 - **[The switch loses a case]** The same queue file and the same steps, tested with a real restart from the old to the new server while a case is written, and back.
-- **[Tests are changed together with the code and hide a mistake]** The scenarios and browser tests may not change in groups 1 to 4. The review checks this.
+- **[Tests are changed together with the code and hide a mistake]** The scenarios and browser tests may not change in groups 1 to 5. The review checks this.
+- **[A typed answer makes the solver stricter or milder]** It decides which cases are thrown away. So the evals of #140 run before it goes live, and it goes live alone, so that one revert takes it back.
+- **[The provider refuses or delays a schema]** It counts as a failed call under today's rules: the solver is asked once more, and a small repair goes to nod. A case is never saved without a verdict.
 
 ## Migration
 
-Groups 1 to 5 in `tasks.md`. Going back is a revert of the last merge, or `install_release.sh --back` on the Sprite. No saved file changes its form, so an older version can read everything a newer one wrote. Before the switch, a copy of the live queue, cases and databases is loaded by the new server on a separate folder. The copy stays on the Sprite.
+Groups 1 to 6 in `tasks.md`. Going back is a revert of the last merge, or `install_release.sh --back` on the Sprite. No saved file changes its form, except for one more column in the records (decision 13), so an older version can read everything a newer one wrote. Before the switch, a copy of the live queue, cases and databases is loaded by the new server on a separate folder. The copy stays on the Sprite.
 
 ## Open Questions
 
@@ -209,7 +273,6 @@ For the owner:
 
 1. **When:** A, B or C in the proposal?
 2. **SQLModel:** leave it out, as advised, or build it all the same?
-3. **Pydantic AI:** later with the condition of decision 13, or only when there are more AI calls?
-4. **Release:** small merges and one named release at the end, as advised, or one branch and one switch?
+3. **Release:** small merges and one named release at the end, as advised, or one branch and one switch?
 
-To be found out while building: memory and the limit of open files on the Sprite. Whether the connector accepts a placeholder key matters only for Pydantic AI.
+To be found out while building: memory and the limit of open files on the Sprite. Whether the connector accepts a placeholder key. Whether the solver judges as well with numbers of facts as with copied ones. How long a schema takes to compile.

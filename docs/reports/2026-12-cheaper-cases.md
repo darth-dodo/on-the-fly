@@ -43,9 +43,9 @@ The top level field looked simplest. In our test it paid for writing to the cach
 
 Then the same in nod's shape, with tools and tool results: a step of 26,940 tokens fell from $0.0027 to $0.0003, and one of 108,031 tokens from $0.0540 to $0.0071. All tests together cost about 10 cents.
 
-## What we are changing
+## What we changed
 
-This is live since 28 December 2026 ([#138](https://github.com/darth-dodo/on-the-fly/pull/138)), and no case has been written with it yet. The bridge adds up to three marks to each Claude request: after the tools, after the instructions and after the latest text ([#134](https://github.com/darth-dodo/on-the-fly/issues/134)). nod stays as it is. If the marking fails, the call will go out unchanged.
+This is live since 28 December 2026 ([#138](https://github.com/darth-dodo/on-the-fly/pull/138)), and the saving on a real case is not measured yet. The bridge adds up to three marks to each Claude request: after the tools, after the instructions and after the latest text ([#134](https://github.com/darth-dodo/on-the-fly/issues/134)). nod stays as it is. If the marking fails, the call goes out unchanged.
 
 ## What we did not do
 

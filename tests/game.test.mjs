@@ -71,6 +71,13 @@ test("older cases with two facts, or none, keep what they have", () => {
   }
 });
 
+test("a search needs every word, and ignores capitals, accents and spaces around it", () => {
+  const card = "The Velvet Metronome Five days around the world, from Kraków";
+  for (const typed of ["", "  ", "krakow", "KRAKÓW ", "metronome the", "Krako\u0301w", "metro"]) assert.ok(G.finds(card, typed), typed);
+  for (const typed of ["krakow lima", "x", "velvetmetronome"]) assert.ok(!G.finds(card, typed), typed);
+  assert.ok(G.finds("Łódź, Tromsø, Diyarbakır", "lodz tromso diyarbakir"));
+});
+
 test("a flight not on the board does nothing", () => {
   const s = start();
   assert.equal(G.fly(C, s, "c"), s);

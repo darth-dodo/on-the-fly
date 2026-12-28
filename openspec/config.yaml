@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  On the Fly: a detective chase game in the browser. The cases are written by the AI agent nod and checked by our code.
+  docs/PRODUCT.md says what the game does and why, docs/ARCHITECTURE.md how it works, docs/DESIGN.md how it looks.
+  OpenSpec only plans. Every group of tasks is built as its own GitHub issue and pull request, with a review by someone
+  who did not write it. The site's owner merges, and a merge to main goes live by itself.
+  An unfair case is never published: our rules and a second model decide, not the model that wrote it.
+  Visitors choose from fixed lists and never type free text.
+  A deploy never removes saved cases and never loses one that is being written.
+  Private: ordered cases are only for people with the link, so their ids and titles never go into this repo.
+  The game knows nothing about its players: no accounts, no cookies, only totals.
+  No em dashes or en dashes in code, docs or commit messages. Use commas, colons, parentheses or plain hyphens.
+
+rules:
+  proposal:
+    - Say what stays the same for players, and name the choices that are the owner's.
+  design:
+    - Give the evidence for each decision and the alternative that lost.
+  tasks:
+    - Each task says how it is checked. After each group the live site works and can go back.

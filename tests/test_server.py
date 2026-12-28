@@ -2224,8 +2224,8 @@ def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(
     assert limits.LIMITS == {
         "order": (5, 86400),
         "play": (60, 60),
-        "api": (600, 60),
-        "page": (3000, 60),
+        "api": (120, 60),
+        "page": (600, 60),
     }
     for kind, most in (("play", 6), ("api", 12), ("page", 20)):  # the same rule, in less time
         monkeypatch.setitem(limits.LIMITS, kind, (most, 60))

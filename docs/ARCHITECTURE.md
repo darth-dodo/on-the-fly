@@ -394,11 +394,11 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 |---|---|
 | Orders that are accepted | 5 a day, from midnight to midnight UTC |
 | `POST /api/play` | 60 a minute |
-| Every other call to `/api/`, orders included. A live stream counts once, when it is opened | 600 a minute |
-| Pages, scripts and pictures | 3,000 a minute |
+| Every other call to `/api/`, orders included. A live stream counts once, when it is opened | 120 a minute |
+| Pages, scripts and pictures | 600 a minute |
 | `/health` | None |
 
-One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. The limits leave room for a school or an office behind one address. Only the 5 orders a day are tight there.
+One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. So one address has room for about nine whole games a minute. A school or an office behind one address can reach the limits.
 
 - **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
 - **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.

@@ -29,9 +29,9 @@ DAY = 24 * 60 * 60
 LIMITS = {
     "order": (5, DAY),
     "play": (60, 60),
-    "api": (600, 60),
-    "page": (3000, 60),
-}  # times, seconds. Roomy, because a whole school can share one address
+    "api": (120, 60),
+    "page": (600, 60),
+}  # times, seconds. A whole game takes 67 pages and 1 call
 MOST_VISITORS = 10_000  # for each kind, a few megabytes together
 
 clock = time.time

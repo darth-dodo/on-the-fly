@@ -130,6 +130,7 @@ test("the offline game can be played from start to finish", async ({ page, count
   expect(counted).toEqual([]); // nobody to tell
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0); // a file has no address to share
+  await expectPosters(page, ["London", "Budapest", "Istanbul", "Nairobi", "Kyoto"]);
 });
 
 test("the offline game holds the portraits of its own suspects only", () => {
@@ -329,6 +330,89 @@ test("how it works has its own page, and the home page does not load its picture
   await expect.poll(pictures).toBeGreaterThan(0);
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+/** Presses a poster's button with the keyboard, and gives the file's name, its size, and a pixel of the paper beside the picture. */
+async function takePoster(page, name) {
+  const button = page.getByRole("button", { name: "Download the poster of " + name });
+  await expect(button).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent("download"), button.press("Enter")]);
+  const path = await download.path();
+  if (process.env.SHOTS) await download.saveAs(`${process.env.SHOTS}/${page.context().browser().browserType().name()}-${download.suggestedFilename()}`);
+  const drawn = await page.evaluate(async (src) => {
+    const { document } = globalThis;
+    const image = document.createElement("img");
+    image.src = src;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+    const pen = canvas.getContext("2d");
+    pen.drawImage(image, 0, 0);
+    const paper = [...pen.getImageData(1190, 840, 1, 1).data];
+    return { size: [canvas.width, canvas.height], paper };
+  }, "data:image/jpeg;base64," + readFileSync(path).toString("base64"));
+  return { file: download.suggestedFilename(), ...drawn };
+}
+
+async function expectPosters(page, names) {
+  await expect(page.locator(".posters button")).toHaveText(names.map((name) => "Download the poster of " + name));
+  for (const name of names) {
+    const { file, size, paper } = await takePoster(page, name);
+    expect(file).toBe("on-the-fly-" + name.toLowerCase().replaceAll(" ", "-") + ".jpg");
+    expect(size).toEqual([1200, 1500]);
+    [246, 234, 208].forEach((value, i) => expect(Math.abs(paper[i] - value)).toBeLessThan(4)); // the cream paper
+  }
+}
+
+test("after an ending the posters of all stops can be downloaded", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/lisbon");
+  await arrest(page, "The Case of the Silent Nightingale", false);
+  await expectPosters(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"]);
+});
+
+test("out of time, only the stops reached have a poster, and one without a picture has none", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/assets/city-budapest.jpg", (route) => route.fulfill({ contentType: "image/jpeg", body: "" }));
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const cities = await page.evaluate((title) => {
+    const one = globalThis.CASES.find((other) => other.title === title);
+    const [first, second] = one.cities.map((city, i) => city.flights.find((flight) => flight.to === one.cities[i + 1]?.id)?.hours);
+    one.hoursAllowed = first + second + 1; // over on the way to the fourth stop
+    return one.cities.map((city) => city.name);
+  }, TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const name of cities.slice(1, 4)) await page.locator(".board li button", { hasText: name }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeVisible();
+  await expectPosters(page, [cities[0], cities[2]]);
+  const row = await page.locator("section", { has: page.locator(".posters") }).innerHTML();
+  for (const name of cities.slice(3)) expect(row).not.toContain(name);
+});
+
+test("a phone shares the poster as a file, and a cancelled share does nothing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const { navigator, matchMedia } = globalThis;
+    globalThis.matchMedia = (query) => query === "(pointer: coarse)" ? { matches: true } : matchMedia.call(globalThis, query);
+    navigator.canShare = ({ files }) => files.length === 1;
+    navigator.share = async ({ files }) => {
+      globalThis.sent = [files[0].name, files[0].type, navigator.userActivation?.isActive ?? true];
+      throw new globalThis.DOMException("", globalThis.refusal);
+    };
+  });
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  await page.goto("/lisbon");
+  await arrest(page, "The Case of the Silent Nightingale");
+  const button = page.getByRole("button", { name: "Share the poster of Quebec City" });
+  await page.evaluate(() => { globalThis.refusal = "AbortError"; });
+  await button.click();
+  await expect.poll(() => page.evaluate(() => globalThis.sent)).toEqual(["on-the-fly-quebec-city.jpg", "image/jpeg", true]);
+  await page.evaluate(() => { globalThis.refusal = "NotAllowedError"; });
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(download.suggestedFilename()).toBe("on-the-fly-quebec-city.jpg");
+  expect(downloads).toBe(1); // none for the cancelled one
 });
 
 test("a late player misses the buyer and still wins", async ({ page }) => {

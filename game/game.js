@@ -773,7 +773,7 @@
 
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name);
 
-  /** Draws a travel poster: the picture in a teal frame with the name of the place under it. Gives the file. */
+  /** Draws a travel poster: the picture on cream paper with the name of the place under it. Gives the file. */
   async function drawPoster(canvas, city, title) {
     const img = picture("city-" + city.id, "").firstChild;
     img.loading = "eager"; // a lazy picture outside the page would never load
@@ -786,18 +786,19 @@
       pen.font = font.replace("?", size);
       pen.fillText(text, side + x, y);
     };
-    pen.fillStyle = css("teal");
+    pen.fillStyle = css("cream");
     pen.fillRect(0, 0, canvas.width, canvas.height);
     // The middle of the picture, as large as the frame needs
     const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight), w = width / scale, h = height / scale;
     pen.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, side, side, width, height);
-    pen.fillStyle = css("mustard");
-    pen.fillRect(side, side + height - 14, width, 14);
-    pen.fillStyle = css("cream");
+    pen.strokeStyle = pen.fillStyle = css("navy");
+    pen.lineWidth = 5; // an edge, because some skies have the colour of the paper
+    pen.strokeRect(side + 2.5, side + 2.5, width - 5, height - 5);
     const { lines, size } = lettering(city.name.toUpperCase(), width, measure(poster));
     const capital = size * 0.76, below = size * 0.96; // capitals are about three quarters of their size high
     let y = 1222 + (capital - below * (lines.length - 1)) / 2;
     for (const line of lines) { write(poster, line, size, y); y += below; }
+    pen.fillStyle = css("teal");
     const site = "onthefly.cc", left = width - 0.32 * measure(poster)(site);
     write(type, title, Math.min(38, 100 * (left - 40) / measure(type)(title)), foot);
     write(poster, site, 32, foot, left);

@@ -360,7 +360,7 @@ async function expectPosters(page, names) {
     const { file, size, paper } = await takePoster(page, name);
     expect(file).toBe("on-the-fly-" + name.toLowerCase().replaceAll(" ", "-") + ".jpg");
     expect(size).toEqual([1200, 1500]);
-    [29, 90, 89].forEach((value, i) => expect(Math.abs(paper[i] - value)).toBeLessThan(4)); // the teal frame
+    [246, 234, 208].forEach((value, i) => expect(Math.abs(paper[i] - value)).toBeLessThan(4)); // the cream paper
   }
 }
 

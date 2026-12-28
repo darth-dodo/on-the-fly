@@ -312,7 +312,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **Bots.** `robots.txt` asks bots that collect pages to train AI to stay away, and every bot to leave `/api/` alone. Search engines, link previews and assistants that open a page for a person are welcome, and `llms.txt` tells those assistants what the game is. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
-- **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for the others. So it can always be reached, and never after asking everyone.
+- **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **What the browser keeps** in `localStorage`: `ranks`, `mode`, `sound`, `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
 - **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded.
 

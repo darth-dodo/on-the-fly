@@ -256,8 +256,12 @@ def judge(c, answers):
                     for clue, ok, missing in zip(clues, fit, outside, strict=False):
                         if not ok:
                             problems.append(
-                                f"{city['name']}: {f['name']} is the right flight, but a solver says it does not fit this clue: \"{clue}\" "
-                                + (f"It needs knowledge that is not on the screen: {missing}. " if missing else "")
+                                f'{city["name"]}: {f["name"]} is the right flight, but a solver says it does not fit this clue: "{clue}" '
+                                + (
+                                    f"It needs knowledge that is not on the screen: {missing}. "
+                                    if missing
+                                    else ""
+                                )
                                 + "Lead from the clue to one fact with everyday reasoning only."
                             )
                 elif plain(fit[0]) == plain(fit[1]):

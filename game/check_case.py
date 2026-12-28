@@ -144,7 +144,7 @@ COMMON = set(
     such take than thank that the their them then there these they thing things this three
     through to today told too town towns two under until up us use used usual usually very
     want wanted was way we week well went were what when where which while who whole why
-    will with without work would year years yes yet you your""".split()
+    will with without work would year years yes yet you your""".split()  # noqa: SIM905, a list of strings would be 200 lines
 )
 
 
@@ -311,9 +311,7 @@ def two_or_three_short_facts_for_every_route_option(c):
 def no_clue_repeats_a_fact_or_names_a_line(c):
     found = []
     for city, _ in legs(c):
-        options = [
-            telling(" ".join([f["name"], *(f.get("facts") or [])])) for f in city["flights"]
-        ]
+        options = [telling(" ".join([f["name"], *(f.get("facts") or [])])) for f in city["flights"]]
         for w in place(city):
             where = f"{city['name']}, {w['role']}"
             if line := LINE_NUMBER.search(w["says"]):

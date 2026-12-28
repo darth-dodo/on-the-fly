@@ -7,6 +7,23 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.5.0] Beat the Buyer - 2026-12-28
+
+Every chase is now a race you can lose without losing the case.
+
+### Added
+- The thief meets a buyer at a fixed time. Be there first and you catch both, come late and you can still catch the thief (#91)
+- A choice that would be too late says "Misses the buyer" before you make it (#91)
+- Once you know something about the thief, the notebook says that you can skip the others who saw them, except where that is bad advice (#91)
+
+### Changed
+- A witness says "Saw the thief" or "Knows the way" before you spend time on a question (#91)
+- In the last hours before the meeting the clock turns red and the music gets faster (#91)
+- A sharp detective gets there before the buyer, instead of leaving a witness unasked (#91)
+
+### Internal
+- A `publish-case` skill checks a private case (rules, facts, pictures, a full play) before it goes on the site (#89)
+
 ## [0.4.0] The Red-Eye - 2026-12-28
 
 Name the witness who lied, earn a rank for each case, and look out of the window on the way.
@@ -120,7 +137,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.1.0...v0.2.0

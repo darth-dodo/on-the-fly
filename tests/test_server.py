@@ -1169,6 +1169,25 @@ def test_pages_of_the_game_answer_with_the_game(ask, path):
     assert ask(path)[:2] == ask("/")[:2]
 
 
+def test_whats_new_has_its_own_title_and_description(ask):
+    home, page = (ask(path)[1].decode() for path in ("/", "/whats-new"))
+    assert "<title>What's new | On the Fly</title>" in page
+    assert '<meta property="og:title" content="What\'s new | On the Fly">' in page
+    assert '<meta property="og:url" content="https://onthefly.cc/whats-new">' in page
+    words = re.findall(r'description" content="([^"]+)"', page)
+    assert len(words) == 2
+    assert len(set(words)) == 1
+    assert words[0] not in home
+    assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
+
+
+def test_the_sitemap_names_every_page(ask):
+    status, body, headers = ask("/sitemap.txt")
+    assert (status, headers["Content-Type"]) == (200, "text/plain; charset=utf-8")
+    assert sorted(body.decode().split()) == sorted(server.SITE + page for page in server.PAGES)
+    assert b"\nSitemap: https://onthefly.cc/sitemap.txt\n" in ask("/robots.txt")[1]
+
+
 BROWSER = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
 
 

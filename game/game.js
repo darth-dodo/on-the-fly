@@ -12,6 +12,7 @@
       hours: 0,
       status: "playing", // playing | won | wrongWarrant | timeout
       warrant: null,
+      accused: null, // the witness named as the liar, like in `asked`
       asked: [], // "cityId:witnessIndex"
       tried: [], // "cityId:flightTo", decoys only
       notes: [], // { city, role, says }
@@ -114,8 +115,30 @@
     classic: "The classic: every witness tells the truth. Match their clues to the suspect files.",
     late: "The late answer: more than one suspect fits until the very last stop. Ask about the thief there before you name anyone.",
     liar: "The liar: exactly one witness lies about the thief. All the others tell the truth, and nobody lies about places. " +
-      "You can only catch the lie by comparing clues, so ask enough witnesses at every stop, the last one too.",
+      "You can only catch the lie by comparing clues, so ask enough witnesses at every stop, the last one too. When you make the arrest, you can name the liar.",
   };
+
+  // Everyone who told the player something about the thief, in the order they were asked.
+  function heard(c, s) {
+    return s.asked.map((key) => {
+      const [id, index] = key.split(":");
+      const city = c.cities.find((one) => one.id === id);
+      return { key, city: city.name, ...city.witnesses[index] };
+    }).filter((w) => w.kind === "person");
+  }
+
+  function accuse(c, s, key) {
+    if (!canArrest(c, s) || !heard(c, s).some((w) => w.key === key)) return s;
+    return { ...s, accused: key };
+  }
+
+  // What the player made of the liar, and never who it was: liarText() says that.
+  function liarVerdict(c, s) {
+    const liar = heard(c, s).find((w) => w.lie);
+    if (liar && s.accused === liar.key) return "You caught the liar.";
+    return [s.accused && "You accused an honest witness.",
+      liar ? !s.accused && "The liar fooled you." : "You never questioned the liar."].filter(Boolean).join(" ");
+  }
 
   // After a wrong arrest the thief stays a secret, so the case can be played again. Out of time, so does the liar.
   function liarText(c, status) {
@@ -130,7 +153,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, liarText,
+    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, heard, accuse, liarVerdict, liarText,
   };
 
   if (typeof document === "undefined") return;
@@ -369,7 +392,7 @@
   /** Says which cases are ready or have failed, but never during a chase. */
   function tell() {
     const screen = document.body.dataset.screen;
-    const found = ["city", "travel", "wrong"].includes(screen) ? [] : mine.filter(isNews);
+    const found = ["city", "travel", "wrong", "liar"].includes(screen) ? [] : mine.filter(isNews);
     const text = (job) => job.status === "done" ? "Your case is ready: " + job.title : "Your case could not be written";
     const fresh = found.filter((job) => !said.has(job.id));
     fresh.forEach((job) => said.add(job.id));
@@ -622,8 +645,25 @@
 
   function onArrest() {
     if (!state.warrant) return openFiles("arrest", "Choose a name for the warrant first, then make the arrest.");
+    if (C.twist === "liar" && heard(C, state).length) return liarScreen();
     state = arrest(C, state);
     endScreen();
+  }
+
+  // Asked before the arrest is made, so nothing on this screen can tell how it went.
+  function liarScreen() {
+    const answer = (key) => {
+      state = arrest(C, accuse(C, state, key));
+      endScreen();
+    };
+    show("liar",
+      el("main", { class: "poster single" },
+        el("h1", {}, "Who lied to you?"),
+        el("p", {}, "One witness lied about the thief. Your answer does not change the arrest."),
+        el("ul", { class: "witnesses" }, heard(C, state).map((w) =>
+          el("li", { class: "witness" }, el("button", { onclick: () => answer(w.key) },
+            el("span", {}, el("b", {}, w.role + ", " + w.city), el("q", {}, w.says)))))),
+        el("button", { id: "no-liar", onclick: () => answer(null) }, "I can't tell")));
   }
 
   function endScreen(lastNote) {
@@ -642,6 +682,7 @@
     const onward = el("button", { class: solved && "primary", onclick: () => { location.hash = next ? keyOf(next) : "mysteries"; } },
       next ? "Next case" : "All mysteries");
     const liar = liarText(C, state.status);
+    const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
       el("main", { class: "poster single ending " + state.status },
         el("div", { class: "verdict" },
@@ -649,7 +690,10 @@
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),
-            liar && el("p", {}, liar),
+            liar && el("div", { class: "lie" },
+              el("p", {}, el("b", {}, liarVerdict(C, state))),
+              el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
+              el("p", {}, liar)),
             lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
             el("p", { class: "deadline" }, state.status === "timeout"
               ? "It is " + clockText(C, state.hours) + ". No time left."

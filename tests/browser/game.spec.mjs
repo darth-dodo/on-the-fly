@@ -2010,3 +2010,21 @@ test("a new Mumbai case shows its own five suspects, each with a portrait", asyn
   await drawn(page.getByRole("img", { name: "Portrait of Haroon Attarwala" }));
   await shots("ending");
 });
+
+test("the music plays on when nod is asked to write a case, and on the way back", async ({ page }) => {
+  const sound = page.locator("#sound");
+  await page.goto("/");
+  await sound.click();
+  await expect(sound).toHaveText("Sound: on");
+  await page.getByRole("link", { name: "Have nod write yours" }).click();
+  await expect(page).toHaveURL("/story");
+  await page.getByText("Just me").click(); // some browsers want a click on every page
+  await expect(sound).toHaveText("Sound: on");
+  await sound.click();
+  await expect(sound).toHaveText("Sound: off");
+  await sound.click();
+  await page.getByRole("link", { name: "On the Fly", exact: true }).click();
+  await expect(page).toHaveURL("/");
+  await page.locator(".pitch h1").click();
+  await expect(sound).toHaveText("Sound: on");
+});

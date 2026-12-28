@@ -244,6 +244,8 @@
   });
 
   button.hidden = false;
+  // From another page of the game, so the music carries on. If the browser blocks it, wake() starts it.
+  if (on && document.referrer.startsWith(location.origin + "/")) start();
 
   globalThis.Score = {
     // Called by the game each time it draws a screen.

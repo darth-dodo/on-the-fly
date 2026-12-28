@@ -351,7 +351,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **The posters** are drawn in the browser (`drawPoster`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
 - **What the browser keeps** in `localStorage`: `ranks`, `mode`, `sound`, `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
-- **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded.
+- **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded. The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
 
 The browser receives the whole case, including the answer. That is accepted: there are no scores on the server to protect.
 

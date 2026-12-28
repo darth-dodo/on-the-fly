@@ -56,8 +56,8 @@ ADVICE = {
 
 
 @contextmanager
-def opened(cases):
-    with closing(sqlite3.connect(cases / "attempts.db")) as db, db:
+def opened(cases, wait=5):
+    with closing(sqlite3.connect(cases / "attempts.db", timeout=wait)) as db, db:
         db.executescript(SCHEMA)
         yield db
 
@@ -93,7 +93,7 @@ PLAYS = ("started", "won", "wrongWarrant", "timeout")  # the last three as game.
 
 def play(cases, case_id, what):
     """Only a number per case and day, so nothing here is about a player."""
-    with opened(cases) as db:
+    with opened(cases, wait=0.2) as db:  # a flood of plays must not hold up new cases
         db.execute(
             "INSERT INTO plays VALUES (?, DATE('now'), ?, 1) "
             "ON CONFLICT DO UPDATE SET times = times + 1",

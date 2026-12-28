@@ -104,6 +104,9 @@ test("an arrest of the wrong suspect is counted as one", async ({ page, counted 
   await page.getByRole("button", { name: "Arrest " + name }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Wrong name on the warrant" })).toBeVisible();
   await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", "wrongWarrant"]);
+  await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect.poll(() => counted.length).toBe(3); // a new chase
 });
 
 base("the game does not wait for the counter, or mind when it fails", async ({ page }) => {

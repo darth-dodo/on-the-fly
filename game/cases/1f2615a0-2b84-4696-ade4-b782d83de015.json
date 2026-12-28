@@ -1,0 +1,459 @@
+{
+  "title": "The Weeping Orchard Triptych",
+  "stolen": "The Weeping Orchard Triptych",
+  "briefing": "A small painted triptych of apple blossom vanished overnight from a private gallery. The only clue left behind was a teacup and a very polite note.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "meenal",
+  "cities": [
+    {
+      "id": "quebeccity",
+      "name": "Quebec City",
+      "country": "Canada",
+      "arrival": "The trail starts in the old walled town above the great river, where the stairs are steep and the tea is strong.",
+      "scene": "The Château Frontenac hotel rising above the old town walls and the river below.",
+      "witnesses": [
+        {
+          "role": "Hotel porter",
+          "hours": 3,
+          "says": "They packed a sunhat and asked which hotel had a view of the waves.",
+          "kind": "place"
+        },
+        {
+          "role": "Bookshop owner",
+          "hours": 2,
+          "says": "They wanted an old town that had never changed its address. Moving house, they said, is how one loses teaspoons.",
+          "kind": "place"
+        },
+        {
+          "role": "Bakery clerk",
+          "hours": 4,
+          "says": "Their evening plan was knitting by the window, and they asked for a quiet table.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "campeche",
+          "name": "Campeche",
+          "country": "Mexico",
+          "hours": 6,
+          "facts": [
+            "Lies on the Gulf of Mexico coast.",
+            "Still on the spot where it was founded in 1540.",
+            "Its cathedral honours the Immaculate Conception."
+          ]
+        },
+        {
+          "to": "oaxaca",
+          "name": "Oaxaca",
+          "country": "Mexico",
+          "hours": 16,
+          "facts": [
+            "Lies in a high valley, far from any sea.",
+            "Still on the site laid out in 1529.",
+            "Its cathedral honours Our Lady of the Assumption."
+          ],
+          "wrongLine": "Oaxaca has kept its address, but it lies in a high valley far from any sea, so no hotel there has a view of the waves."
+        },
+        {
+          "to": "panamacity",
+          "name": "Panama City",
+          "country": "Panama",
+          "hours": 14,
+          "facts": [
+            "Lies on the Pacific coast, facing open sea.",
+            "Rebuilt 8 kilometres away in 1673, after pirates sacked it.",
+            "Its full name honours Our Lady of the Assumption."
+          ],
+          "wrongLine": "Panama City has the waves, but it was rebuilt 8 kilometres away after the pirates came, so it did change its address."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Campeche is a port on the Gulf of Mexico. The Spanish founded it in 1540 on the site of the Maya city of Can Pech, and it is still there.",
+          "url": "https://en.wikipedia.org/wiki/Campeche_City"
+        },
+        {
+          "fact": "Campeche's cathedral is dedicated to Our Lady of the Immaculate Conception.",
+          "url": "https://en.wikipedia.org/wiki/Campeche_Cathedral"
+        },
+        {
+          "fact": "Oaxaca lies in a valley where Zapotec and Mixtec people had lived for thousands of years. The Spanish town was laid out in 1529, and its main square dates from that plan.",
+          "url": "https://en.wikipedia.org/wiki/Oaxaca_City"
+        },
+        {
+          "fact": "Oaxaca's cathedral is dedicated to Our Lady of the Assumption.",
+          "url": "https://en.wikipedia.org/wiki/Oaxaca_Cathedral"
+        },
+        {
+          "fact": "Henry Morgan's men sacked Panama City in 1671. It was rebuilt in 1673 about 8 kilometres away, and the ruins of the first city can still be visited.",
+          "url": "https://en.wikipedia.org/wiki/Panama_City"
+        }
+      ]
+    },
+    {
+      "id": "campeche",
+      "name": "Campeche",
+      "country": "Mexico",
+      "arrival": "A walled port on the Gulf, quiet in the afternoons and proud of its old fortifications.",
+      "scene": "The low old sea wall and a round stone bastion of a small walled port, a row of flat fronted pastel houses, two slim pale cathedral towers behind them, palms, the calm Gulf at dusk.",
+      "witnesses": [
+        {
+          "role": "Travel agent",
+          "hours": 3,
+          "says": "They hoped to drive there. I explained, kindly, that there is sea on every side, and that this is why I have a job.",
+          "kind": "place"
+        },
+        {
+          "role": "Market stallholder",
+          "hours": 2,
+          "says": "They wanted a port whose founders had spoken the language of Shakespeare. I sell mangoes, so I just nodded.",
+          "kind": "place"
+        },
+        {
+          "role": "Hat seller",
+          "hours": 4,
+          "says": "Their black hair was tied back, and they asked for a seat facing the door.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "bridgetown",
+          "name": "Bridgetown",
+          "country": "Barbados",
+          "hours": 6,
+          "facts": [
+            "Stands on an island 34 kilometres long.",
+            "English settlers founded it in 1628.",
+            "The Careenage, a narrow harbour inlet, reaches its centre."
+          ]
+        },
+        {
+          "to": "havana",
+          "name": "Havana",
+          "country": "Cuba",
+          "hours": 18,
+          "facts": [
+            "Stands on the largest island in the Caribbean.",
+            "Founded by the Spanish in 1519.",
+            "The Almendares River runs through it."
+          ],
+          "wrongLine": "Havana is on an island, so there is sea on every side, but its founders were Spanish and did not speak the language of Shakespeare."
+        },
+        {
+          "to": "belizecity",
+          "name": "Belize City",
+          "country": "Belize",
+          "hours": 16,
+          "facts": [
+            "Stands on the mainland, with a highway towards Mexico.",
+            "Founded by English woodcutters in the 1600s.",
+            "Haulover Creek, a river branch, runs through it."
+          ],
+          "wrongLine": "Belize City had English founders, but it stands on the mainland, and a highway goes there, so nobody needs to cross the sea."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "English settlers founded Bridgetown in 1628. The Careenage, a narrow inlet for small boats, reaches its centre.",
+          "url": "https://en.wikipedia.org/wiki/Bridgetown"
+        },
+        {
+          "fact": "Barbados is an island in the Atlantic, 34 kilometres long.",
+          "url": "https://en.wikipedia.org/wiki/Barbados"
+        },
+        {
+          "fact": "The Spanish founded Havana in 1519, and the Almendares River crosses the city.",
+          "url": "https://en.wikipedia.org/wiki/Havana"
+        },
+        {
+          "fact": "Cuba is the largest island in the Caribbean.",
+          "url": "https://en.wikipedia.org/wiki/Cuba"
+        },
+        {
+          "fact": "English woodcutters founded Belize Town in 1638, where a small Maya settlement had been. It lies at the mouth of Haulover Creek, a branch of the Belize River.",
+          "url": "https://en.wikipedia.org/wiki/Belize_City"
+        },
+        {
+          "fact": "The Philip Goldson Highway joins Belize City with the Mexican border.",
+          "url": "https://en.wikipedia.org/wiki/Philip_Goldson_Highway"
+        }
+      ]
+    },
+    {
+      "id": "bridgetown",
+      "name": "Bridgetown",
+      "country": "Barbados",
+      "arrival": "A busy harbour town on a small island, where the cruise ships come and go.",
+      "scene": "The narrow Careenage inlet with small moored boats, the coral stone Parliament Buildings with a square clock tower, pointed arches and red roofs behind it, a low arched bridge, palms, bright sun.",
+      "witnesses": [
+        {
+          "role": "Tour boat driver",
+          "hours": 3,
+          "says": "They wanted a town with an international certificate for its tunes. I whistled one of mine. They were very polite about it.",
+          "kind": "place"
+        },
+        {
+          "role": "Newspaper seller",
+          "hours": 2,
+          "says": "They wanted a nation that ran its own affairs before anyone owned a light bulb. Then they asked to borrow my torch.",
+          "kind": "place"
+        },
+        {
+          "role": "Bus conductor",
+          "hours": 4,
+          "says": "A red scarf tucked in, they asked whether the next bus went past the old cathedral.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "santodomingodr",
+          "name": "Santo Domingo",
+          "country": "Dominican Republic",
+          "hours": 7,
+          "facts": [
+            "A UNESCO City of Music since 2019.",
+            "Its country declared independence in 1844.",
+            "Founded by the Spanish in the 1490s."
+          ]
+        },
+        {
+          "to": "kingstonjamaica",
+          "name": "Kingston",
+          "country": "Jamaica",
+          "hours": 12,
+          "facts": [
+            "UNESCO made it a City of Music in 2015.",
+            "Its country became independent in 1962.",
+            "Founded in 1692, after an earthquake nearby."
+          ],
+          "wrongLine": "Kingston has the certificate for its music, but Jamaica became independent in 1962, long after the light bulb."
+        },
+        {
+          "to": "sanjosecostarica",
+          "name": "San José",
+          "country": "Costa Rica",
+          "hours": 16,
+          "facts": [
+            "UNESCO made it a City of Design in 2019.",
+            "Its country became independent of Spain in 1821.",
+            "Founded in the 1730s, around a small chapel."
+          ],
+          "wrongLine": "Costa Rica was independent well before the light bulb, but San José has its certificate for design, not for music."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Santo Domingo joined UNESCO's Cities of Music in 2019, and Kingston in 2015.",
+          "url": "https://en.wikipedia.org/wiki/City_of_Music_(UNESCO)"
+        },
+        {
+          "fact": "San José in Costa Rica joined UNESCO's Design Cities in 2019.",
+          "url": "https://en.wikipedia.org/wiki/Design_Cities_(UNESCO)"
+        },
+        {
+          "fact": "The Dominican Republic declared independence in Santo Domingo on 27 February 1844. The city dates from the 1490s.",
+          "url": "https://en.wikipedia.org/wiki/Santo_Domingo"
+        },
+        {
+          "fact": "Jamaica became independent on 6 August 1962.",
+          "url": "https://en.wikipedia.org/wiki/Jamaica"
+        },
+        {
+          "fact": "Kingston was founded in 1692, shortly after an earthquake destroyed much of Port Royal.",
+          "url": "https://en.wikipedia.org/wiki/Kingston,_Jamaica"
+        },
+        {
+          "fact": "Costa Rica's independence from Spain was declared on 15 September 1821.",
+          "url": "https://en.wikipedia.org/wiki/Costa_Rica"
+        },
+        {
+          "fact": "San José was founded in 1736, and its first chapel was completed a year later.",
+          "url": "https://en.wikipedia.org/wiki/San_Jos%C3%A9,_Costa_Rica"
+        }
+      ]
+    },
+    {
+      "id": "santodomingodr",
+      "name": "Santo Domingo",
+      "country": "Dominican Republic",
+      "arrival": "An old capital on the Caribbean, where stone walls still shelter the streets from the wind.",
+      "scene": "The Ozama Fortress, a plain square medieval stone keep with a crenellated top, on a low green bank above the wide calm river mouth, old stone city walls, palms, the Caribbean beyond.",
+      "witnesses": [
+        {
+          "role": "Taxi driver",
+          "hours": 3,
+          "says": "They wanted somewhere to row all afternoon and never meet a tide. The sea, they felt, fidgets.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "They once posted a birthday card to this town, and it went to Europe. Same name on the envelope, wrong side of the ocean.",
+          "kind": "place"
+        },
+        {
+          "role": "Pharmacist",
+          "hours": 4,
+          "says": "They had silver hair and asked whether I sold scissors.",
+          "kind": "person",
+          "trait": "hair",
+          "lie": "silver"
+        }
+      ],
+      "flights": [
+        {
+          "to": "granadanicaragua",
+          "name": "Granada",
+          "country": "Nicaragua",
+          "hours": 7,
+          "facts": [
+            "Lies on the shore of Lake Nicaragua.",
+            "Named after a city in Spain.",
+            "About 100,000 people live there."
+          ]
+        },
+        {
+          "to": "managuanicaragua",
+          "name": "Managua",
+          "country": "Nicaragua",
+          "hours": 16,
+          "facts": [
+            "Stands beside Lake Managua.",
+            "Its name comes from a local indigenous language.",
+            "Home to about a million people."
+          ],
+          "wrongLine": "Managua has a lake for rowing, but its name comes from a local indigenous language, so no card for it would end up in Europe."
+        },
+        {
+          "to": "meridamexico",
+          "name": "Mérida",
+          "country": "Mexico",
+          "hours": 18,
+          "facts": [
+            "Stands on flat limestone with almost no surface water.",
+            "The Spanish named it after Mérida in Spain.",
+            "Has about 920,000 inhabitants."
+          ],
+          "wrongLine": "Mérida shares its name with a town in Spain, but it has almost no surface water, so there is nowhere to row."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Granada lies on Lake Nicaragua, was named after the city in Spain, and had about 106,000 people in 2022.",
+          "url": "https://en.wikipedia.org/wiki/Granada,_Nicaragua"
+        },
+        {
+          "fact": "Lake Nicaragua is the largest freshwater lake in Central America.",
+          "url": "https://en.wikipedia.org/wiki/Lake_Nicaragua"
+        },
+        {
+          "fact": "Managua lies on Lake Managua and has about a million people. Its name comes from either Nahuatl or the Mangue language.",
+          "url": "https://en.wikipedia.org/wiki/Managua"
+        },
+        {
+          "fact": "Mérida was named after Mérida in Spain. It has almost no surface water, and had 921,771 people in 2020.",
+          "url": "https://en.wikipedia.org/wiki/M%C3%A9rida,_Yucat%C3%A1n"
+        }
+      ]
+    },
+    {
+      "id": "granadanicaragua",
+      "name": "Granada",
+      "country": "Nicaragua",
+      "arrival": "A painted old town on a lake, where the afternoon heat is best met from a chair in the shade.",
+      "scene": "The yellow cathedral with two square bell towers and one red dome, low colourful colonial houses with tiled roofs, palms, the great lake behind and the wooded Mombacho volcano at the side.",
+      "witnesses": [
+        {
+          "role": "Café waiter",
+          "hours": 3,
+          "says": "Their knitting was on the next chair, and they asked for a second cup.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Park gardener",
+          "hours": 2,
+          "says": "They said they would sit on the square, watching the cathedral towers all afternoon.",
+          "kind": "place"
+        },
+        {
+          "role": "Hostel receptionist",
+          "hours": 4,
+          "says": "They left a bag at the desk and promised to collect it before sunset.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You found the triptych wrapped in a tea-stained cloth, with a polite note tucked inside.",
+  "lose": "Time has run out. The gallery hangs the polite note in the empty space, and the triptych stays out of sight.",
+  "wrongWarrant": "You have arrested the wrong person, who offers you a biscuit and a very solid alibi. By the time you have finished both, the thief and the triptych are gone, and your chase ends here.",
+  "note": "I spent a long afternoon reading old town histories, and the cathedral chapters gripped me far more than my lunch did. Research is slower than the chase, I'm told.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Charming, patient, and usually covered in crumbs."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    }
+  ],
+  "id": "1f2615a0-2b84-4696-ade4-b782d83de015",
+  "made": 1798483892592,
+  "order": {
+    "place": "north-america",
+    "loot": "painting",
+    "subject": "history",
+    "mood": "cosy",
+    "who": "public"
+  }
+}

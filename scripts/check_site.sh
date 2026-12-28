@@ -7,7 +7,7 @@ commit=${2:-}
 works() {
   health=$(curl -sf --compressed -m 10 "$site/health") || { echo "$site/health does not answer"; return 1; }
   case $health in *"$commit"*) ;; *) echo "Expected $commit, got $health"; return 1 ;; esac
-  for path in / /how /story /case.js /case-2.js /score.js /game.js /story.js /api/job; do
+  for path in / /how /story /case.js /case-2.js /score.js /game.js /story.js /robots.txt /llms.txt /api/job; do
     curl -sf --compressed -m 10 -o /dev/null "$site$path" || { echo "$site$path does not answer"; return 1; }
   done
   curl -sf --compressed -m 10 "$site/api/cases" | grep -q '"id"' || { echo "$site/api/cases has no cases"; return 1; }

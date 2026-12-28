@@ -170,7 +170,7 @@ The offline file sends nothing. The site runs through Cloudflare and Fly.io, and
 - Ordering a case, following it live, the queue, and news when it is ready
 - A picture for each place. If one fails, the case still plays
 - New cases avoid the places and stolen objects of finished ones, and the last thief
-- A normal address for every page and case, and a preview for shared links
+- A normal address for every page and case, a preview for shared links, and error pages in the style of the game
 - Light and dark mode, music, and one offline file
 
 **Partial**

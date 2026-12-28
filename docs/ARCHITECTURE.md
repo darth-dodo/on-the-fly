@@ -304,7 +304,9 @@ The server hands over the case, and from then on the chase runs in the browser. 
 During a chase the page still fetches pictures and tells the server about a start and an ending. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
 - **Addresses.** On the site each page has a normal address: `/`, `/how`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
-- **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. An unknown, deleted or hidden case gets the general preview, and so does a case whose file is damaged.
+- **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
+- **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `server.py`: 404 for a wrong address, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`. When the Sprite does not answer, or something in front of it answers 502, 503, 504 or 520 to 530, the Worker shows its own page (`cloudflare/page.mjs`).
+- **Bots.** `robots.txt` asks bots that collect pages to train AI to stay away, and every bot to leave `/api/` alone. Search engines, link previews and assistants that open a page for a person are welcome, and `llms.txt` tells those assistants what the game is. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for the others. So it can always be reached, and never after asking everyone.
@@ -383,7 +385,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
 | New version is bad | The deploy puts the old one back (section 7) |
-| Whole site is down | `.github/workflows/watch.yml` notices, but only once a day |
+| Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. `.github/workflows/watch.yml` notices, but only once a day |
 
 ## Known weak points
 

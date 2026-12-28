@@ -18,7 +18,7 @@ JSON SHAPE
   "cities": [ five, in route order: { "id" (lowercase letters only. It also names the picture, which every case with this id shares, so if another well-known place has the same name, add the country: cordobaargentina), "name", "country", "arrival" (exactly one sentence about this place only, never about the next stop or where the trail leads),
      "scene" (one sentence for an illustrator: the city's most recognisable landmark and setting, no signs or writing),
      "witnesses": exactly 3 of { "role", "hours" (2 to 4), "says" (under 30 words), "kind": "place" or "person", "trait" (person clues only: hair, hobby, food or accessory) },
-     "flights": 3 of { "to" (city id),"name","country","hours" (rough real flight time, whole hours),"facts": [2 or 3 strings, 10 words at most each],"wrongLine" (decoys only) }, empty list for city 5,
+     "flights": 3 of { "to" (city id),"name","country","hours" (rough real flight time, whole hours),"facts": [exactly 3 strings, 10 words at most each],"wrongLine" (decoys only) }, empty list for city 5,
      "learned": [{ "fact","url" }] } ],
   "win", "lose", "wrongWarrant" (1 or 2 sentences each),
   "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. It is only about your research, never about the puzzle: no clues, witnesses, suspects or decoys. It must not name or hint at the thief, any stop or any route option) }
@@ -26,8 +26,12 @@ JSON SHAPE
 CLUE RULES
 1. Cities 1 to 4 each have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by: one `person` clue and two that say nothing about the thief's looks or tastes, with `kind` set to "place".
 2. THE GUIDEBOOK. The player has never been to any of these places and knows nothing about them. Next to each flight they read its `facts`, and nothing else on the screen helps. So start every leg here, before you write a clue:
-   - Pick two questions that all three options answer, such as "What does it lie on?" and "What is it known for?". Each option gets one fact per question: short, plain, true, 10 words at most. The right stop answers both in its own way. One decoy gives nearly the same answer to the first question only, the other to the second question only.
-   - Then write one clue per question. It leads to the fact by everyday reasoning, never by copying: the clue, its role included, shares no telling word with any fact or name on that leg.
+   - Pick three questions that all three options answer. Each option gets one fact per question, in the same order: short, plain, true, 10 words at most. On each question another option is the odd one out and the other two give nearly the same answer, so the facts alone never show which stop is right:
+     "What does it lie on?" Right stop: a river. Decoy A: a river. Decoy B: the open sea.
+     "What is it known for?" Right stop: cheese. Decoy A: clocks. Decoy B: cheese.
+     "How do people get around?" Right stop: trams. Decoy A: bicycles. Decoy B: bicycles.
+   - The third question has no clue, and no answer to it may fit one.
+   - Then write one clue for each of the first two questions. It leads to the fact by everyday reasoning, never by copying: the clue, its role included, shares no telling word with any fact or name on that leg.
      Fact "Trains stop on a viaduct above the street": good clue "They wanted to buy bread with something rumbling over their head." Bad clue "They asked for the trains on the viaduct."
      Fact "Pays in euros": good clue "The coins from Paris and Rome would do there too, they said."
    - Check the grid. Both clues together fit exactly one option, each decoy fits exactly ONE clue, and its own facts clearly rule out the other. No borderline cases.

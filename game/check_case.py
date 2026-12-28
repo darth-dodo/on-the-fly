@@ -320,17 +320,27 @@ def three_flights_per_leg_exactly_one_correct(c):
     need(c["cities"][4]["flights"] == [], "the last city has no flights")
 
 
-def two_or_three_short_facts_for_every_route_option(c):
-    for city, _ in legs(c):
-        for f in city["flights"]:
-            facts, where = f.get("facts"), f"{city['name']}, {f['name']}"
-            need(isinstance(facts, list) and len(facts) in (2, 3), f"{where}: needs 2 or 3 `facts`")
-            for fact in facts:
-                text(fact, f"{where} fact")
-                words = len(fact.split())
-                # The brief says 10. A few over is no reason to lose a case
-                need(words <= 13, f'{where}: "{fact}" has {words} words, limit is 10')
-            need(len({fact.lower() for fact in facts}) == len(facts), f"{where}: a fact twice")
+def three_short_facts_for_every_route_option(c):
+    options = [(city, f) for city, _ in legs(c) for f in city["flights"]]
+    odd = [
+        f"{city['name']} to {f['name']}"
+        for city, f in options
+        if not isinstance(f.get("facts"), list) or len(f["facts"]) != 3
+    ]
+    need(
+        not odd,
+        "every option needs exactly 3 `facts`, which answer the same three questions in the same order. "
+        "The clues are about the first two. The third fits no clue: both decoys give nearly the same answer, "
+        f"the right stop another one. Not so yet: {', '.join(odd)}",
+    )
+    for city, f in options:
+        facts, where = f["facts"], f"{city['name']}, {f['name']}"
+        for fact in facts:
+            text(fact, f"{where} fact")
+            words = len(fact.split())
+            # The brief says 10. A few over is no reason to lose a case
+            need(words <= 13, f'{where}: "{fact}" has {words} words, limit is 10')
+        need(len({fact.lower() for fact in facts}) == 3, f"{where}: a fact twice")
 
 
 def no_clue_repeats_a_fact_or_names_a_line(c):
@@ -480,7 +490,7 @@ RULES = [
     no_decoy_twice_and_no_text_gives_the_thief_away,
     clue_counts,
     three_flights_per_leg_exactly_one_correct,
-    two_or_three_short_facts_for_every_route_option,
+    three_short_facts_for_every_route_option,
     no_clue_repeats_a_fact_or_names_a_line,
     no_quote_names_the_next_city_its_country_or_a_flight_option,
     person_clues_agree_with_the_gang_table,

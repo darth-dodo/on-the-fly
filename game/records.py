@@ -49,8 +49,8 @@ ADVICE = {
     "solver: fits both place clues": "A decoy fitted both clues. Before you save, try every decoy against both clues, "
     "like a player who wants to go there. If its own `facts` do not rule it out, take another decoy.",
     "solver: fits neither place clue": "A decoy fitted no clue at all. One of its `facts` must fit exactly one clue.",
-    "two or three short facts for every route option": "A route option had no proper `facts`. Every option on every leg "
-    "needs 2 or 3, each 10 words at most.",
+    "three short facts for every route option": "A route option had no proper `facts`. Every option on every leg "
+    "needs exactly 3, one for each question of the grid, each 10 words at most.",
     "no clue repeats a fact or names a line": "A clue used a word of a fact or of an option's name, so the player could "
     "compare words instead of thinking. Search every fact for the words of the clue, its role included, before you save.",
     "solver: gives the next stop away": "A clue named the next stop, its country or its people. Do not do "

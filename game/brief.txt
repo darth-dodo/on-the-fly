@@ -27,8 +27,8 @@ CLUE RULES
 1. Cities 1 to 4 each have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by: one `person` clue and two that say nothing about the thief's looks or tastes, with `kind` set to "place".
 2. THE GUIDEBOOK. The player has never been to any of these places and knows nothing about them. Next to each flight they read its `facts`, and nothing else on the screen helps. So start every leg here, before you write a clue:
    - Pick three questions that all three options answer. Each option gets one fact per question, in the same order: short, plain, true, 10 words at most. On each question another option is the odd one out and the other two give nearly the same answer, so the facts alone never show which stop is right:
-     "What does it lie on?" Right stop: a river. Decoy A: a river. Decoy B: the open sea.
-     "What is it known for?" Right stop: cheese. Decoy A: clocks. Decoy B: cheese.
+     "What does it lie on?" Right stop: a river. Decoy A: a river. Decoy B: a dry plain with no river.
+     "How high is it?" Right stop: 2,400 metres up. Decoy A: at sea level. Decoy B: 2,300 metres up.
      "How do people get around?" Right stop: trams. Decoy A: bicycles. Decoy B: bicycles.
    - The third question has no clue, and no answer to it may fit one. Ask a different third question on each leg.
    - Never give two options the same fact word for word. Word all three pairs about equally alike, or the pair that looks most alike shows the two decoys: "Trams cross the city" and "People get around by tram".
@@ -36,8 +36,8 @@ CLUE RULES
      Fact "Trains stop on a viaduct above the street": good clue "They wanted to buy bread with something rumbling over their head." Bad clue "They asked for the trains on the viaduct."
      Fact "Pays in euros": good clue "The coins from Paris and Rome would do there too, they said."
    - Check the grid. Both clues together fit exactly one option, each decoy fits exactly ONE clue, and its own facts clearly rule out the other. No borderline cases.
-   - The grid must be true in the world, not only on your list. A player who knows the place must reach the same answer. For the clue a decoy misses, check on its page that it really lacks the thing, and pick one with a plain opposite:
-     Clue "a river": good decoy, a town in the desert. Bad decoy, a port on a strait that also has a river, which you just did not mention.
+   - The grid must be true in the world, not only on your list. A player who knows the place must reach the same answer. For the clue a decoy misses, pick a decoy whose page says the opposite, and put that opposite in its `facts`:
+     Clue "a river": good decoy, an oasis town with no river. Bad decoy, a port on a strait that also has a river, which you just did not mention.
      Clue "a famous night market": bad decoy, any city that has one too. Leaving a fact out rules nothing out. Clues that fit most cities, such as good food, a market or old temples, need a more definite fact.
    - Whatever only locals or experts know solves nothing: no line numbers, district names or opening years. What used to be there, such as an old city gate, is fine only if one of the `facts` says it.
 3. Never name the next city, its country, its people or any flight option in a clue, and don't mention its most famous landmark.

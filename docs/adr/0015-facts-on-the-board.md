@@ -4,7 +4,7 @@
 
 Clues could need local knowledge, such as which line stops where. With this change every route shows two or three short facts, and each clue leads to one of them by reasoning. The solver may use only what is on the screen and must quote the fact.
 
-A wrong route should fit one of the two clues. If one that fits none is the only problem after the last repair, and only on one leg, the case is accepted, because the right route is still clear and the stop is only a bit easier ([#135](https://github.com/darth-dodo/on-the-fly/issues/135)).
+A wrong route should fit one of the two clues. If one that fits none is the only problem after the last repair, the case is accepted, because the right route is still clear and the stop is only a bit easier ([#135](https://github.com/darth-dodo/on-the-fly/issues/135), [#159](https://github.com/darth-dodo/on-the-fly/issues/159)).
 
 **Consequences:** the rules for new cases are stricter, so more drafts may fail. Smaller repairs ([#135](https://github.com/darth-dodo/on-the-fly/issues/135)) make a failure cheaper, not rarer. The solver cannot notice an untrue fact.
 

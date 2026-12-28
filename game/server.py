@@ -1079,16 +1079,17 @@ def only(kind, problems):
 
 
 def forgivable(problems):
-    """After the last repair, one leg may have wrong routes that fit no clue. Nothing else is let through."""
-    # Each leg has its own clues. A leg without any has another problem too, so its clues are never read here.
-    return only(FITS_NOTHING, problems) and len({id(p.clues[0]) for p in problems}) <= 1
+    """After the last repair, wrong routes may fit no clue. That is easier to solve, not unfair."""
+    return only(FITS_NOTHING, problems)
 
 
 def repaired(c, file, session, theme, plan):
     """The case and what is still wrong with it after at most REPAIRS repairs. A small call counts like one by nod.
 
     A small call comes first. If the solver then still objects, nod takes over. But when what is
-    left would be let through anyway, a second small call is tried, because nod costs far more."""
+    left would be let through anyway, a second small call is tried, because nod costs far more.
+    A repair can also fail or make things worse, so the last draft that would be let through is kept."""
+    kept = None
     problems = problems_with(c, theme, plan)
     ours: dict[str, dict] = {}  # what we have rewritten since nod saved its file
     for draft in range(1, REPAIRS + 1):
@@ -1097,31 +1098,45 @@ def repaired(c, file, session, theme, plan):
         log(f"draft {draft}:", problems)
         record(records.unfair_draft, writing.case, problems)
         at("repair")
-        minor = forgivable(problems)
-        todo = [p for p in problems if p.kind != NO_ANSWER]
-        better = None
-        if minor or not ours:
-            better, todo = rewrite(c, todo)
-        if better:
-            before = said_by(c)
-            ours |= {name: w for name, w in said_by(better).items() if w != before[name]}
-            c, problems = better, verdict(better, theme)
-            continue
-        record(records.step, writing.case, "repair", "nod")
-        message = (
-            f"Checks on `{file}` found these problems. Fix them, keep to the original brief, confirm any new fact "
-            "on a page you open, and save the file again under the same name. Change nothing that is not listed, and "
-            "check that each decoy you touch still fits exactly one of its two clues.\n- "
-            + "\n- ".join(todo)
-        )
-        if ours:
-            message += (
-                "\nThese witnesses were rewritten after you saved the file, and the problems are about their new roles and words, "
-                "so put those in first: " + json.dumps(ours, ensure_ascii=False)
+        if minor := forgivable(problems):
+            kept = c, problems
+        try:
+            todo = [p for p in problems if p.kind != NO_ANSWER]
+            better = None
+            if minor or not ours:
+                better, todo = rewrite(c, todo)
+            if better:
+                before = said_by(c)
+                ours |= {name: w for name, w in said_by(better).items() if w != before[name]}
+                c, problems = better, verdict(better, theme)
+                continue
+            record(records.step, writing.case, "repair", "nod")
+            message = (
+                f"Checks on `{file}` found these problems. Fix them, keep to the original brief, confirm any new fact "
+                "on a page you open, and save the file again under the same name. Change nothing that is not listed, and "
+                "check that each decoy you touch still fits exactly one of its two clues.\n- "
+                + "\n- ".join(todo)
             )
-        c, ours = ask_nod(session, message, file), {}
-        at("check")
-        problems = problems_with(c, theme, plan)
+            if ours:
+                message += (
+                    "\nThese witnesses were rewritten after you saved the file, and the problems are about their new roles and words, "
+                    "so put those in first: " + json.dumps(ours, ensure_ascii=False)
+                )
+            c, ours = ask_nod(session, message, file), {}
+            at("check")
+            problems = problems_with(c, theme, plan)
+        except Exception as error:
+            if not kept:
+                raise
+            traceback.print_exc()
+            log("the repair failed, so an earlier draft is used:", repr(error))
+            return kept
+    if problems:
+        log("last draft:", problems)
+        record(records.unfair_draft, writing.case, problems)
+        if kept and not forgivable(problems):
+            log("an earlier draft is used")
+            return kept
     return c, problems
 
 
@@ -1161,8 +1176,6 @@ def make_case(case_id, order):
         at("check")
         c, problems = repaired(c, file, session, theme, plan)
         if problems:
-            log("last draft:", problems)
-            record(records.unfair_draft, case_id, problems)
             if not forgivable(problems):
                 return fail("unfair")
             record(records.step, case_id, "repair", LET_THROUGH)

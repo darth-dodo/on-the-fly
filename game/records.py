@@ -37,15 +37,22 @@ SOLVER = (
     "gave no answer",
     "does not fit this clue",
     "fits both place clues",
+    "fits neither place clue",
+    "rest on the same fact",
 )
 # What nod is told about a problem that keeps coming back. Always our own words: a draft holds text from web pages
 # and belongs to a private case, so it must never reach another one.
 ADVICE = {
-    "solver: does not fit this clue": "A clue did not point to the next stop. Rest each one on a fact that is widely "
-    "known about that very stop, and let the witness say it plainly. An old town, a quiet hall or a nice view fits "
-    "anywhere, and a detail that only one web page mentions helps nobody.",
+    "solver: does not fit this clue": "A clue did not lead to any fact of the next stop. Before you save, "
+    "point to the fact in `facts` that solves each clue. A player who reads only that fact must be able to say: that fits. "
+    "The player has never been there: no line numbers, districts, opening years or what used to be there.",
     "solver: fits both place clues": "A decoy fitted both clues. Before you save, try every decoy against both clues, "
-    "like a player who wants to go there. If you cannot name the fact that rules it out, take another decoy.",
+    "like a player who wants to go there. If its own `facts` do not rule it out, take another decoy.",
+    "solver: fits neither place clue": "A decoy fitted no clue at all. One of its `facts` must fit exactly one clue.",
+    "two or three short facts for every route option": "A route option had no proper `facts`. Every option on every leg "
+    "needs 2 or 3, each 10 words at most.",
+    "no clue repeats a fact or names a line": "A clue used a word of a fact or of an option's name, so the player could "
+    "compare words instead of thinking. Search every fact for the words of the clue, its role included, before you save.",
     "solver: gives the next stop away": "A clue named the next stop, its country or its people. Do not do "
     "that in any form, not even as an adjective.",
     "route arrivals and witnesses": "A witness talked too long, or a field was missing or wrong. Count the words of every "

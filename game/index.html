@@ -216,6 +216,9 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how]) :is(#da
   width: 100%; min-height: 50px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   background: #0b1326; color: var(--mustard); border: 1px solid #5a6a8c; text-align: left;
 }
+.board .guide { padding: 7px 14px 9px 32px; border: 1px solid #5a6a8c; border-top: 0; list-style: disc; font-size: .95rem; line-height: 1.35; }
+.board .guide li { margin: 0; }
+.board li:has(.guide) + li { margin-top: 12px; }
 .board li b { min-width: 0; font: 700 1.1rem var(--type); text-transform: uppercase; letter-spacing: .1em; }
 .board li button:hover:enabled { background: var(--mustard); color: var(--navy); }
 .board li button:disabled { cursor: not-allowed; color: #b9c0d0; border-style: dashed; }

@@ -64,7 +64,7 @@ globalThis.CASE = {
         {
           "role": "money changer",
           "hours": 3,
-          "says": "They asked what all their euros would fetch in pesos, then checked my sums twice. Trusting sort.",
+          "says": "They warned me that price tags there look American, until you ask what you are paying in. Then they checked my sums twice. Trusting sort.",
           "kind": "place"
         },
         {
@@ -86,18 +86,30 @@ globalThis.CASE = {
           "to": "havana",
           "name": "Havana",
           "hours": 20,
-          "wrongLine": "Havana fits the pesos, but it sits low by the sea, nowhere near two kilometres up."
+          "facts": [
+            "Pays in pesos, written with a $",
+            "Barely above the sea, on a warm bay"
+          ],
+          "wrongLine": "Havana fits the price tags with a dollar sign, but it sits low by the sea, nowhere near two kilometres up."
         },
         {
           "to": "mexicocity",
           "name": "Mexico City",
-          "hours": 11
+          "hours": 11,
+          "facts": [
+            "Pays in pesos, written with a $",
+            "About 2,240 metres above the sea"
+          ]
         },
         {
           "to": "addisababa",
           "name": "Addis Ababa",
           "hours": 24,
-          "wrongLine": "Addis Ababa fits the height, but it spends birr, not pesos."
+          "facts": [
+            "Pays in birr, short form Br",
+            "About 2,350 metres above the sea"
+          ],
+          "wrongLine": "Addis Ababa fits the height, but its price tags are in birr, and nobody would take them for American ones."
         }
       ],
       "learned": [
@@ -106,7 +118,7 @@ globalThis.CASE = {
           "url": "https://en.wikipedia.org/wiki/Mexico_City"
         },
         {
-          "fact": "Mexico's currency is the Mexican peso.",
+          "fact": "Mexico's currency is the Mexican peso. Its sign is the same $ that dollars use.",
           "url": "https://en.wikipedia.org/wiki/Mexican_peso"
         },
         {
@@ -134,9 +146,9 @@ globalThis.CASE = {
       "arrival": "Mexico City meets you with thin air, thick traffic and a corn vendor who has clearly seen something.",
       "witnesses": [
         {
-          "role": "language tutor",
+          "role": "evening class teacher",
           "hours": 3,
-          "says": "They booked a crash course in French. Wanted to order lunch there without pointing.",
+          "says": "They wanted to learn only bonjour, merci and how to order lunch there without pointing. I managed two out of three.",
           "kind": "place"
         },
         {
@@ -158,18 +170,30 @@ globalThis.CASE = {
           "to": "montreal",
           "name": "Montreal",
           "hours": 12,
+          "facts": [
+            "French is the everyday language",
+            "Pulled down its ramparts some 200 years ago"
+          ],
           "wrongLine": "Montreal fits the French, but its old city walls were torn down in the early 1800s."
         },
         {
           "to": "cartagena",
           "name": "Cartagena",
           "hours": 16,
-          "wrongLine": "Cartagena fits the city walls, but people there speak Spanish, not French."
+          "facts": [
+            "Spanish is the everyday language",
+            "Stone ramparts still enclose the historic centre"
+          ],
+          "wrongLine": "Cartagena fits the city walls, but people there speak Spanish, and bonjour gets you no lunch."
         },
         {
           "to": "quebeccity",
           "name": "Quebec City",
-          "hours": 7
+          "hours": 7,
+          "facts": [
+            "French is the everyday language",
+            "Stone ramparts still enclose the historic centre"
+          ]
         }
       ],
       "learned": [
@@ -208,7 +232,7 @@ globalThis.CASE = {
         {
           "role": "bank teller",
           "hours": 3,
-          "says": "They asked what their savings came to in dirhams. I had to look it up, which I resent.",
+          "says": "They took out a pile of small notes and practised looking hurt at my first offer. For bargaining, they said. I do not set the exchange rate.",
           "kind": "place"
         },
         {
@@ -229,19 +253,31 @@ globalThis.CASE = {
         {
           "to": "marrakech",
           "name": "Marrakech",
-          "hours": 11
+          "hours": 11,
+          "facts": [
+            "Traders fill the covered lanes of its souks",
+            "Called the Ochre City, after its sandstone"
+          ]
         },
         {
           "to": "dubai",
           "name": "Dubai",
           "hours": 24,
-          "wrongLine": "Dubai fits the dirhams, but its old quarter is sandy beige mud and coral stone, not red."
+          "facts": [
+            "Spice and gold traders fill its souks",
+            "Houses in its oldest quarter are beige"
+          ],
+          "wrongLine": "Dubai fits the bargaining in the souks, but its old quarter is sandy beige mud and coral stone, not red."
         },
         {
           "to": "toulouse",
           "name": "Toulouse",
           "hours": 18,
-          "wrongLine": "Toulouse fits the reddish walls, being the Pink City of red-orange brick, but it spends euros, not dirhams."
+          "facts": [
+            "Builds airliners in huge factories",
+            "Called the Pink City, after its terracotta brick"
+          ],
+          "wrongLine": "Toulouse fits the reddish walls, being the Pink City of red-orange brick, but it builds airliners, and nobody haggles over those at a stall."
         }
       ],
       "learned": [
@@ -250,12 +286,12 @@ globalThis.CASE = {
           "url": "https://en.wikipedia.org/wiki/Marrakesh"
         },
         {
-          "fact": "Morocco's currency is the dirham.",
-          "url": "https://en.wikipedia.org/wiki/Moroccan_dirham"
+          "fact": "The old town of Marrakech holds the largest traditional market in Morocco, with many covered souks.",
+          "url": "https://en.wikipedia.org/wiki/Marrakesh"
         },
         {
-          "fact": "The United Arab Emirates, including Dubai, also uses a dirham.",
-          "url": "https://en.wikipedia.org/wiki/United_Arab_Emirates_dirham"
+          "fact": "Dubai has old souks on both sides of its creek, for gold, spices and cloth.",
+          "url": "https://en.wikipedia.org/wiki/Dubai"
         },
         {
           "fact": "Traditional houses in Dubai's old Al Fahidi quarter are beige, built of mud and coral stone.",
@@ -282,7 +318,7 @@ globalThis.CASE = {
         {
           "role": "swimwear seller",
           "hours": 3,
-          "says": "They bought trunks and said they would be smelling the Mediterranean by supper. Optimists buy the best trunks.",
+          "says": "They bought trunks and said the water there would be like a bath. Optimists buy the best trunks.",
           "kind": "place"
         },
         {
@@ -298,18 +334,30 @@ globalThis.CASE = {
           "to": "athens",
           "name": "Athens",
           "hours": 12,
-          "wrongLine": "Athens fits the Mediterranean, but traffic there keeps to the right."
+          "facts": [
+            "Steering wheels sit as in most of Europe",
+            "A short ride from warm Aegean beaches"
+          ],
+          "wrongLine": "Athens fits the warm swim, but traffic there keeps to the right."
         },
         {
           "to": "edinburgh",
           "name": "Edinburgh",
           "hours": 12,
-          "wrongLine": "Edinburgh fits driving on the left, but it looks onto the Firth of Forth, not the Mediterranean."
+          "facts": [
+            "Steering wheels sit on the right side",
+            "Its beach looks out on a chilly northern firth"
+          ],
+          "wrongLine": "Edinburgh fits driving on the left, but its water is the Firth of Forth, and nobody ever called that a bath."
         },
         {
           "to": "valletta",
           "name": "Valletta",
-          "hours": 7
+          "hours": 7,
+          "facts": [
+            "Steering wheels sit on the right side",
+            "A harbour in the warm Mediterranean"
+          ]
         }
       ],
       "learned": [

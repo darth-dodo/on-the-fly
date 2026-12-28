@@ -581,8 +581,9 @@
     const hours = oneWayHours(C, state, flight);
     return el("li", {},
       el("button", { ...costPreview(hours), disabled: tried, onclick: () => onFly(flight) },
-        el("b", {}, flight.name, flight.hint && el("small", {}, flight.hint)),
-        tried ? el("span", { class: "cost" }, "Ruled out") : costLabel(hours)));
+        el("b", {}, flight.name, flight.hint && el("small", {}, flight.hint)), // older cases have a hint or nothing
+        tried ? el("span", { class: "cost" }, "Ruled out") : costLabel(hours)),
+      flight.facts && el("ul", { class: "guide", "aria-label": "About " + flight.name }, flight.facts.map((fact) => el("li", {}, fact))));
   }
 
   function cityScreen() {

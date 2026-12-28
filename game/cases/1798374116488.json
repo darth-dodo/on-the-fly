@@ -64,13 +64,13 @@
         {
           "role": "hostel receptionist",
           "hours": 2,
-          "says": "They asked which side of the road to walk on, then asked again twice.",
+          "says": "They nodded to the portrait of Charles behind my desk. Said he is in charge there too, on paper, so they would feel at home.",
           "kind": "place"
         },
         {
           "role": "gift shop owner",
           "hours": 3,
-          "says": "They bought a small carved kiwi from my shop and asked whether it was a real bird.",
+          "says": "They asked if a carved wombat would survive lava. I said that nobody had ever brought one back to complain.",
           "kind": "place"
         },
         {
@@ -85,29 +85,45 @@
         {
           "to": "auckland",
           "name": "Auckland",
-          "hours": 7
+          "hours": 7,
+          "facts": [
+            "Shares its king with Britain",
+            "Built on a field of about fifty volcanoes"
+          ]
         },
         {
           "to": "portmoresby",
           "name": "Port Moresby",
           "hours": 12,
-          "wrongLine": "The left-hand traffic clue fits Port Moresby, but the kiwi clue does not, since the kiwi is a bird endemic to New Zealand."
+          "facts": [
+            "Shares its king with Britain",
+            "Built around a sheltered harbour"
+          ],
+          "wrongLine": "Port Moresby has the same king on paper, so the portrait fits. But all it has is a quiet harbour, and your wombat is quite safe here."
         },
         {
-          "to": "suva",
-          "name": "Suva",
+          "to": "catania",
+          "name": "Catania",
           "hours": 16,
-          "wrongLine": "The left-hand traffic clue fits Suva, but the kiwi clue does not, since the kiwi is a bird endemic to New Zealand."
+          "facts": [
+            "In a republic, with an elected president",
+            "Built below one of Europe's busiest volcanoes"
+          ],
+          "wrongLine": "Catania knows all about lava, so the wombat is in danger. But Italy sent its last king away long ago, and Charles is a tourist here."
         }
       ],
       "learned": [
         {
-          "fact": "New Zealand, like Australia, drives on the left, and so do Papua New Guinea and Fiji.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "Charles III is king of New Zealand and of Papua New Guinea, as well as of the United Kingdom.",
+          "url": "https://en.wikipedia.org/wiki/Commonwealth_realm"
         },
         {
-          "fact": "The kiwi is a flightless bird endemic to New Zealand.",
-          "url": "https://en.wikipedia.org/wiki/Kiwi_(bird)"
+          "fact": "The Auckland volcanic field has about fifty volcanoes, and the city is built on them.",
+          "url": "https://en.wikipedia.org/wiki/Auckland_volcanic_field"
+        },
+        {
+          "fact": "Catania lies at the foot of Mount Etna.",
+          "url": "https://en.wikipedia.org/wiki/Catania"
         }
       ]
     },
@@ -121,13 +137,13 @@
         {
           "role": "ferry ticket seller",
           "hours": 2,
-          "says": "They wanted a map of the Polynesian islands and asked whether the boat was crowded.",
+          "says": "They bought walking boots for a small island. I said mind you do not step off the end. They said it goes up, not along.",
           "kind": "place"
         },
         {
           "role": "stamp dealer",
           "hours": 3,
-          "says": "They bought a stamp book with 1962 printed on the cover and would not say why.",
+          "says": "They collect only from countries that run their own affairs, and send nobody a bill in Europe. I put half my albums away.",
           "kind": "place"
         },
         {
@@ -142,29 +158,49 @@
         {
           "to": "apia",
           "name": "Apia",
-          "hours": 8
+          "hours": 8,
+          "facts": [
+            "Steep green mountains rise behind it",
+            "Capital of an independent state"
+          ]
         },
         {
           "to": "nukualofa",
           "name": "Nuku'alofa",
           "hours": 14,
-          "wrongLine": "The Polynesia clue fits Nuku'alofa, but the 1962 clue does not, since Tonga regained its sovereignty in 1970."
+          "facts": [
+            "Flat and low, built of coral rock",
+            "Capital of an independent kingdom"
+          ],
+          "wrongLine": "Tonga runs its own affairs, so the stamps fit. But the island is flat, and your walking boots have nowhere to go."
         },
         {
           "to": "papeete",
           "name": "Papeete",
           "hours": 12,
-          "wrongLine": "The Polynesia clue fits Papeete, but the 1962 clue does not, since French Polynesia is an overseas collectivity of France, not an independent country."
+          "facts": [
+            "Steep green mountains rise behind it",
+            "Belongs to France, far away"
+          ],
+          "wrongLine": "Tahiti certainly goes up. But it belongs to France, and the stamp dealer would have put this album away."
         }
       ],
       "learned": [
         {
-          "fact": "Samoa is a Polynesian island country, shown on maps centred on Polynesia.",
-          "url": "https://en.wikipedia.org/wiki/Samoa"
+          "fact": "Apia lies on Upolu, a volcanic island, with Mount Vaea just south of the town.",
+          "url": "https://en.wikipedia.org/wiki/Apia"
         },
         {
           "fact": "Samoa became independent on 1 January 1962.",
           "url": "https://en.wikipedia.org/wiki/Samoa"
+        },
+        {
+          "fact": "Tongatapu, the island of Nuku'alofa, is flat and built of coral limestone.",
+          "url": "https://en.wikipedia.org/wiki/Tongatapu"
+        },
+        {
+          "fact": "French Polynesia is an overseas collectivity of France.",
+          "url": "https://en.wikipedia.org/wiki/French_Polynesia"
         }
       ]
     },
@@ -178,13 +214,13 @@
         {
           "role": "hotel cleaner",
           "hours": 2,
-          "says": "They packed slippers and asked whether guests had to leave their shoes at the door.",
+          "says": "They stood on my stepladder, hummed an anthem and bowed for a medal. Said that the next city has done this with real gold.",
           "kind": "place"
         },
         {
           "role": "money changer",
           "hours": 3,
-          "says": "They asked me to change their dollars into crisp yen notes, for the city they were flying to, and counted them twice.",
+          "says": "They practised picking up my coins with two pencils. Said the pair they use there comes from a tree, not from a forge.",
           "kind": "place"
         },
         {
@@ -199,29 +235,41 @@
         {
           "to": "tokyo",
           "name": "Tokyo",
-          "hours": 13
+          "hours": 13,
+          "facts": [
+            "Has hosted the summer Olympics",
+            "Chopsticks here are usually wooden"
+          ]
         },
         {
           "to": "seoul",
           "name": "Seoul",
           "hours": 22,
-          "wrongLine": "The shoe clue fits Seoul, but the yen clue does not, since South Korea uses the won."
+          "facts": [
+            "Has hosted the summer Olympics",
+            "Chopsticks here are usually steel"
+          ],
+          "wrongLine": "The podium is real enough: Seoul held the Olympics in 1988. But the chopsticks here are steel, and your peanuts are all over the floor."
         },
         {
           "to": "hanoi",
           "name": "Hanoi",
           "hours": 18,
-          "wrongLine": "The shoe clue fits Hanoi, but the yen clue does not, since Vietnam uses the dong."
+          "facts": [
+            "Known for its lakes and old trading streets",
+            "Chopsticks here are usually wooden"
+          ],
+          "wrongLine": "Wooden chopsticks, just as hoped. But Hanoi has never held the Olympics, so there is no podium to stand on."
         }
       ],
       "learned": [
         {
-          "fact": "In Japan, shoes are taken off in an entryway called the genkan before entering the house.",
-          "url": "https://en.wikipedia.org/wiki/Tradition_of_removing_shoes_in_home"
+          "fact": "Tokyo hosted the summer Olympics in 1964 and in 2021, and Seoul in 1988.",
+          "url": "https://en.wikipedia.org/wiki/Summer_Olympic_Games"
         },
         {
-          "fact": "The Japanese yen is the official currency of Japan.",
-          "url": "https://en.wikipedia.org/wiki/Japanese_yen"
+          "fact": "Chopsticks are usually wooden in Japan and Vietnam, and often metal in Korea.",
+          "url": "https://en.wikipedia.org/wiki/Chopsticks"
         }
       ]
     },
@@ -235,13 +283,13 @@
         {
           "role": "ice cream vendor",
           "hours": 2,
-          "says": "They asked for something cold and said their next stop never gets properly cold.",
+          "says": "They wanted to see a throne. I offered a folding chair and a vanilla cone, which is as grand as I get.",
           "kind": "place"
         },
         {
           "role": "music shop owner",
           "hours": 3,
-          "says": "They tried a small four-string instrument and asked whether it was invented on an island.",
+          "says": "They asked if one of our trains goes there. I said not unless it floats.",
           "kind": "place"
         },
         {
@@ -256,29 +304,41 @@
         {
           "to": "honolulu",
           "name": "Honolulu",
-          "hours": 8
+          "hours": 8,
+          "facts": [
+            "Has a palace that was built for its own kings",
+            "On an island in the middle of the Pacific"
+          ]
         },
         {
           "to": "manila",
           "name": "Manila",
           "hours": 12,
-          "wrongLine": "The weather clue fits Manila, but the ukulele clue does not, since the ukulele was developed in Hawaii."
+          "facts": [
+            "Ruled from Spain for over three centuries",
+            "On one of the seven thousand Philippine islands"
+          ],
+          "wrongLine": "No night train reaches Manila, so that fits. But it was ruled from Spain, and a local throne is not among the sights."
         },
         {
           "to": "bangkok",
           "name": "Bangkok",
           "hours": 14,
-          "wrongLine": "The weather clue fits Bangkok, but the ukulele clue does not, since the ukulele was developed in Hawaii."
+          "facts": [
+            "Has a palace that was built for its own kings",
+            "On a river, on the mainland of Asia"
+          ],
+          "wrongLine": "There is a palace with a throne here, and it is splendid. But Bangkok is on the mainland, and night trains arrive all the time."
         }
       ],
       "learned": [
         {
-          "fact": "Honolulu has a tropical climate with only slight seasons, and winter lows rarely fall far.",
-          "url": "https://en.wikipedia.org/wiki/Honolulu"
+          "fact": "Iolani Palace in Honolulu was the home of the kings and the last queen of Hawaii.",
+          "url": "https://en.wikipedia.org/wiki/%CA%BBIolani_Palace"
         },
         {
-          "fact": "The ukulele was developed in Hawaii in the 19th century.",
-          "url": "https://en.wikipedia.org/wiki/Ukulele"
+          "fact": "Honolulu is on the island of Oahu, in the Pacific Ocean.",
+          "url": "https://en.wikipedia.org/wiki/Honolulu"
         }
       ]
     },

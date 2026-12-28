@@ -85,17 +85,29 @@ globalThis.CASE = {
           "to": "reykjavik",
           "name": "Reykjavik",
           "hours": 16,
+          "facts": [
+            "Founded by one Viking settler beside a bay",
+            "Geothermal heat warms its open-air pools"
+          ],
           "wrongLine": "Plenty of hot water, and nobody has seen your thief in it. This city was never a set of towns facing each other across a river."
         },
         {
           "to": "budapest",
           "name": "Budapest",
-          "hours": 5
+          "hours": 5,
+          "facts": [
+            "Separate towns on both banks, united in 1873",
+            "Thermal springs feed its open-air baths"
+          ]
         },
         {
           "to": "prague",
           "name": "Prague",
           "hours": 8,
+          "facts": [
+            "Separate towns on both banks, united in 1784",
+            "Known for beer, spires and a medieval clock"
+          ],
           "wrongLine": "Old towns on both banks, joined into one: so far, so good. But there are no hot springs to sit in here, and no thief either."
         }
       ],
@@ -120,7 +132,7 @@ globalThis.CASE = {
           "role": "Antique map dealer",
           "hours": 3,
           "kind": "place",
-          "says": "I looked up their next stop in my grandfather's school atlas. Same dot, completely different name. He would have insisted the atlas was right."
+          "says": "I looked up their next stop in my grandfather's school atlas. Same dot, completely different word beside it. He would have insisted the atlas was right."
         },
         {
           "role": "Deli owner",
@@ -130,29 +142,41 @@ globalThis.CASE = {
           "says": "Bought a whole jar of pickles, then came back for the jar behind it. I respect that. I did not ask questions."
         },
         {
-          "role": "Tea merchant",
+          "role": "Crockery seller",
           "hours": 3,
           "kind": "place",
-          "says": "They wanted practice holding a hot little glass shaped like a pear. Black tea, they said, and refusing a second would be awkward."
+          "says": "They practised drinking something scalding with no handle to hold. Said it was for their next hosts, and that refusing a second one would be rude."
         }
       ],
       "flights": [
         {
           "to": "istanbul",
           "name": "Istanbul",
-          "hours": 6
+          "hours": 6,
+          "facts": [
+            "Long known abroad as Constantinople",
+            "Tea is poured into small pear-shaped glasses"
+          ]
         },
         {
           "to": "baku",
           "name": "Baku",
           "hours": 10,
-          "wrongLine": "The tea arrives in a pear-shaped glass, exactly as described. But old atlases already call this city Baku, and the trail is cold."
+          "facts": [
+            "Has carried the same Persian name for centuries",
+            "Tea is poured into small pear-shaped glasses"
+          ],
+          "wrongLine": "The tea arrives in a pear-shaped glass, too hot to hold, exactly as described. But old atlases already call this city Baku, and the trail is cold."
         },
         {
           "to": "oslo",
           "name": "Oslo",
           "hours": 16,
-          "wrongLine": "An old atlas would say Kristiania, so the name fits. Ask for tea in a pear-shaped glass, though, and you get a mug and a kind look."
+          "facts": [
+            "Renamed in 1925. Before that, Kristiania",
+            "Mugs of coffee, at any hour, are the habit"
+          ],
+          "wrongLine": "An old atlas would say Kristiania, so that fits. But the hot drink here is coffee, it comes in a mug with a handle, and nobody has seen your thief."
         }
       ],
       "learned": [
@@ -176,7 +200,7 @@ globalThis.CASE = {
           "role": "Retired train driver",
           "hours": 2,
           "kind": "place",
-          "says": "My sort of city, where they are going. In the 1890s it was a stop for railway builders and little else. The trains came first, then everybody else."
+          "says": "My sort of city, where they are going. First there was a hut for the people who built the line, and nothing else. Everybody else came later, by train."
         },
         {
           "role": "Cafe regular",
@@ -197,18 +221,30 @@ globalThis.CASE = {
           "to": "novosibirsk",
           "name": "Novosibirsk",
           "hours": 20,
+          "facts": [
+            "Began as a camp for railway bridge workers",
+            "Far north, with very short days in December"
+          ],
           "wrongLine": "A true railway town, born beside a bridge site in 1893. But this far north the sunrise moves by hours over the year, and your thief is elsewhere."
         },
         {
           "to": "kigali",
           "name": "Kigali",
           "hours": 22,
+          "facts": [
+            "Began as an official's home on a hill",
+            "Close to the equator, about 1,500 metres up"
+          ],
           "wrongLine": "High ground, steady sunrises, cool evenings: all correct. But this city began as an official's hilltop headquarters, not a railway stop."
         },
         {
           "to": "nairobi",
           "name": "Nairobi",
-          "hours": 11
+          "hours": 11,
+          "facts": [
+            "Began as a supply depot for railway workers",
+            "Close to the equator, about 1,800 metres up"
+          ]
         }
       ],
       "learned": [
@@ -257,17 +293,29 @@ globalThis.CASE = {
           "to": "copenhagen",
           "name": "Copenhagen",
           "hours": 24,
+          "facts": [
+            "Seat of Denmark's parliament and queen or king today",
+            "Some krone pieces are ring-shaped"
+          ],
           "wrongLine": "There is a hole in your change, just as promised. But this city is still very much a capital, and the thief is not in it."
         },
         {
           "to": "kyoto",
           "name": "Kyoto",
-          "hours": 20
+          "hours": 20,
+          "facts": [
+            "Emperors lived here for a thousand years, until 1869",
+            "The 5 and 50 yen pieces are ring-shaped"
+          ]
         },
         {
           "to": "turin",
           "name": "Turin",
           "hours": 24,
+          "facts": [
+            "Italy's king and parliament sat here until 1865",
+            "Pays in euros, which are solid discs"
+          ],
           "wrongLine": "It lost the title of capital in 1865, so the history fits. But the change here is in euros, and not one coin has a hole in it."
         }
       ],

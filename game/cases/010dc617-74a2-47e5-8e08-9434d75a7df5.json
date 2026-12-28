@@ -64,13 +64,13 @@
         {
           "role": "Music shop assistant",
           "hours": 3,
-          "says": "They asked me where to find old brass clocks and cameras. I sent them off with a shrug and a map.",
+          "says": "They wanted something that had already belonged to somebody else. I only sell new, so I gave them a shrug and a map.",
           "kind": "place"
         },
         {
           "role": "Tea seller",
           "hours": 2,
-          "says": "They wanted the slow train to the old part of the island and complained about the crowd on the platform.",
+          "says": "They asked if two people with bags can pass each other there. I said yes, if one of them breathes in.",
           "kind": "place"
         },
         {
@@ -86,30 +86,35 @@
           "to": "chorbazaar",
           "name": "Chor Bazaar",
           "hours": 9,
-          "hint": "A market known for second-hand goods since British times."
+          "facts": [
+            "Known for antiques, vintage goods and other finds",
+            "Squeezed into tight lanes full of stalls"
+          ]
         },
         {
           "to": "zaveribazaar",
           "name": "Zaveri Bazaar",
           "hours": 14,
-          "hint": "A jewellers' market in the old city centre.",
-          "wrongLine": "The island clue fits, but Zaveri Bazaar sells jewellery, not antiques, so the antiques clue rules it out."
+          "facts": [
+            "Jewellers sell gold and diamonds",
+            "Squeezed into tight lanes full of shops"
+          ],
+          "wrongLine": "The tight squeeze fits, but Zaveri Bazaar sells gold and diamonds, and nobody here wants to hear about previous owners."
         },
         {
-          "to": "narimanpoint",
-          "name": "Nariman Point",
+          "to": "florafountain",
+          "name": "Flora Fountain",
           "hours": 16,
-          "hint": "A business district on the sea in South Mumbai.",
-          "wrongLine": "The island clue fits, but Nariman Point is an office district, so the antiques clue rules it out."
+          "facts": [
+            "Booksellers offer used paperbacks on the pavement",
+            "A fountain where wide roads meet"
+          ],
+          "wrongLine": "Used books by the pile, so the previous owners fit. But the roads around the fountain are wide, and nobody has to breathe in."
         }
       ],
       "learned": [
         {
-          "fact": "Chor Bazaar is famous for antique and vintage items.",
-          "url": "https://en.wikipedia.org/wiki/Chor_Bazaar,_Mumbai"
-        },
-        {
-          "fact": "Its coordinates place it in the southern part of Mumbai's island city.",
+          "fact": "Chor Bazaar is one of the largest flea markets in India, famous for antique and vintage items.",
           "url": "https://en.wikipedia.org/wiki/Chor_Bazaar,_Mumbai"
         }
       ]
@@ -124,13 +129,13 @@
         {
           "role": "Antique stall owner",
           "hours": 3,
-          "says": "They kept asking about a road finished in the 1840s. I said that is older than my stall, which is saying something.",
+          "says": "They borrowed tall rubber boots. I said the mud there dried up in my great-grandfather's day, but they had read a very old book.",
           "kind": "place"
         },
         {
           "role": "Chai seller",
           "hours": 2,
-          "says": "They wanted the road that runs north from the old town, and they asked whether it was the long one.",
+          "says": "They said nobody goes there to stay. You only want to get to the other side. I said that is also how people treat my stall.",
           "kind": "place"
         },
         {
@@ -146,30 +151,35 @@
           "to": "mahimcauseway",
           "name": "Mahim Causeway",
           "hours": 10,
-          "hint": "A road link over a former tidal swamp near Bandra."
+          "facts": [
+            "Built in the 1840s on top of a swamp",
+            "Joins what used to be two islands"
+          ]
         },
         {
-          "to": "vileparle",
-          "name": "Vile Parle",
+          "to": "bandraworlisealink",
+          "name": "Bandra Worli Sea Link",
           "hours": 20,
-          "hint": "A northern suburb with a station on two lines.",
-          "wrongLine": "The north clue fits, but Vile Parle has no 1840s causeway, so the road clue rules it out."
+          "facts": [
+            "Hangs from cables high above a bay",
+            "Joins two parts of the city for cars"
+          ],
+          "wrongLine": "Everybody here only wants to get to the other side, so that fits. But the Sea Link hangs from cables above a bay, and it never stood on wet ground."
         },
         {
           "to": "mahalaxmi",
           "name": "Mahalaxmi Racecourse",
           "hours": 14,
-          "hint": "A northern district with a famous horse racing track.",
-          "wrongLine": "The north clue fits, but Mahalaxmi Racecourse is not a causeway, so the road clue rules it out."
+          "facts": [
+            "Laid out on what used to be a marsh",
+            "Horses run on its oval track in winter"
+          ],
+          "wrongLine": "The ground here was marsh once, so the boots fit. But people come to stay and watch the horses, not to get to the other side."
         }
       ],
       "learned": [
         {
-          "fact": "The Mahim Causeway was built between 1841 and 1846 to connect former islands.",
-          "url": "https://en.wikipedia.org/wiki/Mahim_Causeway"
-        },
-        {
-          "fact": "The causeway links South Mumbai with the northern and western suburbs.",
+          "fact": "The Mahim Causeway was built between 1841 and 1846 to connect former islands. Before that, a swamp made the journey between them dangerous.",
           "url": "https://en.wikipedia.org/wiki/Mahim_Causeway"
         }
       ]
@@ -184,13 +194,13 @@
         {
           "role": "Bus conductor",
           "hours": 3,
-          "says": "They got off near the stop where musicians play on Sundays and asked where the crowd was. I said come back on a Sunday.",
+          "says": "They wanted to walk beside the waves all evening and come home with clean shoes. I said I know just the stop.",
           "kind": "place"
         },
         {
           "role": "Fruit seller",
           "hours": 2,
-          "says": "They wanted the 1.2 kilometre walkway along the sea on the western coast. I said bring a jacket, the wind is strong.",
+          "says": "They bought one mango and a thick pen, to have something signed if anybody came out onto a balcony. I said they never look down.",
           "kind": "place"
         },
         {
@@ -206,30 +216,35 @@
           "to": "bandstand",
           "name": "Bandstand Promenade",
           "hours": 11,
-          "hint": "A seafront walkway in a northern suburb."
+          "facts": [
+            "A paved promenade by the sea, over a kilometre long",
+            "Film stars live in the houses along it"
+          ]
         },
         {
           "to": "versova",
           "name": "Versova",
           "hours": 14,
-          "hint": "A fishing village beach on the north-west coast.",
-          "wrongLine": "The sea clue fits, but Versova has no Sunday jam sessions on a promenade, so the music clue rules it out."
+          "facts": [
+            "A sandy beach where fishing boats land",
+            "Many film and television people live nearby"
+          ],
+          "wrongLine": "Plenty of famous neighbours, so the pen fits. But this is a sandy beach with fishing boats, and your shoes are ruined."
         },
         {
           "to": "worlisea",
           "name": "Worli Sea Face",
           "hours": 14,
-          "hint": "A seafront road on the south-west coast of the city.",
-          "wrongLine": "The sea clue fits, but Worli Sea Face has no Sunday jam sessions, so the music clue rules it out."
+          "facts": [
+            "A paved promenade by the sea",
+            "A cable bridge starts at one end"
+          ],
+          "wrongLine": "You can walk beside the waves here with clean shoes. But the view is of a bridge, not of anybody's famous balcony."
         }
       ],
       "learned": [
         {
           "fact": "The Bandstand Promenade is a 1.2 kilometre long walkway along the sea on the western coast of Mumbai.",
-          "url": "https://en.wikipedia.org/wiki/Bandstand_Promenade"
-        },
-        {
-          "fact": "Artist's Court on the Bandstand Promenade hosts public jam sessions on Sundays.",
           "url": "https://en.wikipedia.org/wiki/Bandstand_Promenade"
         }
       ]
@@ -244,13 +259,13 @@
         {
           "role": "Train ticket clerk",
           "hours": 2,
-          "says": "They asked for a platform on the Western or Harbour line, then said the sea was the real goal. I said they'd need a bus.",
+          "says": "They bought earplugs. Said that the pilots there come in so low, they can see what you have for breakfast. I said I only do trains, and also sleep badly.",
           "kind": "place"
         },
         {
-          "role": "Beach vendor",
+          "role": "Kite seller",
           "hours": 3,
-          "says": "They wanted the beach that runs five kilometres along the Arabian Sea. I said bring water.",
+          "says": "They bought a bucket and a spade, for professional reasons, and would not say which profession.",
           "kind": "place"
         },
         {
@@ -266,35 +281,40 @@
           "to": "juhu",
           "name": "Juhu",
           "hours": 8,
-          "hint": "An affluent north-western suburb with a wide shoreline."
+          "facts": [
+            "Small planes and helicopters use its airfield",
+            "Sandy shore, about five kilometres long"
+          ]
         },
         {
-          "to": "chembur",
-          "name": "Chembur",
+          "to": "girgaonchowpatty",
+          "name": "Girgaon Chowpatty",
           "hours": 16,
-          "hint": "An eastern suburb with a monorail line.",
-          "wrongLine": "The railway clue fits, but Chembur is not on the sea, so the shore clue rules it out."
+          "facts": [
+            "A grand curved drive ends here",
+            "Sandy shore in the south of the city"
+          ],
+          "wrongLine": "Good sand for a bucket and a spade. But nothing lands here except crows, so there are no pilots to wake you."
         },
         {
-          "to": "kurla",
-          "name": "Kurla",
+          "to": "vileparle",
+          "name": "Vile Parle",
           "hours": 14,
-          "hint": "A busy railway junction away from the coast.",
-          "wrongLine": "The railway clue fits, but Kurla is not on the Arabian Sea, so the five-kilometre beach clue rules it out."
+          "facts": [
+            "Planes land at the airport next door",
+            "Home of a famous biscuit factory for decades"
+          ],
+          "wrongLine": "The planes come in low here, so the pilots fit. But it is a suburb without a beach, and your spade gets odd looks."
         }
       ],
       "learned": [
         {
-          "fact": "Juhu's nearest railway stations are Santacruz, Andheri and Vile Parle on the Western and Harbour lines.",
-          "url": "https://en.wikipedia.org/wiki/Juhu"
+          "fact": "Juhu Aerodrome was India's first civil aviation airport. Today it is used by small aircraft and helicopters.",
+          "url": "https://en.wikipedia.org/wiki/Juhu_Aerodrome"
         },
         {
-          "fact": "Juhu Beach spreads across 5 kilometres along the Arabian Sea.",
+          "fact": "Juhu Beach stretches for about five kilometres along the Arabian Sea.",
           "url": "https://en.wikipedia.org/wiki/Juhu"
-        },
-        {
-          "fact": "Kurla railway station is one of the busiest on the central and harbour lines of the Mumbai suburban railway.",
-          "url": "https://en.wikipedia.org/wiki/Kurla"
         }
       ]
     },

@@ -69,7 +69,10 @@ def answers(c):
     return [
         {
             "givesAway": False,
-            "fits": {f["name"]: [True, f["to"] == following["id"]] for f in city["flights"]},
+            "fits": {
+                f["name"]: [f["facts"][0], f["facts"][1] if f["to"] == following["id"] else None]
+                for f in city["flights"]
+            },
         }
         for city, following in check_case.legs(c)
     ]
@@ -99,11 +102,15 @@ def test_odd_hours_become_a_usable_number(hours):
     assert 5 <= server.proposed(hours) <= 13
 
 
+def facts(c, leg, name):
+    return next(list(f["facts"]) for f in c["cities"][leg]["flights"] if f["name"] == name)
+
+
 def test_judge_passes_a_fair_case_and_catches_unfair_or_missing_answers(case):
     assert server.judge(case, answers(case)) == []
     two_fit, no_fit, hidden = answers(case), answers(case), answers(case)
-    two_fit[0]["fits"]["Havana"] = [True, True]
-    no_fit[1]["fits"]["Quebec City"] = [True, False]
+    two_fit[0]["fits"]["Havana"] = facts(case, 0, "Havana")
+    no_fit[1]["fits"]["Quebec City"][1] = None
     hidden[2]["givesAway"] = True
     for unfair in (two_fit, no_fit, hidden):
         assert len(server.judge(case, unfair)) == 1
@@ -111,9 +118,53 @@ def test_judge_passes_a_fair_case_and_catches_unfair_or_missing_answers(case):
         assert len(server.judge(case, nonsense)) >= 4
 
 
+@pytest.mark.parametrize(
+    ("name", "said", "problem"),
+    [
+        ("Havana", [None, None], "fits neither place clue"),
+        ("Havana", [True, None], "gave no answer for Havana that quotes its facts"),
+        ("Havana", ["Everybody knows it is hot", None], "that quotes its facts"),
+        ("Mexico City", [1, 1], "rest on the same fact"),
+    ],
+)
+def test_a_fit_counts_only_with_a_fact_from_the_screen(case, name, said, problem):
+    said = [facts(case, 0, name)[1] if fact == 1 and fact is not True else fact for fact in said]
+    solved = answers(case)
+    solved[0]["fits"][name] = said
+    [found] = server.judge(case, solved)
+    assert problem in found
+
+
+def test_a_quote_may_differ_in_case_and_full_stop_and_missing_knowledge_is_named(case):
+    solved = answers(case)
+    fit = solved[0]["fits"]["Mexico City"]
+    fit[0] = fit[0].upper() + "."
+    assert server.judge(case, solved) == []
+    fit[1] = None
+    solved[0]["outside"] = [None, "which line stops there"]
+    [found] = server.judge(case, solved)
+    assert "not on the screen: which line stops there" in found
+
+
+def test_the_solver_sees_what_the_player_sees_and_nothing_else(case, monkeypatch):
+    sent = []
+
+    def call(_url, body, *_):
+        sent.append(body["messages"][0]["content"])
+        return {"choices": [{"message": {"content": "[]"}}]}, {}
+
+    monkeypatch.setattr(server, "call", call)
+    assert server.solve(case) == []
+    for city, _ in server.legs(case):
+        for flight in city["flights"]:
+            assert all(fact in sent[0] for fact in flight["facts"])
+            assert flight.get("wrongLine", "-") not in sent[0]
+        assert all(entry["fact"] not in sent[0] for entry in city["learned"])
+
+
 def test_a_draft_reports_failed_rules_and_solver_problems_together(case, monkeypatch):
     two_fit = answers(case)
-    two_fit[0]["fits"]["Havana"] = [True, True]
+    two_fit[0]["fits"]["Havana"] = facts(case, 0, "Havana")
     monkeypatch.setattr(server, "solve", lambda _: two_fit)
     case["title"] = ""
     first, second = server.problems_with(case, {})
@@ -240,7 +291,7 @@ def test_a_repair_names_the_clue_that_failed():
     city, following = server.legs(GOOD)[0]
     right = next(f["name"] for f in city["flights"] if f["to"] == following["id"])
     kept, failed = [w["says"] for w in city["witnesses"] if w["kind"] == "place"]
-    said = {"fits": {f["name"]: [True, False] for f in city["flights"]}, "givesAway": False}
+    said = {"fits": {f["name"]: [f["facts"][0], None] for f in city["flights"]}, "givesAway": False}
     problem = next(p for p in server.judge(GOOD, [said]) if "right flight" in p)
     assert problem.startswith(f"{city['name']}: {right}")
     assert failed in problem

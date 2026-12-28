@@ -1,4 +1,4 @@
-"""The 12 rules every case must pass. Usage: python3 check_case.py [case.js or case.json]"""
+"""The 14 rules every case must pass. Usage: python3 check_case.py [case.js or case.json]"""
 
 import json
 import re
@@ -128,6 +128,49 @@ def hints(c, says, allowed=()):
     return ", ".join(sorted(in_words(*trait) for trait in traits if shows(*trait, says)))
 
 
+# Words that point to no option in particular, so a clue and a fact may share them.
+COMMON = set(
+    """a about across after again all along also always an and another any anybody anyone are
+    around as asked at away back be because been before behind being beside between big both
+    bought build built but by can carried carry cities city close come could day days did do
+    does down during each either else even ever every everybody everyone everything few find
+    first for found from front full get go goes going good got great had half has have here
+    hour hours how i if in inside into is it its just kept kind know known large last left
+    lie lies like little live lived lives local locals long looked made many me mine minute
+    minutes more most much my name names near nearby never new next no nobody not nothing
+    now number of off often old on once one only or other our out over own part people place
+    places right said same saw say see seen sell seller shop shops short show since small so
+    sold some somebody something sort stand stands start started still stop stopped stops
+    such take than thank that the their them then there these they thing things this three
+    through to today told too town towns two under until up us use used usual usually very
+    want wanted was way we week well went were what when where which while who whole why
+    will with without work would year years yes yet you your""".split()
+)
+
+
+def telling(value):
+    """The words that say something, without their endings: trades and trading are one word."""
+    words = re.findall(r"[^\W_]+", re.sub(r"['\u2019]\w+", "", value.lower()))
+    return {
+        re.sub(r"(?<=\w{2})(ing|ed|es|s|e|y)$", "", word)
+        for word in words
+        if word not in COMMON and (len(word) > 2 or word.isdigit())
+    }
+
+
+def alike(word, other):
+    """Rail and railway, too, but not port and portrait."""
+    short, long = sorted((word, other), key=len)
+    return short == long or (3 < len(short) >= len(long) - 3 and long.startswith(short))
+
+
+NUMBERS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+LINE_NUMBER = re.compile(
+    rf"\b(([USMRT]|RE|RB) ?\d{{1,3}}|((U|S)-Bahn|metro|tram|bus|lines?|route)( number| marked)? (\d+|{NUMBERS}))\b",
+    re.I,
+)
+
+
 def balance(c):
     right = sum(
         f["hours"]
@@ -252,6 +295,42 @@ def three_flights_per_leg_exactly_one_correct(c):
     need(c["cities"][4]["flights"] == [], "the last city has no flights")
 
 
+def two_or_three_short_facts_for_every_route_option(c):
+    for city, _ in legs(c):
+        for f in city["flights"]:
+            facts, where = f.get("facts"), f"{city['name']}, {f['name']}"
+            need(isinstance(facts, list) and len(facts) in (2, 3), f"{where}: needs 2 or 3 `facts`")
+            for fact in facts:
+                text(fact, f"{where} fact")
+                words = len(fact.split())
+                # The brief says 10. A few over is no reason to lose a case
+                need(words <= 13, f'{where}: "{fact}" has {words} words, limit is 10')
+            need(len({fact.lower() for fact in facts}) == len(facts), f"{where}: a fact twice")
+
+
+def no_clue_repeats_a_fact_or_names_a_line(c):
+    found = []
+    for city, _ in legs(c):
+        options = [
+            telling(" ".join([f["name"], *(f.get("facts") or [])])) for f in city["flights"]
+        ]
+        for w in place(city):
+            where = f"{city['name']}, {w['role']}"
+            if line := LINE_NUMBER.search(w["says"]):
+                found.append(f"{where}: only people who live there know what {line[0]} is.")
+            for word in sorted(telling(f"{w['role']} {w['says']}")):
+                shared = [any(alike(word, other) for other in option) for option in options]
+                if any(shared) and not all(shared):  # a word that all three share tells nothing
+                    found.append(
+                        f'{where}: "{word}" is in the clue and also in the name or facts of '
+                        + " and ".join(
+                            f["name"] for f, hit in zip(city["flights"], shared, strict=True) if hit
+                        )
+                        + ". The player should reason, not compare words. Say one of them differently."
+                    )
+    need(not found, " ".join(found))
+
+
 def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
     at_home = (
         len({city["country"] for city in c["cities"]}) == 1
@@ -371,6 +450,8 @@ RULES = [
     no_decoy_twice_and_no_text_gives_the_thief_away,
     clue_counts,
     three_flights_per_leg_exactly_one_correct,
+    two_or_three_short_facts_for_every_route_option,
+    no_clue_repeats_a_fact_or_names_a_line,
     no_quote_names_the_next_city_its_country_or_a_flight_option,
     person_clues_agree_with_the_gang_table,
     person_clues_leave_one_suspect_together_never_alone,

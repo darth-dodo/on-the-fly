@@ -17,7 +17,7 @@
         {
           "role": "Ticket clerk",
           "hours": 2,
-          "says": "They bought a ticket and asked whether the next stop takes euros. I said yes, and they looked disappointed in a very organised way.",
+          "says": "They asked if the coins from Paris and Rome would do at the next stop too. I said yes, and they looked disappointed in a very organised way.",
           "kind": "place"
         },
         {
@@ -38,19 +38,31 @@
         {
           "to": "lyon",
           "name": "Lyon",
-          "hours": 9
+          "hours": 9,
+          "facts": [
+            "Pays in euros",
+            "The Rhone and the Saone join here"
+          ]
         },
         {
           "to": "zurich",
           "name": "Zurich",
           "hours": 18,
-          "wrongLine": "The euro clue fits Lyon and Munich, but not Zurich, since Zurich uses the Swiss franc. The river clue fits Lyon and Zurich, but not Munich."
+          "facts": [
+            "Pays in Swiss francs",
+            "The Sihl and the Limmat join here"
+          ],
+          "wrongLine": "Two rivers meet in Zurich, so the spot on the map fits. But it pays in Swiss francs, and nobody wants your coins from Paris."
         },
         {
           "to": "munich",
           "name": "Munich",
           "hours": 14,
-          "wrongLine": "The euro clue fits Lyon and Munich, since Germany uses the euro. The river clue fits Lyon and Zurich, but not Munich, so Munich is the wrong stop."
+          "facts": [
+            "Pays in euros",
+            "Only the Isar flows through its centre"
+          ],
+          "wrongLine": "Your coins from Paris are welcome in Munich. But only one river flows through the centre, so the spot on the map is somewhere else."
         }
       ],
       "learned": [
@@ -86,13 +98,13 @@
         {
           "role": "Baker at the station",
           "hours": 3,
-          "says": "They bought a paper bag and asked if the next stop speaks French. I said it does, and they nodded like someone who had been told the weather.",
+          "says": "They practised saying bonjour the way I do. Badly. Said they would need it at the next stop as well. I sold them a bag to say it into.",
           "kind": "place"
         },
         {
           "role": "Newspaper seller",
           "hours": 2,
-          "says": "They asked whether the next city is one of the four main UN office sites. I said it is, and they looked pleased, which made me suspicious.",
+          "says": "They shook my hand for a camera that was not there, with a small flag between us. Next city does that for a living, they said.",
           "kind": "place"
         },
         {
@@ -107,19 +119,31 @@
         {
           "to": "geneva",
           "name": "Geneva",
-          "hours": 8
+          "hours": 8,
+          "facts": [
+            "French is the everyday language",
+            "The United Nations has a main office here"
+          ]
         },
         {
           "to": "vienna",
           "name": "Vienna",
           "hours": 14,
-          "wrongLine": "The UN office clue fits Geneva and Vienna, but the French clue does not fit Vienna. The French clue fits Geneva and Lausanne."
+          "facts": [
+            "German is the everyday language",
+            "The United Nations has a main office here"
+          ],
+          "wrongLine": "Hands are shaken for cameras here every day, so that fits. But Vienna says Guten Tag, and your bonjour is wasted."
         },
         {
           "to": "lausanne",
           "name": "Lausanne",
           "hours": 12,
-          "wrongLine": "The French clue fits Geneva and Lausanne, but Lausanne has no UN office, so it fails the UN office clue. Geneva fits both."
+          "facts": [
+            "French is the everyday language",
+            "Steep streets climb from the lake to a cathedral"
+          ],
+          "wrongLine": "Your bonjour works in Lausanne. But people here climb steep streets for a living, and nobody shakes hands over a small flag."
         }
       ],
       "learned": [
@@ -151,13 +175,13 @@
         {
           "role": "Tram conductor",
           "hours": 2,
-          "says": "They wanted a room with a lake view at their next stop and turned down anything else. I said that town has plenty, and they seemed pleased.",
+          "says": "They asked if my tram could go straight up a hill. Theirs can, they said, nose in the air. I took it personally.",
           "kind": "place"
         },
         {
           "role": "Coin counter",
           "hours": 3,
-          "says": "They paid for their tram ticket in coins and asked whether the next stop takes the franc. I said yes, and they counted the change twice.",
+          "says": "They paid in small coins for a wooden face with a big nose, and asked if one wears it before breakfast. I said that depends on the breakfast.",
           "kind": "place"
         },
         {
@@ -172,41 +196,49 @@
         {
           "to": "lucerne",
           "name": "Lucerne",
-          "hours": 11
+          "hours": 11,
+          "facts": [
+            "A funicular links it with a hotel high above",
+            "Known for its loud winter carnival"
+          ]
         },
         {
           "to": "como",
           "name": "Como",
           "hours": 14,
-          "wrongLine": "The lake clue fits Lucerne, Como and Konstanz, but Como uses the euro, so it fails the Swiss franc clue. Only Lucerne fits both."
+          "facts": [
+            "A funicular links it with a village high above",
+            "Known for making silk"
+          ],
+          "wrongLine": "The funicular in Como goes straight up, nose in the air. But the town is known for silk, not for wooden faces before breakfast."
         },
         {
           "to": "konstanz",
           "name": "Konstanz",
           "hours": 14,
-          "wrongLine": "The lake clue fits Lucerne, Como and Konstanz, but Konstanz uses the euro, so it fails the Swiss franc clue. Only Lucerne fits both."
+          "facts": [
+            "An old harbour town where the Rhine leaves the lake",
+            "Known for its loud winter carnival"
+          ],
+          "wrongLine": "Konstanz wears wooden faces at carnival, so that fits. But nothing here goes straight up a hill, not even the prices."
         }
       ],
       "learned": [
         {
-          "fact": "Lake Como lies in Lombardy, Italy, and is the third-largest lake in Italy.",
-          "url": "https://en.wikipedia.org/wiki/Lake_Como"
+          "fact": "The Guetsch funicular climbs from Lucerne to a hotel above the town.",
+          "url": "https://de.wikipedia.org/wiki/G%C3%BCtschbahn"
         },
         {
-          "fact": "Konstanz lies on Upper Lake Constance in Germany.",
-          "url": "https://en.wikipedia.org/wiki/Konstanz"
+          "fact": "The Lucerne Carnival starts at five in the morning, with masks, drums and brass bands.",
+          "url": "https://en.wikipedia.org/wiki/Lucerne_Carnival"
         },
         {
-          "fact": "Lucerne is a city in central Switzerland.",
-          "url": "https://en.wikipedia.org/wiki/Lucerne"
+          "fact": "The Como to Brunate funicular links Como with a village above the lake.",
+          "url": "https://en.wikipedia.org/wiki/Como%E2%80%93Brunate_funicular"
         },
         {
-          "fact": "The Swiss franc is the currency of Switzerland.",
-          "url": "https://en.wikipedia.org/wiki/Swiss_franc"
-        },
-        {
-          "fact": "Lucerne lies on the shore of Lake Lucerne.",
-          "url": "https://en.wikipedia.org/wiki/Lake_Lucerne"
+          "fact": "Como is known for its silk industry.",
+          "url": "https://en.wikipedia.org/wiki/Como"
         }
       ]
     },
@@ -220,7 +252,7 @@
         {
           "role": "Hotel clerk",
           "hours": 3,
-          "says": "They had me book them a room in the old town of their next stop, with a second key. I said one key per room, and they seemed to find that reassuring.",
+          "says": "They had me book a room with a window full of mountain. I said that costs extra there too, and they nodded like someone who has seen the bill.",
           "kind": "place"
         },
         {
@@ -233,7 +265,7 @@
         {
           "role": "Taxi driver",
           "hours": 4,
-          "says": "They asked which river runs through the next stop, and whether it is the Salzach. I said it is, and they seemed pleased to have guessed right.",
+          "says": "They asked if one can walk abroad for breakfast there and be back before checkout. I said take a coat, and pay first.",
           "kind": "place"
         }
       ],
@@ -241,49 +273,49 @@
         {
           "to": "salzburg",
           "name": "Salzburg",
-          "hours": 10
+          "hours": 10,
+          "facts": [
+            "Lies at the foot of the Alps",
+            "The German border runs along its edge"
+          ]
         },
         {
           "to": "innsbruck",
           "name": "Innsbruck",
           "hours": 14,
-          "wrongLine": "The old town clue fits Salzburg, Innsbruck and Basel, but Innsbruck is on the River Inn, not the Salzach, so it fails the river clue. Only Salzburg fits both."
+          "facts": [
+            "Lies in a deep valley in the Alps",
+            "Hosted the winter Olympics twice"
+          ],
+          "wrongLine": "Innsbruck gives you a window full of mountain, with ski jumps. But nobody walks abroad from here for breakfast."
         },
         {
           "to": "basel",
           "name": "Basel",
           "hours": 12,
-          "wrongLine": "The old town clue fits Salzburg, Innsbruck and Basel, but Basel is on the Rhine, not the Salzach, so it fails the river clue. Only Salzburg fits both."
+          "facts": [
+            "Lies on the Rhine, with a big chemical industry",
+            "The French and German borders meet here"
+          ],
+          "wrongLine": "From Basel you can have breakfast in two other countries. But the window is full of river and factories, not mountain."
         }
       ],
       "learned": [
         {
-          "fact": "Salzburg has a historic centre, the Altstadt, known for its Baroque architecture.",
+          "fact": "Salzburg lies at the northern edge of the Alps, on the Salzach River.",
           "url": "https://en.wikipedia.org/wiki/Salzburg"
         },
         {
-          "fact": "Innsbruck has an Old Town, called the Altstadt.",
-          "url": "https://en.wikipedia.org/wiki/Innsbruck"
-        },
-        {
-          "fact": "Basel has an Old Town, the Altstadt, that is part of its heritage sites.",
-          "url": "https://en.wikipedia.org/wiki/Basel"
-        },
-        {
-          "fact": "Salzburg lies on the Salzach River at the foot of the Alps.",
+          "fact": "Salzburg lies on the border with Germany. The Bavarian town of Freilassing is next to it.",
           "url": "https://en.wikipedia.org/wiki/Salzburg"
         },
         {
-          "fact": "Innsbruck is located on the River Inn.",
-          "url": "https://en.wikipedia.org/wiki/Innsbruck"
-        },
-        {
-          "fact": "Basel is a city on the river Rhine.",
+          "fact": "Basel is where the Swiss, French and German borders meet.",
           "url": "https://en.wikipedia.org/wiki/Basel"
         },
         {
-          "fact": "Lucerne is a city in central Switzerland.",
-          "url": "https://en.wikipedia.org/wiki/Lucerne"
+          "fact": "Innsbruck hosted the winter Olympics in 1964 and 1976.",
+          "url": "https://en.wikipedia.org/wiki/Innsbruck"
         }
       ]
     },

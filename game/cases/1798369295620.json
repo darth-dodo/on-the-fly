@@ -64,13 +64,13 @@
         {
           "role": "Currency exchange clerk",
           "hours": 4,
-          "says": "My cousin moved to the next stop on the route, and she says English is one of the official languages there. Her forms come in English too.",
+          "says": "My cousin moved there from Liverpool and never had to open a phrase book. Even the tax forms made sense, she says, which seems wrong.",
           "kind": "place"
         },
         {
           "role": "Ferry ticket seller",
           "hours": 3,
-          "says": "My sister lives over there and says the clocks never change, and they run on Greenwich time all year.",
+          "says": "They set their watch to London on a January morning and said that they would not touch it again all year. I admire a person with a plan.",
           "kind": "place"
         },
         {
@@ -85,18 +85,30 @@
         {
           "to": "accra",
           "name": "Accra",
-          "hours": 7
+          "hours": 7,
+          "facts": [
+            "English is the official language",
+            "Keeps Greenwich time, summer and winter"
+          ]
         },
         {
           "to": "lagos",
           "name": "Lagos",
           "hours": 12,
+          "facts": [
+            "English is the official language",
+            "Always one hour ahead of Greenwich"
+          ],
           "wrongLine": "Lagos fits the English clue, but it keeps West Africa Time, an hour ahead of Greenwich, so the clock clue rules it out."
         },
         {
           "to": "dakar",
           "name": "Dakar",
           "hours": 20,
+          "facts": [
+            "French is the official language",
+            "Keeps Greenwich time, summer and winter"
+          ],
           "wrongLine": "Dakar keeps Greenwich time, but French is its official language, so the English clue rules it out."
         }
       ],
@@ -129,13 +141,13 @@
         {
           "role": "Night porter",
           "hours": 3,
-          "says": "My friend down there says English is one of the official languages, so he never needed a translator.",
+          "says": "They asked for a corkscrew and a map of the hills. One of those is usually enough.",
           "kind": "place"
         },
         {
           "role": "Dockside cook",
           "hours": 4,
-          "says": "It lies in the southern hemisphere, so its summer arrives while ours is deep winter.",
+          "says": "They packed swimming things for a Christmas on the beach, and asked me to keep the turkey light.",
           "kind": "place"
         },
         {
@@ -150,37 +162,45 @@
         {
           "to": "capetown",
           "name": "Cape Town",
-          "hours": 10
+          "hours": 10,
+          "facts": [
+            "Famous vineyards lie close by",
+            "Midsummer falls in December"
+          ]
         },
         {
-          "to": "lagos",
-          "name": "Lagos",
+          "to": "bordeaux",
+          "name": "Bordeaux",
           "hours": 18,
-          "wrongLine": "Lagos fits the English clue, but it lies north of the equator, so the southern hemisphere clue rules it out."
+          "facts": [
+            "Famous vineyards lie all around",
+            "Midsummer falls in June"
+          ],
+          "wrongLine": "Bordeaux fits the corkscrew, but its Christmas is a winter one, so the swimming things stay in the bag."
         },
         {
           "to": "luanda",
           "name": "Luanda",
           "hours": 16,
-          "wrongLine": "Luanda lies in the southern hemisphere, but Portuguese is its official language, so the English clue rules it out."
+          "facts": [
+            "Grew rich on offshore oil",
+            "Midsummer falls in December"
+          ],
+          "wrongLine": "Luanda has a hot Christmas, so the swimming things fit. But it lives on oil, not on vineyards, and nobody needs your corkscrew."
         }
       ],
       "learned": [
         {
-          "fact": "English is one of the official languages of South Africa.",
-          "url": "https://en.wikipedia.org/wiki/South_Africa"
+          "fact": "Cape Town lies in the southern hemisphere, with warm, dry summers from December to March.",
+          "url": "https://en.wikipedia.org/wiki/Cape_Town"
         },
         {
-          "fact": "South Africa lies in the Southern Hemisphere.",
-          "url": "https://en.wikipedia.org/wiki/South_Africa"
+          "fact": "The Cape Winelands lie just inland of Cape Town.",
+          "url": "https://en.wikipedia.org/wiki/Western_Cape_wine"
         },
         {
-          "fact": "Angola's official language is Portuguese, and it has a coast on the Atlantic Ocean.",
-          "url": "https://en.wikipedia.org/wiki/Angola"
-        },
-        {
-          "fact": "Nigeria borders the Gulf of Guinea and lies north of the equator.",
-          "url": "https://en.wikipedia.org/wiki/Nigeria"
+          "fact": "Luanda lies south of the equator, and Angola lives largely on oil.",
+          "url": "https://en.wikipedia.org/wiki/Luanda"
         }
       ]
     },
@@ -194,13 +214,13 @@
         {
           "role": "Hotel receptionist",
           "hours": 4,
-          "says": "Their parliament works in English, which my cousin found very reassuring on her first trip.",
+          "says": "They asked if the whole town would be lit up for Diwali. I said I only know about our candles, and those are for power cuts.",
           "kind": "place"
         },
         {
           "role": "Fisherman",
           "hours": 3,
-          "says": "The coast there looks out on the Indian Ocean, so the boats never see the Atlantic.",
+          "says": "They wanted my spare nets, and asked if anybody there needs a hand on a boat. I said somebody always needs a hand on a boat.",
           "kind": "place"
         },
         {
@@ -215,37 +235,45 @@
         {
           "to": "portlouis",
           "name": "Port Louis",
-          "hours": 8
+          "hours": 8,
+          "facts": [
+            "Hinduism is the country's most common religion",
+            "A busy harbour on a tropical ocean"
+          ]
         },
         {
-          "to": "windhoek",
-          "name": "Windhoek",
+          "to": "kathmandu",
+          "name": "Kathmandu",
           "hours": 14,
-          "wrongLine": "Windhoek fits the English clue, but its coast faces the Atlantic, so the Indian Ocean clue rules it out."
+          "facts": [
+            "Hinduism is the country's most common religion",
+            "In a high valley, far from any coast"
+          ],
+          "wrongLine": "Kathmandu lights up for Diwali, or Tihar as they say there. But it lies in a high valley, and the nearest sea is a country away."
         },
         {
           "to": "maputo",
           "name": "Maputo",
           "hours": 20,
-          "wrongLine": "Maputo faces the Indian Ocean, but Portuguese is its official language, so the English clue rules it out."
+          "facts": [
+            "Christianity is the country's most common religion",
+            "A busy harbour on a tropical ocean"
+          ],
+          "wrongLine": "Maputo has the harbour and the boats. But most people here keep Christmas, not Diwali, and the thief did not wait for either."
         }
       ],
       "learned": [
         {
-          "fact": "Mauritius's parliament works in English.",
+          "fact": "Hinduism is the most common religion in Mauritius, followed by about half of the population.",
           "url": "https://en.wikipedia.org/wiki/Mauritius"
         },
         {
-          "fact": "Mauritius is an island nation in the Indian Ocean.",
-          "url": "https://en.wikipedia.org/wiki/Mauritius"
+          "fact": "Port Louis is the capital of Mauritius and has its main harbour.",
+          "url": "https://en.wikipedia.org/wiki/Port_Louis"
         },
         {
-          "fact": "English is the official language of Namibia, and its coast faces the Atlantic Ocean.",
-          "url": "https://en.wikipedia.org/wiki/Namibia"
-        },
-        {
-          "fact": "Mozambique's official language is Portuguese, and it has a coast on the Indian Ocean.",
-          "url": "https://en.wikipedia.org/wiki/Mozambique"
+          "fact": "Most people in Nepal are Hindu. Kathmandu lies in a valley about 1,400 metres above the sea.",
+          "url": "https://en.wikipedia.org/wiki/Kathmandu"
         }
       ]
     },
@@ -259,13 +287,13 @@
         {
           "role": "Street vendor",
           "hours": 3,
-          "says": "Shops there take rupees, and nobody blinks when I count my change in coins.",
+          "says": "They bought my biggest umbrella and asked if I had a bigger one. I have a tent. They thought about it.",
           "kind": "place"
         },
         {
           "role": "Museum guard",
           "hours": 4,
-          "says": "It sits on the Asian continent, and its harbour looks out over the Arabian Sea.",
+          "says": "They wanted to disappear in a crowd of strangers. Here I have met them four times since lunch, and I was not even looking.",
           "kind": "place"
         },
         {
@@ -280,37 +308,45 @@
         {
           "to": "mumbai",
           "name": "Mumbai",
-          "hours": 7
+          "hours": 7,
+          "facts": [
+            "Heavy monsoon rain from June to September",
+            "Home to more than twelve million people"
+          ]
         },
         {
           "to": "victoria",
           "name": "Victoria",
           "hours": 22,
-          "wrongLine": "Victoria uses rupees, but it sits on islands in the Indian Ocean rather than the Asian continent, so the Asia clue rules it out."
+          "facts": [
+            "Tropical, with heavy rain in most months",
+            "Home to fewer than thirty thousand people"
+          ],
+          "wrongLine": "The umbrella was a good idea in Victoria. But it is one of the smallest capitals in the world, and by noon the strangers know your name."
         },
         {
           "to": "muscat",
           "name": "Muscat",
           "hours": 10,
-          "wrongLine": "Muscat is in Asia, but Oman uses the rial, so the rupee clue rules it out."
+          "facts": [
+            "Desert climate, with almost no rain",
+            "Home to more than a million people"
+          ],
+          "wrongLine": "Muscat is big enough to get lost in. But the last serious rain is a story people tell, and the umbrella is for the sun."
         }
       ],
       "learned": [
         {
-          "fact": "India uses the rupee as its currency.",
-          "url": "https://en.wikipedia.org/wiki/India"
+          "fact": "Mumbai gets nearly all of its rain in the monsoon, from June to September.",
+          "url": "https://en.wikipedia.org/wiki/Mumbai"
         },
         {
-          "fact": "India is in South Asia, and its western coast faces the Arabian Sea.",
-          "url": "https://en.wikipedia.org/wiki/India"
+          "fact": "Mumbai had more than twelve million people at the 2011 census.",
+          "url": "https://en.wikipedia.org/wiki/Mumbai"
         },
         {
-          "fact": "Seychelles uses the rupee, and its capital is Victoria.",
-          "url": "https://en.wikipedia.org/wiki/Seychelles"
-        },
-        {
-          "fact": "Oman uses the rial and lies in Asia.",
-          "url": "https://en.wikipedia.org/wiki/Oman"
+          "fact": "Victoria, the capital of Seychelles, had about 26,000 people in 2010.",
+          "url": "https://en.wikipedia.org/wiki/Victoria,_Seychelles"
         }
       ]
     },

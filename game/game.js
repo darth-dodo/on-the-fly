@@ -409,7 +409,7 @@
           el("a", { href: addressOf(keyOf(one)) },
             picture("card-" + one.cities[0].id, ""),
             el("h2", {}, one.title),
-            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country),
+            el("p", {}, unit(one) === 60 ? "Five days " + (PLACES[one.order?.place] ? "across " + PLACES[one.order.place] : "around the world") + ", from " + one.cities[0].name : "One day in " + one.cities[0].country),
             rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one))))))),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },
@@ -440,8 +440,14 @@
     await copy(currentTarget, text + " " + url);
   }
 
+  // The names in the menu of story.html
+  const PLACES = {
+    africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
+    berlin: "Berlin", mumbai: "Mumbai",
+  };
+
   function yourCase(job) {
-    const place = { mumbai: "Mumbai", berlin: "Berlin" }[job.place] || "Worldwide";
+    const place = PLACES[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
     const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, ": " + name));
     const [status, ...actions] = {

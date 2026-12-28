@@ -60,14 +60,33 @@ SOLVER = os.environ.get("SOLVER_MODEL", "openai/gpt-6-luna")
 REPAIRER = os.environ.get("REPAIR_MODEL", "anthropic/claude-sonnet-5.6")
 TRIES = 300_000  # random sets of flight hours to try, about 1.5 seconds
 
+
+def theme_file(name):
+    return json.loads((HERE.parent / f"themes/{name}.json").read_text(encoding="utf-8"))
+
+
+REAL_COUNTRY = "If the country of a place is not in the list, choose another place. Never write a different country for it."
+
+
+def continent(name, countries):
+    brief = (
+        f"The whole chase stays in {name}: five cities in at least four countries, and every decoy is in {name} too. "
+        f"Each city must itself lie in {name}, not only another part of its country. Never five places inside one city.\n"
+        f"- `country` is always exactly one of these names: {', '.join(countries)}.\n"
+        "- Give every entry of `flights` a `country` from this list as well.\n"
+        f"- {REAL_COUNTRY}\n"
+        "- The game makes every trip 5 to 13 hours long. So choose cities far apart, not neighbours, "
+        "and write no line or fact that says how long a trip takes."
+    )
+    return {"name": name, "countries": countries, "brief": brief}
+
+
 # Everything a visitor can choose. Fixed lists, because free text would let strangers write instructions for nod.
-# A theme file holds a brief for nod and fixed fields the game sets itself.
+# A theme file holds a brief for nod and fixed fields the game sets itself. The continents share one file and one brief.
 PLACES = {
     "world": {},
-    **{
-        name: json.loads((HERE.parent / f"themes/{name}.json").read_text(encoding="utf-8"))
-        for name in ("mumbai", "berlin")
-    },
+    **{place_id: continent(**one) for place_id, one in theme_file("continents").items()},
+    **{name: theme_file(name) for name in ("mumbai", "berlin")},
 }
 LOOT = {
     "any": "",
@@ -949,7 +968,49 @@ def listed(c):
     return c.get("order", {}).get("who") != "link"
 
 
-COUNTRIES = 3  # at least, in a worldwide case. The brief asks for four
+COUNTRIES = 3  # at least, unless the chase stays in one city. The brief asks for four
+
+
+# Other names of the countries in themes/continents.json. Only for this comparison: the story keeps the name
+# nod wrote, because no clue may say it
+SPELLED = {
+    "USA": "United States",
+    "United States of America": "United States",
+    "UK": "United Kingdom",
+    "England": "United Kingdom",
+    "Scotland": "United Kingdom",
+    "Wales": "United Kingdom",
+    "Northern Ireland": "United Kingdom",
+    "Czech Republic": "Czechia",
+    "Türkiye": "Turkey",
+    "Côte d'Ivoire": "Ivory Coast",
+    "Cabo Verde": "Cape Verde",
+    "Federated States of Micronesia": "Micronesia",
+    "The Bahamas": "Bahamas",
+    "The Netherlands": "Netherlands",
+}
+
+
+def off_the_continent(c, theme):
+    """The stops and wrong routes outside it. A wrong route counts too, or the continent would give it away."""
+    route = {city["id"] for city in c["cities"]}
+    wrong = [f for city in c["cities"] for f in city["flights"] if f["to"] not in route]
+    outside = [
+        f"{one.get('name')} ({one.get('country') or 'no `country`'})"
+        for one in [*c["cities"], *wrong]
+        if SPELLED.get(str(one.get("country")).replace("\u2019", "'"), one.get("country"))
+        not in theme["countries"]
+    ]
+    if not outside:
+        return []
+    return [
+        Problem(
+            f"The player asked for a chase inside {theme['name']}: these places are outside it, or their `country` is "
+            f"missing or spelled differently: {', '.join(outside)}. Replace each place that is not in {theme['name']} "
+            "with one that is. For the others, write the `country`, also in `flights`, exactly as in this list: "
+            f"{', '.join(theme['countries'])}. {REAL_COUNTRY}"
+        )
+    ]
 
 
 def problems_with(c, theme, plan=None):
@@ -976,11 +1037,12 @@ def problems_with(c, theme, plan=None):
 def verdict(c, theme, strayed=()):
     """What the rules and the solver say about a draft that is ready to play. Changes nothing in it."""
     failed = [*strayed, *failures(c)]
-    if not theme and len({str(city.get("country")) for city in c["cities"]}) < COUNTRIES:
+    if "countries" in theme:
+        failed += off_the_continent(c, theme)
+    if "set" not in theme and len({str(city.get("country")) for city in c["cities"]}) < COUNTRIES:
+        where = f"inside {theme['name']}" if theme else "around the world"
         failed.append(
-            Problem(
-                f"The player asked for a chase around the world: use at least {COUNTRIES} countries."
-            )
+            Problem(f"The player asked for a chase {where}: use at least {COUNTRIES} countries.")
         )
     at("solve")
     # nod gets few repairs, so it needs the solver's problems together with the failed rules.

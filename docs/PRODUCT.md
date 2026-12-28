@@ -44,7 +44,7 @@ The game is free and has no accounts. These pages have a light and a dark mode, 
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
 6. **See how it ended.** You win, name the wrong person or run out of time. The ending shows the real facts behind the clues, with sources, for the part of the route you solved.
 
-A chase can cross the world in five days, or one city in a single day.
+A chase can cross the world or one continent in five days, or one city in a single day. On a continent, the wrong routes stay there too, so the continent never gives the answer away.
 
 ### Time
 
@@ -91,7 +91,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
    | Question | Answers |
    |---|---|
-   | Where? | Worldwide, Mumbai, Berlin |
+   | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), Mumbai, Berlin |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |

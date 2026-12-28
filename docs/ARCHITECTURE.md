@@ -136,7 +136,7 @@ Why it works this way:
 - **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair before nod starts. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and the thief is never the last one. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
 - **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice. Its chat merges messages that arrive together, so briefs go in one at a time.
-- **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times, as near to nod's as the rules allow. `tidy` fixes harmless slips, such as a hyphen in an id. The few repairs are then spent on clues.
+- **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times, as near to nod's as the rules allow. A trip is always 5 to 13 hours one way, so short hops on one continent take longer in the game than in life. nod is asked for cities far apart. `tidy` fixes harmless slips, such as a hyphen in an id. The few repairs are then spent on clues.
 - **Rules and solver report together.** `problems_with` collects both lists, because there are only two repairs. The solver is skipped when the draft has no usable shape or times. Each problem is a sentence for nod that also carries data for our code (`Problem`): the place clues whose words cause it, and its kind where code decides differently.
 - **A bad clue does not need an agent.** If every problem is about the words of place clues, `rewrite` asks a model once, with the legs, their facts and the objections, but without web access. Code takes over only the new words of those clues, and a new role only where a word of the role is what clashes, so the facts on the board and the sources in `learned` stay as they were. That a new clue claims nothing beyond those facts is not checked by code: the prompt demands it, and the solver only counts a clue that leads to a fact on the board. Each new text is checked on its own (`slips`). What is missing or breaks a coded rule gets one second try, with the objections, and the rest is kept. If that fails too, nod repairs the draft instead, in the same round and from its own file. Refused texts are in the server's log, so we can learn from them. The model may also answer that no words can save a leg. Then nod gets the draft at once, and is told that this leg needs another wrong route or other facts.
 - **Two repairs in all** (`REPAIRS`), whoever makes them, so a case never gets endless tries. A small repair counts as soon as the solver sees it. If the solver then still objects, nod makes the next one and is told the new words, because its own file still has the old ones.
@@ -245,6 +245,7 @@ classDiagram
         name : text
         hours : number
         wrongLine? : decoys only
+        country? : in new cases, checked on one continent only
         facts : 2 or 3 texts
         hint? : older cases
     }
@@ -276,6 +277,7 @@ classDiagram
 - **Decoys.** Their `hours` cover the trip there and back. The page shows half, or the right route would stand out.
 - **Set by the server:** `id`, `made`, `order`, `twist`, `lie` and the suspects. Whatever nod writes there is replaced or dropped.
 - **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
+- **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the name of each continent and the countries that count. The list leaves out countries that are hard to reach or research and places whose status is in dispute. It also leaves out Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 - `/api/job/<id>` adds `ahead`, the number of cases in front, and leaves out `plan`, which is the solution.
@@ -427,7 +429,8 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - Each of the first four places has at least one fact with an https source.
 - No decoy is used twice, and none is a stop of the same case.
-- A worldwide case uses at least three countries. nod is asked for four.
+- A worldwide case, or one on a continent, uses at least three countries. nod is asked for four.
+- On a continent, the `country` of every stop and every decoy is on that continent's list (`off_the_continent`). Code compares names only, and knows other names of a country, such as USA (`SPELLED`). That a city of Turkey lies on the right side of the Bosphorus is asked of nod and not checked.
 
 **The thief**
 

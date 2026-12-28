@@ -2115,6 +2115,107 @@ def test_a_worldwide_case_stays_worldwide(monkeypatch):
     assert "at least four countries" not in server.write_brief("1", in_berlin, [GOOD], PLAN)
 
 
+CONTINENTS = ("africa", "asia", "europe", "north-america", "oceania", "south-america")
+IN_EUROPE = ["Portugal", "Spain", "France", "Italy", "Malta"]
+
+
+def test_the_places_are_the_ones_the_page_offers():
+    assert set(server.PLACES) == {"world", "mumbai", "berlin", *CONTINENTS}
+
+
+@pytest.fixture
+def european(case, monkeypatch):
+    """A pretend European chase: only the countries count."""
+    monkeypatch.setattr(server, "solve", answers)
+    for city, country in zip(case["cities"], IN_EUROPE, strict=True):
+        city["country"] = country
+    for f in wrong_routes(case):
+        f["country"] = "Greece"
+    return case
+
+
+def wrong_routes(c):
+    return [
+        f
+        for city, following in check_case.legs(c)
+        for f in city["flights"]
+        if f["to"] != following["id"]
+    ]
+
+
+def test_a_chase_on_one_continent_passes(european):
+    assert server.problems_with(european, server.PLACES["europe"]) == []
+
+
+@pytest.mark.parametrize("country", ["Egypt", "europe", None, ["Spain"]])
+def test_a_wrong_route_off_the_continent_goes_back_to_nod(european, country):
+    route = wrong_routes(european)[2]
+    route["country"] = country
+    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    assert route["name"] in problem
+    assert "inside Europe" in problem
+    assert "Portugal" in problem  # the list, so that nod can choose from it
+    assert server.rewrite(european, [problem])[0] is None  # no new words can put it right
+    assert records.kind(problem) == "The player asked for a chase inside Europe"
+
+
+def test_another_name_of_a_country_costs_no_repair(european):
+    european["cities"][1]["country"] = "The Netherlands"
+    wrong_routes(european)[0]["country"] = "Czech Republic"
+    assert server.problems_with(european, server.PLACES["europe"]) == []
+    assert european["cities"][1]["country"] == "The Netherlands"  # no clue may say this name
+    ivory = {"cities": [{"id": "man", "country": "Côte d\u2019Ivoire", "flights": []}]}
+    assert server.off_the_continent(ivory, server.PLACES["africa"]) == []
+    listed = {name for one in CONTINENTS for name in server.PLACES[one]["countries"]}
+    assert set(server.SPELLED.values()) <= listed
+    assert not set(server.SPELLED) & listed
+
+
+def test_nod_is_never_pushed_to_write_a_wrong_country(european):
+    wrong_routes(european)[0]["country"] = "Kosovo"
+    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    brief = server.write_brief("1", {**ORDER, "place": "europe"}, [GOOD], PLAN)
+    assert server.REAL_COUNTRY in problem
+    assert server.REAL_COUNTRY in brief
+
+
+def test_a_stop_off_the_continent_is_named_once(european):
+    european["cities"][1]["country"] = "Mexico"
+    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    assert problem.count(european["cities"][1]["name"]) == 1
+    assert "(Mexico)" in problem
+
+
+def test_a_continent_is_more_than_one_or_two_countries(european):
+    for city in european["cities"]:
+        city["country"] = "Spain"
+    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    assert "at least 3 countries" in problem
+
+
+@pytest.mark.parametrize("name", CONTINENTS)
+def test_the_brief_of_a_continent_lists_its_countries(name):
+    countries = server.PLACES[name]["countries"]
+    assert len(set(countries)) == len(countries) >= 10
+    brief = server.write_brief("1", {**ORDER, "place": name}, [GOOD], PLAN)
+    assert ", ".join(countries) in brief
+    assert "around the world" not in brief
+    # nod fills in this shape, and forgets what is not in it
+    assert '"name","country","hours"' in brief
+
+
+@pytest.mark.parametrize("asking", [2, 3, 4])
+@pytest.mark.parametrize("hours", [1, 2, 4])
+def test_the_short_flights_of_a_small_continent_become_fair_ones(case, asking, hours):
+    for city in case["cities"]:
+        for w in city["witnesses"]:
+            w["hours"] = asking
+        for f in city["flights"]:
+            f["hours"] = hours
+    server.balance_hours(case)
+    check_case.time_balance_every_witness_asked(case)
+
+
 def test_a_broken_database_does_not_stop_a_case(case, monkeypatch):
     (server.CASES / "attempts.db").write_text("not a database" * 100)
     monkeypatch.setattr(server, "make_case", lambda *_: None)
@@ -2197,5 +2298,6 @@ def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(ca
 def test_the_page_offers_exactly_what_the_server_accepts():
     page = Path(server.HERE, "story.html").read_text()
     for name, accepted in server.CHOICES.items():
-        offered = [part.split('"')[0] for part in page.split(f'name="{name}" value="')[1:]]
-        assert offered == list(accepted)
+        choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu
+        offered = re.findall(rf'{choice} value="([^"]+)"', page)
+        assert sorted(offered) == sorted(accepted)

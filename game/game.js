@@ -396,8 +396,8 @@
       ...part("How long it stays",
         "Cases and totals have no end date. You can ask us to delete a case you ordered. Then the case is gone, and a line in our records stays: what was chosen, when, what it cost and how often it was played."),
       ...part("Ask us",
-        "For questions, or to have a case deleted, ", el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue on GitHub"),
-        ". Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
+        "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
+        el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
   }
 
   function step(file, alt, heading, text) {

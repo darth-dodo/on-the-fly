@@ -501,8 +501,14 @@ def test_an_empty_reply_stays_empty_for_browsers_that_ask_for_gzip(ask):
 
 def test_the_painter_is_told_which_place_it_is(case, monkeypatch):
     ran = []
-    monkeypatch.setattr(server.subprocess, "run", lambda args, **_: ran.append(args) or subprocess.CompletedProcess(args, 0))
-    case["cities"][0].update(id="oberbaum", name="Oberbaum Bridge", country="Berlin", scene="Two towers.")
+    monkeypatch.setattr(
+        server.subprocess,
+        "run",
+        lambda args, **_: ran.append(args) or subprocess.CompletedProcess(args, 0),
+    )
+    case["cities"][0].update(
+        id="oberbaum", name="Oberbaum Bridge", country="Berlin", scene="Two towers."
+    )
     case["cities"][1].pop("scene", None)
     server.paint(case, {})
     scenes = ran[0][2:]

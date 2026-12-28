@@ -154,9 +154,9 @@ body:not([data-screen=home], [data-screen=mysteries]) :is(#dark, .foot) { displa
 .left strong { font: 700 1.7rem/1 var(--poster); }
 .urgent { background: var(--brick); }
 .urgent .now { color: var(--card); }
-.warning { font-weight: 700; text-decoration: underline; }
 .track { position: relative; height: 14px; background: var(--cream); border: 2px solid var(--cream); overflow: hidden; }
 .track i { position: absolute; top: 0; bottom: 0; }
+.buyer { width: 4px; margin-left: -2px; background: var(--brick); }
 .used { left: 0; background: var(--navy); }
 .ghost { width: 0; background: repeating-linear-gradient(45deg, var(--brick) 0 4px, var(--mustard) 4px 8px); }
 .days { display: flex; font: .8rem/1.4 var(--poster); }
@@ -228,6 +228,7 @@ body:not([data-screen=home], [data-screen=mysteries]) :is(#dark, .foot) { displa
 }
 .warrant { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
 .warrant button { background: var(--mustard); }
+.tip { margin-bottom: 12px; }
 .notes, .empty { font-family: var(--type); font-size: .97rem; }
 .notes h3 { font: 700 .95rem var(--poster); color: var(--brick); margin-top: 10px; }
 .notes li { padding: 5px 0; border-bottom: 1px solid #b9cbd0; }
@@ -308,7 +309,9 @@ h1 small { white-space: nowrap; }
   .top a { padding: 10px 4px; }
   .top .brand { font-size: 20px; line-height: 1.5; }
   .now { font-size: 1.15rem; }
+  .left { text-align: right; }
   .left strong { font-size: 1.35rem; }
+  .left span { display: block; line-height: 1.2; }
   .bar { grid-column: 1 / -1; }
   .trail-strip { padding: 12px 14px 0; }
   .desk { display: block; padding: 12px 14px 32px; }

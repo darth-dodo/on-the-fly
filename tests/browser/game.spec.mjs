@@ -292,6 +292,54 @@ test("the ending leads to the next case, and leaves out private and solved ones"
   await expect(heading).toHaveText("All mysteries");
 });
 
+for (const [twist, shown] of [[undefined, 1], ["classic", 1], ["liar", 0], ["late", 0]]) {
+  test(`the tip to skip witnesses is ${shown ? "shown" : "left out"} with the twist ${twist ?? "none"}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#london");
+    await page.getByRole("button", { name: "Take the case" }).waitFor();
+    await page.evaluate(([title, value]) => { globalThis.CASES.find((one) => one.title === title).twist = value; }, [TITLE, twist]);
+    await page.getByRole("button", { name: "Take the case" }).click();
+    const tip = page.getByText("Sure already?");
+    await page.locator(".witness button", { hasText: "Knows the way" }).first().click();
+    await expect(page.locator(".asked")).toHaveCount(1);
+    await expect(tip).toHaveCount(0); // nothing is known about the thief yet
+    await page.locator(".witness button", { hasText: "Saw the thief" }).click();
+    await expect(page.locator(".asked")).toHaveCount(2);
+    await expect(tip).toHaveCount(shown);
+  });
+}
+
+test("a late player misses the buyer and still wins", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#london");
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  await expect(page.locator(".deadline")).toContainText("The thief meets a buyer on ");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect(page.locator(".clock .left")).toContainText(/ to the buyer$/);
+  let warned = 0;
+  for (const [index, city] of cities.entries()) {
+    const cards = page.locator(".witness");
+    for (const [i, witness] of city.witnesses.entries()) {
+      await expect(cards.nth(i).locator("small")).toHaveText(witness.kind === "person" ? "Saw the thief"
+        : index === cities.length - 1 ? "Local gossip" : "Knows the way");
+      warned += await cards.nth(i).getByText("Misses the buyer").count();
+      await cards.nth(i).getByRole("button").click();
+    }
+    if (index < cities.length - 1) await page.locator(".board li button", { hasText: cities[index + 1].name }).click();
+  }
+  expect(warned).toBe(1); // only the question that crosses the line
+  await expect(page.locator(".clock .left")).toHaveText(/^\d+ hours left, buyer gone$/);
+  await expect(page.locator("#live")).toContainText(/The buyer is gone, but you still have \d+ hours to catch the thief\./);
+  const { name } = suspects.find((one) => one.id === thief);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Case closed" })).toBeVisible();
+  await expect(page.getByText("The buyer got away.")).toBeVisible();
+  await expect(page.locator(".rank")).toHaveText("Detective To become a sharp detective, get there before the buyer.");
+});
+
 test("the best rank of a solved case stays after a reload", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const ranks = () => page.evaluate(() => JSON.parse(globalThis.localStorage.getItem("ranks")));
@@ -316,7 +364,7 @@ test("the best rank of a solved case stays after a reload", async ({ page }) => 
   await page.getByRole("radio", { name }).check();
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Arrest " + name }).click();
-  await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, take no wrong turn. Again without asking every witness.");
+  await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, take no wrong turn. Again before the buyer comes.");
   expect(await ranks()).toEqual({ london: 3 });
 
   await page.goto("/#mysteries");
@@ -359,7 +407,7 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
   await share.click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   const copied = await page.evaluate(() => globalThis.sent);
-  expect(copied).toMatch(/^I solved The Lamplight Harmonium with \d+ h( \d+ min)? to spare\. Rank: Chief inspector\. Can you\? http/);
+  expect(copied).toMatch(/^I solved The Lamplight Harmonium and caught the buyer too\. Rank: Chief inspector\. Can you\? http/);
   expect(copied.endsWith(link)).toBe(true);
   for (const word of thief.split(" ")) expect(copied).not.toContain(word);
 

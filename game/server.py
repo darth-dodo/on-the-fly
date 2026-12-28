@@ -841,8 +841,10 @@ def hang_pictures(c, theme, accepted, ready):
 
 
 def paint(c, theme):
+    # With the name, or a bridge with two towers in Berlin becomes Tower Bridge.
     scenes = [
-        f"city-{city['id']}={str(city.get('scene') or city['name'])[:400]}" for city in c["cities"]
+        f"city-{city['id']}={city['name']}, {city['country']}. {city.get('scene') or ''}"[:500]
+        for city in c["cities"]
     ]
     if theme.get("wrongScene"):
         scenes.append(f"{c['words']['wrongPicture']}={theme['wrongScene']}")

@@ -97,6 +97,12 @@ test("the last 24 hours are urgent", () => {
   assert.equal(G.isUrgent(C, { ...start(), hours: 104 }), true);
 });
 
+test("it is night from 19:00 to 05:59", () => {
+  const at = (hour) => G.isNight(C, hour - C.startHour);
+  assert.deepEqual([18, 19, 24, 29, 30].map(at), [false, true, true, true, false]);
+  assert.equal(G.isNight({ ...C, unitMinutes: 5 }, 12), false);
+});
+
 test("clock text", () => {
   assert.equal(G.clockText(C, 0), "Tuesday 09:00");
   assert.equal(G.clockText(C, 15), "Wednesday 00:00");

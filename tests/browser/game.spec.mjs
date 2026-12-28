@@ -839,6 +839,53 @@ test("the home page shows a real rejected case, and it fits a phone", async ({ p
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 });
 
+for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
+  test(`the trip looks the same for a right and a wrong turn, by ${way}`, async ({ page }, info) => {
+    const shown = page.locator(".travel .view img");
+    const seen = async (right, startHour) => {
+      await page.goto("/");
+      await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the cases are here
+      const { flights, next } = await page.evaluate(([key, hour]) => {
+        const found = globalThis.CASES.find((one) => (one.id || one.cities[0].id) === key);
+        found.startHour = hour;
+        return { flights: found.cities[0].flights, next: found.cities[1].id };
+      }, [id, startHour]);
+      await page.goto("/#" + id);
+      await page.getByRole("button", { name: "Take the case" }).click();
+      await page.locator(".board li button", { hasText: flights.find((one) => (one.to === next) === right).name }).click();
+      await expect.poll(() => shown.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      if (process.env.SHOTS && info.project.name === "chromium") {
+        for (const width of [390, 1280]) {
+          await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+          await page.screenshot({ path: `${process.env.SHOTS}/${way}-${startHour}-${width}.png` });
+        }
+      }
+      return shown.getAttribute("src");
+    };
+    // The clock shows the time on the board, never the way back of a wrong turn.
+    for (const right of [true, false]) {
+      await seen(right, 9);
+      const times = await page.evaluate(() => new Promise((resolve) => {
+        const said = [];
+        new globalThis.MutationObserver((changes) => {
+          for (const { target } of changes) if (target.className === "now") said.push(target.textContent);
+          if (globalThis.document.body.dataset.screen !== "travel") resolve(said);
+        }).observe(globalThis.document.body, { subtree: true, childList: true });
+      }));
+      const expected = await page.evaluate(([key, ok]) => {
+        const c = globalThis.CASES.find((one) => (one.id || one.cities[0].id) === key);
+        const flight = c.cities[0].flights.find((one) => (one.to === c.cities[1].id) === ok);
+        return globalThis.Game.clockText(c, globalThis.Game.oneWayHours(c, globalThis.Game.newGame(c), flight));
+      }, [id, right]);
+      expect(times.at(-1)).toBe(expected);
+    }
+    for (const [hour, sky] of [[9, "day"], [22, "night"]]) {
+      expect(await seen(true, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
+      expect(await seen(false, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
+    }
+  });
+}
+
 test("leaving during a flight ends the chase", async ({ page }) => {
   await page.clock.install();
   await page.goto("/#lisbon");

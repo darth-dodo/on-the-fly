@@ -289,22 +289,17 @@ h1 + .solved { margin-bottom: 32px; }
 
 /* Travel */
 [data-screen=travel] { background: var(--navy); }
-.travel { min-height: calc(100vh - 60px); background: var(--navy); color: var(--cream); display: grid; gap: 26px; place-content: center; justify-items: center; text-align: center; padding: 20px; }
-.travel button { background: transparent; border-color: var(--cream); }
-.travel :focus-visible { outline-color: var(--card); }
-.flightpath { position: relative; width: min(640px, 84vw); height: 110px; border-top: 4px dashed var(--mustard); border-radius: 50%; margin-top: 24px; }
-.flightpath i { position: absolute; inset: 0; animation: fly 2.6s ease-in-out both; }
-.flightpath i::before {
-  content: ""; position: absolute; left: 50%; top: -24px; width: 48px; height: 44px; margin-left: -24px; background: var(--cream);
-  clip-path: polygon(100% 50%, 88% 58%, 60% 59%, 38% 100%, 27% 100%, 39% 59%, 15% 58%, 7% 74%, 0 74%, 4% 50%, 0 26%, 7% 26%, 15% 42%, 39% 41%, 27% 0, 38% 0, 60% 41%, 88% 42%);
-}
-/* A chase inside one city goes by taxi: yellow roof, dark body. */
-.flightpath.local i::before {
-  width: 64px; height: 30px; margin-left: -32px; top: -20px; background: linear-gradient(var(--mustard) 45%, var(--cream) 45%);
-  clip-path: polygon(24% 0, 66% 0, 80% 42%, 97% 48%, 100% 78%, 88% 78%, 85% 100%, 73% 100%, 70% 78%, 30% 78%, 27% 100%, 15% 100%, 12% 78%, 0 78%, 2% 46%, 14% 42%);
-}
+.travel { position: relative; min-height: calc(100vh - 72px); display: flex; align-items: end; overflow: hidden; padding: clamp(14px, 4vw, 48px); }
+.travel .view { position: absolute; inset: 0; aspect-ratio: auto; margin: 0; background: none; animation: fly 2.6s linear both; }
+.travel.local .view { animation-name: drive; }
+.travel .view img { object-position: 78% 50%; }
+.travel.local .view img { object-position: 62% 50%; }
+.travel .poster { position: relative; display: grid; gap: 10px; justify-items: start; width: min(460px, 100%); padding: 20px 22px; }
+.travel h1 { overflow-wrap: anywhere; }
+.travel .now { color: inherit; }
 h1 small { white-space: nowrap; }
-@keyframes fly { from { transform: translateX(-46%) translateY(30px) rotate(-14deg); } 50% { transform: none; } to { transform: translateX(46%) translateY(30px) rotate(14deg); } }
+@keyframes fly { from { transform: scale(1.12) translateX(4%); } to { transform: scale(1.12) translateX(-4%); } }
+@keyframes drive { from { transform: none; } to { transform: scale(1.14); } }
 
 @media (max-width: 860px) {
   html { scroll-padding-top: 100px; }
@@ -325,6 +320,7 @@ h1 small { white-space: nowrap; }
   .single { margin: 14px; padding: 14px; }
   .verdict { flex-direction: column; align-items: flex-start; }
   .verdict .portrait { width: 180px; }
+  .travel { align-items: start; }
   dialog { padding: 12px; }
   fieldset { grid-template-columns: minmax(0, 1fr); }
   .suspect { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; }

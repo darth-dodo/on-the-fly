@@ -62,7 +62,7 @@ class Purse:
         self.models: set[str] = set()
         self.lock = threading.Lock()
 
-    def ask(self, model, effort, *turns):
+    def ask(self, model, effort, *turns, task="other"):
         example = server.writing.case
         with self.lock:
             if not self.closed and self.spent >= self.limit:
@@ -73,7 +73,7 @@ class Purse:
             self.models.add(f"{model}, {effort}")
         cost = None
         try:
-            text, cost = self.chat(model, effort, *turns)
+            text, cost = self.chat(model, effort, *turns, task=task)
         except Exception as error:
             with self.lock:
                 self.failed.add(example)

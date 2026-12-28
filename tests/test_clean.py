@@ -1,5 +1,7 @@
 """clean.py on a pretend server: the same folders as on the Sprite, in a temporary place."""
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -99,6 +101,28 @@ def run(home, *args):
     clean.main(list(args), home.game, home.nod)
 
 
+def name(home, title):
+    """The name the list gives the case with this title."""
+    ids = [
+        one
+        for one, file in clean.case_files(home.cases).items()
+        if check_case.load(file)["title"] == title
+    ]
+    return clean.name_of(ids[0])
+
+
+def show(home, what):
+    """The code of what would go."""
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        run(home, what)
+    return said.getvalue().split()[-1]
+
+
+def delete(home, what):
+    run(home, "--delete", what, show(home, what))
+
+
 def test_looking_and_trying_out_write_nothing_and_never_print_an_id(home, capsys):
     case_id, folder = add(home, "The Quiet Bell", ["ghent", "krakow"])
     draft, _ = add(home, "Half Done", ["oslo"], prefix="draft-")
@@ -109,10 +133,8 @@ def test_looking_and_trying_out_write_nothing_and_never_print_an_id(home, capsys
     before = everything(home)
     for args in (
         [],
-        ["The Quiet Bell"],
-        ["the quiet bell"],
-        [case_id],
-        ["half done"],
+        [name(home, "The Quiet Bell")],
+        [name(home, "Half Done")],
         ["pictures"],
         ["tasks"],
         ["trial-1"],
@@ -132,7 +154,8 @@ def test_looking_and_trying_out_write_nothing_and_never_print_an_id(home, capsys
 
 def test_the_game_its_copies_the_records_and_nod_are_never_listed(home):
     add(home, "A", ["ghent"])
-    for name in (
+    for other in (
+        "A",
         "on-the-fly",
         "incoming",
         "next",
@@ -148,8 +171,8 @@ def test_the_game_its_copies_the_records_and_nod_are_never_listed(home):
         "/",
         "",
     ):
-        with pytest.raises(SystemExit, match="0 cases"):
-            run(home, "--delete", name)
+        with pytest.raises(SystemExit, match="Nothing on the list"):
+            run(home, "--delete", other, "code")
     assert [folder.name for folder in clean.old_trials(home.game)] == ["trial-1"]
     age(home.root)
     assert clean.old_trials(home.game) == [home.root / "trial-1"]
@@ -160,7 +183,7 @@ def test_a_trial_in_use_or_a_link_is_not_an_old_trial(home):
     (home.root / "trial-2").mkdir()
     (home.root / "trial-3").symlink_to(home.root / "nod")
     assert [folder.name for folder in clean.old_trials(home.game)] == ["trial-1"]
-    run(home, "--delete", "trial-1")
+    delete(home, "trial-1")
     assert not (home.root / "trial-1").exists()
     assert (home.root / "nod/file").is_file()
 
@@ -207,7 +230,7 @@ def test_a_deleted_case_is_gone_everywhere_and_stays_gone(home, ask, who):
     assert ("Gone" in ask("/api/cases")[1]) == (who == "public")
     if who == "public":
         (home.repo / f"cases/{case_id}.json").write_bytes(whole)
-    run(home, "--delete", "Gone")
+    delete(home, name(home, "Gone"))
     assert not file.exists()
     assert not folder.exists()
 
@@ -245,7 +268,7 @@ def test_a_picture_that_something_uses_stays(home):
     (home.repo / "assets/city-oslo.jpg").write_text("x")
     (home.game / ".art/city-ghent.raw").write_text("x")
     before = {file.name for file in home.assets.iterdir()}
-    run(home, "--delete", "Goes")
+    delete(home, name(home, "Goes"))
     assert before - {file.name for file in home.assets.iterdir()} == {
         "city-ghent.jpg",
         "card-ghent.jpg",
@@ -253,7 +276,7 @@ def test_a_picture_that_something_uses_stays(home):
     assert [file.name for file in (home.game / ".art").iterdir()] == ["spend.json"]
 
     (home.assets / "city-nowhere.jpg").write_text("x")
-    run(home, "--delete", "pictures")
+    delete(home, "pictures")
     assert before - {file.name for file in home.assets.iterdir()} == {
         "city-ghent.jpg",
         "card-ghent.jpg",
@@ -271,8 +294,8 @@ def test_no_picture_goes_while_nobody_can_tell(home, why):
     else:
         shutil.rmtree(home.repo)
     with pytest.raises(SystemExit, match="Nobody can tell"):
-        run(home, "--delete", "pictures")
-    run(home, "--delete", "Goes")
+        delete(home, "pictures")
+    delete(home, name(home, "Goes"))
     assert not (home.cases / f"{case_id}.json").exists()
     assert (home.assets / "city-ghent.jpg").exists()
 
@@ -284,10 +307,9 @@ def test_a_case_being_written_cannot_be_deleted(home, status, prefix):
     age(folder)
     queue(home, **{case_id: status})
     before = everything(home)
-    for what in ("Busy", case_id):
-        with pytest.raises(SystemExit, match="still writing"):
-            run(home, "--delete", what)
-    run(home, "--delete", "tasks")
+    with pytest.raises(SystemExit, match="still writing"):
+        run(home, "--delete", clean.name_of(case_id), "code")
+    delete(home, "tasks")
     assert everything(home) == before
 
 
@@ -295,19 +317,43 @@ def test_a_queue_that_cannot_be_read_stops_everything(home):
     add(home, "A", ["ghent"])
     (home.cases / "queue").write_text("half a que")
     before = everything(home)
-    for what in ("A", "pictures", "tasks"):
+    for what in (name(home, "A"), "pictures", "tasks"):
         with pytest.raises(ValueError, match="Expecting"):
-            run(home, "--delete", what)
+            run(home, "--delete", what, "code")
     assert everything(home) == before
 
 
-def test_two_cases_with_one_title_need_the_address(home):
-    first, _ = add(home, "Twin", ["ghent"])
-    second, _ = add(home, "Twin", ["oslo"])
-    with pytest.raises(SystemExit, match="2 cases have this title") as stop:
-        run(home, "--delete", "Twin")
-    assert first not in str(stop.value)
-    run(home, "--delete", first)
+def test_only_what_was_shown_is_deleted(home):
+    """So nothing goes without being shown, and nothing that was added after the yes."""
+    _, first = add(home, "First", ["ghent"])
+    _, second = add(home, "Second", ["oslo"])
+    age(first)
+    code = show(home, "tasks")
+    age(second)
+    before = everything(home)
+    for wrong in (code, "", show(home, "pictures")):
+        with pytest.raises(SystemExit, match="not what was shown"):
+            run(home, "--delete", "tasks", wrong)
+    assert everything(home) == before
+    delete(home, "tasks")
+    assert not first.exists()
+    assert not second.exists()
+
+
+def test_a_title_stays_on_its_own_line_and_is_never_needed(home, capsys):
+    title = "Bell\n  case-00000000  public   Fake\r\x1b[2K\u2028$(touch x) `y`"
+    first, _ = add(home, title, ["ghent"])
+    second, _ = add(home, title, ["oslo"])
+    run(home)
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "Cases: 2"
+    assert {line.split()[0] for line in lines[1:3]} == {clean.name_of(first), clean.name_of(second)}
+    assert lines[3] == ""
+    run(home, clean.name_of(first))
+    said = capsys.readouterr().out
+    assert said.splitlines()[0].startswith("The case Bell case-00000000 public Fake")
+    assert "\x1b" not in said
+    delete(home, clean.name_of(first))
     assert [file.stem for file in home.cases.glob("*.json")] == [second]
 
 
@@ -326,7 +372,7 @@ def test_a_deletion_that_was_stopped_is_finished_by_the_next(home, monkeypatch):
 
         monkeypatch.setattr(clean, "remove", stopping)
         try:
-            run(home, "--delete", "Half")
+            delete(home, name(home, "Half"))
         except OSError:
             stops += 1
             assert case_id in clean.hidden(home.cases)  # off the site from the first moment
@@ -350,18 +396,25 @@ def test_the_records_keep_the_result_but_no_words_of_the_case(home):
             [
                 'Ghent: Oslo is the right flight, but a solver says it does not fit this clue: "Secret"',
                 "sources: Secret",
+                "The thief must be ines.",
             ],
         )
+        for what in ("Searching the web", "Reading secret.example"):
+            records.step(home.cases, one, "doing", what)
         records.end(home.cases, one, "done")
         records.play(home.cases, one, "won")
     report = list(records.report(home.cases))
-    run(home, "--delete", "Worded")
+    delete(home, name(home, "Worded"))
     with records.opened(home.cases) as db:
+        pages = db.execute(
+            "SELECT attempt, what FROM steps WHERE what LIKE 'Reading %' ORDER BY rowid"
+        ).fetchall()
         rows = dict(
             db.execute("SELECT attempt, GROUP_CONCAT(problem) FROM problems GROUP BY attempt")
         )
-    assert rows[case_id] == "solver: does not fit this clue,sources"
+    assert rows[case_id] == "solver: does not fit this clue,sources,The thief must be"
     assert "Secret" in rows[other]
+    assert pages == [(case_id, "Reading a page"), (other, "Reading secret.example")]
     after = list(records.report(home.cases))
     assert after[:5] == report[:5]  # attempts, results and problems
     assert after[-1] == report[-1]  # plays
@@ -376,11 +429,11 @@ def test_only_folders_of_nod_that_are_certainly_finished_go(home):
     unknown.mkdir()
     for folder in (old, unknown):
         age(folder)
-    run(home, "--delete", "tasks")
+    delete(home, "tasks")
     assert not old.exists()
     assert fresh.exists()
     assert unknown.exists()
-    run(home, "--delete", "Shared")
+    delete(home, name(home, "Shared"))
     assert shared.exists()  # it also holds another case
 
 
@@ -397,11 +450,30 @@ def test_links_and_odd_names_never_lead_outside(home):
     c = json.loads((home.cases / f"{case_id}.json").read_text())
     c["cities"] += [{"id": "../../../nod/file"}, {"id": "*"}]
     (home.cases / f"{case_id}.json").write_text(json.dumps(c))
-    run(home, "--delete", "Links")
+    delete(home, name(home, "Links"))
     assert not folder.exists()
     assert (outside / f"case-{case_id}.json").is_file()
     assert (home.root / "nod/file").is_file()
     assert (home.assets / "city-lisbon.jpg").is_file()
+
+
+def test_a_folder_that_became_a_link_since_the_plan_is_not_followed(home):
+    _, folder = add(home, "Moved", ["ghent"])
+    outside = home.root / "nod" / folder.name
+    outside.mkdir()
+    folder.parent.rename(home.nod / "workspaces/w/away")
+    folder.parent.symlink_to(home.root / "nod")
+    with pytest.raises(OSError):  # noqa: PT011
+        clean.remove(folder)
+    assert outside.is_dir()
+
+
+def test_only_an_order_that_will_leave_the_queue_is_announced(home, capsys):
+    for title, status, prefix in (("Done", "done", ""), ("Draft", "failed", "draft-")):
+        case_id, _ = add(home, title, ["ghent"], prefix=prefix)
+        queue(home, **{case_id: status})
+        run(home, name(home, title))
+        assert ("leaves the queue" in capsys.readouterr().out) == (status == "done")
 
 
 def test_nods_folders_are_removed_as_their_owner_and_from_the_folder_above(home, monkeypatch):
@@ -411,14 +483,15 @@ def test_nods_folders_are_removed_as_their_owner_and_from_the_folder_above(home,
     def refused(*_):
         raise PermissionError
 
-    def command(line, cwd, check):
+    def command(line, cwd, check, stderr):
         asked.append((line, cwd, check))
+        assert stderr == subprocess.DEVNULL  # rm names the file it cannot remove
         raise subprocess.CalledProcessError(1, line)
 
     monkeypatch.setattr(clean.shutil, "rmtree", refused)
     monkeypatch.setattr(clean.subprocess, "run", command)
     with pytest.raises(subprocess.CalledProcessError):
-        run(home, "--delete", "Foreign")
+        delete(home, name(home, "Foreign"))
     owner = f"#{os.getuid()}"
     assert asked == [
         (["sudo", "-n", "-u", owner, "rm", "-rf", "--", folder.name], folder.parent, True)
@@ -427,7 +500,14 @@ def test_nods_folders_are_removed_as_their_owner_and_from_the_folder_above(home,
 
 
 @pytest.mark.parametrize(
-    "args", [["--delete"], ["--show", "A"], ["A", "B"], ["--delete", "A", "B"]]
+    "args",
+    [
+        ["--delete"],
+        ["--delete", "tasks"],
+        ["--show"],
+        ["tasks", "x"],
+        ["--delete", "tasks", "x", "y"],
+    ],
 )
 def test_a_mistyped_command_changes_nothing(home, args):
     add(home, "A", ["ghent"])

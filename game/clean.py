@@ -1,14 +1,17 @@
-"""Shows what is stale on the server, and deletes what you name. Without --delete it writes nothing.
+"""Shows what is stale on the server, and deletes what was shown. Without --delete it writes nothing.
 
-python3 clean.py                  lists the cases, failed drafts, unused pictures, folders of nod's finished tasks and old trials
-python3 clean.py <what>           shows exactly what would go. <what> is the title or id of a case, "pictures", "tasks" or the name of a trial
-python3 clean.py --delete <what>  deletes it for good. If it stops halfway, run it again
+python3 clean.py                         lists the cases, failed drafts, unused pictures, folders of nod's finished tasks
+                                         and old trials. Each has a name: case-1a2b3c4d, pictures, tasks, trial-17
+python3 clean.py <name>                  shows exactly what would go, and a code for it
+python3 clean.py --delete <name> <code>  deletes it for good, unless it is no longer what was shown
 
-Never prints the id of a case: it is the key of a private one.
+Never takes a title, because nod writes titles and nobody should have to put one in a command. Never prints the id
+of a private case, because it is the key.
 Never writes the queue: the running server has it in memory and would save it over any change. The order of a deleted
 case has no use any more, and carry_on in server.py drops it after a restart.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -44,6 +47,20 @@ def being_written(cases):
     return {
         case_id for case_id, job in orders(cases).items() if job["status"] in ("queued", "running")
     }
+
+
+def short(text):
+    """Stands for a private id or path without giving it away."""
+    return hashlib.sha256(text.encode()).hexdigest()[:8]
+
+
+def name_of(case_id):
+    return f"case-{short(case_id)}"
+
+
+def one_line(text):
+    """nod wrote it, so it must not look like a line of ours."""
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())
 
 
 def case_files(cases):
@@ -119,7 +136,10 @@ def old_trials(game):
     return [
         folder
         for folder in sorted(game.parents[1].glob("trial-*"))
-        if folder.is_dir() and not folder.is_symlink() and untouched(folder)
+        if re.fullmatch(r"trial-[\w-]+", folder.name, re.ASCII)
+        and folder.is_dir()
+        and not folder.is_symlink()
+        and untouched(folder)
     ]
 
 
@@ -156,8 +176,9 @@ def describe(game):
             state = "being written" if case_id in busy else "failed draft"
         repo = ", also in the repo" if in_repo(game, case_id) else ""
         days = (time.time() - made / 1000) / (24 * 60 * 60)
-        start, times = c["cities"][0]["name"], plays.get(case_id, 0)
-        line = f"  {state:7}  {c['title']}, from {start}, {days:.0f} days old, played {times} times{repo}"
+        title, start = one_line(c["title"]), one_line(c["cities"][0]["name"])
+        times = plays.get(case_id, 0)
+        line = f"  {name_of(case_id)}  {state:7}  {title}, from {start}, {days:.0f} days old, played {times} times{repo}"
         lines[case_id] = (made, line)
     return [line for _, line in sorted(lines.values())]
 
@@ -187,27 +208,19 @@ def look(game, nod):
     yield from (f"  {folder.name}, {size([folder])}" for folder in trials)
 
 
-def find_case(what, cases):
-    files, busy = case_files(cases), being_written(cases)
-    found = {
-        case_id
-        for case_id, file in files.items()
-        if what == case_id or what.casefold() == load(file)["title"].casefold()
-    }
-    if what in busy or found & busy:
-        sys.exit("nod is still writing this case, so it cannot be deleted.")
+def find_case(name, cases):
+    found = [case_id for case_id in case_files(cases) if name == name_of(case_id)]
     if len(found) != 1:
-        sys.exit(
-            f"{len(found)} cases have this title, and nothing else has this name. "
-            "If there are several, use the end of the case's address instead."
-        )
-    return found.pop()
+        sys.exit("Nothing on the list has this name.")
+    if found[0] in being_written(cases):
+        sys.exit("nod is still writing this case, so it cannot be deleted.")
+    return found[0]
 
 
-def plan_case(what, game, nod):
+def plan_case(name, game, nod):
     """The id of a case, everything that goes with it, and what to say about it. Its own file is last, so a second run finds it."""
     cases = game / "cases"
-    case_id = find_case(what, cases)
+    case_id = find_case(name, cases)
     file = case_files(cases)[case_id]
     mine = places(file)
     unused = unused_pictures(game, without=case_id)
@@ -219,44 +232,47 @@ def plan_case(what, game, nod):
     ]
     halves = [
         half
-        for name in (case_id, f"draft-{case_id}")  # left if a save was cut off
-        if (half := cases / f"{name}.part").is_file()
+        for stem in (case_id, f"draft-{case_id}")  # left if a save was cut off
+        if (half := cases / f"{stem}.part").is_file()
     ]
     said = [
-        f"The case {load(file)['title']}: its file, its texts in the records, and:",
+        f"The case {one_line(load(file)['title'])}: its file, its texts in the records, and:",
         f"  pictures only it uses: {', '.join(one.stem for one in pictures) or 'none'}",
         f"  folders of nod: {len(folders)}",
-        "Its cost, its result and its plays stay in the records, without title and texts.",
+        "In the records stay its choices, result, cost, plays and the kinds of its problems.",
+        "The server's log and nod's own database can still quote it.",
     ]
-    if case_id in orders(cases):
+    if orders(cases).get(case_id, {}).get("status") == "done":
         said.append("Its order, with the title, leaves the queue after a restart on another day.")
     if unused is None:
         said.append(f"Its pictures stay for now. {UNSURE}")
     if in_repo(game, case_id):
         said.append(
-            "It is also in the repo. A deploy brings its file back, but not onto the site. "
+            f"It is also in the repo, as game/cases/{case_id}.json. A deploy brings that file back, but not onto the site. "
             "A pull request must remove it there."
         )
     return case_id, [*with_drawings(pictures), *folders, *halves, file], said
 
 
-def plan(what, game, nod):
+def plan(name, game, nod):
     trials = {folder.name: folder for folder in old_trials(game)}
-    if what == "pictures":
+    if name == "pictures":
         pictures = unused_pictures(game)
         if pictures is None:
             sys.exit(UNSURE)
         return None, with_drawings(pictures), [file.stem for file in pictures]
-    if what == "tasks":
+    if name == "tasks":
         folders = finished_tasks(game, nod)
         return None, folders, [f"{len(folders)} folders of nod's finished tasks"]
-    if what in trials:
-        return None, [trials[what]], [f"The folder {what}"]
-    return plan_case(what, game, nod)
+    if name in trials:
+        return None, [trials[name]], [f"The folder {name}"]
+    return plan_case(name, game, nod)
 
 
 def remove(path):
-    """Never follows a link: rmtree and rm remove a link itself."""
+    """Never follows a link: rmtree and rm remove a link itself, and nothing above may have become one since the plan."""
+    if path.parent != path.parent.resolve():
+        raise OSError
     if path.is_symlink() or not path.is_dir():
         return path.unlink(missing_ok=True)
     try:
@@ -265,20 +281,27 @@ def remove(path):
         # nod's container writes as another user. As that user and from inside the folder above, this reaches nod's files only.
         owner = f"#{path.stat().st_uid}"
         subprocess.run(
-            ["sudo", "-n", "-u", owner, "rm", "-rf", "--", path.name], cwd=path.parent, check=True
+            ["sudo", "-n", "-u", owner, "rm", "-rf", "--", path.name],
+            cwd=path.parent,
+            check=True,
+            stderr=subprocess.DEVNULL,  # it would name files, and with them the key of a private case
         )
 
 
 def main(args, game, nod):
     if not args:
         return print("\n".join(look(game, nod)))
-    *option, what = args
-    if option not in ([], ["--delete"]) or what.startswith("-"):
+    delete = args[0] == "--delete"
+    if len(args) != (3 if delete else 1) or args[-1].startswith("-"):
         sys.exit(__doc__)
-    case_id, paths, said = plan(what, game, nod)
+    name = args[1] if delete else args[0]
+    case_id, paths, said = plan(name, game, nod)
+    code = short("\n".join(map(str, paths)))
+    if delete and args[2] != code:
+        sys.exit("This is not what was shown. Nothing was changed. Show it again.")
     print("\n".join([*said, f"Together {size(paths)}"]))
-    if not option:
-        return print("Nothing was changed.")
+    if not delete:
+        return print(f"Nothing was changed. To delete exactly this: --delete {name} {code}")
     if case_id:
         # Off the site first. The mark stays, so a deploy cannot bring back a case that is also in the repo.
         mark(game / "cases", case_id, hide=True)
@@ -293,4 +316,6 @@ if __name__ == "__main__":
         main(sys.argv[1:], HERE, NOD_DATA)
     except (OSError, ValueError, LookupError, sqlite3.Error, subprocess.SubprocessError) as error:
         # Only its kind: the text can name a file, and with it the key of a private case.
-        sys.exit(f"Stopped by {type(error).__name__}. If you were deleting, run it again.")
+        sys.exit(
+            f"Stopped by {type(error).__name__}. If you were deleting, show it again and delete what is left."
+        )

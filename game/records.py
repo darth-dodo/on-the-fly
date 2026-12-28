@@ -179,14 +179,18 @@ def plays(cases):
 
 def kind(problem):
     said = next((words for words in SOLVER if words in problem), None)
-    return f"solver: {said}" if said else re.split(r":| \(", problem)[0]
+    return f"solver: {said}" if said else re.split(r":| \(|(?<=^The thief must be) ", problem)[0]
 
 
 def forget(cases, case_id):
-    """Of a deleted case only the kind of each problem stays. Its sentences quote the case."""
+    """Of a deleted case only the kind of each problem stays, and that nod read a page, not which one."""
     with opened(cases) as db:
         db.create_function("kind", 1, kind)
         db.execute("UPDATE problems SET problem = kind(problem) WHERE attempt = ?", (case_id,))
+        db.execute(
+            "UPDATE steps SET what = 'Reading a page' WHERE attempt = ? AND what LIKE 'Reading %'",
+            (case_id,),
+        )
 
 
 def lessons(cases, attempts=20, most=3):

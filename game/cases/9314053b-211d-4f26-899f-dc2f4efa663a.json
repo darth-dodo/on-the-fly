@@ -85,7 +85,7 @@
         {
           "to": "kottbussertor",
           "name": "Kottbusser Tor",
-          "hours": 8,
+          "hours": 10,
           "facts": [
             "An old city gate once stood near here",
             "Known for its Turkish snack bars and grocers",
@@ -95,7 +95,7 @@
         {
           "to": "oranienburgertor",
           "name": "Oranienburger Tor",
-          "hours": 10,
+          "hours": 14,
           "facts": [
             "An old city gate once stood here",
             "Theatres and offices stand nearby",
@@ -157,7 +157,7 @@
         {
           "to": "potsdamerplatz",
           "name": "Potsdamer Platz",
-          "hours": 10,
+          "hours": 9,
           "facts": [
             "Glass office towers from the 1990s",
             "At the corner of the big central park",
@@ -167,7 +167,7 @@
         {
           "to": "spittelmarkt",
           "name": "Spittelmarkt",
-          "hours": 14,
+          "hours": 12,
           "facts": [
             "Rows of towering blocks of flats",
             "At the edge of the old town, by the Spree",
@@ -178,7 +178,7 @@
         {
           "to": "lutzowplatz",
           "name": "Lützowplatz",
-          "hours": 18,
+          "hours": 22,
           "facts": [
             "An open square with lawns",
             "A short walk from the big central park",
@@ -239,7 +239,7 @@
         {
           "to": "zoologischergarten",
           "name": "Zoologischer Garten",
-          "hours": 18,
+          "hours": 22,
           "facts": [
             "Department stores and malls stand close by",
             "The busy centre of old West Berlin",
@@ -250,7 +250,7 @@
         {
           "to": "brandenburgertor",
           "name": "Brandenburger Tor",
-          "hours": 10,
+          "hours": 16,
           "facts": [
             "Embassies and a grand hotel stand beside it",
             "In East Berlin, shut off until the Wall fell",
@@ -301,7 +301,7 @@
         {
           "to": "nollendorfplatz",
           "name": "Nollendorfplatz",
-          "hours": 8,
+          "hours": 9,
           "facts": [
             "A famous writer once lived near here",
             "Its station stands on a viaduct",
@@ -322,7 +322,7 @@
         {
           "to": "schlesischestor",
           "name": "Schlesisches Tor",
-          "hours": 18,
+          "hours": 10,
           "facts": [
             "Next to a river bridge with two brick towers",
             "Its station stands on a viaduct",

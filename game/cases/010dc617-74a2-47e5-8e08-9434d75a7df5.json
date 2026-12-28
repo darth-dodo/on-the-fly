@@ -153,7 +153,7 @@
         {
           "to": "mahimcauseway",
           "name": "Mahim Causeway",
-          "hours": 13,
+          "hours": 12,
           "facts": [
             "Built in the 1840s on top of a swamp",
             "Joins what used to be two islands",
@@ -163,7 +163,7 @@
         {
           "to": "bandraworlisealink",
           "name": "Bandra Worli Sea Link",
-          "hours": 22,
+          "hours": 26,
           "facts": [
             "Hangs from cables high above a bay",
             "Joins two parts of the city for cars",
@@ -221,7 +221,7 @@
         {
           "to": "bandstand",
           "name": "Bandstand Promenade",
-          "hours": 6,
+          "hours": 7,
           "facts": [
             "A paved promenade by the sea, over a kilometre long",
             "Film stars live in the houses along it",
@@ -242,7 +242,7 @@
         {
           "to": "worlisea",
           "name": "Worli Sea Face",
-          "hours": 20,
+          "hours": 18,
           "facts": [
             "A paved promenade by the sea",
             "A cable bridge starts at one end",
@@ -289,7 +289,7 @@
         {
           "to": "juhu",
           "name": "Juhu",
-          "hours": 10,
+          "hours": 8,
           "facts": [
             "Small planes and helicopters use its airfield",
             "Sandy shore, about five kilometres long",

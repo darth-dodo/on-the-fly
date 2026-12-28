@@ -95,7 +95,7 @@
         {
           "to": "portmoresby",
           "name": "Port Moresby",
-          "hours": 12,
+          "hours": 20,
           "facts": [
             "Shares its king with Britain",
             "Built around a sheltered harbour",
@@ -106,7 +106,7 @@
         {
           "to": "catania",
           "name": "Catania",
-          "hours": 20,
+          "hours": 26,
           "facts": [
             "In a republic, with an elected president",
             "Built below one of Europe's busiest volcanoes",
@@ -161,7 +161,7 @@
         {
           "to": "apia",
           "name": "Apia",
-          "hours": 7,
+          "hours": 8,
           "facts": [
             "Steep green mountains rise behind it",
             "Capital of an independent state",
@@ -182,7 +182,7 @@
         {
           "to": "papeete",
           "name": "Papeete",
-          "hours": 16,
+          "hours": 18,
           "facts": [
             "Steep green mountains rise behind it",
             "Belongs to France, far away",
@@ -241,7 +241,7 @@
         {
           "to": "tokyo",
           "name": "Tokyo",
-          "hours": 11,
+          "hours": 7,
           "facts": [
             "Has hosted the summer Olympics",
             "Chopsticks here are usually wooden",
@@ -251,7 +251,7 @@
         {
           "to": "seoul",
           "name": "Seoul",
-          "hours": 24,
+          "hours": 22,
           "facts": [
             "Has hosted the summer Olympics",
             "Chopsticks here are usually steel",
@@ -262,7 +262,7 @@
         {
           "to": "hanoi",
           "name": "Hanoi",
-          "hours": 16,
+          "hours": 26,
           "facts": [
             "Known for its lakes and old trading streets",
             "Chopsticks here are usually wooden",
@@ -313,7 +313,7 @@
         {
           "to": "honolulu",
           "name": "Honolulu",
-          "hours": 12,
+          "hours": 10,
           "facts": [
             "Has a palace that was built for its own kings",
             "On an island in the middle of the Pacific",
@@ -323,7 +323,7 @@
         {
           "to": "manila",
           "name": "Manila",
-          "hours": 12,
+          "hours": 10,
           "facts": [
             "Ruled from Spain for over three centuries",
             "On one of the seven thousand Philippine islands",
@@ -334,7 +334,7 @@
         {
           "to": "bangkok",
           "name": "Bangkok",
-          "hours": 20,
+          "hours": 18,
           "facts": [
             "Has a palace that was built for its own kings",
             "On a river, on the mainland of Asia",

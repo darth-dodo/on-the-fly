@@ -85,7 +85,7 @@
         {
           "to": "kottbussertor",
           "name": "Kottbusser Tor",
-          "hours": 7,
+          "hours": 12,
           "facts": [
             "Locals call it Kotti for short",
             "An old city gate once stood near here",
@@ -95,7 +95,7 @@
         {
           "to": "alexanderplatz",
           "name": "Alexanderplatz",
-          "hours": 10,
+          "hours": 18,
           "facts": [
             "Locals call it Alex for short",
             "Honours a Russian tsar who once visited",
@@ -167,7 +167,7 @@
         {
           "to": "nollendorfplatz",
           "name": "Nollendorfplatz",
-          "hours": 16,
+          "hours": 24,
           "facts": [
             "A city square with a theatre front",
             "Trains cross it on a high viaduct",
@@ -178,7 +178,7 @@
         {
           "to": "park-am-nordbahnhof",
           "name": "Park am Nordbahnhof",
-          "hours": 22,
+          "hours": 16,
           "facts": [
             "Lawns and birches on former railway land",
             "Trains stop in a tunnel nearby",
@@ -239,7 +239,7 @@
         {
           "to": "humboldthain",
           "name": "Humboldthain",
-          "hours": 16,
+          "hours": 14,
           "facts": [
             "Its mound is piled up from wartime rubble",
             "A park with a rose garden and a pool",
@@ -250,7 +250,7 @@
         {
           "to": "grunewaldturm",
           "name": "Grunewaldturm",
-          "hours": 18,
+          "hours": 26,
           "facts": [
             "A brick lookout tower, built in the 1890s",
             "Inside the big western forest",
@@ -311,7 +311,7 @@
         {
           "to": "zoologischer-garten",
           "name": "Zoologischer Garten",
-          "hours": 18,
+          "hours": 20,
           "facts": [
             "Trains have stopped above the street since 1882",
             "Buses leave from outside the door",
@@ -322,7 +322,7 @@
         {
           "to": "rosa-luxemburg-platz",
           "name": "Rosa-Luxemburg-Platz",
-          "hours": 24,
+          "hours": 22,
           "facts": [
             "Only the electric underground stops here",
             "Trams leave from beside the theatre",

@@ -38,7 +38,7 @@
         {
           "to": "lyon",
           "name": "Lyon",
-          "hours": 8,
+          "hours": 12,
           "facts": [
             "Pays in euros",
             "The Rhone and the Saone join here",
@@ -48,7 +48,7 @@
         {
           "to": "zurich",
           "name": "Zurich",
-          "hours": 14,
+          "hours": 16,
           "facts": [
             "Pays in Swiss francs",
             "The Sihl and the Limmat join here",
@@ -132,7 +132,7 @@
         {
           "to": "vienna",
           "name": "Vienna",
-          "hours": 18,
+          "hours": 16,
           "facts": [
             "German is the everyday language",
             "The United Nations has a main office here",
@@ -143,7 +143,7 @@
         {
           "to": "lausanne",
           "name": "Lausanne",
-          "hours": 16,
+          "hours": 12,
           "facts": [
             "French is the everyday language",
             "Steep streets climb from the lake to a cathedral",
@@ -202,7 +202,7 @@
         {
           "to": "lucerne",
           "name": "Lucerne",
-          "hours": 10,
+          "hours": 6,
           "facts": [
             "A funicular links it with a hotel high above",
             "Known for its loud winter carnival",
@@ -212,7 +212,7 @@
         {
           "to": "como",
           "name": "Como",
-          "hours": 14,
+          "hours": 16,
           "facts": [
             "A funicular links it with a village high above",
             "Known for making silk",
@@ -223,7 +223,7 @@
         {
           "to": "konstanz",
           "name": "Konstanz",
-          "hours": 18,
+          "hours": 22,
           "facts": [
             "An old harbour town where the Rhine leaves the lake",
             "Known for its loud winter carnival",

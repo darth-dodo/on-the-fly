@@ -206,9 +206,9 @@ def balance_hours(c):
         city["flights"][r]["name"] = following["name"]
     asking = sum(w["hours"] for city in c["cities"] for w in city["witnesses"])
     wish = [[proposed(f["hours"]) for f in city["flights"]] for city, _ in route]
-    # Where the right flight stands by length: shortest, middle and longest once each, and one of them twice.
-    # Drawn once per case, so no place is right more often because it fits the time rules or the wish better.
-    ranks = [0, 1, 2, random.randrange(3)]
+    # Whether the right flight is the shortest, the middle or the longest. Each leg on its own, so none tells about
+    # another, and before the search, so no place is right more often because it fits the time rules or the wish.
+    ranks = random.choices(range(3), k=4)
     best, best_cost = None, float("inf")
     for n in range(TRIES):
         # One-way hours. A wrong turn costs double.
@@ -220,7 +220,6 @@ def balance_hours(c):
             plan = [[min(13, max(5, h + random.randint(-6, 6))) for h in leg] for leg in wish]
         if any(len(set(leg)) < 3 for leg in plan):  # two equal ones would single out the third
             continue
-        random.shuffle(ranks)
         for leg, r, rank in zip(plan, right, ranks, strict=True):
             k = leg.index(sorted(leg)[rank])
             leg[r], leg[k] = leg[k], leg[r]

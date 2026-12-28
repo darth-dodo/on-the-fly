@@ -49,7 +49,6 @@ def ranks(c):
 def test_the_hours_of_the_public_cases_do_not_give_the_right_route_away():
     files = [GAME / "case.js", GAME / "case-2.js", *(GAME / "cases").glob("*.json")]
     cases = [check_case.load(file) for file in files]
-    assert all(len(set(ranks(c))) > 1 for c in cases)
     found = [rank for c in cases for rank in ranks(c)]
     # A third each, with room for older cases that are made public later.
     assert all(1 / 4 <= found.count(rank) / len(found) <= 5 / 12 for rank in range(3)), found

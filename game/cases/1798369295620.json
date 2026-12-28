@@ -85,7 +85,7 @@
         {
           "to": "accra",
           "name": "Accra",
-          "hours": 5,
+          "hours": 10,
           "facts": [
             "English is the official language",
             "Keeps Greenwich time, summer and winter",
@@ -95,7 +95,7 @@
         {
           "to": "lagos",
           "name": "Lagos",
-          "hours": 12,
+          "hours": 18,
           "facts": [
             "English is the official language",
             "Always one hour ahead of Greenwich",
@@ -106,7 +106,7 @@
         {
           "to": "dakar",
           "name": "Dakar",
-          "hours": 14,
+          "hours": 10,
           "facts": [
             "French is the official language",
             "Keeps Greenwich time, summer and winter",
@@ -165,7 +165,7 @@
         {
           "to": "capetown",
           "name": "Cape Town",
-          "hours": 6,
+          "hours": 8,
           "facts": [
             "Famous vineyards lie close by",
             "Midsummer falls in December",
@@ -251,7 +251,7 @@
         {
           "to": "kathmandu",
           "name": "Kathmandu",
-          "hours": 18,
+          "hours": 20,
           "facts": [
             "Hinduism is the country's most common religion",
             "In a high valley, far from any coast",
@@ -317,7 +317,7 @@
         {
           "to": "mumbai",
           "name": "Mumbai",
-          "hours": 9,
+          "hours": 7,
           "facts": [
             "Heavy monsoon rain from June to September",
             "Home to more than twelve million people",
@@ -338,7 +338,7 @@
         {
           "to": "muscat",
           "name": "Muscat",
-          "hours": 14,
+          "hours": 20,
           "facts": [
             "Desert climate, with almost no rain",
             "Home to more than a million people",

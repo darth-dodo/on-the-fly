@@ -85,7 +85,7 @@
         {
           "to": "porto",
           "name": "Porto",
-          "hours": 6,
+          "hours": 8,
           "facts": [
             "Port wine is aged just across the river",
             "Its western edge is on the Atlantic",
@@ -106,7 +106,7 @@
         {
           "to": "halifax",
           "name": "Halifax",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "Known for its lighthouses and lobster",
             "Its big harbour opens onto the Atlantic",
@@ -171,7 +171,7 @@
         {
           "to": "tromso",
           "name": "Tromsø",
-          "hours": 16,
+          "hours": 20,
           "facts": [
             "Has buses, but no trams",
             "In Norway, with no sun at all in midwinter",
@@ -313,7 +313,7 @@
         {
           "to": "lima",
           "name": "Lima",
-          "hours": 11,
+          "hours": 10,
           "facts": [
             "On the Pacific coast",
             "Hardly any rain, all year",
@@ -323,7 +323,7 @@
         {
           "to": "valparaiso",
           "name": "Valparaíso",
-          "hours": 16,
+          "hours": 10,
           "facts": [
             "On the Pacific coast",
             "Wet winters and dry summers",

@@ -20,6 +20,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from http.server import ThreadingHTTPServer
+from itertools import combinations
 from pathlib import Path
 
 import check_case
@@ -102,7 +103,6 @@ def test_balanced_hours_keep_the_time_rules(case, asking):
     assert used + sum(wrong[-2:]) <= 127
     assert used + sum(wrong[:4]) >= 129
     assert {len(set(one_way(*leg))) for leg in check_case.legs(case)} == {3}
-    assert set(ranks(case)) == {0, 1, 2}
 
 
 def test_the_right_route_is_the_shortest_the_middle_and_the_longest_equally_often(
@@ -110,11 +110,14 @@ def test_the_right_route_is_the_shortest_the_middle_and_the_longest_equally_ofte
 ):
     monkeypatch.setattr(server, "TRIES", 2_000)
     random.seed(188)
-    found = Counter()
+    found, alike = Counter(), 0
     for _ in range(60):
         server.balance_hours(case)
         found.update(ranks(case))
-    assert all(70 <= found[rank] <= 90 for rank in range(3)), found
+        alike += sum(one == other for one, other in combinations(ranks(case), 2))
+    assert all(60 <= found[rank] <= 100 for rank in range(3)), found  # 80 is a third
+    # No leg tells about another: of the 360 pairs, chance alone makes 120 alike.
+    assert 90 <= alike <= 150
 
 
 @pytest.mark.parametrize("hours", [None, "8", float("nan"), float("inf"), [], {}])

@@ -85,7 +85,7 @@
         {
           "to": "crawfordmarket",
           "name": "Crawford Market",
-          "hours": 7,
+          "hours": 9,
           "facts": [
             "Wholesale fruit hall since the 1860s",
             "A tall tower with dials stands over it",
@@ -106,7 +106,7 @@
         {
           "to": "rajabaitower",
           "name": "Rajabai Clock Tower",
-          "hours": 12,
+          "hours": 10,
           "facts": [
             "The university library is downstairs",
             "Its big dials can be read from far off",
@@ -161,7 +161,7 @@
         {
           "to": "victoriaterminus",
           "name": "Victoria Terminus",
-          "hours": 6,
+          "hours": 5,
           "facts": [
             "Grand Gothic building, finished in the 1880s",
             "Its lines all end here",
@@ -171,7 +171,7 @@
         {
           "to": "churchgate",
           "name": "Churchgate",
-          "hours": 14,
+          "hours": 16,
           "facts": [
             "Plain modern building from the 1950s",
             "Its line ends here",
@@ -237,7 +237,7 @@
         {
           "to": "chowpatty",
           "name": "Girgaon Chowpatty",
-          "hours": 6,
+          "hours": 7,
           "facts": [
             "West-facing city beach on the bay",
             "Ganesh festival processions end here every year",
@@ -258,7 +258,7 @@
         {
           "to": "hajiali",
           "name": "Haji Ali",
-          "hours": 14,
+          "hours": 16,
           "facts": [
             "On an islet, with open water to the west",
             "Tomb of a Muslim saint, open all year",
@@ -313,7 +313,7 @@
         {
           "to": "regalcinema",
           "name": "Regal Cinema",
-          "hours": 10,
+          "hours": 9,
           "facts": [
             "Shows pictures on one big screen",
             "Close to the quay where ferries leave",
@@ -323,7 +323,7 @@
         {
           "to": "liberty",
           "name": "Liberty Cinema",
-          "hours": 16,
+          "hours": 14,
           "facts": [
             "Shows pictures on one big screen",
             "In the middle of town, near a suburban station",
@@ -334,7 +334,7 @@
         {
           "to": "gateway",
           "name": "Gateway of India",
-          "hours": 18,
+          "hours": 20,
           "facts": [
             "A stone arch, built for a royal visit",
             "Stands on the quay where ferries leave",

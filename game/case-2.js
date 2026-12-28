@@ -85,7 +85,7 @@ globalThis.CASE = {
         {
           "to": "havana",
           "name": "Havana",
-          "hours": 16,
+          "hours": 22,
           "facts": [
             "Pays in pesos, written with a $",
             "Barely above the sea, on a warm bay",
@@ -106,7 +106,7 @@ globalThis.CASE = {
         {
           "to": "addisababa",
           "name": "Addis Ababa",
-          "hours": 18,
+          "hours": 20,
           "facts": [
             "Pays in birr, short form Br",
             "About 2,350 metres above the sea",
@@ -183,7 +183,7 @@ globalThis.CASE = {
         {
           "to": "cartagena",
           "name": "Cartagena",
-          "hours": 20,
+          "hours": 12,
           "facts": [
             "Spanish is the everyday language",
             "Stone ramparts still enclose the historic centre",
@@ -194,7 +194,7 @@ globalThis.CASE = {
         {
           "to": "quebeccity",
           "name": "Quebec City",
-          "hours": 6,
+          "hours": 9,
           "facts": [
             "French is the everyday language",
             "Stone ramparts still enclose the historic centre",
@@ -259,7 +259,7 @@ globalThis.CASE = {
         {
           "to": "marrakech",
           "name": "Marrakech",
-          "hours": 9,
+          "hours": 11,
           "facts": [
             "Traders fill the covered lanes of its souks",
             "Called the Ochre City, after its sandstone",
@@ -280,7 +280,7 @@ globalThis.CASE = {
         {
           "to": "toulouse",
           "name": "Toulouse",
-          "hours": 22,
+          "hours": 16,
           "facts": [
             "Builds airliners in huge factories",
             "Called the Pink City, after its terracotta brick",
@@ -342,7 +342,7 @@ globalThis.CASE = {
         {
           "to": "athens",
           "name": "Athens",
-          "hours": 10,
+          "hours": 12,
           "facts": [
             "Steering wheels sit as in most of Europe",
             "A short ride from warm Aegean beaches",
@@ -353,7 +353,7 @@ globalThis.CASE = {
         {
           "to": "edinburgh",
           "name": "Edinburgh",
-          "hours": 18,
+          "hours": 20,
           "facts": [
             "Steering wheels sit on the right side",
             "Its beach looks out on a chilly northern firth",
@@ -364,7 +364,7 @@ globalThis.CASE = {
         {
           "to": "valletta",
           "name": "Valletta",
-          "hours": 6,
+          "hours": 5,
           "facts": [
             "Steering wheels sit on the right side",
             "A harbour in the warm Mediterranean",

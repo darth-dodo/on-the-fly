@@ -45,7 +45,7 @@ Ordering a new case fails here, on purpose. `run-game.sh` and `run-nod.sh` are f
 Follow a case, one stop at a time. At each stop open the file, show the few lines that matter, and ask whether to go on:
 
 1. `game/story.html`: somebody orders a case, from fixed lists.
-2. `game/server.py`, `make_case`: nod gets `game/brief.txt` and writes.
+2. `game/server.py`, `make_case`: nod gets `game/brief.md` and writes.
 3. `game/check_case.py`, `RULES`, then `solve` and `judge` in `game/server.py`: others decide whether it is fair.
 4. The part on the data in `docs/ARCHITECTURE.md`: what a finished case looks like, without spoilers.
 5. `game/game.js`: the chase. The rules are at the top, the screens below.

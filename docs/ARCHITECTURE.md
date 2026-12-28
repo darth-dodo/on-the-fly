@@ -4,7 +4,7 @@ This is the map of the system: the parts, how they talk, and how to run and chan
 
 - **Understand it:** [in one minute](#in-one-minute), [what runs where](#1-what-runs-where), [ordering a case](#2-ordering-a-case), [the life of a case](#3-the-life-of-a-case), [the data](#4-the-data), [the records](#5-the-records), [playing](#6-playing-a-case), [a deploy](#7-a-deploy)
 - **Judge it:** [trust](#what-we-trust-and-what-we-do-not), [money](#where-the-money-goes), [failures](#when-something-breaks), [weak points](#known-weak-points)
-- **Look it up:** [fairness rules](#the-rules-of-a-fair-case), [API](#api), [settings](#settings), [running it](#running-it), [tests](#tests), [where to look](#where-to-look)
+- **Look it up:** [fairness rules](#the-rules-of-a-fair-case), [API](#api), [settings](#settings), [running it](#running-it), [tests](#tests), [evals](#evals), [where to look](#where-to-look)
 
 ## In one minute
 
@@ -18,7 +18,7 @@ The main idea is that **nobody marks their own work**. The agent that writes a c
 | Word | Meaning |
 |---|---|
 | nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `game/brief.txt`, the player's choices and our plan |
+| Brief | The instructions sent to nod, built from `game/brief.md`, the player's choices and our plan |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Facts, or the guidebook | Three short facts the player sees about each route |
@@ -83,7 +83,7 @@ flowchart TB
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.
   - It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
   - It marks what Claude should cache: the tools, the instructions and the latest message. Text read from the cache costs about a tenth. nod's library sets these marks only when it knows that it talks to OpenRouter, and behind the bridge it does not.
-  - It notes what each call cost (see [the records](#5-the-records)).
+  - It adds a [label for tracing](#tracing) to each call, and notes what it cost (see [the records](#5-the-records)).
 - **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite that `server.py` can read.
 
 nod never runs game code, and the server never runs anything nod wrote.
@@ -217,7 +217,7 @@ The last two are files so that they also work between separate programs. The sys
 
 ## 4. The data
 
-nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. `check_case.py` and `brief.txt` are the authority.
+nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. `check_case.py` and `brief.md` are the authority.
 
 ```mermaid
 classDiagram
@@ -314,7 +314,7 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 
 | Table | One row for | Why |
 |---|---|---|
-| `attempts` | Each order: choices, start, end, result. Orders from before `players` leave it empty | The pass rate |
+| `attempts` | Each order: choices, start, end, result, and the release and a fingerprint of `brief.md` that nod was sent. Older orders leave `players`, `release` and `brief` empty | The pass rate, also for each version of the brief |
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, each time nod turns to a search, a page or something else, each repair (by nod, or by a small call with its cost), and each case that was let through | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
@@ -329,6 +329,15 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 - **An opening** is one `opened` for each case and each time the site is loaded, however often the player goes back and forth. It goes through the same request, but adds to no total. `started` does both.
 - **At most 500 `moments` for each case and day**, so a script cannot fill the disk. The totals go on after that, but the last opening shown can then be too early. Anyone with a script can add to all these numbers, so they are a hint, not proof.
 - **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
+
+### Tracing
+
+OpenRouter can pass every AI call on to [Langfuse](https://openrouter.ai/docs/guides/features/broadcast/langfuse), so the Sprite needs no key and no package for it. `records.trace` makes the label that groups the calls of a case. The bridge adds it for nod, and `chat` for the solver and the small repairs. The pictures have no label.
+
+- **In the label:** a hash of the case id, who asked (`nod`, `solver` or `small repair`), the release, the fingerprint of `brief.md`, and `production` or `local`. Never the id, because it opens a private case.
+- **Privacy mode must be on** for Langfuse at OpenRouter, under Settings, Observability. Without it the text of each call goes along, and nod's brief names the file of the case. The privacy page promises that no text is sent, and the code cannot check it.
+- **The release is the one that sent the brief.** After a deploy in the middle of a case, the solver may already be newer.
+- **Pass or fail is not in Langfuse.** `python3 records.py` shows it for each version of the brief. The words of the solver and of the small repair are in `server.py`, so for them compare releases.
 
 The daily limit uses neither file. `full_until` counts the orders in the saved queue, so it holds without a database.
 
@@ -351,7 +360,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **The posters** are drawn in the browser (`drawPoster`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
 - **What the browser keeps** in `localStorage`: `ranks`, `mode`, `sound`, `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
-- **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded.
+- **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded. The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
 
 The browser receives the whole case, including the answer. That is accepted: there are no scores on the server to protect.
 
@@ -585,6 +594,21 @@ GitHub runs all three on every pull request, and keeps the screenshots and trace
 
 `make test` fails when the Python tests run less than 88% of `game/` and `scripts/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
 
+## Evals
+
+The tests cannot say whether a new prompt or model writes better clues, because they never ask one. An eval does, so it costs money and its result varies. It never runs in GitHub's checks.
+
+| Command | What it measures | Cost |
+|---|---|---|
+| `python3 evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
+
+- **When:** before and after a change to the small repair, the solver, the clue rules or one of their models. Compare the two results.
+- **What runs** is the game's own code: `rewrite`, the rules, `solve` and `judge`. There are two differences to a real order: each example gets one repair, and the solver sees only the leg that was broken.
+- **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
+- **Money.** Without `--limit` nothing is called, and the examples and the price are shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
+- **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. The examples are only from public cases, so it holds nothing private, but it does give away stops.
+- **The examples** in `evals/repairs.json` were broken by hand. A test proves that each one is broken as it says.
+
 ## Where to look
 
 What the sections above do not name. Files without a folder are in `game/`.
@@ -592,12 +616,12 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Question | Open |
 |---|---|
 | What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
-| What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
+| What is nod told? | `brief.md`, filled in by `write_brief`. Themes are in `themes/` |
 | What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
-| How is a draft repaired? | `server.py`: `repaired`, `rewrite` |
+| How is a draft repaired? | `server.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `server.py`: `deleted` |

@@ -6,7 +6,7 @@ import vm from "node:vm";
 const code = readFileSync(new URL("../game/score.js", import.meta.url), "utf8");
 
 // A page with a clock that only moves when a test says so.
-function page({ saved = {}, storage, allowed = true, random } = {}) {
+function page({ saved = {}, storage, allowed = true, random, from = "" } = {}) {
   const contexts = [], starts = [], timers = new Map();
   let id = 0;
   const param = () => ({ value: 0, peak: 0, setValueAtTime() {}, linearRampToValueAtTime(to) { this.peak = to; }, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
@@ -26,11 +26,11 @@ function page({ saved = {}, storage, allowed = true, random } = {}) {
   }
   const target = () => ({ on: {}, addEventListener(kind, run) { this.on[kind] = run; } });
   const button = { ...target(), hidden: true, attributes: {}, textContent: "", setAttribute(key, value) { this.attributes[key] = value; } };
-  const document = { ...target(), hidden: false, getElementById: () => button };
+  const document = { ...target(), hidden: false, referrer: from, getElementById: () => button };
   const add = (run) => { timers.set(++id, run); return id; };
   const drop = (key) => timers.delete(key);
   const localStorage = storage || { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; } };
-  const context = vm.createContext({ AudioContext, document, localStorage, setInterval: add, setTimeout: add, clearInterval: drop, clearTimeout: drop });
+  const context = vm.createContext({ AudioContext, document, localStorage, location: { origin: "https://game.test" }, setInterval: add, setTimeout: add, clearInterval: drop, clearTimeout: drop });
   if (random !== undefined) vm.runInContext(`Math.random = () => ${random}`, context);
   vm.runInContext(code, context);
   return {
@@ -100,6 +100,22 @@ test("a first gesture on the button itself turns a remembered choice on, not off
   const p = page({ saved: { sound: "on" } });
   p.document.on.click({ target: p.button });
   p.press();
+  assert.equal(p.button.textContent, "Sound: on");
+});
+
+test("the music carries on from another page of the game, but a fresh visit stays silent", () => {
+  const p = page({ saved: { sound: "on" }, from: "https://game.test/" });
+  assert.equal(p.button.textContent, "Sound: on");
+  assert.ok(p.notes(5) > 0);
+  assert.equal(page({ saved: { sound: "off" }, from: "https://game.test/" }).contexts.length, 0);
+  for (const from of ["", "https://other.test/", "https://game.test.other/"]) assert.equal(page({ saved: { sound: "on" }, from }).contexts.length, 0);
+});
+
+test("when the browser blocks the music on a new page, the first click starts it", () => {
+  const p = page({ saved: { sound: "on" }, from: "https://game.test/", allowed: false });
+  assert.notEqual(p.button.textContent, "Sound: on");
+  p.allow();
+  p.document.on.click({ target: {} });
   assert.equal(p.button.textContent, "Sound: on");
 });
 

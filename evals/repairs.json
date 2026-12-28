@@ -1,0 +1,88 @@
+[
+  {
+    "id": "accra-anniversary", "case": "1798369295620", "leg": 1, "broken": "fits nothing",
+    "clues": {"1": {"says": "They had done the sums: in 1967 the whole nation there turned ten. I turned ten under a table, with less singing."}},
+    "fits": {"Accra": [3, 2], "Lagos": [null, null], "Dakar": [null, 2]}
+  },
+  {
+    "id": "cape-town-kerb", "case": "1798369295620", "leg": 2, "broken": "fits nothing",
+    "clues": {"1": {"says": "They practised crossing the street by checking over the right shoulder first. My dog found it confusing."}},
+    "fits": {"Cape Town": [3, 2], "Bordeaux": [null, null], "Luanda": [null, 2]}
+  },
+  {
+    "id": "port-louis-taxi", "case": "1798369295620", "leg": 3, "broken": "fits nothing",
+    "clues": {"2": {"says": "They had set aside an hour for the taxi from the runway to their bed. I said that is not a ride, that is a marriage."}},
+    "fits": {"Port Louis": [1, 3], "Kathmandu": [1, null], "Maputo": [null, null]}
+  },
+  {
+    "id": "auckland-crowd", "case": "1798374116488", "leg": 1, "broken": "fits nothing",
+    "clues": {"1": {"says": "They looked forward to a seven-figure crowd to vanish in. Here I know everybody's dog."}},
+    "fits": {"Auckland": [3, 2], "Port Moresby": [null, null], "Catania": [null, 2]}
+  },
+  {
+    "id": "bridgetown-bicycle", "case": "1f2615a0-2b84-4696-ade4-b782d83de015", "leg": 2, "broken": "fits nothing",
+    "clues": {"1": {"says": "They said that one could cycle from one end to the other before lunch, and get wet feet at both."}},
+    "fits": {"Bridgetown": [1, 2], "Havana": [null, null], "Belize City": [null, 2]}
+  },
+  {
+    "id": "alexanderplatz-barges", "case": "9314053b-211d-4f26-899f-dc2f4efa663a", "leg": 3, "broken": "fits nothing",
+    "clues": {"1": {"says": "They wanted to wave at barges, and said that the quay is five minutes from their next platform."}},
+    "fits": {"Alexanderplatz": [3, 2], "Zoologischer Garten": [null, null], "Brandenburger Tor": [null, 2]}
+  },
+  {
+    "id": "friedrichshain-picnics", "case": "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc", "leg": 4, "broken": "fits nothing",
+    "clues": {"2": {"says": "They said that people had picnics there before anybody owned a telephone. I miss those days."}},
+    "fits": {"Volkspark Friedrichshain": [1, 3], "Grimm-Zentrum": [1, null], "Teufelsberg": [null, null]}
+  },
+  {
+    "id": "juhu-boat", "case": "010dc617-74a2-47e5-8e08-9434d75a7df5", "leg": 4, "broken": "fits nothing",
+    "clues": {"1": {"says": "They said that two hundred years ago I would have sold them a seat in a boat instead. I get seasick."}},
+    "fits": {"Juhu": [3, 2], "Girgaon Chowpatty": [null, 2], "Vile Parle": [null, null]}
+  },
+  {
+    "id": "victoria-terminus-fingers", "case": "1798369919698", "leg": 2, "broken": "fits nothing",
+    "clues": {
+      "1": {"says": "They counted the tracks there on their fingers, and ran out of fingers. I lent them one of mine."},
+      "2": {"says": "They hoped for pointed arches and stone gargoyles, and asked me for something against a stiff neck."}
+    },
+    "fits": {"Victoria Terminus": [3, 1], "Churchgate": [null, null], "Byculla": [null, null]}
+  },
+  {
+    "id": "mumbai-petition", "case": "1798369295620", "leg": 4, "broken": "fits both",
+    "clues": {"2": {"says": "They had a petition to hand in, and needed a town with ministers in it. I told them to bring a cushion."}},
+    "fits": {"Mumbai": [1, 3], "Victoria": [1, 3], "Muscat": [null, 3]}
+  },
+  {
+    "id": "honolulu-fishing", "case": "1798374116488", "leg": 4, "broken": "fits both",
+    "clues": {"2": {"says": "They packed a fishing rod, and said that there would be water close to any hotel. I sell trombones."}},
+    "fits": {"Honolulu": [1, 2], "Manila": [null, 2], "Bangkok": [1, 2]}
+  },
+  {
+    "id": "teufelsberg-green", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 3, "broken": "fits both",
+    "clues": {"2": {"says": "They wanted an hour among green things, and no cars. I do that every week, with less luggage."}},
+    "fits": {"Teufelsberg": [1, 2], "Humboldthain": [1, 2], "Grunewaldturm": [null, 2]}
+  },
+  {
+    "id": "campeche-snorkel", "case": "1f2615a0-2b84-4696-ade4-b782d83de015", "leg": 1, "broken": "same fact twice",
+    "clues": {"2": {"says": "They asked for goggles and a snorkel, and how early the beach fills up. I only stock poetry."}},
+    "fits": {"Campeche": [1, 1], "Oaxaca": [null, null], "Panama City": [1, 1]}
+  },
+  {
+    "id": "apia-storyteller", "case": "6dc605eb-9449-4cd5-8424-3458414babd1", "leg": 2, "broken": "needs local knowledge",
+    "clues": {"1": {"says": "They wanted to lay flowers for a man whom everybody there calls Tusitala. I only do minibars."}},
+    "fits": {"Apia": [null, 2], "Majuro": [null, null], "Honiara": [null, 2]},
+    "outside": "who Tusitala was"
+  },
+  {
+    "id": "tokyo-wooden", "case": "1798374116488", "leg": 3, "broken": "copies a fact",
+    "clues": {"2": {"says": "They practised picking up my coins with two pencils. Said that the pair they use there is wooden."}}
+  },
+  {
+    "id": "gleisdreieck-lawn", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 2, "broken": "copies a fact in the role",
+    "clues": {"1": {"role": "Lawn keeper"}}
+  },
+  {
+    "id": "santo-domingo-named", "case": "1f2615a0-2b84-4696-ade4-b782d83de015", "leg": 3, "broken": "names the place",
+    "clues": {"1": {"says": "They wanted a town with an international certificate for its tunes. Santo Domingo, they said, and whistled."}}
+  }
+]

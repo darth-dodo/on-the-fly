@@ -413,8 +413,11 @@
       ...part("What the AI gets",
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
         " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. About you it says only what you picked under \"Who is playing?\"."),
+      ...part("Where we watch the AI",
+        "To see what a case costs and where its writing gets stuck, OpenRouter can send ", el("a", { href: "https://langfuse.com/privacy" }, "Langfuse"),
+        " the numbers of each AI call: the model, the time, how long it took, its size and cost, whether it failed, and which version of the game and of our instructions to nod it used. Never the text, your choices or the link to your case. A code stands for the case, and nobody can turn it back into the link."),
       ...part("How long it stays",
-        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it."),
+        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));

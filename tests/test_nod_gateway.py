@@ -234,4 +234,30 @@ def test_the_bridge_sends_the_marks(bridge):
     body = json.dumps(ask()).encode()
     connection.request("POST", "/v1/chat/completions", body)
     connection.getresponse().read()
-    assert seen[0][2] == nod_gateway.cached(body) != body
+    sent = json.loads(seen[0][2])
+    assert sent.pop("trace") == {"trace_name": "no case", "generation_name": "nod"}
+    assert sent == json.loads(nod_gateway.cached(body)) != json.loads(body)
+
+
+def test_a_call_is_labelled_with_its_case_but_never_its_id(tmp_path, monkeypatch):
+    monkeypatch.setattr(nod_gateway, "GAME", tmp_path)
+    (tmp_path / "cases").mkdir()
+    case_id = str(uuid.uuid4())
+    records.begin(tmp_path / "cases", case_id, ORDER)
+    records.written_with(tmp_path / "cases", case_id, "abc1234", b"the brief")
+    body = json.dumps({"model": "a/b", "messages": [{"content": f"case-{case_id}.json"}]}).encode()
+    label = json.loads(nod_gateway.labelled(body))["trace"]
+    assert (label["release"], label["generation_name"]) == ("abc1234", "nod")
+    assert label == records.trace(tmp_path / "cases", [case_id], "nod")
+    assert case_id[:8] not in json.dumps(label)
+
+
+@pytest.mark.parametrize("body", [b"", b"[1]", b'{"a":1}', b'{"messages":"hi"}'])
+def test_passes_on_what_it_cannot_label(body):
+    assert nod_gateway.labelled(body) is body
+
+
+def test_a_call_goes_out_without_a_label_when_the_records_fail(tmp_path, monkeypatch):
+    monkeypatch.setattr(nod_gateway, "GAME", tmp_path / "missing")
+    body = b'{"model": "a/b", "messages": []}'
+    assert nod_gateway.labelled(body) is body

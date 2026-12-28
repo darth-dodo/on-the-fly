@@ -1,7 +1,7 @@
 # Written by npm ci, so the tools are installed again only when the lock file changes.
 NODE_TOOLS := node_modules/.package-lock.json
 
-.PHONY: install run test test-python test-deploy test-behaviour test-js browser lint secrets format check
+.PHONY: install run test test-python test-deploy test-behaviour test-js browser lint audit secrets format check
 .DEFAULT_GOAL := check
 
 install: ## Install the checking tools
@@ -42,6 +42,9 @@ lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without
 	uv run zizmor --offline --quiet .github/workflows
 	npx eslint .
 	npx html-validate game/*.html
+
+audit: ## Look for known weaknesses in the packages that run on the Sprite
+	uv export --quiet --frozen --no-dev --format requirements-txt | uvx pip-audit==2.10.1 --disable-pip --requirement /dev/stdin
 
 secrets: ## Look for keys and passwords in this branch and its history. Needs Docker
 	@# gitleaks also passes when it could not read anything, so that counts as a failure here

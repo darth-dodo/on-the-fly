@@ -19,7 +19,7 @@ fi
 release() { flyctl sprites exec -s "$sprite" -- sh "$home/incoming/scripts/install_release.sh" "$1"; }
 
 upload() { # gzip, because plain tar accepts an archive that was cut off between two files
-  git archive --format=tar.gz HEAD game scripts themes | flyctl sprites exec -s "$sprite" --stdin -- \
+  git archive --format=tar.gz HEAD game scripts themes pyproject.toml uv.lock | flyctl sprites exec -s "$sprite" --stdin -- \
     sh -c "rm -rf $home/incoming && mkdir $home/incoming && tar -xz -C $home/incoming"
 }
 again() {

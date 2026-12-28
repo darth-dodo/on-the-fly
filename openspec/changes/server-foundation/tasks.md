@@ -25,11 +25,11 @@ Built as packages by domain in `game/onthefly/` instead of four flat modules, as
 
 ## 2. Packages on the Sprite, not used yet
 
-- [ ] 2.1 Add `fastapi` and `uvicorn` to `pyproject.toml` and `uv.lock`. CI runs the Python tests with 3.14 as well. Check: `uv sync --locked` and the tests pass on both versions
-- [ ] 2.2 pip-audit in CI and in the daily check, and Dependabot for `uv`. Check: an old version with a known weakness turns the job red, and the deploy does not wait for this job
-- [ ] 2.3 Tests in `tests/test_deploy.py` for every scenario of `package-deploys`, with a pretend `uv`. Check: they fail first
-- [ ] 2.4 `deploy.sh` also sends `pyproject.toml` and `uv.lock`. `install_release.sh` installs into `venvs/` with the whole command from the design, writes `complete` into the folder at the end, makes a folder without it again, writes `venv.txt` (ignored by git, like `commit.txt`), and removes unused folders after a good deploy. Check: 2.3 passes
-- [ ] 2.5 `server.py` changes to the Python that `venv.txt` names. It compares `sys.prefix` with that folder to know that it has switched. Still the old web part. Check: `/health` answers, the process number stays the same, and it switches once and not forever
+- [x] 2.1 Add `fastapi` and `uvicorn` to `pyproject.toml` and `uv.lock`. CI runs the Python tests with 3.14 as well. Check: `uv sync --locked` and the tests pass on both versions
+- [x] 2.2 pip-audit in CI and in the daily check, and Dependabot for `uv`. Check: an old version with a known weakness turns the job red, and the deploy does not wait for this job
+- [x] 2.3 Tests in `tests/test_deploy.py` for every scenario of `package-deploys`, with a pretend `uv`. Check: they fail first
+- [x] 2.4 `deploy.sh` also sends `pyproject.toml` and `uv.lock`. `install_release.sh` installs into `venvs/` with the whole command from the design, writes `complete` into the folder at the end, makes a folder without it again, writes `venv.txt` (ignored by git, like `commit.txt`), and removes unused folders after a good deploy. Check: 2.3 passes
+- [x] 2.5 `server.py` changes to the Python that `venv.txt` names. It compares `sys.prefix` with that folder to know that it has switched. Still the old web part. Check: `/health` answers, the process number stays the same, and it switches once and not forever
 - [ ] 2.6 After the merge, on the Sprite: go back with `--back` and forward again, look at memory and disk before and after, and note how many open files the service may have (`ulimit -n`). Check: the numbers are in the issue
 
 The live site still runs today's server, only with another Python.

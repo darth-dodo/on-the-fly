@@ -21,5 +21,6 @@ game/cases/attempts.db*
 .coverage
 .ruff_cache/
 game/commit.txt
+game/venv.txt
 # Local state of the Cloudflare tool
 .wrangler/

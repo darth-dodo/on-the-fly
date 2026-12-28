@@ -32,6 +32,29 @@ def decoy(c, leg=0):
     return next(f for f in c["cities"][leg]["flights"] if f["to"] != c["cities"][leg + 1]["id"])
 
 
+def one_way(city, following):
+    """The hours a player sees. Those of a wrong route are stored there and back."""
+    return [f["hours"] / (1 if f["to"] == following["id"] else 2) for f in city["flights"]]
+
+
+def ranks(c):
+    """Where the right route stands by hours on each leg: 0 is the shortest, 2 the longest."""
+    found = []
+    for city, following in check_case.legs(c):
+        right = next(f["hours"] for f in city["flights"] if f["to"] == following["id"])
+        found.append(sum(hours < right for hours in one_way(city, following)))
+    return found
+
+
+def test_the_hours_of_the_public_cases_do_not_give_the_right_route_away():
+    files = [GAME / "case.js", GAME / "case-2.js", *(GAME / "cases").glob("*.json")]
+    cases = [check_case.load(file) for file in files]
+    assert all(len(set(ranks(c))) > 1 for c in cases)
+    found = [rank for c in cases for rank in ranks(c)]
+    # A third each, with room for older cases that are made public later.
+    assert all(1 / 4 <= found.count(rank) / len(found) <= 5 / 12 for rank in range(3)), found
+
+
 def clue(c, kind, leg=0):
     return next(w for w in c["cities"][leg]["witnesses"] if w["kind"] == kind)
 

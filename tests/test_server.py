@@ -4,6 +4,7 @@ import gzip
 import html
 import http.client
 import json
+import random
 import re
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ import urllib.error
 import urllib.request
 import urllib.robotparser
 import uuid
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -24,6 +26,7 @@ import publish
 import pytest
 import records
 import server
+from test_check_case import one_way, ranks
 from voice import HOLD, LINES, remark
 
 KEEP_AWAKE = server.keep_awake  # the fixture below replaces it
@@ -96,9 +99,20 @@ def test_balanced_hours_keep_the_time_rules(case, asking):
     used, wrong = check_case.balance(case)
     assert used + sum(wrong[-2:]) <= 127
     assert used + sum(wrong[:4]) >= 129
-    for city, following in check_case.legs(case):
-        right = next(f["hours"] for f in city["flights"] if f["to"] == following["id"])
-        assert any(f["hours"] / 2 < right for f in city["flights"] if f["to"] != following["id"])
+    assert {len(set(one_way(*leg))) for leg in check_case.legs(case)} == {3}
+    assert set(ranks(case)) == {0, 1, 2}
+
+
+def test_the_right_route_is_the_shortest_the_middle_and_the_longest_equally_often(
+    case, monkeypatch
+):
+    monkeypatch.setattr(server, "TRIES", 2_000)
+    random.seed(188)
+    found = Counter()
+    for _ in range(60):
+        server.balance_hours(case)
+        found.update(ranks(case))
+    assert all(70 <= found[rank] <= 90 for rank in range(3)), found
 
 
 @pytest.mark.parametrize("hours", [None, "8", float("nan"), float("inf"), [], {}])

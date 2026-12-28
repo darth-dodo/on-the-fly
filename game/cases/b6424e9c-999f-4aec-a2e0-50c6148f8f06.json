@@ -38,7 +38,7 @@
         {
           "to": "lyon",
           "name": "Lyon",
-          "hours": 9,
+          "hours": 8,
           "facts": [
             "Pays in euros",
             "The Rhone and the Saone join here",
@@ -48,7 +48,7 @@
         {
           "to": "zurich",
           "name": "Zurich",
-          "hours": 18,
+          "hours": 14,
           "facts": [
             "Pays in Swiss francs",
             "The Sihl and the Limmat join here",
@@ -59,7 +59,7 @@
         {
           "to": "munich",
           "name": "Munich",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "Pays in euros",
             "Only the Isar flows through its centre",
@@ -122,7 +122,7 @@
         {
           "to": "geneva",
           "name": "Geneva",
-          "hours": 8,
+          "hours": 5,
           "facts": [
             "French is the everyday language",
             "The United Nations has a main office here",
@@ -132,7 +132,7 @@
         {
           "to": "vienna",
           "name": "Vienna",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "German is the everyday language",
             "The United Nations has a main office here",
@@ -143,7 +143,7 @@
         {
           "to": "lausanne",
           "name": "Lausanne",
-          "hours": 12,
+          "hours": 16,
           "facts": [
             "French is the everyday language",
             "Steep streets climb from the lake to a cathedral",
@@ -202,7 +202,7 @@
         {
           "to": "lucerne",
           "name": "Lucerne",
-          "hours": 11,
+          "hours": 10,
           "facts": [
             "A funicular links it with a hotel high above",
             "Known for its loud winter carnival",
@@ -223,7 +223,7 @@
         {
           "to": "konstanz",
           "name": "Konstanz",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "An old harbour town where the Rhine leaves the lake",
             "Known for its loud winter carnival",
@@ -282,7 +282,7 @@
         {
           "to": "salzburg",
           "name": "Salzburg",
-          "hours": 10,
+          "hours": 9,
           "facts": [
             "Lies at the foot of the Alps",
             "The German border runs along its edge",
@@ -292,7 +292,7 @@
         {
           "to": "innsbruck",
           "name": "Innsbruck",
-          "hours": 14,
+          "hours": 16,
           "facts": [
             "Lies in a deep valley in the Alps",
             "Hosted the winter Olympics twice",
@@ -303,7 +303,7 @@
         {
           "to": "basel",
           "name": "Basel",
-          "hours": 12,
+          "hours": 14,
           "facts": [
             "Lies on the Rhine, with a big chemical industry",
             "The French and German borders meet here",

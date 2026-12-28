@@ -105,7 +105,7 @@ globalThis.CASE = {
         {
           "to": "prague",
           "name": "Prague",
-          "hours": 8,
+          "hours": 12,
           "facts": [
             "Separate towns on both banks, united in 1784",
             "Known for beer, spires and a medieval clock",
@@ -155,7 +155,7 @@ globalThis.CASE = {
         {
           "to": "istanbul",
           "name": "Istanbul",
-          "hours": 6,
+          "hours": 10,
           "facts": [
             "Long known abroad as Constantinople",
             "Tea is poured into small pear-shaped glasses",
@@ -165,7 +165,7 @@ globalThis.CASE = {
         {
           "to": "baku",
           "name": "Baku",
-          "hours": 10,
+          "hours": 22,
           "facts": [
             "Has carried the same Persian name for centuries",
             "Tea is poured into small pear-shaped glasses",
@@ -176,7 +176,7 @@ globalThis.CASE = {
         {
           "to": "oslo",
           "name": "Oslo",
-          "hours": 16,
+          "hours": 14,
           "facts": [
             "Renamed in 1925. Before that, Kristiania",
             "Mugs of coffee, at any hour, are the habit",
@@ -226,7 +226,7 @@ globalThis.CASE = {
         {
           "to": "novosibirsk",
           "name": "Novosibirsk",
-          "hours": 20,
+          "hours": 16,
           "facts": [
             "Began as a camp for railway bridge workers",
             "Far north, with very short days in December",
@@ -237,7 +237,7 @@ globalThis.CASE = {
         {
           "to": "kigali",
           "name": "Kigali",
-          "hours": 22,
+          "hours": 18,
           "facts": [
             "Began as an official's home on a hill",
             "Close to the equator, about 1,500 metres up",
@@ -248,7 +248,7 @@ globalThis.CASE = {
         {
           "to": "nairobi",
           "name": "Nairobi",
-          "hours": 11,
+          "hours": 7,
           "facts": [
             "Began as a supply depot for railway workers",
             "Close to the equator, about 1,800 metres up",
@@ -301,7 +301,7 @@ globalThis.CASE = {
         {
           "to": "copenhagen",
           "name": "Copenhagen",
-          "hours": 24,
+          "hours": 16,
           "facts": [
             "Seat of Denmark's parliament and queen or king today",
             "Some krone pieces are ring-shaped",
@@ -312,7 +312,7 @@ globalThis.CASE = {
         {
           "to": "kyoto",
           "name": "Kyoto",
-          "hours": 20,
+          "hours": 12,
           "facts": [
             "Emperors lived here for a thousand years, until 1869",
             "The 5 and 50 yen pieces are ring-shaped",
@@ -322,7 +322,7 @@ globalThis.CASE = {
         {
           "to": "turin",
           "name": "Turin",
-          "hours": 24,
+          "hours": 20,
           "facts": [
             "Italy's king and parliament sat here until 1865",
             "Pays in euros, which are solid discs",

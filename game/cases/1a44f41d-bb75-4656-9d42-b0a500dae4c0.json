@@ -85,7 +85,7 @@
         {
           "to": "kottbussertor",
           "name": "Kottbusser Tor",
-          "hours": 10,
+          "hours": 7,
           "facts": [
             "Locals call it Kotti for short",
             "An old city gate once stood near here",
@@ -95,7 +95,7 @@
         {
           "to": "alexanderplatz",
           "name": "Alexanderplatz",
-          "hours": 16,
+          "hours": 10,
           "facts": [
             "Locals call it Alex for short",
             "Honours a Russian tsar who once visited",
@@ -106,7 +106,7 @@
         {
           "to": "hallesches-tor",
           "name": "Hallesches Tor",
-          "hours": 14,
+          "hours": 16,
           "facts": [
             "The Landwehr Canal runs past it",
             "An old city gate once stood here",
@@ -157,7 +157,7 @@
         {
           "to": "gleisdreieck",
           "name": "Park am Gleisdreieck",
-          "hours": 9,
+          "hours": 7,
           "facts": [
             "Lawns and playgrounds on former railway land",
             "Trains cross it on high viaducts",
@@ -167,7 +167,7 @@
         {
           "to": "nollendorfplatz",
           "name": "Nollendorfplatz",
-          "hours": 18,
+          "hours": 16,
           "facts": [
             "A city square with a theatre front",
             "Trains cross it on a high viaduct",
@@ -178,7 +178,7 @@
         {
           "to": "park-am-nordbahnhof",
           "name": "Park am Nordbahnhof",
-          "hours": 16,
+          "hours": 22,
           "facts": [
             "Lawns and birches on former railway land",
             "Trains stop in a tunnel nearby",
@@ -229,7 +229,7 @@
         {
           "to": "teufelsberg",
           "name": "Teufelsberg",
-          "hours": 9,
+          "hours": 10,
           "facts": [
             "A mound piled up from wartime rubble",
             "Inside the big western forest",
@@ -250,7 +250,7 @@
         {
           "to": "grunewaldturm",
           "name": "Grunewaldturm",
-          "hours": 16,
+          "hours": 18,
           "facts": [
             "A brick lookout tower, built in the 1890s",
             "Inside the big western forest",
@@ -301,7 +301,7 @@
         {
           "to": "hackeschermarkt",
           "name": "Hackescher Markt",
-          "hours": 8,
+          "hours": 13,
           "facts": [
             "Trains have stopped above the street since 1882",
             "Trams leave from outside the door",
@@ -311,7 +311,7 @@
         {
           "to": "zoologischer-garten",
           "name": "Zoologischer Garten",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "Trains have stopped above the street since 1882",
             "Buses leave from outside the door",
@@ -322,7 +322,7 @@
         {
           "to": "rosa-luxemburg-platz",
           "name": "Rosa-Luxemburg-Platz",
-          "hours": 14,
+          "hours": 24,
           "facts": [
             "Only the electric underground stops here",
             "Trams leave from beside the theatre",

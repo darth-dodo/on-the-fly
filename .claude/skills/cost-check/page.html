@@ -23,8 +23,8 @@ const day = (at) => at ? new Date(at).toLocaleDateString("en-GB", { day: "numeri
 const { nod, log, attempts, first } = d;
 const basis = nod ? `measured since ${when(nod.since)}, from ${nod.attempts} attempts` : "no call was recorded yet";
 $("lead").textContent = (d.story == null ? "The cost of a playable story is not known yet." : `One playable story costs about ${money(d.story)} of AI, rejected ones included.`)
-  + (first ? ` Of the caps counted in stories, ${first.name} runs out first: what is left pays for about ${Math.floor(first.covers)} more.` : "")
-  + (d.server ? ` The server is at ${Math.round(100 * d.server.spent / d.server.limit)}% of its cap. When it is reached: ${d.server.then}.` : "");
+  + (d.server ? ` The server is at ${Math.round(100 * d.server.spent / d.server.limit)}% of its cap. When it is reached: ${d.server.then}.` : "")
+  + (!first ? "" : d.server ? ` ${first.name} pays for about ${Math.floor(first.covers)} more stories.` : ` Of the caps counted in stories, ${first.name} runs out first: what is left pays for about ${Math.floor(first.covers)} more.`);
 const sample = nod && nod.attempts < 20 ? `A small sample of ${nod.attempts} attempts: read it as a first impression. ` : "";
 const others = d.attempt == null ? "" : log ? `The second AI and the pictures are counted since ${when(log.since)}. ` : "The second AI and the pictures are missing in the cost: no story passed in the time their log covers, or it could not be read. ";
 $("note").textContent = `${sample}${others}The server is not part of it. Made ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}, and does not update itself. Times are yours.`;

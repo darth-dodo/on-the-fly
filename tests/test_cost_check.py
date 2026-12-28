@@ -139,7 +139,8 @@ def test_only_the_records_are_compared_with_the_bill(cases, today):
 def test_a_nearly_full_server_is_told_next_to_the_first_cap(cases, spent, told):
     sprite = on_sprite.collect(cases, lambda: LOG)
     data, text, _ = shown(sprite, server={"spent": spent, "limit": 5})
-    assert "Of the caps counted in stories, OpenRouter credit runs out first" in text
+    assert ("Of the caps counted in stories, OpenRouter credit runs out first" in text) != told
+    assert "OpenRouter credit pays for about 3 more stories" in text
     assert (data["server"] is not None) == told
     assert ("The server is at 76% of its cap" in text) == told
 

@@ -208,9 +208,12 @@ def text(data):
         )
         yield f"  {cap['name']:<18}${cap['spent']:6.2f}  {share}{covers} ({cap['how']})"
     yield f"  Credit left       {dollars(data['left'])}"
+    near = data["server"]
     if first := data["first"]:
-        yield f"  Of the caps counted in stories, {first['name']} runs out first. Then: {first['then']}"
-    if near := data["server"]:
+        if not near:
+            yield f"  Of the caps counted in stories, {first['name']} runs out first. Then: {first['then']}"
+        yield f"  {first['name']} pays for about {int(first['covers'])} more stories"
+    if near:
         yield f"  The server is at {100 * near['spent'] / near['limit']:.0f}% of its cap. When it is reached: {near['then']}"
 
     for title, place in (("day", 0), ("what it was for", 1)):

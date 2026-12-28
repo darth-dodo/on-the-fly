@@ -408,7 +408,7 @@
             el("p", { class: "deadline" },
               "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
             el("div", { class: "buttons" },
-              el("button", { class: "primary", onclick: () => { state = newGame(C); cityScreen(); } }, "Take the case")))),
+              el("button", { class: "primary", onclick: () => { state = newGame(C); count("started"); cityScreen(); } }, "Take the case")))),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
@@ -626,7 +626,17 @@
     endScreen();
   }
 
+  /** Counts a start or an ending, and nothing about the player. The game never waits for it. */
+  function count(what) {
+    if (!online) return;
+    fetch("api/play", {
+      method: "POST", keepalive: true, headers: { "X-New-Case": "1", "Content-Type": "application/json" },
+      body: JSON.stringify({ case: keyOf(C), what }),
+    }).catch(() => {});
+  }
+
   function endScreen(lastNote) {
+    count(state.status);
     const [heading, text] = {
       won: ["Case closed", C.win],
       wrongWarrant: ["Wrong name on the warrant", C.wrongWarrant],

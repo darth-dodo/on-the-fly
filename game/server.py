@@ -894,6 +894,19 @@ def start_case(order):
         return 202, job_of(case_id)  # the only time the address of a case is given out
 
 
+def known_play(case_id, what):
+    """The id becomes a file name, so it is checked first."""
+    if what not in records.PLAYS or not isinstance(case_id, str):
+        return False
+    if case_id in records.BUILT_IN:
+        return True
+    return (
+        bool(re.fullmatch(rf"{ID}|\d{{13}}", case_id))
+        and (CASES / f"{case_id}.json").is_file()
+        and case_id not in hidden(CASES)
+    )
+
+
 def job_of(case_id):
     waiting = with_status("queued")
     ahead = {"ahead": waiting.index(case_id)} if case_id in waiting else {}
@@ -1051,17 +1064,22 @@ class Handler(BaseHTTPRequestHandler):
             seats.release()
 
     def start(self, url):
-        if url != "/api/new":
+        if url not in ("/api/new", "/api/play"):
             return self.reply(404, {"error": "Not found"})
-        # Other websites cannot send this header, so they cannot spend money here.
+        # Other websites cannot send this header, so they cannot spend money or count plays here.
         if self.headers.get("X-New-Case") != "1":
             return self.reply(403, {"error": "Start a new case from the game."})
         try:
             size = int(self.headers.get("Content-Length", 0))
-            order = json.loads(self.rfile.read(size)) if 0 < size <= 1000 else None
+            sent = json.loads(self.rfile.read(size)) if 0 < size <= 1000 else None
         except ValueError:
-            order = None
-        self.reply(*start_case(order))
+            sent = None
+        if url == "/api/new":
+            return self.reply(*start_case(sent))
+        if not isinstance(sent, dict) or not known_play(sent.get("case"), sent.get("what")):
+            return self.reply(400, {"error": "No such case or word."})
+        record(records.play, sent["case"], sent["what"])
+        self.reply(204, b"")
 
 
 if __name__ == "__main__":

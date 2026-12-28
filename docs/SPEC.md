@@ -125,7 +125,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `game/cases/` | Generated cases |
 | `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
-| `game/records.py` | Every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed. It also picks the advice each new brief starts with: up to three problems that came back most in the last 20 attempts, always in our own words, because a draft belongs to a private case and holds text from web pages. It stores nothing about the visitor |
+| `game/records.py` | How often each case was started, solved, lost on the wrong name and lost on time: one number per case, day and word, nothing about the player. The report puts private cases together in one line. Also every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed. It also picks the advice each new brief starts with: up to three problems that came back most in the last 20 attempts, always in our own words, because a draft belongs to a private case and holds text from web pages. It stores nothing about the visitor |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
@@ -186,6 +186,7 @@ Sending nod the rule and solver problems together is new. It has a unit test but
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `{"doing"}` and `{"thinking"}`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /health` | `200` and the live commit when the server is up |
 | `GET /api/case/<id>` | One case by its UUID, private ones included. `404` for an unknown or hidden id |
+| `POST /api/play` | Needs `X-New-Case: 1` and `{"case", "what"}`, where `what` is `started`, `won`, `wrongWarrant` or `timeout`. Adds one to a counter. `204`, `400` for an unknown case or word, `403` no header. The game does not wait for it, and the offline file never sends it |
 | `POST /api/new` | Needs `X-New-Case: 1` and `{"place", "loot", "subject", "mood"}` from the fixed lists. The case is always private. `202` in the queue, `400` not on the lists, `409` queue full, `403` no header |
 
 ## Settings

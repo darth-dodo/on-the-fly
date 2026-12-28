@@ -565,6 +565,70 @@ def test_a_mistyped_hide_command_changes_nothing(case, args):
     assert hide.hidden(server.CASES) == set()
 
 
+def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, case):
+    ids = {who: str(uuid.uuid4()) for who in ("public", "link", "deleted")}
+    for who, one in ids.items():
+        c = {**case, "id": one, "title": f"The {who} case", "order": {**ORDER, "who": who}}
+        (server.CASES / f"{one}.json").write_text(json.dumps(c))
+
+    def play(one, what):
+        assert ask("/api/play", {"case": one, "what": what}, {"X-New-Case": "1"})[:2] == (204, b"")
+
+    for what in ("started", "started", "won"):
+        play(ids["public"], what)
+    for one in (ids["link"], ids["deleted"], "lisbon"):
+        play(one, "started")
+    play(ids["link"], "timeout")
+    (server.CASES / f"{ids['deleted']}.json").unlink()
+
+    with records.opened(server.CASES) as db:
+        rows = db.execute("SELECT * FROM plays").fetchall()
+        day = db.execute("SELECT DATE('now')").fetchone()[0]
+    assert (ids["public"], day, "started", 2) in rows
+    assert len(rows) == 6
+    said = "\n".join(records.report(server.CASES))
+    assert "   2     1     0     0  The public case" in said
+    assert "   2     0     0     1  All private cases" in said
+    assert "   1     0     0     0  The Case of the Silent Nightingale" in said
+    assert "The link case" not in said
+    assert not any(one in said for one in ids.values())
+
+
+def test_the_two_built_in_cases_have_the_names_the_report_gives_them():
+    built_in = [check_case.load(server.HERE / file) for file in ("case.js", "case-2.js")]
+    assert {c["cities"][0]["id"]: c["title"] for c in built_in} == records.BUILT_IN
+
+
+def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
+    case_id, gone = str(uuid.uuid4()), str(uuid.uuid4())
+    for one in (case_id, gone, f"draft-{case_id}"):
+        (server.CASES / f"{one}.json").write_text(json.dumps({**case, "id": one}))
+    hide.main([gone], server.CASES)
+    good = {"case": case_id, "what": "won"}
+    assert ask("/api/play", good)[0] == 403
+    for bad in (
+        {**good, "what": "cheated"},
+        {**good, "what": ["won"]},
+        {**good, "case": str(uuid.uuid4())},
+        {**good, "case": gone},
+        {**good, "case": f"draft-{case_id}"},
+        {**good, "case": "../cases/" + case_id},
+        {**good, "case": 1},
+        {"what": "won"},
+        ["won"],
+        b"not json",
+        b"x" * 2000,
+    ):
+        assert ask("/api/play", bad, {"X-New-Case": "1"})[0] == 400
+    assert not (server.CASES / "attempts.db").exists()
+
+
+def test_a_broken_record_does_not_stop_a_play(ask):
+    (server.CASES / "attempts.db").write_text("not a database" * 100)
+    sent = {"case": "london", "what": "started"}
+    assert ask("/api/play", sent, {"X-New-Case": "1"})[0] == 204
+
+
 def test_head_has_no_body(ask):
     assert ask("/", method="HEAD")[:2] == (200, b"")
 

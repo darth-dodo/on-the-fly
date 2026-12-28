@@ -49,7 +49,7 @@ A chase can cross the world in five days, or one city in a single day.
 ### Time
 
 - **Beat the buyer.** The thief meets a buyer at a fixed time. Be there first and you catch both. Come later and only the buyer gets away: you can still catch the thief until the deadline.
-- The buyer can always be beaten: take no wrong turn, ask everyone who saw the thief, and skip some of the others. Someone who questions everybody is always too late.
+- The buyer can always be beaten: take no wrong turn, ask everyone who saw the thief, and skip some of those who know the way. Someone who questions all of them is always too late, even without the local gossip at the last stop.
 - A choice that would miss the buyer or the deadline says so before you make it.
 - Near the meeting and near the deadline, the clock turns red and the music gets faster.
 

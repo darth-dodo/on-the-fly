@@ -489,9 +489,12 @@ test("a late player misses the buyer and still wins", async ({ page }) => {
       warned += await cards.nth(i).getByText("Misses the buyer").count();
       await cards.nth(i).getByRole("button").click();
     }
-    if (index < cities.length - 1) await page.locator(".board li button", { hasText: cities[index + 1].name }).click();
+    if (index === cities.length - 1) continue;
+    const route = page.locator(".board li button", { hasText: cities[index + 1].name });
+    warned += await route.getByText("Misses the buyer").count();
+    await route.click();
   }
-  expect(warned).toBe(1); // only the question that crosses the line
+  expect(warned).toBe(1); // only the question or the journey that crosses the line
   await expect(page.locator(".clock .left")).toHaveText(/^\d+ hours left, buyer gone$/);
   await expect(page.locator("#live")).toContainText(/The buyer is gone, but you still have \d+ hours to catch the thief\./);
   const { name } = suspects.find((one) => one.id === thief);

@@ -1267,6 +1267,133 @@ test("the place is one menu with continents and cities, which fits a phone and w
   expect(orders).toEqual([{ place: "europe", loot: "any", subject: "any", mood: "dry" }]);
 });
 
+const filters = (page) => ({
+  search: page.getByRole("searchbox", { name: "Search" }), where: page.getByRole("combobox", { name: "Where?" }),
+  unsolved: page.getByRole("button", { name: "Not solved yet" }), found: page.locator(".found"),
+  all: page.getByRole("button", { name: "Show all mysteries" }), titles: page.locator(".tiles li:visible h2"),
+});
+
+test("search, place and not solved yet narrow the list, alone and together, and stay after a visit to a case", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ranks", '{"9314053b-211d-4f26-899f-dc2f4efa663a":2}')); // The Pneumatic Owl Affair
+  await page.goto("/mysteries");
+  const { search, where, unsolved, found, all, titles } = filters(page);
+  await expect(found).toHaveText(/^\d+ mysteries$/);
+  const count = await page.locator(".tiles li").count();
+  await expect(found).toHaveText(count + " mysteries");
+  await expect(found).toHaveRole("status");
+
+  for (const typed of ["krakow", "KRAKÓW", "  metronome velvet "]) {
+    await search.fill(typed);
+    await expect(titles).toHaveText(["The Velvet Metronome"]);
+    await expect(found).toHaveText(`1 of ${count} mysteries`);
+  }
+  await search.fill("");
+  await expect(titles).toHaveCount(count);
+
+  // Only places on the list, as the cards name them.
+  expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
+    "All places", "Worldwide", "Cities Berlin Mumbai"]);
+  await where.selectOption("Worldwide");
+  await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
+  await where.selectOption("Mumbai");
+  await expect(found).toHaveText(`2 of ${count} mysteries, Mumbai`);
+  await where.selectOption("Berlin");
+  await expect(found).toHaveText(`2 of ${count} mysteries, Berlin`); // as many, so only the place says that the list changed
+  await expect(titles).toHaveCount(2);
+  await search.fill("affair");
+  await expect(titles).toHaveCount(2);
+  await expect(unsolved).toHaveAttribute("aria-pressed", "false");
+  await unsolved.focus();
+  await page.keyboard.press("Space");
+  await expect(unsolved).toHaveAttribute("aria-pressed", "true");
+  await expect(titles).toHaveText(["The Gramophone Lark Affair"]);
+  await expect(page).toHaveURL("/mysteries");
+
+  await page.getByRole("link", { name: /Gramophone/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Gramophone Lark Affair");
+  await page.goBack();
+  await expect(titles).toHaveText(["The Gramophone Lark Affair"]);
+  await expect(search).toHaveValue("affair");
+  await expect(where).toHaveValue("Berlin");
+  await expect(unsolved).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["ranks"]);
+
+  await search.fill("nothing like this");
+  await expect(titles).toHaveCount(0);
+  await expect(found).toHaveText("No mystery fits that."); // with everything solved, no thief is pleased
+  await unsolved.click();
+  await expect(found).toHaveText("No mystery fits that. The thief would be pleased.");
+  await all.focus();
+  await page.keyboard.press("Enter");
+  await expect(titles).toHaveCount(count);
+  await expect(found).toBeFocused();
+  await expect(all).toBeHidden();
+  await expect(search).toHaveValue("");
+  await expect(where).toHaveValue("");
+  await expect(unsolved).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the search finds only what a card shows: no later stop, thief or wrong route", async ({ page }) => {
+  await page.goto("/mysteries");
+  const { search, titles } = filters(page);
+  await search.fill("tokyo"); // a later stop of The Ember Tortoise
+  await expect(titles).toHaveCount(0);
+  const [asked, given] = await page.evaluate(() => {
+    const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const field = globalThis.document.querySelector("[type=search]");
+    const secrets = globalThis.CASES.flatMap((one) => [
+      one.stolen, ...one.suspects.map((suspect) => suspect.name),
+      ...one.cities.flatMap((city, at) => [...(at ? [city.name, city.country] : []), ...(city.flights || []).map((flight) => flight.name)]),
+    ]);
+    return [secrets.length, secrets.filter((secret) => {
+      field.value = secret;
+      field.dispatchEvent(new Event("input"));
+      return [...globalThis.document.querySelectorAll(".tiles li:not([hidden])")].some((card) => !plain(secret).split(/\s+/).every((word) => plain(card.textContent).includes(word)));
+    })];
+  });
+  expect(asked).toBeGreaterThan(100);
+  expect(given).toEqual([]);
+});
+
+test("the filters fit a small phone and keep what is typed while your cases change", async ({ page }) => {
+  let status = "running";
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: { id: ORDERED, place: "world", status } }));
+  await page.addInitScript((id) => localStorage.setItem("ordered", JSON.stringify({ one: id })), ORDERED);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.clock.install();
+  await page.goto("/mysteries");
+  const { search, where, unsolved, titles } = filters(page);
+  await expect(unsolved).toBeHidden(); // nothing is solved
+  for (const one of [search, where]) {
+    const { x, width, height } = await one.boundingBox();
+    expect(height).toBeGreaterThanOrEqual(44);
+    expect(x + width).toBeLessThanOrEqual(320);
+    expect(await one.evaluate((field) => parseFloat(globalThis.getComputedStyle(field).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
+  }
+  await search.pressSequentially("owl");
+  status = "failed";
+  await page.clock.runFor(6000);
+  await expect(page.locator(".yours li")).toContainText("Could not be written");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("owl");
+  await expect(titles).toHaveText(["The Pneumatic Owl Affair"]);
+});
+
+test("a list as short as one row has no filters", async ({ page }) => {
+  await page.route("**/api/cases", (route) => route.fulfill({ json: [] }));
+  await page.goto("/mysteries");
+  await expect(page.locator(".tiles li")).toHaveCount(2);
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await expect(page.locator(".found")).toHaveCount(0);
+});
+
+test("the offline game can be searched", async ({ page }) => {
+  await page.goto(new URL("../../on-the-fly.html#mysteries", import.meta.url).href);
+  const { search, titles } = filters(page);
+  await search.fill("krakow");
+  await expect(titles).toHaveText(["The Velvet Metronome"]);
+});
+
 test("the city stays still when the device asks for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();

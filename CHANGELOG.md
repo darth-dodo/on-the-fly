@@ -7,6 +7,35 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.6.0] The Calling Card - 2026-12-28
+
+The game has an address of its own, and every chase leaves something behind: a poster for each place you reached, and links that show their case.
+
+### Added
+- The game has its own address, https://onthefly.cc. The old one still works (#98)
+- Take the posters of a case home. After an ending, each stop you reached has one to download, or to share on a phone (#106)
+- A shared link to a case shows its title, its briefing and a picture of its first stop (#105)
+- A wrong address or a failure shows a page in the style of the game that leads back, instead of a line of code (#112)
+- `/lisbon/` and `/Lisbon` lead to `/lisbon` (#112)
+- `robots.txt` asks bots that train AI to stay away, `llms.txt` describes the game, and private cases stay out of search engines (#112)
+- "How it works" names the two classics that inspired the game, Carmen Sandiego and Scotland Yard (#127)
+
+### Changed
+- "How it works" has its own page, linked from the home page. The home page is shorter and downloads less (#93)
+- Pages have normal addresses, such as `/lisbon` and `/mysteries`, instead of `#` links. Old links still work (#97)
+- Nod may use a place again in another case, so Berlin and Mumbai cases do not run out of well-known places (#113)
+
+### Fixed
+- "All mysteries" no longer shows the home page when the browser kept an old script (#119)
+- A page says that it is loading, instead of looking like an empty home page (#119)
+- Old links with ?case= show the title and picture of their case in chat apps (#119)
+- Going back while the cases are loading no longer leaves the loading page on the screen (#125)
+
+### Internal
+- `records.py` shows where the time went while nod wrote a case (#101)
+- `records.py` shows how many AI calls nod made for a case, how many failed and what they cost (#102)
+- A product document instead of the spec, and a refreshed architecture, README and pictures (#111)
+
 ## [0.5.0] The Getaway - 2026-12-28
 
 Every chase is now a race you can lose without losing the case.
@@ -137,7 +166,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.2.0...v0.3.0

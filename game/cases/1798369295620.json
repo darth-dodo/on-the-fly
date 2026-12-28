@@ -88,7 +88,8 @@
           "hours": 7,
           "facts": [
             "English is the official language",
-            "Keeps Greenwich time, summer and winter"
+            "Keeps Greenwich time, summer and winter",
+            "Its country became independent in 1957"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 12,
           "facts": [
             "English is the official language",
-            "Always one hour ahead of Greenwich"
+            "Always one hour ahead of Greenwich",
+            "Its country became independent in 1960"
           ],
           "wrongLine": "Lagos fits the English clue, but it keeps West Africa Time, an hour ahead of Greenwich, so the clock clue rules it out."
         },
@@ -107,7 +109,8 @@
           "hours": 20,
           "facts": [
             "French is the official language",
-            "Keeps Greenwich time, summer and winter"
+            "Keeps Greenwich time, summer and winter",
+            "Its country became independent in 1960"
           ],
           "wrongLine": "Dakar keeps Greenwich time, but French is its official language, so the English clue rules it out."
         }
@@ -165,7 +168,8 @@
           "hours": 10,
           "facts": [
             "Famous vineyards lie close by",
-            "Midsummer falls in December"
+            "Midsummer falls in December",
+            "Cars drive on the left"
           ]
         },
         {
@@ -174,7 +178,8 @@
           "hours": 18,
           "facts": [
             "Famous vineyards lie all around",
-            "Midsummer falls in June"
+            "Midsummer falls in June",
+            "Cars drive on the right"
           ],
           "wrongLine": "Bordeaux fits the corkscrew, but its Christmas is a winter one, so the swimming things stay in the bag."
         },
@@ -184,7 +189,8 @@
           "hours": 16,
           "facts": [
             "Grew rich on offshore oil",
-            "Midsummer falls in December"
+            "Midsummer falls in December",
+            "Cars drive on the right"
           ],
           "wrongLine": "Luanda has a hot Christmas, so the swimming things fit. But it lives on oil, not on vineyards, and nobody needs your corkscrew."
         }
@@ -238,7 +244,8 @@
           "hours": 8,
           "facts": [
             "Hinduism is the country's most common religion",
-            "A busy harbour on a tropical ocean"
+            "A busy harbour on a tropical ocean",
+            "The main airport is 48 kilometres from the centre"
           ]
         },
         {
@@ -247,7 +254,8 @@
           "hours": 14,
           "facts": [
             "Hinduism is the country's most common religion",
-            "In a high valley, far from any coast"
+            "In a high valley, far from any coast",
+            "The main airport is 6 kilometres from the centre"
           ],
           "wrongLine": "Kathmandu lights up for Diwali, or Tihar as they say there. But it lies in a high valley, and the nearest sea is a country away."
         },
@@ -257,7 +265,8 @@
           "hours": 20,
           "facts": [
             "Christianity is the country's most common religion",
-            "A busy harbour on a tropical ocean"
+            "A busy harbour on a tropical ocean",
+            "The main airport is 3 kilometres from the centre"
           ],
           "wrongLine": "Maputo has the harbour and the boats. But most people here keep Christmas, not Diwali, and the thief did not wait for either."
         }
@@ -311,7 +320,8 @@
           "hours": 7,
           "facts": [
             "Heavy monsoon rain from June to September",
-            "Home to more than twelve million people"
+            "Home to more than twelve million people",
+            "The capital of an Indian state"
           ]
         },
         {
@@ -320,7 +330,8 @@
           "hours": 22,
           "facts": [
             "Tropical, with heavy rain in most months",
-            "Home to fewer than thirty thousand people"
+            "Home to fewer than thirty thousand people",
+            "The capital of its country"
           ],
           "wrongLine": "The umbrella was a good idea in Victoria. But it is one of the smallest capitals in the world, and by noon the strangers know your name."
         },
@@ -330,7 +341,8 @@
           "hours": 10,
           "facts": [
             "Desert climate, with almost no rain",
-            "Home to more than a million people"
+            "Home to more than a million people",
+            "The capital of its country"
           ],
           "wrongLine": "Muscat is big enough to get lost in. But the last serious rain is a story people tell, and the umbrella is for the sun."
         }

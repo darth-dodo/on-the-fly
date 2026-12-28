@@ -1,6 +1,6 @@
 # Sources
 
-Every page below was opened on 27 December 2026. Britannica refused automated fetches, so Wikipedia stands in for it.
+Every page below was opened on 27 December 2026, unless a section says otherwise. Britannica refused automated fetches, so Wikipedia stands in for it.
 
 ## Place clues
 
@@ -31,5 +31,35 @@ Every page below was opened on 27 December 2026. Britannica refused automated fe
 | 3 | Kigali | About 2 degrees south, about 1,567 m up | Founded in 1907 as a colonial headquarters; no sign of a railway serving it | https://en.wikipedia.org/wiki/Kigali , https://en.wikipedia.org/wiki/Rail_transport_in_Rwanda |
 | 4 | Turin | Capital of Italy until 1865 | Uses the euro, which has no holed coins | https://en.wikipedia.org/wiki/Turin , https://en.wikipedia.org/wiki/Euro_coins |
 | 4 | Copenhagen | 1, 2 and 5 krone coins are holed | Capital since about 1416, and still is | https://www.nationalbanken.dk/en/what-we-do/notes-and-coins/danish-coins-today/the-coin-sequence , https://en.wikipedia.org/wiki/Copenhagen |
+
+## Third facts
+
+The last fact of each option: the two decoys share it, the right stop has its own. No clue is about it. These pages were opened on 28 December 2026.
+
+### The Heavy Luggage Affair
+
+| Leg | Options | Fact | Page |
+|---|---|---|---|
+| 1 | Prague, Reykjavik | Currency is named after a crown | https://en.wikipedia.org/wiki/Czech_koruna , https://en.wikipedia.org/wiki/Icelandic_kr%C3%B3na |
+| 1 | Budapest | The forint is named after Florence | https://en.wikipedia.org/wiki/Hungarian_forint |
+| 2 | Oslo, Baku | Oil and gas are the country's top exports | https://www.norskpetroleum.no/en/production-and-exports/exports-of-oil-and-gas/ , https://en.wikipedia.org/wiki/Economy_of_Azerbaijan |
+| 2 | Istanbul | Cars are the country's top export | https://en.wikipedia.org/wiki/Economy_of_Turkey |
+| 3 | Novosibirsk, Kigali | 1,633,595 people in 2021; 1,745,555 in 2022 | https://en.wikipedia.org/wiki/Novosibirsk , https://en.wikipedia.org/wiki/Kigali |
+| 3 | Nairobi | About 4,978,000 people in 2026 (estimate) | https://en.wikipedia.org/wiki/Nairobi |
+| 4 | Turin, Copenhagen | Hosted Eurovision in 2022 and in 2014 | https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2022 , https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2014 |
+| 4 | Kyoto | The International Council of Museums met there in 2019 | https://en.wikipedia.org/wiki/International_Council_of_Museums |
+
+### The Case of the Silent Nightingale
+
+| Leg | Options | Fact | Page |
+|---|---|---|---|
+| 1 | Havana, Addis Ababa | Cars from the 1950s and old Ladas work as taxis | https://en.wikipedia.org/wiki/Yank_tank , https://kuwaittimes.com/article/22499/business/the-last-of-ethiopias-soviet-era-lada-cars |
+| 1 | Mexico City | Official taxis are pink and white | https://mexicocity.cdmx.gob.mx/e/getting-around/taxis-taxi-apps/?lang=en |
+| 2 | Montreal, Cartagena | About 1.5 million containers (TEU) in 2024; about 2.9 million in 2018 | https://en.wikipedia.org/wiki/Port_of_Montreal , https://es.wikipedia.org/wiki/Cartagena_de_Indias |
+| 2 | Quebec City | The port handles grain, iron pellets and fuel | https://www.portquebec.ca/wp-content/uploads/2025/02/rapport-annuel-2022-PDF-final_en.pdf |
+| 3 | Dubai, Toulouse | Metro trains are driverless | https://en.wikipedia.org/wiki/Dubai_Metro , https://en.wikipedia.org/wiki/V%C3%A9hicule_Automatique_L%C3%A9ger |
+| 3 | Marrakech | Electric buses, partly on overhead wires, since 2017 | https://en.wikipedia.org/wiki/BRT_Marrakesh |
+| 4 | Edinburgh, Athens | A castle and an ancient citadel on rocky hills | https://en.wikipedia.org/wiki/Edinburgh_Castle , https://en.wikipedia.org/wiki/Acropolis_of_Athens |
+| 4 | Valletta | A 42 m church dome stands out on the skyline | https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Mount_Carmel,_Valletta |
 
 Flight and witness hours are game balance, not timetables.

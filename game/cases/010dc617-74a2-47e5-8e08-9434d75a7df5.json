@@ -87,8 +87,9 @@
           "name": "Chor Bazaar",
           "hours": 9,
           "facts": [
-            "Known for antiques, vintage goods and other finds",
-            "Squeezed into tight lanes full of stalls"
+            "Known for antiques and other used goods",
+            "Squeezed into tight lanes full of stalls",
+            "A religious leader is honoured nearby with a tomb"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 14,
           "facts": [
             "Jewellers sell gold and diamonds",
-            "Squeezed into tight lanes full of shops"
+            "Squeezed into tight lanes full of shops",
+            "A goddess is honoured nearby with a temple"
           ],
           "wrongLine": "The tight squeeze fits, but Zaveri Bazaar sells gold and diamonds, and nobody here wants to hear about previous owners."
         },
@@ -107,7 +109,8 @@
           "hours": 16,
           "facts": [
             "Booksellers offer used paperbacks on the pavement",
-            "A fountain where wide roads meet"
+            "A fountain where wide roads meet",
+            "A goddess is honoured here with a statue"
           ],
           "wrongLine": "Used books by the pile, so the previous owners fit. But the roads around the fountain are wide, and nobody has to breathe in."
         }
@@ -153,7 +156,8 @@
           "hours": 10,
           "facts": [
             "Built in the 1840s on top of a swamp",
-            "Joins what used to be two islands"
+            "Joins what used to be two islands",
+            "Free to use, as its donor wished"
           ]
         },
         {
@@ -162,7 +166,8 @@
           "hours": 20,
           "facts": [
             "Hangs from cables high above a bay",
-            "Joins two parts of the city for cars"
+            "Joins two parts of the city for cars",
+            "Drivers pay a toll to use it"
           ],
           "wrongLine": "Everybody here only wants to get to the other side, so that fits. But the Sea Link hangs from cables above a bay, and it never stood on wet ground."
         },
@@ -172,7 +177,8 @@
           "hours": 14,
           "facts": [
             "Laid out on what used to be a marsh",
-            "Horses run on its oval track in winter"
+            "Horses run on its oval track in winter",
+            "Visitors pay a fee to get in"
           ],
           "wrongLine": "The ground here was marsh once, so the boots fit. But people come to stay and watch the horses, not to get to the other side."
         }
@@ -218,7 +224,8 @@
           "hours": 11,
           "facts": [
             "A paved promenade by the sea, over a kilometre long",
-            "Film stars live in the houses along it"
+            "Film stars live in the houses along it",
+            "An old Portuguese fort lies at one end"
           ]
         },
         {
@@ -227,7 +234,8 @@
           "hours": 14,
           "facts": [
             "A sandy beach where fishing boats land",
-            "Many film and television people live nearby"
+            "Many film and television people live nearby",
+            "An old fishing village lies at one end"
           ],
           "wrongLine": "Plenty of famous neighbours, so the pen fits. But this is a sandy beach with fishing boats, and your shoes are ruined."
         },
@@ -237,7 +245,8 @@
           "hours": 14,
           "facts": [
             "A paved promenade by the sea",
-            "A cable bridge starts at one end"
+            "A cable bridge starts at one end",
+            "An old fishing village lies at one end"
           ],
           "wrongLine": "You can walk beside the waves here with clean shoes. But the view is of a bridge, not of anybody's famous balcony."
         }
@@ -283,7 +292,8 @@
           "hours": 8,
           "facts": [
             "Small planes and helicopters use its airfield",
-            "Sandy shore, about five kilometres long"
+            "Sandy shore, about five kilometres long",
+            "Was a narrow island before the city reached it"
           ]
         },
         {
@@ -292,7 +302,8 @@
           "hours": 16,
           "facts": [
             "A grand curved drive ends here",
-            "Sandy shore in the south of the city"
+            "Sandy shore in the south of the city",
+            "Was a village before the city reached it"
           ],
           "wrongLine": "Good sand for a bucket and a spade. But nothing lands here except crows, so there are no pilots to wake you."
         },
@@ -302,7 +313,8 @@
           "hours": 14,
           "facts": [
             "Planes land at the airport next door",
-            "Home of a famous biscuit factory for decades"
+            "Home of a famous biscuit factory for decades",
+            "Was a village before the city reached it"
           ],
           "wrongLine": "The planes come in low here, so the pilots fit. But it is a suburb without a beach, and your spade gets odd looks."
         }

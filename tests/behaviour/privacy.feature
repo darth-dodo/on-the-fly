@@ -18,3 +18,12 @@ Feature: Private and hidden cases
     When the owner hides the public case
     Then the list of cases is empty
     And the hidden case gets the same answers as a case that never existed
+
+  Scenario: Nobody learns the solution from a case in the making
+    Given nod takes a long time for each case
+    And a player has ordered a case
+    And nod has begun to write it
+    Then the state of the case does not name the thief, the suspects or the plan
+
+  Scenario: Search engines stay away from the address of a case
+    Then an address with the id of a case tells them so, although that case does not exist

@@ -21,3 +21,12 @@ Feature: When something fails
     Then the case is finished after a while
     And the painter was asked
     And the player can play it
+
+  Scenario: An AI service that never answers holds up no page
+    Given the AI service takes calls but never answers
+    When 50 browsers ask whether there is credit left
+    Then the front page is there at once
+
+  Scenario: Connections that never ask for anything hold up no page
+    When 200 connections are opened that never ask for anything
+    Then the front page is there at once

@@ -7,6 +7,7 @@ Known limit: the scenarios about the daily limit can fail in a run that crosses 
 """
 
 import contextlib
+import http.client
 import json
 import os
 import shlex
@@ -72,6 +73,26 @@ class Game:
             with contextlib.suppress(ProcessLookupError, PermissionError):  # it ended by itself
                 os.killpg(self.process.pid, signal.SIGKILL)
             self.process.wait()
+
+    def ask_to_stop(self):
+        """As a new version does. Returns how many seconds it took."""
+        asked = time.monotonic()
+        self.process.terminate()
+        self.process.wait(30)
+        return time.monotonic() - asked
+
+    def open(self, path, method="GET", headers=None, body=None):
+        """The answer as it came: nothing is followed, unpacked or read, and the connection stays open."""
+        if not self.process:
+            self.start()
+        web = http.client.HTTPConnection("127.0.0.1", int(self.port), timeout=20)
+        web.request(method, path, body, headers or {})
+        return web, web.getresponse()
+
+    def raw(self, *request, **more):
+        web, reply = self.open(*request, **more)
+        with contextlib.closing(web):
+            return SimpleNamespace(code=reply.status, headers=reply.headers, body=reply.read())
 
     def request(self, path, body=None, headers=None):
         return urllib.request.Request(

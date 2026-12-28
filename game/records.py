@@ -182,6 +182,13 @@ def kind(problem):
     return f"solver: {said}" if said else re.split(r":| \(", problem)[0]
 
 
+def forget(cases, case_id):
+    """Of a deleted case only the kind of each problem stays. Its sentences quote the case."""
+    with opened(cases) as db:
+        db.create_function("kind", 1, kind)
+        db.execute("UPDATE problems SET problem = kind(problem) WHERE attempt = ?", (case_id,))
+
+
 def lessons(cases, attempts=20, most=3):
     """Advice on the problems that came back most in the latest finished attempts. One bad case is no pattern."""
     with opened(cases) as db:

@@ -107,7 +107,7 @@ The server uses only Python's standard library. The cases and the queue are plai
 CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
 ```
 
-- **Only `hide.py` writes to it**, run by hand on the Sprite. `hide.py <id>` adds a row and `hide.py --show <id>` removes it. The case's own file is never touched, so hiding can always be undone.
+- **Only `hide.py` and `clean.py` write to it**, run by hand on the Sprite. `hide.py <id>` adds a row and `hide.py --show <id>` removes it. The case's own file is never touched, so hiding can always be undone. `clean.py --delete` adds a row and then removes the case. The row stays, so a deploy cannot bring back a case that is also in the repo.
 - **`server.py` only reads it**, on each request for the case list, one case, its page or one job. That is why hiding works at once, without a restart or a deploy. A hidden case is missing from the list, and its own address answers "Not found".
 - **It exists only on the Sprite.** It is not in the repo, and the offline game has every public case in the repo.
 - **No file means nothing is hidden.** The server must never create it. A deploy tries the new version in `incoming/` and then copies that folder over the live one, so an empty database made during the trial would replace the real one.
@@ -419,6 +419,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case taken off the site? | `hide.py`. `server.py`: `hidden(CASES)` in `Handler.read` |
+| How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `server.py`: `deleted` drops its order after a restart |
 | How does a private case become public? | `publish.py`. `server.py`: `listed` |
 | Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
 | What does nod "say" on the story page? | `voice.py`: `LINES`, written by us and not by nod |

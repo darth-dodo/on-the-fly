@@ -154,7 +154,7 @@ fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/records.p
 
 https://onthefly.cc is a small Cloudflare Worker that passes each request on to the Sprite, because a Sprite has no domains of its own. It is not part of a deploy. After a change in `cloudflare/`, run `npx wrangler deploy` in that folder.
 
-Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
+A deploy never removes saved cases and pictures on the Sprite. The skill `clean-up` does, after a yes for each. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 
 </details>
 

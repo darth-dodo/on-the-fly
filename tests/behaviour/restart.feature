@@ -1,0 +1,22 @@
+Feature: A restart in the middle
+  Every new version restarts the server. Nobody may lose a case because of that.
+
+  Scenario: A case that nod is writing survives a restart
+    Given nod takes a long time for each case
+    And a player has ordered a case
+    And nod has begun to write it
+    When the server stops
+    And nod finishes writing
+    And the server starts again
+    Then the case is finished after a while
+    And the player can play it
+    And nod was asked to write it only once
+
+  Scenario: Waiting cases keep their place after a restart
+    Given nod takes a long time for each case
+    And 5 players have ordered a case
+    When the server stops
+    And the server starts again
+    Then 3 cases are being written and 2 are waiting
+    And the 4th player is next in line
+    And the 5th player has 1 case ahead of theirs

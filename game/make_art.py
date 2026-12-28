@@ -27,6 +27,8 @@ STYLE = (
 )
 CITY = STYLE + ("Wide landscape scene. The lower third is calm and simple, large quiet flat shapes "
                 "with little detail. No people in the foreground. Scene: ")
+TRAVEL = STYLE + ("Wide scene with a strong feeling of movement and a large calm area of sky in the upper left. "
+                  "No landmark, no famous building, no people, no licence plate. Scene: ")
 FACE = STYLE + (
     "Square head and shoulders portrait of one invented adult, a charming rogue with a sly, warm half smile, "
     "facing the viewer in three quarter view, fully clothed, no hat, centred, whole head visible with space above. "
@@ -57,6 +59,15 @@ PROMPTS = {
     "city-valletta": CITY + "Valletta, honey coloured harbour bastions, the large dome and slim spire of the skyline, a small painted boat, calm harbour water below. No readable signs.",
     "city-wrong": CITY + "a generic modern airport arrivals hall, empty baggage carousel with one lonely suitcase, "
                   "tall windows with a parked plane outside, wide empty floor. All screens are blank flat colour.",
+    # Between two places. They must not look like any real one, or a player would take them for a clue.
+    "travel-air-day": TRAVEL + "high above a sea of large rounded clouds at sunset, seen from a passenger's seat. One long airliner wing "
+                      "reaches in from the lower right. A big low mustard sun, cream and brick red sky, teal cloud tops.",
+    "travel-air-night": TRAVEL + "high above a sea of large rounded clouds at night, seen from a passenger's seat. One long airliner wing "
+                        "reaches in from the lower right. A big cream moon and a few stars, deep navy sky, dark teal cloud tops.",
+    "travel-road-day": TRAVEL + "an ordinary tree lined city street at sunset seen from behind, with one mustard yellow taxi driving away down the "
+                       "middle of the wide empty road, plain apartment houses on both sides, a big low mustard sun at the end of the street, long shadows.",
+    "travel-road-night": TRAVEL + "an ordinary tree lined city street at night seen from behind, with one mustard yellow taxi driving away down the "
+                         "middle of the wide empty road, plain dark apartment houses on both sides with some lit windows, street lamps, a cream moon, deep navy sky.",
     "thief-ines": FACE + "a woman in her fifties, sleek chin length silver hair, plain solid navy high collared coat with no red on it, light natural skin, "
                   "one hand raised to her chin wearing a bright green glove, the green glove clearly visible.",
     "thief-bruno": FACE + "a broad shouldered man in his forties, wavy black hair and a neat black moustache, "

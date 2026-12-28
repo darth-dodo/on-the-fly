@@ -26,6 +26,11 @@
     return day + " " + two(Math.floor(total / 60) % 24) + ":" + two(total % 60);
   }
 
+  function isNight(c, hours) {
+    const hour = Math.floor((c.startHour * 60 + hours * unit(c)) / 60) % 24;
+    return hour < 6 || hour >= 19;
+  }
+
   // One "hour" in a case file is this many minutes. A chase inside one city uses fewer than 60.
   function unit(c) {
     return c.unitMinutes || 60;
@@ -130,7 +135,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, liarText,
+    newGame, clockText, isNight, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, liarText,
   };
 
   if (typeof document === "undefined") return;
@@ -497,8 +502,8 @@
     const city = C.cities[state.city];
     const chosen = suspect(state.warrant);
     const last = canArrest(C, state);
-    // Fetched early, so the next picture is there on arrival. A lazy picture outside the page would never load.
-    if (!last) picture("city-" + C.cities[state.city + 1].id, "").firstChild.loading = "eager";
+    // Fetched early, so the next pictures are there in time. A lazy picture outside the page would never load.
+    if (!last) for (const one of [picture("city-" + C.cities[state.city + 1].id, ""), view(state)]) one.firstChild.loading = "eager";
     show("city",
       timeBar(),
       el("nav", { class: "trail-strip", "aria-label": "Trail so far" }, trailList()),
@@ -557,17 +562,21 @@
     });
   }
 
+  // The same for a right and a wrong turn: it may not show where the player is going.
+  const view = (s) => picture("travel-" + (unit(C) === 60 ? "air" : "road") + (isNight(C, s.hours) ? "-night" : "-day"), "", "view");
+
   function travelScreen(before, flight, done) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
     const length = 2600;
     const clock = el("p", { class: "now", "aria-hidden": "true" }, clockText(C, before.hours));
     const start = performance.now();
     show("travel",
-      el("main", { class: "travel" },
-        el("h1", {}, C.cities[before.city].name + " to " + flight.name),
-        el("div", { class: "flightpath" + (unit(C) === 60 ? "" : " local"), "aria-hidden": "true" }, el("i", {})),
-        clock,
-        el("button", { onclick: done }, "Skip")));
+      el("main", { class: "travel" + (unit(C) === 60 ? "" : " local") },
+        view(before),
+        el("div", { class: "poster" },
+          el("h1", {}, C.cities[before.city].name + " to " + flight.name),
+          clock,
+          el("button", { onclick: done }, "Skip"))));
     timer = setInterval(() => {
       const part = Math.min(1, (performance.now() - start) / length);
       clock.textContent = clockText(C, before.hours + Math.round((state.hours - before.hours) * part));

@@ -198,6 +198,7 @@ def test_a_missing_table_only_takes_its_own_figures_away(cases, table, story):
     assert "(OperationalError)" in sprite["missing"][0]
     data, text, _ = shown(sprite, missing=sprite["missing"])
     assert data["story"] == story
+    assert (data["first"] is None) == (story is None)  # without it, only some caps can be compared
     assert sprite["missing"][0] in text
     assert "OpenRouter credit" in text
     assert "Pictures" in text

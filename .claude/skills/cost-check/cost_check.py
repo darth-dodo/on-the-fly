@@ -155,7 +155,7 @@ def figures(sprite, bill, fly_bill, missing, now):
         "left": bill and bill["bought"] - bill["used"],
         "caps": caps,
         "first": min(
-            (c for c in caps if bill and c["covers"] is not None),
+            (c for c in caps if bill and story and c["covers"] is not None),
             key=lambda c: c["covers"],
             default=None,
         ),

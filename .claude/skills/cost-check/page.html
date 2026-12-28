@@ -13,7 +13,7 @@ th,td{white-space:normal}
 <div class="key"><span class="nod"><i></i>nod, for orders</span><span class="other"><i></i>nod, without an order</span><span class="small"><i></i>Second AI, repairs, pictures</span><span class="unknown"><i></i>Not in our records</span></div></section>
 <section class="card"><h2>What the AI was paid for</h2><p class="mut" id="bill"></p><div class="chart" id="kinds"></div></section>
 </div>
-<section class="card"><h2>The same in numbers</h2><p class="mut">A call that names no story counts for the orders if one was being written at that moment. So other work of nod at the same time can hide in there. Test orders outside the live game have no attempt in its records, so they count as nod without an order.</p>
+<section class="card"><h2>The same in numbers</h2><p class="mut">A call that names no story counts for the orders if one was being written at that moment. So other work of nod at the same time can hide in there. Test orders outside the live game have no attempt in its records, so they count as nod without an order, unless a live story was being written then.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Day<th>For<th>Dollars</thead><tbody id="table"></tbody></table></div></section>
 <script>
 const money = (n) => n == null ? "not known" : `$${n.toFixed(2)}`;

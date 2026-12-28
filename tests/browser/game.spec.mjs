@@ -1282,6 +1282,7 @@ test("how it works shows a real rejected case, and it fits a phone", async ({ pa
     "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”",
   ]);
   await expect(page.locator(".credit cite")).toHaveText(["Where in the World Is Carmen Sandiego?", "Scotland Yard"]);
+  await expect(page.locator(".credit")).toContainText("Agatha Christie and Dan Brown");
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 });
 

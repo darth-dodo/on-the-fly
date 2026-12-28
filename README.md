@@ -130,6 +130,6 @@ make browser                              # plays the game in Chromium and WebKi
 
 ## Credits
 
-Inspired by *Where in the World Is Carmen Sandiego?* and the board game *Scotland Yard*. On the Fly is an independent project, not connected to their makers. Its characters, cases and pictures were made for this game.
+Inspired by *Where in the World Is Carmen Sandiego?* and the board game *Scotland Yard*, and by the mysteries of Agatha Christie and Dan Brown. On the Fly is an independent project, not connected to any of them. Its characters, cases and pictures were made for this game.
 
 Cases are researched and written by [nod](https://github.com/n8n-io/nod), made by [n8n](https://n8n.io). The game runs on [Fly.io Sprites](https://fly.io/sprites).

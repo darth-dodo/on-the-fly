@@ -480,6 +480,18 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         assert ask("/" + script)[0] == 200
 
 
+@pytest.mark.parametrize(
+    ("path", "keep"),
+    [
+        *((path, "no-store") for path in ("/", "/story", "/lisbon", "/?case=lisbon", "/lisbn")),
+        *((path, "no-cache") for path in ("/game.js", "/api/cases")),
+        ("/assets/share.jpg", "public, max-age=86400"),
+    ],
+)
+def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(ask, path, keep):
+    assert ask(path, headers={"Accept": "text/html"})[2]["Cache-Control"] == keep
+
+
 def test_the_error_page_names_the_version_of_its_script(ask, monkeypatch):
     monkeypatch.setattr(server, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
     status, body, _ = ask("/lisbn", headers={"Accept": "text/html"})

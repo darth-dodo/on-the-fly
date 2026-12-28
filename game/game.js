@@ -220,8 +220,15 @@
       : "What they said about the thief's " + trait + " was false. Nobody fits every clue, and only one suspect fits all the others.");
   }
 
+  /** Whether every word typed is in the text. Capitals and accents do not matter. */
+  function finds(text, typed) {
+    // An accent becomes a sign of its own, which is dropped. These three letters have none to drop, and phones type a curly apostrophe.
+    const plain = (words) => words.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[łøı’]/g, (letter) => ({ ł: "l", ø: "o", ı: "i", "’": "'" })[letter]);
+    return plain(typed).split(/\s+/).every((word) => plain(text).includes(word));
+  }
+
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint, finds,
   };
 
   if (typeof document === "undefined") return;
@@ -492,6 +499,53 @@
     return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, text));
   }
 
+  /** Where a mystery plays: its name in the menu, and the line on its card. */
+  function whereOf(one) {
+    const { name, country } = one.cities[0];
+    if (unit(one) !== 60) return { group: "Cities", place: country.split(",")[0], line: "One day in " + country }; // "Mumbai, 1973" is Mumbai too
+    const across = PLACES[one.order?.place];
+    return { group: across ? "Continents" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across : "around the world") + ", from " + name };
+  }
+
+  const ANY = { typed: "", place: "", unsolved: false };
+  let sought = ANY; // what the player looks for on "All mysteries". Never saved or sent
+
+  /** The search and filters above the tiles. Each tile has its case, its item in the list and whereOf(). */
+  function filters(tiles, solved) {
+    const typed = el("input", { id: "typed", type: "search", autocomplete: "off", oninput: () => look({ typed: typed.value }) });
+    const options = (group) => [...new Set(tiles.filter((tile) => tile.group === group).map((tile) => tile.place))].sort().map((name) => el("option", { value: name }, name));
+    const place = el("select", { id: "place", onchange: () => look({ place: place.value }) },
+      el("option", { value: "" }, "All places"), options(""),
+      ["Continents", "Cities"].map((group) => tiles.some((tile) => tile.group === group) && el("optgroup", { label: group }, options(group))));
+    const unsolved = solved > 0 && el("button", { type: "button", onclick: () => look({ unsolved: !sought.unsolved }) }, "Not solved yet");
+    const found = el("p", { class: "found", role: "status", tabindex: "-1" });
+    const all = el("button", { type: "button", onclick: () => { sought = ANY; fill(); found.focus({ preventScroll: true }); } }, "Show all mysteries");
+    function look(change) {
+      sought = { ...sought, ...change };
+      if (unsolved) unsolved.setAttribute("aria-pressed", sought.unsolved);
+      for (const { one, item, line, ...tile } of tiles) {
+        // Only words on the card. Anything else in the case could give it away.
+        item.hidden = !(finds(one.title + " " + line, sought.typed) && [ANY.place, tile.place].includes(sought.place) && !(sought.unsolved && rankOf(one)));
+      }
+      const left = tiles.filter((tile) => !tile.item.hidden).length;
+      all.hidden = left > 0;
+      // With the place, or a screen reader hears nothing when the next place has as many
+      const text = !left ? "No mystery fits that." + (sought.unsolved ? "" : " The thief would be pleased.")
+        : (left < tiles.length ? left + " of " : "") + tiles.length + " mysteries" + (sought.place && ", " + sought.place);
+      if (found.textContent !== text) found.textContent = text; // or a screen reader says it again
+    }
+    function fill() {
+      typed.value = sought.typed;
+      place.value = sought.place;
+      look();
+    }
+    fill();
+    return el("div", { class: "filters", role: "search" },
+      el("div", {}, el("label", { for: "typed" }, "Search"), typed),
+      el("div", {}, el("label", { for: "place" }, "Where?"), place),
+      unsolved, found, all);
+  }
+
   function mysteriesScreen() {
     document.title = "All mysteries | On the Fly";
     const isHero = (one) => HERO.some((city) => city.id === keyOf(one));
@@ -516,17 +570,22 @@
       if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus({ preventScroll: true });
     };
     draw();
+    const tiles = chosen.sort((a, b) => isHero(b) - isHero(a)).map((one) => {
+      const where = whereOf(one);
+      return { one, ...where, item: el("li", {},
+        el("a", { href: addressOf(keyOf(one)) },
+          picture("card-" + one.cities[0].id, ""),
+          el("h2", {}, one.title),
+          el("p", {}, where.line),
+          rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one)))) };
+    });
     show("mysteries",
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
         yours,
-        el("ul", { class: "tiles" }, chosen.sort((a, b) => isHero(b) - isHero(a)).map((one) => el("li", {},
-          el("a", { href: addressOf(keyOf(one)) },
-            picture("card-" + one.cities[0].id, ""),
-            el("h2", {}, one.title),
-            el("p", {}, unit(one) === 60 ? "Five days " + (PLACES[one.order?.place] ? "across " + PLACES[one.order.place] : "around the world") + ", from " + one.cities[0].name : "One day in " + one.cities[0].country),
-            rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one))))))),
+        tiles.length > 3 && filters(tiles, solved), // three fill one row on a laptop, and need no search
+        el("ul", { class: "tiles" }, tiles.map((tile) => tile.item))),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },
           el("h2", {}, "Played them all? nod can write another."),

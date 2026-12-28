@@ -45,7 +45,7 @@ SOLVER = (
 ADVICE = {
     "solver: does not fit this clue": "A clue did not lead to any fact of the next stop. Before you save, "
     "point to the fact in `facts` that solves each clue. A player who reads only that fact must be able to say: that fits. "
-    "The player has never been there: no line numbers, districts, opening years or what used to be there.",
+    "The player has never been there: no line numbers, districts or opening years, and what used to be there only if a fact says it.",
     "solver: fits both place clues": "A decoy fitted both clues. Before you save, try every decoy against both clues, "
     "like a player who wants to go there. If its own `facts` do not rule it out, take another decoy.",
     "solver: fits neither place clue": "A decoy fitted no clue at all. One of its `facts` must fit exactly one clue.",

@@ -76,7 +76,7 @@
         {
           "role": "bus driver",
           "hours": 4,
-          "says": "Silver hair under a sun hat, and they asked me for the harbour bus twice.",
+          "says": "Silver hair under a sun hat, and they asked me for the airport bus twice.",
           "kind": "person",
           "trait": "hair"
         }
@@ -295,7 +295,7 @@
         {
           "role": "chess club organiser",
           "hours": 4,
-          "says": "Beat me at chess twice, then asked which beach has the best sunset.",
+          "says": "Beat me at chess twice, then asked if I wanted to lose a third time.",
           "kind": "person",
           "trait": "hobby"
         }

@@ -441,7 +441,7 @@ def solve(c):
                     "reasoning: somebody who buys altitude tablets fits a place 2,400 metres up, not one by the sea. If no listed fact does, the answer is null, "
                     "even if you know that the clue is true there. "
                     "Never copy a fact if the way from the clue to it needs something that only people who know the place know, such as a "
-                    "line number, a district, an opening year or what used to be there. "
+                    "line number, a district, an opening year, or what used to be there unless a listed fact says it. "
                     "outside: null for each clue that you copied a fact for. For a clue without any fact, name in a few words what a "
                     "player would have to know. "
                     + setting

@@ -644,7 +644,7 @@ def saved_cases():
 
 
 def listed(c):
-    """Only the cases in the repo. Everything ordered is private."""
+    """Everything ordered is private until publish.py makes it public."""
     return c.get("order", {}).get("who") != "link"
 
 
@@ -772,11 +772,10 @@ def make_case(case_id, order):
     try:
         keep_awake("--for", "1h")
         theme = PLACES[order["place"]]
-        for saved in (ready, accepted):
-            if saved.is_file():
-                c = {**load(saved), "order": order}  # one from an older version may be public
-                save(saved, json.dumps(c, indent=2, ensure_ascii=False))
-                return finish(c) if saved == ready else hang_pictures(c, theme, accepted, ready)
+        if ready.is_file():  # not written again: it may have been published since
+            return finish(load(ready))
+        if accepted.is_file():
+            return hang_pictures(load(accepted), theme, accepted, ready)
         if not step:
             at("research")
             if out_of_credit():  # it may have run out while this case was waiting

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import check_case
 import hide
+import publish
 import pytest
 import records
 import server
@@ -444,6 +445,7 @@ def test_public_paths(ask, path):
         "/voice.py",
         "/brief.txt",
         "/hide.py",
+        "/publish.py",
         "/records.py",
         "/cases/cases.db",
         "/cases/attempts.db",
@@ -557,6 +559,64 @@ def test_a_hidden_case_is_gone_until_it_is_shown_again(ask, case, who):
     assert seen() == everything
 
 
+def saved(case, name="", **more):
+    """A private case as the server saves one."""
+    case_id = str(uuid.uuid4())
+    c = {**case, "id": case_id, "made": 1, "order": {**ORDER, "who": "link"}, **more}
+    file = server.CASES / f"{name}{case_id}.json"
+    file.write_text(json.dumps(c, ensure_ascii=False))
+    return case_id, file
+
+
+def test_a_private_case_is_listed_once_published_and_no_longer_after_undo(ask, case):
+    case_id, file = saved(case, title="Kraków")
+    before = json.loads(file.read_text())
+
+    def listed():
+        assert ask(f"/api/case/{case_id}")[0] == 200  # its address works all the time
+        return [c["id"] for c in json.loads(ask("/api/cases")[1])]
+
+    assert listed() == []
+    for _ in range(2):  # twice is fine
+        publish.main([case_id], server.CASES)
+        assert listed() == [case_id]
+    assert json.loads(file.read_text()) == {**before, "order": {**ORDER, "who": "public"}}
+    publish.main(["--undo", case_id], server.CASES)
+    assert listed() == []
+    assert json.loads(file.read_text()) == before
+    assert [f.name for f in server.CASES.iterdir()] == [file.name]  # nothing left behind
+
+
+def test_what_cannot_be_published_stays_as_it_was(case):
+    draft, _ = saved(case, "draft-")
+    hidden, _ = saved(case)
+    hide.main([hidden], server.CASES)
+    old = server.CASES / "1798369919698.json"
+    old.write_text(json.dumps({**case, "id": 1798369919698}))
+    before = {f: f.read_bytes() for f in server.CASES.glob("*.json")}
+    for args, why in (
+        ([], "No such case"),
+        (["nope"], "No such case"),
+        ([draft], "No such case"),
+        ([f"draft-{draft}"], "No such case"),
+        (["--show", hidden], "No such case"),
+        ([hidden], "hidden"),
+        ([old.stem], "always public"),
+    ):
+        with pytest.raises(SystemExit, match=why):
+            publish.main(args, server.CASES)
+    assert {f: f.read_bytes() for f in server.CASES.glob("*.json")} == before
+
+
+def test_a_failed_save_leaves_the_case_whole(case, monkeypatch):
+    case_id, file = saved(case)
+    before = file.read_bytes()
+    monkeypatch.setattr(Path, "replace", lambda *_: (_ for _ in ()).throw(OSError("full")))
+    with pytest.raises(OSError, match="full"):
+        publish.main([case_id], server.CASES)
+    assert file.read_bytes() == before
+
+
 @pytest.mark.parametrize("args", [["nope"], ["--hide", "1"], ["--show"], ["1", "1"]])
 def test_a_mistyped_hide_command_changes_nothing(case, args):
     (server.CASES / "1.json").write_text(json.dumps({**case, "id": 1}))
@@ -630,16 +690,23 @@ def test_a_public_order_from_an_older_version_is_finished_as_a_private_one(monke
     assert started == [(case_id, {**ORDER, "who": "link"})]
 
 
-@pytest.mark.parametrize("name", ["draft-{}.json", "{}.json"])
-def test_a_case_saved_by_an_older_version_is_finished_as_a_private_one(case, monkeypatch, name):
+def test_a_restart_does_not_undo_a_publish(case):
+    case_id, file = saved(case)
+    publish.main([case_id], server.CASES)
+    published = file.read_bytes()
+    server.make_case(case_id, server.order_of(ORDER))
+    assert server.jobs[case_id]["status"] == "done"
+    assert file.read_bytes() == published
+
+
+def test_a_draft_that_passed_is_finished_after_a_restart(case, monkeypatch):
     monkeypatch.setattr(server, "paint", lambda *_: None)
-    case_id = str(uuid.uuid4())
-    draft = {**case, "id": case_id, "made": 1, "order": {**ORDER, "who": "public"}}
-    (server.CASES / name.format(case_id)).write_text(json.dumps(draft))
+    case_id, draft = saved(case, "draft-")
     server.make_case(case_id, server.order_of(ORDER))
     (done,) = server.saved_cases()
-    assert done["order"]["who"] == "link"
+    assert done["id"] == case_id
     assert not server.listed(done)
+    assert not draft.exists()
 
 
 ITEM = {

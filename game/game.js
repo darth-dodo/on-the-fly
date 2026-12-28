@@ -521,13 +521,32 @@
   const ANY = { typed: "", place: "", unsolved: false };
   let sought = ANY; // what the player looks for on "All mysteries". Never saved or sent
 
-  /** The search and filters above the tiles. Each tile has its case, its item in the list and whereOf(). */
-  function filters(tiles, solved) {
+  // The orders of "All mysteries": the words in the menu, and what puts a case first when it is low. Then the newest comes first.
+  const ORDERS = {
+    new: ["New for you", (one) => rankOf(one) ? 1 : 0],
+    newest: ["Newest", () => 0],
+    played: ["Most played", (one) => played.indexOf(keyOf(one)) + 1 || Infinity], // nobody played the others
+    easiest: ["Easiest first", (one) => one.cities.some((city) => city.witnesses.some((w) => w.lie)) ? 1 : 0],
+  };
+  let order = "new"; // kept like `sought`
+  let played = []; // ids, the most played first. Empty until the server has told
+  const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
+
+  /** The search, filters and order above the tiles. Each tile has its case, its item in the list and whereOf(). */
+  function filters(tiles, solved, arrange) {
     const typed = el("input", { id: "typed", type: "search", autocomplete: "off", oninput: () => look({ typed: typed.value }) });
     const options = (group) => [...new Set(tiles.filter((tile) => tile.group === group).map((tile) => tile.place))].sort().map((name) => el("option", { value: name }, name));
     const place = el("select", { id: "place", onchange: () => look({ place: place.value }) },
       el("option", { value: "" }, "All places"), options(""),
       ["Continents", "Cities"].map((group) => tiles.some((tile) => tile.group === group) && el("optgroup", { label: group }, options(group))));
+    const option = (name) => el("option", { value: name, selected: name === order }, ORDERS[name][0]);
+    const sort = el("select", { id: "sort", onchange: () => { order = sort.value; arrange(); } },
+      Object.keys(ORDERS).filter((name) => name !== "played" || played.length).map(option));
+    if (online && !played.length) api("most-played").then((ids) => {
+      if (!ids.length) return;
+      played = ids;
+      sort.options[1].after(option("played"));
+    }).catch(() => {}); // then the choice is not there
     const unsolved = solved > 0 && el("button", { type: "button", onclick: () => look({ unsolved: !sought.unsolved }) }, "Not solved yet");
     const found = el("p", { class: "found", role: "status", tabindex: "-1" });
     const all = el("button", { type: "button", onclick: () => { sought = ANY; fill(); found.focus({ preventScroll: true }); } }, "Show all mysteries");
@@ -554,12 +573,12 @@
     return el("div", { class: "filters", role: "search" },
       el("div", {}, el("label", { for: "typed" }, "Search"), typed),
       el("div", {}, el("label", { for: "place" }, "Where?"), place),
+      el("div", {}, el("label", { for: "sort" }, "Sort"), sort),
       unsolved, found, all);
   }
 
   function mysteriesScreen() {
     document.title = "All mysteries | On the Fly";
-    const isHero = (one) => HERO.some((city) => city.id === keyOf(one));
     const chosen = CASES.filter((one) => one.order?.who !== "link");
     best = { ...best, ...saved() };
     const solved = chosen.filter(rankOf).length;
@@ -581,7 +600,7 @@
       if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus({ preventScroll: true });
     };
     draw();
-    const tiles = chosen.sort((a, b) => isHero(b) - isHero(a)).map((one) => {
+    const tiles = chosen.map((one) => {
       const where = whereOf(one);
       return { one, ...where, item: el("li", {},
         el("a", { href: addressOf(keyOf(one)) },
@@ -590,13 +609,20 @@
           el("p", {}, where.line),
           rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one)))) };
     });
+    const grid = el("ul", { class: "tiles" });
+    const arrange = () => {
+      const first = ORDERS[order][1];
+      tiles.sort((a, b) => first(a.one) - first(b.one) || madeAt(b.one) - madeAt(a.one));
+      grid.append(...tiles.map((tile) => tile.item));
+    };
+    arrange();
     show("mysteries",
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
         yours,
-        tiles.length > 3 && filters(tiles, solved), // three fill one row on a laptop, and need no search
-        el("ul", { class: "tiles" }, tiles.map((tile) => tile.item))),
+        tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
+        grid),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },
           el("h2", {}, "Played them all? nod can write another."),

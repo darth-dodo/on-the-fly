@@ -893,7 +893,7 @@ def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, 
     def play(one, what):
         assert ask("/api/play", {"case": one, "what": what}, {"X-New-Case": "1"})[:2] == (204, b"")
 
-    for what in ("started", "started", "won"):
+    for what in ("started", *records.PLAYS):
         play(ids["public"], what)
     for one in (ids["link"], ids["deleted"], "lisbon"):
         play(one, "started")
@@ -904,11 +904,21 @@ def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, 
         rows = db.execute("SELECT * FROM plays").fetchall()
         day = db.execute("SELECT DATE('now')").fetchone()[0]
     assert (ids["public"], day, "started", 2) in rows
-    assert len(rows) == 6
+    assert len(rows) == len(records.PLAYS) + 4
     said = "\n".join(records.report(server.CASES))
-    assert "   2     1     0     0  The public case" in said
-    assert "   2     0     0     1  All private cases" in said
-    assert "   1     0     0     0  The Case of the Silent Nightingale" in said
+    words, *lines = said.splitlines()[-4:]
+    public, private, lisbon = (
+        next(line for line in lines if line.endswith(name))
+        for name in ("The public case", "All private cases", "The Case of the Silent Nightingale")
+    )
+    assert words.split() == [
+        *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
+        *("rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure", "case"),
+    ]
+    assert public.split() == ["2", *"1" * 14, "The", "public", "case"]
+    assert private.split() == ["2", *"0" * 6, "1", *"0" * 7, "All", "private", "cases"]
+    assert lisbon.split()[:15] == ["1", *"0" * 14]
+    assert public.index("The public") == private.index("All private") == words.index("case")
     assert "The link case" not in said
     assert not any(one in said for one in ids.values())
 
@@ -927,6 +937,8 @@ def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
     assert ask("/api/play", good)[0] == 403
     for bad in (
         {**good, "what": "cheated"},
+        *({**good, "what": f"stop{n}"} for n in (1, 6)),
+        *({**good, "what": f"rank{n}"} for n in (0, 4)),
         {**good, "what": ["won"]},
         {**good, "case": str(uuid.uuid4())},
         {**good, "case": gone},

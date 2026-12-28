@@ -1,0 +1,1 @@
+Added: the server also counts how far chases get, which ranks are earned, how often the thief is caught before the handover, and who players accuse of lying. Only totals for each case and day, with nothing about the player

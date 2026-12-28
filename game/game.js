@@ -513,7 +513,7 @@
               ". Be there by then and you catch them both. Come later and you can still catch the thief, until the trail goes cold on " +
               clockText(C, C.hoursAllowed) + "."),
             el("div", { class: "buttons" },
-              el("button", { class: "primary", onclick: () => { state = newGame(C); count("started"); cityScreen(); } }, "Take the case")))),
+              el("button", { class: "primary", onclick: () => { state = newGame(C); counted.clear(); count("started"); cityScreen(); } }, "Take the case")))),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
@@ -667,7 +667,7 @@
       state = fly(C, before, flight.to); // only now, so neither the clock nor the music tells how it went
       if (state.status === "timeout") endScreen();
       else if (state.city === before.city) wrongScreen(flight);
-      else cityScreen();
+      else { count("stop" + (state.city + 1)); cityScreen(); }
     });
   }
 
@@ -752,9 +752,10 @@
   // Asked before the arrest is made, so nothing on this screen can tell how it went.
   function liarScreen() {
     const drawn = performance.now();
-    const answer = (event, key) => {
+    const answer = (event, witness) => {
       if (event.detail && performance.now() - drawn < 500) return; // the second half of a double click on "Arrest"
-      state = arrest(C, accuse(C, state, key));
+      count(!witness ? "unsure" : witness.lie ? "liar" : "honest");
+      state = arrest(C, accuse(C, state, witness?.key));
       endScreen();
     };
     show("liar",
@@ -762,14 +763,16 @@
         el("h1", {}, "Who lied to you?"),
         el("p", {}, "One witness lied about the thief. It may be someone you did not ask. Your answer does not change the arrest."),
         el("ul", { class: "witnesses" }, heard(C, state).map((w) =>
-          el("li", { class: "witness" }, el("button", { onclick: (event) => answer(event, w.key) },
+          el("li", { class: "witness" }, el("button", { onclick: (event) => answer(event, w) },
             el("span", {}, el("b", {}, w.role + ", " + w.city), el("q", {}, w.says)))))),
-        el("button", { id: "no-liar", onclick: (event) => answer(event, null) }, "I can't tell")));
+        el("button", { id: "no-liar", onclick: (event) => answer(event) }, "I can't tell")));
   }
 
-  /** Counts a start or an ending, and nothing about the player. The game never waits for it. */
+  const counted = new Set(); // in this chase
+  /** Counts how a chase goes, each word once and on its own, and nothing about the player. The game never waits for it. */
   function count(what) {
-    if (!online) return;
+    if (!online || counted.has(what)) return;
+    counted.add(what);
     fetch("api/play", {
       method: "POST", keepalive: true, headers: { "X-New-Case": "1", "Content-Type": "application/json" },
       body: JSON.stringify({ case: keyOf(C), what }),
@@ -853,13 +856,17 @@
     const person = state.status !== "timeout" && suspect(state.warrant);
     const facts = earnedFacts(C, state);
     const solved = state.status === "won";
-    if (solved) keepRank(C, rank(C, state));
+    const late = isLate(C, state);
+    if (solved) {
+      keepRank(C, rank(C, state));
+      count("rank" + rank(C, state));
+      if (!late) count("buyer");
+    }
     const at = CASES.indexOf(C);
     const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !rankOf(one));
     const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "primary", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
-    const late = isLate(C, state);
     const spare = meeting(C) - state.hours;
     const liar = liarText(C, state.status);
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);

@@ -88,7 +88,8 @@ globalThis.CASE = {
           "hours": 20,
           "facts": [
             "Pays in pesos, written with a $",
-            "Barely above the sea, on a warm bay"
+            "Barely above the sea, on a warm bay",
+            "Known for taxis that are decades old"
           ],
           "wrongLine": "Havana fits the price tags with a dollar sign, but it sits low by the sea, nowhere near two kilometres up."
         },
@@ -98,7 +99,8 @@ globalThis.CASE = {
           "hours": 11,
           "facts": [
             "Pays in pesos, written with a $",
-            "About 2,240 metres above the sea"
+            "About 2,240 metres above the sea",
+            "Known for taxis painted pink and white"
           ]
         },
         {
@@ -107,7 +109,8 @@ globalThis.CASE = {
           "hours": 24,
           "facts": [
             "Pays in birr, short form Br",
-            "About 2,350 metres above the sea"
+            "About 2,350 metres above the sea",
+            "Known for taxis that are decades old"
           ],
           "wrongLine": "Addis Ababa fits the height, but its price tags are in birr, and nobody would take them for American ones."
         }
@@ -172,7 +175,8 @@ globalThis.CASE = {
           "hours": 12,
           "facts": [
             "French is the everyday language",
-            "Pulled down its ramparts some 200 years ago"
+            "Pulled down its ramparts some 200 years ago",
+            "Its port is busy with container ships"
           ],
           "wrongLine": "Montreal fits the French, but its old city walls were torn down in the early 1800s."
         },
@@ -182,7 +186,8 @@ globalThis.CASE = {
           "hours": 16,
           "facts": [
             "Spanish is the everyday language",
-            "Stone ramparts still enclose the historic centre"
+            "Stone ramparts still enclose the historic centre",
+            "Its port is busy with container ships"
           ],
           "wrongLine": "Cartagena fits the city walls, but people there speak Spanish, and bonjour gets you no lunch."
         },
@@ -192,7 +197,8 @@ globalThis.CASE = {
           "hours": 7,
           "facts": [
             "French is the everyday language",
-            "Stone ramparts still enclose the historic centre"
+            "Stone ramparts still enclose the historic centre",
+            "Its port is busy with grain, iron and fuel"
           ]
         }
       ],
@@ -256,7 +262,8 @@ globalThis.CASE = {
           "hours": 11,
           "facts": [
             "Traders fill the covered lanes of its souks",
-            "Called the Ochre City, after its sandstone"
+            "Called the Ochre City, after its sandstone",
+            "Electric buses serve part of the city"
           ]
         },
         {
@@ -265,7 +272,8 @@ globalThis.CASE = {
           "hours": 24,
           "facts": [
             "Spice and gold traders fill its souks",
-            "Houses in its oldest quarter are beige"
+            "Houses in its oldest quarter are beige",
+            "Driverless metro trains run across the city"
           ],
           "wrongLine": "Dubai fits the bargaining in the souks, but its old quarter is sandy beige mud and coral stone, not red."
         },
@@ -275,7 +283,8 @@ globalThis.CASE = {
           "hours": 18,
           "facts": [
             "Builds airliners in huge factories",
-            "Called the Pink City, after its terracotta brick"
+            "Called the Pink City, after its terracotta brick",
+            "Driverless metro trains run across the city"
           ],
           "wrongLine": "Toulouse fits the reddish walls, being the Pink City of red-orange brick, but it builds airliners, and nobody haggles over those at a stall."
         }
@@ -336,7 +345,8 @@ globalThis.CASE = {
           "hours": 12,
           "facts": [
             "Steering wheels sit as in most of Europe",
-            "A short ride from warm Aegean beaches"
+            "A short ride from warm Aegean beaches",
+            "An old fortress on a rocky hill overlooks the centre"
           ],
           "wrongLine": "Athens fits the warm swim, but traffic there keeps to the right."
         },
@@ -346,7 +356,8 @@ globalThis.CASE = {
           "hours": 12,
           "facts": [
             "Steering wheels sit on the right side",
-            "Its beach looks out on a chilly northern firth"
+            "Its beach looks out on a chilly northern firth",
+            "An old fortress on a rocky hill overlooks the centre"
           ],
           "wrongLine": "Edinburgh fits driving on the left, but its water is the Firth of Forth, and nobody ever called that a bath."
         },
@@ -356,7 +367,8 @@ globalThis.CASE = {
           "hours": 7,
           "facts": [
             "Steering wheels sit on the right side",
-            "A harbour in the warm Mediterranean"
+            "A harbour in the warm Mediterranean",
+            "A great church dome on the skyline overlooks the centre"
           ]
         }
       ],

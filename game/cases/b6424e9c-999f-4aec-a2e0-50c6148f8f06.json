@@ -41,7 +41,8 @@
           "hours": 9,
           "facts": [
             "Pays in euros",
-            "The Rhone and the Saone join here"
+            "The Rhone and the Saone join here",
+            "Local dish: salad with bacon and a poached egg"
           ]
         },
         {
@@ -50,7 +51,8 @@
           "hours": 18,
           "facts": [
             "Pays in Swiss francs",
-            "The Sihl and the Limmat join here"
+            "The Sihl and the Limmat join here",
+            "Local dish: sliced veal in a cream sauce"
           ],
           "wrongLine": "Two rivers meet in Zurich, so the spot on the map fits. But it pays in Swiss francs, and nobody wants your coins from Paris."
         },
@@ -60,7 +62,8 @@
           "hours": 14,
           "facts": [
             "Pays in euros",
-            "Only the Isar flows through its centre"
+            "Only the Isar flows through its centre",
+            "Local dish: a white sausage made with veal"
           ],
           "wrongLine": "Your coins from Paris are welcome in Munich. But only one river flows through the centre, so the spot on the map is somewhere else."
         }
@@ -122,7 +125,8 @@
           "hours": 8,
           "facts": [
             "French is the everyday language",
-            "The United Nations has a main office here"
+            "The United Nations has a main office here",
+            "Gets around by tram and bus"
           ]
         },
         {
@@ -131,7 +135,8 @@
           "hours": 14,
           "facts": [
             "German is the everyday language",
-            "The United Nations has a main office here"
+            "The United Nations has a main office here",
+            "Gets around by metro and bus"
           ],
           "wrongLine": "Hands are shaken for cameras here every day, so that fits. But Vienna says Guten Tag, and your bonjour is wasted."
         },
@@ -141,7 +146,8 @@
           "hours": 12,
           "facts": [
             "French is the everyday language",
-            "Steep streets climb from the lake to a cathedral"
+            "Steep streets climb from the lake to a cathedral",
+            "Gets around by metro and bus"
           ],
           "wrongLine": "Your bonjour works in Lausanne. But people here climb steep streets for a living, and nobody shakes hands over a small flag."
         }
@@ -199,7 +205,8 @@
           "hours": 11,
           "facts": [
             "A funicular links it with a hotel high above",
-            "Known for its loud winter carnival"
+            "Known for its loud winter carnival",
+            "Birthplace of the soprano Edith Mathis"
           ]
         },
         {
@@ -208,7 +215,8 @@
           "hours": 14,
           "facts": [
             "A funicular links it with a village high above",
-            "Known for making silk"
+            "Known for making silk",
+            "Birthplace of the inventor Alessandro Volta"
           ],
           "wrongLine": "The funicular in Como goes straight up, nose in the air. But the town is known for silk, not for wooden faces before breakfast."
         },
@@ -218,7 +226,8 @@
           "hours": 14,
           "facts": [
             "An old harbour town where the Rhine leaves the lake",
-            "Known for its loud winter carnival"
+            "Known for its loud winter carnival",
+            "Birthplace of the inventor Ferdinand von Zeppelin"
           ],
           "wrongLine": "Konstanz wears wooden faces at carnival, so that fits. But nothing here goes straight up a hill, not even the prices."
         }
@@ -276,7 +285,8 @@
           "hours": 10,
           "facts": [
             "Lies at the foot of the Alps",
-            "The German border runs along its edge"
+            "The German border runs along its edge",
+            "Landmark: a fortress begun in the eleventh century"
           ]
         },
         {
@@ -285,7 +295,8 @@
           "hours": 14,
           "facts": [
             "Lies in a deep valley in the Alps",
-            "Hosted the winter Olympics twice"
+            "Hosted the winter Olympics twice",
+            "Landmark: a balcony with a roof of golden tiles"
           ],
           "wrongLine": "Innsbruck gives you a window full of mountain, with ski jumps. But nobody walks abroad from here for breakfast."
         },
@@ -295,7 +306,8 @@
           "hours": 12,
           "facts": [
             "Lies on the Rhine, with a big chemical industry",
-            "The French and German borders meet here"
+            "The French and German borders meet here",
+            "Landmark: a cathedral with a roof of coloured tiles"
           ],
           "wrongLine": "From Basel you can have breakfast in two other countries. But the window is full of river and factories, not mountain."
         }

@@ -88,7 +88,8 @@
           "hours": 9,
           "facts": [
             "Wholesale fruit hall since the 1860s",
-            "A tall tower with dials stands over it"
+            "A tall tower with dials stands over it",
+            "The Central line is a short walk away"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 18,
           "facts": [
             "Lanes full of fruit and flower stalls",
-            "Known for its many temples"
+            "Known for its many temples",
+            "The Western line is a short walk away"
           ],
           "wrongLine": "Bhuleshwar has all the fruit you could want. But you can look up as long as you like: temples do not tell you the time."
         },
@@ -107,7 +109,8 @@
           "hours": 16,
           "facts": [
             "The university library is downstairs",
-            "Its big dials can be read from far off"
+            "Its big dials can be read from far off",
+            "The Western line is a short walk away"
           ],
           "wrongLine": "You only have to look up, so the wristwatch was well sold. But this is a university library, and nobody here will sell you an orange."
         }
@@ -161,7 +164,8 @@
           "hours": 7,
           "facts": [
             "Grand Gothic building, finished in the 1880s",
-            "Its lines all end here"
+            "Its lines all end here",
+            "Has thirteen platforms"
           ]
         },
         {
@@ -170,7 +174,8 @@
           "hours": 12,
           "facts": [
             "Plain modern building from the 1950s",
-            "Its line ends here"
+            "Its line ends here",
+            "Has four platforms"
           ],
           "wrongLine": "The tracks do run out at Churchgate. But the building is plain and modern, and your grandmother could have watched it go up."
         },
@@ -180,7 +185,8 @@
           "hours": 10,
           "facts": [
             "Its building dates from the 1890s",
-            "Its trains stop here and carry on"
+            "Its trains stop here and carry on",
+            "Has four platforms"
           ],
           "wrongLine": "Byculla is older than anybody's grandmother. But the trains stop, sigh and carry on, and so would you if you fell asleep."
         }
@@ -234,7 +240,8 @@
           "hours": 9,
           "facts": [
             "West-facing city beach on the bay",
-            "Ganesh festival processions end here every year"
+            "Ganesh festival processions end here every year",
+            "About three kilometres from the old Fort district"
           ]
         },
         {
@@ -243,7 +250,8 @@
           "hours": 16,
           "facts": [
             "Mill quarter, away from the shore",
-            "Famous for its Ganesh festival every year"
+            "Famous for its Ganesh festival every year",
+            "About six kilometres from the old Fort district"
           ],
           "wrongLine": "Lalbaug is packed for the Ganesh festival, but the sun goes down behind the mills, not the sea."
         },
@@ -253,7 +261,8 @@
           "hours": 18,
           "facts": [
             "On an islet, with open water to the west",
-            "Tomb of a Muslim saint, open all year"
+            "Tomb of a Muslim saint, open all year",
+            "About six kilometres from the old Fort district"
           ],
           "wrongLine": "The sunset at Haji Ali is splendid, but this is a saint's tomb, not the place for ten days of drums."
         }
@@ -307,7 +316,8 @@
           "hours": 9,
           "facts": [
             "Shows pictures on one big screen",
-            "Close to the quay where ferries leave"
+            "Close to the quay where ferries leave",
+            "Opened in the 1930s, under British rule"
           ]
         },
         {
@@ -316,7 +326,8 @@
           "hours": 14,
           "facts": [
             "Shows pictures on one big screen",
-            "In the middle of town, near a suburban station"
+            "In the middle of town, near a suburban station",
+            "Its name celebrates independence in 1947"
           ],
           "wrongLine": "The Liberty has a fine interval, but it is nowhere near the harbour."
         },
@@ -326,7 +337,8 @@
           "hours": 18,
           "facts": [
             "A stone arch, built for a royal visit",
-            "Stands on the quay where ferries leave"
+            "Stands on the quay where ferries leave",
+            "The last foreign troops left here after independence"
           ],
           "wrongLine": "You could not get closer to the harbour, but the Gateway has no interval and no samosa counter."
         }

@@ -88,7 +88,8 @@
           "hours": 11,
           "facts": [
             "Port wine is aged just across the river",
-            "Its western edge is on the Atlantic"
+            "Its western edge is on the Atlantic",
+            "The second largest city in its country"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 18,
           "facts": [
             "Its taverns serve wine from the hills around",
-            "Far inland, on the Rhine"
+            "Far inland, on the Rhine",
+            "The capital of a German state"
           ],
           "wrongLine": "Mainz pours something better, with a year on the label, so that fits. But it is far inland, and your hat stays on by itself."
         },
@@ -107,7 +109,8 @@
           "hours": 20,
           "facts": [
             "Known for its lighthouses and lobster",
-            "Its big harbour opens onto the Atlantic"
+            "Its big harbour opens onto the Atlantic",
+            "The capital of a Canadian province"
           ],
           "wrongLine": "The wind off the Atlantic takes your hat at once. But Halifax is known for lobster, and nobody puts a year on that."
         }
@@ -161,7 +164,8 @@
           "hours": 6,
           "facts": [
             "Trams go almost everywhere in the city",
-            "In Sweden, with very short days in winter"
+            "In Sweden, with very short days in winter",
+            "Hasselblad cameras were first built here"
           ]
         },
         {
@@ -170,7 +174,8 @@
           "hours": 10,
           "facts": [
             "Has buses, but no trams",
-            "In Norway, with no sun at all in midwinter"
+            "In Norway, with no sun at all in midwinter",
+            "Mack beer was first brewed here"
           ],
           "wrongLine": "Tromsø is dark all day in December, so the torch fits. But it has only buses, and no bell tells you to move."
         },
@@ -180,7 +185,8 @@
           "hours": 26,
           "facts": [
             "Has the world's largest tram network",
-            "In Australia, where January is midsummer"
+            "In Australia, where January is midsummer",
+            "Foster's beer was first brewed here"
           ],
           "wrongLine": "There are rails and bells all over Melbourne. But December is bright and hot here, and the torch stays in the bag."
         }
@@ -230,7 +236,8 @@
           "hours": 13,
           "facts": [
             "On an island off the tip of South America",
-            "Grew up around a prison for convicts"
+            "Grew up around a prison for convicts",
+            "Belongs to Argentina"
           ]
         },
         {
@@ -239,7 +246,8 @@
           "hours": 24,
           "facts": [
             "On an island off the tip of South America",
-            "Began as a naval base in the 1950s"
+            "Began as a naval base in the 1950s",
+            "Belongs to Chile"
           ],
           "wrongLine": "Nobody walks home from here either, so that fits. But it began as a naval base, and sailors need orders, not a judge."
         },
@@ -249,7 +257,8 @@
           "hours": 24,
           "facts": [
             "On the mainland of South America",
-            "Began with a settlement for convicts"
+            "Began with a settlement for convicts",
+            "Belongs to Chile"
           ],
           "wrongLine": "Convicts were sent here in the early days, so the judge fits. But it is on the mainland, and you can leave by road."
         }
@@ -307,7 +316,8 @@
           "hours": 6,
           "facts": [
             "On the Pacific coast",
-            "Hardly any rain, all year"
+            "Hardly any rain, all year",
+            "The clocks show the same time all year"
           ]
         },
         {
@@ -316,7 +326,8 @@
           "hours": 10,
           "facts": [
             "On the Pacific coast",
-            "Wet winters and dry summers"
+            "Wet winters and dry summers",
+            "The clocks change twice a year"
           ],
           "wrongLine": "You can hear the waves in Valparaíso, so the board fits. But its winters are wet, and nobody laughs at an umbrella."
         },
@@ -326,7 +337,8 @@
           "hours": 26,
           "facts": [
             "On a river, at the edge of a desert",
-            "Hardly any rain, all year"
+            "Hardly any rain, all year",
+            "The clocks change twice a year"
           ],
           "wrongLine": "An umbrella gets a good laugh in Cairo, so that fits. But the only waves here are on the Nile, and they are made by ferries."
         }

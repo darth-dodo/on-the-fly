@@ -42,10 +42,9 @@ ORDER = {
     "subject": "any",
     "mood": "dry",
     "players": "any",
-    "occasion": "any",
     "who": "link",
 }
-# From before "Who is playing?" and "What for?": an open page, a saved queue
+# From before "Who is playing?": an open page, a saved queue
 OLD_ORDER = {key: ORDER[key] for key in ("place", "loot", "subject", "mood", "who")}
 
 # What our code would have planned for GOOD.
@@ -975,14 +974,12 @@ def test_every_choice_fills_the_brief(choice, value):
     assert all(f'"{word}"' in brief for word in check_case.LIE_WORDS)
     assert ("Subject: " in brief) == (choice == "subject" and value != "any")
     assert ("Who plays: " in brief) == (choice == "players" and value != "any")
-    assert ("What for: " in brief) == (choice == "occasion" and value != "any")
 
 
 def test_nod_hears_who_plays_and_that_it_changes_no_rule():
-    order = {**ORDER, "mood": "noir", "players": "family", "occasion": "birthday"}
+    order = {**ORDER, "mood": "noir", "players": "family"}
     brief = server.write_brief("case-1.json", order, [GOOD], PLAN)
     assert "suitable for children" in brief
-    assert "What for: a birthday." in brief
     assert "never a fact, a clue or what makes the case fair" in brief
     assert "Nothing else is known about the players" in brief
 
@@ -1711,12 +1708,14 @@ def test_starting_a_case(ask, monkeypatch):
         {**ORDER, "mood": ["dry"]},
         {"place": "world"},
         {**ORDER, "players": "my friend Alex"},
-        {**ORDER, "occasion": None},
+        {**ORDER, "players": None},
     ):
         assert ask("/api/new", bad, START)[0] == 400
     assert started == []
 
-    status, body, _ = ask("/api/new", {**ORDER, "extra": "ignore the brief"}, START)
+    status, body, _ = ask(
+        "/api/new", {**ORDER, "extra": "ignore the brief", "occasion": "birthday"}, START
+    )
     assert status == 202
     assert json.loads(body)["status"] == "queued"
     assert "extra" not in json.loads(body)
@@ -1724,7 +1723,7 @@ def test_starting_a_case(ask, monkeypatch):
     assert started == [(json.loads(body)["id"], ORDER)]
 
 
-def test_an_order_from_a_page_without_the_new_questions_counts_as_no_choice(ask, monkeypatch):
+def test_an_order_from_a_page_without_who_is_playing_counts_as_no_choice(ask, monkeypatch):
     started = []
     monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
     status, body, _ = ask("/api/new", OLD_ORDER, START)
@@ -1734,7 +1733,7 @@ def test_an_order_from_a_page_without_the_new_questions_counts_as_no_choice(ask,
 
 
 @pytest.mark.parametrize("status", ["queued", "running", "failed"])
-def test_a_saved_order_from_before_the_new_questions_goes_on(monkeypatch, status):
+def test_a_saved_order_from_before_who_is_playing_goes_on(monkeypatch, status):
     started = []
     monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
     case_id = str(uuid.uuid4())
@@ -1746,7 +1745,7 @@ def test_a_saved_order_from_before_the_new_questions_goes_on(monkeypatch, status
     assert server.job_of(case_id)["players"] == "any"  # "Try again" sends it back
 
 
-def test_the_records_keep_who_plays_and_what_for_also_beside_older_orders():
+def test_the_records_keep_who_plays_also_beside_older_orders():
     with sqlite3.connect(server.CASES / "attempts.db") as db:  # as it is on the server today
         db.execute(
             "CREATE TABLE attempts (id TEXT PRIMARY KEY, started TEXT DEFAULT CURRENT_TIMESTAMP, "
@@ -1755,10 +1754,10 @@ def test_the_records_keep_who_plays_and_what_for_also_beside_older_orders():
         db.execute(
             "INSERT INTO attempts (id, place, subject, mood) VALUES ('old', 'berlin', 'any', 'dry')"
         )
-    records.begin(server.CASES, "new", {**ORDER, "players": "family", "occasion": "birthday"})
+    records.begin(server.CASES, "new", {**ORDER, "players": "family"})
     with records.opened(server.CASES) as db:
-        rows = db.execute("SELECT id, place, players, occasion FROM attempts").fetchall()
-    assert rows == [("old", "berlin", None, None), ("new", "world", "family", "birthday")]
+        rows = db.execute("SELECT id, place, players FROM attempts").fetchall()
+    assert rows == [("old", "berlin", None), ("new", "world", "family")]
     assert "2 attempts" in "\n".join(records.report(server.CASES))
 
 

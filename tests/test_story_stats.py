@@ -25,7 +25,6 @@ ORDER = {
     "subject": "art",
     "mood": "noir",
     "players": "friends",
-    "occasion": "date",
     "who": "link",
 }
 
@@ -70,7 +69,7 @@ def report(data):
 
 def test_a_private_story_is_counted_but_not_given_away(report):
     assert "Private stories: 1 saved, 1 started: 1 out of time" in report
-    assert "berlin, any, art, noir, friends, date" in report
+    assert "berlin, any, art, noir, friends" in report
     for secret in ("Secret", "secretcity", KEY, KEY[:8], GONE[:8]):
         assert secret not in report
 
@@ -104,11 +103,10 @@ def test_orders_from_before_who_plays_can_be_read(tmp_path):
     old = {key: ORDER[key] for key in ("place", "loot", "subject", "mood", "who")}
     (tmp_path / f"{KEY}.json").write_text(json.dumps({"title": "Secret Title", "order": old}))
     with sqlite3.connect(tmp_path / "attempts.db") as db:
-        for column in ("players", "occasion"):
-            db.execute(f"ALTER TABLE attempts DROP COLUMN {column}")
+        db.execute("ALTER TABLE attempts DROP COLUMN players")
     data = stats.collect(tmp_path)
-    assert data["private"][0]["chosen"] == "berlin, any, art, noir, any, any"
-    assert data["orders"][0]["chosen"] == "berlin, any, art, noir, any, any"
+    assert data["private"][0]["chosen"] == "berlin, any, art, noir, any"
+    assert data["orders"][0]["chosen"] == "berlin, any, art, noir, any"
     assert data["orders"][0]["result"] == "not finished"
 
 

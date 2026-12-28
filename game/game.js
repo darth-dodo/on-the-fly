@@ -256,10 +256,9 @@
   const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
-  let closed = false; // no new cases for now: out of credit, or the limit of the day
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
-  let redraw; // what "All mysteries" and the home page do with fresh news. show() clears it too
+  let redraw; // what "All mysteries" does with fresh news about them. show() clears it too
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -318,19 +317,12 @@
     globalThis.Score?.scene(name, state?.status, state && isUrgent(C, state));
   }
 
-  const askNod = (props) => online && el("a", { href: "story", ...props }, "Have nod write a new one");
+  const askNod = (props, text = "Have nod write a new one") => online && el("a", { href: "story", ...props }, text);
 
   function homeScreen() {
     document.title = "On the Fly";
     const cities = HERO.filter((city) => CASES.some((one) => keyOf(one) === city.id));
     const play = el("a", { class: "cta" });
-    const order = askNod();
-    const offer = () => {
-      if (!order) return;
-      order.className = closed ? "" : "cta";
-      order.textContent = closed ? "Have nod write a new one" : "Have nod write yours";
-    };
-    offer();
     const tag = el("span", { class: "tag" });
     const views = cities.map((city) => ["sunset", "night"].map((sky) => {
       const view = picture(sky + "-" + city.art, "", sky);
@@ -357,12 +349,10 @@
       el("main", { class: "hero" },
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
-          el("div", { class: "ways" }, play, order),
-          el("a", { href: addressOf("how") }, "How it works")),
+          el("div", { class: "ways" }, play, askNod({ class: "cta quiet" }, "Have nod write yours"))),
         // Pressing it also stops the changing, so a player can stay with a city.
         el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
           views, tag, el("span", { class: "sr" }, " Show the next place"))));
-    redraw = offer;
     timer = setInterval(() => document.hidden || calm.matches || play.matches(":hover, :focus") || next(), 4000);
   }
 
@@ -412,7 +402,7 @@
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
-        "We keep what you chose from the lists, also who is playing and what for, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
+        "We keep what you chose from the lists, also who is playing, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
@@ -422,7 +412,7 @@
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a file or a log, and every day starts from zero. People who share a connection share its limits."),
       ...part("What the AI gets",
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
-        " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. About you it says only what you picked under \"Who is playing?\" and \"What for?\"."),
+        " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. About you it says only what you picked under \"Who is playing?\"."),
       ...part("How long it stays",
         "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it."),
       ...part("Ask us",
@@ -685,7 +675,7 @@
   }
 
   /** The story page with the same choices. It ignores any that are not on its lists. */
-  const orderAgain = ({ players, occasion, place, loot, subject, mood }) => "story?" + new URLSearchParams({ players, occasion, place, loot, subject, mood });
+  const orderAgain = ({ players, place, loot, subject, mood }) => "story?" + new URLSearchParams({ players, place, loot, subject, mood });
 
   /** Remembers that this browser saw a case being written, until its end has been opened or closed. story.js does too. */
   function setWaiting(id, waiting) {
@@ -1265,11 +1255,6 @@
   // Generated cases, only when the server is behind the page.
   if (served) {
     waitScreen();
-    // Without an answer the button stays: the story page asks again, and says why when nod takes no orders.
-    Promise.all([api("job"), api("credit")]).then(([{ again }, { outOfCredit }]) => {
-      closed = Boolean(again || outOfCredit);
-      redraw?.();
-    }, () => {});
     // The one in the address may be someone else's private case.
     Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);

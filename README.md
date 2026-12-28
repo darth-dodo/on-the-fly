@@ -40,7 +40,7 @@ Some chases cross the world in five days. Others cross Mumbai or Berlin in one.
 
 <p align="center"><img src="docs/pictures/cities.jpg" width="860" alt="The same figure in Lisbon, Mumbai, Seville, Berlin, Hobart and Kraków, by sunset and by night"></p>
 
-Or [have nod write yours](https://onthefly.cc/story): say who is playing and what for, or press "Surprise me". You can watch it work.
+Or [have nod write yours](https://onthefly.cc/story): say who is playing and send nod to work. You can watch it work.
 
 ## How a case gets written
 

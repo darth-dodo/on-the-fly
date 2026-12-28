@@ -2,7 +2,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const form = $("order");
-  const buttons = [$("surprise"), $("send")];
+  const send = $("send");
+  const more = $("more");
   const STAGES = [
     ["research", "Research five places", "nod reads real pages about each stop"],
     ["check", "Check the clues", "Twelve rules, so the chase can be won and lost"],
@@ -30,19 +31,18 @@
 
   const NO_CREDIT = "nod is out of credit and can't write new cases for now.";
 
-  const allow = (yes) => buttons.forEach((one) => { one.disabled = !yes; });
+  const allow = (yes) => { send.disabled = !yes; };
 
-  /** No new cases for now. The reason is at the top, and in short next to the lower button. */
-  function close(reason, short) {
+  /** No new cases for now. The reason is at the top. */
+  function close(reason) {
     allow(false);
     $("intro").textContent = reason;
-    $("why").textContent = short;
     $("usual").hidden = true;
     $("finished").hidden = false;
   }
   function closeUntil(again, reason = "nod has reached its limit of new cases for today.") {
     const time = new Date(again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    close(`${reason} New ones are possible from ${time}.`, `New cases are possible from ${time}.`);
+    close(`${reason} New ones are possible from ${time}.`);
   }
 
   // The case this page follows. Its address brings people back to it.
@@ -106,11 +106,11 @@
       $("other").href = "story";
       show("how-solve", "50%", "Five suspects stand in silhouette behind a lit window, with a red bag on the ground outside");
     } else if (!waiting) {
-      const { players, occasion, place, loot, subject, mood } = job;
+      const { players, place, loot, subject, mood } = job;
       $("result").textContent = noCredit ? NO_CREDIT
         : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
       $("take").textContent = noCredit ? "Play a finished case" : "Try again";
-      $("take").href = noCredit ? "mysteries" : "story?" + new URLSearchParams({ players, occasion, place, loot, subject, mood });
+      $("take").href = noCredit ? "mysteries" : "story?" + new URLSearchParams({ players, place, loot, subject, mood });
       $("other").textContent = "Play a finished case";
       show("city-wrong", "62%", "A lone red suitcase on a baggage belt in an empty airport");
     }
@@ -177,10 +177,9 @@
     seen();
   }
 
-  async function order(button, choices) {
+  async function order(choices) {
     allow(false); // at once, so a double click orders one case
     $("problem").textContent = "";
-    button.after($("sending"));
     $("sending").textContent = "Sending your order.";
     try {
       const job = await api("new", {
@@ -198,35 +197,34 @@
       watch();
     } catch (error) {
       if (error.outOfCredit || error.again) {
-        if (error.again) closeUntil(error.again, error.message); else close(NO_CREDIT, "nod is out of credit.");
+        if (error.again) closeUntil(error.again, error.message); else close(NO_CREDIT);
         return $("finished").focus();
       }
-      button.after($("problem"));
       $("problem").textContent = "gone" in error ? error.message // the server said no
         : "The connection dropped, so nod may already be writing your case. Sending again could order a second one.";
       allow(true);
-      button.focus();
+      send.focus();
     } finally { $("sending").textContent = ""; }
   }
 
   const pick = (name) => form.elements[name][Math.floor(Math.random() * form.elements[name].length)].value;
   // The second half of a double click on a link to this page must not order anything.
-  for (const one of buttons) one.addEventListener("click", (event) => { if (event.detail > 1) { event.preventDefault(); event.stopImmediatePropagation(); } });
-  // Not a submit button: Enter in the form must send the player's own choices.
-  // The story is the surprise, not who plays it: a family still gets one for children.
-  $("surprise").addEventListener("click", () => order($("surprise"), {
-    ...Object.fromEntries(new FormData(form)), place: pick("place"), loot: "any", subject: "any", mood: pick("mood"),
-  }));
+  send.addEventListener("click", (event) => { if (event.detail > 1) event.preventDefault(); });
+  let seen = false; // whether the folded choices were ever open
+  more.addEventListener("toggle", () => { seen = true; });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    order($("send"), Object.fromEntries(new FormData(form)));
+    const sent = Object.fromEntries(new FormData(form));
+    // Nobody saw a place or a mood, so chance picks them, and not every story is worldwide and dry.
+    if (!seen && !more.open) Object.assign(sent, { place: pick("place"), mood: pick("mood") });
+    order(sent);
   });
 
   // "Try again" brings the choices of the failed case along.
   const choices = new URLSearchParams(location.search);
   for (const input of form.querySelectorAll("input")) if (choices.get(input.name) === input.value) input.checked = true;
   for (const option of $("place").options) if (choices.get("place") === option.value) option.selected = true;
-  if (choices.has("place")) { $("choose").scrollIntoView(); $("choose").focus({ preventScroll: true }); }
+  more.open = ["place", "loot", "subject", "mood"].some((name) => choices.has(name)); // nothing it sends is hidden
   if (following) return void watch();
   let last;
   try { last = localStorage.getItem("following"); } catch { /* storage blocked */ }
@@ -236,8 +234,8 @@
   }, () => {}); // finished long ago, or forgotten
   api("job").then(async ({ again }) => {
     const { outOfCredit } = await api("credit").catch(() => ({})); // the server checks again on every order
-    if (outOfCredit) close(NO_CREDIT, "nod is out of credit.");
+    if (outOfCredit) close(NO_CREDIT);
     else if (again) closeUntil(again);
     else allow(true);
-  }, () => close("nod can't be reached right now.", "nod can't be reached right now."));
+  }, () => close("nod can't be reached right now."));
 })();

@@ -110,18 +110,12 @@ MOODS = {
     "cosy": "Mood: cosy. Warm, gently funny witnesses, small comforts, nobody in real danger.",
     "noir": "Mood: noir. Short, weary, atmospheric sentences and black humour. No violence.",
 }
-# Both only colour the tone. write_brief says so, and that nothing else is known about the players.
+# It only colours the tone. write_brief says so, and that nothing else is known about the players.
 PLAYERS = {
     "any": "",
     "solo": "Who plays: one person alone. The briefing and the ending greet a lone detective.",
     "family": "Who plays: a family. Whatever the mood, everything is suitable for children: nothing cruel, crude or frightening.",
     "friends": "Who plays: friends. The witnesses tease a little, and the ending cheers the whole group.",
-}
-OCCASIONS = {
-    "any": "",
-    "birthday": "What for: a birthday. The briefing and the ending feel festive, without saying whose birthday it is.",
-    "date": "What for: a date night. The tone is light and charming, and never comments on the couple.",
-    "cheer": "What for: cheering up. The tone is warm and hopeful, and never mentions that anybody is sad.",
 }
 
 
@@ -1141,11 +1135,10 @@ def write_brief(file, order, known, plan):
                     subject_wish(order["subject"]),
                     MOODS[order["mood"]],
                     PLAYERS[order["players"]],
-                    OCCASIONS[order["occasion"]],
                 ),
             )
         )
-        + "\nWho plays and what for change only the tone, the briefing and the ending, "
+        + "\nWho plays changes only the tone, the briefing and the ending, "
         "never a fact, a clue or what makes the case fair. "
         "Nothing else is known about the players, so never guess or invent anything about them."
         + "\n",
@@ -1339,10 +1332,9 @@ CHOICES = {
     "subject": SUBJECTS,
     "mood": MOODS,
     "players": PLAYERS,
-    "occasion": OCCASIONS,
 }
-# What an order from before these two questions counts as: a saved one, or one from a page that was open all along.
-ADDED = {"players": "any", "occasion": "any"}
+# What an order from before "Who is playing?" counts as: a saved one, or one from a page that was open all along.
+ADDED = {"players": "any"}
 
 
 def order_of(choices):

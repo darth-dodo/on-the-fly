@@ -79,7 +79,7 @@ def collect(cases):
     orders = {
         row["id"]: dict(row)
         for row in db.execute(
-            # With *, because the server adds players and occasion with the first record after the update that brought them.
+            # With *, because the server adds players with the first record after the update that brought it.
             "SELECT COALESCE(result, 'not finished') outcome, attempts.*, "
             "ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440) minutes, "
             "(SELECT SUM(cost) FROM calls WHERE attempt = id) cost, "
@@ -117,7 +117,7 @@ def collect(cases):
             **openings.get(case_id, {"first": None, "last": None}),
         }
 
-    chosen = ("place", "loot", "subject", "mood", "players", "occasion")
+    chosen = ("place", "loot", "subject", "mood", "players")
     return {
         "since": since,
         "openings_since": min((one["first"] for one in openings.values()), default=None),

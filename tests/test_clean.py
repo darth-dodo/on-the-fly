@@ -29,7 +29,6 @@ ORDER = {
     "subject": "any",
     "mood": "dry",
     "players": "any",
-    "occasion": "any",
     "who": "link",
 }
 LONG_AGO = time.time() - 2 * clean.QUIET

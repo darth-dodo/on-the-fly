@@ -35,7 +35,6 @@ ORDER = {
     "subject": "art",
     "mood": "noir",
     "players": "any",
-    "occasion": "any",
     "who": "link",
 }
 BILL = {"today": 5.0, "month": 20.0, "limit": 50, "bought": 100, "used": 97.0}

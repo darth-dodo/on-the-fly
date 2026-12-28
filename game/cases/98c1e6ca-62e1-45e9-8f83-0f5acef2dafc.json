@@ -1,0 +1,420 @@
+{
+  "title": "The Tin Cuckoo Caper",
+  "stolen": "The Tin Cuckoo Clock of Kreuzberg",
+  "briefing": "A small painted cuckoo clock has gone missing from a Berlin studio, and the trail runs through the city's art corners. Follow each witness, reason from the clue and the route options, and keep your tea warm.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ifeoma",
+  "cities": [
+    {
+      "id": "kollwitzplatz",
+      "name": "Kollwitzplatz",
+      "country": "Berlin",
+      "arrival": "You step into a leafy square where the bakery queue is already out the door.",
+      "scene": "A bronze statue of a woman stands in the middle of a tree-lined square lined with pastel houses.",
+      "witnesses": [
+        {
+          "role": "Bakery counter clerk",
+          "hours": 2,
+          "says": "They bought a jar of pickles and ate one before the door had closed. Good taste, I said.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Tram driver",
+          "hours": 3,
+          "says": "They hoped to wave at boats from there. I drive a tram, so I promised nothing.",
+          "kind": "place"
+        },
+        {
+          "role": "Dog walker",
+          "hours": 4,
+          "says": "They wanted a tall pair of something, one left and one right, like bookends.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "oberbaum",
+          "name": "Oberbaum Bridge",
+          "hours": 10,
+          "facts": [
+            "Crosses the River Spree",
+            "Two brick towers stand on top",
+            "Once on the border of East and West Berlin"
+          ]
+        },
+        {
+          "to": "mueggelsee",
+          "name": "Müggelsee",
+          "hours": 22,
+          "facts": [
+            "The largest lake in Berlin",
+            "Up to eight metres deep",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "The Müggelsee has boats enough, but it is flat. Nothing there stands tall in twos."
+        },
+        {
+          "to": "frankfurtertor",
+          "name": "Frankfurter Tor",
+          "hours": 16,
+          "facts": [
+            "A square where big streets meet",
+            "Two towers with domes face each other",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "Frankfurter Tor has the tall pair, but the only thing to float past is traffic."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Oberbaum Bridge crosses the Spree, has two towers and was part of the border between East and West Berlin.",
+          "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
+        },
+        {
+          "fact": "The Müggelsee is the largest of the Berlin lakes by area, and up to eight metres deep.",
+          "url": "https://en.wikipedia.org/wiki/M%C3%BCggelsee"
+        },
+        {
+          "fact": "Two towers with domes stand at Frankfurter Tor, and a U-Bahn station lies under the square.",
+          "url": "https://en.wikipedia.org/wiki/Frankfurter_Tor"
+        }
+      ]
+    },
+    {
+      "id": "oberbaum",
+      "name": "Oberbaum Bridge",
+      "country": "Berlin",
+      "arrival": "You walk onto a double-deck bridge while a train rumbles overhead.",
+      "scene": "A red-brick double-deck bridge with two tall towers crosses a river beside a row of old warehouses.",
+      "witnesses": [
+        {
+          "role": "Bridge cyclist",
+          "hours": 2,
+          "says": "Lovely red hair, they had. They asked whether the towers were brick or painted. Brick, I said.",
+          "kind": "person",
+          "trait": "hair",
+          "lie": "red"
+        },
+        {
+          "role": "Ticket seller",
+          "hours": 3,
+          "says": "They said the whole planet has promised to look after the place. I said, start with my window.",
+          "kind": "place"
+        },
+        {
+          "role": "Café owner",
+          "hours": 4,
+          "says": "They asked if they could walk there without a bridge. Only with wet socks, I said.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "museumisland",
+          "name": "Museum Island",
+          "hours": 10,
+          "facts": [
+            "World Heritage since 1999",
+            "Fills the north of an island in the Spree",
+            "In the centre, with Berlin Cathedral"
+          ]
+        },
+        {
+          "to": "whitecity",
+          "name": "White City",
+          "hours": 22,
+          "facts": [
+            "World Heritage since 2008",
+            "An estate of 1,268 flats along the streets",
+            "Away from the centre, in Reinickendorf"
+          ],
+          "wrongLine": "White City is protected for all the world, but you can stroll in from any side with dry feet."
+        },
+        {
+          "to": "isleofyouth",
+          "name": "Isle of Youth",
+          "hours": 14,
+          "facts": [
+            "Was part of the 1896 trade exhibition",
+            "A small island in the Spree",
+            "Away from the centre, in Treptow"
+          ],
+          "wrongLine": "The Isle of Youth has water all around, but no promise from the whole planet to keep it safe."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Museum Island was designated a UNESCO World Heritage Site in 1999 and takes up the northern part of Spree Island.",
+          "url": "https://en.wikipedia.org/wiki/Museum_Island"
+        },
+        {
+          "fact": "The White City in Reinickendorf has 1,268 flats and has been World Heritage since 2008.",
+          "url": "https://de.wikipedia.org/wiki/Wei%C3%9Fe_Stadt_(Berlin)"
+        },
+        {
+          "fact": "The Isle of Youth lies in the Spree near Treptower Park and was part of the trade exhibition of 1896.",
+          "url": "https://de.wikipedia.org/wiki/Insel_der_Jugend"
+        }
+      ]
+    },
+    {
+      "id": "museumisland",
+      "name": "Museum Island",
+      "country": "Berlin",
+      "arrival": "You cross the river onto an island of big stone museums and a tidy promenade.",
+      "scene": "A row of columned stone museums stands along the water, with a grand dome visible above the trees.",
+      "witnesses": [
+        {
+          "role": "Museum guard",
+          "hours": 2,
+          "says": "They spent the whole afternoon knitting by the staircase. I asked which pattern. They would not say.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Postcard seller",
+          "hours": 3,
+          "says": "They wanted to sit in the dark and hear a hundred violins at once. I offered to hum.",
+          "kind": "place"
+        },
+        {
+          "role": "Tour guide",
+          "hours": 4,
+          "says": "They wanted walls worth staring at, and asked if one may touch the frames. Never, I said.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kulturforum",
+          "name": "Kulturforum",
+          "hours": 8,
+          "facts": [
+            "The Philharmonie, a concert hall, is here",
+            "A gallery with 500 years of paintings",
+            "Built up from the 1950s on"
+          ]
+        },
+        {
+          "to": "stateopera",
+          "name": "Berlin State Opera",
+          "hours": 10,
+          "facts": [
+            "An orchestra has its home here",
+            "Singers and dancers fill its stage",
+            "Goes back to the 1740s"
+          ],
+          "wrongLine": "The State Opera has the violins, but people come to stare at the stage, not at the walls."
+        },
+        {
+          "to": "hamburgerbahnhof",
+          "name": "Hamburger Bahnhof",
+          "hours": 18,
+          "facts": [
+            "Trains to Hamburg once left from here",
+            "A museum with pictures by Andy Warhol",
+            "Goes back to the 1840s"
+          ],
+          "wrongLine": "Hamburger Bahnhof has walls worth staring at, but the last thing to play there on time was a train."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Kulturforum was built up in the 1950s and 1960s. The Berliner Philharmonie and the Gemäldegalerie are there.",
+          "url": "https://en.wikipedia.org/wiki/Kulturforum"
+        },
+        {
+          "fact": "The Gemäldegalerie shows European paintings from the 13th to the 18th centuries.",
+          "url": "https://en.wikipedia.org/wiki/Gem%C3%A4ldegalerie,_Berlin"
+        },
+        {
+          "fact": "The Berlin State Opera opened in 1742. Its orchestra is the Staatskapelle Berlin.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_State_Opera"
+        },
+        {
+          "fact": "Hamburger Bahnhof was built as a station in 1846 and 1847 and is a museum of contemporary art today, with works by Andy Warhol.",
+          "url": "https://en.wikipedia.org/wiki/Hamburger_Bahnhof"
+        }
+      ]
+    },
+    {
+      "id": "kulturforum",
+      "name": "Kulturforum",
+      "country": "Berlin",
+      "arrival": "You step off the path into a quiet cluster of sloping modern buildings.",
+      "scene": "A low, angular concert hall with sloping roofs sits beside a wide open plaza and a few trees.",
+      "witnesses": [
+        {
+          "role": "Concert usher",
+          "hours": 2,
+          "says": "They wore a bow tie to the gallery, which felt bold on a Tuesday. I approved.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Bench neighbour",
+          "hours": 3,
+          "says": "They talked of wolves, grandmothers and a frog with a crown. I have heard worse on this bench.",
+          "kind": "place"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 4,
+          "says": "They said the slope they wanted to climb used to be kitchens and chimneys. Cheerful company.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "volkspark",
+          "name": "Volkspark Friedrichshain",
+          "hours": 8,
+          "facts": [
+            "A fountain with 106 fairy tale figures",
+            "Its hills hide the rubble of the war",
+            "Opened in 1848"
+          ]
+        },
+        {
+          "to": "grimmzentrum",
+          "name": "Grimm-Zentrum",
+          "hours": 10,
+          "facts": [
+            "A library named after the Brothers Grimm",
+            "Its reading room is 70 metres long",
+            "Newer than 1945: opened in 2009"
+          ],
+          "wrongLine": "The Grimm-Zentrum knows all about wolves and grandmothers, but people climb its steps for books, not for old chimneys."
+        },
+        {
+          "to": "teufelsberg",
+          "name": "Teufelsberg",
+          "hours": 20,
+          "facts": [
+            "Stands on the edge of a forest",
+            "A hill made of rubble from the war",
+            "Newer than 1945: piled up over 20 years"
+          ],
+          "wrongLine": "Teufelsberg is a hill of old kitchens and chimneys, but nobody there has met a frog with a crown."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The fountain in Volkspark Friedrichshain has 106 stone sculptures of characters from fairy tales. The park opened in 1848.",
+          "url": "https://en.wikipedia.org/wiki/Volkspark_Friedrichshain"
+        },
+        {
+          "fact": "The Jacob-und-Wilhelm-Grimm-Zentrum, a library named after the Brothers Grimm, opened in 2009.",
+          "url": "https://de.wikipedia.org/wiki/Jacob-und-Wilhelm-Grimm-Zentrum"
+        },
+        {
+          "fact": "Teufelsberg was made of rubble from Berlin in the 20 years after the Second World War.",
+          "url": "https://en.wikipedia.org/wiki/Teufelsberg"
+        }
+      ]
+    },
+    {
+      "id": "volkspark",
+      "name": "Volkspark Friedrichshain",
+      "country": "Berlin",
+      "arrival": "You walk into a sunny park where the stone figures of a fountain are watching the pathways.",
+      "scene": "A large stone fountain with a crowd of carved figures stands among tall trees in a sunny park.",
+      "witnesses": [
+        {
+          "role": "Park keeper",
+          "hours": 2,
+          "says": "Knitting on a bench near the fountain, they waved at me. So I waved back.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Ice cream seller",
+          "hours": 3,
+          "says": "They bought a cone and asked me to point them toward the sports fields.",
+          "kind": "place"
+        },
+        {
+          "role": "Cyclist",
+          "hours": 4,
+          "says": "They rode past twice, slowly, and asked whether there was music on the open-air stage tonight.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the cuckoo clock in the park, ticking away on a bench, and the thief is caught with a bag of tools.",
+  "lose": "The thief slips out of the park on a tram, and the cuckoo clock is never seen again.",
+  "wrongWarrant": "You arrest the wrong person, who had only come to feed the ducks. By the time you have said sorry, the real thief is gone.",
+  "note": null,
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    }
+  ],
+  "id": "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc",
+  "made": 1798410097011,
+  "order": {
+    "place": "berlin",
+    "loot": "painting",
+    "subject": "art",
+    "mood": "cosy",
+    "who": "public"
+  }
+}

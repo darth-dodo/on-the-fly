@@ -167,6 +167,32 @@ def test_a_good_version_goes_live(sprite):
     assert sprite.saved()
 
 
+@pytest.mark.parametrize(("drops", "live"), [(1, True), (3, False)])
+def test_a_dropped_upload_is_tried_again_and_never_released(sprite, drops, live):
+    flyctl = sprite.home.parent / "tools/flyctl"
+    tries = sprite.home / "tries"
+    flyctl.write_text(
+        f"""#!/bin/sh
+case "$*" in *--stdin*)
+  echo try >> "{tries}"
+  if [ "$(grep -c try "{tries}")" -le {drops} ]; then
+    while [ "$1" != -- ]; do shift; done
+    shift
+    head -c 100000 | "$@" # tar itself must notice the cut
+    exit
+  fi ;;
+esac
+"""
+        + FLYCTL.removeprefix("#!/bin/sh\n")
+    )
+    second = sprite.commit()
+    done = sprite.deploy()
+    assert (done.returncode == 0) == live, done.stdout + done.stderr
+    assert tries.read_text().count("try") == (2 if live else 3)
+    assert sprite.version() == (second if live else sprite.first)
+    assert sprite.restarts() == (2 if live else 1)
+
+
 def test_the_old_folder_is_renamed_and_later_deploys_still_work(sprite):
     second = sprite.commit()
     assert sprite.deploy().returncode == 0
@@ -208,7 +234,7 @@ def test_a_version_that_does_not_start_changes_nothing(sprite):
     sprite.commit(broken=("import base64\n", "raise SystemExit\n"))
     done = sprite.deploy()
     assert done.returncode != 0
-    assert "Nothing was changed" in done.stdout
+    assert done.stdout.count("Nothing was changed") == 1  # and it is not tried again
     assert (sprite.version(), sprite.restarts()) == (sprite.first, 1)
     assert sprite.saved()
 

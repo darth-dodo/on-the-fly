@@ -18,8 +18,17 @@ fi
 
 release() { flyctl sprites exec -s "$sprite" -- sh "$home/incoming/scripts/install_release.sh" "$1"; }
 
-git archive HEAD game scripts themes | flyctl sprites exec -s "$sprite" --stdin -- \
-  sh -c "rm -rf $home/incoming && mkdir $home/incoming && tar -x -C $home/incoming"
+upload() { # gzip, because plain tar accepts an archive that was cut off between two files
+  git archive --format=tar.gz HEAD game scripts themes | flyctl sprites exec -s "$sprite" --stdin -- \
+    sh -c "rm -rf $home/incoming && mkdir $home/incoming && tar -xz -C $home/incoming"
+}
+again() {
+  echo "The upload failed, trying again"
+  sleep 10 # the dropped command may still be writing on the Sprite
+  upload
+}
+
+upload || again || again # flyctl does not reconnect when an upload drops
 release "$commit"
 if ! sh scripts/check_site.sh "$site" "$commit"; then
   echo "The public site does not work, going back to the previous version"

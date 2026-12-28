@@ -33,7 +33,7 @@ async function play(width, height, right) {
     await look("briefing");
     await page.getByRole("button", { name: "Take the case" }).click();
     for (const [i, city] of c.cities.entries()) {
-      if (i) await page.locator(".board li button").nth(c.cities[i - 1].flights.findIndex((flight) => flight.to === city.id)).click();
+      if (i) await page.locator(".board li button", { hasText: city.name }).click();
       await page.locator("[data-screen=city] h1", { hasText: city.name }).waitFor();
       for (let left = city.witnesses.length; left; left--) await page.locator(".witness button").first().click();
       const image = page.locator(".poster .picture img");

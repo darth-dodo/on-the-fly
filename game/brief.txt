@@ -35,10 +35,10 @@ CLUE RULES
    - Then write one clue for each of the first two questions. It leads to the fact by everyday reasoning, never by copying: the clue, its role included, shares no telling word with any fact or name on that leg.
      Fact "Trains stop on a viaduct above the street": good clue "They wanted to buy bread with something rumbling over their head." Bad clue "They asked for the trains on the viaduct."
      Fact "Pays in euros": good clue "The coins from Paris and Rome would do there too, they said."
-   - Check the grid. Both clues together fit exactly one option, each decoy fits exactly ONE clue, and its own facts clearly rule out the other. No borderline cases.
-   - The grid must be true in the world, not only on your list. A player who knows the place must reach the same answer. For the clue a decoy misses, pick a decoy whose page says the opposite, and put that opposite in its `facts`:
-     Clue "a river": good decoy, an oasis town with no river. Bad decoy, a port on a strait that also has a river, which you just did not mention.
-     Clue "a famous night market": bad decoy, any city that has one too. Leaving a fact out rules nothing out. Clues that fit most cities, such as good food, a market or old temples, need a more definite fact.
+   - Check the grid. Both clues together fit exactly one option, and each decoy fits exactly ONE clue. So choose a decoy first for what it shares with the next stop: Decoy A gives the same answer to the first question, Decoy B to the second. A decoy that fits neither clue is as wrong as one that fits both: take another place.
+   - Then check what it lacks. That must be true in the world, not only on your list, because a player may know the place. Its page says the opposite, and so does one of its `facts`:
+     Clues "a river" and "thin mountain air": good decoy, a river town at sea level. Bad decoy, a mountain town whose river you just did not mention. Bad decoy, a beach town without a river: it shares nothing.
+     Clue "a famous night market": bad decoy, any city that has one too. Clues that fit most cities, such as good food, a market or old temples, need a more definite fact.
    - Whatever only locals or experts know solves nothing: no line numbers, district names or opening years. What used to be there, such as an old city gate, is fine only if one of the `facts` says it.
 3. Never name the next city, its country, its people or any flight option in a clue, and don't mention its most famous landmark.
 4. Each place clue must point to a definite fact that is true of the next stop. A question such as "which district is it in?" says nothing and is not a clue. Clues should be things a curious adult can reason about: food, currency, geography, transport, customs, history, crafts, animals, weather. Use each kind of fact only once in the whole case: if one leg uses the official language, no other leg may. Never use the same decoy city twice.
@@ -48,7 +48,7 @@ CLUE RULES
    "They practised keeping to the left. In my car. On our roads. I have aged."
    "Lovely silver hair. I offered a trim and they fled, which I try not to take personally."
 7. Every place clue must rest on a fact you confirmed on a page you actually opened. Put that fact, in your own words, and that page's https URL in `learned` for the city where the clue is given. Check the `facts` of the decoys on real pages too.
-8. A `wrongLine` is one or two sentences that say which clue fitted and which one did not, by the facts on the screen.
+8. A `wrongLine` is one or two sentences that say which clue fitted and which one did not, by the facts on the screen. If you would have to write that neither fitted, or both, the decoy is wrong: replace it before you save.
 
 9. `win` must not mention a hair, hobby, food or accessory that is not the thief's own. `briefing`, `lose` and `wrongWarrant` must not name the thief or mention any of their traits. `wrongWarrant` is the ending when the player arrests the wrong suspect at the last stop: it is about that person, never about a route or a clue, and the game is over, so it offers no second try. Write to the player as "you".
 

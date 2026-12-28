@@ -923,6 +923,28 @@ test("each page has a normal address: links, Back, reload and old links", async 
   }
 });
 
+test("a slow server does not make another page look like the home page", async ({ page }) => {
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/api/cases", async (route) => { await held; await route.continue(); });
+  const heading = page.getByRole("heading", { level: 1 });
+  await page.goto("/story");
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await expect(heading).toHaveText("All mysteries");
+  await expect(page.getByText("Loading the cases")).toBeVisible();
+  await page.goto("/lisbon");
+  await expect(heading).toHaveText("Opening the case");
+  await page.goto("/how");
+  await expect(heading).toHaveText("How it works");
+  await page.goto("/");
+  await expect(heading).toContainText("You catch the thief");
+  await page.goto("/mysteries");
+  await expect(page.getByText("Loading the cases")).toBeVisible();
+  answer();
+  await expect(page.locator(".tiles li").nth(3)).toBeVisible();
+  await expect(page.getByText("Loading the cases")).toBeHidden();
+});
+
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   // Fonts differ between devices, so leave room for a wide one.

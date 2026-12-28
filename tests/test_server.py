@@ -465,6 +465,28 @@ def test_private_paths(ask, path):
     assert ask(path)[0] == 404
 
 
+@pytest.mark.parametrize("path", ["/", "/story", "/mysteries", "/lisbon", "/?case=lisbon"])
+def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch, path):
+    monkeypatch.setattr(server, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
+    scripts = re.findall(r'<script src="([^"]*)"', ask(path)[1].decode())
+    assert scripts
+    for script in scripts:
+        assert script.endswith(".js?v=d18c938")
+        assert ask("/" + script)[0] == 200
+
+
+def test_an_old_link_has_the_same_preview_as_the_new_one(ask, case):
+    case_id = str(uuid.uuid4())
+    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
+    for name in ("lisbon", case_id):
+        new = ask("/" + name)[1]
+        assert new != ask("/")[1]
+        assert ask("/?case=" + name)[1] == new
+        assert ask(f"/?fbclid=x&case={name}&utm_source=y")[1] == new
+    for name in ("", "nothing", str(uuid.uuid4()), "../server", "%2e%2e", "lisbon/"):
+        assert ask("/?case=" + name)[1] == ask("/")[1]
+
+
 def test_a_shared_case_shows_itself_in_the_preview(ask, case):
     page = ask("/")[1].decode()
     case_id, hidden, gone = (str(uuid.uuid4()) for _ in range(3))

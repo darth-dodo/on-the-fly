@@ -942,9 +942,16 @@ PUBLIC = re.compile(
 )
 
 
+def html_file(name):
+    """A page whose scripts carry the version, because a browser may keep an old script for hours."""
+    page = (HERE / name).read_text(encoding="utf-8")
+    version = f"?v={COMMIT[:7]}" if COMMIT else ""
+    return re.sub(r'(<script src="[a-z0-9-]+\.js)"', rf'\1{version}"', page)
+
+
 def shared(url):
     """index.html, with the preview other sites show for a link to a case. Nothing past its first stop."""
-    page = (HERE / "index.html").read_text(encoding="utf-8")
+    page = html_file("index.html")
     name = url[1:]
     c = next(
         (
@@ -1068,6 +1075,10 @@ class Handler(BaseHTTPRequestHandler):
                 done = {"id": case_id, "status": "done", "title": c["title"], **c.get("order", {})}
                 return self.reply(200, c if kind == "case" else done)
             return self.reply(404, {"error": "Not found"})
+        # Links from before the pages had addresses: /?case=lisbon
+        old = re.search(r"[?&]case=([a-z0-9-]+)(?:&|$)", self.path) if url == "/" else None
+        if old and known_play(old[1], "started"):
+            url = "/" + old[1]
         if url not in PAGES and GAME.fullmatch(url):
             try:
                 page = shared(url)
@@ -1078,14 +1089,15 @@ class Handler(BaseHTTPRequestHandler):
                 TypeError,
             ) as error:  # only the preview is lost
                 log("preview:", repr(error))
-                page = (HERE / "index.html").read_bytes()
+                page = html_file("index.html").encode()
             return self.reply(200, page, TYPES[".html"])
         name = PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():
             return self.reply(404, {"error": "Not found"})
-        self.reply(200, (HERE / name).read_bytes(), TYPES[Path(name).suffix])
+        body = html_file(name).encode() if name.endswith(".html") else (HERE / name).read_bytes()
+        self.reply(200, body, TYPES[Path(name).suffix])
 
     def live(self, case_id):
         lines = told.setdefault(case_id, []) if case_id in jobs else []

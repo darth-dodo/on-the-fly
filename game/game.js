@@ -138,7 +138,7 @@
   function lettering(name, width, measure) {
     const words = name.split(" ");
     return words.map((_, i) => [words.slice(0, i).join(" "), words.slice(i).join(" ")].filter(Boolean))
-      .map((lines) => ({ lines, size: Math.min(lines.length > 1 ? 180 : 230, 100 * width / Math.max(...lines.map(measure))) }))
+      .map((lines) => ({ lines, size: Math.min(lines.length > 1 ? 163 : 326, 100 * width / Math.max(...lines.map(measure))) }))
       .reduce((a, b) => b.size > a.size ? b : a);
   }
 
@@ -773,40 +773,43 @@
 
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name);
 
-  /** Draws the whole picture with the names under it, and gives the file. */
+  /** Draws a travel poster: the picture in a teal frame with the name of the place under it. Gives the file. */
   async function drawPoster(canvas, city, title) {
     const img = picture("city-" + city.id, "").firstChild;
     img.loading = "eager"; // a lazy picture outside the page would never load
     await img.decode();
     const pen = canvas.getContext("2d");
-    const side = 90, width = canvas.width - 2 * side;
-    const write = (font, colour, text, size, y) => {
-      pen.font = font.replace("?", size);
-      pen.fillStyle = css(colour);
-      pen.fillText(text, side, y);
-    };
-    const measure = (font) => (text) => { pen.font = font.replace("?", 100); return pen.measureText(text).width; };
+    const side = 36, width = canvas.width - 2 * side, height = 1000, foot = canvas.height - 50;
     const poster = "700 ?px " + css("poster"), type = "700 ?px " + css("type");
-    const height = canvas.width * img.naturalHeight / img.naturalWidth;
-    pen.fillStyle = css("cream");
+    const measure = (font) => (text) => { pen.font = font.replace("?", 100); return pen.measureText(text).width; };
+    const write = (font, text, size, y, x = 0) => {
+      pen.font = font.replace("?", size);
+      pen.fillText(text, side + x, y);
+    };
+    pen.fillStyle = css("teal");
     pen.fillRect(0, 0, canvas.width, canvas.height);
-    pen.drawImage(img, 0, 0, canvas.width, height);
-    pen.fillStyle = css("mustard"); // an edge, because some pictures end in the colour of the paper
-    pen.fillRect(0, height, canvas.width, 14);
+    // The middle of the picture, as large as the frame needs
+    const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight), w = width / scale, h = height / scale;
+    pen.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, side, side, width, height);
+    pen.fillStyle = css("mustard");
+    pen.fillRect(side, side + height - 14, width, 14);
+    pen.fillStyle = css("cream");
     const { lines, size } = lettering(city.name.toUpperCase(), width, measure(poster));
-    let y = height + 110 + size * 0.76; // capitals are about three quarters of their size high
-    for (const line of lines) { write(poster, "navy", line, size, y); y += size * 1.02; }
-    write(type, "brick", title, Math.min(42, 100 * width / measure(type)(title)), y - size * 1.02 + 96);
-    write(poster, "navy", "onthefly.cc", 30, canvas.height - side);
+    const capital = size * 0.76, below = size * 0.96; // capitals are about three quarters of their size high
+    let y = 1222 + (capital - below * (lines.length - 1)) / 2;
+    for (const line of lines) { write(poster, line, size, y); y += below; }
+    const site = "onthefly.cc", left = width - 0.32 * measure(poster)(site);
+    write(type, title, Math.min(38, 100 * (left - 40) / measure(type)(title)), foot);
+    write(poster, site, 32, foot, left);
     const blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", 0.92); });
-    return new File([blob], "on-the-fly-" + city.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-") + ".jpg", { type: blob.type });
+    return new File([blob], "on-the-fly-" + city.name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("-") + ".jpg", { type: blob.type });
   }
 
   /** One button for each stop reached. It works once its file is ready: Safari opens the share menu only straight from a tap. */
   function posterRow() {
     const title = C.title;
     const row = el("section", {}, el("h2", {}, "Your posters"), el("ul", { class: "posters" }, reached(C, state).map((city) => {
-      const canvas = el("canvas", { width: 1200, height: 1600 });
+      const canvas = el("canvas", { width: 1200, height: 1500 });
       const label = el("span", {}, "Download");
       const button = el("button", { disabled: true }, canvas, label, el("span", { class: "sr" }, " the poster of " + city.name));
       const item = el("li", {}, button);

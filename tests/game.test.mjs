@@ -133,7 +133,7 @@ test("only the stops the player reached get a poster", () => {
 test("a place name fills the poster on one line or two, and always fits", () => {
   const measure = (line) => line.length * 70; // the width at 100 px
   const fit = (name) => G.lettering(name, 1000, measure);
-  assert.deepEqual({ ...fit("Lima"), lines: fit("Lima").lines.join("/") }, { lines: "Lima", size: 230 });
+  assert.deepEqual({ ...fit("Lima"), lines: fit("Lima").lines.join("/") }, { lines: "Lima", size: 326 });
   assert.equal(fit("Bandstand Promenade").lines.join("/"), "Bandstand/Promenade");
   assert.equal(fit("Park am Gleisdreieck").lines.join("/"), "Park am/Gleisdreieck");
   for (const name of ["Llanfairpwllgwyngyllgogerychwyrndrobwll", "Santa Cruz de la Sierra de los Altos", "Lima"]) {

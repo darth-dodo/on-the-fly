@@ -288,6 +288,7 @@ h1 + .solved { margin-bottom: 32px; }
 .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px; }
 .posters button { width: 100%; padding: 0; font: 700 1rem/44px var(--poster); }
 .posters button:hover:enabled { background: var(--mustard); }
+.posters button:disabled { opacity: 0.45; cursor: progress; }
 .posters canvas { display: block; width: 100%; }
 .facts li { padding: 8px 0; border-bottom: 1px solid #b9cbd0; }
 .facts a { color: var(--brick); display: block; width: fit-content; padding: 10px 0; }

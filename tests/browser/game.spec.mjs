@@ -972,10 +972,14 @@ test("the folded choices open with the keyboard, and once seen they are sent as 
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Where?")).toBeHidden(); // the closed part is no stop on the way
   await page.keyboard.press("Shift+Tab");
-  const picture = await page.locator("#order img").boundingBox();
+  const spots = () => page.evaluate(() => ["#title", "#send", "#order img"].map((one) => {
+    const { top, height } = globalThis.document.querySelector(one).getBoundingClientRect();
+    return [top + globalThis.scrollY, height];
+  }));
+  const before = await spots();
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Where?")).toBeVisible();
-  expect(await page.locator("#order img").boundingBox()).toEqual(picture); // nothing big moves
+  expect(await spots()).toEqual(before); // nothing jumps
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Where?")).toBeFocused();
   await page.keyboard.press("Shift+Tab");

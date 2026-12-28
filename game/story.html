@@ -92,8 +92,8 @@ summary::-webkit-details-marker { display: none; }
 .thoughts li { padding: 8px 0; }
 #copy { min-height: 44px; padding: 8px 16px; font: inherit; color: inherit; background: none; border: 2px solid var(--ink); border-radius: 2px; cursor: pointer; }
 
-/* The picture stays as it is when "Choose more" opens */
-@media (min-width: 861px) { #order .scene { min-height: 620px; } #order img { height: 620px; } }
+/* Nothing above "Choose more" moves when it opens, and the picture keeps its size */
+@media (min-width: 861px) { #order .scene { min-height: 620px; grid-template-rows: 0 auto; } #order .head { align-self: start; } #order img { height: 620px; } }
 @media (max-width: 860px) {
   .top { gap: 0; padding-right: 14px; }
   .top a { padding: 10px 4px; }

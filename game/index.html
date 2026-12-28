@@ -109,6 +109,8 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .hero > * { flex: 1 1 500px; min-width: min(500px, 100%); }
 .pitch { padding: 28px 20px 44px max(24px, calc(50% - 566px)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; }
 .pitch h1 { font-size: clamp(33px, 4vw, 52px); }
+.ways { display: grid; gap: 14px; width: min(300px, 100%); }
+.ways a { min-height: 56px; display: inline-flex; align-items: center; } /* a link takes the place of the button, so nothing moves */
 .pitch a:not(.cta) { padding: 8px 0; font-size: 19px; color: inherit; }
 .city { position: relative; min-height: min(100vw, 700px); padding: 0; border: 0; overflow: hidden; background: var(--band); }
 .city .picture { position: absolute; inset: 0; aspect-ratio: auto; opacity: 0; transition: opacity .8s; }

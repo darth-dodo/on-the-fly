@@ -23,7 +23,15 @@ import records
 import server
 
 GOOD = check_case.load(server.HERE / "case-2.js")
-ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
+ORDER = {
+    "place": "world",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "players": "any",
+    "occasion": "any",
+    "who": "link",
+}
 LONG_AGO = time.time() - 2 * clean.QUIET
 
 

@@ -36,7 +36,17 @@ from voice import HOLD, LINES, remark
 
 KEEP_AWAKE = server.keep_awake  # the fixture below replaces it
 GOOD = check_case.load(server.HERE / "case-2.js")
-ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
+ORDER = {
+    "place": "world",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "players": "any",
+    "occasion": "any",
+    "who": "link",
+}
+# From before "Who is playing?" and "What for?": an open page, a saved queue
+OLD_ORDER = {key: ORDER[key] for key in ("place", "loot", "subject", "mood", "who")}
 
 # What our code would have planned for GOOD.
 PLAN = {
@@ -964,6 +974,17 @@ def test_every_choice_fills_the_brief(choice, value):
     assert "on purpose" not in brief
     assert all(f'"{word}"' in brief for word in check_case.LIE_WORDS)
     assert ("Subject: " in brief) == (choice == "subject" and value != "any")
+    assert ("Who plays: " in brief) == (choice == "players" and value != "any")
+    assert ("What for: " in brief) == (choice == "occasion" and value != "any")
+
+
+def test_nod_hears_who_plays_and_that_it_changes_no_rule():
+    order = {**ORDER, "mood": "noir", "players": "family", "occasion": "birthday"}
+    brief = server.write_brief("case-1.json", order, [GOOD], PLAN)
+    assert "suitable for children" in brief
+    assert "What for: a birthday." in brief
+    assert "never a fact, a clue or what makes the case fair" in brief
+    assert "Nothing else is known about the players" in brief
 
 
 def test_nod_has_a_line_for_every_moment_in_every_mood():
@@ -1685,7 +1706,13 @@ def test_starting_a_case(ask, monkeypatch):
     assert ask("/api/new", ORDER)[0] == 403  # another website cannot send the header
     for bad in (b"", b"{", b"[]", b"null", b'"x"', b"x" * 2000):
         assert ask("/api/new", bad, START)[0] == 400
-    for bad in ({**ORDER, "place": "bombay-1973"}, {**ORDER, "mood": ["dry"]}, {"place": "world"}):
+    for bad in (
+        {**ORDER, "place": "bombay-1973"},
+        {**ORDER, "mood": ["dry"]},
+        {"place": "world"},
+        {**ORDER, "players": "my friend Alex"},
+        {**ORDER, "occasion": None},
+    ):
         assert ask("/api/new", bad, START)[0] == 400
     assert started == []
 
@@ -1695,6 +1722,44 @@ def test_starting_a_case(ask, monkeypatch):
     assert "extra" not in json.loads(body)
     server.writers.shutdown()
     assert started == [(json.loads(body)["id"], ORDER)]
+
+
+def test_an_order_from_a_page_without_the_new_questions_counts_as_no_choice(ask, monkeypatch):
+    started = []
+    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    status, body, _ = ask("/api/new", OLD_ORDER, START)
+    server.writers.shutdown()
+    assert status == 202
+    assert started == [(json.loads(body)["id"], ORDER)]
+
+
+@pytest.mark.parametrize("status", ["queued", "running", "failed"])
+def test_a_saved_order_from_before_the_new_questions_goes_on(monkeypatch, status):
+    started = []
+    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    case_id = str(uuid.uuid4())
+    job = {"id": case_id, "status": status, "says": "", **OLD_ORDER}
+    (server.CASES / "queue").write_text(json.dumps({case_id: job}))
+    restart(monkeypatch)
+    server.writers.shutdown()
+    assert started == ([] if status == "failed" else [(case_id, ORDER)])
+    assert server.job_of(case_id)["players"] == "any"  # "Try again" sends it back
+
+
+def test_the_records_keep_who_plays_and_what_for_also_beside_older_orders():
+    with sqlite3.connect(server.CASES / "attempts.db") as db:  # as it is on the server today
+        db.execute(
+            "CREATE TABLE attempts (id TEXT PRIMARY KEY, started TEXT DEFAULT CURRENT_TIMESTAMP, "
+            "ended TEXT, result TEXT, place TEXT, loot TEXT, subject TEXT, mood TEXT, who TEXT)"
+        )
+        db.execute(
+            "INSERT INTO attempts (id, place, subject, mood) VALUES ('old', 'berlin', 'any', 'dry')"
+        )
+    records.begin(server.CASES, "new", {**ORDER, "players": "family", "occasion": "birthday"})
+    with records.opened(server.CASES) as db:
+        rows = db.execute("SELECT id, place, players, occasion FROM attempts").fetchall()
+    assert rows == [("old", "berlin", None, None), ("new", "world", "family", "birthday")]
+    assert "2 attempts" in "\n".join(records.report(server.CASES))
 
 
 def test_every_order_is_private_even_when_it_asks_to_be_public(ask, case, monkeypatch):

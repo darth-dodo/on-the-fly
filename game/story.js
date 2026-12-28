@@ -106,11 +106,11 @@
       $("other").href = "story";
       show("how-solve", "50%", "Five suspects stand in silhouette behind a lit window, with a red bag on the ground outside");
     } else if (!waiting) {
-      const { place, loot, subject, mood } = job;
+      const { players, occasion, place, loot, subject, mood } = job;
       $("result").textContent = noCredit ? NO_CREDIT
         : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
       $("take").textContent = noCredit ? "Play a finished case" : "Try again";
-      $("take").href = noCredit ? "mysteries" : "story?" + new URLSearchParams({ place, loot, subject, mood });
+      $("take").href = noCredit ? "mysteries" : "story?" + new URLSearchParams({ players, occasion, place, loot, subject, mood });
       $("other").textContent = "Play a finished case";
       show("city-wrong", "62%", "A lone red suitcase on a baggage belt in an empty airport");
     }
@@ -213,7 +213,10 @@
   // The second half of a double click on a link to this page must not order anything.
   for (const one of buttons) one.addEventListener("click", (event) => { if (event.detail > 1) { event.preventDefault(); event.stopImmediatePropagation(); } });
   // Not a submit button: Enter in the form must send the player's own choices.
-  $("surprise").addEventListener("click", () => order($("surprise"), { place: pick("place"), loot: "any", subject: "any", mood: pick("mood") }));
+  // The story is the surprise, not who plays it: a family still gets one for children.
+  $("surprise").addEventListener("click", () => order($("surprise"), {
+    ...Object.fromEntries(new FormData(form)), place: pick("place"), loot: "any", subject: "any", mood: pick("mood"),
+  }));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     order($("send"), Object.fromEntries(new FormData(form)));

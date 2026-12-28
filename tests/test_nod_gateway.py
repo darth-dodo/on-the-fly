@@ -99,7 +99,7 @@ def test_plain_paths_pass():
     assert nod_gateway.plain_path("/v1/models/anthropic/claude-haiku-5.5?x=a/b")
 
 
-ORDER = dict.fromkeys(("place", "loot", "subject", "mood", "who"), "any")
+ORDER = dict.fromkeys(("place", "loot", "subject", "mood", "players", "occasion", "who"), "any")
 
 
 def noted(tmp_path):

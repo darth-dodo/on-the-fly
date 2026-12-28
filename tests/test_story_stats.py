@@ -19,7 +19,15 @@ spec.loader.exec_module(stats)
 
 KEY = "11111111-2222-3333-4444-555555555555"
 GONE = "99999999-2222-3333-4444-555555555555"
-ORDER = {"place": "berlin", "loot": "any", "subject": "art", "mood": "noir", "who": "link"}
+ORDER = {
+    "place": "berlin",
+    "loot": "any",
+    "subject": "art",
+    "mood": "noir",
+    "players": "friends",
+    "occasion": "date",
+    "who": "link",
+}
 
 
 @pytest.fixture
@@ -62,7 +70,7 @@ def report(data):
 
 def test_a_private_story_is_counted_but_not_given_away(report):
     assert "Private stories: 1 saved, 1 started: 1 out of time" in report
-    assert "berlin, any, art, noir" in report
+    assert "berlin, any, art, noir, friends, date" in report
     for secret in ("Secret", "secretcity", KEY, KEY[:8], GONE[:8]):
         assert secret not in report
 
@@ -89,6 +97,19 @@ def test_records_from_before_the_openings_can_be_read(tmp_path):
     with sqlite3.connect(tmp_path / "attempts.db") as db:
         db.execute("DROP TABLE moments")
     assert "Openings are not counted yet" in "\n".join(stats.text(stats.collect(tmp_path)))
+
+
+def test_orders_from_before_who_plays_can_be_read(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    old = {key: ORDER[key] for key in ("place", "loot", "subject", "mood", "who")}
+    (tmp_path / f"{KEY}.json").write_text(json.dumps({"title": "Secret Title", "order": old}))
+    with sqlite3.connect(tmp_path / "attempts.db") as db:
+        for column in ("players", "occasion"):
+            db.execute(f"ALTER TABLE attempts DROP COLUMN {column}")
+    data = stats.collect(tmp_path)
+    assert data["private"][0]["chosen"] == "berlin, any, art, noir, any, any"
+    assert data["orders"][0]["chosen"] == "berlin, any, art, noir, any, any"
+    assert data["orders"][0]["result"] == "not finished"
 
 
 def test_deleted_stories_still_count(report):

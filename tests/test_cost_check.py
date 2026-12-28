@@ -29,7 +29,15 @@ NOW = datetime(2027, 3, 10, 12, tzinfo=UTC)
 KEY = "11111111-2222-3333-4444-555555555555"
 BAD = "22222222-2222-3333-4444-555555555555"
 OPEN = "33333333-2222-3333-4444-555555555555"
-ORDER = {"place": "secretcity", "loot": "any", "subject": "art", "mood": "noir", "who": "link"}
+ORDER = {
+    "place": "secretcity",
+    "loot": "any",
+    "subject": "art",
+    "mood": "noir",
+    "players": "any",
+    "occasion": "any",
+    "who": "link",
+}
 BILL = {"today": 5.0, "month": 20.0, "limit": 50, "bought": 100, "used": 97.0}
 SECRETS = (KEY, KEY[:8], BAD[:8], OPEN[:8], "secretcity", "sk-or-secret", "secret-title")
 

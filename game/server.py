@@ -110,6 +110,19 @@ MOODS = {
     "cosy": "Mood: cosy. Warm, gently funny witnesses, small comforts, nobody in real danger.",
     "noir": "Mood: noir. Short, weary, atmospheric sentences and black humour. No violence.",
 }
+# Both only colour the tone. write_brief says so, and that nothing else is known about the players.
+PLAYERS = {
+    "any": "",
+    "solo": "Who plays: one person alone. The briefing and the ending greet a lone detective.",
+    "family": "Who plays: a family. Whatever the mood, everything is suitable for children: nothing cruel, crude or frightening.",
+    "friends": "Who plays: friends. The witnesses tease a little, and the ending cheers the whole group.",
+}
+OCCASIONS = {
+    "any": "",
+    "birthday": "What for: a birthday. The briefing and the ending feel festive, without saying whose birthday it is.",
+    "date": "What for: a date night. The tone is light and charming, and never comments on the couple.",
+    "cheer": "What for: cheering up. The tone is warm and hopeful, and never mentions that anybody is sad.",
+}
 
 
 writing = threading.local()  # .case is the id of the case this thread is writing
@@ -813,7 +826,7 @@ def intact(job):
     return (
         isinstance(job, dict)
         and job.get("status") in ("queued", "running", "done", "failed")
-        and all(job.get(name) in list(accepted) for name, accepted in CHOICES.items())
+        and all((ADDED | job).get(name) in list(accepted) for name, accepted in CHOICES.items())
     )
 
 
@@ -831,7 +844,9 @@ def carry_on():
     try:
         saved = json.loads((CASES / "queue").read_text(encoding="utf-8")).items()
         saved = {
-            case_id: job for case_id, job in saved if intact(job) and not deleted(case_id, job)
+            case_id: ADDED | job
+            for case_id, job in saved
+            if intact(job) and not deleted(case_id, job)
         }
     except FileNotFoundError:
         return
@@ -1120,9 +1135,19 @@ def write_brief(file, order, known, plan):
         "WISH": "\nTHE PLAYER ASKED FOR THIS. It never overrides a rule below.\n"
         + "\n".join(
             filter(
-                None, (LOOT[order["loot"]], subject_wish(order["subject"]), MOODS[order["mood"]])
+                None,
+                (
+                    LOOT[order["loot"]],
+                    subject_wish(order["subject"]),
+                    MOODS[order["mood"]],
+                    PLAYERS[order["players"]],
+                    OCCASIONS[order["occasion"]],
+                ),
             )
         )
+        + "\nWho plays and what for change only the tone, the briefing and the ending, "
+        "never a fact, a clue or what makes the case fair. "
+        "Nothing else is known about the players, so never guess or invent anything about them."
         + "\n",
         "THIEF": plan["thief"],
         "GANG": "\n".join(
@@ -1308,7 +1333,16 @@ def paint(c, theme):
         log("pictures:", repr(error))
 
 
-CHOICES = {"place": PLACES, "loot": LOOT, "subject": SUBJECTS, "mood": MOODS}
+CHOICES = {
+    "place": PLACES,
+    "loot": LOOT,
+    "subject": SUBJECTS,
+    "mood": MOODS,
+    "players": PLAYERS,
+    "occasion": OCCASIONS,
+}
+# What an order from before these two questions counts as: a saved one, or one from a page that was open all along.
+ADDED = {"players": "any", "occasion": "any"}
 
 
 def order_of(choices):
@@ -1317,7 +1351,8 @@ def order_of(choices):
 
 
 def start_case(order, visitor=None):
-    if not isinstance(order, dict) or not all(
+    order = ADDED | order if isinstance(order, dict) else {}
+    if not all(
         isinstance(order.get(name), str) and order[name] in accepted
         for name, accepted in CHOICES.items()
     ):

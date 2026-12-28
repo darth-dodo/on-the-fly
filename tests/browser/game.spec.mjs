@@ -49,6 +49,8 @@ test("a shared link has a title, a text and a picture", async ({ page }) => {
   }
 });
 
+const casesAreHere = (page) => expect.poll(() => page.evaluate(() => globalThis.CASES.length)).toBeGreaterThan(2); // two are built in
+
 async function playToTheEnd(page) {
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: TITLE }).click();
@@ -92,7 +94,7 @@ test("a built-in case can be played from start to finish", async ({ page, counte
     if (protocol === "http:" && pathname !== "/api/play") asked[pathname.startsWith("/api/") ? "api" : "page"]++;
   });
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the server answered
+  await casesAreHere(page);
   await playToTheEnd(page);
   await expectWords(counted, ["opened", "started", ...STOPS, "won", "rank2", "buyer"]); // one wrong turn
   annotations.push({ type: "requests", description: JSON.stringify(asked) });
@@ -306,6 +308,8 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   });
 
   await page.goto("/story");
+  await page.getByRole("radio", { name: "Family" }).check();
+  await page.getByRole("radio", { name: "A birthday" }).check();
   await page.getByLabel("Where?").selectOption("Europe");
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
@@ -320,7 +324,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
 
   job = { ...ready, status: "running", step: "research" };
   await expect(page.locator("#doing")).toHaveText("Reading a page");
-  expect(order).toEqual({ place: "europe", loot: "any", subject: "any", mood: "noir" });
+  expect(order).toEqual({ place: "europe", loot: "any", subject: "any", mood: "noir", players: "family", occasion: "birthday" });
   await expect(page.locator("#stages li")).toHaveText([/Research five places: Now/, /Check the clues: Waiting/, /Waiting/, /Waiting/]);
   // A new remark is shown, but only a new stage is announced.
   await expect(page.locator("#stage")).toContainText("Research five places: Now. ");
@@ -942,11 +946,12 @@ test("\"Surprise me\" is on the first screen of a phone and orders one case, als
   await expect(surprise(page)).toBeEnabled();
   await expect(surprise(page)).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole("radio", { name: "Family" }).check(); // the story is the surprise, not who plays it
   await surprise(page).dblclick();
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
-  expect(orders).toEqual([{ place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+  expect(orders).toEqual([{ place: "mumbai", loot: "any", subject: "any", mood: "noir", players: "family", occasion: "any" }]);
 });
 
 test("a full queue is said next to the button that was pressed, which can be pressed again", async ({ page }) => {
@@ -1097,9 +1102,58 @@ test("the home page shows one city after another, and the button plays the one o
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });
 
+test("playing and ordering are equal buttons on the first screen, and nothing moves when the server answers", async ({ page }) => {
+  let answer;
+  let asked;
+  await page.route("**/api/cases", async (route) => { await asked; return route.continue(); });
+  for (const [width, height] of [[390, 844], [1280, 800]]) {
+    asked = new Promise((resolve) => { answer = resolve; });
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const order = page.getByRole("link", { name: "Have nod write yours" });
+    const spots = () => Promise.all([play(page), order, page.getByRole("link", { name: "How it works" })].map((one) => one.boundingBox()));
+    const before = await spots();
+    answer();
+    await casesAreHere(page);
+    expect(await spots()).toEqual(before);
+    for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
+    expect([before[1].width, before[1].height]).toEqual([before[0].width, before[0].height]);
+    const colour = (one) => one.evaluate((node) => globalThis.getComputedStyle(node).backgroundColor);
+    expect(await colour(order)).toBe(await colour(play(page)));
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.getByRole("link", { name: "Have nod write yours" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Have nod write a case" })).toBeVisible();
+});
+
+for (const [why, again, outOfCredit] of [["is out of credit", null, true], ["has reached the day's limit", 1798426800000, false]]) {
+  test("when nod " + why + ", the home page only has a small link to it, and nothing moves", async ({ page }) => {
+    let answer;
+    const asked = new Promise((resolve) => { answer = resolve; });
+    await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, again } }));
+    await page.route("**/api/credit", async (route) => { await asked; return route.fulfill({ json: { outOfCredit } }); });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Have nod write yours" })).toBeVisible();
+    const spots = () => Promise.all([play(page), page.getByRole("link", { name: "How it works" })].map((one) => one.boundingBox()));
+    const before = await spots();
+    answer();
+    const link = page.getByRole("link", { name: "Have nod write a new one" });
+    await expect(link).toBeVisible();
+    await expect(link).not.toHaveClass(/cta/);
+    expect(await spots()).toEqual(before);
+  });
+}
+
+test("without the server the home page does not offer to order", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch")); });
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Have nod write/ })).toHaveCount(0);
+});
+
 // One ordered case whose state the test changes. Nothing reaches the server's queue.
 const ORDERED = "00000000-0000-4000-8000-000000000001";
-const CHOICES = { place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
+const CHOICES = { players: "friends", occasion: "cheer", place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
 async function orderedCase(page, status) {
   const job = { id: ORDERED, status, ...CHOICES, asked: 0 };
   const made = await (await page.request.get("/api/cases")).json();
@@ -1272,9 +1326,9 @@ test("a failed case can be tried again with the same choices", async ({ page }) 
   await expect(play(page)).toBeVisible();
   await expect(bar(page)).toBeHidden();
 
-  await page.goto("/story?place=atlantis&loot=%22%5D&subject=art&who=public");
+  await page.goto("/story?players=undefined&occasion=wedding&place=atlantis&loot=%22%5D&subject=art&who=public");
   await expect(page.getByRole("radio", { name: "Art" })).toBeChecked();
-  expect(await chosen(page)).toEqual({ place: "world", loot: "any", subject: "art", mood: "dry" });
+  expect(await chosen(page)).toEqual({ players: "any", occasion: "any", place: "world", loot: "any", subject: "art", mood: "dry" });
   await page.goto("/story?place=north-america&loot=any&subject=any&mood=dry");
   await expect(page.getByLabel("Where?")).toHaveValue("north-america");
 });
@@ -1298,7 +1352,7 @@ test("the place is one menu with continents and cities, which fits a phone and w
   await send(page).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ place: "europe", loot: "any", subject: "any", mood: "dry" }]);
+  expect(orders).toEqual([{ players: "any", occasion: "any", place: "europe", loot: "any", subject: "any", mood: "dry" }]);
 });
 
 const filters = (page) => ({
@@ -1557,7 +1611,7 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   expect(await paper()).toBe("rgb(246, 234, 208)");
 
   // The story page shares the choice, both ways.
-  await page.getByRole("link", { name: "Have nod write a new one" }).click();
+  await page.getByRole("link", { name: "Have nod write yours" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Have nod write a case" })).toBeVisible();
   await expect(button).toHaveAttribute("aria-pressed", "false");
   expect(await paper()).toBe("rgb(246, 234, 208)");
@@ -1741,7 +1795,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
     const shown = page.locator(".travel .view img");
     const seen = async (right, startHour) => {
       await page.goto("/");
-      await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the cases are here
+      await casesAreHere(page);
       const { flights, next } = await page.evaluate(([key, hour]) => {
         const found = globalThis.CASES.find((one) => (one.id || one.cities[0].id) === key);
         found.startHour = hour;

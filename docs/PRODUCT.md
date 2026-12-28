@@ -27,7 +27,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 
 | Page | What it is for |
 |---|---|
-| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion |
+| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Next to it stands "Have nod write yours", or only a small link while nod takes no orders |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first. Linked next to "Privacy" |
@@ -92,14 +92,18 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ## Ordering a case
 
-1. **Order.** "Surprise me" picks the place and the mood at random and orders at once. Or choose yourself:
+1. **Order.** "Surprise me" picks the place and the mood at random and orders at once. It keeps who is playing and what for. Or choose yourself:
 
    | Question | Answers |
    |---|---|
+   | Who is playing? | Anyone, just me, family, friends |
+   | What for? | No reason, a birthday, date night, cheering up |
    | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), Mumbai, Berlin |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
+
+   Who is playing and what for only change the tone, the briefing and the ending. For a family, nod is asked to keep everything suitable for children. No code checks that.
 
    There is no free text, because a stranger could use it to give nod other instructions.
 2. **Wait in the queue** if three cases are already being written. The page says how many are ahead of yours.
@@ -160,7 +164,7 @@ The game's server saves nothing that identifies a visitor. To limit how often on
 | Where | What |
 |---|---|
 | Your browser | Best ranks, the cases you ordered, light or dark, and sound on or off |
-| The server, for each order | The four choices, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
+| The server, for each order | The six choices, also who is playing and what for, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 

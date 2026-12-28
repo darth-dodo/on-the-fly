@@ -7,6 +7,36 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.7.0] The Paper Trail - 2026-12-28
+
+The facts are on paper now. You no longer need to know a city to catch the thief: a guidebook beside every route has all you need. New stories can be set on one continent, and far fewer of them should be thrown away.
+
+### Added
+- A guidebook. Every route shows two or three facts about the place, and they are enough to solve every clue (#137)
+- A menu for the place of a new story, now with six continents next to the whole world, Mumbai and Berlin (#162)
+- The server also counts how far chases get, which ranks are earned, how often the thief is caught before the handover, and who players accuse of lying. Only totals for each case and day, with nothing about the player (#139)
+
+### Changed
+- The clues of all public cases, so that none needs knowledge of the city (#137)
+- A draft whose only fault is the words of a clue is repaired by one small AI call, not by nod (#143)
+
+### Fixed
+- Most new stories were thrown away. A wrong route that fits no clue makes a stop easier, not unfair, so it no longer costs the story (#160)
+- A repair that fails or makes a playable draft worse no longer costs the story (#160)
+- A slip or a timeout of the solver no longer costs a repair or a fair case (#143)
+- The server stays awake for a case that takes longer than an hour (#143)
+- Skipping only the local gossip at the last stop no longer beats the buyer (#148)
+
+### Internal
+- nod's AI calls use the cache, so text it sends again costs a tenth (#138)
+- `records.py` shows how much came from the cache, and how many calls were long (#138)
+- A skill, `clean-up`, shows stale cases, pictures and files on the server and deletes what gets a yes (#123)
+- A `story-stats` skill shows plays, and private stories without giving them away. It opens its numbers as a throwaway page (#153, #157)
+- 20 scenarios in plain sentences check the server from the outside, as its own process and without real AI (#149)
+- The checks fail when the tests run less than 88% of the Python code or of the Cloudflare Worker (#158)
+- Decision records for the choices so far, and a report on making cases cheaper (#142)
+- A plan for the move to FastAPI, Pydantic, Pydantic AI and small modules, in `openspec/`. Nothing is built or scheduled yet (#146, #151)
+
 ## [0.6.0] The Calling Card - 2026-12-28
 
 The game has an address of its own, and every chase leaves something behind: a poster for each place you reached, and links that show their case.
@@ -167,7 +197,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.3.0...v0.4.0

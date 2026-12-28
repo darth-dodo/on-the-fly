@@ -52,7 +52,7 @@ def usage_in(end):
 
 
 def note(body, status, seconds, end):
-    """nod must never wait or fail because of this, not even if the game's files are broken."""
+    """nod must never fail or wait long because of this, not even if the game's files are broken."""
     try:
         if str(GAME) not in sys.path:
             sys.path.append(str(GAME))

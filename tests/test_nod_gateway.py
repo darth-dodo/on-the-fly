@@ -141,3 +141,11 @@ def test_an_answer_passes_even_if_it_cannot_be_noted(bridge, tmp_path):
     connection.request("POST", "/v1/chat/completions", b"{}", {"Accept-Encoding": "gzip"})
     assert connection.getresponse().read() == b"data: one\n\ndata: two\n\n"
     assert "gzip" not in bridge[1][0][1].get("Accept-Encoding", "")
+
+
+def test_the_bridge_notes_every_call_to_the_ai(bridge, tmp_path):
+    connection, _, second = bridge
+    second.set()
+    connection.request("POST", "/v1/chat/completions", b'{"model": "a/b"}')
+    connection.getresponse().read()  # the bridge hangs up after it has noted the call
+    assert [row[:3] for row in noted(tmp_path)] == [(None, "a/b", 200)]

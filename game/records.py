@@ -89,7 +89,7 @@ def begin(cases, case_id, order):
 
 def call(cases, mentioned, answer, usage):
     """One call nod made to its AI, in numbers only. `mentioned` are the case ids in it, the most frequent first:
-    nod may see files of older cases too, so it belongs to the first one that is being written."""
+    nod may see files of older cases too, so it goes to the first one that is being written. A best guess when several are."""
     model, status, seconds = answer
     read = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
     with opened(cases, wait=0.2) as db:
@@ -205,11 +205,11 @@ def label(cases, case_id, place):
 def timeline(cases):
     with opened(cases) as db:
         attempts = db.execute(
-            "SELECT id, place FROM attempts WHERE id IN (SELECT attempt FROM steps) ORDER BY started, rowid"
+            "SELECT id, place, ended IS NULL FROM attempts WHERE id IN (SELECT attempt FROM steps) ORDER BY started, rowid"
         ).fetchall()[-10:]
         if attempts:
             yield "\nWhere the time went, in minutes, and how often nod turned to a search or a page"
-        for case_id, place in attempts:
+        for case_id, place, unfinished in attempts:
             stages = db.execute(
                 "SELECT what, SUM(JULIANDAY(until) - JULIANDAY(at)) * 1440 FROM (SELECT rowid AS n, what, at, "
                 "LEAD(at, 1, (SELECT COALESCE(ended, CURRENT_TIMESTAMP) FROM attempts WHERE id = attempt)) "
@@ -223,7 +223,10 @@ def timeline(cases):
                 (case_id,),
             ).fetchone()
             times = ", ".join(f"{what} {minutes:.1f}" for what, minutes in stages)
-            yield f"{label(cases, case_id, place)}  {times}  ({searches} searches, {pages} pages)"
+            yield (
+                f"{label(cases, case_id, place)}  {times}  ({searches} searches, {pages} pages)"
+                + ("  not finished" if unfinished else "")
+            )
             if line := spent(db, case_id):
                 yield f"      {line}"
         if line := spent(db, None):

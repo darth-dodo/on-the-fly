@@ -273,6 +273,10 @@ fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:
 .verdict .portrait { width: 240px; flex: none; margin: 0; border: 6px solid var(--navy); }
 .wrongWarrant h1, .timeout h1 { color: var(--brick); }
 .verdict p { margin-top: 8px; }
+.rank b { display: block; font: 700 1.3rem var(--poster); color: var(--brick); }
+.solved { font-weight: 700; }
+h1:has(+ .solved) { margin-bottom: 8px; }
+h1 + .solved { margin-bottom: 32px; }
 .witness q { font-family: var(--type); }
 .single .witnesses { margin: 14px 0; }
 .single .witness { border: 2px solid var(--navy); box-shadow: none; }

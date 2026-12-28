@@ -292,6 +292,57 @@ test("the ending leads to the next case, and leaves out private and solved ones"
   await expect(heading).toHaveText("All mysteries");
 });
 
+test("the best rank of a solved case stays after a reload", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const ranks = () => page.evaluate(() => JSON.parse(globalThis.localStorage.getItem("ranks")));
+  await page.goto("/#london");
+  await arrest(page, TITLE, false);
+  await expect(page.locator(".rank")).toHaveCount(0);
+  expect(await ranks()).toBeNull();
+  await page.getByRole("button", { name: "Play again" }).click();
+  await arrest(page, TITLE);
+  await expect(page.locator(".rank")).toHaveText("Chief inspector There is no higher rank.");
+  await page.getByRole("button", { name: "Play again" }).click();
+
+  // Now with a wrong turn.
+  await page.getByRole("button", { name: "Take the case" }).click();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const wrong = cities[0].flights.find((flight) => flight.to !== cities[1].id);
+  await page.locator(".board li button", { hasText: wrong.name }).click();
+  await page.getByRole("button", { name: "Pick up the trail" }).click();
+  for (const { name } of cities.slice(1)) await page.locator(".board li button", { hasText: name }).click();
+  const { name } = suspects.find((one) => one.id === thief);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).click();
+  await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, take no wrong turn. Again without asking every witness.");
+  expect(await ranks()).toEqual({ london: 3 });
+
+  await page.goto("/#mysteries");
+  await page.reload();
+  await expect(page.locator("h1 + .solved")).toBeVisible();
+  const cases = await page.locator(".tiles li").count();
+  await expect(page.locator("h1 + .solved")).toHaveText(`1 of ${cases} solved`);
+  await expect(page.locator(".tiles .solved")).toHaveText("Solved: Chief inspector");
+  await expect(page.locator(".tiles li", { hasText: TITLE }).locator(".solved")).toBeVisible();
+});
+
+for (const [what, broken] of [["blocked", null], ["damaged", "not json"], ["odd", '{"london":"x"}'], ["too high", '{"london":9}']]) {
+  test(`a case can be solved when the browser's storage is ${what}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((text) => {
+      if (text) globalThis.localStorage.setItem("ranks", text);
+      else Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } });
+    }, broken);
+    await page.goto("/#london");
+    await arrest(page, TITLE);
+    await expect(page.locator(".rank b")).toHaveText("Chief inspector");
+    await page.evaluate(() => { globalThis.location.hash = "mysteries"; });
+    await expect(page.locator(".tiles .solved")).toHaveText("Solved: Chief inspector");
+  });
+}
+
 test("a result can be shared without naming the thief", async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
@@ -308,7 +359,7 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
   await share.click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   const copied = await page.evaluate(() => globalThis.sent);
-  expect(copied).toMatch(/^I solved The Lamplight Harmonium with \d+ h( \d+ min)? to spare\. Can you\? http/);
+  expect(copied).toMatch(/^I solved The Lamplight Harmonium with \d+ h( \d+ min)? to spare\. Rank: Chief inspector\. Can you\? http/);
   expect(copied.endsWith(link)).toBe(true);
   for (const word of thief.split(" ")) expect(copied).not.toContain(word);
 
@@ -933,6 +984,10 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await expect(page.locator(".lie s")).toHaveText(liar.says);
     if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
     await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", right ? "won" : "wrongWarrant"]);
+    await page.evaluate(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data.text; }; });
+    await page.getByRole("button", { name: "Share" }).click();
+    const sent = await page.evaluate(() => globalThis.sent);
+    for (const secret of [liar.role, liar.lie, suspects.find((one) => one.id === thief).name]) expect(sent.toLowerCase()).not.toContain(secret.toLowerCase());
     await shot("ending");
   });
 }

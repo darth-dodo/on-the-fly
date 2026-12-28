@@ -121,6 +121,29 @@ test("only facts from solved legs are shown", () => {
   assert.equal(G.earnedFacts(C, atEnd()).length, 3);
 });
 
+test("only the stops the player reached get a poster", () => {
+  const ids = (c, s) => G.reached(c, s).map((city) => city.id).join();
+  assert.equal(ids(C, G.fly(C, start(), "n")), "a"); // a wrong turn is no stop
+  assert.equal(ids(C, G.fly(C, start(), "b")), "a,b");
+  assert.equal(ids(C, atEnd()), "a,b,c");
+  const short = { ...C, hoursAllowed: 5 };
+  assert.equal(ids(short, G.fly(short, G.newGame(short), "b")), "a"); // out of time on the way to b
+});
+
+test("a place name fills the poster on one line or two, and always fits", () => {
+  const measure = (line) => line.length * 70; // the width at 100 px
+  const fit = (name) => G.lettering(name, 1000, measure);
+  assert.deepEqual({ ...fit("Lima"), lines: fit("Lima").lines.join("/") }, { lines: "Lima", spacing: 0.96, size: 326 });
+  assert.deepEqual([fit("\u00c5re").size, fit("\u00c5re").spacing], [250, 1.2]); // room for the ring
+  assert.equal(fit("Bandstand Promenade").lines.join("/"), "Bandstand/Promenade");
+  assert.equal(fit("Park am Gleisdreieck").lines.join("/"), "Park am/Gleisdreieck");
+  for (const name of ["Llanfairpwllgwyngyllgogerychwyrndrobwll", "Santa Cruz de la Sierra de los Altos", "Lima"]) {
+    const { lines, size } = fit(name);
+    assert.equal(lines.join(" "), name);
+    for (const line of lines) assert.ok(measure(line) * size / 100 <= 1000.001, name);
+  }
+});
+
 test("a chase inside one city counts in minutes", () => {
   const local = { ...C, unitMinutes: 5 };
   assert.equal(G.clockText(local, 128), "Tuesday 19:40");

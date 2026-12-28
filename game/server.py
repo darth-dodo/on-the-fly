@@ -715,14 +715,6 @@ def plan_text(plan):
 
 def write_brief(file, order, known, plan):
     theme = PLACES[order["place"]].get("brief")
-    used = sorted(
-        {
-            name
-            for c in known
-            for city in c["cities"]
-            for name in [city["name"], *(f["name"] for f in city["flights"])]
-        }
-    )
     brief = (HERE / "brief.txt").read_text(encoding="utf-8")
     for slot, value in {
         "FILE": file,
@@ -749,7 +741,6 @@ def write_brief(file, order, known, plan):
         ),
         "CLUES": plan_text(plan),
         "LIES": ", ".join(f'"{word}"' for word in LIE_WORDS),
-        "CITIES": ", ".join(used),
         "STOLEN": ", ".join(c["stolen"] for c in known),
     }.items():
         brief = brief.replace("{{" + slot + "}}", value)

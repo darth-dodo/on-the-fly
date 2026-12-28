@@ -438,6 +438,6 @@ Files without a folder are in `game/`.
 - **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
 - **One visitor can spend a lot.** There is no limit per person, only 30 orders a day for the whole site. One person can use those up in about an hour, for about $12.60, and nobody else can order until midnight UTC. Four such days use up the month's $50, and the key's limit stops the rest.
 - **Everything is on one machine.** If the Sprite is down, so is the game. If only Cloudflare is down, `onthefly.cc` stops and the `sprites.app` address still works. The repo has no backup of cases that players ordered.
-- **Cases written together can overlap.** Each brief lists the places used by finished cases only. Pictures are named after the place, so a second case set there reuses the first one's picture.
+- **Places come back.** A place is used once in a case, and `check_case.py` makes sure of it, but other cases may use it again. Pictures are named after the place, so a second case set there reuses the first one's picture. Stolen objects are not repeated, except by cases written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite is still on the to-do list** in [SPEC.md](SPEC.md#running-on-the-sprite). Restarts of the game alone are tested in `tests/test_deploy.py`.

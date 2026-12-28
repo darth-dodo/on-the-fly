@@ -7,7 +7,7 @@ THE PERSON CLUES (already decided and proved fair, so copy trait and value exact
 {{THEME}}
 {{WISH}}
 
-DO NOT REUSE these cities, as stops or as decoys: {{CITIES}}.
+Every place appears only once in this case, as a stop or as a decoy. Places from other cases may come back.
 DO NOT REUSE these stolen objects: {{STOLEN}}.
 
 THE GANG (for your clues only. The game adds them to the file itself, so leave `suspects` out)
@@ -15,7 +15,7 @@ THE GANG (for your clues only. The game adds them to the file itself, so leave `
 
 JSON SHAPE
 { "title", "stolen", "briefing" (2 or 3 short sentences), "startHour": 9, "startDay": "Tuesday", "hoursAllowed": 128, "thief": suspect id,
-  "cities": [ five, in route order: { "id" (lowercase letters only), "name", "country", "arrival" (exactly one sentence),
+  "cities": [ five, in route order: { "id" (lowercase letters only. It also names the picture, which every case with this id shares, so if another well-known place has the same name, add the country: cordobaargentina), "name", "country", "arrival" (exactly one sentence),
      "scene" (one sentence for an illustrator: the city's most recognisable landmark and setting, no signs or writing),
      "witnesses": exactly 3 of { "role", "hours" (2 to 4), "says" (under 30 words), "kind": "place" or "person", "trait" (person clues only: hair, hobby, food or accessory) },
      "flights": 3 of { "to" (city id),"name","hours" (rough real flight time, whole hours),"wrongLine" (decoys only) }, empty list for city 5,

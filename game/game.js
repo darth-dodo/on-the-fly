@@ -10,7 +10,7 @@
     return {
       city: 0,
       hours: 0,
-      status: "playing", // playing | won | wrongWarrant | timeout
+      status: "playing", // playing | won | wrongWarrant | timeout | gaveUp
       warrant: null,
       accused: null, // the witness named as the liar, like in `asked`
       asked: [], // "cityId:witnessIndex"
@@ -132,6 +132,10 @@
     return { ...s, status: s.warrant === c.thief ? "won" : "wrongWarrant" };
   }
 
+  function giveUp(s) {
+    return s.status === "playing" ? { ...s, status: "gaveUp" } : s;
+  }
+
   // Facts explain the clues about the next city, so a lost case shows only the legs already solved.
   function earnedFacts(c, s) {
     const solved = s.city === c.cities.length - 1 ? c.cities.length : s.city;
@@ -204,10 +208,10 @@
       "There is no higher rank."][rank(c, s)];
   }
 
-  // After a wrong arrest the thief stays a secret, so the case can be played again. Out of time, so does the liar.
+  // After a wrong arrest the thief stays a secret, so the case can be played again. Out of time or given up, so does the liar.
   function liarText(c, status) {
     const city = c.cities.find((one) => one.witnesses.some((w) => w.lie));
-    if (!city || status === "timeout") return "";
+    if (!city || ["timeout", "gaveUp"].includes(status)) return "";
     const { role, trait, lie } = city.witnesses.find((w) => w.lie);
     const thief = c.suspects.find((p) => p.id === c.thief);
     return "Who lied? " + role[0].toUpperCase() + role.slice(1) + ", " + city.name + ". " + (status === "won"
@@ -224,7 +228,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint, finds,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint, finds,
   };
 
   if (typeof document === "undefined") return;
@@ -745,7 +749,8 @@
           !last && !isLate(C, state) && !["liar", "late"].includes(C.twist) && heard(C, state).length > 0 &&
             el("p", { class: "tip" }, "Sure already? Skip those who saw the thief and save the hours."),
           el("h2", {}, "Notebook"),
-          noteList())));
+          noteList()),
+        el("button", { class: "give-up", id: "give-up", onclick: askGiveUp }, "Give up the chase")));
   }
 
   function onAsk(index) {
@@ -814,6 +819,7 @@
 
   function openFiles(returnTo, message) {
     const pick = (id) => { state = setWarrant(C, state, id); };
+    files.setAttribute("aria-label", "Suspect files");
     files.replaceChildren(
       el("form", { method: "dialog" },
         el("div", { class: "files-head" },
@@ -844,6 +850,36 @@
     files.showModal();
   }
 
+  /** Ignores a tap in the first half second: it is the second half of a double click on what was there before. Keys work at once. */
+  function settle(node) {
+    const drawn = performance.now();
+    node.addEventListener("click", (event) => {
+      if (!event.detail || performance.now() - drawn >= 500) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    return node;
+  }
+
+  function askGiveUp() {
+    files.setAttribute("aria-label", "Give up the chase?");
+    files.replaceChildren(
+      el("form", { method: "dialog", class: "question" },
+        el("h2", {}, "Give up the chase?"),
+        el("p", { id: "stakes" }, "The thief gets away. The posters of the places you reached stay yours."),
+        el("div", { class: "buttons" },
+          el("button", { class: "primary", "aria-describedby": "stakes" }, "Keep chasing"),
+          settle(el("button", { type: "button", onclick: () => {
+            files.onclose = null;
+            files.close();
+            state = giveUp(state);
+            endScreen();
+            settle(app.querySelector("main")); // or a double tap leaves the ending, and the posters are gone
+          } }, "Give up the chase")))));
+    files.onclose = () => document.getElementById("give-up").focus({ preventScroll: true }); // Safari does not do it after a click
+    files.showModal();
+  }
+
   function onArrest() {
     if (!state.warrant) return openFiles("arrest", "Choose a name for the warrant first, then make the arrest.");
     if (C.twist === "liar" && heard(C, state).length) return liarScreen();
@@ -853,9 +889,7 @@
 
   // Asked before the arrest is made, so nothing on this screen can tell how it went.
   function liarScreen() {
-    const drawn = performance.now();
-    const answer = (event, witness) => {
-      if (event.detail && performance.now() - drawn < 500) return; // the second half of a double click on "Arrest"
+    const answer = (witness) => {
       count(!witness ? "unsure" : witness.lie ? "liar" : "honest");
       state = arrest(C, accuse(C, state, witness?.key));
       endScreen();
@@ -865,9 +899,10 @@
         el("h1", {}, "Who lied to you?"),
         el("p", {}, "One witness lied about the thief. It may be someone you did not ask. Your answer does not change the arrest."),
         el("ul", { class: "witnesses" }, heard(C, state).map((w) =>
-          el("li", { class: "witness" }, el("button", { onclick: (event) => answer(event, w) },
+          el("li", { class: "witness" }, el("button", { onclick: () => answer(w) },
             el("span", {}, el("b", {}, w.role + ", " + w.city), el("q", {}, w.says)))))),
-        el("button", { id: "no-liar", onclick: (event) => answer(event) }, "I can't tell")));
+        el("button", { id: "no-liar", onclick: () => answer() }, "I can't tell")));
+    settle(app.querySelector("main"));
   }
 
   const counted = new Set(); // in this chase
@@ -955,8 +990,9 @@
       won: ["Case closed", C.win],
       wrongWarrant: ["Wrong name on the warrant", C.wrongWarrant],
       timeout: ["Out of time", C.lose],
+      gaveUp: ["The trail went cold", "You close the notebook and go home. The thief would like to thank you, but left no address."],
     }[state.status];
-    const person = state.status !== "timeout" && suspect(state.warrant);
+    const person = ["won", "wrongWarrant"].includes(state.status) && suspect(state.warrant);
     const facts = earnedFacts(C, state);
     const solved = state.status === "won";
     const late = isLate(C, state);

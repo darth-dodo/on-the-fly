@@ -43,7 +43,7 @@ The game is free and has no accounts. These pages have a light and a dark mode, 
 3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Older private cases may have two. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, unless a twist makes that bad advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
-6. **See how it ended.** You win, name the wrong person or run out of time. The ending shows the real facts behind the clues, with sources, for the part of the route you solved.
+6. **See how it ended.** You win, name the wrong person, run out of time or give up. The ending shows the real facts behind the clues, with sources, for the part of the route you solved.
 
 A chase can cross the world or one continent in five days, or one city in a single day. On a continent, the wrong routes stay there too, so the continent never gives the answer away.
 
@@ -79,7 +79,8 @@ Your browser remembers the best rank for each case. The ending says what the nex
 ### Playing again and sharing
 
 - "Next case" goes to a public case you have not solved yet.
-- After a wrong arrest or a missed deadline, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
+- "Give up the chase", below the notebook at every stop, ends a chase after one question. You keep the posters, the route and the facts you earned, and a best rank from before.
+- After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into. This also goes for a private case.
 - "Your posters" offers a poster of each place you reached, to download or to share from a phone. Your browser draws it, so nothing is sent anywhere.
@@ -154,7 +155,7 @@ The game's server keeps no names, no accounts and nothing that identifies a visi
 |---|---|
 | Your browser | Best ranks, the cases you ordered, light or dark, and sound on or off |
 | The server, for each order | The four choices, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts |
-| The server, for each case and day | How often it was started, solved, lost on the wrong name and lost on time. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total, with nothing about the player. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
+| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total, with nothing about the player. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing about the player, and nothing that links two of these. At most 500 for each case and day. A private case may have had one player, so the times can show when that person played |
 
 The offline file sends nothing. The site runs through Cloudflare and Fly.io, and this page does not cover what those companies log.
@@ -172,7 +173,7 @@ The offline file sends nothing. The site runs through Cloudflare and Fly.io, and
 
 **Built**
 
-- Winning, losing on time and losing on the wrong name, with twists, the buyer and ranks
+- Winning, losing on time, losing on the wrong name and giving up, with twists, the buyer and ranks
 - Ordering a case, following it live, the queue, and news when it is ready
 - A picture for each place. If one fails, the case still plays
 - New cases avoid the stolen objects of finished ones and the last thief. A place may come back, but never twice in one case

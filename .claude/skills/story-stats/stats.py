@@ -18,7 +18,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 LIVE = "/home/sprite/on-the-fly/game/cases"
-ENDINGS = {"won": "won", "wrongWarrant": "wrong arrest", "timeout": "out of time"}
+ENDINGS = {
+    "won": "won",
+    "wrongWarrant": "wrong arrest",
+    "timeout": "out of time",
+    "gaveUp": "given up",
+}
 MORE = {
     **{f"stop{n}": f"reached stop {n}" for n in range(2, 6)},
     **{f"rank{n}": f"rank {n}" for n in range(1, 4)},

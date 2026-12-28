@@ -36,7 +36,7 @@ def data(tmp_path):
         records.begin(tmp_path, case_id, ORDER)
         records.end(tmp_path, case_id, "done")
         records.play(tmp_path, case_id, "started")
-    for what in ("started", "stop2", "started", "won"):
+    for what in ("started", "stop2", "started", "won", "started", "gaveUp"):
         records.play(tmp_path, "1798369295620", what)
     records.play(tmp_path, KEY, "timeout")
     with records.opened(tmp_path) as db:
@@ -68,7 +68,9 @@ def test_a_private_story_is_counted_but_not_given_away(report):
 
 
 def test_public_plays_are_told_by_title(report):
-    assert "Open Title: 2 started: 1 won, 1 without an ending (1 reached stop 2)" in report
+    assert (
+        "Open Title: 3 started: 1 won, 1 given up, 1 without an ending (1 reached stop 2)" in report
+    )
     assert "The Heavy Luggage Affair: not played yet" in report
 
 
@@ -120,6 +122,14 @@ def test_a_hidden_story_is_marked(tmp_path):
         db.execute("CREATE TABLE hidden (id TEXT)")
         db.execute("INSERT INTO hidden VALUES ('open')")
     assert "Open Title (hidden): not played yet" in "\n".join(stats.text(stats.collect(tmp_path)))
+
+
+def test_the_page_shows_every_ending_apart(data):
+    page = stats.page(data)
+    for word, name in stats.ENDINGS.items():
+        assert f'["{word}", ' in page
+        assert f'"{name}"]' in page
+        assert f's.n("{word}")' in page
 
 
 def test_the_page_gives_nothing_away_and_loads_nothing(data):

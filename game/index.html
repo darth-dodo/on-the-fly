@@ -242,6 +242,7 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .warrant { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
 .warrant button { background: var(--mustard); }
 .tip { margin-bottom: 12px; }
+.give-up { justify-self: start; padding: 8px 0; color: var(--cream); background: none; border: 0; text-decoration: underline; }
 .notes, .empty { font-family: var(--type); font-size: .97rem; }
 .notes h3 { font: 700 .95rem var(--poster); color: var(--brick); margin-top: 10px; }
 .notes li { padding: 5px 0; border-bottom: 1px solid #b9cbd0; }
@@ -249,6 +250,8 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 /* Suspect files */
 dialog { width: min(1120px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 18px; border: 4px solid var(--navy); background: var(--cream); color: var(--navy); }
 dialog::backdrop { background: rgba(11, 19, 38, .75); }
+dialog:has(.question) { max-width: 560px; }
+.question p { margin: 10px 0 18px; }
 .files-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; }
 .suspect { display: block; background: var(--card); border: 3px solid transparent; padding: 8px; cursor: pointer; }
@@ -285,7 +288,7 @@ fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:
 .ending { max-width: 960px; }
 .verdict { display: flex; gap: 24px; align-items: center; }
 .verdict .portrait { width: 240px; flex: none; margin: 0; border: 6px solid var(--navy); }
-.wrongWarrant h1, .timeout h1 { color: var(--brick); }
+.wrongWarrant h1, .timeout h1, .gaveUp h1 { color: var(--brick); }
 .verdict p { margin-top: 8px; }
 .rank b { display: block; font: 700 1.3rem var(--poster); color: var(--brick); }
 .solved { font-weight: 700; }

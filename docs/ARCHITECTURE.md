@@ -307,7 +307,7 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 - **Which case a call belongs to is a best guess.** The bridge looks for the name of a case file in the call and takes the most frequent one that is being written. A call that names none is counted apart.
 - **Records may never stop a case.** If a row cannot be saved, that is logged and the work goes on.
 - **Nothing is about the visitor.** nod's thoughts are not saved either, because they may tell who did it. Only the last 200 attempts keep their steps and calls.
-- **The words of a play** are `started`, `stop2` to `stop5` (came to that stop), one ending (`won`, `wrongWarrant` or `timeout`), `rank1` to `rank3` and `buyer` (caught before the handover) for a solved case, and `liar`, `honest` or `unsure` for the answer to "Who lied to you?". The game sends each word at most once for a chase, in a request of its own that names only the case and the word.
+- **The words of a play** are `started`, `stop2` to `stop5` (came to that stop), one ending (`won`, `wrongWarrant`, `timeout` or `gaveUp`), `rank1` to `rank3` and `buyer` (caught before the handover) for a solved case, and `liar`, `honest` or `unsure` for the answer to "Who lied to you?". The game sends each word at most once for a chase, in a request of its own that names only the case and the word.
 - **An opening** is one `opened` for each case and each time the site is loaded, however often the player goes back and forth. It goes through the same request as the words of a play, but adds to no total. `started` does both.
 - **At most 500 `moments` for each case and day**, so a script cannot fill the disk. The totals go on after that, but the last opening shown can then be too early.
 - **Plays and openings are a hint, not proof.** Anyone with a script can add to the numbers.
@@ -317,7 +317,7 @@ The daily limit uses neither file. `full_until` counts the orders in the saved q
 
 ## 6. Playing a case
 
-The server hands over the case, and from then on the chase runs in the browser. Every step is a function in `game/game.js` that takes one `state` object and returns a new one without touching the page (`ask`, `fly`, `setWarrant`, `arrest`), so the rules can be tested without a browser. The drawing code sits below them.
+The server hands over the case, and from then on the chase runs in the browser. Every step is a function in `game/game.js` that takes one `state` object and returns a new one without touching the page (`ask`, `fly`, `setWarrant`, `arrest`, `giveUp`), so the rules can be tested without a browser. The drawing code sits below them.
 
 During a chase the page still fetches pictures and tells the server about a start, each new stop and an ending. The page of a case tells it about an opening. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 

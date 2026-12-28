@@ -1529,11 +1529,11 @@ def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, 
     )
     assert words.split() == [
         *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
-        *("rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure", "case"),
+        *("gaveUp", "rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure", "case"),
     ]
-    assert public.split() == ["2", *"1" * 14, "The", "public", "case"]
-    assert private.split() == ["2", *"0" * 6, "1", *"0" * 7, "All", "private", "cases"]
-    assert lisbon.split()[:15] == ["1", *"0" * 14]
+    assert public.split() == ["2", *"1" * 15, "The", "public", "case"]
+    assert private.split() == ["2", *"0" * 6, "1", *"0" * 8, "All", "private", "cases"]
+    assert lisbon.split()[:16] == ["1", *"0" * 15]
     assert public.index("The public") == private.index("All private") == words.index("case")
     assert "The link case" not in said
     assert not any(one in said for one in ids.values())

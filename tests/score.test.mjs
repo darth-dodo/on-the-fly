@@ -124,8 +124,8 @@ test("the music tightens as time runs out", () => {
   assert.ok(p.notes(20) < chase);
 });
 
-test("a win rises, and both ways to lose fall", () => {
-  for (const [status, rises] of [["won", true], ["wrongWarrant", false], ["timeout", false]]) {
+test("a win rises, and every other ending falls", () => {
+  for (const [status, rises] of [["won", true], ["wrongWarrant", false], ["timeout", false], ["gaveUp", false]]) {
     const p = page();
     p.press();
     p.Score.scene("end", status, true);

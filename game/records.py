@@ -165,7 +165,7 @@ def end(cases, case_id, result):
 # As game.js calls them. Each is a total of its own: a word that says two things at once would link them.
 PLAYS = (
     *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
-    *("rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure"),
+    *("gaveUp", "rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure"),
 )
 
 

@@ -140,6 +140,19 @@ test("clock text", () => {
   assert.equal(G.clockText(C, 128), "Sunday 17:00");
 });
 
+test("a chase can be given up at every stop, late or not, and it costs nothing", () => {
+  const middle = G.setWarrant(C, G.ask(C, G.fly(C, start(), "n"), 0), "x");
+  for (const s of [start(), middle, { ...atEnd(), hours: 127 }]) {
+    const quit = G.giveUp(s);
+    assert.deepEqual(quit, { ...s, status: "gaveUp" });
+    assert.equal(G.rank(C, quit), 0);
+    assert.equal(G.fly(C, quit, "b"), quit);
+    assert.equal(G.ask(C, quit, 1), quit);
+    assert.equal(G.arrest(C, quit), quit);
+  }
+  for (const status of ["won", "wrongWarrant", "timeout"]) assert.equal(G.giveUp({ ...start(), status }).status, status);
+});
+
 test("only facts from solved legs are shown", () => {
   assert.equal(G.earnedFacts(C, start()).length, 0);
   assert.equal(G.earnedFacts(C, G.fly(C, start(), "b")).length, 1);
@@ -221,7 +234,7 @@ test("a rank needs a solved case, then the buyer, then no wrong turn and the lia
   assert.match(G.rankHint(liar, won({ tried })), /inspector, take no wrong turn and catch the liar\./);
   assert.match(G.rankHint(liar, won({ tried, accused: every[1] })), /inspector, take no wrong turn\./);
   assert.match(G.rankHint(c, won({ tried })), /inspector, take no wrong turn\./);
-  for (const status of ["playing", "wrongWarrant", "timeout"]) assert.equal(G.rank(c, won({ status })), 0);
+  for (const status of ["playing", "wrongWarrant", "timeout", "gaveUp"]) assert.equal(G.rank(c, won({ status })), 0);
 });
 
 const builtIn = ["case.js", "case-2.js"].map((file) => {
@@ -244,6 +257,14 @@ for (const c of everyCase) {
     assert.equal(G.isLate(c, play(2)), true);
     assert.equal(G.canArrest(c, play(2)), true); // late, and still in the game
   });
+
+  test("the facts of the solved legs name no later stop and not the thief: " + c.title, () => {
+    const { name } = c.suspects.find((one) => one.id === c.thief);
+    c.cities.forEach((_, city) => {
+      const shown = JSON.stringify([G.earnedFacts(c, { city }), c.note ?? ""]).toLowerCase();
+      for (const secret of [name, ...c.cities.slice(city + 1).map((one) => one.name)]) assert.ok(!shown.includes(secret.toLowerCase()), secret);
+    });
+  });
 }
 
 test("the ending explains who lied, and keeps the thief secret after a wrong arrest", () => {
@@ -255,6 +276,6 @@ test("the ending explains who lied, and keeps the thief secret after a wrong arr
   const wrong = G.liarText(liar, "wrongWarrant");
   assert.match(wrong, /Barber, B\./);
   assert.doesNotMatch(wrong, /X|silver/);
-  assert.equal(G.liarText(liar, "timeout"), "");
+  for (const status of ["timeout", "gaveUp"]) assert.equal(G.liarText(liar, status), "");
   assert.equal(G.liarText(C, "won"), "");
 });

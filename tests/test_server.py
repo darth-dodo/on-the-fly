@@ -852,6 +852,51 @@ def test_nods_events_are_followed_for_this_case_only(monkeypatch):
     ]
 
 
+def test_the_timeline_shows_where_the_time_went(case):
+    ids = [str(uuid.uuid4()) for _ in range(2)]
+    for case_id in ids:
+        records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
+    server.writing.case = ids[0]
+    server.at("research")
+    server.tell(ids[0], "doing", "Searching the web")
+    server.tell(
+        ids[0], "doing", "Searching the web"
+    )  # nod repeats itself, and only a change counts
+    server.tell(ids[0], "doing", "Reading en.wikipedia.org")
+    server.tell(ids[0], "thinking", "The thief is Mara")
+    server.at("check")
+    with records.opened(server.CASES) as db:
+        saved = db.execute("SELECT kind, what FROM steps ORDER BY rowid").fetchall()
+        db.execute("UPDATE steps SET at = DATETIME(at, '-5 minutes') WHERE what = 'research'")
+    assert saved == [
+        ("stage", "research"),
+        ("doing", "Searching the web"),
+        ("doing", "Reading en.wikipedia.org"),
+        ("stage", "check"),
+        ("doing", "Pen down while its case is tested"),
+    ]
+    (server.CASES / f"{ids[0]}.json").write_text(json.dumps(case))
+    records.end(server.CASES, ids[0], "done")
+    said = "\n".join(records.report(server.CASES))
+    label = f"{case['cities'][0]['id']}-{ids[0][:8]}"
+    assert f"{label}  research 5.0, check 0.0  (1 searches, 1 pages)" in said
+    assert f"{ORDER['place']}-{ids[1][:8]}" in said  # no case yet, so the place that was ordered
+    assert not any(case_id in said for case_id in ids)  # a whole id opens a private case
+
+
+def test_the_timeline_forgets_old_attempts_and_never_stops_a_case(monkeypatch):
+    monkeypatch.setattr(records, "KEEP", 1)
+    for case_id in ("old", "new"):
+        records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
+        records.step(server.CASES, case_id, "stage", "research")
+    records.begin(server.CASES, "newest", {**ORDER, "who": "link"})
+    with records.opened(server.CASES) as db:
+        assert db.execute("SELECT * FROM steps").fetchall() == []
+    monkeypatch.setattr(server, "CASES", server.CASES / "missing")
+    server.tell("newest", "doing", "Thinking")
+    assert server.told["newest"] == [{"doing": "Thinking"}]
+
+
 def test_live_lines_are_streamed_from_the_first_and_end_with_the_case(ask):
     case_id = str(uuid.uuid4())
     live = f"/api/live/{case_id}"
@@ -1129,7 +1174,7 @@ def test_the_31st_order_of_a_day_is_refused_also_after_a_restart(ask, monkeypatc
 
 
 def test_every_attempt_is_recorded_with_its_problems():
-    for case_id, who in (("one", "public"), ("secret", "link")):
+    for case_id, who in (("one", "public"), ("secret-of-one-player", "link")):
         records.begin(server.CASES, case_id, {**ORDER, "who": who})
     records.unfair_draft(
         server.CASES,
@@ -1154,7 +1199,7 @@ def test_every_attempt_is_recorded_with_its_problems():
     assert "   1  solver: fits both place clues" in said  # twice in one attempt
     assert "   1  five suspects" in said
     assert "world  any  dry  unfair  2  0" in said
-    assert "secret" not in said  # the id is the key to a private case
+    assert "secret-of-one-player" not in said  # the id is the key to a private case
 
 
 def finished(case_id, *problems):

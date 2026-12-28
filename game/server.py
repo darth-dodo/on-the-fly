@@ -574,6 +574,10 @@ def tell(case_id, kind, text):
         if text != next((line[kind] for line in reversed(lines) if kind in line), None):
             lines.append({kind: text})
             news.notify_all()
+        else:
+            return
+    if kind == "doing":
+        record(records.step, case_id, kind, text)
 
 
 def overheard(item):
@@ -618,6 +622,7 @@ def at(step):
     """Moves this thread's case to a step and lets nod comment on it."""
     change(writing.case, status="running", step=step, since=time.time())
     log(step)
+    record(records.step, writing.case, "stage", step)
     if step not in ("research", "repair"):
         tell(writing.case, "doing", "Pen down while its case is tested")
 

@@ -1,5 +1,5 @@
 Feature: Ordering a case
-  A player chooses from four lists, and nod writes a new case.
+  A player chooses from four lists, and nod, an AI assistant, writes a new case.
 
   Scenario: An order is answered at once, long before the case is ready
     Given nod takes a long time for each case

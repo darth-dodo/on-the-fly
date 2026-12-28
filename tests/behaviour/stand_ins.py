@@ -1,6 +1,9 @@
 """Small local servers that answer in place of nod and OpenRouter, so a scenario costs nothing.
 
-They know only what the real ones would see: the messages that the game sends them.
+They know only what the real ones would see: the messages that the game sends them. Known limits:
+
+- They read the wording of brief.txt, of a repair and of the question to the second AI. New words there need new stand-ins.
+- nod's chat is never busy here, so nothing notices two briefs sent at the same moment. The real nod would merge them.
 """
 
 import copy
@@ -21,12 +24,13 @@ class Answers(BaseHTTPRequestHandler):
         size = int(self.headers["Content-Length"])
         self.server.owner.post(self, json.loads(self.rfile.read(size)))
 
-    def reply(self, body, code=200):
+    def reply(self, body, code=200, cookie=None):
         body = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Set-Cookie", "nod=1; Path=/")
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
         self.end_headers()
         self.wfile.write(body)
 
@@ -66,6 +70,9 @@ class Nod(StandIn):
         for file in list(self.drafts):
             self.save(file)
 
+    def finish_one(self):
+        self.save(next(iter(self.drafts)))
+
     def save(self, file):
         (self.folder / "workspaces" / file).write_text(json.dumps(self.drafts[file]))
         self.saved.add(file)
@@ -87,9 +94,16 @@ class Nod(StandIn):
                 w["says"] = "They are close by."
         return c
 
+    def refuses(self, request):
+        """Like the real one, nod answers only somebody who has logged in."""
+        code = 503 if self.down else 401 if request.headers["Cookie"] != "nod=1" else None
+        if code:
+            request.reply({}, code)
+        return code
+
     def get(self, request):
-        if self.down:
-            return request.reply({}, 503)
+        if self.refuses(request):
+            return
         if request.path == "/api/events":
             return self.events(request)
         tasks = [
@@ -110,8 +124,11 @@ class Nod(StandIn):
                 request.wfile.write(f"data: {json.dumps({'items': [item]})}\n\n".encode())
 
     def post(self, request, body):
-        if self.down:
-            return request.reply({}, 503)
+        if request.path == "/api/access" and not self.down:
+            known = body["key"] == "key"
+            return request.reply({}, *((200, "nod=1; Path=/") if known else (401,)))
+        if self.refuses(request):
+            return
         if request.path == "/api/messages":
             text = body["text"]
             file = re.search(r"case-[0-9a-f-]{36}\.json", text)[0]

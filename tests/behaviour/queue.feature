@@ -20,3 +20,8 @@ Feature: The queue
     Then the first order is accepted
     And the last order is refused, because the limit of the day is reached
     And the page can say when orders open again, within a day
+
+  Scenario: Orders at the same moment cannot pass the limit of the day
+    Given 25 cases were ordered earlier today
+    When 10 players order a case at the same moment
+    Then only 5 orders are accepted

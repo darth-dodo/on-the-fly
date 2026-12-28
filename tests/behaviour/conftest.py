@@ -2,12 +2,16 @@
 
 START_SERVER is the command that starts it. It runs in a folder that holds `game` and `themes`, and gets
 its settings from the environment, so another server can run the same scenarios.
+
+Known limit: the scenarios about the daily limit can fail in a run that crosses midnight UTC.
 """
 
+import contextlib
 import json
 import os
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -51,6 +55,7 @@ class Game:
                 env={**self.env, "PORT": self.port},
                 stdout=log,
                 stderr=log,
+                start_new_session=True,
             )
         self.wait_for(self.answers, "the server to start")
 
@@ -62,9 +67,10 @@ class Game:
             return False
 
     def stop(self):
-        """Without a warning, as in a crash."""
+        """Without a warning, as in a crash. The whole group, because START_SERVER may start the server through another program."""
         if self.process:
-            self.process.kill()
+            with contextlib.suppress(ProcessLookupError, PermissionError):  # it ended by itself
+                os.killpg(self.process.pid, signal.SIGKILL)
             self.process.wait()
 
     def request(self, path, body=None, headers=None):
@@ -95,9 +101,10 @@ class Game:
 
     def lines(self, path, until):
         """The live lines, up to the first one of this kind."""
-        seen = []
+        seen, deadline = [], time.monotonic() + 30
         with urllib.request.urlopen(self.request(path), timeout=20) as reply:
-            for line in reply:
+            for line in reply:  # a quiet server still sends a sign of life every 15 seconds
+                assert time.monotonic() < deadline, f"Only these live lines came: {seen}"
                 if line.startswith(b"data: "):
                     seen.append(json.loads(line[6:]))
                     if until in seen[-1]:

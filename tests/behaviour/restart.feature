@@ -20,3 +20,5 @@ Feature: A restart in the middle
     Then 3 cases are being written and 2 are waiting
     And the 4th player is next in line
     And the 5th player has 1 case ahead of theirs
+    When nod finishes one of the three cases
+    Then the 4th player's case is written next

@@ -7,9 +7,9 @@ Feature: When something fails
     Then the order is refused, because there is no credit left
     And nothing is being written
 
-  Scenario: When nod is down, only the new case fails
+  Scenario: When nod cannot be reached, the older cases can still be played
     Given there is a private case and a public case
-    And nod does not answer
+    And nod cannot be reached
     When a player orders a case
     Then the case fails, because something went wrong
     But both older cases can be played

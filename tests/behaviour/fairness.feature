@@ -7,7 +7,7 @@ Feature: Only fair cases can be played
     When a player orders a case
     Then the case fails, because it is unfair
     And nod was asked twice to repair it
-    And nod was told about the briefing and about the routes each time
+    And each time nod was told what was wrong: the briefing and the routes
     And nobody can play the case
 
   Scenario: A case that the second AI could not test is never published

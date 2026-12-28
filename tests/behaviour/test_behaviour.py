@@ -3,10 +3,11 @@
 import html
 import json
 import re
-import sqlite3
+import subprocess
+import sys
 import time
 import uuid
-from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 import pytest
@@ -70,7 +71,7 @@ def slow_nod(nod):
     nod.slow = True
 
 
-@given("nod does not answer")
+@given("nod cannot be reached")
 def no_nod(nod):
     nod.down = True
 
@@ -120,13 +121,6 @@ def two_cases(game, example):
     game.put(f"{PUBLIC}.json", finished_case(example, PUBLIC, "public"))
 
 
-@given("the owner has hidden the public case")
-def hidden_case(game):
-    with closing(sqlite3.connect(game.folder / "game/cases/cases.db")) as db, db:
-        db.execute("CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT)")
-        db.execute("INSERT INTO hidden (id) VALUES (?)", (PUBLIC,))
-
-
 @given("a fair case is waiting for its pictures")
 def unpainted_case(game, example):
     example["cities"][0].update(id="nowhere", name="Nowhere")  # a place without a picture yet
@@ -151,6 +145,14 @@ def many_orders(game, orders, count):
         order(game, orders)
 
 
+@when(parsers.parse("{count:d} players order a case at the same moment"))
+def orders_at_once(game, orders, count):
+    game.start()
+    with ThreadPoolExecutor(count) as players:
+        for _ in range(count):
+            players.submit(order, game, orders)
+
+
 @when(parsers.parse('a player orders a case about "{text}"'))
 def own_words(game, orders, text):
     order(game, orders, subject=text)
@@ -169,6 +171,19 @@ def nod_began(game, nod):
 @when("nod finishes writing")
 def nod_finishes(nod):
     nod.finish()
+
+
+@when("nod finishes one of the three cases")
+def nod_finishes_one(game, nod):
+    game.wait_for(lambda: nod.messages, "nod to get a brief")
+    nod.finish_one()
+
+
+@when("the owner hides the public case")
+def hide(game):
+    """With the owner's own command, while the server is running."""
+    command = [sys.executable, "game/hide.py", PUBLIC]
+    subprocess.run(command, cwd=game.folder, check=True, capture_output=True)
 
 
 @when("the server stops")
@@ -212,6 +227,13 @@ def accepted(orders, count):
     assert [answer.code for answer in orders[:count]] == [202] * count
 
 
+@then(parsers.parse("only {count:d} orders are accepted"))
+def some_accepted(orders, count):
+    limit = REFUSED["the limit of the day is reached"]
+    codes = sorted(answer.code for answer in orders)
+    assert codes == [202] * count + [limit] * (len(orders) - count)
+
+
 @then(parsers.parse("the order is refused, because {reason}"))
 @then(parsers.parse("the last order is refused, because {reason}"))
 def refused(orders, reason):
@@ -251,6 +273,15 @@ def fourth(game, orders):
 @then("the 5th player has 1 case ahead of theirs")
 def fifth(game, orders):
     assert job(game, orders[4])["ahead"] == 1
+
+
+@then("the 4th player's case is written next")
+def fourth_is_next(game, orders):
+    def waiting():
+        return [job(game, answer)["status"] == "queued" for answer in orders[3:]]
+
+    game.wait_for(lambda: waiting() != [True, True], "the next case to begin", 60)
+    assert waiting() == [False, True]
 
 
 @then("the case is finished after a while", target_fixture="finished")
@@ -296,7 +327,7 @@ def two_repairs(nod):
     assert len(nod.messages) == 3  # the brief and two repairs
 
 
-@then("nod was told about the briefing and about the routes each time")
+@then("each time nod was told what was wrong: the briefing and the routes")
 def told_why(nod, example):
     wrong = example["cities"][0]["flights"][0]["name"]
     for repair in nod.messages[1:]:
@@ -311,6 +342,7 @@ def both_playable(game):
     assert can_be_played(game, PUBLIC)
 
 
+@given("only the public case is on the list")
 @then("only the public case is on the list")
 def listed(game):
     assert [c["id"] for c in game.read("/api/cases")] == [PUBLIC]
@@ -351,7 +383,7 @@ def no_other_address(seen):
     assert OTHER not in json.dumps(seen)
 
 
-@then("the page shows the title of the Lisbon case in its preview")
+@then("the preview of the link shows the title of the Lisbon case")
 def preview(page, example):
     title = re.search(r'property="og:title" content="([^"]*)"', page.text)[1]
     assert html.unescape(title) == example["title"]

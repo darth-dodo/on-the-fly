@@ -1,8 +1,8 @@
 Feature: Pages and links
 
-  Scenario: An old link still leads to its case
+  Scenario: The preview of an old link names its case
     When somebody opens the old link to the Lisbon case
-    Then the page shows the title of the Lisbon case in its preview
+    Then the preview of the link shows the title of the Lisbon case
 
   Scenario: A wrong address leads back to the game
     When somebody opens an address that does not exist

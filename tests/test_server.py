@@ -337,7 +337,8 @@ def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
 def test_every_choice_fills_the_brief(choice, value):
     brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD], PLAN)
     assert "{{" not in brief
-    assert "Havana" in brief  # used cities, decoys included
+    assert "Havana" not in brief  # places may come back in another case
+    assert GOOD["stolen"] in brief  # stolen objects may not
     assert f"THE THIEF IS: {GOOD['thief']}" in brief
     assert "City 1: the person clue is about hair and says `silver hair`." in brief
     assert "on purpose" not in brief

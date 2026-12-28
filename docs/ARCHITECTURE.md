@@ -275,7 +275,7 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 **`cases.db`: which cases are off the site.** One table with an id and a date.
 
 - Only `hide.py` writes to it. `server.py` reads it on each request for the list, a case, its page or a job, so hiding works at once.
-- The case's own file is never touched, so hiding can always be undone. nod still sees hidden cases in its list of earlier ones, so it does not write them again.
+- The case's own file is never touched, so hiding can always be undone. nod still sees the stolen objects of hidden cases, so it does not repeat them.
 - No file means nothing is hidden, and the server must never create one. A deploy tries the new version in a folder that is then copied over the live one, so an empty database made during the trial would replace the real one.
 
 **`attempts.db`: how it goes.** Written through `records.py`.
@@ -393,7 +393,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 - **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
 - **One visitor can spend a lot.** There is no limit per person. One person can use up the day's 30 orders, and nobody else can order until midnight UTC.
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
-- **Cases written together can overlap.** Each brief lists the places used by finished cases only. Pictures are named after the place, so a second case set there reuses the first one's picture.
+- **Places come back.** A place is used once in a case, and `check_case.py` makes sure of it, but other cases may use it again. Pictures are named after the place, so a second case set there reuses the first one's picture. Stolen objects are not repeated, except by cases written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py`.
 - **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured.

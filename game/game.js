@@ -137,7 +137,7 @@
     const liar = heard(c, s).find((w) => w.lie);
     if (liar && s.accused === liar.key) return "You caught the liar.";
     return [s.accused && "You accused an honest witness.",
-      liar ? !s.accused && "The liar fooled you." : "You never questioned the liar."].filter(Boolean).join(" ");
+      liar ? !s.accused && "You could not tell who lied." : "You never questioned the liar."].filter(Boolean).join(" ");
   }
 
   // After a wrong arrest the thief stays a secret, so the case can be played again. Out of time, so does the liar.
@@ -652,18 +652,20 @@
 
   // Asked before the arrest is made, so nothing on this screen can tell how it went.
   function liarScreen() {
-    const answer = (key) => {
+    const drawn = performance.now();
+    const answer = (event, key) => {
+      if (event.detail && performance.now() - drawn < 500) return; // the second half of a double click on "Arrest"
       state = arrest(C, accuse(C, state, key));
       endScreen();
     };
     show("liar",
       el("main", { class: "poster single" },
         el("h1", {}, "Who lied to you?"),
-        el("p", {}, "One witness lied about the thief. Your answer does not change the arrest."),
+        el("p", {}, "One witness lied about the thief. It may be someone you did not ask. Your answer does not change the arrest."),
         el("ul", { class: "witnesses" }, heard(C, state).map((w) =>
-          el("li", { class: "witness" }, el("button", { onclick: () => answer(w.key) },
+          el("li", { class: "witness" }, el("button", { onclick: (event) => answer(event, w.key) },
             el("span", {}, el("b", {}, w.role + ", " + w.city), el("q", {}, w.says)))))),
-        el("button", { id: "no-liar", onclick: () => answer(null) }, "I can't tell")));
+        el("button", { id: "no-liar", onclick: (event) => answer(event, null) }, "I can't tell")));
   }
 
   /** Counts a start or an ending, and nothing about the player. The game never waits for it. */

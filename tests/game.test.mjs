@@ -137,7 +137,7 @@ test("the player can accuse only a witness who told them about the thief", () =>
   const verdict = (s, key) => G.liarVerdict(c, G.accuse(c, s, key));
   assert.equal(verdict(all, liar), "You caught the liar.");
   assert.equal(verdict(all, honest), "You accused an honest witness.");
-  assert.equal(verdict(all, null), "The liar fooled you.");
+  assert.equal(verdict(all, null), "You could not tell who lied.");
   assert.equal(verdict(at(honest), honest), "You accused an honest witness. You never questioned the liar.");
   assert.equal(verdict(at(), null), "You never questioned the liar.");
 });

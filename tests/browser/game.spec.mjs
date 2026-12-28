@@ -811,6 +811,23 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
       }
       return shown.getAttribute("src");
     };
+    // The clock shows the time on the board, never the way back of a wrong turn.
+    for (const right of [true, false]) {
+      await seen(right, 9);
+      const times = await page.evaluate(() => new Promise((resolve) => {
+        const said = [];
+        new globalThis.MutationObserver((changes) => {
+          for (const { target } of changes) if (target.className === "now") said.push(target.textContent);
+          if (globalThis.document.body.dataset.screen !== "travel") resolve(said);
+        }).observe(globalThis.document.body, { subtree: true, childList: true });
+      }));
+      const expected = await page.evaluate(([key, ok]) => {
+        const c = globalThis.CASES.find((one) => (one.id || one.cities[0].id) === key);
+        const flight = c.cities[0].flights.find((one) => (one.to === c.cities[1].id) === ok);
+        return globalThis.Game.clockText(c, globalThis.Game.oneWayHours(c, globalThis.Game.newGame(c), flight));
+      }, [id, right]);
+      expect(times.at(-1)).toBe(expected);
+    }
     for (const [hour, sky] of [[9, "day"], [22, "night"]]) {
       expect(await seen(true, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
       expect(await seen(false, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);

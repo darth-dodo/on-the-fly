@@ -20,3 +20,5 @@ game/cases/attempts.db*
 .pytest_cache/
 .ruff_cache/
 game/commit.txt
+# Local state of the Cloudflare tool
+.wrangler/

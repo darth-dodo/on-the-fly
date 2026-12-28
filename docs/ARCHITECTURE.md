@@ -23,6 +23,7 @@ Words used below:
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Solver | The AI model that tests a draft without being told the answer |
 | Sprite | A small Linux computer from Fly.io that keeps its disk and sleeps when idle |
+| Worker | A few lines of code at Cloudflare that pass requests from `onthefly.cc` on to the Sprite (`cloudflare/worker.mjs`) |
 | Connector | A Sprite feature that adds the OpenRouter key to requests, so the key is never on the machine |
 | OpenRouter | One paid API in front of many AI models |
 
@@ -436,7 +437,7 @@ Files without a folder are in `game/`.
 - **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. Every ordered case is private. A public case comes into the repo by hand, in a pull request.
 - **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
 - **One visitor can spend a lot.** There is no limit per person, only 30 orders a day for the whole site. One person can use those up in about an hour, for about $12.60, and nobody else can order until midnight UTC. Four such days use up the month's $50, and the key's limit stops the rest.
-- **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
+- **Everything is on one machine.** If the Sprite is down, so is the game. If only Cloudflare is down, `onthefly.cc` stops and the `sprites.app` address still works. The repo has no backup of cases that players ordered.
 - **Cases written together can overlap.** Each brief lists the places used by finished cases only. Pictures are named after the place, so a second case set there reuses the first one's picture.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite is still on the to-do list** in [SPEC.md](SPEC.md#running-on-the-sprite). Restarts of the game alone are tested in `tests/test_deploy.py`.

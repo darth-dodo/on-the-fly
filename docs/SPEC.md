@@ -2,7 +2,7 @@
 
 Status: draft, 27 December 2026. Target: Fly.io Hack-mas 2026, which closes Saturday 2 January 2027 at 09:00 Berlin time.
 
-Each requirement is marked **Built** (works and was tested on a Mac), **Partial** or **Planned**. The game is live at https://on-the-fly-canvf.sprites.app, on a Fly Sprite, and one new case has been written there from start to finish. This file contains no spoilers.
+Each requirement is marked **Built** (works and was tested on a Mac), **Partial** or **Planned**. The game is live at https://onthefly.cc, on a Fly Sprite, and one new case has been written there from start to finish. This file contains no spoilers.
 
 # Part 1: Product
 
@@ -19,7 +19,7 @@ It exists for fun. It should take about ten minutes to play, need no instruction
 
 ## How a case plays
 
-The home page is short. It says what the game is and offers one case at a time: a big picture of its city, which changes every four seconds, and not while the tab is hidden. "How it works" is a page of its own (`#how`), so its pictures load only for those who want them. It shows how a case is made and tells one real rejected case in four steps: an unfair clue, the objection of the second AI, nod's repair, and why the case was thrown away anyway. "All mysteries" lists the public cases, with the best rank of each solved one and how many are solved. Above them, "Your cases" lists what this browser ordered, with its state. These pages and the story page share a light and a dark mode, and their footer links to nod, n8n, Hack-mas and the code.
+The home page is short. It says what the game is and offers one case at a time: a big picture of its city, which changes every four seconds, and not while the tab is hidden. "How it works" is a page of its own (`/how`), so its pictures load only for those who want them. It shows how a case is made and tells one real rejected case in four steps: an unfair clue, the objection of the second AI, nod's repair, and why the case was thrown away anyway. "All mysteries" lists the public cases, with the best rank of each solved one and how many are solved. Above them, "Your cases" lists what this browser ordered, with its state. These pages and the story page share a light and a dark mode, and their footer links to nod, n8n, Hack-mas and the code.
 
 When a case this browser saw waiting or being written is finished, a bar under the header says so once: "Play" when it is ready, "Try again" when it failed. It stays until the player opens the case, tries again or closes it, also if the case finished while they were away. It never shows during a chase: it waits for the ending or the next page. "All mysteries" has no bar, because "Your cases" already shows the state there. The game asks the server every five seconds, and only while a case is waiting or being written. "Try again" opens the form with the same four choices and orders nothing by itself.
 
@@ -228,6 +228,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 The Sprite is `on-the-fly`, with 8 CPUs and 8 GB of memory. State on 27 December 2026:
 
 - **Game**: Sprite service `http`, running `python3 server.py` on port 8080. Public at https://on-the-fly-canvf.sprites.app.
+- **Address**: https://onthefly.cc is a Cloudflare Worker (`cloudflare/`) that passes each request on to the address above, because Sprites have no custom domains. The free plan allows 100,000 requests a day. The old address still works and is not redirected: a browser keeps ranks and private cases for each address apart. Deploys and their checks use the old address, so they do not depend on Cloudflare.
 - **Bridge**: Sprite service `nod-gateway`, running `scripts/nod_gateway.py`. nod uses it as an OpenAI compatible endpoint with `anthropic/claude-haiku-5.5`.
 - **nod**: its self-host compose file plus `scripts/nod-sprite.compose.yaml`. All six containers run, using about 470 MB together when idle.
 - **Pictures**: ffmpeg is installed for `make_art.py`.

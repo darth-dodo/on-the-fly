@@ -28,7 +28,7 @@ async function play(width, height, right) {
     await page.screenshot({ path: `${folder}/${name}-${shot}.png`, fullPage: true });
   };
   try {
-    await page.goto(c.site + "/#" + c.id);
+    await page.goto(c.site + "/" + c.id);
     await page.getByRole("heading", { level: 1, name: c.title }).waitFor();
     await look("briefing");
     await page.getByRole("button", { name: "Take the case" }).click();

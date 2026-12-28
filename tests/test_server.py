@@ -2147,7 +2147,9 @@ def test_without_a_secret_there_are_no_limits_for_a_visitor(ask, monkeypatch):
     assert limits.windows == {}
 
 
-def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(ask, clock):
+def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(
+    ask, clock, monkeypatch
+):
     play = {"case": "london", "what": "opened"}
     kinds = {
         "play": (lambda: ask("/api/play", play, through_the_worker())),
@@ -2157,9 +2159,11 @@ def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(ask,
     assert limits.LIMITS == {
         "order": (5, 86400),
         "play": (60, 60),
-        "api": (120, 60),
-        "page": (600, 60),
+        "api": (600, 60),
+        "page": (3000, 60),
     }
+    for kind, most in (("play", 6), ("api", 12), ("page", 20)):  # the same rule, in less time
+        monkeypatch.setitem(limits.LIMITS, kind, (most, 60))
     for kind, send in kinds.items():
         assert [send()[0] for _ in range(limits.LIMITS[kind][0])].count(429) == 0
         status, body, headers = send()
@@ -2213,7 +2217,18 @@ def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeyp
         assert trace.encode() not in everything
     for code in codes:
         assert code not in files
-        assert code.hex().encode() not in files
+        assert code.hex().encode() not in everything.replace(repr(limits.windows).encode(), b"")
+        assert repr(code) not in printed.out + printed.err
+
+
+def test_the_secret_comes_from_a_file_without_its_line_break(tmp_path, monkeypatch):
+    monkeypatch.delenv("WORKER_SECRET", raising=False)
+    file = tmp_path / "worker-secret"
+    assert limits.secret_in(file) == ""
+    file.write_text("from the file\n")
+    assert limits.secret_in(file) == "from the file"
+    monkeypatch.setenv("WORKER_SECRET", "from the service ")
+    assert limits.secret_in(file) == "from the service"
 
 
 def test_the_key_is_new_each_day_and_old_entries_go(clock):

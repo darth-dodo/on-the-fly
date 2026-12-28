@@ -13,17 +13,25 @@ import os
 import secrets
 import threading
 import time
+from pathlib import Path
 
-SECRET = os.environ.get("WORKER_SECRET", "")
+
+def secret_in(file):
+    """The secret without the line break an editor adds: with it nobody would be known, and nothing would say so."""
+    return (os.environ.get("WORKER_SECRET") or (file.read_text() if file.is_file() else "")).strip()
+
+
+# Beside the folder of the game, /home/sprite/worker-secret on the Sprite, where a deploy never touches it.
+SECRET = secret_in(Path(__file__).resolve().parents[2] / "worker-secret")
 ADDRESS_HEADER = "X-Visitor-Address"
 SECRET_HEADER = "X-Worker-Secret"  # noqa: S105, the name of the header
 DAY = 24 * 60 * 60
 LIMITS = {
     "order": (5, DAY),
     "play": (60, 60),
-    "api": (120, 60),
-    "page": (600, 60),
-}  # times, seconds
+    "api": (600, 60),
+    "page": (3000, 60),
+}  # times, seconds. Roomy, because a whole school can share one address
 MOST_VISITORS = 10_000  # for each kind, a few megabytes together
 
 clock = time.time

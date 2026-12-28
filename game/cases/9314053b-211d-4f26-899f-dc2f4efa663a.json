@@ -110,7 +110,7 @@
           "facts": [
             "Runs along an old army barracks",
             "Known for snack stands with long queues",
-            "Underground line U6 stops here"
+            "Trains of underground line U6 stop here"
           ],
           "wrongLine": "You can eat standing up here, and people queue for it. But it runs past an old barracks, not a city gate, so nobody ever took a coin for your bags."
         }
@@ -171,7 +171,7 @@
           "facts": [
             "Rows of towering blocks of flats",
             "At the edge of the old town, by the Spree",
-            "A canal lies close by"
+            "Close to a canal"
           ],
           "wrongLine": "Tall buildings, so your neck fits. But this is the edge of the old town, and the big park with its trees is a long way off."
         },
@@ -305,7 +305,7 @@
           "facts": [
             "A famous writer once lived near here",
             "Its station stands on a viaduct",
-            "Named after a small village"
+            "Its name goes back to a small village"
           ]
         },
         {
@@ -326,7 +326,7 @@
           "facts": [
             "Next to a river bridge with two brick towers",
             "Its station stands on a viaduct",
-            "Named after a large region"
+            "Its name goes back to a large region"
           ],
           "wrongLine": "The trains rumble overhead here, so that fits. But people come for the bridge, and nobody takes a hat off to a door."
         }

@@ -1336,7 +1336,11 @@ def playable(case_id):
 
 
 def known_play(case_id, what):
-    return what in records.PLAYS and isinstance(case_id, str) and playable(case_id)
+    return (
+        what in (*records.PLAYS, *records.MOMENTS)
+        and isinstance(case_id, str)
+        and playable(case_id)
+    )
 
 
 def job_of(case_id):

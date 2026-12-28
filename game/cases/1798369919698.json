@@ -110,7 +110,7 @@
           "facts": [
             "The university library is downstairs",
             "Its big dials can be read from far off",
-            "The Western line is a short walk away"
+            "The Western line is a few minutes' walk away"
           ],
           "wrongLine": "You only have to look up, so the wristwatch was well sold. But this is a university library, and nobody here will sell you an orange."
         }
@@ -186,7 +186,7 @@
           "facts": [
             "Its building dates from the 1890s",
             "Its trains stop here and carry on",
-            "Has four platforms"
+            "Has four platforms in all"
           ],
           "wrongLine": "Byculla is older than anybody's grandmother. But the trains stop, sigh and carry on, and so would you if you fell asleep."
         }
@@ -262,7 +262,7 @@
           "facts": [
             "On an islet, with open water to the west",
             "Tomb of a Muslim saint, open all year",
-            "About six kilometres from the old Fort district"
+            "Roughly six kilometres from the old Fort district"
           ],
           "wrongLine": "The sunset at Haji Ali is splendid, but this is a saint's tomb, not the place for ten days of drums."
         }

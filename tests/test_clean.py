@@ -403,15 +403,20 @@ def test_the_records_keep_the_result_but_no_words_of_the_case(home):
             records.step(home.cases, one, "doing", what)
         records.end(home.cases, one, "done")
         records.play(home.cases, one, "won")
+        records.play(home.cases, one, "opened")
     report = list(records.report(home.cases))
     delete(home, name(home, "Worded"))
     with records.opened(home.cases) as db:
         pages = db.execute(
             "SELECT attempt, what FROM steps WHERE what LIKE 'Reading %' ORDER BY rowid"
         ).fetchall()
+        (kept,) = db.execute(
+            "SELECT COUNT(*) FROM moments WHERE case_id = ?", (case_id,)
+        ).fetchone()
         rows = dict(
             db.execute("SELECT attempt, GROUP_CONCAT(problem) FROM problems GROUP BY attempt")
         )
+    assert kept == 1  # like its plays
     assert rows[case_id] == "solver: does not fit this clue,sources,The thief must be"
     assert "Secret" in rows[other]
     assert pages == [(case_id, "Reading a page"), (other, "Reading secret.example")]

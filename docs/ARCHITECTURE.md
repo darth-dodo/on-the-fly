@@ -301,13 +301,16 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 | `steps` | Each stage, each time nod turns to a search, a page or something else, and each repair: by nod, or by a small call with its cost | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
 | `plays` | Each case, day and word, with a number | Which cases are played and solved, how hard they are, and where players stop |
+| `moments` | Each time a case page is `opened` or a chase is `started`: the case, which of the two, and the time in UTC, to the minute | When people come, for example after a post |
 
 - **The bridge writes `calls`**, because it is the one place that all of nod's AI calls pass. It keeps the end of each answer, where OpenRouter puts the token count and the cost, and never saves the text.
 - **Which case a call belongs to is a best guess.** The bridge looks for the name of a case file in the call and takes the most frequent one that is being written. A call that names none is counted apart.
 - **Records may never stop a case.** If a row cannot be saved, that is logged and the work goes on.
 - **Nothing is about the visitor.** nod's thoughts are not saved either, because they may tell who did it. Only the last 200 attempts keep their steps and calls.
 - **The words of a play** are `started`, `stop2` to `stop5` (came to that stop), one ending (`won`, `wrongWarrant` or `timeout`), `rank1` to `rank3` and `buyer` (caught before the handover) for a solved case, and `liar`, `honest` or `unsure` for the answer to "Who lied to you?". The game sends each word at most once for a chase, in a request of its own that names only the case and the word.
-- **Plays are a hint, not proof.** Anyone with a script can add to the numbers.
+- **An opening** is one `opened` for each case and each time the site is loaded, however often the player goes back and forth. It goes through the same request as the words of a play, but adds to no total. `started` does both.
+- **At most 500 `moments` for each case and day**, so a script cannot fill the disk. The totals go on after that, but the last opening shown can then be too early.
+- **Plays and openings are a hint, not proof.** Anyone with a script can add to the numbers.
 - **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
 
 The daily limit uses neither file. `full_until` counts the orders in the saved queue, so it holds without a database.
@@ -316,7 +319,7 @@ The daily limit uses neither file. `full_until` counts the orders in the saved q
 
 The server hands over the case, and from then on the chase runs in the browser. Every step is a function in `game/game.js` that takes one `state` object and returns a new one without touching the page (`ask`, `fly`, `setWarrant`, `arrest`), so the rules can be tested without a browser. The drawing code sits below them.
 
-During a chase the page still fetches pictures and tells the server about a start and an ending. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
+During a chase the page still fetches pictures and tells the server about a start, each new stop and an ending. The page of a case tells it about an opening. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
 - **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
@@ -473,7 +476,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
 | `POST /api/new` | Orders a case with `place`, `loot`, `subject` and `mood`. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit reached, `503` out of credit |
-| `POST /api/play` | Counts a play with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
+| `POST /api/play` | Counts a play or an opening with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
 
 Both `POST` calls need the header `X-New-Case: 1`.
 
@@ -508,11 +511,11 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 ```
 
 - **Publish only your own cases.** A private one belongs to the player who ordered it. The `publish-case` skill checks a case first: rules, facts, pictures and a full play.
-- **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that. It refuses a case nod is still writing. In the records stay the choices, result, cost, plays and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
+- **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that. It refuses a case nod is still writing. In the records stay the choices, result, cost, plays, times of opening and starting, and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
 - After `--undo`, whoever has the address can still open the case. One that is also in the repo becomes public again with the next deploy.
 - To have a case in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
 - The `cost-check` skill prints and opens, as a throwaway page on your own computer, what a playable story costs, how full each limit is and which one is closest, and what the AI was paid for. Totals only, and it shows what the records cannot explain of OpenRouter's bill.
-- The `story-stats` skill prints and opens, as a throwaway page on your own computer, the plays of each story, and one line for each private story: what was chosen, time, cost and plays, never its title, stops or id.
+- The `story-stats` skill prints and opens, as a throwaway page on your own computer, the plays of each story, when it was created and first and last opened, and one line for each private story: what was chosen, time, cost and plays, never its title, stops or id.
 - **The daily check.** GitHub runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
 
 ## Tests

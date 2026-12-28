@@ -159,7 +159,7 @@ globalThis.CASE = {
           "facts": [
             "Long known abroad as Constantinople",
             "Tea is poured into small pear-shaped glasses",
-            "Cars are its country's top export"
+            "Motor vehicles are its country's top export"
           ]
         },
         {
@@ -241,7 +241,7 @@ globalThis.CASE = {
           "facts": [
             "Began as an official's home on a hill",
             "Close to the equator, about 1,500 metres up",
-            "Home to under two million people"
+            "Home to fewer than two million people"
           ],
           "wrongLine": "High ground, steady sunrises, cool evenings: all correct. But this city began as an official's hilltop headquarters, not a railway stop."
         },

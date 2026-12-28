@@ -7,6 +7,7 @@ import json
 import random
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -17,6 +18,7 @@ import urllib.robotparser
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -1546,6 +1548,7 @@ def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
     hide.main([gone], server.CASES)
     good = {"case": case_id, "what": "won"}
     assert ask("/api/play", good)[0] == 403
+    assert ask("/api/play", {**good, "what": "opened"})[0] == 403
     for bad in (
         {**good, "what": "cheated"},
         *({**good, "what": f"stop{n}"} for n in (1, 6)),
@@ -1553,6 +1556,7 @@ def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
         {**good, "what": ["won"]},
         {**good, "case": str(uuid.uuid4())},
         {**good, "case": gone},
+        {"case": gone, "what": "opened"},
         {**good, "case": f"draft-{case_id}"},
         {**good, "case": "../cases/" + case_id},
         {**good, "case": 1},
@@ -1563,6 +1567,48 @@ def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
     ):
         assert ask("/api/play", bad, {"X-New-Case": "1"})[0] == 400
     assert not (server.CASES / "attempts.db").exists()
+
+
+def moments(sql="SELECT * FROM moments"):
+    with records.opened(server.CASES) as db:
+        return db.execute(sql).fetchall()
+
+
+def test_an_opening_and_a_start_save_the_minute_and_nothing_about_who(ask):
+    with sqlite3.connect(server.CASES / "attempts.db") as db:  # from before there were times
+        db.execute(
+            "CREATE TABLE plays (case_id TEXT, day TEXT, what TEXT, times INTEGER, PRIMARY KEY (case_id, day, what))"
+        )
+        db.execute("INSERT INTO plays VALUES ('london', '2026-12-27', 'started', 7)")
+    for what in ("opened", "started", "stop2", "won"):
+        sent = {"case": "london", "what": what, "who": "somebody"}
+        assert ask("/api/play", sent, {"X-New-Case": "1", "User-Agent": "a browser"})[0] == 204
+    assert [row[1] for row in moments("PRAGMA table_info(moments)")] == ["case_id", "what", "at"]
+    rows = moments()
+    assert [row[:2] for row in rows] == [("london", "opened"), ("london", "started")]
+    for *_, at in rows:
+        saved = datetime.strptime(at, "%Y-%m-%d %H:%M").replace(tzinfo=UTC)  # no seconds
+        assert timedelta(0) <= datetime.now(UTC) - saved < timedelta(minutes=2)
+    totals = dict(moments("SELECT what, SUM(times) FROM plays GROUP BY what"))
+    assert totals == {"started": 8, "stop2": 1, "won": 1}  # an opening is no play
+
+
+def test_a_burst_of_openings_cannot_fill_the_disk(ask, monkeypatch):
+    monkeypatch.setattr(records, "MOMENTS_A_DAY", 3)
+
+    def play(case_id, what):
+        assert ask("/api/play", {"case": case_id, "what": what}, {"X-New-Case": "1"})[0] == 204
+
+    for _ in range(3):
+        play("london", "opened")
+        play("london", "started")
+    play("lisbon", "opened")
+    count = "SELECT case_id, COUNT(*) FROM moments GROUP BY case_id"
+    assert dict(moments(count)) == {"london": 3, "lisbon": 1}
+    assert moments("SELECT times FROM plays") == [(3,)]  # the total goes on
+    moments("UPDATE moments SET at = '2026-12-01 10:00'")
+    play("london", "opened")
+    assert dict(moments(count)) == {"london": 4, "lisbon": 1}  # a new day
 
 
 def test_a_broken_record_does_not_stop_a_play(ask):

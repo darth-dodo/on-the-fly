@@ -18,7 +18,7 @@ The main idea is that **nobody marks their own work**. The agent that writes a c
 | Word | Meaning |
 |---|---|
 | nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `game/brief.txt`, the player's choices and our plan |
+| Brief | The instructions sent to nod, built from `game/brief.md`, the player's choices and our plan |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Facts, or the guidebook | Three short facts the player sees about each route |
@@ -83,7 +83,7 @@ flowchart TB
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.
   - It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
   - It marks what Claude should cache: the tools, the instructions and the latest message. Text read from the cache costs about a tenth. nod's library sets these marks only when it knows that it talks to OpenRouter, and behind the bridge it does not.
-  - It notes what each call cost (see [the records](#5-the-records)).
+  - It adds a [label for tracing](#tracing) to each call, and notes what it cost (see [the records](#5-the-records)).
 - **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite that `server.py` can read.
 
 nod never runs game code, and the server never runs anything nod wrote.
@@ -217,7 +217,7 @@ The last two are files so that they also work between separate programs. The sys
 
 ## 4. The data
 
-nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. `check_case.py` and `brief.txt` are the authority.
+nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. `check_case.py` and `brief.md` are the authority.
 
 ```mermaid
 classDiagram
@@ -314,7 +314,7 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 
 | Table | One row for | Why |
 |---|---|---|
-| `attempts` | Each order: choices, start, end, result. Orders from before `players` leave it empty | The pass rate |
+| `attempts` | Each order: choices, start, end, result, and the release and a fingerprint of `brief.md` that nod was sent. Older orders leave `players`, `release` and `brief` empty | The pass rate, also for each version of the brief |
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, each time nod turns to a search, a page or something else, each repair (by nod, or by a small call with its cost), and each case that was let through | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
@@ -329,6 +329,15 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 - **An opening** is one `opened` for each case and each time the site is loaded, however often the player goes back and forth. It goes through the same request, but adds to no total. `started` does both.
 - **At most 500 `moments` for each case and day**, so a script cannot fill the disk. The totals go on after that, but the last opening shown can then be too early. Anyone with a script can add to all these numbers, so they are a hint, not proof.
 - **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
+
+### Tracing
+
+OpenRouter can pass every AI call on to [Langfuse](https://openrouter.ai/docs/guides/features/broadcast/langfuse), so the Sprite needs no key and no package for it. `records.trace` makes the label that groups the calls of a case. The bridge adds it for nod, and `chat` for the solver and the small repairs. The pictures have no label.
+
+- **In the label:** a hash of the case id, who asked (`nod`, `solver` or `small repair`), the release, the fingerprint of `brief.md`, and `production` or `local`. Never the id, because it opens a private case.
+- **Privacy mode must be on** for Langfuse at OpenRouter, under Settings, Observability. Without it the text of each call goes along, and nod's brief names the file of the case. The privacy page promises that no text is sent, and the code cannot check it.
+- **The release is the one that sent the brief.** After a deploy in the middle of a case, the solver may already be newer.
+- **Pass or fail is not in Langfuse.** `python3 records.py` shows it for each version of the brief. The words of the solver and of the small repair are in `server.py`, so for them compare releases.
 
 The daily limit uses neither file. `full_until` counts the orders in the saved queue, so it holds without a database.
 
@@ -592,7 +601,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Question | Open |
 |---|---|
 | What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
-| What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
+| What is nod told? | `brief.md`, filled in by `write_brief`. Themes are in `themes/` |
 | What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |

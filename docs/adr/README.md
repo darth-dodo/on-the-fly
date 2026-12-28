@@ -22,3 +22,4 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull 
 - [0014](0014-browsers-never-keep-a-page.md) Browsers never store a page, and scripts carry their version
 - [0015](0015-facts-on-the-board.md) Clues rest on facts the player can see (**not live yet**)
 - [0016](0016-small-model-with-a-cache.md) nod keeps its small model, and our bridge turns on the cache
+- [0017](0017-trace-without-text.md) AI calls are traced in Langfuse without their text, and prompts stay in the repo

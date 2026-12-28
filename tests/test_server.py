@@ -1,6 +1,7 @@
 import copy
 import functools
 import gzip
+import hashlib
 import html
 import http.client
 import json
@@ -431,8 +432,8 @@ def small(monkeypatch, *said):
     """The small call answers these texts, one after the other. Returns what it was asked."""
     asked, said = [], iter(said)
 
-    def chat(model, _effort, *turns):
-        assert model == server.REPAIRER
+    def chat(model, _effort, *turns, task):
+        assert (model, task) == (server.REPAIRER, "small repair")
         asked.append(turns[-1])
         return next(said), 0.0012
 
@@ -656,7 +657,8 @@ def test_a_second_try_asks_only_for_what_is_still_wrong_and_keeps_the_rest(
     turns = []
     said = iter([first, {name: EIGHT[name] for name in ("2.1", "3.1", "4.2")} | {"1.1": "Later."}])
 
-    def chat(_model, _effort, *asked):
+    def chat(_model, _effort, *asked, task):
+        assert task == "small repair"
         turns.append(asked)
         return json.dumps(next(said)), 0.03
 
@@ -728,6 +730,58 @@ def test_the_models_own_answer_goes_back_to_it(monkeypatch):
         {"role": "assistant", "content": "two"},
         {"role": "user", "content": "three"},
     ]
+
+
+def test_an_ai_call_names_its_case_only_as_a_hash(monkeypatch):
+    bodies = []
+
+    def call(_url, body, *_):
+        bodies.append(body)
+        return {"choices": [{"message": {"content": "hm"}}]}, {}
+
+    monkeypatch.setattr(server, "call", call)
+    case_id = str(uuid.uuid4())
+    records.begin(server.CASES, case_id, ORDER)
+    records.written_with(server.CASES, case_id, "abc1234", b"the brief")
+    monkeypatch.setattr(server.writing, "case", case_id, raising=False)
+    server.chat("a-model", "low", "one", task="solver")
+    label = bodies[0]["trace"]
+    assert len(label.pop("trace_id")) == 32
+    assert label == {
+        "trace_name": "case",
+        "generation_name": "solver",
+        "environment": "production",
+        "release": "abc1234",
+        "brief": hashlib.sha256(b"the brief").hexdigest()[:8],
+    }
+    assert case_id[:8] not in json.dumps(bodies)
+
+
+def test_an_ai_call_works_without_the_records(monkeypatch):
+    def broken(*_):
+        raise sqlite3.OperationalError("database is locked")
+
+    bodies = []
+    monkeypatch.setattr(records, "trace", broken)
+    reply = {"choices": [{"message": {"content": "hm"}}]}, {}
+    monkeypatch.setattr(server, "call", lambda _url, body, *_: bodies.append(body) or reply)
+    assert server.chat("a-model", "low", "one") == ("hm", None)
+    assert bodies[0]["trace"] == {}
+
+
+def test_the_records_compare_versions_of_the_brief(case, monkeypatch):
+    for case_id, brief, result in (("a", b"1", "done"), ("b", b"1", "unfair"), ("c", b"2", "done")):
+        records.begin(server.CASES, case_id, ORDER)
+        records.written_with(server.CASES, case_id, "abc1234", brief)
+        records.end(server.CASES, case_id, result)
+    said = [line for line in records.by_brief(server.CASES) if " of " in line and "abc" in line]
+    assert ["1 of 2" in said[0], "1 of 1" in said[1], len(said)] == [True, True, 2]
+    records.begin(server.CASES, 99, ORDER)
+    write(monkeypatch, [case])
+    with records.opened(server.CASES) as db:
+        (brief,) = db.execute("SELECT brief FROM attempts WHERE id = 99").fetchone()
+    used = (server.HERE / "brief.md").read_bytes()
+    assert brief == hashlib.sha256(used).hexdigest()[:8]
 
 
 def test_one_problem_of_another_kind_leaves_the_whole_repair_to_nod(case, monkeypatch):
@@ -1087,7 +1141,7 @@ def test_public_paths(ask, path):
     [
         "/server.py",
         "/voice.py",
-        "/brief.txt",
+        "/brief.md",
         "/hide.py",
         "/publish.py",
         "/records.py",

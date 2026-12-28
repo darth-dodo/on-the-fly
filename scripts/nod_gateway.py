@@ -1,6 +1,6 @@
 """Lets nod's server container use the Sprite's OpenRouter connector, which only the Sprite itself can reach.
-It also asks Claude to cache what nod sends again and again, and notes what each call cost, in numbers only,
-for game/records.py.
+It also asks Claude to cache what nod sends again and again, labels each call with its case, and notes what it cost,
+in numbers only, for game/records.py.
 
 Run on the Sprite: CONNECTOR_URL=<gateway_base_url> python3 nod_gateway.py
 """
@@ -84,18 +84,37 @@ def usage_in(end):
     return {}
 
 
+def game_records():
+    if str(GAME) not in sys.path:
+        sys.path.append(str(GAME))
+    import records  # noqa: PLC0415 - here, so a broken game file cannot stop the bridge
+
+    return records
+
+
+def mentioned(body):
+    """The case ids in a call, the most frequent first."""
+    return [name for name, _ in Counter(CASE.findall(body.decode(errors="replace"))).most_common()]
+
+
+def labelled(body):
+    """Adds which case, release and brief a call belongs to, for the tracing at OpenRouter. Never a case id."""
+    try:
+        sent = json.loads(body)
+        if not isinstance(sent["messages"], list) or "trace" in sent:
+            return body
+        sent["trace"] = game_records().trace(GAME / "cases", mentioned(body), "nod")
+        return json.dumps(sent).encode()
+    except Exception:  # a call without a label is only harder to find
+        return body
+
+
 def note(body, status, seconds, end):
     """nod must never fail or wait long because of this, not even if the game's files are broken."""
     try:
-        if str(GAME) not in sys.path:
-            sys.path.append(str(GAME))
-        import records  # noqa: PLC0415 - here, so a broken game file cannot stop the bridge
-
-        mentioned = [
-            name for name, _ in Counter(CASE.findall(body.decode(errors="replace"))).most_common()
-        ]
+        records = game_records()
         model = json.loads(body).get("model")
-        records.call(GAME / "cases", mentioned, (model, status, seconds), usage_in(end))
+        records.call(GAME / "cases", mentioned(body), (model, status, seconds), usage_in(end))
     except Exception as error:
         print("cost not noted:", repr(error), flush=True)
 
@@ -142,7 +161,7 @@ class Gateway(BaseHTTPRequestHandler):
             body = self.body()
         except ValueError:
             return self.refuse(400)
-        asked = cached(body)
+        asked = labelled(cached(body))
         headers = {k: v for k, v in self.headers.items() if k.lower() not in DROP}
         # Models can think for minutes before the first byte.
         upstream = http.client.HTTPConnection(CONNECTOR.hostname, CONNECTOR.port or 80, timeout=600)

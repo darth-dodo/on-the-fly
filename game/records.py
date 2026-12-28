@@ -5,6 +5,7 @@ Kept apart from the hidden cases in cases.db, so nothing that goes wrong here ca
 python3 records.py   prints how many attempts passed, why the others failed, the last ten, and the plays
 """
 
+import hashlib
 import re
 import sqlite3
 from collections import Counter
@@ -28,8 +29,10 @@ CREATE TABLE IF NOT EXISTS plays (
 CREATE TABLE IF NOT EXISTS moments (case_id TEXT, what TEXT, at TEXT);
 CREATE INDEX IF NOT EXISTS moments_of_case ON moments (case_id, at);
 """
-# For a database from before "Who is playing?". Its older orders keep it empty.
-ADDED = "ALTER TABLE attempts ADD COLUMN players TEXT"
+# For a database from before "Who is playing?" and the version of the brief. Its older orders keep them empty.
+ADDED = tuple(
+    f"ALTER TABLE attempts ADD COLUMN {name} TEXT" for name in ("players", "release", "brief")
+)
 # In case.js and case-2.js, so they have no file here.
 BUILT_IN = {
     "london": "The Heavy Luggage Affair",
@@ -74,8 +77,9 @@ ADVICE = {
 def opened(cases, wait=5):
     with closing(sqlite3.connect(cases / "attempts.db", timeout=wait)) as db, db:
         db.executescript(SCHEMA)
-        with suppress(sqlite3.OperationalError):  # it is there already
-            db.execute(ADDED)
+        for column in ADDED:
+            with suppress(sqlite3.OperationalError):  # it is there already
+                db.execute(column)
         yield db
 
 
@@ -104,18 +108,52 @@ def begin(cases, case_id, order):
         )
 
 
+def written_with(cases, case_id, release, brief):
+    """Which version of the game sent nod its brief, and a fingerprint of brief.md, so pass rates can be compared.
+
+    The solver's and the small repair's words are in server.py, so for them the release counts."""
+    with opened(cases) as db:
+        db.execute(
+            "UPDATE attempts SET release = ?, brief = ? WHERE id = ?",
+            (release, hashlib.sha256(brief).hexdigest()[:8], case_id),
+        )
+
+
+def being_written(db, mentioned):
+    running = {row[0] for row in db.execute("SELECT id FROM attempts WHERE ended IS NULL")}
+    return next((case_id for case_id in mentioned if case_id in running), None)
+
+
+def trace(cases, mentioned, task):
+    """The label of an AI call. OpenRouter can pass it on to a tracing service, so it never holds an id, only a hash
+    that cannot be turned back into one. `mentioned` is as in call()."""
+    with opened(cases, wait=0.2) as db:
+        case_id = being_written(db, mentioned)
+        release, brief = db.execute(
+            "SELECT release, brief FROM attempts WHERE id = ?", (case_id,)
+        ).fetchone() or (None, None)
+    label = {
+        "trace_id": case_id and hashlib.sha256(str(case_id).encode()).hexdigest()[:32],
+        "trace_name": "case" if case_id else "no case",
+        "generation_name": task,
+        "environment": "production" if release else "local" if case_id else None,
+        "release": release,
+        "brief": brief,
+    }
+    return {name: value for name, value in label.items() if value}
+
+
 def call(cases, mentioned, answer, usage):
     """One call nod made to its AI, in numbers only. `mentioned` are the case ids in it, the most frequent first:
     nod may see files of older cases too, so it goes to the first one that is being written. A best guess when several are."""
     model, status, seconds = answer
     read = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
     with opened(cases, wait=0.2) as db:
-        running = {row[0] for row in db.execute("SELECT id FROM attempts WHERE ended IS NULL")}
         db.execute(
             "INSERT INTO calls (attempt, model, status, seconds, sent, cached, written, cost) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
-                next((case_id for case_id in mentioned if case_id in running), None),
+                being_written(db, mentioned),
                 model,
                 status,
                 round(seconds, 1),
@@ -308,6 +346,20 @@ def timeline(cases):
             yield f"Calls that belong to no case: {line}"
 
 
+def by_brief(cases):
+    """The pass rate of each version of the brief, oldest first."""
+    with opened(cases) as db:
+        rows = db.execute(
+            "SELECT brief, MIN(started), GROUP_CONCAT(DISTINCT COALESCE(release, 'local')), "
+            "COUNT(*) FILTER (WHERE result = 'done'), COUNT(*) FROM attempts "
+            "WHERE brief IS NOT NULL AND ended IS NOT NULL GROUP BY brief ORDER BY MIN(started)"
+        ).fetchall()
+    if rows:
+        yield "\nPassed, by version of the brief: first order (UTC), passed, releases"
+        for brief, since, releases, passed, ended in rows:
+            yield f"{brief}  {since}  {passed} of {ended}  {releases}"
+
+
 def report(cases):
     """Never with a whole case id, because the id of a private case is its key."""
     with opened(cases) as db:
@@ -347,6 +399,7 @@ def report(cases):
                     "-" if minutes is None else f"{minutes:.0f}",
                 ]
             )
+    yield from by_brief(cases)
     yield from timeline(cases)
     yield from plays(cases)
 

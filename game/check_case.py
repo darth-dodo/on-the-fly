@@ -138,8 +138,8 @@ COMMON = set(
     hour hours how i if in inside into is it its just kept kind know known large last left
     lie lies like little live lived lives local locals long looked made many me mine minute
     minutes more most much my name names near nearby never new next no nobody not nothing
-    now number of off often old on once one only or other our out over own part people place
-    places right said same saw say see seen sell seller shop shops short show since small so
+    now number of off often old on once one only open or other our out over own part people place
+    places right said same saw say see seen sell seller shop shops short show since sit sits small so
     sold some somebody something sort stand stands start started still stop stopped stops
     such take than thank that the their them then there these they thing things this three
     through to today told too town towns two under until up us use used usual usually very

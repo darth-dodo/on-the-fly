@@ -426,6 +426,15 @@
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
   const WHATS_NEW = [
     {
+      "version": "0.9.0", "name": "The Usual Questions", "date": "2026-12-28",
+      "lines": [
+        "Ordering a case now takes one question: who is playing? nod would have preferred forty.",
+        "Three new mysteries: South America, Oceania and North America. The thieves have been collecting air miles.",
+        "All mysteries starts with a bit of everywhere, and you can sort it by newest, most played or easiest.",
+        "The music plays on while you brief nod, and there is a button to stop it."
+      ]
+    },
+    {
       "version": "0.8.0", "name": "The One That Got Away", "date": "2026-12-28",
       "lines": [
         "You can give up a chase and keep the posters. The thief sends regards.",

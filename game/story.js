@@ -222,6 +222,7 @@
   // "Try again" brings the choices of the failed case along.
   const choices = new URLSearchParams(location.search);
   for (const input of form.querySelectorAll("input")) if (choices.get(input.name) === input.value) input.checked = true;
+  for (const option of $("place").options) if (choices.get("place") === option.value) option.selected = true;
   if (choices.has("place")) { $("choose").scrollIntoView(); $("choose").focus({ preventScroll: true }); }
   if (following) return void watch();
   let last;

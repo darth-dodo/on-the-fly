@@ -216,7 +216,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   });
 
   await page.goto("/story");
-  await page.getByRole("radio", { name: "Mumbai" }).check();
+  await page.getByLabel("Where?").selectOption("Europe");
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("Enter"); // sends these choices, not a surprise
@@ -230,7 +230,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
 
   job = { ...ready, status: "running", step: "research" };
   await expect(page.locator("#doing")).toHaveText("Reading a page");
-  expect(order).toEqual({ place: "mumbai", loot: "any", subject: "any", mood: "noir" });
+  expect(order).toEqual({ place: "europe", loot: "any", subject: "any", mood: "noir" });
   await expect(page.locator("#stages li")).toHaveText([/Research five places: Now/, /Check the clues: Waiting/, /Waiting/, /Waiting/]);
   // A new remark is shown, but only a new stage is announced.
   await expect(page.locator("#stage")).toContainText("Research five places: Now. ");
@@ -258,7 +258,7 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
   const jobs = {
     [id(1)]: { status: "failed", place: "world", reason: "unfair" },
-    [id(2)]: { status: "done", place: "berlin", title: "A private case" },
+    [id(2)]: { status: "done", place: "south-america", title: "A private case" },
     [id(3)]: { status: "running", place: "mumbai", step: "research" },
     [id(4)]: { status: "queued", place: "world", ahead: 2 },
   };
@@ -283,7 +283,7 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   await expect(rows).toHaveText([/No answer/, /Being written/, /A private case/, /Could not be written/]);
   down = "";
   await page.clock.runFor(6000);
-  await expect(rows).toHaveText([/2 ahead of yours.*Watch/, /Being written.*Watch/, /A private case.*Ready.*Play.*Copy link/, /Could not be written.*Try again/]);
+  await expect(rows).toHaveText([/2 ahead of yours.*Watch/, /Being written.*Watch/, /A private case.*Ready, South America.*Play.*Copy link/, /Could not be written.*Try again/]);
   await expect(page.locator(".tiles").getByText("A private case")).toHaveCount(0);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 
@@ -685,7 +685,7 @@ test("\"Surprise me\" is on the first screen of a phone and orders one case, als
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
-  expect(orders).toEqual([{ place: "berlin", loot: "any", subject: "any", mood: "noir" }]);
+  expect(orders).toEqual([{ place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
 });
 
 test("a full queue is said next to the button that was pressed, which can be pressed again", async ({ page }) => {
@@ -1013,6 +1013,30 @@ test("a failed case can be tried again with the same choices", async ({ page }) 
   await page.goto("/story?place=atlantis&loot=%22%5D&subject=art&who=public");
   await expect(page.getByRole("radio", { name: "Art" })).toBeChecked();
   expect(await chosen(page)).toEqual({ place: "world", loot: "any", subject: "art", mood: "dry" });
+  await page.goto("/story?place=north-america&loot=any&subject=any&mood=dry");
+  await expect(page.getByLabel("Where?")).toHaveValue("north-america");
+});
+
+test("the place is one menu with continents and cities, which fits a phone and works with the keyboard", async ({ page }) => {
+  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  const menu = page.getByRole("combobox", { name: "Where?" });
+  await expect(menu).toHaveValue("world");
+  expect(await menu.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.value).join("")))).toEqual([
+    "Worldwide", "Continents africa asia europe north-america oceania south-america", "Cities berlin mumbai"]);
+  expect((await menu.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await menu.evaluate((select) => parseFloat(globalThis.getComputedStyle(select).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
+  await menu.focus();
+  await page.keyboard.type("Eu");
+  await expect(menu).toHaveValue("europe");
+  await expect(menu).toHaveCSS("outline-style", "solid");
+  await send(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  expect(orders).toEqual([{ place: "europe", loot: "any", subject: "any", mood: "dry" }]);
 });
 
 test("the city stays still when the device asks for less motion", async ({ page }) => {

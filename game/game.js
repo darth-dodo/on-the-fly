@@ -440,8 +440,14 @@
     await copy(currentTarget, text + " " + url);
   }
 
+  // The names in the menu of story.html
+  const PLACES = {
+    africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
+    berlin: "Berlin", mumbai: "Mumbai",
+  };
+
   function yourCase(job) {
-    const place = { mumbai: "Mumbai", berlin: "Berlin" }[job.place] || "Worldwide";
+    const place = PLACES[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
     const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, ": " + name));
     const [status, ...actions] = {

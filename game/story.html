@@ -33,7 +33,7 @@ document.documentElement.dataset.mode = mode || (matchMedia("(prefers-color-sche
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--ground); font: 18px/1.45 "Iowan Old Style", Palatino, Georgia, serif; overflow-wrap: break-word; }
 h1, h2, p, ol, fieldset { margin: 0; padding: 0; border: 0; }
-h1, h2, legend { font-family: var(--poster); font-weight: 800; line-height: 1.14; text-wrap: balance; }
+h1, h2, legend, [for=place] { font-family: var(--poster); font-weight: 800; line-height: 1.14; text-wrap: balance; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 a { color: inherit; }
 h1:focus { outline: none; }
@@ -65,11 +65,13 @@ h1:focus { outline: none; }
 .choose { max-width: 1180px; margin: auto; padding: 72px 24px 64px; }
 .choose h2 { font-size: clamp(30px, 3.4vw, 42px); }
 .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin: 32px 0 36px; }
-legend { padding: 0; margin-bottom: 8px; font-size: 21px; }
-.four label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+legend, [for=place] { display: block; padding: 0; margin-bottom: 8px; font-size: 21px; }
+/* The arrow is drawn here, so that it has the colour of the text in both modes */
+select { appearance: none; width: 100%; min-height: 48px; margin: 0; padding: 8px 40px 8px 12px; font: inherit; font-weight: 700; color: var(--ink); background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 20px center / 7px 7px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 13px center / 7px 7px no-repeat var(--ground); border: 2px solid var(--ink); border-radius: 2px; cursor: pointer; }
+fieldset label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .four input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; cursor: pointer; }
 .four input:checked { background: radial-gradient(var(--ink) 0 5px, transparent 5.5px); }
-.four label:has(:checked) { font-weight: 700; }
+fieldset label:has(:checked) { font-weight: 700; }
 .choose > p { margin-top: 14px; }
 .problem { font-weight: 700; }
 p:empty { display: none; }
@@ -129,12 +131,24 @@ summary::-webkit-details-marker { display: none; }
     <section class="choose" aria-labelledby="choose">
       <h2 id="choose" tabindex="-1">Or choose</h2>
       <div class="four">
-        <fieldset>
-          <legend>Where?</legend>
-          <label><input type="radio" name="place" value="world" checked>Worldwide</label>
-          <label><input type="radio" name="place" value="mumbai">Mumbai</label>
-          <label><input type="radio" name="place" value="berlin">Berlin</label>
-        </fieldset>
+        <div>
+          <label for="place">Where?</label>
+          <select id="place" name="place">
+            <option value="world" selected>Worldwide</option>
+            <optgroup label="Continents">
+              <option value="africa">Africa</option>
+              <option value="asia">Asia</option>
+              <option value="europe">Europe</option>
+              <option value="north-america">North America</option>
+              <option value="oceania">Oceania</option>
+              <option value="south-america">South America</option>
+            </optgroup>
+            <optgroup label="Cities">
+              <option value="berlin">Berlin</option>
+              <option value="mumbai">Mumbai</option>
+            </optgroup>
+          </select>
+        </div>
         <fieldset>
           <legend>What was stolen?</legend>
           <label><input type="radio" name="loot" value="any" checked>Anything</label>

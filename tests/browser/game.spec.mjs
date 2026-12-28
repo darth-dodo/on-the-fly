@@ -621,9 +621,10 @@ test("every route shows its guidebook, on a phone, on a laptop and offline, and 
       await page.getByRole("link", { name: "All mysteries" }).click();
       await page.getByRole("link", { name: TITLE }).click();
     }
-    const { cities } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+    const routes = await page.evaluate((title) => globalThis.Game.board(globalThis.CASES.find((one) => one.title === title), { city: 0 }), TITLE);
     await page.getByRole("button", { name: "Take the case" }).click();
-    for (const { name, facts } of cities[0].flights) {
+    await expect(page.locator(".board li button b")).toHaveText(routes.map(({ name }) => name));
+    for (const { name, facts } of routes) {
       await expect(page.getByRole("list", { name: "About " + name }).getByRole("listitem")).toHaveText(facts);
     }
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);

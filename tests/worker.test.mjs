@@ -22,3 +22,8 @@ test("a path can never lead to another server", async (t) => {
   await worker.fetch(new Request("https://onthefly.cc//example.com/x"));
   assert.equal(new URL(sent.url).host, "on-the-fly-canvf.sprites.app");
 });
+
+test("a visit without encryption is sent to the safe address", async () => {
+  const answer = await worker.fetch(new Request("http://onthefly.cc/story?case=1"));
+  assert.deepEqual([answer.status, answer.headers.get("Location")], [301, "https://onthefly.cc/story?case=1"]);
+});

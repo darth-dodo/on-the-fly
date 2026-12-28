@@ -4,7 +4,8 @@ const GAME = "https://on-the-fly-canvf.sprites.app";
 
 export default {
   fetch(request) {
-    const { pathname, search } = new URL(request.url);
+    const { protocol, host, pathname, search } = new URL(request.url);
+    if (protocol === "http:") return Response.redirect("https://" + host + pathname + search, 301);
     const target = new URL(GAME);
     target.pathname = pathname;
     target.search = search;

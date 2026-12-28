@@ -1,6 +1,8 @@
 # Making cases cheaper, December 2026
 
-nod writes a new case for about 58 cents for each playable one, counting its AI calls, failed attempts included. That was too much. This is how we found out where the money went, what we changed, and what we do not know yet.
+**nod** is the AI agent that writes our cases. It reaches its AI model through **the bridge**, a small program of ours. **The solver** is a second AI model that solves each draft without seeing the answer. If it cannot, the draft is unfair and nod repairs it.
+
+nod writes a new case for about 58 cents for each playable one, counting its AI calls, failed attempts included. That was too much. This is how we found out where the money went, what we are changing, and what we do not know yet.
 
 **In short:** we suspected the retries. The larger leak was that every call paid the full price for text nod had sent a moment before. Turning on the cache should save 55 to 70 percent. A real case with the cache has not been measured yet.
 
@@ -41,13 +43,13 @@ The top level field looked simplest. In our test it paid for writing to the cach
 
 Then the same in nod's shape, with tools and tool results: a step of 26,940 tokens fell from $0.0027 to $0.0003, and one of 108,031 tokens from $0.0540 to $0.0071. All tests together cost about 10 cents.
 
-## What we changed
+## What we are changing
 
-The bridge adds three marks to each Claude request: after the tools, after the instructions and after the latest text ([#134](https://github.com/darth-dodo/on-the-fly/issues/134)). nod stays as it is. If the marking fails, the call goes out unchanged.
+This is live since 28 December 2026 ([#138](https://github.com/darth-dodo/on-the-fly/pull/138)), and no case has been written with it yet. The bridge adds up to three marks to each Claude request: after the tools, after the instructions and after the latest text ([#134](https://github.com/darth-dodo/on-the-fly/issues/134)). nod stays as it is. If the marking fails, the call will go out unchanged.
 
 ## What we did not do
 
-- **A better model for everything.** The same calls with Sonnet 5.6 would have cost 9.4 million x $2 + 0.3 million x $10 for each million, about **$22 instead of $2.58**. No pass rate makes up for that. It may still be right for a very small job, such as rewriting one clue.
+- **A better model for everything.** The same calls with Sonnet 5.6 would have cost 9.4 million x $2 + 0.3 million x $10 for each million, about **$22 instead of $2.58**, or 8 times as much. Each token sent costs 20 times more below 100,000 tokens and 4 times more above. We estimate that better first drafts would not make up for that, but we did not test it. It may still be right for a very small job, such as rewriting one clue.
 - **A smaller memory for nod**, to stay under 100,000 tokens. It looked like an easy 57 percent. But nod's instructions and tools take about 50,000 tokens alone, so it would shorten its memory every few steps, pay for each summary and empty the cache. With the cache a long call costs under a cent.
 
 ## What we know, expect and do not know
@@ -62,7 +64,7 @@ The bridge adds three marks to each Claude request: after the tools, after the i
 **Unknown**
 - How much nod changes between two calls, which decides how much is really read from the cache
 - Whether 58 cents is typical: it comes from three playable cases on one morning
-- Where the calls that belong to no order come from. Some were test cases
+- Where the calls that belong to no order come from. Some were test cases. They cost $0.85. If some of them were work on these cases, 58 cents is too low
 
 > **Result with a real case: not measured yet.** Add the cost, the cached share and the number of drafts here.
 

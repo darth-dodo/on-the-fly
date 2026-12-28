@@ -1,6 +1,6 @@
 # The game needs no packages to run
 
-The server uses only Python's standard library and the page is plain JavaScript without a build step. So there is nothing to install or update on the Sprite.
+The server uses only Python's standard library and the page is plain JavaScript without a build step. So there are no packages to install or update on the Sprite. Making pictures does need one program there, ffmpeg.
 
 **Consequences:** `package.json` and `pyproject.toml` hold tools for checking only. No issue compares this with a framework.
 

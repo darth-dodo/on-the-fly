@@ -4,7 +4,7 @@ One nod writes up to three cases side by side and ten more wait. A deploy restar
 
 **Considered options**
 - One case at a time: this was the first version, and one long order blocked everybody.
-- Pausing orders and waiting until nod is done (#14): replaced by this, because a busy day would hold a deploy back.
+- Pausing orders and waiting until nod is done ([#14](https://github.com/darth-dodo/on-the-fly/issues/14)): replaced by this, because a busy day would hold a deploy back.
 - A second copy of nod: not needed, since nod can work on several tasks.
 
 **Consequences:** a change to `scripts/nod_gateway.py` is the exception. It restarts nod's connection to the AI and can interrupt a case.

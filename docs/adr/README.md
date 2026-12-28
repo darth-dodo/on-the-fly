@@ -2,9 +2,9 @@
 
 Why the game is built like this. Each file is one decision that is hard to undo, surprising without its story, and had a real alternative. How things work today is in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
-Numbers 1 to 17 were written afterwards, on 28 December 2026, from issues, pull requests and commits. Where no reason is on record, they say so.
+Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull requests and commits. Where no reason is on record, they say so.
 
-**A new one:** take the next number and write a title, one to three sentences on what and why, and what lost, if that helps the next reader. When a decision is replaced, keep the file and say what replaced it.
+**A new one:** take the next number and write a title, one to three sentences on what and why, and what lost, if that helps the next reader. While it is not live, a status line comes first. When a decision is replaced, keep the file and say what replaced it.
 
 - [0001](0001-no-runtime-packages.md) The game needs no packages to run
 - [0002](0002-nobody-marks-their-own-work.md) Nobody marks their own work
@@ -17,9 +17,8 @@ Numbers 1 to 17 were written afterwards, on 28 December 2026, from issues, pull 
 - [0009](0009-ordered-cases-are-private.md) Every ordered case is private, and publishing is our own step
 - [0010](0010-fixed-choices.md) Visitors choose from fixed lists and type nothing
 - [0011](0011-count-without-tracking.md) We count plays and know nothing about players
-- [0012](0012-race-the-buyer.md) A race against the buyer instead of a hard deadline
+- [0012](0012-race-the-buyer.md) A race against the buyer instead of a shorter deadline
 - [0013](0013-own-domain-through-a-worker.md) Our own domain goes through a small Cloudflare Worker
 - [0014](0014-browsers-never-keep-a-page.md) Browsers never store a page, and scripts carry their version
-- [0015](0015-facts-on-the-board.md) Clues rest on facts the player can see
-- [0016](0016-a-route-that-fits-nothing.md) A wrong route that fits no clue does not sink a finished case
-- [0017](0017-small-model-with-a-cache.md) nod keeps its small model, and our bridge turns on the cache
+- [0015](0015-facts-on-the-board.md) Clues rest on facts the player can see (**not live yet**)
+- [0016](0016-small-model-with-a-cache.md) nod keeps its small model, and our bridge turns on the cache

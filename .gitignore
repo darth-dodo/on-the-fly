@@ -18,6 +18,7 @@ game/cases/cases.db*
 game/cases/attempts.db*
 .venv/
 .pytest_cache/
+.coverage
 .ruff_cache/
 game/commit.txt
 # Local state of the Cloudflare tool

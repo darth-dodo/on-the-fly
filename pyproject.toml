@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 dev = [
     "actionlint-py==1.7.12.25",
     "bandit==1.9.4",
+    "coverage==7.18.1",
     "mypy==2.5.0",
     "pytest>=8",
     "pytest-bdd==9.0.1",
@@ -64,6 +65,14 @@ disable_error_code = ["arg-type"]
 
 [tool.bandit]
 skips = ["B310"] # the addresses that are opened come from settings, never from visitors
+
+[tool.coverage.run]
+branch = true
+source = ["game", "scripts"]
+
+[tool.coverage.report]
+fail_under = 88 # for everything together. The behaviour scenarios run the server on its own and do not count
+skip_covered = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

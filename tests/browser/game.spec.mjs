@@ -1327,7 +1327,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Cities Berlin Mumbai"]);
+    "All places", "Worldwide", "Continents Europe", "Cities Berlin Mumbai"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
@@ -1381,15 +1381,16 @@ test("all mysteries can be sorted, together with search and filters, and the ord
   const oldest = ["The Ember Tortoise", "The Case of the Starlight Lamp", "The Case of the Glass Astrolabe", TITLE, "The Case of the Silent Nightingale"];
   const order = async () => {
     const now = await titles.allTextContents();
-    return now.filter((title) => [...liars, ...honest, ...oldest].includes(title)); // a new case in the repo does not break this
+    return now.filter((title) => [...liars, ...honest, ...oldest].includes(title)); // a new case in the repo only matters when it is the newest of its place
   };
 
-  await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Easiest first"]); // the plays are not known yet
-  await expect(sort).toHaveValue("new");
-  const fresh = [liars[1], ...honest, ...oldest, liars[0]];
+  await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]); // the plays are not known yet
+  await expect(sort).toHaveValue("everywhere");
+  const [world, mumbai, ...berlin] = honest;
+  const fresh = [world, liars[1], mumbai, ...berlin, ...oldest, liars[0]]; // the Sextant is the one from Europe, and the solved one is last
   expect(await order()).toEqual(fresh);
   answer();
-  await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Most played", "Easiest first"]);
+  await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Most played", "Easiest first"]);
   expect(await order()).toEqual(fresh); // nothing jumps
 
   await sort.focus();
@@ -1419,6 +1420,40 @@ test("all mysteries can be sorted, together with search and filters, and the ord
   expect((await order())[0]).toBe(TITLE);
 });
 
+test("all mysteries starts with one unsolved case from everywhere, also under a search or a filter", async ({ page }) => {
+  // Oldest first: the default order has to turn all of this around
+  const places = ["berlin", "mumbai", "south-america", "oceania", "north-america", "europe", "asia", "africa", "world"];
+  await page.route("**/api/cases", async (route) => {
+    const cases = await (await route.fetch()).json();
+    const make = (place, title, made) => {
+      const like = { berlin: "The Pneumatic Owl Affair", mumbai: "The Lamplight Harmonium" }[place] || "The Velvet Metronome";
+      return { ...cases.find((one) => one.title === like), id: title, title, made, order: { place, who: "public" } };
+    };
+    return route.fulfill({ json: [
+      ...places.map((place, at) => make(place, "old " + place, at + 1)),
+      ...places.map((place, at) => make(place, "new " + place, at + 101)),
+      make("asia", "solved asia", 201), make("africa", "newest africa", 202),
+    ] });
+  });
+  await page.addInitScript(() => localStorage.setItem("ranks", '{"solved asia":2}'));
+  await page.goto("/mysteries");
+  const { search, where, sort, titles } = filters(page);
+  const start = ["new world", "newest africa", "new asia", "new europe", "new north-america", "new oceania", "new south-america", "new mumbai", "new berlin"];
+  const rest = ["new africa", ...places.map((place) => "old " + place).reverse()];
+  await expect(titles).toHaveText([...start, ...rest, TITLE, "The Case of the Silent Nightingale", "solved asia"]);
+
+  await search.fill("new");
+  await expect(titles).toHaveText([...start, "new africa"]);
+  await search.fill("");
+  await where.selectOption("Asia");
+  await expect(titles).toHaveText(["new asia", "old asia", "solved asia"]);
+  await where.selectOption("All places");
+  await sort.selectOption("Newest");
+  await expect(titles.first()).toHaveText("newest africa");
+  await sort.selectOption("A bit of everywhere");
+  await expect(titles.nth(8)).toHaveText("new berlin");
+});
+
 for (const [what, answer] of [["fails", { body: "no answer" }], ["knows no plays", { json: [] }]]) {
   test(`without "Most played" the list is sorted all the same, when the server ${what}`, async ({ page }) => {
     await page.route("**/api/most-played", (route) => route.fulfill(answer));
@@ -1428,7 +1463,7 @@ for (const [what, answer] of [["fails", { body: "no answer" }], ["knows no plays
     const { sort, titles } = filters(page);
     await sort.selectOption("Easiest first");
     await expect(titles.last()).toHaveText("The Tidewater Sextant");
-    await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Easiest first"]);
+    await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]);
   });
 }
 
@@ -1489,7 +1524,7 @@ test("a list as short as one row has no filters", async ({ page }) => {
 test("the offline game can be searched", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html#mysteries", import.meta.url).href);
   const { search, sort, titles } = filters(page);
-  await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Easiest first"]); // no server counts plays here
+  await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]); // no server counts plays here
   await sort.selectOption("Easiest first");
   await expect(titles.last()).toHaveText("The Tidewater Sextant");
   await search.fill("krakow");

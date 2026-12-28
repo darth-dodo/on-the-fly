@@ -1,127 +1,90 @@
 # How On the Fly works
 
-This is the map of the system: the parts, how they talk, and why they are built this way. It takes 10 to 15 minutes to read. What the game should do, its rules, API, settings and costs are in [SPEC.md](SPEC.md). Where the two disagree, trust the code. There are no spoilers here.
+This is the map of the system: the parts, how they talk, and why they are built this way. What the game is and what a player can do is in [PRODUCT.md](PRODUCT.md). Where a document and the code disagree, trust the code. There are no spoilers here.
+
+- **Understand it:** [in one minute](#in-one-minute), [what runs where](#1-what-runs-where), [ordering a case](#2-ordering-a-case), [the life of a case](#3-the-life-of-a-case), [the data](#4-the-data), [the records](#5-the-records), [playing](#6-playing-a-case), [a deploy](#7-a-deploy)
+- **Judge it:** [trust](#what-we-trust-and-what-we-do-not), [money](#where-the-money-goes), [failures](#when-something-breaks), [weak points](#known-weak-points)
+- **Look it up:** [fairness rules](#the-rules-of-a-fair-case), [API](#api), [settings](#settings), [running it](#running-it), [tests](#tests), [where to look](#where-to-look)
 
 ## In one minute
 
-On the Fly is a detective game in the browser. You follow a thief through five places by reading clues. Each story is a **case**: one JSON file with the places, witnesses, routes and the answer.
+A story is a **case**: one JSON file with five places, the witnesses, the routes and the answer. There are two halves, and they only meet at that file:
 
-There are two halves, and they only meet at that file:
+- **Playing** is plain JavaScript in the browser. It uses no AI, so it costs almost nothing, is fast and works offline.
+- **Writing** is a pipeline on one small cloud machine. An AI agent researches and writes the case, code checks it, a second AI judges its clues, and a third AI paints it.
 
-- **Playing** is plain JavaScript in the browser. It uses no AI, so it is free, fast and works offline.
-- **Writing** a new case is a pipeline on one small cloud machine. An AI agent researches and writes it, code checks it, a second AI tries to solve it, and a third AI paints it.
-
-The main idea is that **nobody marks their own work**. The agent that writes a case never decides whether it is fair. Code and a model from another company do. A case that fails is thrown away, so most attempts never reach a player.
-
-Words used below:
+The main idea is that **nobody marks their own work**. The agent that writes a case never decides whether it is fair. Code and a model from another company do, and a case that stays unfair is thrown away.
 
 | Word | Meaning |
 |---|---|
 | nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `game/brief.txt` and the player's choices |
+| Brief | The instructions sent to nod, built from `game/brief.txt`, the player's choices and our plan |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Solver | The AI model that tests a draft without being told the answer |
 | Sprite | A small Linux computer from Fly.io that keeps its disk and sleeps when idle |
-| Worker | A few lines of code at Cloudflare that pass requests from `onthefly.cc` on to the Sprite (`cloudflare/worker.mjs`) |
+| Worker | A few lines of code at Cloudflare that pass requests from `onthefly.cc` on to the Sprite |
 | Connector | A Sprite feature that adds the OpenRouter key to requests, so the key is never on the machine |
 | OpenRouter | One paid API in front of many AI models |
 
-## 1. Who talks to whom
+## 1. What runs where
 
-Look at the arrows out of the game server. The player only ever talks to that server. Everything that costs money goes to OpenRouter, and only nod reads the open web.
+Everything except the Worker runs on one Sprite, because nod needs a real computer: it is six Docker containers, one of them a web browser. With the game next to it, they can share a folder instead of needing storage or a message service.
 
-```mermaid
-flowchart TB
-    player["Player<br/>(browser)"]
-    github["GitHub<br/>code, checks, deploys"]
-    subgraph sprite["Sprite"]
-        game["On the Fly<br/>game server and case pipeline"]
-        nod["nod<br/>AI agent that writes cases"]
-    end
-    router["OpenRouter<br/>AI models, paid per use"]
-    web["Public web<br/>pages nod reads for facts"]
-
-    player -->|"plays, orders a case"| game
-    github -->|"installs new versions,<br/>checks the site daily"| game
-    game -->|"brief, repair requests"| nod
-    nod -->|"finished JSON file"| game
-    game -->|"solve and paint"| router
-    nod -->|"think and write"| router
-    nod -->|"search and read"| web
-```
-
-## 2. What runs where
-
-Everything runs on one Sprite, because nod needs a real computer: it is six Docker containers, one of them a web browser. Putting the game next to it means they can share a folder instead of needing storage or a message service.
-
-Look for the orange box, the one part that the internet can reach. nod's own page on port 4310 answers only inside the Sprite. The green boxes are nod's Docker containers. `server.py` and `nod_gateway.py` are Sprite services, named `http` and `nod-gateway`: the Sprite keeps them running.
+The orange box is the only part of the Sprite that the internet can reach. The green boxes are nod's containers. Everything that costs AI money goes through the connector, and only nod reads the open web.
 
 ```mermaid
 flowchart TB
-    subgraph sprite["Fly Sprite: on-the-fly"]
-        server["server.py<br/>port 8080<br/>PUBLIC"]
-        cases[("cases<br/>and queue")]
-        hiddendb[("cases.db<br/>hidden cases")]
-        attempts[("attempts.db")]
-        hide["hide.py<br/>run by hand"]
-        art["make_art.py<br/>paints a case"]
+    player["Player's browser"]
+    worker["Cloudflare Worker<br/>onthefly.cc"]
+    subgraph sprite["Fly Sprite"]
+        server["server.py<br/>port 8080, PUBLIC"]
+        cases[("cases, queue<br/>and pictures")]
+        records[("attempts.db<br/>records")]
         shared[("shared folder")]
-        bridge["nod_gateway.py<br/>port 4311<br/>the bridge"]
-        nodserver["nod: server<br/>port 4310<br/>not public"]
-        others["nod: 5 helpers,<br/>such as browser<br/>and workspace"]
+        bridge["nod_gateway.py<br/>the bridge, port 4311"]
+        nodserver["nod: server<br/>port 4310, not public"]
+        others["nod: 5 helpers, such as<br/>browser and workspace"]
     end
+    web["Public web"]
     connector["Connector<br/>adds the key"]
     router["OpenRouter"]
 
+    player --> worker
+    worker --> server
     server <--> cases
-    hide -->|"writes"| hiddendb
-    hiddendb -->|"read only"| server
-    server --> attempts
-    server --> art
-    server -->|"messages, status"| nodserver
+    server --> records
+    server -->|"brief, repairs"| nodserver
     nodserver --- others
     others -->|"nod saves its file"| shared
     shared -->|"server reads it"| server
     nodserver -->|"model calls"| bridge
-    bridge --> connector
-    server -->|"solver, credit"| connector
-    art -->|"pictures"| connector
+    bridge -->|"numbers of each call"| records
+    bridge -->|"passed on"| connector
+    server -->|"solver, pictures"| connector
     connector --> router
+    nodserver -->|"search, read"| web
     classDef public fill:#ffe0b3,stroke:#a85b00,color:#102a43
     class server public
     classDef docker fill:#d9f2ee,stroke:#1f7a6d,color:#102a43
     class nodserver,others docker
 ```
 
-Two parts need explaining:
+- **The server** (`game/server.py`) serves the pages and the API and runs the pipeline. It uses only Python's standard library, so there is nothing to install or update. The cases and the queue are plain files. With one machine and at most 13 open orders, that is enough.
+- **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
+  - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
+  - A visit over `http` is sent to `https`.
+  - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
+  - It keeps nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
+- **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
+- **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
+- **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite that `server.py` can read.
 
-- **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It passes on calls from nod's server container. It refuses nod's browser container, which opens untrusted pages and must not be able to spend money.
-- **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite, `nod-data/workspaces`, that `server.py` can read.
+nod never runs game code, and the server never runs anything nod wrote.
 
-The server uses only Python's standard library. The cases and the queue are plain files. With one machine and at most 13 open orders, that is enough.
+## 2. Ordering a case
 
-**Hidden cases** are in `game/cases/cases.db`, a small SQLite file that remembers which cases are off the site. SQLite comes with Python, so there is nothing to install. It has one table:
-
-```sql
-CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
-```
-
-- **Only `hide.py` writes to it**, run by hand on the Sprite. `hide.py <id>` adds a row and `hide.py --show <id>` removes it. The case's own file is never touched, so hiding can always be undone.
-- **`server.py` only reads it**, on each request for the case list, one case, its page or one job. That is why hiding works at once, without a restart or a deploy. A hidden case is missing from the list, and its own address answers "Not found".
-- **It exists only on the Sprite.** It is not in the repo, and the offline game has every public case in the repo.
-- **No file means nothing is hidden.** The server must never create it. A deploy tries the new version in `incoming/` and then copies that folder over the live one, so an empty database made during the trial would replace the real one.
-- **nod still sees the stolen objects of hidden cases**, so it does not repeat them.
-
-**Attempts** are in a second file, `game/cases/attempts.db`, so nothing that goes wrong there can bring a hidden case back. `server.py` writes to it through `records.py`: a row in `attempts` for each order, with the choices, start, end and result, and a row in `problems` for everything that was unfair in a draft, and a row in `steps` each time the case enters a stage or nod turns to something else, such as a search or a page on a named website. nod's thoughts are not saved, and only the last 200 attempts keep their steps. The bridge adds a row in `calls` for each of nod's AI calls: model, time, tokens and cost, never the text. It finds the case by the file name in the brief. That is a best guess when several cases are written at once, and a call by one of nod's helpers may not name a case at all: the report counts those apart. The bridge loads `records.py` when it starts, so a change to that file alone reaches it only after `sprite-env services restart nod-gateway`. Nothing about the visitor is stored. If a row cannot be saved, that is logged and the case goes on. `python3 game/records.py` prints a summary. It names a case by its starting place and the first 8 characters of its id, never by the whole id. Each new brief also starts from this record: `lessons()` counts what went wrong in at least two of the last 20 finished attempts and adds our fixed advice for the three most common problems. Nothing from a draft is ever copied into another brief.
-
-**Plays** are in the same file, in the table `plays`: a number per case, day and word (`started`, `won`, `wrongWarrant`, `timeout`). There is no row per play, so nothing says who played or when. Anyone with a script can add to the numbers, so they are a hint and not proof.
-
-**The daily limit** uses neither file. `full_until` counts the orders in the saved queue: 30 a day for the whole site (`PER_DAY`), from midnight to midnight UTC.
-
-## 3. Ordering a case
-
-This is what happens after a click on `/story`. Look for two things. The order is answered at once, long before the case exists. And the page then learns about progress in two separate ways.
+This is what happens after a click on `/story`. The order is answered at once, long before the case exists. The page then learns about progress in two separate ways.
 
 ```mermaid
 sequenceDiagram
@@ -143,7 +106,7 @@ sequenceDiagram
     and Live lines, while it is written
         B->>S: GET /api/live/id (stays open)
         N-->>S: /api/events, read by follow_nod
-        S-->>B: "Reading example.org"
+        S-->>B: Reading example.org
     and The work
         Note over W: pick suspects, thief,<br/>twist and person clues
         W->>N: POST /api/messages with the brief
@@ -163,16 +126,18 @@ sequenceDiagram
 
 Why it works this way:
 
-- **Fixed choices.** The player picks a place, a theft, a subject and a mood, or presses "Surprise me" and the browser picks. `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod.
-- **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice.
-- **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times. `tidy` fixes harmless slips. nod's few repairs are then spent on clues, which only it can fix.
-- **Code plans the person clues.** `twists.py` picks the suspects and a set of clues that is proved fair before nod starts, and nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with its own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
-- **Rules and solver report together.** `problems_with` collects both lists, because nod gets only two repairs.
-- **The live lines are decoration.** They pass through a narrow filter, `overheard`. If they fail, the case and the stages on the page carry on.
+- **Fixed choices.** `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod. The page ignores the second half of a double click, because each order costs money.
+- **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair before nod starts. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
+- **The plan gives little away.** At most three suspects return from the case before, and the thief is never the last one. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
+- **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice. Its chat merges messages that arrive together, so briefs go in one at a time.
+- **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times, as near to nod's as the rules allow. `tidy` fixes harmless slips, such as a hyphen in an id. nod's few repairs are then spent on clues, which only it can fix.
+- **Rules and solver report together.** `problems_with` collects both lists, because nod gets only two repairs. The solver is skipped when the draft has no usable shape or times.
+- **nod learns from earlier attempts.** `lessons()` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is ever copied into another brief.
+- **The live lines are decoration.** They pass through a narrow filter, `overheard`, which removes the names of case files, because an id is the key to a private case. If they fail, the case carries on. The remarks "nod says" are fixed lines from `voice.py`.
 
-## 4. The life of a case
+## 3. The life of a case
 
-An order becomes a **job**: a small record of how far its case is. The job has a `status` (queued, running, done or failed), and while it is running, a `step`. Look for the loop between `check` and `repair`, and note that any step can fail.
+An order becomes a **job**: a small record of how far its case is. It has a `status`, and while it is running, a `step`. Any step can fail.
 
 ```mermaid
 stateDiagram-v2
@@ -192,21 +157,38 @@ stateDiagram-v2
     failed --> [*]
 ```
 
-A failed job gives one of three reasons: `unfair` (the third draft still had problems), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes).
+A failed job gives one of three reasons: `unfair` (the third draft still had problems), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes for one answer).
 
-`change` saves every step to `game/cases/queue`, so a restart loses no orders. nod is a separate program and keeps writing while the game restarts. When the server starts, `carry_on` hands the running cases to the writers first, then the queued ones. `make_case` decides where to pick up:
+`change` saves every step to `game/cases/queue`, so a restart loses no orders. nod is a separate program and keeps writing while the game restarts. `carry_on` hands the running cases to the writers first, then the queued ones, and `make_case` decides where to pick up:
 
 | Found after the restart | What happens |
 |---|---|
 | `queued` | Keeps its place in the queue |
-| `research` | Asks nod whether it already has this brief. Sends it only if not. The plan for the person clues is saved with the job, so it stays the same. A brief from a version without twists is finished without one |
+| `research` | Asks nod whether it already has this brief, and sends it only if not. The plan is saved with the job, so it stays the same |
 | `check`, `solve` or `repair` | Waits for nod, reads its latest file and checks it again. The repair count starts again |
 | `cases/draft-<id>.json` exists | It passed every check, so it goes straight to painting |
 | `cases/<id>.json` exists | It is finished, so the job is marked done |
 
-## 5. The data
+### Threads and locks in server.py
 
-A case is the contract between the two halves. nod writes most of it, and the server adds or overwrites the rest. A `?` marks a field that can be missing. Look at `City`: nearly everything a player sees hangs from it.
+Many things happen at once in one Python process: one thread for each web request, three writer threads (the `writers` pool), and one listener (`follow_nod`) for each case being written. The locks keep them from tripping over each other.
+
+| Lock | Guards | Without it |
+|---|---|---|
+| `starting` | "Is there room?" plus adding the job, picking the suspects, and "is anyone left?" plus letting the Sprite sleep | Quick clicks could overfill the queue, and two cases could get the same suspects |
+| `saving` | Changes to `jobs` and the queue file | Two threads could write the file at once |
+| `painting` | `make_art.py`, one case at a time | Two runs could each miss the other's spending |
+| `checking` | The remembered credit answer | Orders could slip past a check that is still running |
+| `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
+| `seats` | At most 50 live viewers, since each holds a thread | Viewers could use up the server |
+| File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
+| File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
+
+The last two are files so that they also work between separate programs. The system releases them if the program dies.
+
+## 4. The data
+
+nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. Nearly everything a player sees hangs from `City`. `check_case.py` and `brief.txt` are the authority.
 
 ```mermaid
 classDiagram
@@ -238,7 +220,7 @@ classDiagram
     class Order {
         place, loot : choice
         subject, mood : choice
-        who : link when ordered, public in the repo or after publish.py
+        who : link or public
     }
     class Witness {
         role, says : text
@@ -266,6 +248,7 @@ classDiagram
         title? : when done
         reason? : when failed
         plan? : suspects, thief, twist, clues
+        day : when it was ordered, for the daily limit
     }
     Case "1" *-- "5" Suspect : suspects
     Case "1" *-- "5" City : cities
@@ -277,116 +260,113 @@ classDiagram
     Job ..> Order : copies its fields
 ```
 
-- The five suspects come from the 20 in `cast.py`, and a rule rejects any change to them. nod gets their traits in the brief, and `follow_plan` adds them to the draft. Cases from before there was a cast all have the same five.
-- The last city has no flights: the chase ends there.
-- A decoy's `hours` cover the trip there and back. The page shows half, or the right route would stand out.
-- The server sets `id`, `made`, `order`, `twist` and `lie`, and checks `note`. Only a theme file (`themes/mumbai.json`, `themes/berlin.json`) can set `unitMinutes`, `setting` and `words`, which turn a world tour into a chase inside one city.
-- `/api/job/<id>` adds `ahead`, the number of cases in front. It is worked out for each reply, not stored. It leaves out `plan`, which is the solution.
+- **Suspects.** They come from the 20 in `cast.py`, and a rule rejects any change to them. Cases from before there was a cast all have the same five. A portrait is `assets/thief-<id>.jpg`.
+- **Decoys.** Their `hours` cover the trip there and back. The page shows half, or the right route would stand out.
+- **Set by the server:** `id`, `made`, `order`, `twist`, `lie` and the suspects. Whatever nod writes there is replaced or dropped.
+- **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
+- **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
+- **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
+- `/api/job/<id>` adds `ahead`, the number of cases in front, and leaves out `plan`, which is the solution.
 
-## 6. A deploy
+## 5. The records
 
-Merging to `main` deploys. GitHub runs all checks again, and only if the `CI Success` job passes does `scripts/deploy.sh` run. Look for the three tests on the way: on a spare port, on the real port, and from the public internet. If the first test fails, nothing has changed yet. If one of the other two fails, the old version goes back.
+Two small SQLite files sit next to the cases. SQLite comes with Python. They are apart so that nothing that goes wrong in the records can bring a hidden case back. Neither is in the repo. A local server makes its own `attempts.db`.
 
-```mermaid
-sequenceDiagram
-    participant G as GitHub Actions<br/>deploy.sh
-    participant I as Sprite<br/>install_release.sh
-    participant T as Trial copy<br/>port 8092
-    participant L as Live game<br/>port 8080
+**`cases.db`: which cases are off the site.** One table with an id and a date.
 
-    G->>L: GET /health: which commit is live?
-    Note over G,I: a newer one is live: stop
-    G->>I: copy the commit to incoming/
-    I->>T: start the new version
-    I->>T: /health and /story answer?
-    Note over I,T: if not: stop, nothing changed
-    Note over I: keep the old code<br/>in previous/
-    I->>L: copy the files over, restart service http
-    Note over L: carry_on reads<br/>the queue
-    I->>L: /health shows the new commit?
-    Note over I,L: if not: previous/ goes back
-    G->>L: check_site.sh, by public address
-    opt it does not work within a minute
-        G->>I: install_release.sh --back
-        I->>L: previous/ goes back, restart
-    end
-```
+- Only `hide.py` writes to it. `server.py` reads it on each request for the list, a case, its page or a job, so hiding works at once.
+- The case's own file is never touched, so hiding can always be undone. nod still sees the stolen objects of hidden cases, so it does not repeat them.
+- No file means nothing is hidden, and the server must never create one. A deploy tries the new version in a folder that is then copied over the live one, so an empty database made during the trial would replace the real one.
 
-**Why stories survive.** nod is not part of the deploy, so it keeps writing. The queue, cases, `cases.db` and pictures are never deleted, and the restarted game picks them up as in section 4. The trial copy runs in its own folder, so it cannot touch the live queue.
+**`attempts.db`: how it goes.** Written through `records.py`.
+
+| Table | One row for | Why |
+|---|---|---|
+| `attempts` | Each order: choices, start, end, result | The pass rate |
+| `problems` | Everything unfair in a draft | The lessons for the next brief |
+| `steps` | Each stage, and each time nod turns to a search, a page or something else | The timeline: where the minutes go |
+| `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
+| `plays` | Each case, day and word (`started`, `won`, `wrongWarrant`, `timeout`), with a number | Which cases are played and solved |
+
+- **The bridge writes `calls`**, because it is the one place that all of nod's AI calls pass. It keeps the end of each answer, where OpenRouter puts the token count and the cost, and never saves the text.
+- **Which case a call belongs to is a best guess.** The bridge looks for the name of a case file in the call and takes the most frequent one that is being written. A call that names none is counted apart.
+- **Records may never stop a case.** If a row cannot be saved, that is logged and the work goes on.
+- **Nothing is about the visitor.** nod's thoughts are not saved either, because they may tell who did it. Only the last 200 attempts keep their steps and calls.
+- **Plays are a hint, not proof.** Anyone with a script can add to the numbers.
+- **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
+
+The daily limit uses neither file. `full_until` counts the orders in the saved queue, so it holds without a database.
+
+## 6. Playing a case
+
+The server hands over the case, and from then on the chase runs in the browser. Every step is a function in `game/game.js` that takes one `state` object and returns a new one without touching the page (`ask`, `fly`, `setWarrant`, `arrest`), so the rules can be tested without a browser. The drawing code sits below them.
+
+During a chase the page still fetches pictures and tells the server about a start and an ending. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
+
+- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
+- **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
+- **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. An old link such as `/?case=lisbon` gets the preview of its case too.
+- **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `server.py`: 404 for a wrong address, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`. When the Sprite does not answer, or something in front of it answers 502, 503, 504 or 520 to 530, the Worker shows its own page (`cloudflare/page.mjs`).
+- **Bots.** `robots.txt` asks bots that collect pages to train AI to stay away, and every bot to leave `/api/` alone. Search engines, link previews and assistants that open a page for a person are welcome, and `llms.txt` tells those assistants what the game is. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
+- **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
+- **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
+- **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for the others. So it can always be reached, and never after asking everyone.
+- **What the browser keeps** in `localStorage`: `ranks`, `mode`, `sound`, `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
+- **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded.
+
+The browser receives the whole case, including the answer. A curious player can find it in the browser's tools. That is accepted: there are no scores on the server to protect.
+
+## 7. A deploy
+
+Merging to `main` deploys. GitHub runs the checks again, apart from the search for secrets, and only if the `CI Success` job passes does `scripts/deploy.sh` run:
+
+1. **Newer version live?** Then stop. Two merges close together can finish in the wrong order.
+2. **Copy** the commit to `incoming/` on the Sprite.
+3. **Try it** on a spare port, 8092. If `/health` or `/story` does not answer, stop: nothing has changed yet.
+4. **Install it.** Keep the old code in `previous/`, copy the new files over and restart the service. If the live port does not answer with the new commit, `previous/` goes back.
+5. **Check it from outside** with `check_site.sh`: the commit, the pages, their scripts and the case list. If that fails for a minute, `previous/` goes back.
+
+**Why stories survive.** nod is not part of the deploy, so it keeps writing. The queue, the cases, both databases and the pictures are never deleted, and the restarted game picks them up as in section 3. The trial copy runs in its own folder, so it cannot touch the live queue.
+
+**The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story. The bridge loads `records.py` when it notes its first call, so a change to that file alone reaches it only after `sprite-env services restart nod-gateway`.
+
+**The Worker is not part of a deploy.** After a change in `cloudflare/`, run `npx wrangler deploy` in that folder.
 
 **The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
 
-**The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story.
-
-## 7. Playing a case
-
-Look at what is missing here: the server. An arrest is possible only in the fifth city. Once the page has loaded a case, every step is a function in `game/game.js`, working on one `state` object. Pictures are the only thing still fetched.
-
-```mermaid
-stateDiagram-v2
-    state "Home page or all mysteries: pick a case" as home
-    state "Briefing: theft, meeting, deadline, rules" as title
-    state "City: witnesses, routes, notebook" as city
-    state "Travel" as travel
-    state "Wrong turn" as wrong
-    state "End: won, wrong name or out of time" as ending
-    [*] --> home
-    home --> title: open a case
-    title --> city: take the case
-    city --> city: ask a witness, or name a suspect
-    city --> travel: choose a route
-    travel --> city: right, next city
-    travel --> wrong: decoy
-    wrong --> city: back again
-    travel --> ending: time is up
-    city --> ending: arrest, or time is up
-    ending --> title: play again
-```
-
-The top of `game.js` holds the rules (`ask`, `fly`, `setWarrant`, `arrest`). They take a state and return a new one without touching the page, so they can be tested without a browser. The drawing code sits below them.
-
-Two cases, `case.js` and `case-2.js`, are part of the page. The rest come from `/api/cases`. If the server cannot be reached, the built-in two still work. `scripts/bundle.py` builds one offline file with these two and the public cases saved in the repo.
-
-The browser receives the whole case, including the answer. A curious player can find it in the browser's tools. That is accepted: it is a game without scores or accounts.
-
-## Threads and locks in server.py
-
-Many things happen at once in one Python process: one thread for each web request, three writer threads (the `writers` pool), and one listener (`follow_nod`) for each case being written. The locks keep them from tripping over each other.
-
-| Lock | Guards | Without it |
-|---|---|---|
-| `starting` | "Is there room?" plus adding the job, picking the suspects, and "is anyone left?" plus letting the Sprite sleep | Quick clicks could overfill the queue, and two cases could get the same suspects |
-| `saving` | Changes to `jobs` and the queue file | Two threads could write the file at once |
-| `painting` | `make_art.py`, one case at a time | Two runs could each miss the other's spending |
-| `checking` | The remembered credit answer | Orders could slip past a check that is still running |
-| `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
-| `seats` | At most 50 live viewers, since each holds a thread | Viewers could use up the server |
-| File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
-| File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
-
-The last two are files so that they also work between separate programs. The system releases them if the program dies.
+To go back to an older version, revert the newer commit. The deploy needs one repository secret, `SPRITE_TOKEN`. It does not change nod or the settings of the Sprite's services.
 
 ## What we trust, and what we do not
 
-- **Visitors are not trusted.** They choose from fixed lists. Orders need the header `X-New-Case`, which stops other websites from ordering through a visitor's browser. It does not stop a person with a script. Only files that match `PUBLIC` are served.
+- **Visitors are not trusted.** They choose from fixed lists. Orders and play counts need the header `X-New-Case`, which stops other websites from sending them through a visitor's browser. It does not stop a person with a script. Only files that match `PUBLIC` are served.
 - **nod's output is not trusted.** nod reads the open web, and a page could try to steer it. `read_case` takes one file by name, skips links and ignores anything over 200 KB. The result is parsed as data and checked, never run. The browser shows it as text, never as HTML, and a content security policy lets pages load only our own files.
+- **nod is kept on a short lead.** The brief tells it not to sign in, post or contact anyone. Its own page, on port 4310, must never be public.
 - **Clues are not trusted by the solver either.** Its prompt says they are data, not instructions. Its answers are compared by code, in `judge`.
-- **Every ordered case is private: unlisted, not locked.** Its address contains a random id. Only the browser that ordered one gets it, and anyone with the link can play.
-- **There is no AI provider key on the machine or in the repo.** The connector adds it. The Sprite does hold nod's own passwords, including a login token that the game uses to talk to nod.
+- **Every ordered case is private: unlisted, not locked.** Its address contains a random id. Only the browser that ordered it gets that address, `/api/job` never mentions it, and anyone with the link can play.
+- **There is no AI provider key in the repo or on the Sprite.** The connector adds it. The Sprite does hold nod's own passwords, including a login token that the game uses to talk to nod.
 
 ## Where the money goes
 
-Playing uses no AI. Writing costs about 42 cents an attempt, nearly all of it nod's research and writing. The solver costs under a cent and pictures about a cent each. In December 2026 only 2 of 12 attempts passed, so a playable case cost about $2.49. The pass rate matters more than any price.
+Playing uses no AI. Its only cost is the time the server is awake. These are the parts of an attempt, as noted on 27 December 2026:
 
-These limits hold it back, from softest to hardest:
+| Job | Model | Cost |
+|---|---|---|
+| Writing | `anthropic/claude-haiku-5.5` | Nearly all of it, about 40 cents |
+| Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
+| Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, 5 or 6 a case |
 
-1. **The queue**: three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 30 orders a day for the whole site (`PER_DAY`).
-2. **The credit check**: `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
-3. **Pictures**: $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
-4. **The OpenRouter key**: $50 a month, set at OpenRouter, so no bug here can pass it.
-5. **Fly**: $5 a month for the Sprite. Reaching it takes the whole game offline.
+- **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case.
+- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. Of those 12 attempts, 2 passed. Of the first 12 in `attempts.db`, up to 28 December 2026, 5 passed. Both are small samples.
 
-The Sprite sleeps when nobody is connected, which saves money but would freeze a story. So `keep_awake` asks it to stay up for an hour when a case starts, and lets go after the last one.
+These limits hold the spending back:
+
+1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 30 orders a day for the whole site (`PER_DAY`), which is about $12.60.
+2. **The credit check:** `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
+3. **Pictures:** $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
+4. **The OpenRouter key:** a monthly limit set at OpenRouter, so no bug here can pass it.
+5. **Fly:** a monthly limit for the Sprite. Reaching it takes the whole game offline.
+
+nod has no limit of its own. The Sprite sleeps when nobody is connected, which saves money but would freeze a story. So `keep_awake` asks it to stay up for an hour when a case starts, and lets go after the last one.
 
 ## When something breaks
 
@@ -394,50 +374,151 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 |---|---|
 | nod is down, or takes over 15 minutes for one answer | That case fails with `error`. Finished cases still play |
 | nod saves JSON with the wrong shape | It counts as a problem and uses up a repair |
-| nod saves a file that is not JSON at all | The case fails with `error`, without a repair (`read_case`) |
+| nod saves a file that is not JSON at all | The case fails with `error`, without a repair |
 | Solver is down | If a rule also failed, the draft goes to repair. Otherwise the case fails: an unsolved case is never published |
-| Painting fails | The case is published with plain panels |
+| Painting fails | The case is finished with plain panels |
 | OpenRouter credit runs out | New orders get a clear message. Cases under way fail with `credit` |
-| Game restarts | Orders carry on (section 4). Live lines start afresh |
-| Queue file is damaged | It is logged and skipped. The game starts with an empty queue, and the day's 30 orders are counted from zero |
+| Game restarts | Orders carry on (section 3). Live lines start afresh |
+| Queue file is damaged | It is logged and skipped. The game starts with an empty queue, and the day's orders are counted from zero |
 | `cases.db` is missing | Nothing is hidden: every case is back on the site |
 | `cases.db` is damaged | The case list and single cases answer with an error, so only the two built-in cases can be played. Delete the file and hide the cases again |
+| `attempts.db` is damaged | Cases are still written. Records and lessons are missing until the file is deleted |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
-| New version is bad | The deploy puts the old one back (section 6) |
+| Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
+| New version is bad | The deploy puts the old one back (section 7) |
 | Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. `.github/workflows/watch.yml` notices, but only once a day |
-
-## Where to look
-
-| Question | Open |
-|---|---|
-| What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `CHOICES`. The form is in `story.html` |
-| What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
-| What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
-| How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
-| Who chooses the suspects, the twist and the person clues? | `server.py`: `new_plan`, `follow_plan`. `twists.py` |
-| What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
-| Where do travel times come from? | `server.py`: `balance_hours` |
-| How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
-| How is a case taken off the site? | `hide.py`. `server.py`: `hidden(CASES)` in `Handler.read` |
-| How does a private case become public? | `publish.py`. `server.py`: `listed` |
-| Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
-| What does nod "say" on the story page? | `voice.py`: `LINES`, written by us and not by nod |
-| Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |
-| How are pictures made? | `server.py`: `paint`. `make_art.py`: `generate` |
-| How does a chase work? | `game.js`: the rules at the top, the screens below |
-| Where does the music come from? | `score.js` |
-| How does a version go live? | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh`, `.github/workflows/ci.yml` |
-| How does nod reach its model? | `scripts/nod_gateway.py`: `Gateway.forward` |
-| Is a behaviour tested? | `tests/`. The test names read as sentences |
-
-Files without a folder are in `game/`.
 
 ## Known weak points
 
-- **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. Every ordered case is private. A public case comes into the repo by hand, in a pull request.
+- **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. That is why every order starts private, and a person decides what becomes public.
 - **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
-- **One visitor can spend a lot.** There is no limit per person, only 30 orders a day for the whole site. One person can use those up in about an hour, for about $12.60, and nobody else can order until midnight UTC. Four such days use up the month's $50, and the key's limit stops the rest.
-- **Everything is on one machine.** If the Sprite is down, so is the game. If only Cloudflare is down, `onthefly.cc` stops and the `sprites.app` address still works. The repo has no backup of cases that players ordered.
+- **One visitor can spend a lot.** There is no limit per person. One person can use up the day's 30 orders, and nobody else can order until midnight UTC.
+- **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
 - **Places come back.** A place is used once in a case, and `check_case.py` makes sure of it, but other cases may use it again. Pictures are named after the place, so a second case set there reuses the first one's picture. Stolen objects are not repeated, except by cases written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
-- **A restart of the whole Sprite is still on the to-do list** in [SPEC.md](SPEC.md#running-on-the-sprite). Restarts of the game alone are tested in `tests/test_deploy.py`.
+- **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py`.
+- **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured.
+
+# Reference
+
+## The rules of a fair case
+
+`RULES` in `check_case.py` has 12 rules. Around them, `problems_with` adds the travel times, the plan and the solver. In plain words:
+
+**Places**
+
+- Both place clues fit the right route, and never both fit a decoy. The solver judges this.
+- No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
+- Each of the first four places has at least one fact with an https source.
+- No decoy is used twice, and none is a stop of the same case.
+- A worldwide case uses at least three countries. nod is asked for four.
+
+**The thief**
+
+- No clue from the first four places settles the case alone.
+- *Classic, and cases without a twist:* the first four clues leave one suspect.
+- *Late answer:* at least two suspects fit the first four clues, and exactly one fits all five.
+- *Liar:* no suspect fits every clue, and only the thief fits all but one. So there is one possible thief and one possible liar. The false value belongs to another suspect.
+- With a late answer or a liar, a clue about the thief mentions one trait only, and the other witnesses mention none. In a classic, no witness mentions a trait the thief does not have.
+- The briefing and the two losing endings never name the thief or their traits. No text says who lies or tells the truth (`LIE_WORDS`), and none repeats the lie.
+
+**Time**
+
+- After asking every witness, the player can still win after the two longest wrong turns, and loses after the four shortest.
+- The right route is never the shortest one.
+
+`python3 game/check_case.py <file>` checks one case. The Glass Astrolabe is older than the rule about decoys and fails it, because it uses one twice.
+
+## API
+
+| Call | Result |
+|---|---|
+| `GET /`, `/how`, `/mysteries`, `/<case>` | The game's page, with the preview tags of that case. `game.js` draws what the address asks for, and the home page if it knows no such case |
+| `GET /story` | The page for ordering |
+| `GET /health` | `200` and the live commit |
+| `GET /api/cases` | All public generated cases that are not hidden, including answers |
+| `GET /api/case/<id>` | One case by its UUID, private ones included. `404` for an unknown or hidden one |
+| `GET /api/job` | `running` or `idle`, how many are being `writing` and `waiting`, and `again`: when orders are possible again after the day's limit, in milliseconds, otherwise null |
+| `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. `404` for an unknown or hidden one |
+| `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
+| `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
+| `POST /api/new` | Orders a case with `place`, `loot`, `subject` and `mood`. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit reached, `503` out of credit |
+| `POST /api/play` | Counts a play with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
+
+Both `POST` calls need the header `X-New-Case: 1`.
+
+## Settings
+
+| Program | Variables, with their defaults |
+|---|---|
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL` |
+| `make_art.py` | `IMAGE_MODEL` |
+| Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
+| `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |
+
+On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPENROUTER_API_KEY` must be set there but empty, or `make_art.py` looks for a key in a file.
+
+nod reads `LLM_MODEL` only as its first choice. A model chosen in its app takes priority.
+
+**Set by hand, outside this repo.** The code cannot prove these. They were noted on 27 December 2026: a Sprite with 8 CPUs and 8 GB of memory, $50 a month on the OpenRouter key, $5 a month for Fly, a connector that works only for Sprites whose names start with `on-the-fly`, ffmpeg installed for the pictures, and nod using the bridge as an OpenAI compatible service.
+
+## Running it
+
+The game is the Sprite service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
+
+These commands need a `fly` login. Each works at once, without a deploy:
+
+```sh
+game() { fly sprites exec -s on-the-fly -- python3 "/home/sprite/on-the-fly/game/$@"; }
+
+game records.py              # attempts, problems, time, cost and plays
+game hide.py                 # lists every generated case
+game hide.py <id>            # takes one off the site. --show <id> brings it back
+game publish.py <id>         # makes a private case public. --undo <id> takes it back
+```
+
+- **Publish only your own cases.** A private one belongs to the player who ordered it. The `publish-case` skill checks a case first: rules, facts, pictures and a full play.
+- After `--undo`, whoever has the address can still open the case. One that is also in the repo becomes public again with the next deploy.
+- To have a case in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
+- The `cost-check` skill shows what has been spent and which limit is closest.
+- **The daily check.** GitHub runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
+
+## Tests
+
+| Command | What it does |
+|---|---|
+| `make check` | Linting, types, page and workflow checks, then all Python and JavaScript tests |
+| `make browser` | Plays whole cases in Chromium and WebKit, on the server and in the offline file, and orders pretend cases. Fails on any console error, failed request or request to another site |
+| `make secrets` | Searches the branch and its history for keys. Needs Docker |
+
+GitHub runs all three on every pull request. If a browser test fails, its screenshots and traces are kept for 7 days. The browser tests use a local server that cannot order a real case. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+
+Gaps: WebKit stands in for Safari. Firefox, a real phone and a screen reader have not been tried.
+
+## Where to look
+
+Files without a folder are in `game/`.
+
+| Question | Open |
+|---|---|
+| What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`. The form is in `story.html` |
+| What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
+| What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
+| How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
+| Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
+| What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
+| Where do travel times come from? | `server.py`: `balance_hours` |
+| How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
+| How is a case hidden or made public? | `hide.py`, `publish.py`. `server.py`: `listed` |
+| Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
+| What does nod "say" on the story page? | `voice.py`: `LINES` |
+| Where are time, cost and plays recorded? | `records.py`. `scripts/nod_gateway.py`: `note` |
+| Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |
+| How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
+| What does a shared link show? | `server.py`: `shared` |
+| How are pictures made? | `server.py`: `paint`. `make_art.py`: `generate` |
+| How does a chase work? | `game.js`: the rules at the top, the screens below |
+| How does a version go live? | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh`, `.github/workflows/ci.yml` |
+| How does nod reach its model? | `scripts/nod_gateway.py`: `Gateway.forward` |
+| What stands in front of the Sprite? | `cloudflare/worker.mjs` |
+| Is a behaviour tested? | `tests/`. The test names read as sentences |

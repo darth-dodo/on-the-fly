@@ -27,7 +27,7 @@ They change nothing on the site. The first prints every text, for each fact the 
 ## 3. Judge
 
 - **Facts:** each number, name and date must be in the source sentences shown. If they are not, read the saved page in `<folder>`. A fact the page does not support is a stop.
-- **Clues:** each place clue must follow from the facts of that stop, and fit only the right route. Read why each other route is wrong: the reason must rest on a clue the player got.
+- **Clues:** each place clue must follow from the facts of that stop, and fit only the right route. Read why each other route is wrong: the reason must rest on a clue the player got. It must also be true in the world: a city that only seems wrong because the board leaves something out is a stop.
 - **Pictures:** open `<folder>/pictures.jpg`. It has the stops in route order. Say what each one shows before you compare it with the name. A famous building from another city is a stop. So is writing.
 - **Texts:** read them as a stranger. Does each ending fit what just happened? Is anything unkind, or about a real person?
 - **Play:** open the screenshots of the two endings and of one stop. Any line it printed as a problem is a stop. It does not play the "out of time" ending, so read that text.

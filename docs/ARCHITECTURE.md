@@ -456,7 +456,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
   The clues are about questions 1 and 2. Without question 3, only the right route would share something with both others, and nobody would have to read a clue. The brief asks for this grid. Code counts the facts but does not notice when the two decoys share nothing.
 - nod often writes the right route first and the facts in the order of the grid. So `board` in `game.js` shows the routes by name, and moves the lines of a leg by the same number of places for all three routes. That number comes from the city's id and position, so a leg always looks the same.
-- Both place clues fit the right route, each through another fact, and every decoy fits exactly one. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
+- Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The clue it misses should be wrong for it in the real world too: nod and the small repair are asked for that, and no code checks it. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - Each of the first four places has at least one fact with an https source.

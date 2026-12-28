@@ -126,6 +126,7 @@ What this means for a player of a new case:
 
 - Exactly one route fits both clues about the next place, by the facts and in the view of the second model. Each of the other two should fit one clue, but routes that fit none may be let through.
 - The guidebook alone should not show the right route. Any two routes have a fact in common, and the third fact, which only the two wrong routes share, has no clue. nod is asked for this, but no code proves it.
+- A wrong route should be wrong in real life too, not only because the guidebook leaves something out. nod is asked for this. No code can check it, so we read for it before a case goes public.
 - The routes stand in alphabetical order. The facts of a leg have the same order for all three, and it changes along the way, so no position gives anything away.
 - Every clue can be solved from the facts on the screen. A clue shares no telling word with a fact, unless all three routes have that word, so comparing words is not enough.
 - No clue names the next place, its country or one of the routes. In a chase inside one city, the city itself may be named.

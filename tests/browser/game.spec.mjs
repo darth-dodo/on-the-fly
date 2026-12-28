@@ -588,6 +588,7 @@ test("a chase given up at the third stop shows what was earned and nothing else"
   await page.getByRole("button", { name: "Suspect files" }).click();
   await page.getByRole("radio", { name: guilty.name }).check(); // the right name, which the ending may not confirm
   await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: "Change suspect" })).toBeFocused(); // drawn anew, or Enter opens the files again
   const clock = await page.locator(".clock .now").textContent();
   await giveUp(page).press("Enter");
   await reallyGiveUp(page).press("Enter");

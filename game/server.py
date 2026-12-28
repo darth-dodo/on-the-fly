@@ -645,7 +645,7 @@ def repair_prompt(c, problems, wanted):
         "2. Give each wrong option to exactly one clue, where one of its own facts can make the clue true as well. Both may go to "
         "the same clue. The line after a wrong turn often says which. A wrong option without a clue is the most common mistake.\n"
         "3. Word each clue loosely enough to be true of every option it was given, by their facts, and clearly enough to be untrue "
-        "of the rest. A clue that fits only the next stop leaves a wrong option without one.\n"
+        "of the rest, in the real world too if you know the place. A clue that fits only the next stop leaves a wrong option without one.\n"
         "4. Never force a wrong option onto a clue that none of its facts supports. If no words can give it a clue, the leg "
         "needs other facts: answer null for everything you should rewrite on that leg, and somebody else repairs the case.\n"
         "5. Use only these facts and everyday reasoning. Never use a word from `taken words` or another form of it, nor in a role.\n\n"

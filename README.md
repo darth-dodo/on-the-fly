@@ -121,6 +121,7 @@ make browser                              # plays the game in Chromium and WebKi
 
 ## Read more
 
+- **New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change
 - [PRODUCT.md](docs/PRODUCT.md): what a player can do, the rules, privacy, limits, and what is not built yet
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why, with diagrams, the API, deploys and running the live site
 - [Decision records](docs/adr/README.md): why it is built this way, and what lost

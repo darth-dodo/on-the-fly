@@ -124,6 +124,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/twists.py` | Picks five suspects, the thief and the twist, and plans which trait each person witness talks about |
 | `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `game/cases/` | Generated cases |
+| `game/publish.py` | Makes a finished private case public or private again, at once and without a deploy, by changing `who` in its file. It refuses drafts, hidden cases and the first cases, which have no order. A case that is also in the repo becomes public again with the next deploy |
 | `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
 | `game/records.py` | Every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed. It also picks the advice each new brief starts with: up to three problems that came back most in the last 20 attempts, always in our own words, because a draft belongs to a private case and holds text from web pages. It stores nothing about the visitor |
 | `scripts/bundle.py` | Builds the single-file game |
@@ -213,7 +214,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 - No AI provider key is stored in the repo or on the Sprite. nod's own generated passwords are in a private file on the Sprite, and its login token is copied to another, `/home/sprite/nod-data/access-key`, so the game can sign in to nod. On a Mac, keys are read from a neighbouring project at launch. On the Sprite, the connector adds them. It works only for Sprites whose names start with `on-the-fly`.
 - The bridge accepts only nod's outbound network and plain `/v1/` paths. In a test on the Sprite, nod's server container could use it, the browser container got a 403 and the workspace container was refused.
 - nod reads the open web, so its output is treated as untrusted. It is parsed, checked, size limited and shown as text, never as HTML.
-- Every ordered case is private, which means unlisted, not locked: anyone with the link can play it, and can read nod's thoughts while it is written. Its address goes only to the browser that ordered it, and `/api/job` never mentions it. To make a good one public, add its file to `game/cases/` in the repo with `"who": "public"`.
+- Every ordered case is private, which means unlisted, not locked: anyone with the link can play it, and can read nod's thoughts while it is written. Its address goes only to the browser that ordered it, and `/api/job` never mentions it. To make a good one of your own public, run `game/publish.py <id>` on the Sprite. To have it in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.

@@ -416,6 +416,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case taken off the site? | `hide.py`. `server.py`: `hidden(CASES)` in `Handler.read` |
+| How does a private case become public? | `publish.py`. `server.py`: `listed` |
 | Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
 | What does nod "say" on the story page? | `voice.py`: `LINES`, written by us and not by nod |
 | Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |

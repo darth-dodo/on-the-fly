@@ -30,6 +30,7 @@ The game has an address of its own, and every chase leaves something behind: a p
 - A page says that it is loading, instead of looking like an empty home page (#119)
 - Old links with ?case= show the title and picture of their case in chat apps (#119)
 - Going back while the cases are loading no longer leaves the loading page on the screen (#125)
+- Posters no longer fill the whole screen on a phone that had kept an older page (#132)
 
 ### Internal
 - `records.py` shows where the time went while nod wrote a case (#101)

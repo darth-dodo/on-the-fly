@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS attempts (
   id TEXT PRIMARY KEY, started TEXT DEFAULT CURRENT_TIMESTAMP, ended TEXT, result TEXT,
   place TEXT, loot TEXT, subject TEXT, mood TEXT, who TEXT);
 CREATE TABLE IF NOT EXISTS problems (attempt TEXT, draft INTEGER, problem TEXT);
+CREATE TABLE IF NOT EXISTS steps (attempt TEXT, at TEXT DEFAULT CURRENT_TIMESTAMP, kind TEXT, what TEXT);
 CREATE TABLE IF NOT EXISTS plays (
   case_id TEXT, day TEXT, what TEXT, times INTEGER, PRIMARY KEY (case_id, day, what));
 """
@@ -62,11 +63,27 @@ def opened(cases, wait=5):
         yield db
 
 
+KEEP = 200  # attempts with a timeline
+
+
 def begin(cases, case_id, order):
     with opened(cases) as db:
         db.execute(
             "INSERT INTO attempts (id, place, loot, subject, mood, who) VALUES (?, ?, ?, ?, ?, ?)",
             (case_id, *(order[name] for name in ("place", "loot", "subject", "mood", "who"))),
+        )
+        db.execute(
+            "DELETE FROM steps WHERE attempt NOT IN "
+            "(SELECT id FROM attempts ORDER BY rowid DESC LIMIT ?)",
+            (KEEP,),
+        )
+
+
+def step(cases, case_id, kind, what):
+    """A stage of the case, or what nod turned to. Never its thoughts: they may tell who did it."""
+    with opened(cases, wait=0.2) as db:
+        db.execute(
+            "INSERT INTO steps (attempt, kind, what) VALUES (?, ?, ?)", (case_id, kind, what)
         )
 
 
@@ -137,11 +154,42 @@ def lessons(cases, attempts=20, most=3):
     return [ADVICE[name] for name, count in counts.most_common(most) if count > 1]
 
 
-def report(cases):
-    """Without case ids, because the id of a private case is its key."""
+def label(cases, case_id, place):
+    """Where the case starts and the part of its id the server's log shows. The whole id opens a private case."""
+    file = cases / f"{case_id}.json"
+    start = load(file)["cities"][0]["id"] if file.is_file() else place
+    return f"{start}-{case_id[:8]}"
+
+
+def timeline(cases):
     with opened(cases) as db:
         attempts = db.execute(
-            "SELECT started, place, subject, mood, COALESCE(result, 'not finished'), "
+            "SELECT id, place FROM attempts WHERE id IN (SELECT attempt FROM steps) ORDER BY started, rowid"
+        ).fetchall()[-10:]
+        if attempts:
+            yield "\nWhere the time went, in minutes, and how often nod turned to a search or a page"
+        for case_id, place in attempts:
+            stages = db.execute(
+                "SELECT what, SUM(JULIANDAY(until) - JULIANDAY(at)) * 1440 FROM (SELECT rowid AS n, what, at, "
+                "LEAD(at, 1, (SELECT COALESCE(ended, CURRENT_TIMESTAMP) FROM attempts WHERE id = attempt)) "
+                "OVER (ORDER BY rowid) AS until FROM steps WHERE attempt = ? AND kind = 'stage') "
+                "GROUP BY what ORDER BY MIN(n)",
+                (case_id,),
+            ).fetchall()
+            searches, pages = db.execute(
+                "SELECT COUNT(*) FILTER (WHERE what LIKE 'Search%'), COUNT(*) FILTER (WHERE what LIKE 'Reading %') "
+                "FROM steps WHERE attempt = ? AND kind = 'doing'",
+                (case_id,),
+            ).fetchone()
+            spent = ", ".join(f"{what} {minutes:.1f}" for what, minutes in stages)
+            yield f"{label(cases, case_id, place)}  {spent}  ({searches} searches, {pages} pages)"
+
+
+def report(cases):
+    """Never with a whole case id, because the id of a private case is its key."""
+    with opened(cases) as db:
+        attempts = db.execute(
+            "SELECT id, started, place, subject, mood, COALESCE(result, 'not finished'), "
             "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%'), "
             "ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440) FROM attempts ORDER BY started, rowid"
         ).fetchall()
@@ -153,18 +201,25 @@ def report(cases):
             )
         }
     yield f"{len(attempts)} attempts"
-    for result, count in Counter(a[4] for a in attempts).most_common():
+    for result, count in Counter(a[5] for a in attempts).most_common():
         yield f"{count:4}  {result}"
     if found:
         yield "\nProblems, by the number of attempts that had them"
         for name, count in Counter(name for _, name in found).most_common():
             yield f"{count:4}  {name}"
     if attempts:
-        yield "\nThe last ten: started (UTC), place, subject, mood, result, unfair drafts, minutes with waiting"
-        for *start, result, drafts, minutes in attempts[-10:]:
+        yield "\nThe last ten: case, started (UTC), place, subject, mood, result, unfair drafts, minutes with waiting"
+        for case_id, *start, result, drafts, minutes in attempts[-10:]:
             yield "  ".join(
-                [*start, result, str(drafts), "-" if minutes is None else f"{minutes:.0f}"]
+                [
+                    label(cases, case_id, start[1]),
+                    *start,
+                    result,
+                    str(drafts),
+                    "-" if minutes is None else f"{minutes:.0f}",
+                ]
             )
+    yield from timeline(cases)
     yield from plays(cases)
 
 

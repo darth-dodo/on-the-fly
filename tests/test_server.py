@@ -2197,6 +2197,8 @@ def test_the_brief_of_a_continent_lists_its_countries(name):
     brief = server.write_brief("1", {**ORDER, "place": name}, [GOOD], PLAN)
     assert ", ".join(countries) in brief
     assert "around the world" not in brief
+    # nod fills in this shape, and forgets what is not in it
+    assert '"name","country","hours"' in brief
 
 
 @pytest.mark.parametrize("asking", [2, 3, 4])

@@ -18,7 +18,7 @@ JSON SHAPE
   "cities": [ five, in route order: { "id" (lowercase letters only. It also names the picture, which every case with this id shares, so if another well-known place has the same name, add the country: cordobaargentina), "name", "country", "arrival" (exactly one sentence about this place only, never about the next stop or where the trail leads),
      "scene" (one sentence for an illustrator: the city's most recognisable landmark and setting, no signs or writing),
      "witnesses": exactly 3 of { "role", "hours" (2 to 4), "says" (under 30 words), "kind": "place" or "person", "trait" (person clues only: hair, hobby, food or accessory) },
-     "flights": 3 of { "to" (city id),"name","hours" (rough real flight time, whole hours),"facts": [2 or 3 strings, 10 words at most each],"wrongLine" (decoys only) }, empty list for city 5,
+     "flights": 3 of { "to" (city id),"name","country","hours" (rough real flight time, whole hours),"facts": [2 or 3 strings, 10 words at most each],"wrongLine" (decoys only) }, empty list for city 5,
      "learned": [{ "fact","url" }] } ],
   "win", "lose", "wrongWarrant" (1 or 2 sentences each),
   "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. It is only about your research, never about the puzzle: no clues, witnesses, suspects or decoys. It must not name or hint at the thief, any stop or any route option) }

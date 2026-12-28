@@ -142,17 +142,22 @@
 
   const RANKS = ["", "Detective", "Sharp detective", "Chief inspector"];
 
+  // What a sharp detective still needs to become chief inspector
+  function missing(c, s) {
+    const caught = c.twist !== "liar" || heard(c, s).some((w) => w.lie && w.key === s.accused);
+    return [s.tried.length && "take no wrong turn", !caught && "catch the liar"].filter(Boolean);
+  }
+
   function rank(c, s) {
     if (s.status !== "won") return 0;
     if (s.asked.length === c.cities.flatMap((city) => city.witnesses).length) return 1;
-    const caught = heard(c, s).some((w) => w.lie && w.key === s.accused);
-    return s.tried.length || (c.twist === "liar" && !caught) ? 2 : 3;
+    return missing(c, s).length ? 2 : 3;
   }
 
-  // What the next rank needs. It may name no witness and no place, because the case can be played again.
+  // It may name no witness and no place, because the case can be played again.
   function rankHint(c, s) {
-    return ["", "Solve it without asking every witness to become a sharp detective.",
-      "Take no wrong turn" + (c.twist === "liar" ? " and catch the liar" : "") + " to become chief inspector.",
+    return ["", "To become a sharp detective, solve it without asking every witness.",
+      "To become chief inspector, " + missing(c, s).join(" and ") + ". Again without asking every witness.",
       "There is no higher rank."][rank(c, s)];
   }
 
@@ -208,7 +213,7 @@
   const rankOf = (one) => RANKS[best[keyOf(one)]];
   function keepRank(one, got) {
     best = { ...best, ...saved() }; // another tab may have added one
-    if (best[keyOf(one)] >= got) return;
+    if (rankOf(one) && best[keyOf(one)] >= got) return;
     best[keyOf(one)] = got;
     try { localStorage.setItem("ranks", JSON.stringify(best)); } catch { /* not remembered */ }
   }

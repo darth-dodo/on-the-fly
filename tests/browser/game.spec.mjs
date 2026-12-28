@@ -316,18 +316,19 @@ test("the best rank of a solved case stays after a reload", async ({ page }) => 
   await page.getByRole("radio", { name }).check();
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Arrest " + name }).click();
-  await expect(page.locator(".rank")).toHaveText("Sharp detective Take no wrong turn to become chief inspector.");
+  await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, take no wrong turn. Again without asking every witness.");
   expect(await ranks()).toEqual({ london: 3 });
 
   await page.goto("/#mysteries");
   await page.reload();
+  await expect(page.locator("h1 + .solved")).toBeVisible();
   const cases = await page.locator(".tiles li").count();
   await expect(page.locator("h1 + .solved")).toHaveText(`1 of ${cases} solved`);
   await expect(page.locator(".tiles .solved")).toHaveText("Solved: Chief inspector");
   await expect(page.locator(".tiles li", { hasText: TITLE }).locator(".solved")).toBeVisible();
 });
 
-for (const [what, broken] of [["blocked", null], ["damaged", "not json"], ["odd", '{"london":"x","lisbon":9}']]) {
+for (const [what, broken] of [["blocked", null], ["damaged", "not json"], ["odd", '{"london":"x"}'], ["too high", '{"london":9}']]) {
   test(`a case can be solved when the browser's storage is ${what}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript((text) => {
@@ -936,6 +937,10 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await expect(page.locator(".lie s")).toHaveText(liar.says);
     if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
     await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", right ? "won" : "wrongWarrant"]);
+    await page.evaluate(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data.text; }; });
+    await page.getByRole("button", { name: "Share" }).click();
+    const sent = await page.evaluate(() => globalThis.sent);
+    for (const secret of [liar.role, liar.lie, suspects.find((one) => one.id === thief).name]) expect(sent.toLowerCase()).not.toContain(secret.toLowerCase());
     await shot("ending");
   });
 }

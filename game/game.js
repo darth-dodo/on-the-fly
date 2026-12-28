@@ -523,12 +523,12 @@
 
   // The orders of "All mysteries": the words in the menu, and what puts a case first when it is low. Then the newest comes first.
   const ORDERS = {
-    new: ["New for you", (one) => rankOf(one) ? 1 : 0],
+    everywhere: ["A bit of everywhere", (one, firsts) => rankOf(one) ? Infinity : firsts.indexOf(one) + 1 || 99],
     newest: ["Newest", () => 0],
     played: ["Most played", (one) => played.indexOf(keyOf(one)) + 1 || Infinity], // nobody played the others
     easiest: ["Easiest first", (one) => one.cities.some((city) => city.witnesses.some((w) => w.lie)) ? 1 : 0],
   };
-  let order = "new"; // kept like `sought`
+  let order = "everywhere"; // kept like `sought`
   let played = []; // ids, the most played first. Empty until the server has told
   const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
 
@@ -612,7 +612,10 @@
     const grid = el("ul", { class: "tiles" });
     const arrange = () => {
       const first = ORDERS[order][1];
-      tiles.sort((a, b) => first(a.one) - first(b.one) || madeAt(b.one) - madeAt(a.one));
+      tiles.sort((a, b) => madeAt(b.one) - madeAt(a.one));
+      // From each place the newest one that is not solved
+      const firsts = ["Worldwide", ...Object.values(PLACES)].map((place) => tiles.find((tile) => tile.place === place && !rankOf(tile.one))?.one);
+      tiles.sort((a, b) => first(a.one, firsts) - first(b.one, firsts) || 0); // equal ones stay newest first
       grid.append(...tiles.map((tile) => tile.item));
     };
     arrange();
@@ -652,10 +655,10 @@
     await copy(currentTarget, text + " " + url);
   }
 
-  // The names in the menu of story.html
+  // The names in the menu of story.html. "All mysteries" starts with one case from each, in this order
   const PLACES = {
     africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
-    berlin: "Berlin", mumbai: "Mumbai",
+    mumbai: "Mumbai", berlin: "Berlin",
   };
 
   function yourCase(job) {

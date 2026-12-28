@@ -51,7 +51,7 @@ ignore = [
 exclude = ["game/make_art.py", "scripts/bundle.py"]
 
 [tool.mypy]
-files = ["game", "scripts"]
+files = ["game", "scripts", "evals"]
 python_version = "3.12"
 check_untyped_defs = true # the code has few type hints, so look inside every function anyway
 warn_redundant_casts = true
@@ -77,4 +77,4 @@ skip_covered = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["game", "scripts"]
+pythonpath = ["game", "scripts", "evals"]

@@ -7,6 +7,38 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.8.0] The One That Got Away - 2026-12-28
+
+A thief can get away now, and you still go home with something: give up a chase, and the posters of the places you reached are yours. Where you do go on, only the clues tell the right route. And with more mysteries to play, there is a way to find the one you want.
+
+### Added
+- A chase can be given up, and the posters of the places reached are yours to keep (#199)
+- Search and filters on "All mysteries" (#203)
+- A "What's new" page with the changes of each release, in plain words (#204)
+- A privacy page in plain words, linked at the bottom of the pages (#168)
+- The records keep when a story was opened and started, without anything about who (#192)
+
+### Changed
+- Every route in the public cases has a third fact (#186)
+- "How it works" also names Dan Brown and Agatha Christie as inspirations (#194)
+
+### Fixed
+- The guidebook alone no longer gives the right route away. Every pair of routes now shares a fact, so the clues decide (#186)
+- The right route is no longer always the first one on the board. Routes are in alphabetical order (#186)
+- The two wrong routes no longer stand out by using the same words, and six facts are more exact (#191)
+- The longest trip is no longer the right one more often than the others (#195)
+- nod is asked for wrong routes that are wrong in real life too, not only because the guidebook leaves something out (#211)
+- The Tin Cuckoo Caper has a guidebook, clues that need some thought, and wrong routes that are wrong in real life too (#221)
+- On a phone, a long place name next to "Misses the buyer" no longer makes the page wider than the screen (#220)
+- The picture of Mumbai shows the Gateway of India, not a harbour in another country (#218)
+
+### Internal
+- A `guide` skill helps people who are new to the repo run the game, find their way and make a first change (#216)
+- The product and architecture documents were checked against the code and corrected (#212)
+- The `cost-check` skill opens its numbers as a throwaway page, and measures the cost of a story from the records (#171)
+- The cost page names the server when its cap is nearly full, and no longer reports false gaps (#185)
+- The check before publishing a case takes the right route again, now that the board is sorted by name (#206)
+
 ## [0.7.0] The Paper Trail - 2026-12-28
 
 The facts are on paper now. You no longer need to know a city to catch the thief: a guidebook beside every route has all you need. New stories can be set on one continent, and far fewer of them should be thrown away.
@@ -197,7 +229,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.4.0...v0.5.0

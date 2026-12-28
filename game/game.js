@@ -423,6 +423,15 @@
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
   const WHATS_NEW = [
     {
+      "version": "0.8.0", "name": "The One That Got Away", "date": "2026-12-28",
+      "lines": [
+        "You can give up a chase and keep the posters. The thief sends regards.",
+        "Only the clues tell you the right route now. The guidebook and the clock no longer let it slip.",
+        "All mysteries has a search and filters, so you can find one you have not solved.",
+        "A privacy page says in plain words what is stored, and what is not."
+      ]
+    },
+    {
       "version": "0.7.0", "name": "The Paper Trail", "date": "2026-12-28",
       "lines": [
         "Every route now has a guidebook. It is enough to solve every clue, even if you have never been there.",

@@ -78,6 +78,7 @@ The home page, "All mysteries", "How it works" and the story page use these role
 - **Error pages:** the layout of the story page. The heading says what happened, one or two sentences say what to do, and nothing hides the problem behind a joke. A wrong address leads to the home page, a failure on our side offers to try again first. Both show the lone suitcase at the airport. When the server is gone, the page comes from Cloudflare with a scene drawn in SVG, because no photo can be loaded: the same suitcase on an empty platform, at sunset or at night. It follows the device's light or dark setting, not the button.
 - **Choices:** the place is one native menu with groups, because its list grows: 48 px high, square, with a 2 px `ink` border and a small arrow. The other three are short lists of round buttons. All four stand side by side, and below each other on a phone, where the buttons are in two columns. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
+- **Privacy:** (`/privacy`) one column of short parts, text only.
 - **How it works:** a page of its own (`/how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.
 - **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 

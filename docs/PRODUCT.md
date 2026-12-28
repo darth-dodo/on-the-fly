@@ -29,6 +29,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 |---|---|
 | Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds |
 | `/how`, "How it works" | How a case is made, and the true story of one that was thrown away |
+| `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Above them, the cases this browser ordered |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |

@@ -1358,6 +1358,7 @@ PAGES = {
     "/": "index.html",
     "/how": "index.html",
     "/mysteries": "index.html",
+    "/privacy": "index.html",
     "/story": "story.html",
 }
 SITE = "https://onthefly.cc"

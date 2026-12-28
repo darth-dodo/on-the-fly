@@ -372,6 +372,34 @@
           ". It is an independent project, not connected to their makers. The characters, cases and pictures were made for this game."))));
   }
 
+  // Every sentence must be true: check it when the game keeps, counts or sends something new.
+  function privacyScreen() {
+    document.title = "Privacy | On the Fly";
+    const part = (heading, ...words) => [el("h2", {}, heading), el("p", {}, ...words)];
+    show("privacy", el("main", { class: "page" },
+      el("h1", {}, "Privacy, in plain words"),
+      el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 28 December 2026."),
+      ...part("What stays in your browser",
+        "Your best rank for each case, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and we do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+      ...part("What we count",
+        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep only totals for each case and day, with nothing about who played. A private case may have had just one player."),
+      ...part("When you order a case",
+        "We keep what you chose from the lists, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
+      ...part("Private means unlisted, not locked",
+        "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
+      ...part("Who helps us",
+        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc, and ",
+        el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
+      ...part("What the AI gets",
+        "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
+        " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. None of this says anything about you."),
+      ...part("How long it stays",
+        "Cases and totals have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost and how often it was played, and the server's log and nod's own database can still quote parts of it."),
+      ...part("Ask us",
+        "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
+        el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
+  }
+
   function step(file, alt, heading, text) {
     return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, text));
   }
@@ -922,7 +950,8 @@
   });
   showMode();
 
-  // The page is home, mysteries, how or a case. Old links have it after # or in ?case=.
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen }; // pages that need no cases
+  // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => oldPage() || (served && location.pathname.split("/").pop()) || "home";
   function go(name) {
@@ -935,12 +964,12 @@
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
-    else if (page() === "how") howScreen();
+    else if (still[page()]) still[page()]();
     else homeScreen();
   }
   /** Until the cases are known, so that no page looks like an empty home page. */
   function waitScreen() {
-    if (page() === "how") route(); // needs no cases
+    if (still[page()]) route();
     else if (page() === "home") homeScreen();
     else if (page() === "mysteries") {
       document.title = "All mysteries | On the Fly";
@@ -951,7 +980,7 @@
   const start = () => {
     addEventListener(served ? "popstate" : "hashchange", route);
     if (served) document.addEventListener("click", follow);
-    if (page() !== "how" || document.body.dataset.screen !== "how") route(); // someone may be reading it already
+    if (!still[page()] || document.body.dataset.screen !== page()) route(); // someone may be reading it already
   };
 
   /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */
@@ -959,7 +988,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "how"].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", ...Object.keys(still)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }

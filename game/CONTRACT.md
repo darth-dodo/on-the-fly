@@ -1,6 +1,6 @@
 # City chase: contract for the first case
 
-Historical: this describes the first case only. The current spec is `docs/SPEC.md`.
+Historical: this describes the first case only. For what is true today, see `docs/PRODUCT.md` and `docs/ARCHITECTURE.md`.
 
 Throwaway prototype. One question: is chasing a thief city to city with clues fun?
 Everything is static and must work by opening `index.html` from disk (file://), with no build, no server and no network.

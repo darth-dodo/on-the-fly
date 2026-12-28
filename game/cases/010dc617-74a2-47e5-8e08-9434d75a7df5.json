@@ -363,7 +363,7 @@
   ],
   "win": "You catch the thief with the harmonium still under their arm, just before the last train of the night.",
   "lose": "The harmonium is gone for good, and the thief is already somewhere by the sea, looking pleased.",
-  "wrongWarrant": "The clues did not point to that stop. Check the route hints and the witnesses, then try a different place.",
+  "wrongWarrant": "You arrest the wrong person, who had only come for the evening air. By the time you have said sorry, the real thief is gone.",
   "unitMinutes": 5,
   "setting": "Mumbai, India, in the present day.",
   "words": {

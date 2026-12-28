@@ -155,7 +155,7 @@ PLAYS = (
 
 def play(cases, case_id, what):
     """Only a number per case and day, so nothing here is about a player."""
-    with opened(cases, wait=0.2) as db:  # a flood of plays must not hold up new cases
+    with opened(cases, wait=1) as db:  # an ending sends up to four words at once
         db.execute(
             "INSERT INTO plays VALUES (?, DATE('now'), ?, 1) "
             "ON CONFLICT DO UPDATE SET times = times + 1",

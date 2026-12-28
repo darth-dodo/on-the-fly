@@ -1,0 +1,27 @@
+Feature: The queue
+  Every case costs money, so only a few are written at a time and there is a limit for each day.
+
+  Scenario: Three cases are written at a time and the others wait their turn
+    Given nod takes a long time for each case
+    When 5 players order a case
+    Then 3 cases are being written and 2 are waiting
+    And the 4th player is next in line
+    And the 5th player has 1 case ahead of theirs
+
+  Scenario: The queue has an end
+    Given nod takes a long time for each case
+    When 14 players order a case
+    Then the first 13 orders are accepted
+    And the last order is refused, because the queue is full
+
+  Scenario: Only 30 cases can be ordered in a day
+    Given 29 cases were ordered earlier today
+    When 2 players order a case
+    Then the first order is accepted
+    And the last order is refused, because the limit of the day is reached
+    And the page can say when orders open again, within a day
+
+  Scenario: Orders at the same moment cannot pass the limit of the day
+    Given 25 cases were ordered earlier today
+    When 10 players order a case at the same moment
+    Then only 5 orders are accepted

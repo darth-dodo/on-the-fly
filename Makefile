@@ -1,7 +1,7 @@
 # Written by npm ci, so the tools are installed again only when the lock file changes.
 NODE_TOOLS := node_modules/.package-lock.json
 
-.PHONY: install run test browser lint secrets format check
+.PHONY: install run test test-python test-behaviour test-js browser lint secrets format check
 .DEFAULT_GOAL := check
 
 install: ## Install the checking tools
@@ -11,8 +11,16 @@ install: ## Install the checking tools
 run: ## Run the game at http://localhost:8080
 	uv run python game/server.py
 
-test: ## Run all tests (Python and JavaScript)
-	uv run pytest -q
+test: ## Run all tests (Python and JavaScript), at the same time because the behaviour scenarios mostly wait
+	$(MAKE) -j3 test-python test-behaviour test-js
+
+test-python:
+	uv run pytest -q --ignore tests/behaviour
+
+test-behaviour: ## Check only the behaviour scenarios
+	uv run pytest -q tests/behaviour
+
+test-js:
 	node --test tests/*.test.mjs
 
 browser: $(NODE_TOOLS) ## Play the game in real browsers. BROWSER=webkit runs only one

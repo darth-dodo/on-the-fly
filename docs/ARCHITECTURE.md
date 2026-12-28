@@ -511,6 +511,8 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 
 GitHub runs all three on every pull request. If a browser test fails, its screenshots and traces are kept for 7 days. The browser tests use a local server that cannot order a real case. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
 
+`tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes nearly two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
+
 Gaps: WebKit stands in for Safari. Firefox, a real phone and a screen reader have not been tried.
 
 ## Where to look
@@ -541,4 +543,4 @@ Files without a folder are in `game/`.
 | How does a version go live? | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh`, `.github/workflows/ci.yml` |
 | How does nod reach its model? | `scripts/nod_gateway.py`: `Gateway.forward` |
 | What stands in front of the Sprite? | `cloudflare/worker.mjs` |
-| Is a behaviour tested? | `tests/`. The test names read as sentences |
+| Is a behaviour tested? | `tests/behaviour/*.feature`, in plain sentences. Then `tests/`, where the test names read as sentences |

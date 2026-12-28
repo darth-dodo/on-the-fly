@@ -14,6 +14,7 @@ import sys
 import tempfile
 import webbrowser
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 
 LIVE = "/home/sprite/on-the-fly/game/cases"
@@ -62,6 +63,13 @@ def collect(cases):
     ):
         plays.setdefault(case_id, Counter())[what] = times
     (since,) = db.execute("SELECT MIN(day) FROM plays").fetchone()
+    openings = {}
+    # The server adds this table with the first record it writes after the update that brought it.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'moments'").fetchone():
+        for case_id, first, last in db.execute(
+            "SELECT case_id, MIN(at), MAX(at) FROM moments WHERE what = 'opened' GROUP BY case_id"
+        ):
+            openings[case_id] = {"first": first, "last": last}
     db.row_factory = sqlite3.Row
     orders = {
         row["id"]: dict(row)
@@ -82,22 +90,31 @@ def collect(cases):
     db.close()
 
     taken_off = hidden(cases)
-    public, private = dict(records.BUILT_IN), {}
+    public, private, created = dict(records.BUILT_IN), {}, {}
     for file in cases.glob("*.json"):
         if not file.name.startswith("draft-"):
             c = json.loads(file.read_text())
             order = c.get("order", {})
+            # The first cases used their time as id. Only the minute leaves the Sprite, never the id.
+            if made := c.get("made") or (file.stem.isdecimal() and int(file.stem)):
+                created[file.stem] = f"{datetime.fromtimestamp(made / 1000, UTC):%Y-%m-%d %H:%M}"
             if order.get("who") == "link":
                 private[file.stem] = order
             else:
                 public[file.stem] = c["title"]
 
     def told(case_id):
-        return {"hidden": case_id in taken_off, "plays": plays.get(case_id, {})}
+        return {
+            "hidden": case_id in taken_off,
+            "plays": plays.get(case_id, {}),
+            "created": created.get(case_id),
+            **openings.get(case_id, {"first": None, "last": None}),
+        }
 
     chosen = ("place", "loot", "subject", "mood")
     return {
         "since": since,
+        "openings_since": min((one["first"] for one in openings.values()), default=None),
         "public": sorted(
             ({"title": title, **told(one)} for one, title in public.items()),
             key=lambda story: -story["plays"].get("started", 0),
@@ -128,14 +145,24 @@ def collect(cases):
     }
 
 
+def moments(story):
+    made = f"created {story['created']} UTC" if story["created"] else "created: not known"
+    if not story["first"]:
+        return f"{made}, no opening counted"
+    return f"{made}, first opened {story['first']} UTC, last opened {story['last']} UTC"
+
+
 def text(data):
     def hint(story):
         return " (hidden)" if story["hidden"] else ""
 
     yield f"Plays are counted since {data['since'] or 'now: nobody has played yet'}. Stops, ranks, buyer and liar only since 28 December 2026, 11:26 Berlin."
+    since = data["openings_since"]
+    yield f"Openings are counted since {since} UTC." if since else "Openings are not counted yet."
     yield "\nPublic stories"
     for story in data["public"]:
         yield f"  {story['title']}{hint(story)}: {played(Counter(story['plays']))}"
+        yield f"      {moments(story)}"
 
     private = data["private"]
     total = sum((Counter(story["plays"]) for story in private), Counter())
@@ -151,6 +178,7 @@ def text(data):
             f"unfair drafts: {drafts}" if drafts else "",
         ]
         yield "      " + "; ".join([*filter(None, made), played(Counter(story["plays"]))])
+        yield f"      {moments(story)}"
 
     orders = data["orders"]
     yield f"\nOrders since the records began: {len(orders)}"

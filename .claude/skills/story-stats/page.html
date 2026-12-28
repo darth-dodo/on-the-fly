@@ -5,6 +5,8 @@
 <div class="key"><span><i class="won"></i>Won</span><span><i class="wrong"></i>Wrong arrest</span><span><i class="late"></i>Out of time</span><span><i class="open"></i>No ending counted</span></div></section>
 <section class="card"><h2>Private stories</h2><p class="mut">Without titles and links, because a link opens the story for anybody.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Ordered<th>Place, loot, subject, mood<th>Started<th>Won<th>Wrong arrest<th>Out of time</thead><tbody id="private"></tbody></table></div></section>
+<section class="card"><h2>When stories were made and opened</h2><p class="mut" id="openings"></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Created<th>First opened<th>Last opened</thead><tbody id="moments"></tbody></table></div></section>
 <div class="two">
 <section class="card"><h2>How far players get</h2><p class="mut">Stops are counted only since 11:26 Berlin time on 28 December 2026. Earlier chases show up as started, but not at the stops.</p><div class="chart" id="far"></div></section>
 <section class="card"><h2>Why drafts were sent back</h2><p class="mut">In how many orders our checks found each problem. One order can have several.</p><div class="chart" id="problems"></div></section>
@@ -42,6 +44,8 @@ const PLAIN = { "solver: does not fit this clue": "A clue does not fit the right
   "no decoy twice and no text gives the thief away": "A wrong route appears twice, or a text names the thief", "no quote names the next city its country or a flight option": "A witness names a place on the route" };
 bars("problems", d.problems.map(([kind, n]) => ({ name: PLAIN[kind] ?? kind, says: n, parts: [[n]] })));
 rows("private", stories.slice(d.public.length).reverse().map((s) => [s.name, when(s.started), s.chosen, s.n("started"), s.n("won"), s.n("wrongWarrant"), s.n("timeout")]));
+$("openings").textContent = `${d.openings_since ? `Openings are counted since ${when(d.openings_since)}` : "Openings are not counted yet"}. One is a look at the page of a story, also without starting it.`;
+rows("moments", [...stories].sort((a, b) => (b.created ?? "").localeCompare(a.created ?? "")).map((s) => [s.name, s.created ? when(s.created) : "not known", ...[s.first, s.last].map((at) => at ? when(at) : "none counted")]));
 const RESULT = { done: "Finished", unfair: "Thrown away as unfair" };
 rows("orders", [...d.orders].reverse().map((o) => [when(o.started), (RESULT[o.result] ?? o.result) + (o.gone ? ", deleted since" : ""), o.chosen, o.minutes ?? "", o.cost ? `$${o.cost.toFixed(2)}` : "not measured", o.drafts]));
 </script>

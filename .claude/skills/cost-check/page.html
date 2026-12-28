@@ -13,7 +13,7 @@ th,td{white-space:normal}
 <div class="key"><span class="nod"><i></i>nod, for orders</span><span class="other"><i></i>nod, without an order</span><span class="small"><i></i>Second AI, repairs, pictures</span><span class="unknown"><i></i>Not in our records</span></div></section>
 <section class="card"><h2>What the AI was paid for</h2><p class="mut" id="bill"></p><div class="chart" id="kinds"></div></section>
 </div>
-<section class="card"><h2>The same in numbers</h2><p class="mut">A call that names no story counts for the orders if one was being written at that moment. So other work of nod at the same time can hide in there.</p>
+<section class="card"><h2>The same in numbers</h2><p class="mut">A call that names no story counts for the orders if one was being written at that moment. So other work of nod at the same time can hide in there. Test orders outside the live game have no attempt in its records, so they count as nod without an order.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Day<th>For<th>Dollars</thead><tbody id="table"></tbody></table></div></section>
 <script>
 const money = (n) => n == null ? "not known" : `$${n.toFixed(2)}`;
@@ -23,9 +23,10 @@ const day = (at) => at ? new Date(at).toLocaleDateString("en-GB", { day: "numeri
 const { nod, log, attempts, first } = d;
 const basis = nod ? `measured since ${when(nod.since)}, from ${nod.attempts} attempts` : "no call was recorded yet";
 $("lead").textContent = (d.story == null ? "The cost of a playable story is not known yet." : `One playable story costs about ${money(d.story)} of AI, rejected ones included.`)
-  + (first ? ` The ${first.name} runs out first: what is left pays for about ${Math.floor(first.covers)} more.` : "");
+  + (first ? ` Of the caps counted in stories, ${first.name} runs out first: what is left pays for about ${Math.floor(first.covers)} more.` : "")
+  + (d.server ? ` The server is at ${Math.round(100 * d.server.spent / d.server.limit)}% of its cap. When it is reached: ${d.server.then}.` : "");
 const sample = nod && nod.attempts < 20 ? `A small sample of ${nod.attempts} attempts: read it as a first impression. ` : "";
-const others = d.story == null ? "" : log ? `The second AI and the pictures are counted since ${when(log.since)}. ` : "The second AI and the pictures are missing in it. ";
+const others = d.attempt == null ? "" : log ? `The second AI and the pictures are counted since ${when(log.since)}. ` : "The second AI and the pictures are missing in the cost: no story passed in the time their log covers, or it could not be read. ";
 $("note").textContent = `${sample}${others}The server is not part of it. Made ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}, and does not update itself. Times are yours.`;
 $("missing").textContent = d.missing.length ? `Could not be read: ${d.missing.join(", ")}.` : "";
 for (const [value, says] of [
@@ -35,7 +36,7 @@ for (const [value, says] of [
   [money(d.left), "OpenRouter credit left, measured now, shared with other projects"],
 ]) { const card = node("div", "", "card"); card.append(node("span", value, "big"), says); $("figures").append(card); }
 
-$("first").textContent = first ? `Counted in stories, the ${first.name} is first. Then: ${first.then}. The server costs by the hour it is awake, not by the story, so it is not compared.` : "Which one is first cannot be told without the cost of a story.";
+$("first").textContent = first ? `Counted in stories, ${first.name} is first. Then: ${first.then}. The server costs by the hour it is awake, not by the story, so it is not compared.` : "Which one is first is not known: that takes the bill and the cost of a story.";
 bars("caps", d.caps.map((c) => { const full = c.limit ? 100 * c.spent / c.limit : 0;
   return { name: c.name, says: c.limit ? `${Math.round(full)}%` : "no limit", parts: [[Math.min(100, full), full >= 90 ? "full" : full >= 75 ? "near" : "nod"], [Math.max(0, 100 - full), "rest"]] }; }), 100);
 [...$("caps").children].forEach((row, i) => { const c = d.caps[i];

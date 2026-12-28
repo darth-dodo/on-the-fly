@@ -115,7 +115,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
 | `game/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
 | `game/story.html`, `story.js` | The page for ordering a case and watching it being written |
-| `game/server.py` | Static files, the API and the case pipeline. For the address of a case it also fills the preview that other sites show for a link: the title, the briefing and the picture of the first stop, never anything later. No packages, only Python |
+| `game/server.py` | Static files, the API and the case pipeline. For the address of a case it also fills the preview that other sites show for a link: the title, the briefing and the picture of the first stop, never anything later. Pages name their scripts with the version, so a browser that kept an old script never runs it with a new page. No packages, only Python |
 | `game/error.html`, `error.js` | What a browser gets for a wrong address (404) or a failure (500). `server.py` fills in the words. Scripts, pictures and the API get their errors as JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon` |
 | `game/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
 | `game/brief.txt` | Instructions sent to nod |

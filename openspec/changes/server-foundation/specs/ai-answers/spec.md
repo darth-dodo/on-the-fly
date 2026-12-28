@@ -22,6 +22,10 @@ Both calls SHALL ask the provider to keep to a schema, with the same thinking ef
 - **WHEN** two different cases are judged by the solver
 - **THEN** both requests hold the same schema, and no name or fact of a case is in it
 
+#### Scenario: A draft that breaks our rules
+- **WHEN** a draft has four facts for an option, no facts, or a missing clue
+- **THEN** the solver is asked about it all the same, and nod gets its problems together with the failed rules
+
 ### Requirement: Paid work is never lost for its shape
 
 An answer SHALL be used as far as it can be read. What is extra SHALL be ignored, and what is missing SHALL cost only itself.
@@ -60,7 +64,7 @@ Everything a type cannot know SHALL still be checked by our own rules. An answer
 
 ### Requirement: Our own AI calls have a known number and cost
 
-No library SHALL repeat a call beyond our own rules. Each call SHALL be noted with its model, tokens, thinking tokens and cost, also when its answer is refused. The notes SHALL hold no text of the case.
+No library SHALL repeat a call beyond our own rules. Each call SHALL allow 20,000 tokens with the thinking and wait 300 seconds for an answer, as before. Each call SHALL be noted with its model, tokens, thinking tokens and cost, also when its answer is refused. The notes SHALL hold no text of the case.
 
 #### Scenario: OpenRouter fails
 - **WHEN** OpenRouter answers every call of the solver with 503
@@ -73,6 +77,14 @@ No library SHALL repeat a call beyond our own rules. Each call SHALL be noted wi
 #### Scenario: A refused answer
 - **WHEN** an answer cannot be read
 - **THEN** its cost and tokens are in the records of that case
+
+#### Scenario: nod repairs after a refused small repair
+- **WHEN** a small repair is refused and nod repairs the same draft
+- **THEN** the report shows the cost of the small call once, and not in nod's part
+
+#### Scenario: Records from before this change
+- **WHEN** a call is noted in a records file that an older version made
+- **THEN** it is noted with its thinking tokens, and the older rows are still there
 
 ### Requirement: The AI package is loaded only for writing
 

@@ -53,17 +53,18 @@ Way back: revert 3.5.
 
 ## 5. Pydantic AI for our own AI calls
 
-Before 5.3 goes live, the evals of #140 must exist, with a first result for today's code. Each run costs a little, so the amount is asked for first.
+Before 5.4 goes live, the evals of #140 must exist, with a first result for today's code. Each run costs a little, so the amount is asked for first.
 
-- [ ] 5.1 On the Sprite: one small call through the connector with a placeholder key and a schema. Check: it answers, and cost and thinking tokens arrive. If the header is refused, remove it in the HTTP client and try again
-- [ ] 5.2 The input models, still with today's calls. Check: for every case in the repo, the text of both prompts is the same as before, letter for letter
-- [ ] 5.3 The small repair through Pydantic AI: output types, our own loop for the second try, no hidden repeats, a row in `calls` for every call. Check: every scenario of `ai-answers` that is about the repair passes, first seen failing, and a server that writes nothing has not loaded the package
-- [ ] 5.4 Evals of the repairs. Check: at least as many broken clues come back fair as today, and the cost is noted. Then merge, and watch the next real case
-- [ ] 5.5 The solver through Pydantic AI, with numbers of facts. Check: the scenarios of `ai-answers` about the solver pass
-- [ ] 5.6 Evals of the solver. Check: no more fair stops refused and no more broken stops let through than today. If it is worse, try copied facts. If that is worse too, do not merge it and tell the owner
-- [ ] 5.7 Remove `chat` and the reading of answers by hand. Check: nothing else in the game calls an AI for text
+- [ ] 5.1 With `curl`, so no package is needed yet, on the Sprite: one small call through the connector with a placeholder key and a schema. Check: it answers, and cost and thinking tokens arrive. If the header is refused, try without it, and 5.3 removes it in the HTTP client
+- [ ] 5.2 The input models, still with today's calls. Check: for every case in the repo, and for drafts with four facts, no facts and a missing clue, the text of both prompts is the same as before, letter for letter
+- [ ] 5.3 Add `pydantic-ai-slim[openrouter]` to `pyproject.toml` and `uv.lock`, and one function that makes a call and notes it. Not used yet. The deploy imports the package once in a process of its own before the switch. The two new columns in `calls`, and the report of the repairs leaves our own calls out. Check: a package that cannot be imported stops the deploy, a records file from before gets the columns and keeps its rows, and a refused small repair is not in nod's part
+- [ ] 5.4 The small repair through Pydantic AI: output types, our own loop for the second try, no hidden repeats, today's limits for tokens and time, a row in `calls` for every call. Check: every scenario of `ai-answers` that is about the repair passes, first seen failing, and a server that writes nothing has not loaded the package
+- [ ] 5.5 Evals of the repairs. Check: at least as many broken clues come back fair as today, and the cost is noted, and how long the first call with a new schema takes. Then merge, and watch the next real case
+- [ ] 5.6 The solver through Pydantic AI, with numbers of facts. Check: the scenarios of `ai-answers` about the solver pass
+- [ ] 5.7 Evals of the solver. Check: no more fair stops refused and no more broken stops let through than today. If it is worse, try copied facts. If that is worse too, do not merge it and tell the owner
+- [ ] 5.8 Only after both have written real cases without trouble: remove `chat` and the reading of answers by hand. Check: nothing else in the game calls an AI for text
 
-Way back: revert 5.3 or 5.5, each alone.
+Way back: revert the small repair (5.4) or the solver (5.6), each alone. After 5.8, revert that first.
 
 ## 6. Finish
 

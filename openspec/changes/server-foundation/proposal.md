@@ -16,7 +16,7 @@ The game has passed prototype and MVP. Its server has not.
 - **Packages on the Sprite, for the first time.** Installed from the lock file into a folder for each version, before the switch. Going back takes the old packages with the old code.
 - **FastAPI and Uvicorn** serve the pages and the API, in one process.
 - **Pydantic** checks an order, a play, a saved job, and the shape of what nod writes.
-- **Pydantic AI** makes our own AI calls, the small repair and the solver, with typed inputs and outputs. Decided by the owner. nod stays the writer. Before each of the two goes live, the evals of [#140](https://github.com/darth-dodo/on-the-fly/issues/140) must show that it is no worse than today.
+- **Pydantic AI** makes our own AI calls, the small repair and the solver, with typed inputs and outputs. Decided by the owner. nod stays the writer. Before each of the two goes live, the evals of [#140](https://github.com/darth-dodo/on-the-fly/issues/140) must show that it is no worse than today. Types give the answers a known shape. They do not make a case fair: that stays with our rules and the solver.
 - **Checks for packages** in CI: known weaknesses, and pull requests for updates.
 - **BREAKING (internal):** the game no longer runs with Python alone. This replaces decision record 0001.
 

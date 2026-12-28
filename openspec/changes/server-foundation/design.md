@@ -149,11 +149,17 @@ Saved cases keep all their fields, also unknown ones, because old cases must loa
 
 ### 13. Pydantic AI for our own AI calls: yes
 
-Decided by the owner on 28 December 2026, to give the inputs and outputs of these calls a fixed structure. It covers the small repair and the solver. nod stays the writer. The evals of #140 are the check before each of the two goes live, not a condition for building it.
+Decided by the owner on 28 December 2026, to give the inputs and outputs of these calls a fixed structure. It covers the small repair and the solver. nod stays the writer.
+
+**Types alone do not make a case fair.** In a test of today's small repair with real models, on the draft of a rejected case, every new text passed our coded rules. The problems went from 8 to 3 and stayed there, so the case would still have been thrown away. What was left were clues that the solver could not lead back to a fact. In one leg new words alone could not help, and the model did not answer `null`. So the benefit is a known shape and less lost work, not more fair cases, and nothing may rely on the model saying `null`.
+
+The evals of #140 are the check before each of the two goes live, not a condition for building it.
 
 Everything marked "tried" ran against a pretend OpenRouter. No real AI call was made.
 
-**What goes in.** A `Leg` has the city where its witnesses stand, three `Option`s (`option_1` to `option_3`, each with a name and its facts, `fact_1` to `fact_3`), two `Clue`s (role and words), and what the prompt needs today: the next stop, the line after a wrong turn, the taken words. The solver gets the same models without the next stop, the lines and the roles. An `Objection` has its text, its leg, and the clues and roles it is about. The prompt text is built from these models. First they produce exactly today's text, which a test compares. Only then the output changes.
+**What goes in.** A `Leg` has the city where its witnesses stand, its `Option`s (normally `option_1` to `option_3`, each with a name and its facts, `fact_1` to `fact_3`), its `Clue`s (normally two, each with role and words), and what the prompt needs today: the next stop, the line after a wrong turn, the taken words. The solver gets the same models without the next stop, the lines and the roles. An `Objection` has its text, its leg, and the clues and roles it is about. The prompt text is built from these models. First they produce exactly today's text, which a test compares. Only then the output changes.
+
+The input models also take a draft that breaks our rules: any number of options, facts and clues, or none. The solver is asked about those too, so that nod hears everything at once. The answer keeps its fixed shape: fields for something the draft does not have are ignored, and a fourth fact cannot be named. That can cost one objection too many, but only in a draft that our rules refuse anyway.
 
 **What comes out.**
 
@@ -186,10 +192,10 @@ The solver names a fact by its number instead of copying it. A copy that is not 
 - **Thinking stays.** Tried: the request carries `reasoning` with today's effort beside the schema, for both models.
 - **`ToolOutput` lost.** With thinking, Pydantic AI can only offer the tool to Claude and not force it, so an answer in plain text is refused. If the tool is forced, OpenRouter silently drops the thinking (Pydantic AI's documentation). With less thinking the solver turned down fair cases twice as often.
 - **`PromptedOutput` lost.** It adds the schema to our prompt, and nothing makes the model keep to it.
-- **Written out, never left to the library.** For the same bare type it chose the native way for Sonnet and a forced tool for Luna (tried).
+- **Written out, never left to the library:** `NativeOutput(..., strict=True)`. For the same bare type it chose the native way for Sonnet and a forced tool for Luna. And as soon as a field has a default, which a missing word needs, it sends `strict: false` and the field is no longer required (both tried).
 - **`require_parameters: true` is needed.** OpenRouter's list says that both models support `structured_outputs`. But of the five providers of claude-sonnet-5.6, two do not (28 December). This setting keeps our calls away from them.
 
-**The schema holds nothing from the case.** Anthropic compiles each new schema before the model starts, for up to 180 seconds, and answers 429 when there are too many different ones. So names and facts are in the prompt, and the schema only knows `option_2` and `fact_1`. The solver has one schema for all cases. The repair has one for each set of clues it was asked for. Descriptions are part of the schema, so they are fixed too.
+**The schema holds nothing from the case.** Anthropic compiles each new schema before the model starts, for up to 180 seconds, and answers 429 when there are too many different ones. So names and facts are in the prompt, and the schema only knows `option_2` and `fact_1`. The solver has one schema for all cases. The repair has one for each set of clues it was asked for, and most second questions are a new one too. That is fine for a few orders a day, and the evals note how long the first call with a new schema takes. Descriptions are part of the schema, so they are fixed too.
 
 **What a type guarantees, and what stays our code.**
 
@@ -210,9 +216,9 @@ The solver names a fact by its number instead of copying it. A copy that is not 
 
 In our loop the second question continues the conversation (`message_history`) with a smaller type: only the clues that are still wrong. One budget of two calls for each small repair, as today. Pydantic AI sends the model's thinking back with it, which today's code does not. That is what Anthropic expects, but it adds tokens, so the evals note the cost.
 
-**No hidden repeats.** `max_retries=0` for the client, `retries={"output": 0}` for the agent, and `UsageLimits(request_limit=1)` for each run. Tried: a 503 and an unreadable answer were one call each. Our own rules for a second call stay the only ones.
+**No hidden repeats.** `max_retries=0` for the client, `retries={"output": 0}` for the agent, and `UsageLimits(request_limit=1)` for each run. Tried: a 503 and an unreadable answer were one call each. Our own rules for a second call stay the only ones. Today's limits for each call stay too: 20,000 tokens with the thinking, and 300 seconds. Both are set by us, because the client would wait 600.
 
-**The cost of every call reaches `records.py`.** Each run gets its own `RunUsage`, so cost and tokens are known even when the answer is refused or cut off (tried). It becomes a row in `calls`, like nod's calls, with one new column for the thinking tokens. Today the solver's cost is only in the server's log, and the thinking of neither call is kept. Older versions name the columns they write, so they work with the new one.
+**The cost of every call reaches `records.py`.** Each run gets its own `RunUsage`, so cost and tokens are known even when the answer is refused or cut off (tried). It becomes a row in `calls`, like nod's calls, with two new columns: the thinking tokens, and a mark that the call is our own. Without the mark, the report of the repairs would add a refused small repair to nod's part, which starts in the same second, and count it twice. So that report leaves marked rows out. A table that exists gets the columns with `ALTER TABLE`, because `CREATE TABLE IF NOT EXISTS` adds none. Today the solver's cost is only in the server's log, and the thinking of neither call is kept. Older versions name the columns they write, so they work with the new ones.
 
 **The connector.** Pydantic AI refuses an empty key, and on the Sprite the key is empty, because the connector adds the real one. A placeholder word then goes out as `Authorization: Bearer <word>`, where today no such header is sent. It must be tried on the Sprite before anything is built on it. If the connector does not replace it, an HTTP client of our own removes the header.
 
@@ -265,7 +271,7 @@ So about 30 MB more for the web part and about 95 MB more with Pydantic AI. Duri
 
 ## Migration
 
-Groups 1 to 6 in `tasks.md`. Going back is a revert of the last merge, or `install_release.sh --back` on the Sprite. No saved file changes its form, except for one more column in the records (decision 13), so an older version can read everything a newer one wrote. Before the switch, a copy of the live queue, cases and databases is loaded by the new server on a separate folder. The copy stays on the Sprite.
+Groups 1 to 6 in `tasks.md`. Going back is a revert of the last merge, or `install_release.sh --back` on the Sprite. No saved file changes its form, except for two more columns in the records (decision 13), so an older version can read everything a newer one wrote. Before the switch, a copy of the live queue, cases and databases is loaded by the new server on a separate folder. The copy stays on the Sprite.
 
 ## Open Questions
 

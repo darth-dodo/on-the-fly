@@ -29,13 +29,34 @@ LIE_WORDS = [
 ABOUT_LIES = re.compile(rf"\b({'|'.join(LIE_WORDS)})\b", re.I)
 
 
+FITS_NOTHING = "a wrong route fits neither clue"
+NO_ANSWER = "the solver's own mistake"
+
+
+class Problem(str):
+    """A sentence for nod, and what code must know about it without reading it."""
+
+    clues: tuple  # the place clues whose words cause it. Empty when it is about anything else
+    kind: str | None  # one of the two above, where code decides differently
+
+    def __new__(cls, sentence, clues=(), kind=None):
+        self = super().__new__(cls, sentence)
+        self.clues, self.kind = tuple(clues), kind
+        return self
+
+
 class Broken(Exception):
     """A rule is broken. The message is sent to nod, so it says what to fix."""
 
+    def __init__(self, message, clues=()):
+        super().__init__(message)
+        self.clues = [w for w in clues if w["kind"] == "place"]
 
-def need(ok, message):
+
+def need(ok, message, *clues):
+    """`clues` are the witnesses whose words break the rule."""
     if not ok:
-        raise Broken(message)
+        raise Broken(message, clues)
 
 
 def text(value, where):
@@ -235,7 +256,7 @@ def route_arrivals_and_witnesses(c):
             need(whole(w["hours"]) and 2 <= w["hours"] <= 4, f"{where}: hours 2 to 4")
             words = len(w["says"].split())
             need(
-                words < 35, f"{where}: {words} words, limit is 29"
+                words < 35, f"{where}: {words} words, limit is 29", w
             )  # a few over is no reason to lose a case
             need(w["kind"] in ("place", "person"), f"{where}: kind")
             if w["kind"] == "person":
@@ -309,13 +330,14 @@ def two_or_three_short_facts_for_every_route_option(c):
 
 
 def no_clue_repeats_a_fact_or_names_a_line(c):
-    found = []
+    found, clues = [], []
     for city, _ in legs(c):
         options = [telling(" ".join([f["name"], *(f.get("facts") or [])])) for f in city["flights"]]
         for w in place(city):
             where = f"{city['name']}, {w['role']}"
             if line := LINE_NUMBER.search(w["says"]):
                 found.append(f"{where}: only people who live there know what {line[0]} is.")
+                clues.append(w)
             for word in sorted(telling(f"{w['role']} {w['says']}")):
                 shared = [any(alike(word, other) for other in option) for option in options]
                 if any(shared) and not all(shared):  # a word that all three share tells nothing
@@ -326,7 +348,8 @@ def no_clue_repeats_a_fact_or_names_a_line(c):
                         )
                         + ". The player should reason, not compare words. Say one of them differently."
                     )
-    need(not found, " ".join(found))
+                    clues.append(w)
+    need(not found, " ".join(found), *clues)
 
 
 def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
@@ -340,13 +363,14 @@ def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
                 need(
                     not re.search(GIVEAWAYS[following["id"]], w["says"], re.I),
                     f"{where}: gives away the next stop",
+                    w,
                 )
             for name in [
                 following["name"],
                 *([] if at_home else [following["country"]]),
                 *(f["name"] for f in city["flights"]),
             ]:
-                need(name.lower() not in w["says"].lower(), f"{where}: names {name}")
+                need(name.lower() not in w["says"].lower(), f"{where}: names {name}", w)
 
 
 def person_clues_agree_with_the_gang_table(c):
@@ -384,7 +408,7 @@ def person_clues_agree_with_the_gang_table(c):
             )
         for w in place(city) if twist else []:
             also = hints(c, w["says"], allowed)
-            need(not also, f"{city['id']} {w['role']}: only person clues may mention {also}")
+            need(not also, f"{city['id']} {w['role']}: only person clues may mention {also}", w)
 
 
 def person_clues_leave_one_suspect_together_never_alone(c):
@@ -470,12 +494,14 @@ def failures(c):
         try:
             rule(c)
         except Broken as broken:
-            found.append(f"{label(rule)}: {broken}")
+            found.append(Problem(f"{label(rule)}: {broken}", broken.clues))
         except (
             Exception
         ) as error:  # nod's JSON can have any shape, so a missing or odd field is a broken rule too
             found.append(
-                f"{label(rule)}: a field is missing or has the wrong type ({type(error).__name__}: {error})"
+                Problem(
+                    f"{label(rule)}: a field is missing or has the wrong type ({type(error).__name__}: {error})"
+                )
             )
     return found
 

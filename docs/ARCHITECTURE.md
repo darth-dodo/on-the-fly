@@ -115,7 +115,11 @@ sequenceDiagram
         Note over W: read the file,<br/>fix slips, set times,<br/>check 14 rules
         W->>O: solver: which facts fit the clues?
         opt problems found, at most twice
-            W->>N: here is the list, fix it
+            alt only the words of place clues
+                W->>O: small call: rewrite these clues
+            else anything else, or that did not work
+                W->>N: here is the list, fix it
+            end
             Note over W: check it all again
         end
         W->>O: make_art.py paints each stop
@@ -130,8 +134,12 @@ Why it works this way:
 - **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair before nod starts. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and the thief is never the last one. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
 - **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice. Its chat merges messages that arrive together, so briefs go in one at a time.
-- **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times, as near to nod's as the rules allow. `tidy` fixes harmless slips, such as a hyphen in an id. nod's few repairs are then spent on clues, which only it can fix.
-- **Rules and solver report together.** `problems_with` collects both lists, because nod gets only two repairs. The solver is skipped when the draft has no usable shape or times.
+- **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times, as near to nod's as the rules allow. `tidy` fixes harmless slips, such as a hyphen in an id. The few repairs are then spent on clues.
+- **Rules and solver report together.** `problems_with` collects both lists, because there are only two repairs. The solver is skipped when the draft has no usable shape or times. Each problem is a sentence for nod that also carries data for our code (`Problem`): the place clues whose words cause it, and its kind where code decides differently.
+- **A bad clue does not need an agent.** If every problem is about the words of place clues, `rewrite` asks a model once, with the legs, their facts and the objections, but without web access. Code takes over only the new words of those clues, so nothing else can change and no fact comes in without a source. If the answer is broken or breaks a coded rule, nod repairs the draft instead, in the same round.
+- **Two repairs in all** (`REPAIRS`), whoever makes them, so a case never gets endless tries. A small repair counts as soon as the solver sees it. If the solver then still objects, nod makes the next one and is told the new words, because its own file still has the old ones.
+- **One objection does not cost a case.** After the last repair, a wrong route that fits no clue is let through, a decision of the site's owner on 28 December 2026. When nothing else is wrong, one small call that passes the coded rules is enough and nod is not asked again. Any other problem next to it still refuses the case. The records count how often this happens.
+- **The solver's slips are not nod's.** An inexact quote, a cut answer or a timeout gets a second question (`objections`). If that fails too, real problems still go to repair. Without any, the case stops with `error`: nod cannot repair the solver, and an unsolved case must never count as fair.
 - **nod learns from earlier attempts.** `lessons()` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is ever copied into another brief.
 - **The live lines are decoration.** They pass through a narrow filter, `overheard`, which removes the names of case files, because an id is the key to a private case. If they fail, the case carries on. The remarks "nod says" are fixed lines from `voice.py`.
 
@@ -149,6 +157,7 @@ stateDiagram-v2
         check --> repair: unusable
         solve --> repair: unfair, repairs left
         repair --> check: nod saved it again
+        repair --> solve: a small call rewrote clues
         solve --> paint: fair, draft kept
     }
     paint --> done: pictures tried, case saved
@@ -157,7 +166,7 @@ stateDiagram-v2
     failed --> [*]
 ```
 
-A failed job gives one of three reasons: `unfair` (the third draft still had problems), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes for one answer).
+A failed job gives one of three reasons: `unfair` (there were still problems after two repairs), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes for one answer).
 
 `change` saves every step to `game/cases/queue`, so a restart loses no orders. nod is a separate program and keeps writing while the game restarts. `carry_on` hands the running cases to the writers first, then the queued ones, and `make_case` decides where to pick up:
 
@@ -165,7 +174,7 @@ A failed job gives one of three reasons: `unfair` (the third draft still had pro
 |---|---|
 | `queued` | Keeps its place in the queue |
 | `research` | Asks nod whether it already has this brief, and sends it only if not. The plan is saved with the job, so it stays the same |
-| `check`, `solve` or `repair` | Waits for nod, reads its latest file and checks it again. The repair count starts again |
+| `check`, `solve` or `repair` | Waits for nod, reads its latest file and checks it again. The repair count starts again, and clues rewritten by a small call are lost |
 | `cases/draft-<id>.json` exists | It passed every check, so it goes straight to painting |
 | `cases/<id>.json` exists | It is finished, so the job is marked done |
 
@@ -285,7 +294,7 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 |---|---|---|
 | `attempts` | Each order: choices, start, end, result | The pass rate |
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
-| `steps` | Each stage, and each time nod turns to a search, a page or something else | The timeline: where the minutes go |
+| `steps` | Each stage, each time nod turns to a search, a page or something else, and each repair: by nod, or by a small call with its cost | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
 | `plays` | Each case, day and word (`started`, `won`, `wrongWarrant`, `timeout`), with a number | Which cases are played and solved |
 
@@ -354,6 +363,7 @@ Playing uses no AI. Its only cost is the time the server is awake. These are the
 |---|---|---|
 | Writing | `anthropic/claude-haiku-5.5` | Nearly all of it, about 40 cents |
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
+| Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | About 1 cent a leg. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, 5 or 6 a case |
 
 - **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case.
@@ -367,7 +377,7 @@ These limits hold the spending back:
 4. **The OpenRouter key:** a monthly limit set at OpenRouter, so no bug here can pass it.
 5. **Fly:** a monthly limit for the Sprite. Reaching it takes the whole game offline.
 
-nod has no limit of its own. The Sprite sleeps when nobody is connected, which saves money but would freeze a story. So `keep_awake` asks it to stay up for an hour when a case starts, and lets go after the last one.
+nod has no limit of its own. The Sprite sleeps when nobody is connected, which saves money but would freeze a story. So `keep_awake` asks it to stay up for an hour, again at every step, because a whole case can take longer. It lets go after the last case.
 
 ## When something breaks
 
@@ -376,7 +386,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | nod is down, or takes over 15 minutes for one answer | That case fails with `error`. Finished cases still play |
 | nod saves JSON with the wrong shape | It counts as a problem and uses up a repair |
 | nod saves a file that is not JSON at all | The case fails with `error`, without a repair |
-| Solver is down | If a rule also failed, the draft goes to repair. Otherwise the case fails: an unsolved case is never published |
+| Solver is down, twice in a row | If a rule also failed, the draft goes to repair. Otherwise the case fails: an unsolved case is never published |
 | Painting fails | The case is finished with plain panels |
 | OpenRouter credit runs out | New orders get a clear message. Cases under way fail with `credit` |
 | Game restarts | Orders carry on (section 3). Live lines start afresh |
@@ -392,7 +402,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 ## Known weak points
 
 - **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. That is why every order starts private, and a person decides what becomes public.
-- **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions. It judges from the facts on the screen, so it does not notice a fact that is untrue.
+- **The solver is one opinion.** It is asked once for each draft, and again only if its answer is unusable. It can be wrong in both directions. It judges from the facts on the screen, so it does not notice a fact that is untrue.
 - **One visitor can spend a lot.** There is no limit per person. One person can use up the day's 30 orders, and nobody else can order until midnight UTC.
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
 - **Places come back.** A place is used once in a case, and `check_case.py` makes sure of it, but other cases may use it again. Pictures are named after the place, so a second case set there reuses the first one's picture. Stolen objects are not repeated, except by cases written at the same time.
@@ -409,7 +419,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 **Places**
 
 - Every route option has two or three facts of at most 13 words (nod is asked for 10), and the player sees them all.
-- Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
+- Both place clues fit the right route, each through another fact, and every decoy fits exactly one. After the last repair, a decoy that fits none is let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - Each of the first four places has at least one fact with an https source.
@@ -454,7 +464,7 @@ Both `POST` calls need the header `X-New-Case: 1`.
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL` |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL` |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |
@@ -511,6 +521,7 @@ Files without a folder are in `game/`.
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
+| How is a draft repaired? | `server.py`: `repaired`, `rewrite` |
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case hidden or made public? | `hide.py`, `publish.py`. `server.py`: `listed` |

@@ -74,6 +74,9 @@ def opened(cases, wait=5):
 
 
 KEEP = 200  # attempts with a timeline
+LET_THROUGH = (
+    "let through: a wrong route fits no clue"  # a step of a case that is fair all the same
+)
 
 
 def begin(cases, case_id, order):
@@ -213,6 +216,18 @@ def lessons(cases, attempts=20, most=3):
     return [ADVICE[name] for name, count in counts.most_common(most) if count > 1]
 
 
+def repairs(db, case_id):
+    """Which way each draft was repaired. nod's part costs what it called until the next check. A small call notes its own cost."""
+    rows = db.execute(
+        "SELECT what, (SELECT SUM(cost) FROM calls WHERE attempt = steps.attempt AND at BETWEEN steps.at AND "
+        "COALESCE((SELECT MIN(later.at) FROM steps AS later WHERE later.attempt = steps.attempt "
+        "AND later.kind = 'stage' AND later.rowid > steps.rowid), CURRENT_TIMESTAMP)) "
+        "FROM steps WHERE attempt = ? AND kind = 'repair' ORDER BY rowid",
+        (case_id,),
+    )
+    return ", ".join(f"nod ${cost:.4f}" if what == "nod" and cost else what for what, cost in rows)
+
+
 def label(cases, case_id, place):
     """Where the case starts and the part of its id the server's log shows. The whole id opens a private case."""
     file = cases / f"{case_id}.json"
@@ -247,6 +262,8 @@ def timeline(cases):
             )
             if line := spent(db, case_id):
                 yield f"      {line}"
+            if line := repairs(db, case_id):
+                yield f"      repairs: {line}"
         if line := spent(db, None):
             yield f"Calls that belong to no case: {line}"
 
@@ -266,9 +283,14 @@ def report(cases):
                 "SELECT attempt, problem FROM problems WHERE attempt IN (SELECT id FROM attempts)"
             )
         }
+        (let_through,) = db.execute(
+            "SELECT COUNT(*) FROM steps WHERE what = ?", (LET_THROUGH,)
+        ).fetchone()
     yield f"{len(attempts)} attempts"
     for result, count in Counter(a[5] for a in attempts).most_common():
         yield f"{count:4}  {result}"
+    if let_through:
+        yield f"{let_through:4}  {LET_THROUGH}"
     if found:
         yield "\nProblems, by the number of attempts that had them"
         for name, count in Counter(name for _, name in found).most_common():

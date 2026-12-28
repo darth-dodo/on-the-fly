@@ -1,6 +1,7 @@
 import copy
 import functools
 import gzip
+import html
 import http.client
 import json
 import re
@@ -468,7 +469,44 @@ def test_private_paths(ask, path):
     assert ask(path)[0] == 404
 
 
-@pytest.mark.parametrize("path", ["/how", "/mysteries", "/lisbon", "/london"])
+def test_a_shared_case_shows_itself_in_the_preview(ask, case):
+    page = ask("/")[1].decode()
+    case_id, hidden, gone = (str(uuid.uuid4()) for _ in range(3))
+    case |= {"id": case_id, "title": 'The "Quiet" <b>Clock</b>', "order": {"who": "link"}}
+    case["cities"][0]["id"] = "kochi"  # it has a picture
+    for name in (case_id, hidden, f"draft-{gone}"):
+        (server.CASES / f"{name}.json").write_text(json.dumps(case))
+    (server.CASES / "jobs.json").write_text("{}")
+    hide.mark(server.CASES, hidden, True)
+
+    seen = ask("/" + case_id)[1].decode()
+    assert (
+        '<meta property="og:title" content="The &quot;Quiet&quot; &lt;b&gt;Clock&lt;/b&gt;">'
+        in seen
+    )
+    assert f'og:description" content="{html.escape(case["briefing"])}"' in seen
+    assert f'og:url" content="https://onthefly.cc/{case_id}"' in seen
+    assert 'og:image" content="https://onthefly.cc/assets/city-kochi.jpg"' in seen
+    assert 'og:image:height" content="806"' in seen
+    head = seen[: seen.index("<style>")]
+    names = [city["name"] for city in case["cities"][1:]] + [s["name"] for s in case["suspects"]]
+    assert not [name for name in names if name in head]
+    assert seen[seen.index("<link") :] == page[page.index("<link") :]  # only the preview differs
+
+    case["cities"][0]["id"] = "nowhere"
+    (server.CASES / f"{case_id}.json").write_text(json.dumps(case))
+    seen = ask("/" + case_id)[1].decode()
+    assert "Clock" in seen
+    assert "/assets/share.jpg" in seen
+
+    assert "The Case of the Silent Nightingale" in ask("/lisbon")[1].decode()
+    (server.CASES / f"{case_id}.json").write_text("{damaged")
+    assert ask("/" + case_id)[1].decode() == page
+    for path in ("jobs", hidden, gone, f"draft-{gone}", "1" * 300):
+        assert ask("/" + path)[:2] == ask("/nowhere")[:2]  # nobody learns that a case existed
+
+
+@pytest.mark.parametrize("path", ["/how", "/mysteries"])
 def test_pages_of_the_game_answer_with_the_game(ask, path):
     assert ask(path)[:2] == ask("/")[:2]
 
@@ -531,7 +569,7 @@ def test_everything_else_gets_its_errors_as_json(ask, path, method, headers):
 def test_hidden_and_unknown_cases_look_the_same(ask, case):
     shown, gone = put_case(case), put_case(case)
     hide.mark(server.CASES, gone, True)
-    assert ask("/" + shown)[:2] == ask("/")[:2]
+    assert ask("/" + shown)[0] == 200
 
     def seen(case_id):
         status, body, headers = ask("/" + case_id, headers=BROWSER)

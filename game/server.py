@@ -4,6 +4,7 @@ import base64
 import fcntl
 import gzip
 import hashlib
+import html
 import json
 import os
 import random
@@ -941,6 +942,7 @@ PAGES = {
     "/mysteries": "index.html",
     "/story": "story.html",
 }
+SITE = "https://onthefly.cc"
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms)\.txt"
 )
@@ -967,6 +969,35 @@ def error_page(code):
     page = (HERE / "error.html").read_text(encoding="utf-8")
     for slot, words in (WRONG_ADDRESS if code < 500 else OUR_FAULT).items():
         page = page.replace("{{" + slot + "}}", words)
+    return page.encode()
+
+
+def shared(url):
+    """index.html, with the preview other sites show for a link to a playable case. Nothing past its first stop."""
+    page = (HERE / "index.html").read_text(encoding="utf-8")
+    name = url[1:]
+    c = next(
+        (
+            c
+            for c in map(load, (HERE / "case.js", HERE / "case-2.js"))
+            if c["cities"][0]["id"] == name
+        ),
+        None,
+    )
+    if not c:
+        c = load(CASES / f"{name}.json")
+    first = c["cities"][0]
+    tags = {"title": c["title"], "description": c["briefing"], "url": SITE + url}
+    if (HERE / f"assets/city-{first['id']}.jpg").is_file():
+        tags |= {
+            "image": f"{SITE}/assets/city-{first['id']}.jpg",
+            "image:height": "806",  # as wide as share.jpg
+            "image:alt": f"A travel poster of {first['name']}",
+        }
+    for tag, text in tags.items():
+        start = f'<meta property="og:{tag}" content="'
+        before, after = page.split(start)
+        page = before + start + html.escape(text) + after[after.index('"') :]
     return page.encode()
 
 
@@ -1089,7 +1120,19 @@ class Handler(BaseHTTPRequestHandler):
         page = "/" + url.strip("/").lower()
         if url != page and (page in PAGES or playable(page[1:])):
             return self.reply(301, b"", TYPES[".html"], page + self.path[len(url) :])
-        name = PAGES.get(url) or ("index.html" if playable(url[1:]) else url[1:])
+        if playable(url[1:]):
+            try:
+                page = shared(url)
+            except (
+                OSError,
+                ValueError,
+                LookupError,
+                TypeError,
+            ) as error:  # only the preview is lost
+                log("preview:", repr(error))
+                page = (HERE / "index.html").read_bytes()
+            return self.reply(200, page, TYPES[".html"])
+        name = PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():

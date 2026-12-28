@@ -108,7 +108,7 @@ CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
 ```
 
 - **Only `hide.py` writes to it**, run by hand on the Sprite. `hide.py <id>` adds a row and `hide.py --show <id>` removes it. The case's own file is never touched, so hiding can always be undone.
-- **`server.py` only reads it**, on each request for the case list, one case or one job. That is why hiding works at once, without a restart or a deploy. A hidden case is missing from the list, and its own address answers "Not found".
+- **`server.py` only reads it**, on each request for the case list, one case, its page or one job. That is why hiding works at once, without a restart or a deploy. A hidden case is missing from the list, and its own address answers "Not found".
 - **It exists only on the Sprite.** It is not in the repo, and the offline game has every public case in the repo.
 - **No file means nothing is hidden.** The server must never create it. A deploy tries the new version in `incoming/` and then copies that folder over the live one, so an empty database made during the trial would replace the real one.
 - **nod still sees hidden cases** in its list of earlier ones, so it does not write them again.

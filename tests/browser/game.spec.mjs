@@ -1087,7 +1087,7 @@ for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "unt
     };
     const shots = async (name) => { await shot(name, 390); await shot(name, 1280); };
 
-    await page.goto("/" + id);
+    await page.goto("/?case=" + id);
     const take = page.getByRole("button", { name: "Take the case" });
     await expect(take).toBeVisible();
     if (twist) await expect(page.locator(".title-words")).toContainText(says);
@@ -1181,7 +1181,7 @@ test("a new Mumbai case shows its own five suspects, each with a portrait", asyn
   };
   const drawn = (image) => expect.poll(() => image.evaluate((one) => one.naturalWidth)).toBe(600);
 
-  await page.goto("/" + id);
+  await page.goto("/?case=" + id);
   await page.getByRole("button", { name: "Take the case" }).click();
   for (const next of sample.cities.slice(1)) {
     await page.locator(".board li button", { hasText: next.name }).click();

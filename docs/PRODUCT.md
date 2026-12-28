@@ -112,11 +112,12 @@ Nobody marks their own work. nod writes, and others decide:
 
 - **Our code** picks five of 20 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
 - **A model from another company** gets the clues and the guidebook, as the player sees them, without the answer. For every clue that fits a route it must quote the fact that says so.
-- **nod gets two chances** to repair a draft. If the third draft is still unfair, the case is thrown away.
+- **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes who says a clue when the word is in there. Everything else goes back to nod. If the case is still unfair after that, it is thrown away.
+- **One exception,** decided by the site's owner on 28 December 2026: after the last repair, a wrong route that fits no clue at all does not cost the case, if that happens at only one of the four stops where the player chooses a route. A player can still solve that leg, only a little more easily.
 
 What this guarantees to a player:
 
-- Exactly one route fits both clues about the next place, in the view of the second model. Each of the other two fits one clue.
+- Exactly one route fits both clues about the next place, in the view of the second model. Neither of the other two fits both. Each should fit one clue, but at one stop of a case, routes that fit none may be let through.
 - Every clue can be solved from the facts on the screen. No clue and fact share a telling word, so comparing words is not enough.
 - No clue names the next place, its country or one of the routes. In a chase inside one city, the city itself may be named.
 - The clues about the thief leave one suspect together, but no single one gives the thief away.

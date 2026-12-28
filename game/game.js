@@ -377,8 +377,8 @@
             el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))),
       el("section", { class: "page credit" },
         el("h2", {}, "What inspired us"),
-        el("p", {}, "Our game owes its idea to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and the board game ", el("cite", {}, "Scotland Yard"),
-          ". The mysteries of Agatha Christie and Dan Brown inspired it too. It is an independent project, not connected to any of them. The characters, cases and pictures were made for this game."))));
+        el("p", {}, "Our game owes its idea to the mysteries of Dan Brown and Agatha Christie, to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and to the board game ", el("cite", {}, "Scotland Yard"),
+          ". It is an independent project, not connected to any of them. The characters, cases and pictures were made for this game."))));
   }
 
   // Every sentence must be true: check it when the game keeps, counts or sends something new.

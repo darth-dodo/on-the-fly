@@ -1,1 +1,1 @@
-Changed: "How it works" also names Agatha Christie and Dan Brown as inspirations
+Changed: "How it works" also names Dan Brown and Agatha Christie as inspirations

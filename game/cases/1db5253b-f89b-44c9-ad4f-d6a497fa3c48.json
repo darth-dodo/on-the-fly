@@ -1,0 +1,450 @@
+{
+  "title": "The Tidal Opal Brooch of Pampa Row",
+  "stolen": "The Tidal Opal Brooch of Pampa Row, a small silver-rimmed brooch with a pale opal that seems to shift with the tide.",
+  "briefing": "The Tidal Opal Brooch has gone missing from a museum case at the end of the world. Follow the trail through five South American stops and listen closely to every witness.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "evaristo",
+  "cities": [
+    {
+      "id": "ushuaia",
+      "name": "Ushuaia",
+      "country": "Argentina",
+      "arrival": "Ushuaia calls itself the southernmost city on Earth, and sits on the Beagle Channel.",
+      "scene": "A small cold port town at the far south. Jagged, steep, snow covered mountain peaks, white with navy shadows, rise directly behind it. Small simple wooden houses with plain pitched tin roofs, painted red, mustard and teal, climb a bare snowy slope. A cold, still, dark teal sea channel in front. A pale wintry cream sky. No trees, no palms, no church.",
+      "witnesses": [
+        {
+          "role": "Hostel cook",
+          "hours": 2,
+          "says": "Bought a bag of popcorn at the airport and ate it all on the plane.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Ferry clerk",
+          "hours": 3,
+          "says": "They wanted a café table with water drifting by in one direction only. I pointed out that the sea does not do that.",
+          "kind": "place"
+        },
+        {
+          "role": "Tour guide",
+          "hours": 4,
+          "says": "They packed one cotton shirt and sweated through it by noon. Said they would manage.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "cartagenacolombia",
+          "name": "Cartagena",
+          "country": "Colombia",
+          "hours": 18,
+          "facts": [
+            "On the Caribbean coast, with no river of its own.",
+            "Hot and humid throughout the year.",
+            "Has forts from Spanish colonial times."
+          ],
+          "wrongLine": "Its heat fits the second clue, but it has the sea and no river, so it fails the first."
+        },
+        {
+          "to": "valdivia",
+          "name": "Valdivia",
+          "country": "Chile",
+          "hours": 14,
+          "facts": [
+            "Lies where three rivers meet.",
+            "Cool and wet, averaging 17 degrees even in summer.",
+            "Guarded by a chain of old Spanish forts."
+          ],
+          "wrongLine": "Its rivers fit the first clue, but its cool, wet climate fails the second."
+        },
+        {
+          "to": "manaus",
+          "name": "Manaus",
+          "country": "Brazil",
+          "hours": 8,
+          "facts": [
+            "Lies on the Rio Negro, a river.",
+            "Hot and humid all year, with heavy rain.",
+            "Has the Amazon Theatre, a famous theatre."
+          ]
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Manaus sits where the black Rio Negro meets the Solimões.",
+          "url": "https://en.wikipedia.org/wiki/Manaus"
+        },
+        {
+          "fact": "Manaus has high humidity and about 2,300 mm of rain a year.",
+          "url": "https://en.wikipedia.org/wiki/Manaus"
+        },
+        {
+          "fact": "Cartagena has no river of its own, so for centuries it lived on collected rainwater.",
+          "url": "https://www.cartagenaexplorer.com/?p=2071"
+        },
+        {
+          "fact": "Cartagena is hot, with humidity of around 80 per cent, and still has its Spanish walls.",
+          "url": "https://en.wikipedia.org/wiki/Cartagena,_Colombia"
+        },
+        {
+          "fact": "Valdivia averages about 17 degrees in the summer months.",
+          "url": "https://en.wikipedia.org/wiki/Valdivia,_Chile"
+        },
+        {
+          "fact": "Spain built a whole system of forts to protect Valdivia.",
+          "url": "https://en.wikipedia.org/wiki/Valdivian_Fort_System"
+        }
+      ]
+    },
+    {
+      "id": "manaus",
+      "name": "Manaus",
+      "country": "Brazil",
+      "arrival": "Manaus is one of two cities in the Amazon rainforest with over a million people.",
+      "scene": "The dome of the Amazon Theatre and the wide waterfront of Manaus at dusk.",
+      "witnesses": [
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "Brought their knitting to the lounge and muttered about dropped stitches.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 3,
+          "says": "They wanted a town with boats, and water as far as the eye could see. I said that is a lot of water.",
+          "kind": "place"
+        },
+        {
+          "role": "Market vendor",
+          "hours": 4,
+          "says": "They wanted stairs that leave you puffing, and a sky that looks thin. I sold them a fan.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "bariloche",
+          "name": "Bariloche",
+          "country": "Argentina",
+          "hours": 14,
+          "facts": [
+            "Lies on the shore of Nahuel Huapi Lake.",
+            "Cool temperate climate, not high up.",
+            "Has a cathedral named for Our Lady of Nahuel Huapi."
+          ],
+          "wrongLine": "Its lake fits the first clue, but its cool climate and low height fail the second."
+        },
+        {
+          "to": "puno",
+          "name": "Puno",
+          "country": "Peru",
+          "hours": 9,
+          "facts": [
+            "Lies on the shore of Lake Titicaca.",
+            "Sits over 2,000 metres above sea level.",
+            "Has floating islands of the Uros people."
+          ]
+        },
+        {
+          "to": "arequipa",
+          "name": "Arequipa",
+          "country": "Peru",
+          "hours": 16,
+          "facts": [
+            "Lies at the foot of Misti volcano.",
+            "Sits at 2,328 metres above sea level.",
+            "Has the Monastery of Santa Catalina."
+          ],
+          "wrongLine": "Its height fits the second clue, but a volcano, not a lake, fails the first."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Puno lies on the shore of Lake Titicaca.",
+          "url": "https://en.wikipedia.org/wiki/Puno"
+        },
+        {
+          "fact": "Puno sits at a very high altitude in the Andes.",
+          "url": "https://en.wikipedia.org/wiki/Puno"
+        }
+      ]
+    },
+    {
+      "id": "puno",
+      "name": "Puno",
+      "country": "Peru",
+      "arrival": "Puno is a lakeside city with Lake Titicaca lying just beyond its waterfront.",
+      "scene": "Puno's lakeside promenade, with the blue water of Lake Titicaca stretching behind it.",
+      "witnesses": [
+        {
+          "role": "Cinema usher",
+          "hours": 2,
+          "says": "Ate popcorn in the back row and never once looked at the screen.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 3,
+          "says": "They wanted a huge white crust to crunch across, somewhere near their next bed. I offered them the sugar bowl.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum guard",
+          "hours": 4,
+          "says": "They practised climbing one stair, then resting. Their next stop, they said, is a couple of miles up in the sky.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "lapaz",
+          "name": "La Paz",
+          "country": "Bolivia",
+          "hours": 16,
+          "facts": [
+            "Sits in a canyon cut by the Choqueyapu River.",
+            "Sits high in the Andes, above 3,000 metres.",
+            "Named after Our Lady of Peace."
+          ],
+          "wrongLine": "Its high altitude fits the second clue, but a river canyon, not a salt plain, fails the first."
+        },
+        {
+          "to": "uyuni",
+          "name": "Uyuni",
+          "country": "Bolivia",
+          "hours": 6,
+          "facts": [
+            "Sits on a high, flat plain by salt flats.",
+            "Sits at about 3,700 metres above sea level.",
+            "Named with an Aymara word for a pen."
+          ]
+        },
+        {
+          "to": "sanjosedelassalinas",
+          "name": "San José de las Salinas",
+          "country": "Argentina",
+          "hours": 18,
+          "facts": [
+            "Lies beside a vast salt flat.",
+            "Sits at only 194 metres above sea level.",
+            "Named after Saint Joseph."
+          ],
+          "wrongLine": "Its salt flat fits the first clue, but at only 194 metres it is far too low for the second."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Uyuni sits on a high plain beside the salt flats.",
+          "url": "https://en.wikipedia.org/wiki/Uyuni"
+        },
+        {
+          "fact": "Uyuni sits at about 3,700 metres above sea level, and its Aymara name means the one with a pen.",
+          "url": "https://en.wikipedia.org/wiki/Uyuni"
+        },
+        {
+          "fact": "La Paz began as Nuestra Señora de La Paz, Our Lady of Peace.",
+          "url": "https://en.wikipedia.org/wiki/La_Paz"
+        },
+        {
+          "fact": "San José de las Salinas sits at 194 metres above sea level.",
+          "url": "https://es.wikipedia.org/wiki/San_Jos%C3%A9_de_las_Salinas"
+        },
+        {
+          "fact": "The Salinas Grandes, a huge white salt flat, begin a few steps from San José de las Salinas.",
+          "url": "https://www.cronica.com.ar/sociedad/un-pueblito-de-menos-de-1-000-habitantes-y-un-desierto-blanco-la-escapada-donde-la-aventura-no-tiene-limites-2696/"
+        }
+      ]
+    },
+    {
+      "id": "uyuni",
+      "name": "Uyuni",
+      "country": "Bolivia",
+      "arrival": "Uyuni is a dusty town at the edge of the world's largest salt flats.",
+      "scene": "A dusty main street in Uyuni, with a white salt plain stretching out beyond the last houses.",
+      "witnesses": [
+        {
+          "role": "Sandwich shop owner",
+          "hours": 2,
+          "says": "Got their knitting out at the counter and finished half a sleeve before the toast was done.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Café waiter",
+          "hours": 3,
+          "says": "They wanted a town where you can watch surfers before breakfast. I said the only wave here is the one I give customers.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 2,
+          "says": "They left me their umbrella for good. Where they're headed, they said, whole years go by without a use for one.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "florianopolis",
+          "name": "Florianópolis",
+          "country": "Brazil",
+          "hours": 16,
+          "facts": [
+            "Mostly on an island, with open Atlantic beaches.",
+            "Rain all year round, with no dry season.",
+            "Home of Avaí, a football club."
+          ],
+          "wrongLine": "Its ocean beaches fit the first clue, but it rains there all year round, so it fails the second."
+        },
+        {
+          "to": "iquique",
+          "name": "Iquique",
+          "country": "Chile",
+          "hours": 7,
+          "facts": [
+            "Its city beach faces the open Pacific.",
+            "Almost no rainfall, very dry all year.",
+            "Grew rich in the saltpetre mining boom."
+          ]
+        },
+        {
+          "to": "calama",
+          "name": "Calama",
+          "country": "Chile",
+          "hours": 18,
+          "facts": [
+            "Far inland in the Atacama Desert, at 2,260 metres.",
+            "Only about 5 millimetres of rain a year.",
+            "Home of Cobreloa, a football club."
+          ],
+          "wrongLine": "Its dry skies fit the second clue, but it is far inland, so it fails the first."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Iquique lies on the Pacific coast, by the Atacama Desert.",
+          "url": "https://en.wikipedia.org/wiki/Iquique"
+        },
+        {
+          "fact": "Iquique gets almost no rain, and completely dry years are common there.",
+          "url": "https://en.wikipedia.org/wiki/Iquique"
+        },
+        {
+          "fact": "Surfers ride the waves at Cavancha, the main beach of Iquique.",
+          "url": "https://thesurfatlas.com/surfing-in-chile/iquique-surf/"
+        },
+        {
+          "fact": "Florianópolis is a centre of surfing and has no dry season.",
+          "url": "https://en.wikipedia.org/wiki/Florian%C3%B3polis"
+        },
+        {
+          "fact": "Avaí is a football club from Florianópolis.",
+          "url": "https://en.wikipedia.org/wiki/Ava%C3%AD_FC"
+        },
+        {
+          "fact": "Calama lies in the Atacama Desert and gets about 5 millimetres of rain a year.",
+          "url": "https://en.wikipedia.org/wiki/Calama,_Chile"
+        },
+        {
+          "fact": "Cobreloa is a football club from Calama.",
+          "url": "https://en.wikipedia.org/wiki/Cobreloa"
+        }
+      ]
+    },
+    {
+      "id": "iquique",
+      "name": "Iquique",
+      "country": "Chile",
+      "arrival": "Iquique is a Chilean port on the Pacific, with pale desert hills rising behind the seafront.",
+      "scene": "Iquique's seafront and beach, with pale desert hills rising behind the town.",
+      "witnesses": [
+        {
+          "role": "Beach café owner",
+          "hours": 2,
+          "says": "Wore a bow tie to the beach and called the sand a formality.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Tourist office clerk",
+          "hours": 3,
+          "says": "Asked for a sunhat, a map and a bottle of water for the day ahead.",
+          "kind": "place"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 4,
+          "says": "Said the sun had not stopped shining all week, and nobody minded.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught them before the trail went cold, and the Tidal Opal Brooch is back in its case.",
+  "lose": "The trail went cold, and the brooch is gone for good.",
+  "wrongWarrant": "You have arrested the wrong person, who had only come for the beach. While you apologise, the real thief leaves with the brooch, and your chase ends here.",
+  "note": "Reading about lake shores and salt flats gave me an excuse to chase altitudes through old encyclopedia pages. Some pages were thin on numbers, so I had to dig.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    }
+  ],
+  "id": "1db5253b-f89b-44c9-ad4f-d6a497fa3c48",
+  "made": 1798484197494,
+  "order": {
+    "place": "south-america",
+    "loot": "jewel",
+    "subject": "nature",
+    "mood": "cosy",
+    "who": "public"
+  }
+}

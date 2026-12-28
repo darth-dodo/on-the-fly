@@ -1,0 +1,458 @@
+{
+  "title": "The Brine Theorbo of Mata Hill",
+  "stolen": "The Brine Theorbo of Mata Hill, an invented long-necked lute that is said to hum when the tide turns.",
+  "briefing": "A brass-and-driftwood theorbo has vanished from a Sydney auction room. The thief is hopping from one Pacific port town to the next, and not in a straight line. Follow the trail and keep your receipts.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "anton",
+  "cities": [
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "country": "Australia",
+      "arrival": "The auction room was cold, and the thief had already left a cup of cold tea behind.",
+      "scene": "The Sydney Opera House beside the Harbour Bridge at dusk.",
+      "witnesses": [
+        {
+          "role": "Café owner",
+          "hours": 2,
+          "says": "They wore round glasses and asked for the cheapest flat white. Then they asked about a town.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Museum guide",
+          "hours": 3,
+          "says": "They wanted a seat where the nation's government once sat, before it packed up for good.",
+          "kind": "place"
+        },
+        {
+          "role": "Crane operator",
+          "hours": 2,
+          "says": "They asked for a harbour where small homegrown vessels do the everyday hauling. My crane and I felt unwanted.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "levuka",
+          "name": "Levuka",
+          "country": "Fiji",
+          "hours": 7,
+          "facts": [
+            "Fiji's capital until 1877, when power moved to Suva.",
+            "Its port is used mostly by local craft.",
+            "A gravel airstrip serves its island."
+          ]
+        },
+        {
+          "to": "auckland",
+          "name": "Auckland",
+          "country": "New Zealand",
+          "hours": 16,
+          "facts": [
+            "New Zealand's capital until 1865, when Wellington took over.",
+            "Its busy port handles stacks of shipping containers.",
+            "International flights land at its airport."
+          ],
+          "wrongLine": "Auckland fits the first clue as a former capital, but its port is full of shipping containers, so the second clue does not fit."
+        },
+        {
+          "to": "tarawa",
+          "name": "Tarawa",
+          "country": "Kiribati",
+          "hours": 18,
+          "facts": [
+            "Kiribati's capital today, on a coral atoll.",
+            "Small cargo boats link it with the outer islands.",
+            "Its airport takes international flights."
+          ],
+          "wrongLine": "Tarawa fits the second clue with its small cargo boats, but it is still the capital today, so the first clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Fiji's capital until 1877, when administration moved to Suva; its port is used mostly by local craft.",
+          "url": "https://en.wikipedia.org/wiki/Levuka"
+        },
+        {
+          "fact": "Levuka's island, Ovalau, has an airfield with a single gravel runway.",
+          "url": "https://en.wikipedia.org/wiki/Levuka_Airfield"
+        },
+        {
+          "fact": "Auckland was New Zealand's capital until Wellington replaced it in 1865; its port handled 31 per cent of the country's container trade in 2015, and it has the country's largest airport.",
+          "url": "https://en.wikipedia.org/wiki/Auckland"
+        },
+        {
+          "fact": "Betio Port on Tarawa is the base for domestic cargo to Kiribati's outer islands, and many small cargo ships use it.",
+          "url": "https://openjicareport.jica.go.jp/pdf/12009379_01.pdf"
+        },
+        {
+          "fact": "Bonriki International Airport is in South Tarawa, the capital of Kiribati.",
+          "url": "https://en.wikipedia.org/wiki/Bonriki_International_Airport"
+        }
+      ]
+    },
+    {
+      "id": "levuka",
+      "name": "Levuka",
+      "country": "Fiji",
+      "arrival": "The harbour smelled of salt and diesel, and the wooden buildings creaked in the wind.",
+      "scene": "The wooden waterfront of Beach Street with its old colonial buildings and palms.",
+      "witnesses": [
+        {
+          "role": "Bandstand organiser",
+          "hours": 2,
+          "says": "They hummed opera all through the boat ride and asked where it was sung.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Hotel receptionist",
+          "hours": 3,
+          "says": "They wanted a waterside town that once took its orders from Berlin, then went hunting for leftover sausage recipes.",
+          "kind": "place"
+        },
+        {
+          "role": "Fish seller",
+          "hours": 2,
+          "says": "They wanted to dip their toes in fresh water heading for the salt, without ever leaving town.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "apia",
+          "name": "Apia",
+          "country": "Samoa",
+          "hours": 8,
+          "facts": [
+            "Ruled as German Samoa from 1900 to 1914.",
+            "Sits on a harbour at the Vaisigano River mouth.",
+            "The author of Treasure Island is buried above it."
+          ]
+        },
+        {
+          "to": "majuro",
+          "name": "Majuro",
+          "country": "Marshall Islands",
+          "hours": 20,
+          "facts": [
+            "Held as a German protectorate from 1885 to 1914.",
+            "A low coral atoll with no rivers.",
+            "Its lagoon held a huge American base in wartime."
+          ],
+          "wrongLine": "Majuro fits the first clue with its German years, but a low atoll has no rivers, so the second clue does not fit."
+        },
+        {
+          "to": "honiara",
+          "name": "Honiara",
+          "country": "Solomon Islands",
+          "hours": 18,
+          "facts": [
+            "Capital of the British Protectorate from 1952.",
+            "The Matanikau River reaches the sea in town.",
+            "It grew from an American supply centre in wartime."
+          ],
+          "wrongLine": "Honiara fits the second clue with its river, but it was run by the British, so the first clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Apia was capital of German Samoa from 1900 to 1914; it sits on a harbour at the Vaisigano River mouth.",
+          "url": "https://en.wikipedia.org/wiki/Apia"
+        },
+        {
+          "fact": "Robert Louis Stevenson, who wrote Treasure Island, is buried on Mount Vaea, overlooking Apia.",
+          "url": "https://en.wikipedia.org/wiki/Apia"
+        },
+        {
+          "fact": "Germany annexed Majuro in 1885 and Japan captured it in 1914; in the Second World War its lagoon became a large American naval base.",
+          "url": "https://en.wikipedia.org/wiki/Majuro"
+        },
+        {
+          "fact": "The flat land and porous rock of the Marshall Islands' atolls prevent streams from forming.",
+          "url": "https://epress.lib.uts.edu.au/journals/index.php/TfC/article/view/261/250"
+        },
+        {
+          "fact": "Honiara became the capital of the British protectorate in 1952. The town lies on the coast, and the Matanikau River flows through it.",
+          "url": "https://en.wikipedia.org/wiki/Honiara"
+        },
+        {
+          "fact": "Honiara developed as a United States logistics centre during the Second World War.",
+          "url": "https://en.wikipedia.org/wiki/History_of_Solomon_Islands"
+        },
+        {
+          "fact": "The mouth of the Matanikau River is on the coast.",
+          "url": "https://en.wikipedia.org/wiki/Actions_along_the_Matanikau"
+        }
+      ]
+    },
+    {
+      "id": "apia",
+      "name": "Apia",
+      "country": "Samoa",
+      "arrival": "The ferry was late, and the clerk apologised twice in the same sentence.",
+      "scene": "The waterfront of Apia with harbour boats and green hills behind the town.",
+      "witnesses": [
+        {
+          "role": "Taxi driver",
+          "hours": 3,
+          "says": "They wanted the town where a local monarch personally handed the country its founding rulebook. They called that very attentive service.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "They wanted to see where an independent nation makes its big decisions, and polished their shoes for it.",
+          "kind": "place"
+        },
+        {
+          "role": "Church clerk",
+          "hours": 2,
+          "says": "They had red hair and asked whether the local choir still sings in harmony.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "nukualofa",
+          "name": "Nukuʻalofa",
+          "country": "Tonga",
+          "hours": 7,
+          "facts": [
+            "King Tupou I issued Tonga's constitution there in 1875.",
+            "World's westernmost capital of a sovereign state.",
+            "The Free Church of Tonga stands in town."
+          ]
+        },
+        {
+          "to": "funafuti",
+          "name": "Funafuti",
+          "country": "Tuvalu",
+          "hours": 12,
+          "facts": [
+            "Its constitution came with independence from Britain in 1978.",
+            "Capital of Tuvalu since 1978, on an atoll.",
+            "Cyclone Bebe damaged it badly in 1972."
+          ],
+          "wrongLine": "Funafuti fits the second clue as a capital, but its constitution came with independence from Britain, so the first clue does not fit."
+        },
+        {
+          "to": "palau",
+          "name": "Ngerulmud",
+          "country": "Palau",
+          "hours": 18,
+          "facts": [
+            "A convention drew up Palau's constitution in 1979.",
+            "Seat of government since October 2006, replacing Koror.",
+            "Has no permanent fixed population."
+          ],
+          "wrongLine": "Ngerulmud fits the second clue as a seat of government, but a convention drew up the constitution, so the first clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "King Tupou I issued Tonga's constitution in Nukuʻalofa in 1875; it is the world's westernmost capital of a sovereign state.",
+          "url": "https://en.wikipedia.org/wiki/Nuku%CA%BBalofa"
+        },
+        {
+          "fact": "Tuvalu became independent from the United Kingdom on 1 October 1978 with a written constitution.",
+          "url": "https://en.wikipedia.org/wiki/Constitution_of_Tuvalu"
+        },
+        {
+          "fact": "Palau's constitution was adopted by a constitutional convention in 1979.",
+          "url": "https://en.wikipedia.org/wiki/Constitution_of_Palau"
+        }
+      ]
+    },
+    {
+      "id": "nukualofa",
+      "name": "Nukuʻalofa",
+      "country": "Tonga",
+      "arrival": "The palace gardens were trimmed, and someone had swept the path twice already.",
+      "scene": "The Royal Palace of Tonga: a long two-storey white wooden Victorian house with pointed white gables, a red roof, open verandas, and one small square white tower with a rounded red dome roof left of the middle. A wide lawn in front, the sea and a few palms behind.",
+      "witnesses": [
+        {
+          "role": "Gardener",
+          "hours": 2,
+          "says": "They sat on my wall revising London's road rules, and said the correct side would be the same over there. My tomatoes were not consulted.",
+          "kind": "place"
+        },
+        {
+          "role": "Librarian",
+          "hours": 3,
+          "says": "They read a phrasebook aloud. Half the words had left Shakespeare long ago, emigrated and started a very cheerful family.",
+          "kind": "place"
+        },
+        {
+          "role": "Florist",
+          "hours": 2,
+          "says": "They had red hair and wanted a city with a quiet cathedral.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "portmoresby",
+          "name": "Port Moresby",
+          "country": "Papua New Guinea",
+          "hours": 10,
+          "facts": [
+            "Traffic keeps to the left.",
+            "Tok Pisin, which grew out of English, is widely spoken.",
+            "About 900 mm of rain falls in a year."
+          ]
+        },
+        {
+          "to": "suva",
+          "name": "Suva",
+          "country": "Fiji",
+          "hours": 18,
+          "facts": [
+            "Cars drive on the left.",
+            "Fijian and Fiji Hindi are widely spoken.",
+            "About 3,000 mm of rain falls in a year."
+          ],
+          "wrongLine": "Suva fits the first clue because cars drive on the left, but Fijian and Fiji Hindi did not grow out of English, so the second clue does not fit."
+        },
+        {
+          "to": "portvila",
+          "name": "Port Vila",
+          "country": "Vanuatu",
+          "hours": 16,
+          "facts": [
+            "Vehicles drive on the right.",
+            "Bislama, a creole based on English, is widely spoken.",
+            "About 2,300 mm of rain falls in a year."
+          ],
+          "wrongLine": "Port Vila fits the second clue with Bislama, but vehicles drive on the right there, so the first clue does not fit."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Papua New Guinea and Fiji drive on the left, and Vanuatu drives on the right.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Tok Pisin grew out of an English-based pidgin and is the most widely used language in Papua New Guinea.",
+          "url": "https://en.wikipedia.org/wiki/Tok_Pisin"
+        },
+        {
+          "fact": "Bislama is an English-based creole and the first language of many people in Port Vila.",
+          "url": "https://en.wikipedia.org/wiki/Bislama"
+        },
+        {
+          "fact": "Fijian and Hindi are official languages of Fiji beside English, and most Indian Fijians speak Fiji Hindi.",
+          "url": "https://en.wikipedia.org/wiki/Fiji"
+        },
+        {
+          "fact": "Port Moresby gets about 900 mm of rain a year and is the driest place in New Guinea.",
+          "url": "https://en.wikipedia.org/wiki/Port_Moresby"
+        },
+        {
+          "fact": "Suva gets about 3,000 mm of rain a year.",
+          "url": "https://en.wikipedia.org/wiki/Suva"
+        },
+        {
+          "fact": "Port Vila gets about 2,300 mm of rain a year.",
+          "url": "https://en.wikipedia.org/wiki/Port_Vila"
+        }
+      ]
+    },
+    {
+      "id": "portmoresby",
+      "name": "Port Moresby",
+      "country": "Papua New Guinea",
+      "arrival": "The hotel clerk handed over the key without looking up from the crossword.",
+      "scene": "The harbour of Port Moresby with cargo ships, sailing boats and dry hills behind the town.",
+      "witnesses": [
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "They hummed opera the whole drive and tipped in coins.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 3,
+          "says": "They asked whether the parliament building was open on Sundays.",
+          "kind": "place"
+        },
+        {
+          "role": "Guard",
+          "hours": 2,
+          "says": "They wanted the cheapest room with a view of the harbour.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the theorbo in a locked case at the back of the museum. The curator is very relieved, and a little embarrassed about the lock.",
+  "lose": "The trail goes cold on a hot afternoon. The theorbo is sold on, and the bureau files the case under unfinished.",
+  "wrongWarrant": "You arrest the wrong person, who has a solid alibi and a very good lawyer. While you apologise, the real thief slips away with the theorbo, and the case is closed without you.",
+  "note": "I spent an hour on a shipping ledger that turned out to be a menu. The rest of the research was calmer, though the harbour histories disagreed about dates.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    }
+  ],
+  "id": "6dc605eb-9449-4cd5-8424-3458414babd1",
+  "made": 1798484268370,
+  "order": {
+    "place": "oceania",
+    "loot": "instrument",
+    "subject": "history",
+    "mood": "dry",
+    "who": "public"
+  }
+}

@@ -332,7 +332,7 @@ test("how it works has its own page, and the home page does not load its picture
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });
 
-/** Presses a poster's button with the keyboard, and gives the file's name, its size, and a pixel of the paper just under the picture. */
+/** Presses a poster's button with the keyboard, and gives the file's name, its size, and a pixel of the paper beside the picture. */
 async function takePoster(page, name) {
   const button = page.getByRole("button", { name: "Download the poster of " + name });
   await expect(button).toBeEnabled();

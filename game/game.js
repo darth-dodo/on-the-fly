@@ -134,11 +134,12 @@
   }
 
   // A place name for a poster: on one line or broken into two, whichever gives the larger letters.
-  // `measure` gives the width of a line at 100 pixels.
+  // `measure` gives the width of a line at 100 pixels. Accents need room above and below, so their letters are smaller.
   function lettering(name, width, measure) {
+    const [one, two, spacing] = /\p{M}/u.test(name.normalize("NFD")) ? [250, 130, 1.2] : [326, 163, 0.96];
     const words = name.split(" ");
     return words.map((_, i) => [words.slice(0, i).join(" "), words.slice(i).join(" ")].filter(Boolean))
-      .map((lines) => ({ lines, size: Math.min(lines.length > 1 ? 163 : 326, 100 * width / Math.max(...lines.map(measure))) }))
+      .map((lines) => ({ lines, spacing, size: Math.min(lines.length > 1 ? two : one, 100 * width / Math.max(...lines.map(measure))) }))
       .reduce((a, b) => b.size > a.size ? b : a);
   }
 
@@ -794,8 +795,8 @@
     pen.strokeStyle = pen.fillStyle = css("navy");
     pen.lineWidth = 5; // an edge, because some skies have the colour of the paper
     pen.strokeRect(side + 2.5, side + 2.5, width - 5, height - 5);
-    const { lines, size } = lettering(city.name.toUpperCase(), width, measure(poster));
-    const capital = size * 0.76, below = size * 0.96; // capitals are about three quarters of their size high
+    const { lines, size, spacing } = lettering(city.name.toUpperCase(), width, measure(poster));
+    const capital = size * 0.76, below = size * spacing; // capitals are about three quarters of their size high
     let y = 1222 + (capital - below * (lines.length - 1)) / 2;
     for (const line of lines) { write(poster, line, size, y); y += below; }
     pen.fillStyle = css("teal");

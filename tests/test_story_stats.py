@@ -26,6 +26,8 @@ ORDER = {"place": "berlin", "loot": "any", "subject": "art", "mood": "noir", "wh
 def data(tmp_path):
     def save(case_id, title, order):
         c = {"title": title, "order": order, "cities": [{"id": "secretcity"}]}
+        if case_id == KEY:
+            c["made"] = 1798451990123  # 2026-12-28 09:59:50 UTC
         (tmp_path / f"{case_id}.json").write_text(json.dumps(c))
 
     save(KEY, "Secret Title", ORDER)
@@ -37,6 +39,16 @@ def data(tmp_path):
     for what in ("started", "stop2", "started", "won"):
         records.play(tmp_path, "1798369295620", what)
     records.play(tmp_path, KEY, "timeout")
+    with records.opened(tmp_path) as db:
+        db.executemany(
+            "INSERT INTO moments VALUES (?, ?, ?)",
+            [
+                (GONE, "opened", "2026-12-28 12:00"),
+                (KEY, "opened", "2026-12-28 12:01"),
+                (KEY, "opened", "2026-12-29 07:30"),
+                (KEY, "started", "2027-01-05 07:31"),
+            ],
+        )
     before = (tmp_path / "attempts.db").read_bytes()
     data = stats.collect(tmp_path)
     assert (tmp_path / "attempts.db").read_bytes() == before
@@ -58,6 +70,23 @@ def test_a_private_story_is_counted_but_not_given_away(report):
 def test_public_plays_are_told_by_title(report):
     assert "Open Title: 2 started: 1 won, 1 without an ending (1 reached stop 2)" in report
     assert "The Heavy Luggage Affair: not played yet" in report
+
+
+def test_it_tells_when_a_story_was_created_and_opened(data, report):
+    assert "Openings are counted since 2026-12-28 12:00 UTC" in report
+    private = "created 2026-12-28 09:59 UTC, first opened 2026-12-28 12:01 UTC, last opened 2026-12-29 07:30 UTC"
+    assert private in report
+    # The first cases used their time as id. The page gets the minute, because the whole number is the id.
+    assert "created 2026-12-27 11:01 UTC, no opening counted" in report
+    assert "1798369295620" not in report + stats.page(data)
+    assert "created: not known, no opening counted" in report  # built in
+
+
+def test_records_from_before_the_openings_can_be_read(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    with sqlite3.connect(tmp_path / "attempts.db") as db:
+        db.execute("DROP TABLE moments")
+    assert "Openings are not counted yet" in "\n".join(stats.text(stats.collect(tmp_path)))
 
 
 def test_deleted_stories_still_count(report):

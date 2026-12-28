@@ -1,6 +1,6 @@
 ---
 name: story-stats
-description: Use when Abhishek asks for story stats, story analytics, plays, how far players get, which stories are popular, or how many private stories were created. Only reads the live records.
+description: Use when Abhishek asks for story stats, story analytics, plays, how far players get, which stories are popular, when stories were created or opened, or how many private stories were created. Only reads the live records.
 ---
 
 # Story stats
@@ -21,8 +21,10 @@ The page shows the numbers, so say only what stands out, in this order:
 2. **How far:** where the numbers drop from one stop to the next.
 3. **Private stories:** how many there are, what people chose, minutes, cost and plays.
 4. **Orders:** finished against thrown away.
+5. **Openings:** when stories were created, and first and last opened.
 
 - Read the first line of the output: a zero from before that date means "not counted", not "nobody".
+- The second line says since when openings are counted. At most 500 openings and starts are saved for each story and day, so after a rush the last opening can be too early.
 - Under 20 plays, say that it is a small sample.
 - The counters know no players. Never guess who played or ordered. Anybody with a script can add to them, so they are a hint, not proof.
 - The cost is nod's part only. For the whole bill use `cost-check`, and for problems, time and calls `game/records.py`.

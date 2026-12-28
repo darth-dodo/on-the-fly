@@ -239,7 +239,7 @@ def plan_case(name, game, nod):
         f"The case {one_line(load(file)['title'])}: its file, its texts in the records, and:",
         f"  pictures only it uses: {', '.join(one.stem for one in pictures) or 'none'}",
         f"  folders of nod: {len(folders)}",
-        "In the records stay its choices, result, cost, plays and the kinds of its problems.",
+        "In the records stay its choices, result, cost, plays, when it was opened and started, and the kinds of its problems.",
         "The server's log and nod's own database can still quote it.",
     ]
     if orders(cases).get(case_id, {}).get("status") == "done":

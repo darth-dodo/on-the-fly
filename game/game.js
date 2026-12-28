@@ -376,9 +376,9 @@
           el("li", {}, el("h3", {}, "The case still fails"),
             el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))),
       el("section", { class: "page credit" },
-        el("h2", {}, "Inspired by two classics"),
-        el("p", {}, "Our game owes its idea to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and the board game ", el("cite", {}, "Scotland Yard"),
-          ". It is an independent project, not connected to their makers. The characters, cases and pictures were made for this game."))));
+        el("h2", {}, "What inspired us"),
+        el("p", {}, "Our game owes its idea to the mysteries of Dan Brown and Agatha Christie, to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and to the board game ", el("cite", {}, "Scotland Yard"),
+          ". It is an independent project, not connected to any of them. The characters, cases and pictures were made for this game."))));
   }
 
   // Every sentence must be true: check it when the game keeps, counts or sends something new.
@@ -391,7 +391,7 @@
       ...part("What stays in your browser",
         "Your best rank for each case, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and we do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
-        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep only totals for each case and day, with nothing about who played. A private case may have had just one player."),
+        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
         "We keep what you chose from the lists, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
@@ -403,7 +403,7 @@
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
         " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. None of this says anything about you."),
       ...part("How long it stays",
-        "Cases and totals have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost and how often it was played, and the server's log and nod's own database can still quote parts of it."),
+        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
@@ -814,10 +814,11 @@
   }
 
   const counted = new Set(); // in this chase
+  const opened = new Set(); // cases, until the page is loaded again
   /** Counts how a chase goes, each word once and on its own, and nothing about the player. The game never waits for it. */
-  function count(what) {
-    if (!online || counted.has(what)) return;
-    counted.add(what);
+  function count(what, seen = counted, key = what) {
+    if (!online || seen.has(key)) return;
+    seen.add(key);
     fetch("api/play", {
       method: "POST", keepalive: true, headers: { "X-New-Case": "1", "Content-Type": "application/json" },
       body: JSON.stringify({ case: keyOf(C), what }),
@@ -972,7 +973,7 @@
     if (served && /^[\w-]+$/.test(oldPage())) history.replaceState(null, "", addressOf(oldPage()));
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
-    if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
+    if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); count("opened", opened, keyOf(found)); } else if (page() === "mysteries") mysteriesScreen();
     else if (still[page()]) still[page()]();
     else homeScreen();
   }

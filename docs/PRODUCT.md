@@ -155,6 +155,7 @@ The game's server keeps no names, no accounts and nothing that identifies a visi
 | Your browser | Best ranks, the cases you ordered, light or dark, and sound on or off |
 | The server, for each order | The four choices, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name and lost on time. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total, with nothing about the player. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
+| The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing about the player, and nothing that links two of these. At most 500 for each case and day. A private case may have had one player, so the times can show when that person played |
 
 The offline file sends nothing. The site runs through Cloudflare and Fly.io, and this page does not cover what those companies log.
 

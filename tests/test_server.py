@@ -3,6 +3,7 @@ import functools
 import gzip
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys

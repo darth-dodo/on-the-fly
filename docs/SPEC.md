@@ -47,9 +47,9 @@ A chase can cross the world in hours, or one city in minutes. The 1973 Bombay ca
 | P1 | A case can be won, lost on time, or lost on the wrong warrant | Built |
 | P2 | Every case is solvable from its clues, and code enforces the rules in Part 2 | Built |
 | P3 | A player can start a new case and see what stage it has reached | Built |
-| P4 | New cases avoid the places and stolen objects of earlier ones, and the last thief | Built |
+| P4 | New cases avoid the stolen objects of earlier ones and the last thief. A place may come back, but never twice in one case | Built |
 | P5 | A case can follow a theme, such as India or 1973 Bombay | Done: the player picks a place, a theft, a subject for the clues and a mood on `/story`, or presses "Surprise me" |
-| P6 | Each case has its own pictures. If one fails, the case still plays | Built |
+| P6 | Each place has its own picture, shared by the cases set there. If one fails, the case still plays | Built |
 | P7 | Works on a phone at 375 px, by keyboard, and with reduced motion | Partial: 375 px layout checked in Chrome only |
 | P8 | The game can be shared as one file that works offline | Built |
 | P9 | Generated cases are good enough to publish without a person editing them | **Not met**, see below |
@@ -126,7 +126,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/make_art.py` | Pictures, with a $5 lifetime cap. Each place also gets a `card-` copy, 640 pixels wide, for the list of mysteries. Without one, the server sends the full picture |
 | `game/cases/` | Generated cases |
 | `game/publish.py` | Makes a finished private case public or private again, at once and without a deploy, by changing `who` in its file. It refuses drafts, hidden cases and the first cases, which have no order. A case that is also in the repo becomes public again with the next deploy |
-| `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
+| `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees the stolen objects of hidden cases, so it does not repeat them. The offline game has every case in the repo |
 | `game/records.py` | How often each case was started, solved, lost on the wrong name and lost on time: one number per case, day and word, nothing about the player. The report puts private cases together in one line. Also every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed, and for the last ten how long each stage took and how often nod turned to a search or a page. A case is shown as its starting place and the first 8 characters of its id, as in the server's log. It also picks the advice each new brief starts with: up to three problems that came back most in the last 20 attempts, always in our own words, because a draft belongs to a private case and holds text from web pages. It stores nothing about the visitor |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
@@ -152,7 +152,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 Three cases at a time, and up to ten more wait in a queue. A worldwide case must use at least three countries, and nod is asked for four. nod gives each case a task of its own, and its tasks run side by side. Its chat merges messages that arrive together, so briefs are handed over one at a time under a file lock. Every change to the queue is saved in `game/cases/queue`. After a restart, such as a deploy, the game picks up the cases nod is still writing without sending their briefs again, and the rest keep their place. A case that has passed every check is saved before it is painted, so it is never judged twice. Two cases written together may use the same places. The slowest recorded run took about six minutes.
 
 1. **Plan**: pick five of the 20 suspects, a twist and a thief. At most three of the five were in the case before. Mumbai and Berlin get at least three locals. Each of the five could be the thief in all three twists, and for at least four a late answer works with two different traits in the first four clues, so that twist hardly narrows it down. The thief is never the last one, and whoever has been guilty least often is more likely. "Before" means the saved cases and those being written. Then pick a fair set of five person clues, one for each stop, at random among those with at least three different traits, or the most there can be. If the twist is impossible with these suspects, another one takes its place. The plan is saved with the job, so it stays the same after a repair or a restart. `/api/job` leaves it out.
-2. **Write**: send nod the brief with the plan, the theme, the player's choices and everything already used. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
+2. **Write**: send nod the brief with the plan, the theme, the player's choices and the objects already stolen. Places may come back in another case, but never twice in one. If nod stops without saving the file, it is told to carry on, at most twice. Limit: 15 minutes.
 3. **Read** the saved file. Links are skipped and files over 200 KB ignored.
 4. **Tidy and balance**: put harmless slips right in code (a hyphen in an id, "pickles" where the field name "food" belongs), then set travel times as near to nod's as the time rules allow.
 5. **Check** the 12 rules in code, and that each person clue says what the plan says.

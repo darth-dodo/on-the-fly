@@ -413,6 +413,81 @@
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
   }
 
+  // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
+  const WHATS_NEW = [
+    {
+      "version": "0.7.0", "name": "The Paper Trail", "date": "2026-12-28",
+      "lines": [
+        "Every route now has a guidebook. It is enough to solve every clue, even if you have never been there.",
+        "A new case can stay on one continent. There are six to choose from. The penguins were not asked.",
+        "Far fewer new cases should be thrown away before you can play them.",
+        "Skipping the gossip at the last stop is no longer enough to beat the buyer. Nice try."
+      ]
+    },
+    {
+      "version": "0.6.0", "name": "The Calling Card", "date": "2026-12-28",
+      "lines": [
+        "The game has its own address, onthefly.cc. The old one still works.",
+        "Take the posters home. After an ending, there is one for each place you reached.",
+        "Send someone a link to a case, and it shows the title, the briefing and a picture of the first stop.",
+        "A wrong address leads to a lost suitcase and a way back, not to a line of code."
+      ]
+    },
+    {
+      "version": "0.5.0", "name": "The Getaway", "date": "2026-12-28",
+      "lines": [
+        "The thief now meets a buyer at a fixed time. Get there first and you catch both.",
+        "Come late and you can still catch the thief. The buyer does not wait.",
+        "A choice that would make you too late says “Misses the buyer” before you make it.",
+        "In the last hours before the meeting, the clock turns red and the music hurries up."
+      ]
+    },
+    {
+      "version": "0.4.0", "name": "The Red-Eye", "date": "2026-12-28",
+      "lines": [
+        "If a case has a liar, you can say who it was when you make the arrest. The ending crosses out the lie.",
+        "Every solved case earns a rank, up to chief inspector. Your browser remembers your best one.",
+        "Trips now fill the page, above the clouds or in a taxi, by day or by night. Legroom is not included."
+      ]
+    },
+    {
+      "version": "0.3.0", "name": "The Usual Suspects", "date": "2026-12-27",
+      "lines": [
+        "Every new case has a twist: a witness who lies, an answer that comes late, or no trick at all. We say which.",
+        "15 new suspects make it 20. Each new case has five of them, and all five look guilty.",
+        "Cannot decide what to order? “Surprise me” does it for you, in one click."
+      ]
+    },
+    {
+      "version": "0.2.0", "name": "The Private Eye", "date": "2026-12-27",
+      "lines": [
+        "Every case you order is now private. Only people with its link can play it.",
+        "A bar tells you when your case is ready, or could not be written. It never interrupts a chase.",
+        "You can read the thoughts of nod, our AI writer, while it works on your case. It has many.",
+        "There is a new home page, a page with all mysteries, and a dark mode for night shifts."
+      ]
+    },
+    {
+      "version": "0.1.0", "name": "The First Case", "date": "2026-12-27",
+      "lines": [
+        "The chase begins: question witnesses, choose where to go next, and name one of five suspects in time.",
+        "Order a case of your own. You choose the place and what the clues are about, and nod writes it.",
+        "Turn on the music, and it changes with the chase."
+      ]
+    }
+  ];
+
+  function whatsNewScreen() {
+    document.title = "What's new | On the Fly";
+    const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    show("whats-new", el("main", { class: "page" },
+      el("h1", {}, "What's new"),
+      WHATS_NEW.map(({ version, name, date, lines }) => [
+        el("h2", {}, name),
+        el("p", {}, "Version " + version + ", ", el("time", { datetime: date }, day(date))),
+        el("ul", {}, lines.map((line) => el("li", {}, line)))])));
+  }
+
   function step(file, alt, heading, text) {
     return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, text));
   }
@@ -996,7 +1071,7 @@
   });
   showMode();
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => oldPage() || (served && location.pathname.split("/").pop()) || "home";

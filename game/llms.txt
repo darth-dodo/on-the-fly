@@ -12,5 +12,6 @@ Please do not give away the thief, the route or the answers to the clues unless 
 - [All mysteries](https://onthefly.cc/mysteries): every public case
 - [How it works](https://onthefly.cc/how): how a case is written and checked
 - [Privacy](https://onthefly.cc/privacy): what is kept, and what is not
+- [What's new](https://onthefly.cc/whats-new): what changed in each release
 - [Order a case](https://onthefly.cc/story): have nod write a new one
 - [Code](https://github.com/darth-dodo/on-the-fly): the source code of the game

@@ -79,8 +79,8 @@ h1:focus { outline: none; box-shadow: none; }
 /* One misplaced tap must not end a chase. */
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy]) #dark { display: none; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=title], [data-screen=end]) .foot { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new]) #dark { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=title], [data-screen=end]) .foot { display: none; }
 :is([data-screen=title], [data-screen=end]) .foot { color: var(--cream); }
 
 /* An ordered case is ready, or has failed */
@@ -93,9 +93,9 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 #news :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; box-shadow: none; }
 
 /* Home page, list of mysteries and how it works, light or dark */
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy]) .top { color: inherit; }
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new]) .top { color: inherit; }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
 [data-screen=mysteries] #all { visibility: hidden; }
 .page { max-width: 1180px; margin: auto; padding: 44px 24px 72px; }
 :is(.page, .pitch) :is(h1, h2, h3) { font-family: var(--poster); font-weight: 800; line-height: 1.14; letter-spacing: 0; text-transform: none; }
@@ -127,10 +127,12 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .tiles p { max-width: 24em; font-size: 18px; }
 .rejected { padding: 72px 24px 76px; display: flex; flex-wrap: wrap; gap: 32px 64px; }
 .rejected > div { flex: 1 1 300px; }
-[data-screen=privacy] .page h2 { margin: 32px 0 8px; font-size: 24px; }
-[data-screen=privacy] .page p { max-width: 40em; font-size: 18px; }
+:is([data-screen=privacy], [data-screen=whats-new]) .page h2 { margin: 32px 0 8px; font-size: 24px; }
+:is([data-screen=privacy], [data-screen=whats-new]) .page :is(p, li) { max-width: 40em; font-size: 18px; }
 [data-screen=privacy] .page a { color: inherit; }
-[data-screen=privacy] .page h1 { margin-bottom: 20px; }
+:is([data-screen=privacy], [data-screen=whats-new]) .page h1 { margin-bottom: 20px; }
+[data-screen=whats-new] .page ul { margin-top: 8px; padding-left: 24px; list-style: disc; }
+[data-screen=whats-new] .page li { margin-bottom: 6px; }
 .credit { padding: 0 24px 76px; }
 .credit h2 { margin-bottom: 12px; font-size: 24px; }
 .credit p { max-width: 40em; font-size: 18px; }
@@ -365,6 +367,7 @@ h1 small { white-space: nowrap; }
 <footer class="foot">
   <span><a href="https://github.com/n8n-io/nod">nod</a> is the open source agent from <a href="https://n8n.io">n8n</a></span>
   <span>Made for Fly.io <a href="https://fly.io/hackmas/">Hack-mas 2026</a>. The code is on <a href="https://github.com/darth-dodo/on-the-fly">GitHub</a></span>
+  <a href="whats-new">What's new</a>
   <a href="privacy">Privacy</a>
 </footer>
 <dialog id="files" aria-label="Suspect files"></dialog>

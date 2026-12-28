@@ -137,25 +137,6 @@ def plain_id(name):
     return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", name).lower()) or name
 
 
-# Other names of the countries in themes/continents.json
-SPELLED = {
-    "USA": "United States",
-    "United States of America": "United States",
-    "UK": "United Kingdom",
-    "England": "United Kingdom",
-    "Scotland": "United Kingdom",
-    "Wales": "United Kingdom",
-    "Northern Ireland": "United Kingdom",
-    "Czech Republic": "Czechia",
-    "Türkiye": "Turkey",
-    "Côte d'Ivoire": "Ivory Coast",
-    "Cabo Verde": "Cape Verde",
-    "Federated States of Micronesia": "Micronesia",
-    "The Bahamas": "Bahamas",
-    "The Netherlands": "Netherlands",
-}
-
-
 def tidy(c):
     """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
     flights = [f for city in c["cities"] for f in city["flights"]]
@@ -165,9 +146,6 @@ def tidy(c):
             city["id"] = plain_id(city["id"])
         for f in flights:
             f["to"] = plain_id(f["to"])
-    for one in [*c["cities"], *flights]:
-        if isinstance(one.get("country"), str):
-            one["country"] = SPELLED.get(one["country"], one["country"])
     field = {s[t]: t for s in CAST for t in TRAITS}
     for city in c["cities"]:
         for w in city["witnesses"]:
@@ -993,6 +971,26 @@ def listed(c):
 COUNTRIES = 3  # at least, unless the chase stays in one city. The brief asks for four
 
 
+# Other names of the countries in themes/continents.json. Only for this comparison: the story keeps the name
+# nod wrote, because no clue may say it
+SPELLED = {
+    "USA": "United States",
+    "United States of America": "United States",
+    "UK": "United Kingdom",
+    "England": "United Kingdom",
+    "Scotland": "United Kingdom",
+    "Wales": "United Kingdom",
+    "Northern Ireland": "United Kingdom",
+    "Czech Republic": "Czechia",
+    "Türkiye": "Turkey",
+    "Côte d'Ivoire": "Ivory Coast",
+    "Cabo Verde": "Cape Verde",
+    "Federated States of Micronesia": "Micronesia",
+    "The Bahamas": "Bahamas",
+    "The Netherlands": "Netherlands",
+}
+
+
 def off_the_continent(c, theme):
     """The stops and wrong routes outside it. A wrong route counts too, or the continent would give it away."""
     route = {city["id"] for city in c["cities"]}
@@ -1000,7 +998,8 @@ def off_the_continent(c, theme):
     outside = [
         f"{one.get('name')} ({one.get('country') or 'no `country`'})"
         for one in [*c["cities"], *wrong]
-        if one.get("country") not in theme["countries"]
+        if SPELLED.get(str(one.get("country")).replace("\u2019", "'"), one.get("country"))
+        not in theme["countries"]
     ]
     if not outside:
         return []

@@ -245,7 +245,7 @@ classDiagram
         name : text
         hours : number
         wrongLine? : decoys only
-        country? : on one continent only
+        country? : in new cases, checked on one continent only
         facts : 2 or 3 texts
         hint? : older cases
     }
@@ -277,7 +277,7 @@ classDiagram
 - **Decoys.** Their `hours` cover the trip there and back. The page shows half, or the right route would stand out.
 - **Set by the server:** `id`, `made`, `order`, `twist`, `lie` and the suspects. Whatever nod writes there is replaced or dropped.
 - **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
-- **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the name of each continent and the countries that count. The list leaves out countries that are hard to reach or research and places whose status is in dispute. Russia, Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
+- **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the name of each continent and the countries that count. The list leaves out countries that are hard to reach or research and places whose status is in dispute. It also leaves out Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 - `/api/job/<id>` adds `ahead`, the number of cases in front, and leaves out `plan`, which is the solution.
@@ -430,7 +430,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 - Each of the first four places has at least one fact with an https source.
 - No decoy is used twice, and none is a stop of the same case.
 - A worldwide case, or one on a continent, uses at least three countries. nod is asked for four.
-- On a continent, the `country` of every stop and every decoy is on that continent's list (`off_the_continent`). Code compares names only: that a city of Russia lies on the right side of the Urals is asked of nod and not checked.
+- On a continent, the `country` of every stop and every decoy is on that continent's list (`off_the_continent`). Code compares names only, and knows other names of a country, such as USA (`SPELLED`). That a city of Turkey lies on the right side of the Bosphorus is asked of nod and not checked.
 
 **The thief**
 

@@ -2163,6 +2163,9 @@ def test_another_name_of_a_country_costs_no_repair(european):
     european["cities"][1]["country"] = "The Netherlands"
     wrong_routes(european)[0]["country"] = "Czech Republic"
     assert server.problems_with(european, server.PLACES["europe"]) == []
+    assert european["cities"][1]["country"] == "The Netherlands"  # no clue may say this name
+    ivory = {"cities": [{"id": "man", "country": "Côte d\u2019Ivoire", "flights": []}]}
+    assert server.off_the_continent(ivory, server.PLACES["africa"]) == []
     listed = {name for one in CONTINENTS for name in server.PLACES[one]["countries"]}
     assert set(server.SPELLED.values()) <= listed
     assert not set(server.SPELLED) & listed

@@ -122,6 +122,7 @@ What this guarantees to a player:
 
 - Exactly one route fits both clues about the next place, in the view of the second model. Neither of the other two fits both. Each should fit one clue, but routes that fit none may be let through.
 - The guidebook alone does not show the right route. Any two routes have a fact in common, and the third fact, which only the two wrong routes share, has no clue. nod is asked for this. Code checks only that there are three facts.
+- A wrong route should be wrong in real life too, not only because the guidebook leaves something out. nod is asked for this. No code can check it, so we read for it before a case goes public.
 - The routes stand in alphabetical order. The facts of a leg have the same order for all three, and it changes along the way, so no position gives anything away.
 - Every clue can be solved from the facts on the screen. No clue and fact share a telling word, so comparing words is not enough.
 - No clue names the next place, its country or one of the routes. In a chase inside one city, the city itself may be named.

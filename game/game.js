@@ -47,8 +47,21 @@
     return c.hoursAllowed - s.hours;
   }
 
+  // When the thief meets the buyer: time for the right route, everyone who saw the thief, and most of the other questions.
+  // So it can always be reached, and never after asking everyone. Late is no loss: the thief can still be caught.
+  function meeting(c) {
+    const asking = (saw) => c.cities.flatMap((city) => city.witnesses).filter((w) => (w.kind === "person") === saw)
+      .reduce((sum, w) => sum + w.hours, 0);
+    const travel = c.cities.slice(0, -1).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
+    return travel + asking(true) + Math.floor(asking(false) * 0.8);
+  }
+
+  function isLate(c, s) {
+    return s.hours > meeting(c);
+  }
+
   function isUrgent(c, s) {
-    return hoursLeft(c, s) <= 24;
+    return hoursLeft(c, s) <= 24 || (!isLate(c, s) && meeting(c) - s.hours <= 12);
   }
 
   function spend(c, s, hours) {
@@ -120,7 +133,7 @@
     classic: "The classic: every witness tells the truth. Match their clues to the suspect files.",
     late: "The late answer: more than one suspect fits until the very last stop. Ask about the thief there before you name anyone.",
     liar: "The liar: exactly one witness lies about the thief. All the others tell the truth, and nobody lies about places. " +
-      "You can only catch the lie by comparing clues, so ask enough witnesses at every stop, the last one too. When you make the arrest, you can name the liar.",
+      "You can only catch the lie by comparing clues, so ask who saw the thief at every stop, the last one too. When you make the arrest, you can name the liar.",
   };
 
   // Everyone who told the player something about the thief, in the order they were asked.
@@ -155,14 +168,14 @@
 
   function rank(c, s) {
     if (s.status !== "won") return 0;
-    if (s.asked.length === c.cities.flatMap((city) => city.witnesses).length) return 1;
+    if (isLate(c, s)) return 1;
     return missing(c, s).length ? 2 : 3;
   }
 
   // It may name no witness and no place, because the case can be played again.
   function rankHint(c, s) {
-    return ["", "To become a sharp detective, solve it without asking every witness.",
-      "To become chief inspector, " + missing(c, s).join(" and ") + ". Again without asking every witness.",
+    return ["", "To become a sharp detective, get there before the buyer.",
+      "To become chief inspector, " + missing(c, s).join(" and ") + ". Again before the buyer comes.",
       "There is no higher rank."][rank(c, s)];
   }
 
@@ -179,7 +192,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
   };
 
   if (typeof document === "undefined") return;
@@ -389,7 +402,7 @@
   /** Never names the thief: the friend still has to find out. */
   async function share({ currentTarget }) {
     const text = state.status === "won"
-      ? "I solved " + C.title + " with " + hoursText(hoursLeft(C, state)) + " to spare. Rank: " + RANKS[rank(C, state)] + ". Can you?"
+      ? "I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". Rank: " + RANKS[rank(C, state)] + ". Can you?"
       : C.title + " got away from me. Can you do better?";
     const url = linkTo(keyOf(C));
     if (navigator.share) {
@@ -468,13 +481,15 @@
             el("p", {}, C.briefing),
             twist && el("p", {}, twist),
             el("p", { class: "deadline" },
-              "It is " + clockText(C, 0) + ". The trail goes cold on " + clockText(C, C.hoursAllowed) + "."),
+              "It is " + clockText(C, 0) + ". The thief meets a buyer on " + clockText(C, meeting(C)) +
+              ". Be there by then and you catch them both. Come later and you can still catch the thief, until the trail goes cold on " +
+              clockText(C, C.hoursAllowed) + "."),
             el("div", { class: "buttons" },
               el("button", { class: "primary", onclick: () => { state = newGame(C); count("started"); cityScreen(); } }, "Take the case")))),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
-            el("li", {}, el("b", {}, "Ask around"), "Question witnesses. Some know where the thief went, some saw who it was."),
+            el("li", {}, el("b", {}, "Ask around"), "Some witnesses know the way, some saw the thief. Every question costs time, and there is not enough for all of them."),
             el("li", {}, el("b", {}, "Follow the trail"), C.words?.pick || "Pick the right flight. A wrong turn costs you the trip there and back."),
             el("li", {}, el("b", {}, "Name the thief"), "Name your suspect on the warrant before you make the arrest.")))));
   }
@@ -482,6 +497,7 @@
   function timeBar() {
     const left = hoursLeft(C, state);
     const urgent = isUrgent(C, state);
+    const late = isLate(C, state);
     const percent = (h) => (100 * h) / C.hoursAllowed + "%";
     const days = [];
     for (let from = 0; from < C.hoursAllowed;) {
@@ -493,12 +509,13 @@
     return el("header", { class: "clock" + (urgent ? " urgent" : "") },
       el("p", { class: "now" }, clockText(C, state.hours)),
       el("p", { class: "left" },
-        el("strong", {}, unit(C) === 60 ? String(left) : hoursText(left)), unit(C) !== 60 ? " left" : left === 1 ? " hour left" : " hours left",
-        urgent && el("span", { class: "warning" }, unit(C) === 60 ? " Last day!" : " Hurry!")),
+        late && !urgent ? el("strong", {}, "The buyer is gone") : [el("strong", {}, hoursText(late ? left : meeting(C) - state.hours)), " ",
+          el("span", {}, late ? "until the trail is cold" : "to the buyer")]),
       el("div", { class: "bar", "aria-hidden": "true" },
         el("div", { class: "track" },
           el("i", { class: "used", style: "width:" + percent(state.hours) }),
-          el("i", { class: "ghost", style: "left:" + percent(state.hours) })),
+          el("i", { class: "ghost", style: "left:" + percent(state.hours) }),
+          el("i", { class: "buyer", style: "left:" + percent(meeting(C)) })),
         el("div", { class: "days" }, days)));
   }
 
@@ -513,8 +530,12 @@
 
   function costLabel(hours) {
     return el("span", { class: "cost" }, hoursText(hours),
-      hours >= hoursLeft(C, state) && el("em", {}, " Past the deadline"));
+      hours >= hoursLeft(C, state) ? el("em", {}, " Past the deadline")
+        : !isLate(C, state) && state.hours + hours > meeting(C) && el("em", {}, " Misses the buyer"));
   }
+
+  const buyerText = () => isLate(C, state) ? "The buyer is gone, but you can still catch the thief."
+    : hoursText(meeting(C) - state.hours) + " to the buyer.";
 
   function trailList() {
     return el("ol", { class: "trail" },
@@ -542,7 +563,7 @@
     }
     return el("li", { class: "witness" },
       el("button", { ...costPreview(witness.hours), onclick: () => onAsk(index) },
-        el("span", {}, el("small", {}, "Question the"), el("b", {}, witness.role)),
+        el("span", {}, el("small", {}, witness.kind === "person" ? "Saw the thief" : "Knows the way"), el("b", {}, witness.role)),
         costLabel(witness.hours)));
   }
 
@@ -605,7 +626,7 @@
     // Filled after the redraw so screen readers see a change.
     setTimeout(() => {
       live.textContent = "New clue. " + note.role + " says: " + note.says + " It is " +
-        clockText(C, state.hours) + ", " + hoursText(hoursLeft(C, state)) + " left.";
+        clockText(C, state.hours) + ". " + buyerText();
     }, 100);
   }
 
@@ -654,7 +675,7 @@
         el("h1", {}, flight.name, " ", el("small", {}, "Wrong turn")),
         el("p", {}, flight.wrongLine),
         el("p", {}, "There and back cost you " + hoursText(flight.hours) + ". You are back in " + home + " on " +
-          clockText(C, state.hours) + " with " + hoursText(hoursLeft(C, state)) + " left."),
+          clockText(C, state.hours) + ". " + buyerText()),
         el("button", { class: "primary", onclick: cityScreen }, "Pick up the trail in " + home)));
   }
 
@@ -740,6 +761,8 @@
     const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "primary", onclick: () => { location.hash = next ? keyOf(next) : "mysteries"; } },
       next ? "Next case" : "All mysteries");
+    const late = isLate(C, state);
+    const spare = meeting(C) - state.hours;
     const liar = liarText(C, state.status);
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
@@ -749,15 +772,16 @@
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),
+            solved && el("p", {}, el("b", {}, late ? "The buyer got away. " : "You got both. "), late
+              ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
+              : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
             liar && el("div", { class: "lie" },
               el("p", {}, el("b", {}, liarVerdict(C, state))),
               el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
               el("p", {}, liar)),
             lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
-            el("p", { class: "deadline" }, state.status === "timeout"
-              ? "It is " + clockText(C, state.hours) + ". No time left."
-              : clockText(C, state.hours) + ", with " + hoursText(hoursLeft(C, state)) + " to spare."),
+            el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               location.protocol.startsWith("http") && el("button", { onclick: share }, "Share")))),

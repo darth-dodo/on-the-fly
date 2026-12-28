@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const context = vm.createContext({});
@@ -92,6 +92,12 @@ test("a flight that crosses the deadline loses, even the right one", () => {
   assert.equal(G.ask(C, s, 0), s);
 });
 
+test("the last 12 hours before the buyer are urgent, then it calms down", () => {
+  const c = { ...C, hoursAllowed: 400 };
+  const urgent = (before) => G.isUrgent(c, { ...G.newGame(c), hours: G.meeting(c) - before });
+  assert.deepEqual([13, 12, 0, -1].map(urgent), [false, true, true, false]);
+});
+
 test("the last 24 hours are urgent", () => {
   assert.equal(G.isUrgent(C, { ...start(), hours: 103 }), false);
   assert.equal(G.isUrgent(C, { ...start(), hours: 104 }), true);
@@ -148,13 +154,14 @@ test("the player can accuse only a witness who told them about the thief", () =>
   assert.equal(verdict(at(), null), "You never questioned the liar.");
 });
 
-test("a rank needs a solved case, then an unasked witness, then no wrong turn and the liar", () => {
+test("a rank needs a solved case, then the buyer, then no wrong turn and the liar", () => {
   const witness = (more) => ({ role: "r", says: "s", hours: 1, kind: "person", ...more });
   const c = { ...C, cities: C.cities.map((city, i) => ({ ...city, witnesses: [witness(), witness(i === 0 && { lie: "black" })] })) };
   const every = c.cities.flatMap((city) => [city.id + ":0", city.id + ":1"]);
   const won = (more) => ({ ...G.newGame(c), status: "won", asked: every.slice(1), ...more });
   const name = (one, s) => G.RANKS[G.rank(one, s)];
-  assert.equal(name(c, won({ asked: every })), "Detective");
+  assert.equal(name(c, won({ hours: G.meeting(c) })), "Chief inspector");
+  assert.equal(name(c, won({ hours: G.meeting(c) + 1 })), "Detective");
   assert.equal(name(c, won({ tried: ["a:x"] })), "Sharp detective");
   assert.equal(name(c, won()), "Chief inspector");
   const liar = { ...c, twist: "liar" };
@@ -162,12 +169,27 @@ test("a rank needs a solved case, then an unasked witness, then no wrong turn an
   assert.equal(name(liar, won({ accused: every[2] })), "Sharp detective");
   assert.equal(name(liar, won({ accused: every[1] })), "Chief inspector");
   const tried = ["a:x"];
-  assert.match(G.rankHint(liar, won()), /inspector, catch the liar\. Again without/);
+  assert.match(G.rankHint(liar, won()), /inspector, catch the liar\. Again before the buyer/);
   assert.match(G.rankHint(liar, won({ tried })), /inspector, take no wrong turn and catch the liar\./);
   assert.match(G.rankHint(liar, won({ tried, accused: every[1] })), /inspector, take no wrong turn\./);
   assert.match(G.rankHint(c, won({ tried })), /inspector, take no wrong turn\./);
   for (const status of ["playing", "wrongWarrant", "timeout"]) assert.equal(G.rank(c, won({ status })), 0);
 });
+
+const made = readdirSync(new URL("../game/cases/", import.meta.url)).filter((name) => /^[^.].*\.json$/.test(name) && !name.startsWith("draft-"));
+for (const name of made) {
+  test("the buyer can be beaten, but not after asking everyone: " + name, () => {
+    const c = JSON.parse(readFileSync(new URL("../game/cases/" + name, import.meta.url), "utf8"));
+    const play = (clues) => c.cities.reduce((s, city, i) => {
+      let left = clues;
+      city.witnesses.forEach((w, j) => { if (w.kind === "person" || left-- > 0) s = G.ask(c, s, j); });
+      return i < c.cities.length - 1 ? G.fly(c, s, c.cities[i + 1].id) : s;
+    }, G.newGame(c));
+    assert.equal(G.isLate(c, play(1)), false);
+    assert.equal(G.isLate(c, play(2)), true);
+    assert.equal(G.canArrest(c, play(2)), true); // late, and still in the game
+  });
+}
 
 test("the ending explains who lied, and keeps the thief secret after a wrong arrest", () => {
   const suspects = [{ id: "x", name: "X", hair: "silver" }, { id: "y", name: "Y", hair: "black" }];

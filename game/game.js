@@ -919,11 +919,20 @@
     else if (page() === "how") howScreen();
     else homeScreen();
   }
-  // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.
+  /** Until the cases are known, so that no page looks like an empty home page. */
+  function waitScreen() {
+    if (page() === "how") route(); // needs no cases
+    else if (page() === "home") homeScreen();
+    else if (page() === "mysteries") {
+      document.title = "All mysteries | On the Fly";
+      show("mysteries", el("main", { class: "page" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
+    } else show("mysteries", el("main", { class: "page" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
+  }
+  // Links work once the cases are known, so a late answer cannot interrupt a chase.
   const start = () => {
     addEventListener(served ? "popstate" : "hashchange", route);
     if (served) document.addEventListener("click", follow);
-    route();
+    if (!served || page() !== "how") route(); // someone may be reading it already
   };
 
   /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */
@@ -979,6 +988,7 @@
 
   // Generated cases, only when the server is behind the page.
   if (served) {
+    waitScreen();
     // The one in the address may be someone else's private case.
     Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);

@@ -132,7 +132,7 @@ GitHub Actions runs `make lint` with `make secrets`, `make test` and `make brows
 
 A deploy never waits for stories. The game saves its queue, and after a restart it picks up the cases nod is still writing. To go back to an older version, revert the newer commit. `tests/test_deploy.py` runs these scripts against a pretend Sprite.
 
-Once a day, GitHub runs `scripts/check_site.sh` against the public address. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
+Once a day, GitHub runs `scripts/check_site.sh` against both public addresses. If the site is down the run fails, and GitHub emails whoever last changed the schedule. It does not notice low OpenRouter credit.
 
 To put one of your own private cases on "All mysteries", or take it back with `--undo`. It works at once too. Whoever has its address can still open it after `--undo`, and a case that is also in the repo becomes public again with the next deploy.
 

@@ -5,12 +5,14 @@ import worker from "../cloudflare/worker.mjs";
 
 test("path, query, method, headers and body reach the Sprite unchanged", async (t) => {
   let sent;
-  t.mock.method(globalThis, "fetch", async (request) => { sent = request; return new Response("from the Sprite", { status: 201 }); });
+  let options;
+  t.mock.method(globalThis, "fetch", async (request, init) => { sent = request; options = init; return new Response("from the Sprite", { status: 201 }); });
   const answer = await worker.fetch(new Request("https://onthefly.cc/api/new?a=1&b=%20", {
     method: "POST", headers: { "X-New-Case": "1" }, body: '{"place":"Lisbon"}',
   }));
   assert.equal(sent.url, "https://on-the-fly-canvf.sprites.app/api/new?a=1&b=%20");
   assert.equal(sent.method, "POST");
+  assert.deepEqual(options, { cache: "no-store" }); // the Sprite decides what a browser keeps
   assert.equal(sent.headers.get("X-New-Case"), "1");
   assert.equal(await sent.text(), '{"place":"Lisbon"}');
   assert.deepEqual([answer.status, await answer.text()], [201, "from the Sprite"]);

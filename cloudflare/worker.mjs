@@ -9,6 +9,7 @@ export default {
     const target = new URL(GAME);
     target.pathname = pathname;
     target.search = search;
-    return fetch(new Request(target, request));
+    // Without this Cloudflare tells browsers to keep scripts for 4 hours, and a new page would run with old ones.
+    return fetch(new Request(target, request), { cache: "no-store" });
   },
 };

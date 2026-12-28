@@ -66,6 +66,7 @@ A classic script that sets one global, also loadable in Node through `vm`:
         flights: [{ to, name, hours, facts, wrongLine? }],  // three options, exactly one is the next route city;
                                           // facts: 2 or 3 short ones, shown on the board. Older cases have none, or a hint;
                                           // decoys have wrongLine and hours covers out and back; last city has []
+                                          // a chase on one continent also has a country here
         learned: [{ fact, url }]          // what the place clues relied on, shown after the case
       }],
       win, lose, wrongWarrant             // one or two sentences each

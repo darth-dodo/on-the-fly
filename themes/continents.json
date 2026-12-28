@@ -1,0 +1,26 @@
+{
+  "africa": {
+    "name": "Africa",
+    "countries": ["Algeria", "Angola", "Benin", "Botswana", "Cameroon", "Cape Verde", "Egypt", "Ethiopia", "Gabon", "Ghana", "Ivory Coast", "Kenya", "Madagascar", "Malawi", "Mauritius", "Morocco", "Mozambique", "Namibia", "Nigeria", "Rwanda", "Senegal", "Seychelles", "South Africa", "Tanzania", "Togo", "Tunisia", "Uganda", "Zambia", "Zimbabwe"]
+  },
+  "asia": {
+    "name": "Asia",
+    "countries": ["Armenia", "Azerbaijan", "Bahrain", "Bangladesh", "Bhutan", "Brunei", "Cambodia", "China", "Georgia", "India", "Indonesia", "Japan", "Jordan", "Kazakhstan", "Kuwait", "Kyrgyzstan", "Laos", "Malaysia", "Maldives", "Mongolia", "Nepal", "Oman", "Pakistan", "Philippines", "Qatar", "Russia", "Saudi Arabia", "Singapore", "South Korea", "Sri Lanka", "Tajikistan", "Thailand", "Turkey", "United Arab Emirates", "Uzbekistan", "Vietnam"]
+  },
+  "europe": {
+    "name": "Europe",
+    "countries": ["Albania", "Armenia", "Austria", "Azerbaijan", "Belgium", "Bosnia and Herzegovina", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France", "Georgia", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Moldova", "Montenegro", "Netherlands", "North Macedonia", "Norway", "Poland", "Portugal", "Romania", "Russia", "Serbia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland", "Turkey", "Ukraine", "United Kingdom"]
+  },
+  "north-america": {
+    "name": "North America",
+    "countries": ["Antigua and Barbuda", "Bahamas", "Barbados", "Belize", "Canada", "Costa Rica", "Cuba", "Dominica", "Dominican Republic", "El Salvador", "Grenada", "Guatemala", "Honduras", "Jamaica", "Mexico", "Nicaragua", "Panama", "Saint Lucia", "Trinidad and Tobago", "United States"]
+  },
+  "oceania": {
+    "name": "Oceania",
+    "countries": ["Australia", "Fiji", "Kiribati", "Marshall Islands", "Micronesia", "New Zealand", "Palau", "Papua New Guinea", "Samoa", "Solomon Islands", "Tonga", "Tuvalu", "Vanuatu"]
+  },
+  "south-america": {
+    "name": "South America",
+    "countries": ["Argentina", "Bolivia", "Brazil", "Chile", "Colombia", "Ecuador", "Guyana", "Paraguay", "Peru", "Suriname", "Uruguay"]
+  }
+}

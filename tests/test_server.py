@@ -496,7 +496,8 @@ def test_a_shared_case_shows_itself_in_the_preview(ask, case):
     assert "/assets/share.jpg" in seen
 
     assert "The Case of the Silent Nightingale" in ask("/lisbon")[1].decode()
-    for path in ("how", "mysteries", "jobs", hidden, gone, f"draft-{gone}"):
+    (server.CASES / f"{case_id}.json").write_text("{damaged")
+    for path in ("how", "mysteries", "jobs", hidden, gone, f"draft-{gone}", case_id, "1" * 300):
         assert ask("/" + path)[1].decode() == page  # nobody learns that a case existed
 
 

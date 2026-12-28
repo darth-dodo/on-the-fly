@@ -1064,7 +1064,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, c if kind == "case" else done)
             return self.reply(404, {"error": "Not found"})
         if url not in PAGES and GAME.fullmatch(url):
-            return self.reply(200, shared(url), TYPES[".html"])
+            try:
+                page = shared(url)
+            except (
+                OSError,
+                ValueError,
+                LookupError,
+                TypeError,
+            ) as error:  # only the preview is lost
+                log("preview:", repr(error))
+                page = (HERE / "index.html").read_bytes()
+            return self.reply(200, page, TYPES[".html"])
         name = PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size

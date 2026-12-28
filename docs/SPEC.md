@@ -29,7 +29,7 @@ After an order the same page follows the case: its place in the queue, then the 
 
 1. The briefing gives the theft, the deadline and three rules.
 2. Each of the first four stops has three witnesses. Two know something about the next stop, one saw something about the thief. Each question costs time.
-3. Three routes lead out. Both place clues fit exactly one of them. A wrong turn costs the trip there and back.
+3. Three routes lead out. Both place clues fit exactly one of them. A wrong turn costs the trip there and back. The trip fills the page with a picture for 2.6 seconds, the same for a right and a wrong turn: above the clouds, or in a taxi inside one city, by day or by night. "Skip" ends it, and with less motion it is left out.
 4. The notebook keeps every clue. The suspect files list five suspects with four traits each. New cases take five from a cast of 20.
 5. New cases have a twist about the thief, and the briefing and the suspect files say which. Cases from before have none.
    - **The late answer**: at least two suspects fit until the last stop.

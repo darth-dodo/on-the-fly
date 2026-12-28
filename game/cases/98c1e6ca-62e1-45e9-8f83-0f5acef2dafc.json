@@ -42,19 +42,19 @@
           "facts": [
             "Crosses the River Spree",
             "Two brick towers stand on top",
-            "Trains run on its upper deck"
+            "Once on the border of East and West Berlin"
           ]
         },
         {
-          "to": "weidendammer",
-          "name": "Weidendammer Bridge",
-          "hours": 14,
+          "to": "mueggelsee",
+          "name": "Müggelsee",
+          "hours": 22,
           "facts": [
-            "Crosses the River Spree",
-            "Known for iron railings with eagles",
-            "The underground runs in a tunnel below"
+            "The largest lake in Berlin",
+            "Up to eight metres deep",
+            "In the former East Berlin"
           ],
-          "wrongLine": "The Weidendammer Bridge has boats enough, but only railings and eagles. Nothing on it stands tall in twos."
+          "wrongLine": "The Müggelsee has boats enough, but it is flat. Nothing there stands tall in twos."
         },
         {
           "to": "frankfurtertor",
@@ -63,19 +63,19 @@
           "facts": [
             "A square where big streets meet",
             "Two towers with domes face each other",
-            "An underground station lies below"
+            "In the former East Berlin"
           ],
           "wrongLine": "Frankfurter Tor has the tall pair, but the only thing to float past is traffic."
         }
       ],
       "learned": [
         {
-          "fact": "The Oberbaum Bridge crosses the Spree, has two towers and carries the U-Bahn on its upper deck.",
+          "fact": "The Oberbaum Bridge crosses the Spree, has two towers and was part of the border between East and West Berlin.",
           "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
         },
         {
-          "fact": "The Weidendammer Bridge crosses the Spree and is known for its wrought iron railings and Imperial eagles.",
-          "url": "https://en.wikipedia.org/wiki/Weidendammer_Bridge"
+          "fact": "The Müggelsee is the largest of the Berlin lakes by area, and up to eight metres deep.",
+          "url": "https://en.wikipedia.org/wiki/M%C3%BCggelsee"
         },
         {
           "fact": "Two towers with domes stand at Frankfurter Tor, and a U-Bahn station lies under the square.",
@@ -119,7 +119,7 @@
           "facts": [
             "World Heritage since 1999",
             "Fills the north of an island in the Spree",
-            "Next to Berlin Cathedral"
+            "In the centre, with Berlin Cathedral"
           ]
         },
         {
@@ -199,15 +199,15 @@
           ]
         },
         {
-          "to": "gendarmenmarkt",
-          "name": "Gendarmenmarkt",
+          "to": "stateopera",
+          "name": "Berlin State Opera",
           "hours": 10,
           "facts": [
             "An orchestra has its home here",
-            "A statue of a poet stands in the middle",
-            "Goes back to 1688"
+            "Singers and dancers fill its stage",
+            "Goes back to the 1740s"
           ],
-          "wrongLine": "Gendarmenmarkt has the violins, but nothing in a frame: the poet in the middle is made of marble."
+          "wrongLine": "The State Opera has the violins, but people come to stare at the stage, not at the walls."
         },
         {
           "to": "hamburgerbahnhof",
@@ -215,7 +215,7 @@
           "hours": 18,
           "facts": [
             "Trains to Hamburg once left from here",
-            "A museum of contemporary art",
+            "A museum with pictures by Andy Warhol",
             "Goes back to the 1840s"
           ],
           "wrongLine": "Hamburger Bahnhof has walls worth staring at, but the last thing to play there on time was a train."
@@ -231,11 +231,11 @@
           "url": "https://en.wikipedia.org/wiki/Gem%C3%A4ldegalerie,_Berlin"
         },
         {
-          "fact": "Gendarmenmarkt was built in 1688. A statue of Friedrich Schiller stands in the centre, and an orchestra has its home there.",
-          "url": "https://en.wikipedia.org/wiki/Gendarmenmarkt"
+          "fact": "The Berlin State Opera opened in 1742. Its orchestra is the Staatskapelle Berlin.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_State_Opera"
         },
         {
-          "fact": "Hamburger Bahnhof was built as a station in 1846 and 1847 and is a museum of contemporary art today.",
+          "fact": "Hamburger Bahnhof was built as a station in 1846 and 1847 and is a museum of contemporary art today, with works by Andy Warhol.",
           "url": "https://en.wikipedia.org/wiki/Hamburger_Bahnhof"
         }
       ]
@@ -287,7 +287,7 @@
             "Its reading room is 70 metres long",
             "Newer than 1945: opened in 2009"
           ],
-          "wrongLine": "The Grimm-Zentrum knows all about wolves and grandmothers, but its floor is flat and was never a kitchen."
+          "wrongLine": "The Grimm-Zentrum knows all about wolves and grandmothers, but people climb its steps for books, not for old chimneys."
         },
         {
           "to": "teufelsberg",
@@ -339,7 +339,7 @@
         {
           "role": "Cyclist",
           "hours": 4,
-          "says": "They rode past twice, slowly, and asked whether the bandstand is still open.",
+          "says": "They rode past twice, slowly, and asked whether there was music on the open-air stage tonight.",
           "kind": "place"
         }
       ],

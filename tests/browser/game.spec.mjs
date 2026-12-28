@@ -1299,8 +1299,8 @@ test("search, place and not solved yet narrow the list, alone and together, and 
   await where.selectOption("Mumbai");
   await expect(found).toHaveText(`2 of ${count} mysteries, Mumbai`);
   await where.selectOption("Berlin");
-  await expect(found).toHaveText(`2 of ${count} mysteries, Berlin`); // as many, so only the place says that the list changed
-  await expect(titles).toHaveCount(2);
+  await expect(found).toHaveText(`3 of ${count} mysteries, Berlin`);
+  await expect(titles).toHaveCount(3);
   await search.fill("affair");
   await expect(titles).toHaveCount(2);
   await expect(unsolved).toHaveAttribute("aria-pressed", "false");

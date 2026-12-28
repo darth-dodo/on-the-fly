@@ -128,6 +128,20 @@
     return c.cities.slice(0, solved).flatMap((city) => city.learned);
   }
 
+  // The stops the player really came to. A wrong turn is none, and neither is one they ran out of time on the way to.
+  function reached(c, s) {
+    return c.cities.slice(0, s.city + 1);
+  }
+
+  // A place name for a poster: on one line or broken into two, whichever gives the larger letters.
+  // `measure` gives the width of a line at 100 pixels.
+  function lettering(name, width, measure) {
+    const words = name.split(" ");
+    return words.map((_, i) => [words.slice(0, i).join(" "), words.slice(i).join(" ")].filter(Boolean))
+      .map((lines) => ({ lines, size: Math.min(lines.length > 1 ? 180 : 230, 100 * width / Math.max(...lines.map(measure))) }))
+      .reduce((a, b) => b.size > a.size ? b : a);
+  }
+
   // Fixed texts, so they never hint at the thief or the liar. Older cases have no twist.
   const TWISTS = {
     classic: "The classic: every witness tells the truth. Match their clues to the suspect files.",
@@ -192,7 +206,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
   };
 
   if (typeof document === "undefined") return;
@@ -757,6 +771,69 @@
     }).catch(() => {});
   }
 
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name);
+
+  /** Draws the whole picture with the names under it, and gives the file. */
+  async function drawPoster(canvas, city, title) {
+    const img = picture("city-" + city.id, "").firstChild;
+    img.loading = "eager"; // a lazy picture outside the page would never load
+    await img.decode();
+    const pen = canvas.getContext("2d");
+    const side = 90, width = canvas.width - 2 * side;
+    const write = (font, colour, text, size, y) => {
+      pen.font = font.replace("?", size);
+      pen.fillStyle = css(colour);
+      pen.fillText(text, side, y);
+    };
+    const measure = (font) => (text) => { pen.font = font.replace("?", 100); return pen.measureText(text).width; };
+    const poster = "700 ?px " + css("poster"), type = "700 ?px " + css("type");
+    const height = canvas.width * img.naturalHeight / img.naturalWidth;
+    pen.fillStyle = css("cream");
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.drawImage(img, 0, 0, canvas.width, height);
+    pen.fillStyle = css("mustard"); // an edge, because some pictures end in the colour of the paper
+    pen.fillRect(0, height, canvas.width, 14);
+    const { lines, size } = lettering(city.name.toUpperCase(), width, measure(poster));
+    let y = height + 110 + size * 0.76; // capitals are about three quarters of their size high
+    for (const line of lines) { write(poster, "navy", line, size, y); y += size * 1.02; }
+    write(type, "brick", title, Math.min(42, 100 * width / measure(type)(title)), y - size * 1.02 + 96);
+    write(poster, "navy", "onthefly.cc", 30, canvas.height - side);
+    const blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", 0.92); });
+    return new File([blob], "on-the-fly-" + city.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-") + ".jpg", { type: blob.type });
+  }
+
+  /** One button for each stop reached. It works once its file is ready: Safari opens the share menu only straight from a tap. */
+  function posterRow() {
+    const title = C.title;
+    const row = el("section", {}, el("h2", {}, "Your posters"), el("ul", { class: "posters" }, reached(C, state).map((city) => {
+      const canvas = el("canvas", { width: 1200, height: 1600 });
+      const label = el("span", {}, "Download");
+      const button = el("button", { disabled: true }, canvas, label, el("span", { class: "sr" }, " the poster of " + city.name));
+      const item = el("li", {}, button);
+      drawPoster(canvas, city, title).then((file) => {
+        // A laptop can have a share menu too, but often one that cannot save the file.
+        const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] });
+        if (menu) label.textContent = "Share";
+        button.addEventListener("click", () => takeHome(file, menu));
+        button.disabled = false;
+      }).catch(() => { // no picture, or the browser does not let the page draw it
+        item.remove();
+        if (!row.querySelector("li")) row.remove();
+      });
+      return item;
+    })));
+    return row;
+  }
+
+  async function takeHome(file, menu) {
+    if (menu) {
+      try { return await navigator.share({ files: [file] }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
+    }
+    const href = URL.createObjectURL(file);
+    el("a", { href, download: file.name }).click();
+    setTimeout(() => URL.revokeObjectURL(href), 60_000); // Safari reads it after the click
+  }
+
   function endScreen(lastNote) {
     count(state.status);
     const [heading, text] = {
@@ -797,6 +874,7 @@
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
+        posterRow(),
         el("h2", {}, "Your route"),
         trailList(),
         el("h2", {}, "What the clues were built on"),

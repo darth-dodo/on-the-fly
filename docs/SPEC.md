@@ -131,7 +131,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
 | `.github/workflows/watch.yml` | Runs `check_site.sh` once a day from GitHub. A failed run is the alarm |
-| `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
+| `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach. Notes the model, time, tokens and cost of each call for `game/records.py`, never its text |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
 ## Case format

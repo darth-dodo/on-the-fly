@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS attempts (
   place TEXT, loot TEXT, subject TEXT, mood TEXT, who TEXT);
 CREATE TABLE IF NOT EXISTS problems (attempt TEXT, draft INTEGER, problem TEXT);
 CREATE TABLE IF NOT EXISTS steps (attempt TEXT, at TEXT DEFAULT CURRENT_TIMESTAMP, kind TEXT, what TEXT);
+CREATE TABLE IF NOT EXISTS calls (
+  attempt TEXT, at TEXT DEFAULT CURRENT_TIMESTAMP, model TEXT, status INTEGER, seconds REAL,
+  sent INTEGER, cached INTEGER, written INTEGER, cost REAL);
 CREATE TABLE IF NOT EXISTS plays (
   case_id TEXT, day TEXT, what TEXT, times INTEGER, PRIMARY KEY (case_id, day, what));
 """
@@ -77,6 +80,44 @@ def begin(cases, case_id, order):
             "(SELECT id FROM attempts ORDER BY rowid DESC LIMIT ?)",
             (KEEP,),
         )
+        db.execute(
+            "DELETE FROM calls WHERE at < (SELECT MIN(started) FROM "
+            "(SELECT started FROM attempts ORDER BY rowid DESC LIMIT ?))",
+            (KEEP,),
+        )
+
+
+def call(cases, mentioned, answer, usage):
+    """One call nod made to its AI, in numbers only. `mentioned` are the case ids in it, the most frequent first:
+    nod may see files of older cases too, so it belongs to the first one that is being written."""
+    model, status, seconds = answer
+    read = usage.get("prompt_tokens_details") or usage.get("input_tokens_details") or {}
+    with opened(cases, wait=0.2) as db:
+        running = {row[0] for row in db.execute("SELECT id FROM attempts WHERE ended IS NULL")}
+        db.execute(
+            "INSERT INTO calls (attempt, model, status, seconds, sent, cached, written, cost) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                next((case_id for case_id in mentioned if case_id in running), None),
+                model,
+                status,
+                round(seconds, 1),
+                usage.get("prompt_tokens", usage.get("input_tokens")),
+                read.get("cached_tokens"),
+                usage.get("completion_tokens", usage.get("output_tokens")),
+                usage.get("cost"),
+            ),
+        )
+
+
+def spent(db, attempt):
+    """An answer without a token count broke off, so it counts as failed."""
+    calls, failed, tokens, cost = db.execute(
+        "SELECT COUNT(*), COUNT(*) FILTER (WHERE status != 200 OR sent IS NULL), "
+        "COALESCE(SUM(sent + written), 0), COALESCE(SUM(cost), 0) FROM calls WHERE attempt IS ?",
+        (attempt,),
+    ).fetchone()
+    return calls and f"{calls} AI calls, {failed} failed, {tokens:,} tokens, ${cost:.2f}"
 
 
 def step(cases, case_id, kind, what):
@@ -181,8 +222,12 @@ def timeline(cases):
                 "FROM steps WHERE attempt = ? AND kind = 'doing'",
                 (case_id,),
             ).fetchone()
-            spent = ", ".join(f"{what} {minutes:.1f}" for what, minutes in stages)
-            yield f"{label(cases, case_id, place)}  {spent}  ({searches} searches, {pages} pages)"
+            times = ", ".join(f"{what} {minutes:.1f}" for what, minutes in stages)
+            yield f"{label(cases, case_id, place)}  {times}  ({searches} searches, {pages} pages)"
+            if line := spent(db, case_id):
+                yield f"      {line}"
+        if line := spent(db, None):
+            yield f"Calls that belong to no case: {line}"
 
 
 def report(cases):

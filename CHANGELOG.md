@@ -7,9 +7,9 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.7.0] The Guidebook - 2026-12-28
+## [0.7.0] The Paper Trail - 2026-12-28
 
-You no longer need to know a city to catch the thief: a guidebook beside every route has all the facts you need. New stories can be set on one continent, and far fewer of them should be thrown away.
+The facts are on paper now. You no longer need to know a city to catch the thief: a guidebook beside every route has all you need. New stories can be set on one continent, and far fewer of them should be thrown away.
 
 ### Added
 - A guidebook. Every route shows two or three facts about the place, and they are enough to solve every clue (#137)

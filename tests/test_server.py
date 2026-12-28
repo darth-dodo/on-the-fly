@@ -766,9 +766,18 @@ def test_a_repair_that_makes_a_playable_draft_worse_does_not_cost_the_case(case,
     for n, draft in enumerate(drafts):
         draft["title"] = f"Draft {n}"
     turns = in_turn(also_both, nothing_fits_any_decoy, also_both)
+    records.begin(server.CASES, 99, ORDER)
     write(monkeypatch, drafts, turns)
     assert server.jobs[99]["status"] == "done"
     assert json.loads((server.CASES / "99.json").read_text())["title"] == "Draft 1"
+    with records.opened(server.CASES) as db:  # each draft once, the last one too
+        saved = db.execute("SELECT draft, COUNT(*) FROM problems GROUP BY draft").fetchall()
+    assert saved == [(1, 2), (2, 8), (3, 2)]
+
+
+def test_a_repair_that_fails_does_not_cost_a_playable_draft(case, monkeypatch):
+    write(monkeypatch, [case], in_turn(nothing_fits_any_decoy))  # nod saves nothing more
+    assert server.jobs[99]["status"] == "done"
 
 
 def test_a_leg_without_any_clue_is_repaired_and_no_crash(case, monkeypatch):

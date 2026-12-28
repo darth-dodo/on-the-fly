@@ -30,7 +30,8 @@ CLUE RULES
      "What does it lie on?" Right stop: a river. Decoy A: a river. Decoy B: the open sea.
      "What is it known for?" Right stop: cheese. Decoy A: clocks. Decoy B: cheese.
      "How do people get around?" Right stop: trams. Decoy A: bicycles. Decoy B: bicycles.
-   - The third question has no clue, and no answer to it may fit one.
+   - The third question has no clue, and no answer to it may fit one. Ask a different third question on each leg.
+   - Never give two options the same fact word for word. Word all three pairs about equally alike, or the pair that looks most alike shows the two decoys: "Trams cross the city" and "People get around by tram".
    - Then write one clue for each of the first two questions. It leads to the fact by everyday reasoning, never by copying: the clue, its role included, shares no telling word with any fact or name on that leg.
      Fact "Trains stop on a viaduct above the street": good clue "They wanted to buy bread with something rumbling over their head." Bad clue "They asked for the trains on the viaduct."
      Fact "Pays in euros": good clue "The coins from Paris and Rome would do there too, they said."

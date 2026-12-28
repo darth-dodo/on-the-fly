@@ -72,6 +72,7 @@ source = ["game", "scripts"]
 
 [tool.coverage.report]
 fail_under = 88 # for everything together. The behaviour scenarios run the server on its own and do not count
+precision = 1 # otherwise 87.5 counts as 88
 skip_covered = true
 
 [tool.pytest.ini_options]

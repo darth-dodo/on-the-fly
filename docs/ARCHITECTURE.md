@@ -513,7 +513,7 @@ GitHub runs all three on every pull request. If a browser test fails, its screen
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes nearly two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 
-`make test` fails when the Python tests run less than 88% of `game/` and `scripts/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py`, which mostly pays for pictures, is far below it. The behaviour scenarios do not count, because they run the server as its own process.
+`make test` fails when the Python tests run less than 88% of `game/` and `scripts/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py`, which mostly pays for pictures, is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Node measures only the Worker files that a test loads.
 
 Gaps: nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari. Firefox, a real phone and a screen reader have not been tried.
 

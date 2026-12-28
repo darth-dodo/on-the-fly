@@ -119,7 +119,7 @@ Nobody marks their own work. nod writes, and others decide:
 
 - **Our code** picks five of 20 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
 - **A model from another company** gets the clues about the next place and the guidebook, without the answer. For every clue that fits a route it must quote the fact that says so.
-- **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes who says a clue when the word is in there. Everything else goes back to nod. If the case is still unfair after that, it is thrown away.
+- **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes the witness's job, if the problem is a word in the job. Everything else goes back to nod. If the case is still unfair after that, it is thrown away.
 - **One exception:** after the last repair, a wrong route that fits no clue at all does not cost the case, at any stop. A player can still solve that leg, only more easily. If a repair makes such a draft worse, the earlier draft is used.
 
 What this means for a player of a new case:
@@ -149,7 +149,7 @@ These are aims that we give to nod or follow ourselves. Code cannot check all of
 - **Every ordered case is private.** Only the browser that ordered it gets its address and lists it.
 - **Private means unlisted, not locked.** Anyone with the link can play the case, and can read nod's thoughts while it is being written.
 - If you clear your browser's data, you need the link to find your case again.
-- **Public cases** are on "All mysteries". The site's owner can make one of their own cases public, take any case off the site, or delete it for good. Players cannot do any of this yet.
+- **Public cases** are on "All mysteries". The site's owner can make one of their own cases public, take a case off the site, or delete it for good. Only the first London and Lisbon cases always stay, because they are part of the page. Players cannot do any of this yet.
 - The older cases were partly edited by hand, and nod did not write the London one.
 
 ## What is recorded
@@ -163,7 +163,7 @@ The game's server keeps nothing that identifies a visitor.
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 
-The offline file sends nothing. Cases, totals and times have no end date. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
+The offline file sends nothing. Cases, totals and the times of opening and starting have no end date. The stages, the websites and the costs of nod's calls stay only for the latest 200 orders. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
 
 ## Limits
 

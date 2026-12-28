@@ -155,7 +155,7 @@ sequenceDiagram
 
 - **Two in all** (`REPAIRS`), whoever makes them. `repaired` decides who does.
 - **A bad clue does not need an agent.** If every problem is about the words of place clues, `rewrite` asks a model once, with the legs, their facts and the objections, but without web access.
-  - Code takes over only the new words of those clues, and a new role only where a word of the role is what clashes. The facts on the board and the sources in `learned` stay as they were.
+  - Code takes over only the new words of those clues, and a new role (the witness's job, such as "Hotel clerk") only where a word of the role is the problem. The facts on the board and the sources in `learned` stay as they were.
   - Each new text is checked on its own (`slips`). What is missing or breaks a coded rule gets one second try, with the objections, and the rest is kept. Refused texts are in the server's log.
   - If that fails too, or the model answers that no words can save a leg, nod repairs the draft in the same round, from its own file.
   - Code cannot check that a new clue claims nothing beyond the facts. The prompt demands it, and the solver only counts a clue that leads to a fact on the board.
@@ -292,7 +292,7 @@ classDiagram
 
 - **Suspects.** They come from the 20 in `cast.py`, and a rule rejects any change to them. Cases from before there was a cast all have the same five. A portrait is `assets/thief-<id>.jpg`.
 - **Decoys.** Their `hours` cover the trip there and back. The page shows half, or the right route would stand out.
-- **Set by the server:** `id`, `made`, `order`, `twist`, `lie`, the suspects, the thief and the `hours` of the routes. Whatever nod writes there is replaced or dropped. A wrong thief is also a problem that needs a repair.
+- **Set by the server:** `id`, `made`, `order`, `twist`, `lie`, the suspects, the thief, the `trait` of each planned clue, the `hours` of the routes and the `name` of the right one. Whatever nod writes there is replaced or dropped. A wrong thief is also a problem that needs a repair.
 - **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
@@ -305,7 +305,7 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 **`cases.db`: which cases are off the site.** One table with an id and a date.
 
 - Only `hide.py` and `clean.py` write to it. `clean.py` marks a case before it deletes it, and the mark stays, so a deploy cannot bring back a case that is also in the repo. `server.py` reads it on each request for the list, a case, its page or a job, so hiding works at once.
-- Hiding never touches the case's own file, so it can always be undone. nod still sees the stolen objects of hidden cases, so it does not repeat them.
+- Hiding never touches the case's own file, so it can always be undone. nod still sees the stolen objects of hidden cases, so it is told not to repeat them.
 - No file means nothing is hidden, and the server must never create one. A deploy tries the new version in a folder that is then copied over the live one, so an empty database made during the trial would replace the real one.
 
 **`attempts.db`: how it goes.** Written through `records.py`.
@@ -320,12 +320,12 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 | `moments` | Each time a case page is `opened` or a chase is `started`: the case, which of the two, and the time in UTC, to the minute | When people come, for example after a post |
 
 - **The bridge writes `calls`**, because it is the one place that all of nod's AI calls pass. It keeps the end of each answer, where OpenRouter puts the token count and the cost, and never saves the text.
-- **Which case a call belongs to is a best guess.** The bridge looks for the names of case files in the call and takes the most frequent one that is being written.
+- **Which case a call belongs to is a best guess.** The bridge looks for the names of case files in the call and takes the most frequent one that is being written. A call that names none is counted apart.
 - **Records may never stop a case.** If a row cannot be saved, that is logged and the work goes on.
 - **Nothing is about the visitor.** nod's thoughts are not saved here either, because they may tell who did it. Only the last 200 attempts keep their steps and calls.
 - **The words of a play** are `started`, `stop2` to `stop5` (came to that stop), one ending (`won`, `wrongWarrant`, `timeout` or `gaveUp`), `rank1` to `rank3` and `buyer` (caught before the handover) for a solved case, and `liar`, `honest` or `unsure` for the answer to "Who lied to you?". The game sends each word at most once for a chase, in a request of its own that names only the case and the word.
 - **An opening** is one `opened` for each case and each time the site is loaded, however often the player goes back and forth. It goes through the same request, but adds to no total. `started` does both.
-- **At most 500 `moments` for each case and day**, so a script cannot fill the disk. The totals go on after that. Anyone with a script can add to all these numbers, so they are a hint, not proof.
+- **At most 500 `moments` for each case and day**, so a script cannot fill the disk. The totals go on after that, but the last opening shown can then be too early. Anyone with a script can add to all these numbers, so they are a hint, not proof.
 - **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
 
 The daily limit uses neither file. `full_until` counts the orders in the saved queue, so it holds without a database.
@@ -336,7 +336,7 @@ The server hands over the case, and from then on the chase runs in the browser. 
 
 During a chase the page still fetches pictures and tells the server about a start, each new stop and an ending. The page of a case tells it about an opening. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
-- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work. The offline file has no server, so it uses `#`.
+- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. The offline file has no server, so it uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The server gives this page a title and a description of its own (`whats_new`).
 - **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
@@ -369,7 +369,7 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 
 **The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
 
-To go back to an older version, revert the newer commit. The deploy needs one repository secret, `SPRITE_TOKEN`.
+To go back to an older version, revert the newer commit. The deploy needs one repository secret, `SPRITE_TOKEN`. It does not change the settings of the Sprite's services.
 
 ## What we trust, and what we do not
 
@@ -383,7 +383,7 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 
 ## Where the money goes
 
-Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before the bridge asked for the cache. These are its parts:
+Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before small repairs and before the bridge asked for the cache. These are the parts of an attempt today:
 
 | Job | Model | Cost |
 |---|---|---|
@@ -431,9 +431,9 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - **The solver is one opinion.** It can be wrong in both directions. It judges only by the facts on the screen, so it does not notice a fact that is untrue, or a decoy that fits both clues in real life ([#210](https://github.com/darth-dodo/on-the-fly/issues/210)).
 - **A small repair leaves the text of a wrong turn as it was**, so that text can speak of a clue that is gone ([#163](https://github.com/darth-dodo/on-the-fly/issues/163)).
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
-- **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture. nod is told which objects were stolen before, but nothing checks it, and cases written at the same time do not know each other.
+- **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
-- **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py`.
+- **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
 - **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured.
 
 # Reference
@@ -528,7 +528,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 ```
 
 - **Publish only your own cases.** A private one belongs to the player who ordered it. The `publish-case` skill checks a case first: rules, facts, pictures and a full play. After `--undo`, whoever has the address can still open the case, and one that is also in the repo becomes public again with the next deploy.
-- **The offline game** gets a case only when its file is in `game/cases/` in the repo with `"who": "public"`.
+- **The offline game** gets a case only when its file is in `game/cases/` in the repo and is not private (`"who": "link"`).
 - **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that, and refuses a case nod is still writing. The records keep the choices, result, cost, plays, times of opening and starting, and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
 - **What it costs:** the `cost-check` skill shows what a playable story costs, how full each limit is and what the records cannot explain of OpenRouter's bill. Totals only.
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.

@@ -44,7 +44,7 @@ def models(monkeypatch):
         "asked": [],
     }
 
-    def chat(_model, _effort, *turns):
+    def chat(_model, _effort, *turns, task):  # noqa: ARG001
         which = next(
             name
             for name, start in (

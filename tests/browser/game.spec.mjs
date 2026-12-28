@@ -309,6 +309,15 @@ for (const [twist, shown] of [[undefined, 1], ["classic", 1], ["liar", 0], ["lat
   });
 }
 
+for (const [width, height] of [[390, 844], [1280, 900]]) {
+  test(`the first screen says that a second AI tests each case, ${width} px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByText("A second AI must solve each new case before you can play it.")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".cta").first()).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("a late player misses the buyer and still wins", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#london");

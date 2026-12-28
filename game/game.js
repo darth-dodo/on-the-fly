@@ -310,6 +310,7 @@
       el("main", { class: "hero" },
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
+          el("p", {}, "A second AI must solve each new case before you can play it."),
           play,
           askNod()),
         // Pressing it also stops the changing, so a player can stay with a city.
@@ -324,7 +325,7 @@
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
-              "Question witnesses, choose where to go next, and name one of five suspects before time runs out.")))),
+              "Question witnesses, choose where to go next, and name one of five suspects. Be quick: the thief is about to meet a buyer.")))),
       // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
       el("section", { class: "page rejected" },
         el("div", {},

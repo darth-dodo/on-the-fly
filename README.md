@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://on-the-fly-canvf.sprites.app">
+  <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
       <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The button says: Play the Lisbon case">
@@ -14,7 +14,7 @@
   </a>
 </p>
 
-<h3 align="center"><a href="https://on-the-fly-canvf.sprites.app">Play it now</a></h3>
+<h3 align="center"><a href="https://onthefly.cc">Play it now</a></h3>
 
 <p align="center">
   <a href="#how-a-case-gets-written">How a case gets written</a> &nbsp;·&nbsp;
@@ -151,6 +151,8 @@ To see how many attempts at a new case passed, why the others failed, and how of
 ```sh
 fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/records.py
 ```
+
+https://onthefly.cc is a small Cloudflare Worker that passes each request on to the Sprite, because a Sprite has no domains of its own. It is not part of a deploy. After a change in `cloudflare/`, run `npx wrangler deploy` in that folder.
 
 Saved cases and pictures on the Sprite are never removed. The deploy needs one repository secret, `SPRITE_TOKEN`, a Fly token limited to this Sprite. It does not change nod itself or the settings of the Sprite's services.
 

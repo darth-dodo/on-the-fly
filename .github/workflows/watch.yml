@@ -18,3 +18,5 @@ jobs:
         with:
           persist-credentials: false
       - run: sh scripts/check_site.sh https://on-the-fly-canvf.sprites.app
+      - run: sh scripts/check_site.sh https://onthefly.cc
+        if: always() # a problem at one address must not hide the other

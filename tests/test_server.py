@@ -8,6 +8,7 @@ import json
 import random
 import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -19,6 +20,7 @@ import urllib.robotparser
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from itertools import combinations
@@ -31,12 +33,13 @@ import limits
 import publish
 import pytest
 import records
+import uvicorn
 from onthefly import desk
 from onthefly.catalogue import cases
 from onthefly.fairness import continents, flight_hours, solving
 from onthefly.orders import book, menu
 from onthefly.shared import ai, journal, outside, settings
-from onthefly.web import old_server, pages
+from onthefly.web import app, old_server, pages
 from onthefly.writing import (
     briefing,
     checks,
@@ -1134,13 +1137,35 @@ def test_nods_line_moves_on_by_itself_and_survives_a_restart(monkeypatch):
 # ---------- The web ----------
 
 
-@pytest.fixture
-def ask():
+@contextmanager
+def old_server_running():
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), old_server.Handler)
     threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
+    yield httpd.server_port
+    httpd.shutdown()
+    httpd.server_close()
 
+
+@contextmanager
+def fastapi_running():
+    server = uvicorn.Server(app.configured())
+    with socket.create_server(("127.0.0.1", 0)) as web:
+        running = threading.Thread(target=server.run, args=([web],), daemon=True)
+        running.start()
+        yield web.getsockname()[1]
+        server.should_exit = True
+        running.join(5)
+
+
+@pytest.fixture(params=[old_server_running, fastapi_running], ids=["old", "fastapi"])
+def ask(request):
+    with request.param() as port:
+        yield asking(port)
+
+
+def asking(port):
     def send(path, body=None, headers=None, method=None):
-        url = f"http://127.0.0.1:{httpd.server_port}{path}"
+        url = f"http://127.0.0.1:{port}{path}"
         data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
         request = urllib.request.Request(url, data, headers or {}, method=method)
         try:
@@ -1149,10 +1174,8 @@ def ask():
         except urllib.error.HTTPError as error:
             return error.code, error.read(), error.headers
 
-    send.port = httpd.server_port
-    yield send
-    httpd.shutdown()
-    httpd.server_close()
+    send.port = port
+    return send
 
 
 @pytest.mark.parametrize(
@@ -2284,7 +2307,7 @@ def test_orders_at_the_same_moment_cannot_pass_the_limit(ask):
     assert sorted(one.result()[0] for one in sent) == [202] * 5 + [429] * 5
 
 
-@pytest.mark.parametrize("secret", [None, "", "a guess", "the secret ", "\xe9"])
+@pytest.mark.parametrize("secret", [None, "", "a guess", "the secret.", "\xe9"])
 @pytest.mark.usefixtures("clock")
 def test_an_invented_address_does_not_get_around_the_limit(ask, secret):
     def order(number):
@@ -2731,6 +2754,26 @@ def test_a_second_copy_leaves_the_queue_alone(monkeypatch):
     book.change(99, status="failed")
     assert (settings.CASES / "queue").read_text() == saved
     first.close()
+
+
+def test_a_new_version_waits_for_the_queue_of_the_one_before_it(monkeypatch):
+    monkeypatch.setattr(book, "second_copy", False)
+    before = (settings.CASES / "queue.lock").open("w")
+    assert book.locked(before)
+    leaves = threading.Timer(0.3, before.close)
+    leaves.start()
+    assert book.only_copy(patience=5)
+    leaves.join()
+    book.locks.pop().close()
+
+
+def test_a_server_whose_port_is_taken_leaves_the_waiting_orders_alone(monkeypatch):
+    monkeypatch.setattr(book, "only_copy", lambda **_: pytest.fail("took the queue"))
+    monkeypatch.setattr(desk, "carry_on", lambda: pytest.fail("asked nod"))
+    with socket.create_server(("127.0.0.1", 0)) as taken:
+        port = taken.getsockname()[1]
+        with pytest.raises(SystemExit, match=f"Port {port}"):
+            app.serve("127.0.0.1", port)
 
 
 def test_a_restart_while_painting_never_judges_the_case_again(case, monkeypatch):

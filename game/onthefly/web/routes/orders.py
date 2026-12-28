@@ -1,0 +1,109 @@
+"""Ordering a case and following it."""
+
+import json
+import math
+import time
+
+import anyio
+import limits
+from anyio import to_thread
+from fastapi import APIRouter, Request, Response
+from fastapi.responses import StreamingResponse
+from hide import hidden
+
+from onthefly import desk
+from onthefly.catalogue import cases
+from onthefly.orders import book
+from onthefly.shared import ai, settings
+from onthefly.web import answers
+from onthefly.web.dependencies import CaseId, Sent
+from onthefly.writing import live_view
+
+router = APIRouter(prefix="/api")
+
+# The check of the credit can take 6 seconds, and everyone waits for the same one. With a few places of its own,
+# it cannot take the threads that send the pages.
+asking = anyio.CapacityLimiter(5)
+LOOK = 0.5  # seconds between two looks at the new lines
+SIGN_OF_LIFE = 15  # seconds
+
+
+@router.api_route("/job", methods=["GET", "HEAD"])
+def summary():
+    return answers.Json(book.summary())
+
+
+# Apart from the job, because the front page must not wait for OpenRouter.
+@router.api_route("/credit", methods=["GET", "HEAD"])
+async def credit():
+    return answers.Json({"outOfCredit": await to_thread.run_sync(ai.out_of_credit, limiter=asking)})
+
+
+@router.post("/new")
+async def new(request: Request, sent: Sent):
+    visitor = limits.address_in(request.headers)
+    code, body = await to_thread.run_sync(desk.start_case, sent, visitor, limiter=asking)
+    wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
+    return answers.Json(body, code, {"Retry-After": str(wait)} if wait else None)
+
+
+@router.api_route("/job/{case_id}", methods=["GET", "HEAD"])
+def job(case_id: CaseId):
+    if case_id in hidden(settings.CASES):
+        raise answers.not_found()
+    c = cases.finished(case_id)
+    if case_id in book.jobs:
+        job = book.job_of(case_id)
+        if job["status"] != "done" or c:  # it may have been deleted
+            return answers.Json(job)
+    if not c:
+        raise answers.not_found()
+    # The queue forgets old jobs, but whoever ordered the case still finds it.
+    return answers.Json(
+        {"id": case_id, "status": "done", "title": c["title"], **c.get("order", {})}
+    )
+
+
+class LiveView(StreamingResponse):
+    """Gives the seat back however the view ends, also when the viewer is gone before the first line."""
+
+    async def __call__(self, *connection):
+        try:
+            await super().__call__(*connection)
+        finally:
+            live_view.seats.release()
+
+
+async def news(case_id):
+    """Sleeps between two looks, so a viewer holds no thread."""
+    lines = live_view.told.setdefault(case_id, [])
+    sent, quiet_since, running = 0, time.monotonic(), True
+    while running:
+        running = case_id in book.with_status("running")  # before the last look, so no line is lost
+        if fresh := lines[sent:]:
+            sent += len(fresh)
+            yield "".join(f"data: {json.dumps(line)}\n\n" for line in fresh)
+        elif time.monotonic() - quiet_since >= SIGN_OF_LIFE:
+            yield ": still here\n\n"
+        else:
+            await anyio.sleep(LOOK if running else 0)
+            continue
+        quiet_since = time.monotonic()
+
+
+@router.api_route("/live/{case_id}", methods=["GET", "HEAD"])
+async def live(request: Request, case_id: CaseId):
+    # 204 tells the browser to stop asking. The board on the page works without this stream.
+    if (
+        request.method == "HEAD"
+        or case_id not in book.with_status("running")
+        or not live_view.seats.acquire(blocking=False)
+    ):
+        return Response(status_code=204)
+    # Nothing between us and the browser may keep or pack the lines.
+    headers = {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-store, no-transform",
+        "X-Accel-Buffering": "no",
+    }
+    return LiveView(news(case_id), headers=headers)

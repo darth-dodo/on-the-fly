@@ -126,7 +126,7 @@
           "facts": [
             "French is the everyday language",
             "The United Nations has a main office here",
-            "Gets around by tram and bus"
+            "Trams cross the city"
           ]
         },
         {
@@ -136,7 +136,7 @@
           "facts": [
             "German is the everyday language",
             "The United Nations has a main office here",
-            "Gets around by metro and bus"
+            "A metro crosses the city"
           ],
           "wrongLine": "Hands are shaken for cameras here every day, so that fits. But Vienna says Guten Tag, and your bonjour is wasted."
         },
@@ -147,7 +147,7 @@
           "facts": [
             "French is the everyday language",
             "Steep streets climb from the lake to a cathedral",
-            "Gets around by metro and bus"
+            "A metro line crosses the city"
           ],
           "wrongLine": "Your bonjour works in Lausanne. But people here climb steep streets for a living, and nobody shakes hands over a small flag."
         }

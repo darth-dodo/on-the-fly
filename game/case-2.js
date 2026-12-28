@@ -284,7 +284,7 @@ globalThis.CASE = {
           "facts": [
             "Builds airliners in huge factories",
             "Called the Pink City, after its terracotta brick",
-            "Driverless metro trains run across the city"
+            "Driverless metro trains cross the city"
           ],
           "wrongLine": "Toulouse fits the reddish walls, being the Pink City of red-orange brick, but it builds airliners, and nobody haggles over those at a stall."
         }

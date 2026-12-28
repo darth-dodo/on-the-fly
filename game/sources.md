@@ -43,7 +43,7 @@ The last fact of each option: the two decoys share it, the right stop has its ow
 | 1 | Prague, Reykjavik | Currency is named after a crown | https://en.wikipedia.org/wiki/Czech_koruna , https://en.wikipedia.org/wiki/Icelandic_kr%C3%B3na |
 | 1 | Budapest | The forint is named after Florence | https://en.wikipedia.org/wiki/Hungarian_forint |
 | 2 | Oslo, Baku | Oil and gas are the country's top exports | https://www.norskpetroleum.no/en/production-and-exports/exports-of-oil-and-gas/ , https://en.wikipedia.org/wiki/Economy_of_Azerbaijan |
-| 2 | Istanbul | Cars are the country's top export | https://en.wikipedia.org/wiki/Economy_of_Turkey |
+| 2 | Istanbul | Motor vehicles are the country's top export | https://en.wikipedia.org/wiki/Economy_of_Turkey |
 | 3 | Novosibirsk, Kigali | 1,633,595 people in 2021; 1,745,555 in 2022 | https://en.wikipedia.org/wiki/Novosibirsk , https://en.wikipedia.org/wiki/Kigali |
 | 3 | Nairobi | About 4,978,000 people in 2026 (estimate) | https://en.wikipedia.org/wiki/Nairobi |
 | 4 | Turin, Copenhagen | Hosted Eurovision in 2022 and in 2014 | https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2022 , https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2014 |

@@ -1,0 +1,85 @@
+"""The story-stats skill counts right, and never gives a private story away."""
+
+import importlib.util
+import json
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import records
+
+SKILL = Path(__file__).resolve().parents[1] / ".claude/skills/story-stats/stats.py"
+spec = importlib.util.spec_from_file_location("story_stats", SKILL)
+assert spec
+assert spec.loader
+stats = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(stats)
+
+KEY = "11111111-2222-3333-4444-555555555555"
+GONE = "99999999-2222-3333-4444-555555555555"
+ORDER = {"place": "berlin", "loot": "any", "subject": "art", "mood": "noir", "who": "link"}
+
+
+@pytest.fixture
+def report(tmp_path):
+    def save(case_id, title, order):
+        c = {"title": title, "order": order, "cities": [{"id": "secretcity"}]}
+        (tmp_path / f"{case_id}.json").write_text(json.dumps(c))
+
+    save(KEY, "Secret Title", ORDER)
+    save("1798369295620", "Open Title", {**ORDER, "who": "public"})
+    for case_id in (KEY, GONE):
+        records.begin(tmp_path, case_id, ORDER)
+        records.end(tmp_path, case_id, "done")
+        records.play(tmp_path, case_id, "started")
+    for what in ("started", "stop2", "started", "won"):
+        records.play(tmp_path, "1798369295620", what)
+    records.play(tmp_path, KEY, "timeout")
+    before = (tmp_path / "attempts.db").read_bytes()
+    text = "\n".join(stats.stats(tmp_path))
+    assert (tmp_path / "attempts.db").read_bytes() == before
+    return text
+
+
+def test_a_private_story_is_counted_but_not_given_away(report):
+    assert "Private stories: 1 saved, 1 started: 1 out of time" in report
+    assert "berlin, any, art, noir" in report
+    for secret in ("Secret", "secretcity", KEY, KEY[:8], GONE[:8]):
+        assert secret not in report
+
+
+def test_public_plays_are_told_by_title(report):
+    assert "Open Title: 2 started: 1 won, 1 without an ending (1 reached stop 2)" in report
+    assert "The Heavy Luggage Affair: not played yet" in report
+
+
+def test_deleted_stories_still_count(report):
+    assert "1 finished stories were deleted since" in report
+    assert "Plays of deleted stories: 1 started: 1 without an ending" in report
+
+
+def test_it_knows_every_word_and_story_the_game_counts():
+    assert {"started", *stats.ENDINGS, *stats.MORE} == set(records.PLAYS)
+    assert records.BUILT_IN == stats.BUILT_IN
+
+
+def test_an_error_hides_the_id(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    (tmp_path / f"{KEY}.json").symlink_to(tmp_path / "gone")
+    done = subprocess.run(
+        [sys.executable, str(SKILL), str(tmp_path)], capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 1
+    assert "FileNotFoundError" in done.stderr
+    assert KEY not in done.stdout + done.stderr
+
+
+def test_a_hidden_story_is_marked(tmp_path):
+    (tmp_path / "open.json").write_text(json.dumps({"title": "Open Title"}))
+    records.begin(tmp_path, KEY, ORDER)
+    with sqlite3.connect(tmp_path / "cases.db") as db:
+        db.execute("CREATE TABLE hidden (id TEXT)")
+        db.execute("INSERT INTO hidden VALUES ('open')")
+    assert "Open Title (hidden): not played yet" in "\n".join(stats.stats(tmp_path))

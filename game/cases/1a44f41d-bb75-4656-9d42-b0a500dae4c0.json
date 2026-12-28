@@ -64,13 +64,13 @@
         {
           "role": "Bookseller",
           "hours": 3,
-          "says": "They asked whether the underground line under the square was the U8. I said yes, and they went down the stairs anyway.",
+          "says": "They said that everybody uses a pet name for the place, as if it were a cat. In this town, that is as close as we get to affection.",
           "kind": "place"
         },
         {
           "role": "Gallery owner",
           "hours": 2,
-          "says": "They asked whether the station's name came from an old toll gate. I said it did. They seemed pleased to be right.",
+          "says": "They brought small change for the guard who decides who comes into town. I told them that he retired some time ago, and so did his hut.",
           "kind": "place"
         },
         {
@@ -86,26 +86,35 @@
           "to": "kottbussertor",
           "name": "Kottbusser Tor",
           "hours": 10,
-          "hint": "A Kreuzberg square locals call by a short nickname."
+          "facts": [
+            "Locals call it Kotti for short",
+            "An old city gate once stood near here"
+          ]
         },
         {
           "to": "alexanderplatz",
           "name": "Alexanderplatz",
           "hours": 16,
-          "hint": "A big Mitte square with a famous television tower.",
-          "wrongLine": "The toll gate clue does not fit, because this square is not named after a gate. The underground line clue fits."
+          "facts": [
+            "Locals call it Alex for short",
+            "Honours a Russian tsar who once visited"
+          ],
+          "wrongLine": "This square has a pet name, so that fits. But it honours a tsar who came to visit, and there was no gate and no guard to pay."
         },
         {
           "to": "hallesches-tor",
           "name": "Hallesches Tor",
           "hours": 14,
-          "hint": "A Kreuzberg square where two U-Bahn lines meet.",
-          "wrongLine": "The gate clue fits, because it was a former customs gate. But Hallesches Tor is served by the U1 and U6 lines, not the U8, so the underground line clue does not fit."
+          "facts": [
+            "The Landwehr Canal runs past it",
+            "An old city gate once stood here"
+          ],
+          "wrongLine": "There was a gate here, with a guard to pay, so that fits. But people call this place by its full name, all four syllables of it."
         }
       ],
       "learned": [
         {
-          "fact": "The next stop has a U8 underground station, and Berliners often call the square Kotti.",
+          "fact": "Berliners often call the square Kotti.",
           "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
         },
         {
@@ -131,13 +140,13 @@
         {
           "role": "Bus driver",
           "hours": 3,
-          "says": "They asked me to stop at the park between Kreuzberg and Schöneberg. I said I would, and I did not.",
+          "says": "They had a blanket, a ball and a plan to lie on the grass. On a Tuesday. I asked who was paying for that.",
           "kind": "place"
         },
         {
           "role": "Cyclist",
           "hours": 2,
-          "says": "They asked to see where the tracks once formed a triangle. I said that was before my time.",
+          "says": "They want to lie on their back and count wheels going by above them. I said most people count sheep.",
           "kind": "place"
         }
       ],
@@ -146,30 +155,39 @@
           "to": "gleisdreieck",
           "name": "Park am Gleisdreieck",
           "hours": 9,
-          "hint": "A large inner-city park with lawns and multiuse courts."
+          "facts": [
+            "Lawns and playgrounds on former railway land",
+            "Trains cross it on high viaducts"
+          ]
         },
         {
           "to": "nollendorfplatz",
           "name": "Nollendorfplatz",
           "hours": 18,
-          "hint": "A Schöneberg square with a busy station.",
-          "wrongLine": "This is a square, not a park, so the park clue does not fit."
+          "facts": [
+            "A city square with a theatre front",
+            "Trains cross it on a high viaduct"
+          ],
+          "wrongLine": "Wheels go by above your head here, so that fits. But it is a city square, and the only thing to lie on is the pavement."
         },
         {
           "to": "park-am-nordbahnhof",
           "name": "Park am Nordbahnhof",
           "hours": 16,
-          "hint": "A Mitte green space beside an old railway station.",
-          "wrongLine": "This is a park, but it sits in Mitte, not between Kreuzberg and Schöneberg. The Kreuzberg and Schöneberg clue does not fit."
+          "facts": [
+            "Lawns and birches on former railway land",
+            "Trains stop in a tunnel nearby"
+          ],
+          "wrongLine": "Plenty of lawn for a blanket and a ball. But the trains here run in a tunnel, so there is nothing to count above you."
         }
       ],
       "learned": [
         {
-          "fact": "The next stop is a park on former railway land between Kreuzberg and Schöneberg.",
+          "fact": "The next stop is a park on former railway land, with lawns, playgrounds and sports areas.",
           "url": "https://en.wikipedia.org/wiki/Park_am_Gleisdreieck"
         },
         {
-          "fact": "The next stop's park occupies the former Gleisdreieck railway triangle, where tracks formed a triangle.",
+          "fact": "Two underground lines cross the park on viaducts.",
           "url": "https://en.wikipedia.org/wiki/Park_am_Gleisdreieck"
         }
       ]
@@ -184,20 +202,20 @@
         {
           "role": "Dog walker",
           "hours": 2,
-          "says": "They asked me which hill was made of old rubble. I said there is one in the forest, and they nodded as if they knew.",
+          "says": "They asked for a hill that is younger than my mother. Dig there, they said, and you find somebody's kitchen tiles.",
           "kind": "place"
         },
         {
           "role": "Skateboarder",
           "hours": 3,
-          "says": "They asked whether the forest had a tower on a hill. I said yes. They asked for directions and wore green gloves the whole time.",
+          "says": "They asked me to teach them one trick. I said it takes years. They clapped anyway, and wore green gloves the whole time.",
           "kind": "person",
           "trait": "accessory"
         },
         {
           "role": "Jogger",
           "hours": 2,
-          "says": "They wanted a hill whose top is covered in forest trees. I said mine has none on the top, so they went elsewhere.",
+          "says": "They wanted an hour of nothing but trees, and asked if one can get lost there. I do it every week.",
           "kind": "place"
         }
       ],
@@ -206,21 +224,30 @@
           "to": "teufelsberg",
           "name": "Teufelsberg",
           "hours": 9,
-          "hint": "A hill in the west of the city, with a forest around it."
+          "facts": [
+            "A mound piled up from wartime rubble",
+            "Inside the big western forest"
+          ]
         },
         {
           "to": "humboldthain",
           "name": "Humboldthain",
           "hours": 16,
-          "hint": "A Mitte park with a hill built after the war.",
-          "wrongLine": "The rubble hill clue fits, but this hill is not in the Grunewald forest. The forest clue does not fit."
+          "facts": [
+            "Its mound is piled up from wartime rubble",
+            "A park with a rose garden and a pool"
+          ],
+          "wrongLine": "This hill is full of kitchen tiles as well, so that fits. But it stands in a park with roses, and you cannot get lost here for an hour."
         },
         {
           "to": "grunewaldturm",
           "name": "Grunewaldturm",
           "hours": 16,
-          "hint": "A tall observation tower standing in a western forest.",
-          "wrongLine": "The forest clue fits, but this tower is not a rubble hill. The rubble clue does not fit."
+          "facts": [
+            "A brick lookout tower, built in the 1890s",
+            "Inside the big western forest"
+          ],
+          "wrongLine": "You can get lost among the trees here, so that fits. But the tower is older than anybody's mother, and it was never a pile of houses."
         }
       ],
       "learned": [
@@ -244,13 +271,13 @@
         {
           "role": "Tour guide",
           "hours": 2,
-          "says": "They asked for the station that opened in 1882 on the city railway. I said it is in the centre. They wrote it down.",
+          "says": "They wanted a platform old enough to remember steam engines. I said the paint certainly does.",
           "kind": "place"
         },
         {
           "role": "Ticket seller",
           "hours": 3,
-          "says": "They bought one ticket and asked for a timetable for the trams and night buses. I said the timetable is posted by the gate.",
+          "says": "They bought one ticket and asked if there are rails in the middle of the road, and a bell that means it. I said look left, then jump.",
           "kind": "place"
         },
         {
@@ -266,21 +293,30 @@
           "to": "hackeschermarkt",
           "name": "Hackescher Markt",
           "hours": 8,
-          "hint": "A central square in Mitte with a famous courtyard nearby."
+          "facts": [
+            "Trains have stopped above the street since 1882",
+            "Trams leave from outside the door"
+          ]
         },
         {
           "to": "zoologischer-garten",
           "name": "Zoologischer Garten",
           "hours": 14,
-          "hint": "A western station next to a famous zoo.",
-          "wrongLine": "The railway clue fits, but no tram or night bus line serves this station. The transport clue does not fit."
+          "facts": [
+            "Trains have stopped above the street since 1882",
+            "Buses leave from outside the door"
+          ],
+          "wrongLine": "Trains have stopped here since the days of steam, so that fits. But only buses leave from outside, and there are no rails in the road."
         },
         {
           "to": "rosa-luxemburg-platz",
           "name": "Rosa-Luxemburg-Platz",
           "hours": 14,
-          "hint": "A Mitte square with a tall theatre on one side.",
-          "wrongLine": "The tram and night bus clue fits, but this square has no railway station from 1882. The railway clue does not fit."
+          "facts": [
+            "Only the electric underground stops here",
+            "Trams leave from beside the theatre"
+          ],
+          "wrongLine": "There are rails in the road here, and a bell that means it. But only the electric underground stops at this platform, and that never needed steam."
         }
       ],
       "learned": [

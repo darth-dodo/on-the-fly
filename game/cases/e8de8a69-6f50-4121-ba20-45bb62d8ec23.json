@@ -58,19 +58,19 @@
       "id": "krakow",
       "name": "Kraków",
       "country": "Poland",
-      "arrival": "The Velvet Metronome was last seen in Kraków, and the trail now points somewhere with a long coastline and a sweet wine.",
+      "arrival": "The Velvet Metronome was last seen in Kraków, and the pigeons on the main square are the only ones not talking about it.",
       "scene": "A cobbled medieval square with a tall brick basilica and a cloth hall at its centre.",
       "witnesses": [
         {
           "role": "Hall doorman",
           "hours": 2,
-          "says": "They wanted to know which way the wine boats used to go. I said ask the river, it is more reliable than me.",
+          "says": "They turned down my beer. Said that at the next stop they would get something better, in a smaller glass, with a year on the label.",
           "kind": "place"
         },
         {
           "role": "Coffee seller",
           "hours": 3,
-          "says": "They bought a bag of chillies to take on the journey. Said the next place is where they will need a hat for the sea wind.",
+          "says": "They wanted a hat that stays on in a sea wind. I sell coffee, so I sold them coffee.",
           "kind": "place"
         },
         {
@@ -85,19 +85,31 @@
         {
           "to": "porto",
           "name": "Porto",
-          "hours": 11
+          "hours": 11,
+          "facts": [
+            "Port wine is aged just across the river",
+            "Its western edge is on the Atlantic"
+          ]
         },
         {
           "to": "mainz",
           "name": "Mainz",
           "hours": 18,
-          "wrongLine": "The sweet wine clue fits, but Mainz is not on the Atlantic coast, so the coast clue rules it out."
+          "facts": [
+            "Its taverns serve wine from the hills around",
+            "Far inland, on the Rhine"
+          ],
+          "wrongLine": "Mainz pours something better, with a year on the label, so that fits. But it is far inland, and your hat stays on by itself."
         },
         {
           "to": "halifax",
           "name": "Halifax",
           "hours": 20,
-          "wrongLine": "The Atlantic coast clue fits, but Halifax does not send wine downriver in boats, so the wine clue rules it out."
+          "facts": [
+            "Known for its lighthouses and lobster",
+            "Its big harbour opens onto the Atlantic"
+          ],
+          "wrongLine": "The wind off the Atlantic takes your hat at once. But Halifax is known for lobster, and nobody puts a year on that."
         }
       ],
       "learned": [
@@ -106,7 +118,7 @@
           "url": "https://en.wikipedia.org/wiki/Porto"
         },
         {
-          "fact": "Wines from the Douro Valley were carried to Porto in flat-bottomed barcos rabelos.",
+          "fact": "Port wine is named after Porto. Its cellars are in Vila Nova de Gaia, just across the river.",
           "url": "https://en.wikipedia.org/wiki/Porto"
         },
         {
@@ -119,19 +131,19 @@
       "id": "porto",
       "name": "Porto",
       "country": "Portugal",
-      "arrival": "The trail runs north to a city that moves a lot of its people by tram.",
+      "arrival": "Porto climbs up from the river in tiled steps, and your knees notice before you do.",
       "scene": "A riverside old town with tiled houses rising above a wide, curving bridge of iron.",
       "witnesses": [
         {
-          "role": "Tram conductor",
+          "role": "Ticket inspector",
           "hours": 3,
-          "says": "They asked for a tram ticket and wanted to know whether the trams still run through the middle of town. They did.",
+          "says": "They asked for a city where rails run down the middle of the street and a bell tells you to move. I said people here ignore the bell.",
           "kind": "place"
         },
         {
           "role": "Bakery clerk",
           "hours": 2,
-          "says": "They asked whether the next stop is on the Scandinavian peninsula. I said yes, and they bought two buns to celebrate.",
+          "says": "They bought two buns and a torch. Said that in December it is dark there before the children come home from school.",
           "kind": "place"
         },
         {
@@ -146,19 +158,31 @@
         {
           "to": "gothenburg",
           "name": "Gothenburg",
-          "hours": 6
+          "hours": 6,
+          "facts": [
+            "Trams go almost everywhere in the city",
+            "In Sweden, with very short days in winter"
+          ]
         },
         {
           "to": "tromso",
           "name": "Tromsø",
           "hours": 10,
-          "wrongLine": "The Scandinavian clue fits Gothenburg and Tromsø, but the tram clue rules Tromsø out because Tromsø has no tram network."
+          "facts": [
+            "Has buses, but no trams",
+            "In Norway, with no sun at all in midwinter"
+          ],
+          "wrongLine": "Tromsø is dark all day in December, so the torch fits. But it has only buses, and no bell tells you to move."
         },
         {
           "to": "melbourne",
           "name": "Melbourne",
           "hours": 26,
-          "wrongLine": "The tram clue fits Gothenburg and Melbourne, but Melbourne is not on the Scandinavian peninsula, so the Scandinavian clue rules it out."
+          "facts": [
+            "Has the world's largest tram network",
+            "In Australia, where January is midsummer"
+          ],
+          "wrongLine": "There are rails and bells all over Melbourne. But December is bright and hot here, and the torch stays in the bag."
         }
       ],
       "learned": [
@@ -176,19 +200,19 @@
       "id": "gothenburg",
       "name": "Gothenburg",
       "country": "Sweden",
-      "arrival": "The trail heads south to the end of the map, to a town that claims a unique title.",
+      "arrival": "Gothenburg meets you with a stiff breeze, strong coffee and a very polite queue.",
       "scene": "A wide harbour with a long bridge and a red ferry docked at a stone quay.",
       "witnesses": [
         {
           "role": "Ferry clerk",
           "hours": 3,
-          "says": "They asked for a ticket to a city south of the 54th parallel. I said a parallel is not a stop, and they bought one anyway.",
+          "says": "They asked if one can walk home from there when the money runs out. I said yes, if one can hold one's breath.",
           "kind": "place"
         },
         {
           "role": "Harbour cafe owner",
           "hours": 2,
-          "says": "They asked how old the town is. I said it was founded in the nineteenth century, and they seemed pleased it was not older.",
+          "says": "They said that in the early days nobody went there by choice. You needed a judge.",
           "kind": "place"
         },
         {
@@ -203,29 +227,49 @@
         {
           "to": "ushuaia",
           "name": "Ushuaia",
-          "hours": 13
+          "hours": 13,
+          "facts": [
+            "On an island off the tip of South America",
+            "Grew up around a prison for convicts"
+          ]
         },
         {
           "to": "puerto-williams",
           "name": "Puerto Williams",
           "hours": 24,
-          "wrongLine": "The latitude clue fits Ushuaia and Puerto Williams, but Puerto Williams was founded in 1953, so the founding clue rules it out."
+          "facts": [
+            "On an island off the tip of South America",
+            "Began as a naval base in the 1950s"
+          ],
+          "wrongLine": "Nobody walks home from here either, so that fits. But it began as a naval base, and sailors need orders, not a judge."
         },
         {
           "to": "punta-arenas",
           "name": "Punta Arenas",
           "hours": 24,
-          "wrongLine": "The founding clue fits Ushuaia and Punta Arenas, but Punta Arenas is not the southernmost place, so the ferry clue rules it out."
+          "facts": [
+            "On the mainland of South America",
+            "Began with a settlement for convicts"
+          ],
+          "wrongLine": "Convicts were sent here in the early days, so the judge fits. But it is on the mainland, and you can leave by road."
         }
       ],
       "learned": [
         {
-          "fact": "Ushuaia is below the 54th parallel south and claims to be the world's southernmost city.",
+          "fact": "Ushuaia lies on Tierra del Fuego, an island shared by Argentina and Chile.",
           "url": "https://en.wikipedia.org/wiki/Ushuaia"
         },
         {
-          "fact": "Ushuaia was founded on 12 October 1884 by Augusto Lasserre, in the nineteenth century.",
+          "fact": "Ushuaia grew up around a prison, which was open until 1947.",
           "url": "https://en.wikipedia.org/wiki/Ushuaia"
+        },
+        {
+          "fact": "Puerto Williams, on Navarino Island, was founded in 1953 and began as a naval base.",
+          "url": "https://en.wikipedia.org/wiki/Puerto_Williams"
+        },
+        {
+          "fact": "Punta Arenas was first a penal colony, on the Strait of Magellan.",
+          "url": "https://en.wikipedia.org/wiki/Punta_Arenas"
         }
       ]
     },
@@ -233,19 +277,19 @@
       "id": "ushuaia",
       "name": "Ushuaia",
       "country": "Argentina",
-      "arrival": "The trail crosses the Pacific side of the continent to a coastal capital with very little sun.",
+      "arrival": "Ushuaia squeezes in between the mountains and the cold water, and everybody at the quay is wearing two jackets.",
       "scene": "A low coastal city in a wide valley, with mountains behind it and a grey sea in front.",
       "witnesses": [
         {
           "role": "Hostel receptionist",
           "hours": 2,
-          "says": "They asked for the ocean side of the city. I gave them the map, they looked at it and then at me, and then they left.",
+          "says": "They wanted wax for a board and a bed where you can hear the waves. I had a bed where you can hear the plumbing.",
           "kind": "place"
         },
         {
           "role": "Museum volunteer",
           "hours": 3,
-          "says": "They asked how often it rains in the city. I said hardly ever, and they looked pleased about it.",
+          "says": "They left me their umbrella. Said that the next city would only laugh at it.",
           "kind": "place"
         },
         {
@@ -260,19 +304,31 @@
         {
           "to": "lima",
           "name": "Lima",
-          "hours": 6
+          "hours": 6,
+          "facts": [
+            "On the Pacific coast",
+            "Hardly any rain, all year"
+          ]
         },
         {
           "to": "valparaiso",
           "name": "Valparaíso",
           "hours": 10,
-          "wrongLine": "The Pacific clue fits Lima and Valparaíso, but Valparaíso gets regular winter rain, so the rain clue rules it out."
+          "facts": [
+            "On the Pacific coast",
+            "Wet winters and dry summers"
+          ],
+          "wrongLine": "You can hear the waves in Valparaíso, so the board fits. But its winters are wet, and nobody laughs at an umbrella."
         },
         {
-          "to": "bergen",
-          "name": "Bergen",
+          "to": "cairo",
+          "name": "Cairo",
           "hours": 26,
-          "wrongLine": "The Pacific clue rules Bergen out, because Bergen is not on the Pacific, and the rain clue rules it out too, since Bergen has plentiful rain."
+          "facts": [
+            "On a river, at the edge of a desert",
+            "Hardly any rain, all year"
+          ],
+          "wrongLine": "An umbrella gets a good laugh in Cairo, so that fits. But the only waves here are on the Nile, and they are made by ferries."
         }
       ],
       "learned": [

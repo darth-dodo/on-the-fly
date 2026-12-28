@@ -70,7 +70,7 @@
         {
           "role": "Port Trust clerk",
           "hours": 4,
-          "says": "They wanted a building with pointed stone arches, very Gothic, older than my grandfather. I said he is also difficult to get into before ten.",
+          "says": "They sold me their wristwatch. Said that at their next stop they would only have to look up.",
           "kind": "place"
         },
         {
@@ -86,26 +86,35 @@
           "to": "crawfordmarket",
           "name": "Crawford Market",
           "hours": 9,
-          "hint": "Stone market hall, completed in 1869"
+          "facts": [
+            "Wholesale fruit hall since the 1860s",
+            "A tall tower with dials stands over it"
+          ]
         },
         {
           "to": "bhuleshwar",
           "name": "Bhuleshwar",
           "hours": 18,
-          "wrongLine": "Bhuleshwar has all the fruit you could want, but it is a maze of lanes, not a Gothic hall.",
-          "hint": "Open market lanes around old temples"
+          "facts": [
+            "Lanes full of fruit and flower stalls",
+            "Known for its many temples"
+          ],
+          "wrongLine": "Bhuleshwar has all the fruit you could want. But you can look up as long as you like: temples do not tell you the time."
         },
         {
           "to": "rajabaitower",
           "name": "Rajabai Clock Tower",
           "hours": 16,
-          "wrongLine": "The tower is as Gothic as they come, but nobody here will sell you an orange.",
-          "hint": "University tower, completed in 1878"
+          "facts": [
+            "The university library is downstairs",
+            "Its big dials can be read from far off"
+          ],
+          "wrongLine": "You only have to look up, so the wristwatch was well sold. But this is a university library, and nobody here will sell you an orange."
         }
       ],
       "learned": [
         {
-          "fact": "Crawford Market was completed in 1869. It was Mumbai's main wholesale fruit market until 1996.",
+          "fact": "Crawford Market was completed in 1869, with a clock tower on top. It was Mumbai's main wholesale fruit market until 1996.",
           "url": "https://en.wikipedia.org/wiki/Crawford_Market"
         },
         {
@@ -128,7 +137,7 @@
         {
           "role": "Porter",
           "hours": 4,
-          "says": "They were asking about Central Railway trains. I offered to carry the crate. They hugged it like a cousin.",
+          "says": "They promised me a ticket hall older than my grandmother. I offered to carry the crate for that. They hugged it like a cousin.",
           "kind": "place"
         },
         {
@@ -150,26 +159,35 @@
           "to": "victoriaterminus",
           "name": "Victoria Terminus",
           "hours": 7,
-          "hint": "Domed station, headquarters of its railway"
+          "facts": [
+            "Grand Gothic building, finished in the 1880s",
+            "Its lines all end here"
+          ]
         },
         {
           "to": "churchgate",
           "name": "Churchgate",
           "hours": 12,
-          "wrongLine": "The tracks do run out at Churchgate, but it belongs to the Western line.",
-          "hint": "First station on the Western Railway's suburban line"
+          "facts": [
+            "Plain modern building from the 1950s",
+            "Its line ends here"
+          ],
+          "wrongLine": "The tracks do run out at Churchgate. But the building is plain and modern, and your grandmother could have watched it go up."
         },
         {
           "to": "byculla",
           "name": "Byculla",
           "hours": 10,
-          "wrongLine": "Byculla is on the right railway, but the trains stop, sigh and carry on.",
-          "hint": "On the same railway as VT, a few stops north"
+          "facts": [
+            "Its building dates from the 1890s",
+            "Its trains stop here and carry on"
+          ],
+          "wrongLine": "Byculla is older than anybody's grandmother. But the trains stop, sigh and carry on, and so would you if you fell asleep."
         }
       ],
       "learned": [
         {
-          "fact": "Victoria Terminus is the headquarters of the Central Railway, and its lines end there. It has since been renamed.",
+          "fact": "Victoria Terminus was finished in the 1880s in a Victorian Gothic style, and its lines end there. It has since been renamed.",
           "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Maharaj_Terminus"
         },
         {
@@ -177,7 +195,7 @@
           "url": "https://en.wikipedia.org/wiki/Churchgate_railway_station"
         },
         {
-          "fact": "Byculla is a station on the Central line.",
+          "fact": "Byculla is a station on the Central line. Its stone building dates from the 19th century.",
           "url": "https://en.wikipedia.org/wiki/Byculla_railway_station"
         }
       ]
@@ -198,7 +216,7 @@
         {
           "role": "Ticket inspector",
           "hours": 4,
-          "says": "They said the place is packed for the Ganesh festival, but in December you can actually find somewhere to stand.",
+          "says": "They said that once a year you cannot move there for drums, dancing and statues, but in December you can actually find somewhere to stand.",
           "kind": "place"
         },
         {
@@ -214,21 +232,30 @@
           "to": "chowpatty",
           "name": "Girgaon Chowpatty",
           "hours": 9,
-          "hint": "City beach at the top of Marine Drive"
+          "facts": [
+            "West-facing city beach on the bay",
+            "Ganesh festival processions end here every year"
+          ]
         },
         {
           "to": "lalbaug",
           "name": "Lalbaug",
           "hours": 16,
-          "wrongLine": "Lalbaug is packed for the Ganesh festival, but the sun goes down behind the mills, not the sea.",
-          "hint": "Mill district with a famous Ganesh idol since 1934"
+          "facts": [
+            "Mill quarter, away from the shore",
+            "Famous for its Ganesh festival every year"
+          ],
+          "wrongLine": "Lalbaug is packed for the Ganesh festival, but the sun goes down behind the mills, not the sea."
         },
         {
           "to": "hajiali",
           "name": "Haji Ali",
           "hours": 18,
-          "wrongLine": "The sunset at Haji Ali is splendid, but this is a Muslim shrine, not a Ganesh festival ground.",
-          "hint": "Muslim saint's shrine on an islet, reached by a causeway"
+          "facts": [
+            "On an islet, with open water to the west",
+            "Tomb of a Muslim saint, open all year"
+          ],
+          "wrongLine": "The sunset at Haji Ali is splendid, but this is a saint's tomb, not the place for ten days of drums."
         }
       ],
       "learned": [
@@ -262,7 +289,7 @@
         {
           "role": "Paan seller",
           "hours": 4,
-          "says": "They were pleased that it was only a short walk from the harbour. They had been carrying that crate all day.",
+          "says": "They were pleased that it was so close to the harbour. They had been carrying that crate all day.",
           "kind": "place"
         },
         {
@@ -278,21 +305,30 @@
           "to": "regalcinema",
           "name": "Regal Cinema",
           "hours": 9,
-          "hint": "Art Deco picture house at the start of Colaba Causeway"
+          "facts": [
+            "Shows pictures on one big screen",
+            "Close to the quay where ferries leave"
+          ]
         },
         {
           "to": "liberty",
           "name": "Liberty Cinema",
           "hours": 14,
-          "wrongLine": "The Liberty has a fine interval, but it is nowhere near the harbour.",
-          "hint": "Art Deco picture house near Marine Lines station"
+          "facts": [
+            "Shows pictures on one big screen",
+            "In the middle of town, near a suburban station"
+          ],
+          "wrongLine": "The Liberty has a fine interval, but it is nowhere near the harbour."
         },
         {
           "to": "gateway",
           "name": "Gateway of India",
           "hours": 18,
-          "wrongLine": "You could not get closer to the harbour, but the Gateway has no interval and no samosa counter.",
-          "hint": "Stone arch on the Colaba waterfront"
+          "facts": [
+            "A stone arch, built for a royal visit",
+            "Stands on the quay where ferries leave"
+          ],
+          "wrongLine": "You could not get closer to the harbour, but the Gateway has no interval and no samosa counter."
         }
       ],
       "learned": [

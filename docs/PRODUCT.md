@@ -39,7 +39,7 @@ The game is free and has no accounts. These pages have a light and a dark mode, 
 
 1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has.
 2. **Question witnesses.** Each of the first four places has three. Two know something about the next place and one saw the thief. The card says which. Every question costs time.
-3. **Choose where to go.** There are three routes. Both clues about the place fit only one of them. A wrong turn costs the trip there and back.
+3. **Choose where to go.** There are three routes, each with a guidebook: two or three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, unless a twist makes that bad advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
 6. **See how it ended.** You win, name the wrong person or run out of time. The ending shows the real facts behind the clues, with sources, for the part of the route you solved.
@@ -110,13 +110,14 @@ When the day's cases are used up or the AI credit runs out, the order buttons ar
 
 Nobody marks their own work. nod writes, and others decide:
 
-- **Our code** picks five of 20 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 12 rules.
-- **A model from another company** gets the clues without the answer and judges every route against them.
+- **Our code** picks five of 20 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
+- **A model from another company** gets the clues and the guidebook, as the player sees them, without the answer. For every clue that fits a route it must quote the fact that says so.
 - **nod gets two chances** to repair a draft. If the third draft is still unfair, the case is thrown away.
 
 What this guarantees to a player:
 
-- Exactly one route fits both clues about the next place, in the view of the second model.
+- Exactly one route fits both clues about the next place, in the view of the second model. Each of the other two fits one clue.
+- Every clue can be solved from the facts on the screen. No clue and fact share a telling word, so comparing words is not enough.
 - No clue names the next place, its country or one of the routes. In a chase inside one city, the city itself may be named.
 - The clues about the thief leave one suspect together, but no single one gives the thief away.
 - After asking every witness, there is still time for the two longest wrong turns, but not for four.

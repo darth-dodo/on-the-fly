@@ -609,6 +609,39 @@ test("at a stop, the time bar and the first witness fit, and the next picture is
   }
 });
 
+test("every route shows its guidebook, on a phone, on a laptop and offline, and an older case plays without one", async ({ page }) => {
+  const offline = new URL("../../on-the-fly.html", import.meta.url).href;
+  for (const [address, width] of [["/london", 390], ["/london", 1280], [offline, 390]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(address);
+    if (address === offline) {
+      await page.getByRole("link", { name: "All mysteries" }).click();
+      await page.getByRole("link", { name: TITLE }).click();
+    }
+    const { cities } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+    await page.getByRole("button", { name: "Take the case" }).click();
+    for (const { name, facts } of cities[0].flights) {
+      await expect(page.getByRole("list", { name: "About " + name }).getByRole("listitem")).toHaveText(facts);
+    }
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+  }
+
+  await page.goto("/london");
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  const [, right] = await page.evaluate((title) => {
+    const { cities } = globalThis.CASES.find((one) => one.title === title);
+    for (const flight of cities.flatMap((city) => city.flights)) delete flight.facts;
+    cities[0].flights[0].hint = "Known for its bridges";
+    return cities.map((city) => city.name);
+  }, TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect(page.locator(".board")).toContainText("Known for its bridges");
+  await expect(page.locator(".board .guide")).toHaveCount(0);
+  await page.locator(".board li button", { hasText: right }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator("[data-screen=city] h1", { hasText: right })).toBeVisible();
+});
+
 test("a case ordered on the story page is listed after going back", async ({ page }) => {
   const id = "00000000-0000-4000-8000-000000000001";
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "running", place: "mumbai" } }));

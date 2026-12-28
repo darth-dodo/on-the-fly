@@ -308,7 +308,11 @@ class PretendNod(BaseHTTPRequestHandler):
                 {
                     "givesAway": False,
                     "fits": {
-                        f["name"]: [True, f["to"] == following["id"]] for f in city["flights"]
+                        f["name"]: [
+                            f["facts"][0],
+                            f["facts"][1] if f["to"] == following["id"] else None,
+                        ]
+                        for f in city["flights"]
                     },
                 }
                 for city, following in legs(GOOD)

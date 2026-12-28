@@ -64,13 +64,13 @@
         {
           "role": "Tram conductor",
           "hours": 3,
-          "says": "The thief wanted the line with the U1 on the map. They called it the only honest line in the city.",
+          "says": "They asked if the guard there would want to look into their bags and take a coin for each. I said that he retired long before the trams came.",
           "kind": "place"
         },
         {
           "role": "Newspaper seller",
           "hours": 2,
-          "says": "They asked the way to Kreuzberg, bought a map of it and said they would need it.",
+          "says": "They folded my front page into a plate and asked where a person can eat something hot from it, standing up. I sell news. Nobody asks for that.",
           "kind": "place"
         },
         {
@@ -86,30 +86,39 @@
           "to": "kottbussertor",
           "name": "Kottbusser Tor",
           "hours": 7,
-          "hint": "Interchange station where the U8 runs underground beneath the street."
+          "facts": [
+            "An old city gate once stood near here",
+            "Known for its Turkish snack bars and grocers"
+          ]
         },
         {
-          "to": "uhlandstrasse",
-          "name": "Uhlandstraße",
+          "to": "oranienburgertor",
+          "name": "Oranienburger Tor",
           "hours": 12,
-          "hint": "A U-Bahn stop out in the west of the city.",
-          "wrongLine": "The U1 clue fits this stop, but it is not in Kreuzberg, so the district clue rules it out."
+          "facts": [
+            "An old city gate once stood here",
+            "Theatres and offices stand nearby"
+          ],
+          "wrongLine": "There was a city gate here, so the guard fits. But this is a street of theatres and offices, and your newspaper plate stays empty."
         },
         {
           "to": "mehringdamm",
           "name": "Mehringdamm",
           "hours": 14,
-          "hint": "A long street running through the south of the district.",
-          "wrongLine": "The Kreuzberg clue fits this stop, but it is served by the U6 and U7, not the U1, so the U1 clue rules it out."
+          "facts": [
+            "Runs along an old army barracks",
+            "Known for snack stands with long queues"
+          ],
+          "wrongLine": "You can eat standing up here, and people queue for it. But it runs past an old barracks, not a city gate, so nobody ever took a coin for your bags."
         }
       ],
       "learned": [
         {
-          "fact": "Kottbusser Tor is served by the U1 line, which runs on the elevated track there.",
+          "fact": "The square is named after an old southern city gate of Berlin.",
           "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
         },
         {
-          "fact": "Kottbusser Tor station is in Kreuzberg.",
+          "fact": "Many people of Turkish origin live around the square, with Turkish shops and restaurants.",
           "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor"
         }
       ]
@@ -124,13 +133,13 @@
         {
           "role": "Ticket inspector",
           "hours": 2,
-          "says": "They asked for the U2 and said they wanted to be underground for a change. I said good luck.",
+          "says": "They wanted to know if my neck hurts from looking up at buildings. I said only from shaking my head at passengers.",
           "kind": "place"
         },
         {
-          "role": "Park bench regular",
+          "role": "Man on a bench",
           "hours": 3,
-          "says": "They wanted a stop in the district that holds the big central park, and asked how far it was to the park's edge.",
+          "says": "They wanted to lie under a tree with a book after lunch, and hear no cars. I said that from their next stop, that takes five minutes.",
           "kind": "place"
         },
         {
@@ -146,30 +155,39 @@
           "to": "potsdamerplatz",
           "name": "Potsdamer Platz",
           "hours": 8,
-          "hint": "Once Europe's busiest traffic junction, now a commercial hub."
+          "facts": [
+            "Glass office towers from the 1990s",
+            "At the corner of the big central park"
+          ]
         },
         {
           "to": "spittelmarkt",
           "name": "Spittelmarkt",
           "hours": 12,
-          "hint": "Eastern station with a platform right beneath the river Spree.",
-          "wrongLine": "The U2 clue fits this stop, but it sits in Mitte, outside the district with the big park, so the park clue rules it out."
+          "facts": [
+            "Rows of towering blocks of flats",
+            "At the edge of the old town, by the Spree"
+          ],
+          "wrongLine": "Tall buildings, so your neck fits. But this is the edge of the old town, and the big park with its trees is a long way off."
         },
         {
           "to": "lutzowplatz",
           "name": "Lützowplatz",
           "hours": 14,
-          "hint": "Busy inner-city area with heavy traffic, west of the centre.",
-          "wrongLine": "The canal clue fits this area, but it has no U2 station, so the U2 clue rules it out."
+          "facts": [
+            "An open square with lawns",
+            "A short walk from the big central park"
+          ],
+          "wrongLine": "The park and its trees are just around the corner, so that fits. But the square is open and grassy, and your neck feels fine."
         }
       ],
       "learned": [
         {
-          "fact": "Potsdamer Platz is served by the U2 underground line.",
+          "fact": "Potsdamer Platz was empty land for decades and was rebuilt in the 1990s, with high office towers.",
           "url": "https://en.wikipedia.org/wiki/Potsdamer_Platz"
         },
         {
-          "fact": "Potsdamer Platz lies in the Tiergarten district, very close to the southern edge of the big park.",
+          "fact": "Potsdamer Platz lies close to the south-east corner of the Tiergarten park.",
           "url": "https://en.wikipedia.org/wiki/Potsdamer_Platz"
         }
       ]
@@ -184,13 +202,13 @@
         {
           "role": "Kiosk clerk",
           "hours": 3,
-          "says": "They wanted the S-Bahn lines marked three and nine, and asked if the nine was the fast one.",
+          "says": "They wanted escalators, socks and eleven kinds of frying pan. I sell newspapers and gum.",
           "kind": "place"
         },
         {
           "role": "Cafe owner",
           "hours": 2,
-          "says": "They asked for the square in the centre where wool used to be traded, and sat there for a long time.",
+          "says": "They said that in 1980, people who lived there were not allowed to come over for my coffee. I said some people have all the luck.",
           "kind": "place"
         },
         {
@@ -206,30 +224,39 @@
           "to": "alexanderplatz",
           "name": "Alexanderplatz",
           "hours": 8,
-          "hint": "Large transport hub, reputedly the most visited area in Berlin."
+          "facts": [
+            "Department stores and malls stand around it",
+            "In East Berlin, shut off until the Wall fell"
+          ]
         },
         {
           "to": "zoologischergarten",
           "name": "Zoologischer Garten",
           "hours": 14,
-          "hint": "Western railway station beside a well-known zoo.",
-          "wrongLine": "The S-Bahn clue fits this station, but it is in the west and not in Mitte, so the Mitte clue rules it out."
+          "facts": [
+            "Department stores and malls stand close by",
+            "The busy centre of old West Berlin"
+          ],
+          "wrongLine": "You can buy every kind of frying pan around here, so that fits. But this was West Berlin, and everybody was free to come over for a coffee."
         },
         {
           "to": "brandenburgertor",
           "name": "Brandenburger Tor",
           "hours": 16,
-          "hint": "Neoclassical gateway at the end of a famous boulevard.",
-          "wrongLine": "The Mitte clue fits this stop, but it is served by the S1 and S2, not the S3 and S9, so the S-Bahn clue rules it out."
+          "facts": [
+            "Embassies and a grand hotel stand beside it",
+            "In East Berlin, shut off until the Wall fell"
+          ],
+          "wrongLine": "This was in the East, so nobody came over for a coffee in 1980. But there are embassies all around, and none of them sells frying pans."
         }
       ],
       "learned": [
         {
-          "fact": "Alexanderplatz is served by the S3, S5, S7 and S9 S-Bahn lines.",
+          "fact": "Alexanderplatz has large shops, a department store and a mall around it.",
           "url": "https://en.wikipedia.org/wiki/Alexanderplatz"
         },
         {
-          "fact": "Alexanderplatz is in Mitte, where Germany's most important wool market was held in the 1700s.",
+          "fact": "Alexanderplatz was rebuilt in the 1960s as the centre of East Berlin.",
           "url": "https://en.wikipedia.org/wiki/Alexanderplatz"
         }
       ]
@@ -244,13 +271,13 @@
         {
           "role": "Pigeon feeder",
           "hours": 3,
-          "says": "They asked which district the square belongs to, then said they would take the Schöneberg side.",
+          "says": "They wanted to find a certain front door, and take off their hat to whoever used to live behind it. I said the pigeons show less respect.",
           "kind": "place"
         },
         {
           "role": "Station cleaner",
           "hours": 2,
-          "says": "They wanted the stop on the raised track and asked how high the viaduct sits above the street.",
+          "says": "They asked for a place where the trains rumble along above your head. I said wear a hat, it drips.",
           "kind": "place"
         },
         {
@@ -266,26 +293,35 @@
           "to": "nollendorfplatz",
           "name": "Nollendorfplatz",
           "hours": 9,
-          "hint": "Historic theatre facade and an American church steeple nearby."
+          "facts": [
+            "A famous writer once lived near here",
+            "Its station stands on a viaduct"
+          ]
         },
         {
           "to": "bayerischerplatz",
           "name": "Bayerischer Platz",
           "hours": 14,
-          "hint": "Named after the Bavarian region, not a local hero.",
-          "wrongLine": "The Schöneberg clue fits this square, but the station is underground, so the viaduct clue rules it out."
+          "facts": [
+            "A famous physicist once lived near here",
+            "Its station lies below the ground"
+          ],
+          "wrongLine": "A famous physicist lived near here, so there is a door to take your hat off to. But the trains run below your feet, not over your head."
         },
         {
           "to": "schlesischestor",
           "name": "Schlesisches Tor",
           "hours": 14,
-          "hint": "Station named after an old Silesian city gate.",
-          "wrongLine": "The viaduct clue fits this station, but it is in Kreuzberg and not Schöneberg, so the Schöneberg clue rules it out."
+          "facts": [
+            "Next to a river bridge with two brick towers",
+            "Its station stands on a viaduct"
+          ],
+          "wrongLine": "The trains rumble overhead here, so that fits. But people come for the bridge, and nobody takes a hat off to a door."
         }
       ],
       "learned": [
         {
-          "fact": "Nollendorfplatz is a square in the Schöneberg district.",
+          "fact": "The writer Christopher Isherwood lived near Nollendorfplatz around 1930.",
           "url": "https://en.wikipedia.org/wiki/Nollendorfplatz"
         },
         {

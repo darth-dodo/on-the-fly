@@ -112,8 +112,8 @@ sequenceDiagram
         W->>N: POST /api/messages with the brief
         N->>O: research and write
         W->>N: GET /api/state every 4 s: done?
-        Note over W: read the file,<br/>fix slips, set times,<br/>check 12 rules
-        W->>O: solver: which routes fit the clues?
+        Note over W: read the file,<br/>fix slips, set times,<br/>check 14 rules
+        W->>O: solver: which facts fit the clues?
         opt problems found, at most twice
             W->>N: here is the list, fix it
             Note over W: check it all again
@@ -234,7 +234,8 @@ classDiagram
         name : text
         hours : number
         wrongLine? : decoys only
-        hint? : text
+        facts : 2 or 3 texts
+        hint? : older cases
     }
     class Learned {
         fact : text
@@ -392,7 +393,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 ## Known weak points
 
 - **Fair is not the same as good.** The checks catch unfair cases, not dull or clumsy ones. That is why every order starts private, and a person decides what becomes public.
-- **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions.
+- **The solver is one opinion.** It is asked once for each draft. It can be wrong in both directions. It judges from the facts on the screen, so it does not notice a fact that is untrue.
 - **One visitor can spend a lot.** There is no limit per person. One person can use up the day's 30 orders, and nobody else can order until midnight UTC.
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
 - **Places come back.** A place is used once in a case, and `check_case.py` makes sure of it, but other cases may use it again. Pictures are named after the place, so a second case set there reuses the first one's picture. Stolen objects are not repeated, except by cases written at the same time.
@@ -404,11 +405,13 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 
 ## The rules of a fair case
 
-`RULES` in `check_case.py` has 12 rules. Around them, `problems_with` adds the travel times, the plan and the solver. In plain words:
+`RULES` in `check_case.py` has 14 rules. Around them, `problems_with` adds the travel times, the plan and the solver. In plain words:
 
 **Places**
 
-- Both place clues fit the right route, and never both fit a decoy. The solver judges this.
+- Every route option has two or three facts of at most 13 words (nod is asked for 10), and the player sees them all.
+- Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
+- No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - Each of the first four places has at least one fact with an https source.
 - No decoy is used twice, and none is a stop of the same case.
@@ -428,7 +431,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 - After asking every witness, the player can still win after the two longest wrong turns, and loses after the four shortest.
 - The right route is never the shortest one.
 
-`python3 game/check_case.py <file>` checks one case. The Glass Astrolabe is older than the rule about decoys and fails it, because it uses one twice.
+`python3 game/check_case.py <file>` checks one case.
 
 ## API
 

@@ -48,6 +48,10 @@ BREAKS = {
     "no decoy twice": lambda c: decoy(c, 1).update(to=decoy(c, 0)["to"]),
     "clue counts": lambda c: clue(c, "place").update(kind="person", trait="hair"),
     "three flights per leg": lambda c: c["cities"][0]["flights"].pop(),
+    "two or three short facts": lambda c: right_flight(c).update(facts=["Only one"]),
+    "no clue repeats a fact": lambda c: right_flight(c)["facts"].append(
+        " ".join(clue(c, "place")["says"].split()[-4:])
+    ),
     "no quote names": lambda c: clue(c, "place").update(says=f"Off to {c['cities'][1]['name']}."),
     "person clues agree": lambda c: clue(c, "person").update(says="She said nothing useful."),
     "person clues leave one suspect": lambda c: [
@@ -63,6 +67,33 @@ BREAKS = {
 def test_each_rule_catches_its_break(case, rule):
     BREAKS[rule](case)
     assert any(line.startswith(rule) for line in check_case.failures(case))
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [None, "ab", ["One"], ["a", "b", "c", "d"], ["Same", "Same"], ["Fine", 7], ["word " * 14, "b"]],
+)
+def test_facts_that_a_player_cannot_use_are_refused(case, facts):
+    right_flight(case).update(facts=facts)
+    assert any(line.startswith("two or three short facts") for line in check_case.failures(case))
+
+
+@pytest.mark.parametrize(
+    ("says", "caught"),
+    [
+        ("They asked for the U2.", True),
+        ("They packed for the mountains.", True),  # the fact says mountain
+        ("They packed for thin air.", False),
+        ("They came up to my shop.", False),
+        ("That's 40 rupees, I said.", False),
+        ("They paid, but it\u2019s 10 more.", False),
+    ],
+)
+def test_a_clue_may_not_share_a_telling_word_with_a_fact(case, says, caught):
+    right_flight(case).update(facts=["High on a mountain", "A shop at every corner up there"])
+    clue(case, "place").update(says=says)
+    found = [x for x in check_case.failures(case) if x.startswith("no clue repeats a fact")]
+    assert bool(found) is caught
 
 
 @pytest.mark.parametrize("key", ["briefing", "lose", "wrongWarrant"])

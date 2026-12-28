@@ -18,6 +18,23 @@ test("path, query, method, headers and body reach the Sprite unchanged", async (
   assert.deepEqual([answer.status, await answer.text()], [201, "from the Sprite"]);
 });
 
+const through = async (t, env, headers = {}) => {
+  let sent;
+  t.mock.method(globalThis, "fetch", async (request) => { sent = request; return new Response(); });
+  await worker.fetch(new Request("https://onthefly.cc/", { headers }), env);
+  return [sent.headers.get("X-Visitor-Address"), sent.headers.get("X-Worker-Secret")];
+};
+const FORGED = { "x-visitor-address": "198.51.100.1", "X-WORKER-SECRET": "a guess", "CF-Connecting-IP": "203.0.113.7" };
+
+test("the Sprite hears the visitor's address and the secret, whatever the visitor sent under these names", async (t) => {
+  assert.deepEqual(await through(t, { WORKER_SECRET: "the secret" }, FORGED), ["203.0.113.7", "the secret"]);
+  assert.deepEqual(await through(t, { WORKER_SECRET: "the secret" }), ["", "the secret"]);
+});
+
+test("without its secret the Worker passes no address on, and nothing a visitor sent under these names", async (t) => {
+  assert.deepEqual(await through(t, {}, FORGED), [null, null]);
+});
+
 test("a path can never lead to another server", async (t) => {
   let sent;
   t.mock.method(globalThis, "fetch", async (request) => { sent = request; return new Response(); });

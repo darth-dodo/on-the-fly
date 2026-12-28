@@ -155,7 +155,7 @@ These are aims that we give to nod or follow ourselves. Code cannot check all of
 
 ## What is recorded
 
-The game's server keeps nothing that identifies a visitor.
+The game's server saves nothing that identifies a visitor. To limit how often one connection can ask, it counts in memory, under a code made from the address with a key that changes every day.
 
 | Where | What |
 |---|---|
@@ -169,7 +169,8 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 ## Limits
 
 - **Three cases** are written at a time, and ten more can wait.
-- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One person can use them all.
+- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. An order that is refused does not count. One that fails later does.
+- **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
 - **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
 - **Many attempts fail.** 8 of 16 orders gave a playable case, up to 28 December 2026.[^passed] That is a small sample, from before the last changes to the repairs.
 - **Fair is not the same as good.** The checks catch unfair cases. They do not catch flat or clumsy ones, an untrue fact, or a wrong route that would fit in real life and not only on the board.

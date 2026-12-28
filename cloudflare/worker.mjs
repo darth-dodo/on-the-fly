@@ -21,14 +21,22 @@ const downPage = (method, status) => new Response(method === "HEAD" ? null : pag
 });
 
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     const { protocol, host, pathname, search } = new URL(request.url);
     if (protocol === "http:") return Response.redirect("https://" + host + pathname + search, 301);
     const target = new URL(GAME);
     target.pathname = pathname;
     target.search = search;
+    const passed = new Request(target, request);
+    // game/limits.py believes the address only with the secret. What a visitor sends under these names never gets through.
+    passed.headers.delete("X-Visitor-Address");
+    passed.headers.delete("X-Worker-Secret");
+    if (env.WORKER_SECRET) {
+      passed.headers.set("X-Visitor-Address", request.headers.get("CF-Connecting-IP") || "");
+      passed.headers.set("X-Worker-Secret", env.WORKER_SECRET);
+    }
     // Without this Cloudflare tells browsers to keep scripts for 4 hours, and a new page would run with old ones.
-    const asked = fetch(new Request(target, request), { cache: "no-store" });
+    const asked = fetch(passed, { cache: "no-store" });
     if (!wantsPage(request, pathname)) return asked;
     try {
       const answer = await asked;

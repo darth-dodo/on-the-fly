@@ -40,9 +40,9 @@
     $("usual").hidden = true;
     $("finished").hidden = false;
   }
-  function closeUntil(again) {
+  function closeUntil(again, reason = "nod has reached its limit of new cases for today.") {
     const time = new Date(again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    close(`nod has reached its limit of new cases for today. New ones are possible from ${time}.`, `New cases are possible from ${time}.`);
+    close(`${reason} New ones are possible from ${time}.`, `New cases are possible from ${time}.`);
   }
 
   // The case this page follows. Its address brings people back to it.
@@ -198,7 +198,7 @@
       watch();
     } catch (error) {
       if (error.outOfCredit || error.again) {
-        if (error.again) closeUntil(error.again); else close(NO_CREDIT, "nod is out of credit.");
+        if (error.again) closeUntil(error.again, error.message); else close(NO_CREDIT, "nod is out of credit.");
         return $("finished").focus();
       }
       button.after($("problem"));

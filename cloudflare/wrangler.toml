@@ -1,4 +1,5 @@
 # Deployed by hand, from this folder: npx wrangler deploy
+# WORKER_SECRET is set with: npx wrangler secret put WORKER_SECRET. Never write it here. docs/ARCHITECTURE.md has the order.
 name = "on-the-fly"
 main = "worker.mjs"
 compatibility_date = "2026-12-18"

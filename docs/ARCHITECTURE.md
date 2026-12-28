@@ -74,6 +74,7 @@ flowchart TB
 - **The server** (`game/server.py`) serves the pages and the API and runs the pipeline. It uses only Python's standard library, so there is nothing to install or update. The cases and the queue are plain files.
 - **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
   - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
+  - It adds two headers for the [limits](#limits-for-each-visitor): the visitor's address and a secret. What a visitor sends under these names is dropped.
   - A visit over `http` is sent to `https`.
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - When the Sprite cannot be reached, or something in front of it answers 502, 503, 504 or 520 to 530, a browser gets the Worker's own page (`cloudflare/page.mjs`).
@@ -341,7 +342,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **Search gives nothing away.** "All mysteries" searches only the title and the line on a card (`filters` in `game.js`), never the rest of the case, which holds the later stops and the thief. What is typed or chosen stays in memory until the page is loaded again. It is not in the address, not saved and not sent.
 - **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The server gives this page a title and a description of its own (`whats_new`).
 - **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
-- **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `server.py`: 404 for a wrong address, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
+- **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `server.py`: 404 for a wrong address, 429 for too many requests, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
 - **Bots.** `robots.txt` asks bots that train AI to stay away, and every bot to leave `/api/` alone. Others are welcome: `llms.txt` tells assistants what the game is, and `sitemap.txt` lists the pages, but no cases. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
@@ -375,12 +376,41 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 ## What we trust, and what we do not
 
 - **Visitors are not trusted.** They choose from fixed lists. Orders and play counts need the header `X-New-Case`, which stops other websites from sending them through a visitor's browser. It does not stop a person with a script. Only files that match `PUBLIC` are served.
+- **No visitor can use up everything.** See [the limits](#limits-for-each-visitor).
 - **The privacy page must stay true.** When the browser keeps something new, or the server counts, logs or sends something new, change `privacyScreen` in `game.js` in the same pull request. A browser test knows every key the browser keeps.
 - **nod's output is not trusted.** nod reads the open web, and a page could try to steer it. `read_case` takes one file by name, skips links and ignores anything over 200 KB. The result is parsed as data and checked, never run. The browser shows it as text, never as HTML, and a content security policy lets pages load only our own files.
 - **nod is kept on a short lead.** The brief tells it not to sign in, post or contact anyone. Its own page, on port 4310, must never be public.
 - **Clues are not trusted by the solver either.** Its prompt says they are data, not instructions. Its answers are compared by code, in `judge`.
 - **Every ordered case is private: unlisted, not locked.** Its address contains a random id. Only the browser that ordered it gets that address, and `/api/job` never mentions it.
 - **There is no AI provider key in the repo or on the Sprite.** The connector adds it. The Sprite does hold nod's own passwords, including a login token that the game uses to talk to nod.
+
+### Limits for each visitor
+
+`game/limits.py` counts how often each visitor asks. All routes stay public, because the game in the browser uses them.
+
+| What | Limit |
+|---|---|
+| Orders that are accepted | 5 a day, from midnight to midnight UTC |
+| `POST /api/play` | 60 a minute |
+| Every other call to `/api/`, orders included. A live stream counts once, when it is opened | 120 a minute |
+| Pages, scripts and pictures | 600 a minute |
+| `/health` | None |
+
+One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page.
+
+- **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
+- **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.
+- **Nothing is kept about the visitor.** The counts are in memory, under a hash of the address with a random key that is new each day. At most 10,000 visitors are counted for each kind, and the oldest goes first. A restart, so also a deploy, starts all counts from zero. The 30 orders for the whole site are counted from the saved queue and survive it.
+- **Minutes are clock minutes**, so somebody can use the limits of two minutes within a few seconds.
+
+**Switching it on.** Without `WORKER_SECRET` on the server nothing is limited. The server gets it last: with the secret there and not in the Worker, all players would share one count.
+
+1. Merge. The deploy changes nothing for players yet.
+2. In `cloudflare/`: `npx wrangler secret put WORKER_SECRET`, with a long random value.
+3. In `cloudflare/`: `npx wrangler deploy`.
+4. Give the Sprite's service `http` the same `WORKER_SECRET`, next to the variables it already has, and restart it.
+
+To switch it off, remove the variable from the service and restart it. To change the secret, switch it off first.
 
 ## Where the money goes
 
@@ -398,7 +428,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 
 These limits hold the spending back:
 
-1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 30 orders a day for the whole site (`PER_DAY`), which is about $12.60.
+1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 30 orders a day for the whole site (`PER_DAY`), which is about $12.60. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
 2. **The credit check:** `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
 3. **Pictures:** $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
 4. **The OpenRouter key:** a monthly limit set at OpenRouter, so no bug here can pass it.
@@ -435,6 +465,8 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
+- **Visitors who do not come through the Worker share one count.** Somebody who floods the Sprite's own address shuts out everybody else there, the check of a deploy included. A deploy during such a flood goes back to the previous version. Players at `onthefly.cc` keep their own counts.
+- **Many addresses get around the limits for a visitor.** The 30 orders a day still hold.
 - **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured.
 
 # Reference
@@ -493,18 +525,19 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 | `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. Never the `plan`, which is the solution. `404` for an unknown or hidden one |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
-| `POST /api/new` | Orders a case with `place`, `loot`, `subject` and `mood`. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit reached, `503` out of credit |
+| `POST /api/new` | Orders a case with `place`, `loot`, `subject` and `mood`. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
 | `POST /api/play` | Counts a play or an opening with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
 
-Both `POST` calls need the header `X-New-Case: 1`.
+Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` can answer `429` with `Retry-After` when a visitor [asks too often](#limits-for-each-visitor).
 
 ## Settings
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL` |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (none: no limits for a visitor) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
+| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
 | `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |
 
 On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPENROUTER_API_KEY` must be set there but empty, or `make_art.py` looks for a key in a file.
@@ -566,6 +599,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `server.py`: `deleted` |
 | Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
+| How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take` |
 | Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
 | How are pictures made? | `server.py`: `paint`. `make_art.py`: `generate`. The posters to take home are `drawPoster` in `game.js` |

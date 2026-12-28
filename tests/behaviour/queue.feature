@@ -25,3 +25,10 @@ Feature: The queue
     Given 25 cases were ordered earlier today
     When 10 players order a case at the same moment
     Then only 5 orders are accepted
+
+  Scenario: One visitor cannot use up the orders of the day
+    Given the server knows visitors apart
+    When one visitor orders 6 cases
+    And another visitor orders a case
+    Then only 6 orders are accepted
+    And the first visitor is told when orders open again

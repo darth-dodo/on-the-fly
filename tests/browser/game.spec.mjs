@@ -85,11 +85,19 @@ async function playToTheEnd(page) {
   await expect(page.locator(".trail li")).toHaveCount(cities.length + 1);
 }
 
-test("a built-in case can be played from start to finish", async ({ page, counted }) => {
+test("a built-in case can be played from start to finish", async ({ page, counted }, { annotations }) => {
+  const asked = { page: 0, api: 0 }; // game/limits.py allows 600 and 120 a minute, and 60 counted words
+  page.on("request", (request) => {
+    const { protocol, pathname } = new URL(request.url());
+    if (protocol === "http:" && pathname !== "/api/play") asked[pathname.startsWith("/api/") ? "api" : "page"]++;
+  });
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the server answered
   await playToTheEnd(page);
   await expectWords(counted, ["opened", "started", ...STOPS, "won", "rank2", "buyer"]); // one wrong turn
+  annotations.push({ type: "requests", description: JSON.stringify(asked) });
+  expect(asked.page).toBeLessThan(120); // a whole game in one minute stays far below the limits
+  expect(asked.api).toBeLessThan(12);
   for (const one of counted) expect(one).toEqual({ case: "london", what: one.what }); // nothing that links them
 });
 
@@ -1023,6 +1031,7 @@ test("an order refused for the day leads to a finished case", async ({ page }) =
   await page.goto("/story");
   await send(page).click();
   await expect(page.getByRole("link", { name: "Play a finished case" })).toBeFocused();
+  await expect(page.locator("#intro")).toHaveText(/^Enough\. New ones are possible from /); // the server says whose limit it was
 });
 
 test("an old case without a remark does not show an empty one", async ({ page }) => {

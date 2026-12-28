@@ -115,6 +115,12 @@ def ordered_today(game, count):
     game.put("queue", json.dumps({case_id: {"id": case_id, **old} for case_id in ids}))
 
 
+@given("the server knows visitors apart")
+def limits_on(game, nod):
+    game.env["WORKER_SECRET"] = "the secret"  # noqa: S105
+    nod.slow = True
+
+
 @given("there is a private case and a public case")
 def two_cases(game, example):
     game.put(f"{PRIVATE}.json", finished_case(example, PRIVATE, "link"))
@@ -151,6 +157,22 @@ def orders_at_once(game, orders, count):
     with ThreadPoolExecutor(count) as players:
         for _ in range(count):
             players.submit(order, game, orders)
+
+
+def from_address(address):
+    """What the Worker in front of the server adds."""
+    return {**FROM_THE_GAME, "X-Visitor-Address": address, "X-Worker-Secret": "the secret"}
+
+
+@when(parsers.parse("one visitor orders {count:d} cases"))
+def orders_of_one(game, orders, count):
+    for _ in range(count):
+        order(game, orders, from_address("203.0.113.7"))
+
+
+@when("another visitor orders a case")
+def order_of_another(game, orders):
+    order(game, orders, from_address("203.0.113.8"))
 
 
 @when(parsers.parse('a player orders a case about "{text}"'))
@@ -249,6 +271,13 @@ def nothing_written(game, nod):
 @then("the page can say when orders open again, within a day")
 def opens_again(game):
     assert 0 < game.read("/api/job")["again"] / 1000 - time.time() <= 24 * 60 * 60
+
+
+@then("the first visitor is told when orders open again")
+def told_when(orders):
+    refused = [answer for answer in orders if answer.code == 429]
+    assert refused == [orders[5]]
+    assert 0 < json.loads(refused[0].text)["again"] / 1000 - time.time() <= 24 * 60 * 60 + 1
 
 
 @then(parsers.parse("{writing:d} cases are being written and {waiting:d} are waiting"))

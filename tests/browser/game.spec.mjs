@@ -1080,6 +1080,22 @@ test("a slow server does not make another page look like the home page", async (
   await expect(page.getByText("Loading the cases")).toBeHidden();
 });
 
+test("Back while the cases are loading shows the page of the address", async ({ page }) => {
+  const heading = page.getByRole("heading", { level: 1 });
+  await page.goto("/how");
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await expect(page.locator(".tiles li").first()).toBeVisible();
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/api/cases", async (route) => { await held; await route.continue(); });
+  await page.reload();
+  await expect(page.getByText("Loading the cases")).toBeVisible();
+  await page.evaluate(() => globalThis.history.back());
+  await expect(page).toHaveURL("/how");
+  answer();
+  await expect(heading).toHaveText("How it works");
+});
+
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   // Fonts differ between devices, so leave room for a wide one.

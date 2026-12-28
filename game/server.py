@@ -960,7 +960,7 @@ def html_file(name):
     """A page whose scripts carry the version, because a browser may keep an old script for hours."""
     page = (HERE / name).read_text(encoding="utf-8")
     version = f"?v={COMMIT[:7]}" if COMMIT else ""
-    return re.sub(r'(<script src="[a-z0-9-]+\.js)"', rf'\1{version}"', page)
+    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
 
 
 def error_page(code):

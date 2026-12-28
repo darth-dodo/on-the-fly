@@ -23,7 +23,9 @@ Before every commit, push, pull request, tag or release, run `TZ=Europe/Berlin d
 
 Give the release a name: short, sounds like one of our cases, and hints at its biggest change, such as v0.2.0 The Private Eye for private cases. The tag stays `vX.Y.Z`.
 
-Show Abhishek the version, its name and its lines, and wait for a yes.
+Write the entry for the What's new page too: 1 to 4 lines of at most 120 characters that say what a player gets, in short plain sentences with a little dry humour. Only what is true. No tests, costs or tools, and no thief, route or private case. Do not copy the changelog.
+
+Show Abhishek the version, its name, its changelog lines and the entry word for word, and wait for a yes.
 
 ## 3. Release pull request
 
@@ -31,8 +33,9 @@ Show Abhishek the version, its name and its lines, and wait for a yes.
 2. Set `version` in `pyproject.toml`, then run `uv lock`.
 3. Move each fragment's lines into their sections in `CHANGELOG.md`, with the pull request number at the end: `git log --diff-filter=A --format=%s -- <file>`. Then `git rm` the fragment.
 4. Name the section `## [X.Y.Z] The Name - YYYY-MM-DD`, leave an empty `## [Unreleased]` above it, and update the links at the bottom.
-5. `make check`, then a pull request titled `chore(release): vX.Y.Z` with that section as its body.
-6. Stop. Abhishek merges.
+5. Add the entry at the top of `WHATS_NEW` in `game/game.js`, with the same version, name and date. `tests/test_whats_new.py` fails without it.
+6. `make check`, then a pull request titled `chore(release): vX.Y.Z` with that section and the entry as its body.
+7. Stop. Abhishek merges.
 
 ## 4. After the merge
 

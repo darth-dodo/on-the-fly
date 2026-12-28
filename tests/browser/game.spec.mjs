@@ -204,6 +204,9 @@ test("the offline game can be played from start to finish", async ({ page, count
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How it works");
   await page.getByRole("link", { name: "Privacy" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy, in plain words");
+  await page.getByRole("link", { name: "What's new" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What's new");
+  await expect(page.getByRole("heading", { level: 2, name: "The First Case" })).toBeVisible();
   await page.getByRole("link", { name: "All mysteries" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
   await page.getByRole("link", { name: "On the Fly" }).click();
@@ -235,6 +238,25 @@ test("the privacy page opens from every footer", async ({ page }, { project }) =
   }
   expect(await page.context().cookies()).toEqual([]);
   expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/privacy">');
+});
+
+test("the page with what is new opens from every footer, and lists the newest release first", async ({ page }, { project }) => {
+  for (const from of ["/", "/how", "/mysteries", "/privacy", "/story", "/lisbon"]) {
+    await page.goto(from);
+    await page.getByRole("link", { name: "What's new" }).click();
+    await expect(page).toHaveURL("/whats-new");
+    await expect(page.getByRole("heading", { level: 1, name: "What's new" })).toBeFocused();
+  }
+  await expect(page).toHaveTitle("What's new | On the Fly");
+  await expect(page.getByRole("heading", { level: 2 }).last()).toHaveText("The First Case");
+  await expect(page.locator("main p").last()).toHaveText("Version 0.1.0, 27 December 2026");
+  for (const [mode, width] of [["light", 1280], ["dark", 390]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-whats-new-${mode}-${width}.png`, fullPage: true });
+  }
+  expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/whats-new">');
 });
 
 test("the privacy page names everything the browser keeps", () => {

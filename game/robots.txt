@@ -3,6 +3,8 @@
 User-agent: *
 Disallow: /api/
 
+Sitemap: https://onthefly.cc/sitemap.txt
+
 # Bots that collect pages to train AI, please stay away.
 User-agent: AI2Bot
 User-agent: Amazonbot

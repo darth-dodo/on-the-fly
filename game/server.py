@@ -1369,10 +1369,11 @@ PAGES = {
     "/mysteries": "index.html",
     "/privacy": "index.html",
     "/story": "story.html",
+    "/whats-new": "index.html",
 }
 SITE = "https://onthefly.cc"
 PUBLIC = re.compile(
-    r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms)\.txt"
+    r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms|sitemap)\.txt"
 )
 # The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
 WRONG_ADDRESS = {
@@ -1433,6 +1434,19 @@ def shared(url):
         start = f'<meta property="og:{tag}" content="'
         before, after = page.split(start)
         page = before + start + html.escape(text) + after[after.index('"') :]
+    return page.encode()
+
+
+def whats_new():
+    """index.html with a title and a description of its own, for search engines and link previews."""
+    page = html_file("index.html")
+    for tag, words in (
+        (r"<title>", "What's new | On the Fly"),
+        (r'og:title" content="', "What's new | On the Fly"),
+        (r'description" content="', "What changed in the game with each release, newest first."),
+        (r'og:url" content="', SITE + "/whats-new"),
+    ):
+        page = re.sub(rf'({tag})[^"<]*', rf"\g<1>{words}", page)
     return page.encode()
 
 
@@ -1571,6 +1585,8 @@ class Handler(BaseHTTPRequestHandler):
                 log("preview:", repr(error))
                 page = html_file("index.html").encode()
             return self.reply(200, page, TYPES[".html"])
+        if url == "/whats-new":
+            return self.reply(200, whats_new(), TYPES[".html"])
         name = PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size

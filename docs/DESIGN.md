@@ -27,7 +27,7 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 
 ### Light and dark
 
-The home page, "All mysteries", "How it works" and the story page use these roles, never the colours directly.
+The home page, "All mysteries", "How it works", "Privacy", "What's new" and the story page use these roles, never the colours directly.
 
 | Role | Light | Dark | Contrast, light and dark |
 |---|---|---|---|
@@ -81,6 +81,7 @@ The home page, "All mysteries", "How it works" and the story page use these role
 - **Choices:** the place is one native menu with groups, because its list grows: 48 px high, square, with a 2 px `ink` border and a small arrow. The other three are short lists of round buttons. All four stand side by side, and below each other on a phone, where the buttons are in two columns. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
 - **Privacy:** (`/privacy`) one column of short parts, text only.
+- **What's new:** (`/whats-new`) the same column. Each release has its name as a heading, one line with the version and the date, and at most four short bullets.
 - **How it works:** a page of its own (`/how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.
 - **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 

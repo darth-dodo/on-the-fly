@@ -350,7 +350,7 @@
   }
 
   function step(file, alt, heading, text) {
-    return el("li", {}, picture(file, alt), el("h3", {}, heading), el("p", {}, text));
+    return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, text));
   }
 
   function mysteriesScreen() {

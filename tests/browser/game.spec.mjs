@@ -320,7 +320,7 @@ test("how it works has its own page, and the home page does not load its picture
   await page.getByRole("link", { name: "How it works" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "How it works" })).toBeFocused();
   await expect(page).toHaveTitle("How it works | On the Fly");
-  await expect(page.getByRole("heading", { level: 3, name: "Another AI tests it" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Another AI tests it" })).toBeVisible();
   await expect.poll(pictures).toBeGreaterThan(0);
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
@@ -626,6 +626,13 @@ test("the home page shows one city after another, and the button plays the one o
   expect([...cities].sort()).toEqual(["sunset-lisbon.jpg", "sunset-mumbai.jpg"]); // this one and the next, not all twelve
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
+
+  // It holds still in a hidden tab.
+  const hide = (hidden) => page.evaluate((value) => Object.defineProperty(globalThis.document, "hidden", { value, configurable: true }), hidden);
+  await hide(true);
+  await page.clock.runFor(9000);
+  await expect(play(page)).toHaveText("Play the Mumbai case");
+  await hide(false);
 
   // It holds still for someone about to press the button.
   await play(page).focus();

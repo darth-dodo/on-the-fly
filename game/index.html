@@ -235,10 +235,10 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .board .primary { box-shadow: none; border-color: var(--cream); }
 .board li + li { margin-top: 6px; }
 .board li button {
-  width: 100%; min-height: 50px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  width: 100%; min-height: 50px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px;
   background: #0b1326; color: var(--mustard); border: 1px solid #5a6a8c; text-align: left;
 }
-.board .cost { white-space: nowrap; }
+.board .cost { white-space: nowrap; margin-left: auto; }
 .board .guide { padding: 7px 14px 9px 32px; border: 1px solid #5a6a8c; border-top: 0; list-style: disc; font-size: .95rem; line-height: 1.35; }
 .board .guide li { margin: 0; }
 .board li:has(.guide) + li { margin-top: 12px; }

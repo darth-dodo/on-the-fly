@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test as base } from "@playwright/test";
+import worker from "../../cloudflare/worker.mjs";
 
 // Every test fails on a console error, a script error, a failed request, or a request to anywhere but the test server.
 const test = base.extend({
@@ -965,8 +966,58 @@ test("a link to a case opens it, and one to a case that is gone opens the home p
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Lamplight Harmonium");
   await page.getByRole("link", { name: "On the Fly" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
-  await page.goto("/nothing-here");
+  await page.goto("/?case=nothing-here");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+// These two use "base": a page that expects an error must not fail because of it.
+base("a wrong address shows a page that leads back, in light and dark, at any depth", async ({ page }) => {
+  const missing = [];
+  page.on("response", (answer) => answer.status() >= 400 && missing.push(new URL(answer.url()).pathname));
+  const refused = [];
+  page.on("console", (message) => /policy/i.test(message.text()) && refused.push(message.text()));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/a/b");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A wrong turn");
+  await expect(page).toHaveTitle("A wrong turn | On the Fly");
+  const picture = page.getByRole("img", { name: /red suitcase/ });
+  await expect.poll(() => picture.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  const paper = () => page.evaluate(() => globalThis.getComputedStyle(globalThis.document.body).backgroundColor);
+  expect(await paper()).toBe("rgb(18, 60, 64)");
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  expect(await paper()).toBe("rgb(246, 234, 208)");
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(360);
+  expect([missing, refused]).toEqual([["/a/b"], []]);
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+  expect(await paper()).toBe("rgb(246, 234, 208)"); // the choice counts everywhere
+});
+
+base("without the server, the Worker's page loads nothing and can be tried again", async ({ page, baseURL }) => {
+  const real = globalThis.fetch;
+  Object.assign(globalThis, { fetch: async () => new Response("", { status: 503 }) });
+  const answer = await worker.fetch(new Request("https://onthefly.cc/lisbon", { headers: { Accept: "text/html" } }));
+  Object.assign(globalThis, { fetch: real });
+  const body = await answer.text();
+  const asked = [];
+  let down = true;
+  await page.route(/^https?:/, (route) => {
+    if (!down) return route.continue();
+    asked.push(route.request().url());
+    return route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body });
+  });
+  const refused = [];
+  page.on("console", (message) => /policy/i.test(message.text()) && refused.push(message.text()));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/lisbon");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The game is not answering");
+  await expect(page.getByRole("img", { name: /railway platform/ })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(360);
+  expect([asked, refused]).toEqual([[baseURL + "/lisbon"], []]);
+  down = false;
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Silent Nightingale");
 });
 
 test("each page has a normal address: links, Back, reload and old links", async ({ page, context }) => {
@@ -1142,7 +1193,7 @@ for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "unt
     };
     const shots = async (name) => { await shot(name, 390); await shot(name, 1280); };
 
-    await page.goto("/" + id);
+    await page.goto("/?case=" + id);
     const take = page.getByRole("button", { name: "Take the case" });
     await expect(take).toBeVisible();
     if (twist) await expect(page.locator(".title-words")).toContainText(says);
@@ -1236,7 +1287,7 @@ test("a new Mumbai case shows its own five suspects, each with a portrait", asyn
   };
   const drawn = (image) => expect.poll(() => image.evaluate((one) => one.naturalWidth)).toBe(600);
 
-  await page.goto("/" + id);
+  await page.goto("/?case=" + id);
   await page.getByRole("button", { name: "Take the case" }).click();
   for (const next of sample.cities.slice(1)) {
     await page.locator(".board li button", { hasText: next.name }).click();

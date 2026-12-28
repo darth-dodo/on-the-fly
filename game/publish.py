@@ -1,7 +1,8 @@
 """Puts a finished private case on the site for everyone, at once and without a deploy.
 
 python3 publish.py <id>         publishes one
-python3 publish.py --undo <id>  makes it private again. Whoever has its address can still open it
+python3 publish.py --undo <id>  makes it private again. Whoever has its address can still open it,
+                                and one that is also in the repo is public again after the next deploy
 
 Publish only your own cases: a private one belongs to the player who ordered it.
 """

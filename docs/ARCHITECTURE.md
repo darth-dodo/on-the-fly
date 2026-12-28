@@ -235,7 +235,7 @@ classDiagram
     class Order {
         place, loot : choice
         subject, mood : choice
-        who : link when ordered, public only in the repo
+        who : link when ordered, public in the repo or after publish.py
     }
     class Witness {
         role, says : text

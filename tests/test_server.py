@@ -690,16 +690,23 @@ def test_a_public_order_from_an_older_version_is_finished_as_a_private_one(monke
     assert started == [(case_id, {**ORDER, "who": "link"})]
 
 
-@pytest.mark.parametrize("name", ["draft-{}.json", "{}.json"])
-def test_a_case_saved_by_an_older_version_is_finished_as_a_private_one(case, monkeypatch, name):
+def test_a_restart_does_not_undo_a_publish(case):
+    case_id, file = saved(case)
+    publish.main([case_id], server.CASES)
+    published = file.read_bytes()
+    server.make_case(case_id, server.order_of(ORDER))
+    assert server.jobs[case_id]["status"] == "done"
+    assert file.read_bytes() == published
+
+
+def test_a_draft_that_passed_is_finished_after_a_restart(case, monkeypatch):
     monkeypatch.setattr(server, "paint", lambda *_: None)
-    case_id = str(uuid.uuid4())
-    draft = {**case, "id": case_id, "made": 1, "order": {**ORDER, "who": "public"}}
-    (server.CASES / name.format(case_id)).write_text(json.dumps(draft))
+    case_id, draft = saved(case, "draft-")
     server.make_case(case_id, server.order_of(ORDER))
     (done,) = server.saved_cases()
-    assert done["order"]["who"] == "link"
+    assert done["id"] == case_id
     assert not server.listed(done)
+    assert not draft.exists()
 
 
 ITEM = {

@@ -88,7 +88,8 @@
           "hours": 7,
           "facts": [
             "Shares its king with Britain",
-            "Built on a field of about fifty volcanoes"
+            "Built on a field of about fifty volcanoes",
+            "Home to more than a million people"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 12,
           "facts": [
             "Shares its king with Britain",
-            "Built around a sheltered harbour"
+            "Built around a sheltered harbour",
+            "Home to fewer than a million people"
           ],
           "wrongLine": "Port Moresby has the same king on paper, so the portrait fits. But all it has is a quiet harbour, and your wombat is quite safe here."
         },
@@ -107,7 +109,8 @@
           "hours": 16,
           "facts": [
             "In a republic, with an elected president",
-            "Built below one of Europe's busiest volcanoes"
+            "Built below one of Europe's busiest volcanoes",
+            "Home to fewer than a million people"
           ],
           "wrongLine": "Catania knows all about lava, so the wombat is in danger. But Italy sent its last king away long ago, and Charles is a tourist here."
         }
@@ -161,7 +164,8 @@
           "hours": 8,
           "facts": [
             "Steep green mountains rise behind it",
-            "Capital of an independent state"
+            "Capital of an independent state",
+            "In a group of about ten islands"
           ]
         },
         {
@@ -170,7 +174,8 @@
           "hours": 14,
           "facts": [
             "Flat and low, built of coral rock",
-            "Capital of an independent kingdom"
+            "Capital of an independent kingdom",
+            "In a group of more than a hundred islands"
           ],
           "wrongLine": "Tonga runs its own affairs, so the stamps fit. But the island is flat, and your walking boots have nowhere to go."
         },
@@ -180,7 +185,8 @@
           "hours": 12,
           "facts": [
             "Steep green mountains rise behind it",
-            "Belongs to France, far away"
+            "Belongs to France, far away",
+            "In a group of more than a hundred islands"
           ],
           "wrongLine": "Tahiti certainly goes up. But it belongs to France, and the stamp dealer would have put this album away."
         }
@@ -238,7 +244,8 @@
           "hours": 13,
           "facts": [
             "Has hosted the summer Olympics",
-            "Chopsticks here are usually wooden"
+            "Chopsticks here are usually wooden",
+            "Cars drive on the left"
           ]
         },
         {
@@ -247,7 +254,8 @@
           "hours": 22,
           "facts": [
             "Has hosted the summer Olympics",
-            "Chopsticks here are usually steel"
+            "Chopsticks here are usually steel",
+            "Cars drive on the right"
           ],
           "wrongLine": "The podium is real enough: Seoul held the Olympics in 1988. But the chopsticks here are steel, and your peanuts are all over the floor."
         },
@@ -257,7 +265,8 @@
           "hours": 18,
           "facts": [
             "Known for its lakes and old trading streets",
-            "Chopsticks here are usually wooden"
+            "Chopsticks here are usually wooden",
+            "Cars drive on the right"
           ],
           "wrongLine": "Wooden chopsticks, just as hoped. But Hanoi has never held the Olympics, so there is no podium to stand on."
         }
@@ -307,7 +316,8 @@
           "hours": 8,
           "facts": [
             "Has a palace that was built for its own kings",
-            "On an island in the middle of the Pacific"
+            "On an island in the middle of the Pacific",
+            "Clocks are ten hours behind Greenwich"
           ]
         },
         {
@@ -316,7 +326,8 @@
           "hours": 12,
           "facts": [
             "Ruled from Spain for over three centuries",
-            "On one of the seven thousand Philippine islands"
+            "On one of the seven thousand Philippine islands",
+            "Clocks are eight hours ahead of Greenwich"
           ],
           "wrongLine": "No night train reaches Manila, so that fits. But it was ruled from Spain, and a local throne is not among the sights."
         },
@@ -326,7 +337,8 @@
           "hours": 14,
           "facts": [
             "Has a palace that was built for its own kings",
-            "On a river, on the mainland of Asia"
+            "On a river, on the mainland of Asia",
+            "Clocks are seven hours ahead of Greenwich"
           ],
           "wrongLine": "There is a palace with a throne here, and it is splendid. But Bangkok is on the mainland, and night trains arrive all the time."
         }

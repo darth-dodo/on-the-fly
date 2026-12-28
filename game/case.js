@@ -87,7 +87,8 @@ globalThis.CASE = {
           "hours": 16,
           "facts": [
             "Founded by one Viking settler beside a bay",
-            "Geothermal heat warms its open-air pools"
+            "Geothermal heat warms its open-air pools",
+            "Prices are in kronur, a word for crowns"
           ],
           "wrongLine": "Plenty of hot water, and nobody has seen your thief in it. This city was never a set of towns facing each other across a river."
         },
@@ -97,7 +98,8 @@ globalThis.CASE = {
           "hours": 5,
           "facts": [
             "Separate towns on both banks, united in 1873",
-            "Thermal springs feed its open-air baths"
+            "Thermal springs feed its open-air baths",
+            "Prices are in forint, a word from Florence"
           ]
         },
         {
@@ -106,7 +108,8 @@ globalThis.CASE = {
           "hours": 8,
           "facts": [
             "Separate towns on both banks, united in 1784",
-            "Known for beer, spires and a medieval clock"
+            "Known for beer, spires and a medieval clock",
+            "Prices are in koruna, a word for crown"
           ],
           "wrongLine": "Old towns on both banks, joined into one: so far, so good. But there are no hot springs to sit in here, and no thief either."
         }
@@ -155,7 +158,8 @@ globalThis.CASE = {
           "hours": 6,
           "facts": [
             "Long known abroad as Constantinople",
-            "Tea is poured into small pear-shaped glasses"
+            "Tea is poured into small pear-shaped glasses",
+            "Cars are its country's top export"
           ]
         },
         {
@@ -164,7 +168,8 @@ globalThis.CASE = {
           "hours": 10,
           "facts": [
             "Has carried the same Persian name for centuries",
-            "Tea is poured into small pear-shaped glasses"
+            "Tea is poured into small pear-shaped glasses",
+            "Oil and gas are its country's top exports"
           ],
           "wrongLine": "The tea arrives in a pear-shaped glass, too hot to hold, exactly as described. But old atlases already call this city Baku, and the trail is cold."
         },
@@ -174,7 +179,8 @@ globalThis.CASE = {
           "hours": 16,
           "facts": [
             "Renamed in 1925. Before that, Kristiania",
-            "Mugs of coffee, at any hour, are the habit"
+            "Mugs of coffee, at any hour, are the habit",
+            "Oil and gas are its country's top exports"
           ],
           "wrongLine": "An old atlas would say Kristiania, so that fits. But the hot drink here is coffee, it comes in a mug with a handle, and nobody has seen your thief."
         }
@@ -223,7 +229,8 @@ globalThis.CASE = {
           "hours": 20,
           "facts": [
             "Began as a camp for railway bridge workers",
-            "Far north, with very short days in December"
+            "Far north, with very short days in December",
+            "Home to under two million people"
           ],
           "wrongLine": "A true railway town, born beside a bridge site in 1893. But this far north the sunrise moves by hours over the year, and your thief is elsewhere."
         },
@@ -233,7 +240,8 @@ globalThis.CASE = {
           "hours": 22,
           "facts": [
             "Began as an official's home on a hill",
-            "Close to the equator, about 1,500 metres up"
+            "Close to the equator, about 1,500 metres up",
+            "Home to under two million people"
           ],
           "wrongLine": "High ground, steady sunrises, cool evenings: all correct. But this city began as an official's hilltop headquarters, not a railway stop."
         },
@@ -243,7 +251,8 @@ globalThis.CASE = {
           "hours": 11,
           "facts": [
             "Began as a supply depot for railway workers",
-            "Close to the equator, about 1,800 metres up"
+            "Close to the equator, about 1,800 metres up",
+            "Home to over four million people"
           ]
         }
       ],
@@ -295,7 +304,8 @@ globalThis.CASE = {
           "hours": 24,
           "facts": [
             "Seat of Denmark's parliament and queen or king today",
-            "Some krone pieces are ring-shaped"
+            "Some krone pieces are ring-shaped",
+            "Hosted the Eurovision Song Contest in 2014"
           ],
           "wrongLine": "There is a hole in your change, just as promised. But this city is still very much a capital, and the thief is not in it."
         },
@@ -305,7 +315,8 @@ globalThis.CASE = {
           "hours": 20,
           "facts": [
             "Emperors lived here for a thousand years, until 1869",
-            "The 5 and 50 yen pieces are ring-shaped"
+            "The 5 and 50 yen pieces are ring-shaped",
+            "Hosted a world congress of museums in 2019"
           ]
         },
         {
@@ -314,7 +325,8 @@ globalThis.CASE = {
           "hours": 24,
           "facts": [
             "Italy's king and parliament sat here until 1865",
-            "Pays in euros, which are solid discs"
+            "Pays in euros, which are solid discs",
+            "Hosted the Eurovision Song Contest in 2022"
           ],
           "wrongLine": "It lost the title of capital in 1865, so the history fits. But the change here is in euros, and not one coin has a hole in it."
         }

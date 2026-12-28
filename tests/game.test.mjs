@@ -46,6 +46,31 @@ test("the board shows one way times, so a decoy's return trip does not give it a
   assert.equal(G.oneWayHours(C, start(), right), 10);
 });
 
+test("all routes of a leg show their facts in one order, which changes from leg to leg", () => {
+  const routes = (ids) => ids.map((to) => ({ to, name: to.toUpperCase(), facts: ["1" + to, "2" + to, "3" + to] }));
+  const c = { cities: ["rome", "oslo", "lima", "cairo"].map((id) => ({ id, flights: routes(["x", "z", "y"]) })) };
+  const before = JSON.stringify(c);
+  const orders = c.cities.map((_, city) => {
+    const shown = G.board(c, { city });
+    assert.equal(shown.map((route) => route.name).join(), "X,Y,Z"); // nod puts the right one first
+    const lines = shown.map((route) => route.facts.map((fact) => fact[0]).join(""));
+    assert.equal(new Set(lines).size, 1);
+    assert.equal([...lines[0]].sort().join(""), "123");
+    assert.equal(JSON.stringify(G.board(c, { city })), JSON.stringify(shown));
+    return lines[0];
+  });
+  assert.equal(new Set(orders.map((order) => order.indexOf("3"))).size, 3);
+  assert.equal(JSON.stringify(c), before);
+});
+
+test("older cases with two facts, or none, keep what they have", () => {
+  for (const city of ["a", "b", "c"]) {
+    const [none, two] = G.board({ cities: [{ id: city, flights: [{ name: "B", facts: ["1", "2"] }, { name: "A" }] }] }, { city: 0 });
+    assert.equal(none.facts, undefined);
+    assert.equal([...two.facts].sort().join(), "1,2");
+  }
+});
+
 test("a flight not on the board does nothing", () => {
   const s = start();
   assert.equal(G.fly(C, s, "c"), s);

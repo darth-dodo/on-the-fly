@@ -109,6 +109,15 @@
     return flight.to === c.cities[s.city + 1].id ? flight.hours : Math.ceil(flight.hours / 2);
   }
 
+  // The routes and facts as shown. In a case file the right route often comes first, and the fact without a clue last.
+  function board(c, s) {
+    const city = c.cities[s.city];
+    const first = [...city.id].reduce((sum, letter) => sum + letter.charCodeAt(), s.city);
+    const lines = [0, 1, 2].map((n) => (first + n) % 3); // the same for all three routes
+    return [...city.flights].sort((a, b) => a.name.localeCompare(b.name))
+      .map((f) => ({ ...f, facts: f.facts && lines.flatMap((n) => f.facts[n] ?? []) }));
+  }
+
   function setWarrant(c, s, id) {
     if (s.status !== "playing" || !c.suspects.some((p) => p.id === id)) return s;
     return { ...s, warrant: id };
@@ -208,7 +217,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
   };
 
   if (typeof document === "undefined") return;
@@ -669,7 +678,7 @@
             : el("section", { class: "board" },
               el("h2", {}, C.words?.departures || "Departures"),
               el("p", {}, C.words?.oneWay || "Times are one way. A wrong turn costs the flight back too."),
-              el("ul", {}, city.flights.map(flightRow)))),
+              el("ul", {}, board(C, state).map(flightRow)))),
         el("section", { class: "notebook" },
           el("div", { class: "warrant" },
             el("p", {}, "Warrant: ", el("b", {}, chosen ? chosen.name : "no name yet")),

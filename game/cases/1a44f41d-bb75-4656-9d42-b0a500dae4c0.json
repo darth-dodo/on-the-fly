@@ -88,7 +88,8 @@
           "hours": 10,
           "facts": [
             "Locals call it Kotti for short",
-            "An old city gate once stood near here"
+            "An old city gate once stood near here",
+            "About three and a half kilometres from the parliament"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 16,
           "facts": [
             "Locals call it Alex for short",
-            "Honours a Russian tsar who once visited"
+            "Honours a Russian tsar who once visited",
+            "About two and a half kilometres from the parliament"
           ],
           "wrongLine": "This square has a pet name, so that fits. But it honours a tsar who came to visit, and there was no gate and no guard to pay."
         },
@@ -107,7 +109,8 @@
           "hours": 14,
           "facts": [
             "The Landwehr Canal runs past it",
-            "An old city gate once stood here"
+            "An old city gate once stood here",
+            "About two and a half kilometres from the parliament"
           ],
           "wrongLine": "There was a gate here, with a guard to pay, so that fits. But people call this place by its full name, all four syllables of it."
         }
@@ -157,7 +160,8 @@
           "hours": 9,
           "facts": [
             "Lawns and playgrounds on former railway land",
-            "Trains cross it on high viaducts"
+            "Trains cross it on high viaducts",
+            "A technology museum is close by"
           ]
         },
         {
@@ -166,7 +170,8 @@
           "hours": 18,
           "facts": [
             "A city square with a theatre front",
-            "Trains cross it on a high viaduct"
+            "Trains cross it on a high viaduct",
+            "A memorial is close by"
           ],
           "wrongLine": "Wheels go by above your head here, so that fits. But it is a city square, and the only thing to lie on is the pavement."
         },
@@ -176,7 +181,8 @@
           "hours": 16,
           "facts": [
             "Lawns and birches on former railway land",
-            "Trains stop in a tunnel nearby"
+            "Trains stop in a tunnel nearby",
+            "A memorial is close by"
           ],
           "wrongLine": "Plenty of lawn for a blanket and a ball. But the trains here run in a tunnel, so there is nothing to count above you."
         }
@@ -226,7 +232,8 @@
           "hours": 9,
           "facts": [
             "A mound piled up from wartime rubble",
-            "Inside the big western forest"
+            "Inside the big western forest",
+            "Owes its name to a small lake nearby"
           ]
         },
         {
@@ -235,7 +242,8 @@
           "hours": 16,
           "facts": [
             "Its mound is piled up from wartime rubble",
-            "A park with a rose garden and a pool"
+            "A park with a rose garden and a pool",
+            "Owes its beginning to an explorer's hundredth birthday"
           ],
           "wrongLine": "This hill is full of kitchen tiles as well, so that fits. But it stands in a park with roses, and you cannot get lost here for an hour."
         },
@@ -245,7 +253,8 @@
           "hours": 16,
           "facts": [
             "A brick lookout tower, built in the 1890s",
-            "Inside the big western forest"
+            "Inside the big western forest",
+            "Owes its beginning to an emperor's hundredth birthday"
           ],
           "wrongLine": "You can get lost among the trees here, so that fits. But the tower is older than anybody's mother, and it was never a pile of houses."
         }
@@ -295,7 +304,8 @@
           "hours": 8,
           "facts": [
             "Trains have stopped above the street since 1882",
-            "Trams leave from outside the door"
+            "Trams leave from outside the door",
+            "In the evening, people come to watch acrobats"
           ]
         },
         {
@@ -304,7 +314,8 @@
           "hours": 14,
           "facts": [
             "Trains have stopped above the street since 1882",
-            "Buses leave from outside the door"
+            "Buses leave from outside the door",
+            "In the evening, people come to a famous cinema"
           ],
           "wrongLine": "Trains have stopped here since the days of steam, so that fits. But only buses leave from outside, and there are no rails in the road."
         },
@@ -314,7 +325,8 @@
           "hours": 14,
           "facts": [
             "Only the electric underground stops here",
-            "Trams leave from beside the theatre"
+            "Trams leave from beside the theatre",
+            "In the evening, people come to a famous cinema"
           ],
           "wrongLine": "There are rails in the road here, and a bell that means it. But only the electric underground stops at this platform, and that never needed steam."
         }

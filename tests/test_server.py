@@ -107,7 +107,8 @@ def test_odd_hours_become_a_usable_number(hours):
 
 
 def facts(c, leg, name):
-    return next(list(f["facts"]) for f in c["cities"][leg]["flights"] if f["name"] == name)
+    """The two that the clues are about. No clue is about the third."""
+    return next(f["facts"][:2] for f in c["cities"][leg]["flights"] if f["name"] == name)
 
 
 def test_judge_passes_a_fair_case_and_catches_unfair_or_missing_answers(case):
@@ -565,17 +566,21 @@ def at_lake_mueggelsee(case):
             (
                 "gendarmenmarkt",
                 "Gendarmenmarkt",
-                ["A square with two domed churches", "City centre"],
+                ["A square with two domed churches", "City centre", "Paved all over"],
             ),
             (
                 "tegelersee",
                 "Tegeler See",
-                ["A lake in the north west", "Steamers leave from its shore"],
+                ["A lake in the north west", "Steamers leave from its shore", "Sandy banks"],
             ),
             (
                 "mueggelsee",
                 "Müggelsee",
-                ["Berlin's largest lake by area", "Hills and a viewing tower at its south end"],
+                [
+                    "Berlin's largest lake by area",
+                    "Hills and a viewing tower at its south end",
+                    "Reeds all around",
+                ],
             ),
         ],
         strict=True,

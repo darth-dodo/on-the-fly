@@ -88,7 +88,8 @@
           "hours": 7,
           "facts": [
             "An old city gate once stood near here",
-            "Known for its Turkish snack bars and grocers"
+            "Known for its Turkish snack bars and grocers",
+            "Underground line U8 stops here"
           ]
         },
         {
@@ -97,7 +98,8 @@
           "hours": 12,
           "facts": [
             "An old city gate once stood here",
-            "Theatres and offices stand nearby"
+            "Theatres and offices stand nearby",
+            "Underground line U6 stops here"
           ],
           "wrongLine": "There was a city gate here, so the guard fits. But this is a street of theatres and offices, and your newspaper plate stays empty."
         },
@@ -107,7 +109,8 @@
           "hours": 14,
           "facts": [
             "Runs along an old army barracks",
-            "Known for snack stands with long queues"
+            "Known for snack stands with long queues",
+            "Underground line U6 stops here"
           ],
           "wrongLine": "You can eat standing up here, and people queue for it. But it runs past an old barracks, not a city gate, so nobody ever took a coin for your bags."
         }
@@ -157,7 +160,8 @@
           "hours": 8,
           "facts": [
             "Glass office towers from the 1990s",
-            "At the corner of the big central park"
+            "At the corner of the big central park",
+            "A small lake lies close by"
           ]
         },
         {
@@ -166,7 +170,8 @@
           "hours": 12,
           "facts": [
             "Rows of towering blocks of flats",
-            "At the edge of the old town, by the Spree"
+            "At the edge of the old town, by the Spree",
+            "A canal lies close by"
           ],
           "wrongLine": "Tall buildings, so your neck fits. But this is the edge of the old town, and the big park with its trees is a long way off."
         },
@@ -176,7 +181,8 @@
           "hours": 14,
           "facts": [
             "An open square with lawns",
-            "A short walk from the big central park"
+            "A short walk from the big central park",
+            "A canal lies close by"
           ],
           "wrongLine": "The park and its trees are just around the corner, so that fits. But the square is open and grassy, and your neck feels fine."
         }
@@ -226,7 +232,8 @@
           "hours": 8,
           "facts": [
             "Department stores and malls stand around it",
-            "In East Berlin, shut off until the Wall fell"
+            "In East Berlin, shut off until the Wall fell",
+            "The river Spree is a short walk away"
           ]
         },
         {
@@ -235,7 +242,8 @@
           "hours": 14,
           "facts": [
             "Department stores and malls stand close by",
-            "The busy centre of old West Berlin"
+            "The busy centre of old West Berlin",
+            "The big central park is a short walk away"
           ],
           "wrongLine": "You can buy every kind of frying pan around here, so that fits. But this was West Berlin, and everybody was free to come over for a coffee."
         },
@@ -245,7 +253,8 @@
           "hours": 16,
           "facts": [
             "Embassies and a grand hotel stand beside it",
-            "In East Berlin, shut off until the Wall fell"
+            "In East Berlin, shut off until the Wall fell",
+            "The big central park is a short walk away"
           ],
           "wrongLine": "This was in the East, so nobody came over for a coffee in 1980. But there are embassies all around, and none of them sells frying pans."
         }
@@ -295,7 +304,8 @@
           "hours": 9,
           "facts": [
             "A famous writer once lived near here",
-            "Its station stands on a viaduct"
+            "Its station stands on a viaduct",
+            "Named after a small village"
           ]
         },
         {
@@ -304,7 +314,8 @@
           "hours": 14,
           "facts": [
             "A famous physicist once lived near here",
-            "Its station lies below the ground"
+            "Its station lies below the ground",
+            "Named after a large region"
           ],
           "wrongLine": "A famous physicist lived near here, so there is a door to take your hat off to. But the trains run below your feet, not over your head."
         },
@@ -314,7 +325,8 @@
           "hours": 14,
           "facts": [
             "Next to a river bridge with two brick towers",
-            "Its station stands on a viaduct"
+            "Its station stands on a viaduct",
+            "Named after a large region"
           ],
           "wrongLine": "The trains rumble overhead here, so that fits. But people come for the bridge, and nobody takes a hat off to a door."
         }

@@ -116,6 +116,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
 | `game/story.html`, `story.js` | The page for ordering a case and watching it being written |
 | `game/server.py` | Static files, the API and the case pipeline. No packages, only Python |
+| `game/error.html`, `error.js` | What a browser gets for a wrong address (404) or a failure (500). `server.py` fills in the words. Scripts, pictures and the API get their errors as JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon` |
 | `game/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
 | `game/brief.txt` | Instructions sent to nod |
 | `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
@@ -219,6 +220,8 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 - Every ordered case is private, which means unlisted, not locked: anyone with the link can play it, and can read nod's thoughts while it is written. Its address goes only to the browser that ordered it, and `/api/job` never mentions it. To make a good one of your own public, run `game/publish.py <id>` on the Sprite. To have it in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
 - Players choose from fixed lists, never free text, so a stranger cannot write instructions for nod.
 - Pages carry a content security policy: they load only their own files.
+- Every address with a case id gets `X-Robots-Tag: noindex`, whether or not the case exists, so a private case that is linked somewhere does not end up in a search engine.
+- `robots.txt` asks bots that collect pages to train AI to stay away, and every bot to leave `/api/` alone. Search engines, link previews and assistants that open a page for a person are welcome, and `llms.txt` tells those assistants what the game is. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard.
 - nod has no accounts connected, and the brief tells it not to sign in, post or contact anyone.
 - `X-New-Case` stops other websites from starting a case. It does not stop a visitor. The site is public, so public use is held back by the queue (three cases at a time, ten waiting), 30 orders a day for the whole site, and the spending limits.
 - nod's own page must never be public. Only the game's port is.
@@ -228,7 +231,7 @@ An attempt has cost about 42 cents of AI on average (12 attempts in December 202
 The Sprite is `on-the-fly`, with 8 CPUs and 8 GB of memory. State on 27 December 2026:
 
 - **Game**: Sprite service `http`, running `python3 server.py` on port 8080. Public at https://on-the-fly-canvf.sprites.app.
-- **Address**: https://onthefly.cc is a Cloudflare Worker (`cloudflare/`) that passes each request on to the address above, because Sprites have no custom domains. The free plan allows 100,000 requests a day. The old address still works and is not redirected: a browser keeps ranks and private cases for each address apart. Deploys and their checks use the old address, so they do not depend on Cloudflare.
+- **Address**: https://onthefly.cc is a Cloudflare Worker (`cloudflare/`) that passes each request on to the address above, because Sprites have no custom domains. The free plan allows 100,000 requests a day. The old address still works and is not redirected: a browser keeps ranks and private cases for each address apart. Deploys and their checks use the old address, so they do not depend on Cloudflare. When the Sprite does not answer, or something in front of it answers 502, 503, 504 or 520 to 530, the Worker shows a browser its own page (`cloudflare/page.mjs`), with that status and a button to try again.
 - **Bridge**: Sprite service `nod-gateway`, running `scripts/nod_gateway.py`. nod uses it as an OpenAI compatible endpoint with `anthropic/claude-haiku-5.5`.
 - **nod**: its self-host compose file plus `scripts/nod-sprite.compose.yaml`. All six containers run, using about 470 MB together when idle.
 - **Pictures**: ffmpeg is installed for `make_art.py`.

@@ -1,0 +1,17 @@
+# On the Fly, https://onthefly.cc
+# Search engines, link previews and assistants that open a page because a person asked are welcome.
+User-agent: *
+Disallow: /api/
+
+# Bots that collect pages to train AI, please stay away.
+User-agent: AI2Bot
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: meta-externalagent
+User-agent: MistralAI-Training
+Disallow: /

@@ -1,7 +1,9 @@
 import copy
 import functools
 import gzip
+import http.client
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -9,6 +11,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import urllib.robotparser
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
@@ -409,6 +412,7 @@ def ask():
         except urllib.error.HTTPError as error:
             return error.code, error.read(), error.headers
 
+    send.port = httpd.server_port
     yield send
     httpd.shutdown()
     httpd.server_close()
@@ -464,11 +468,160 @@ def test_private_paths(ask, path):
     assert ask(path)[0] == 404
 
 
-@pytest.mark.parametrize(
-    "path", ["/how", "/mysteries", "/lisbon", "/00000000-0000-4000-8000-000000000001"]
-)
+@pytest.mark.parametrize("path", ["/how", "/mysteries", "/lisbon", "/london"])
 def test_pages_of_the_game_answer_with_the_game(ask, path):
     assert ask(path)[:2] == ask("/")[:2]
+
+
+BROWSER = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+
+
+def put_case(case, **more):
+    case_id = str(uuid.uuid4())
+    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id, **more}))
+    return case_id
+
+
+@pytest.mark.parametrize("path", ["/lisbn", "/a/b", "/server.py", "/home/x.html"])
+def test_a_browser_at_a_wrong_address_gets_a_page_that_leads_back(ask, path):
+    status, body, headers = ask(path, headers=BROWSER)
+    page = body.decode()
+    assert (status, headers["Content-Type"]) == (404, "text/html; charset=utf-8")
+    assert "There is no page at this address" in page
+    assert '<a class="cta" href="/">' in page
+    assert "{{" not in page
+    assert not re.findall(r'(?:src|href)="(?!/|https:|data:)', page)  # works at /a/b too
+    status, body, _ = ask(path, headers=BROWSER, method="HEAD")
+    assert (status, body) == (404, b"")
+
+
+def test_a_failure_shows_a_page_without_details(ask, monkeypatch, capsys):
+    monkeypatch.setattr(server, "hidden", lambda _: 1 / 0)
+    path = f"/{uuid.uuid4()}"
+    (server.CASES / f"{path[1:]}.json").write_text("{}")
+    status, body, _ = ask(path, headers=BROWSER)
+    assert (status, "ZeroDivision" in body.decode()) == (500, False)
+    assert '<a class="cta" href="">Try again</a>' in body.decode()
+    assert "ZeroDivisionError" in capsys.readouterr().err  # for us
+    assert json.loads(ask(path)[1]) == {"error": "Something went wrong."}
+
+
+def test_an_error_without_its_page_is_still_an_answer(ask, monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "HERE", tmp_path)
+    status, body, _ = ask("/nowhere", headers=BROWSER)
+    assert (status, json.loads(body)) == (404, {"error": "Not found"})
+
+
+@pytest.mark.parametrize(
+    ("path", "method", "headers"),
+    [
+        ("/api/nowhere", None, BROWSER),
+        (f"/api/case/{uuid.uuid4()}", None, BROWSER),
+        ("/assets/nowhere.jpg", None, BROWSER),
+        ("/nowhere", None, {"Accept": "*/*"}),
+        ("/nowhere", None, {}),
+        ("/nowhere", "POST", BROWSER),
+    ],
+)
+def test_everything_else_gets_its_errors_as_json(ask, path, method, headers):
+    status, body, _ = ask(path, headers=headers, method=method)
+    assert (status, json.loads(body)) == (404, {"error": "Not found"})
+
+
+def test_hidden_and_unknown_cases_look_the_same(ask, case):
+    shown, gone = put_case(case), put_case(case)
+    hide.mark(server.CASES, gone, True)
+    assert ask("/" + shown)[:2] == ask("/")[:2]
+
+    def seen(case_id):
+        status, body, headers = ask("/" + case_id, headers=BROWSER)
+        return status, body, [(k, v) for k, v in headers.items() if k != "Date"]
+
+    assert seen(gone) == seen(str(uuid.uuid4()))
+    assert seen(gone)[0] == 404
+
+
+def test_every_address_with_a_case_id_stays_out_of_search_engines(ask, case):
+    known, unknown = put_case(case), str(uuid.uuid4())
+    for place in ("/{}", "/{}/", "/?case={}", "/story?case={}", "/api/case/{}", "/api/live/{}"):
+        for case_id in (known, unknown, "1798369295620"):
+            headers = ask(place.format(case_id))[2]
+            assert headers.get_all("X-Robots-Tag") == ["noindex"], place
+    for path in ("/", "/lisbon", "/mysteries", "/nowhere"):
+        assert ask(path)[2]["X-Robots-Tag"] is None
+
+
+@pytest.fixture
+def location(ask):
+    """Where an address leads, without going there."""
+
+    def look(path):
+        port = ask.port
+        link = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        link.request("GET", path)
+        reply = link.getresponse()
+        link.close()
+        return reply.status, reply.headers["Location"]
+
+    return look
+
+
+def test_common_typing_mistakes_lead_to_the_page(location, case):
+    case_id = put_case(case)
+    for typed, right in {
+        "/lisbon/": "/lisbon",
+        "/Lisbon": "/lisbon",
+        "/HOW//": "/how",
+        "/Story/?case=A": "/story?case=A",
+        f"/{case_id.upper()}/": f"/{case_id}",
+    }.items():
+        assert location(typed) == (301, right)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "//evil.example/",
+        "//evil.example",
+        "/%2Fevil.example/",
+        "/\\evil.example/",
+        "/https://evil.example/",
+        "//evil.example/lisbon/",
+        "/lisbon/evil.example/",
+        "/nowhere/",
+        "/Server.py",
+    ],
+)
+def test_a_wrong_address_never_leads_elsewhere(location, path):
+    assert location(path) == (404, None)
+
+
+def test_no_address_leads_to_another_server(location):
+    for path in ("//lisbon//", "/lisbon/?//evil.example"):
+        status, where = location(path)
+        assert status == 301
+        assert re.fullmatch(r"/lisbon(\?.*)?", where)
+
+
+def test_bots_find_their_rules(ask):
+    for path in ("/robots.txt", "/llms.txt"):
+        status, body, headers = ask(path, headers=BROWSER)
+        assert (status, headers["Content-Type"]) == (200, "text/plain; charset=utf-8")
+        assert body
+    rules = urllib.robotparser.RobotFileParser()
+    rules.parse(ask("/robots.txt")[1].decode().splitlines())
+    trainers = "GPTBot ClaudeBot CCBot Google-Extended Applebot-Extended meta-externalagent Amazonbot Bytespider AI2Bot MistralAI-Training"
+    for bot in trainers.split():
+        assert not rules.can_fetch(bot, "/lisbon"), bot
+    welcome = (
+        "Googlebot Bingbot Applebot DuckDuckBot WhatsApp Slackbot-LinkExpanding Discordbot TelegramBot "
+        "facebookexternalhit LinkedInBot Twitterbot ChatGPT-User OAI-SearchBot Claude-User Claude-SearchBot "
+        "Perplexity-User PerplexityBot meta-externalfetcher Amzn-User MistralAI-User"
+    )
+    for bot in welcome.split():
+        assert rules.can_fetch(bot, "/lisbon"), bot
+        assert rules.can_fetch(bot, "/assets/share.jpg"), bot
+        assert not rules.can_fetch(bot, "/api/cases"), bot
 
 
 @pytest.mark.parametrize("path", ["/", "/game.js", "/api/cases", "/api/case/{id}"])

@@ -29,3 +29,44 @@ test("a visit without encryption is sent to the safe address", async () => {
   const answer = await worker.fetch(new Request("http://onthefly.cc/story?case=1"));
   assert.deepEqual([answer.status, answer.headers.get("Location")], [301, "https://onthefly.cc/story?case=1"]);
 });
+
+const browser = { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" };
+const ask = (path, headers = browser, method = "GET") => worker.fetch(new Request("https://onthefly.cc" + path, { method, headers }));
+const sprite = (t, answer) => t.mock.method(globalThis, "fetch", async () => answer());
+const lost = () => { throw new TypeError("connection lost"); };
+
+test("without an answer from the Sprite, a browser gets our own page", async (t) => {
+  t.mock.method(console, "error", () => {});
+  for (const [answer, status] of [[lost, 502], ...[502, 503, 504, 520, 522, 524, 530].map((code) => [() => new Response("theirs", { status: code }), code])]) {
+    sprite(t, answer);
+    const page = await ask("/lisbon");
+    assert.equal(page.status, status);
+    assert.equal(page.headers.get("Cache-Control"), "no-store");
+    assert.equal(page.headers.get("Content-Type"), "text/html; charset=utf-8");
+    const html = await page.text();
+    assert.match(html, /<a class="cta" href="">Try again<\/a>/);
+    assert.match(html, /href="\/"/);
+    assert.doesNotMatch(html, /connection lost|theirs|<script|\bsrc=|url\(|@import/); // no details, and nothing to load
+    const head = await ask("/lisbon", browser, "HEAD");
+    assert.deepEqual([head.status, await head.text()], [status, ""]);
+  }
+});
+
+test("every other answer is the Sprite's own, also when it is an error", async (t) => {
+  for (const status of [200, 301, 404, 429, 500]) {
+    const theirs = new Response("theirs", { status });
+    sprite(t, () => theirs);
+    assert.equal(await ask("/lisbon"), theirs); // the same object, so a stream stays one
+    assert.equal(theirs.bodyUsed, false);
+  }
+});
+
+test("scripts, pictures and the API never get the page", async (t) => {
+  for (const [path, headers, method] of [["/api/new", browser, "POST"], ["/api/job", browser], ["/assets/share.jpg", browser], ["/game.js", { Accept: "*/*" }]]) {
+    const theirs = new Response("theirs", { status: 503 });
+    sprite(t, () => theirs);
+    assert.equal(await ask(path, headers, method), theirs);
+    sprite(t, lost);
+    await assert.rejects(ask(path, headers, method), /connection lost/); // as before
+  }
+});

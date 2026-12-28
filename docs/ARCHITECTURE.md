@@ -404,7 +404,7 @@ The Sprite sleeps when nobody is connected, which saves money but would freeze a
 | `cases.db` is damaged | The case list and single cases answer with an error, so only the two built-in cases can be played. Delete the file and hide the cases again |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | New version is bad | The deploy puts the old one back (section 6) |
-| Whole site is down | `.github/workflows/watch.yml` notices, but only once a day |
+| Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. `.github/workflows/watch.yml` notices, but only once a day |
 
 ## Where to look
 

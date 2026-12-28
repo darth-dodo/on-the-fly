@@ -187,7 +187,7 @@ def alike(word, other):
 
 NUMBERS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
 LINE_NUMBER = re.compile(
-    rf"\b(([USMRT]|RE|RB) ?\d{{1,3}}|((U|S)-Bahn|metro|tram|bus|lines?|route)( number| marked)? (\d+|{NUMBERS}))\b",
+    rf"(?<!['\u2019])\b(([USMRT]|RE|RB) ?\d{{1,3}}|((U|S)-Bahn|metro|tram|bus|lines?|route)( number| marked)? (\d+|{NUMBERS}))\b",
     re.I,
 )
 

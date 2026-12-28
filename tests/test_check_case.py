@@ -85,6 +85,8 @@ def test_facts_that_a_player_cannot_use_are_refused(case, facts):
         ("They packed for the mountains.", True),  # the fact says mountain
         ("They packed for thin air.", False),
         ("They came up to my shop.", False),
+        ("That's 40 rupees, I said.", False),
+        ("They paid, but it\u2019s 10 more.", False),
     ],
 )
 def test_a_clue_may_not_share_a_telling_word_with_a_fact(case, says, caught):

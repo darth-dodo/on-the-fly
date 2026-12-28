@@ -135,7 +135,7 @@
       "id": "accra",
       "name": "Accra",
       "country": "Ghana",
-      "arrival": "The detective lands in Accra's humid heat, where a dockworker is already talking about a courier who bought a ticket south.",
+      "arrival": "The detective lands in Accra's humid heat, where a dockworker is already talking about a courier who tips badly.",
       "scene": "A wide ceremonial square with a tall monument and a white arch under a bright, hazy sky.",
       "witnesses": [
         {
@@ -208,7 +208,7 @@
       "id": "capetown",
       "name": "Cape Town",
       "country": "South Africa",
-      "arrival": "The detective reaches Cape Town at dawn, where a harbour clerk remembers a courier asking about the next boat out.",
+      "arrival": "The detective reaches Cape Town at dawn, where a clerk remembers a courier who never said good morning.",
       "scene": "A flat-topped mountain looms over a busy harbour with cranes, sailboats and a waterfront of old brick warehouses.",
       "witnesses": [
         {

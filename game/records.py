@@ -121,13 +121,17 @@ def call(cases, mentioned, answer, usage):
 
 
 def spent(db, attempt):
-    """An answer without a token count broke off, so it counts as failed."""
-    calls, failed, tokens, cost = db.execute(
+    """An answer without a token count broke off, so it counts as failed.
+    A long call has 100,000 tokens or more: from there Haiku 5.5 costs five times as much."""
+    calls, failed, tokens, cached, long, cost = db.execute(
         "SELECT COUNT(*), COUNT(*) FILTER (WHERE status != 200 OR sent IS NULL), "
-        "COALESCE(SUM(sent + written), 0), COALESCE(SUM(cost), 0) FROM calls WHERE attempt IS ?",
+        "COALESCE(SUM(sent + written), 0), COALESCE(100.0 * SUM(cached) / SUM(sent), 0), "
+        "COUNT(*) FILTER (WHERE sent >= 100000), COALESCE(SUM(cost), 0) FROM calls WHERE attempt IS ?",
         (attempt,),
     ).fetchone()
-    return calls and f"{calls} AI calls, {failed} failed, {tokens:,} tokens, ${cost:.2f}"
+    return calls and (
+        f"{calls} AI calls, {failed} failed, {tokens:,} tokens, {cached:.0f}% cached, {long} long, ${cost:.2f}"
+    )
 
 
 def step(cases, case_id, kind, what):
@@ -156,12 +160,16 @@ def end(cases, case_id, result):
         )
 
 
-PLAYS = ("started", "won", "wrongWarrant", "timeout")  # the last three as game.js calls them
+# As game.js calls them. Each is a total of its own: a word that says two things at once would link them.
+PLAYS = (
+    *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
+    *("rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure"),
+)
 
 
 def play(cases, case_id, what):
     """Only a number per case and day, so nothing here is about a player."""
-    with opened(cases, wait=0.2) as db:  # a flood of plays must not hold up new cases
+    with opened(cases, wait=1) as db:  # an ending sends up to four words at once
         db.execute(
             "INSERT INTO plays VALUES (?, DATE('now'), ?, 1) "
             "ON CONFLICT DO UPDATE SET times = times + 1",
@@ -182,9 +190,10 @@ def plays(cases):
             name = c["title"] if public else BUILT_IN[case_id] if built_in else "All private cases"
             totals.setdefault(name, Counter())[what] += times
     if totals:
-        yield "\nPlays: started, solved, wrong name, out of time"
+        yield "\nPlays"
+        yield "  ".join([*(f"{what:>4}" for what in PLAYS), "case"])
         for name, count in sorted(totals.items(), key=lambda one: -one[1]["started"]):
-            yield "  ".join([*(f"{count[what]:4}" for what in PLAYS), name])
+            yield "  ".join([*(f"{count[what]:{max(4, len(what))}}" for what in PLAYS), name])
 
 
 def kind(problem):

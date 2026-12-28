@@ -77,7 +77,7 @@ flowchart TB
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - It keeps nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
 - **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
-- **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
+- **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money. It also marks what Claude should cache: the tools, the instructions and the latest message. Text read from the cache costs a tenth. nod's library sets these marks only when it knows that it talks to OpenRouter, and behind the bridge it does not.
 - **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite that `server.py` can read.
 
 nod never runs game code, and the server never runs anything nod wrote.
@@ -296,12 +296,13 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, each time nod turns to a search, a page or something else, and each repair: by nod, or by a small call with its cost | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
-| `plays` | Each case, day and word (`started`, `won`, `wrongWarrant`, `timeout`), with a number | Which cases are played and solved |
+| `plays` | Each case, day and word, with a number | Which cases are played and solved, how hard they are, and where players stop |
 
 - **The bridge writes `calls`**, because it is the one place that all of nod's AI calls pass. It keeps the end of each answer, where OpenRouter puts the token count and the cost, and never saves the text.
 - **Which case a call belongs to is a best guess.** The bridge looks for the name of a case file in the call and takes the most frequent one that is being written. A call that names none is counted apart.
 - **Records may never stop a case.** If a row cannot be saved, that is logged and the work goes on.
 - **Nothing is about the visitor.** nod's thoughts are not saved either, because they may tell who did it. Only the last 200 attempts keep their steps and calls.
+- **The words of a play** are `started`, `stop2` to `stop5` (came to that stop), one ending (`won`, `wrongWarrant` or `timeout`), `rank1` to `rank3` and `buyer` (caught before the handover) for a solved case, and `liar`, `honest` or `unsure` for the answer to "Who lied to you?". The game sends each word at most once for a chase, in a request of its own that names only the case and the word.
 - **Plays are a hint, not proof.** Anyone with a script can add to the numbers.
 - **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
 
@@ -366,7 +367,7 @@ Playing uses no AI. Its only cost is the time the server is awake. These are the
 | Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | About 1 cent a leg. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, 5 or 6 a case |
 
-- **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case.
+- **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case, and `records.py` prints how much came from the cache and how many calls were long. From 100,000 tokens on, a call to Haiku 5.5 costs five times as much per token.
 - **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. Of those 12 attempts, 2 passed. Of the first 12 in `attempts.db`, up to 28 December 2026, 5 passed. Both are small samples.
 
 These limits hold the spending back:

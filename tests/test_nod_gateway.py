@@ -130,8 +130,8 @@ def test_a_call_is_noted_with_its_case_and_cost(tmp_path, monkeypatch):
     ]
     records.step(cases, running, "stage", "research")
     said = "\n".join(records.report(cases))
-    assert "1 AI calls, 0 failed, 1,000 tokens, $0.01" in said
-    assert "Calls that belong to no case: 1 AI calls, 1 failed" in said
+    assert "1 AI calls, 0 failed, 1,000 tokens, 89% cached, 0 long, $0.01" in said
+    assert "Calls that belong to no case: 1 AI calls, 1 failed, 0 tokens, 0% cached, 0 long" in said
 
 
 def test_an_answer_passes_even_if_it_cannot_be_noted(bridge, tmp_path):
@@ -149,3 +149,89 @@ def test_the_bridge_notes_every_call_to_the_ai(bridge, tmp_path):
     connection.request("POST", "/v1/chat/completions", b'{"model": "a/b"}')
     connection.getresponse().read()  # the bridge hangs up after it has noted the call
     assert [row[:3] for row in noted(tmp_path)] == [(None, "a/b", 200)]
+
+
+MARK = {"type": "ephemeral"}
+
+
+def ask(**more):
+    """A request as nod sends it: text as plain strings, tool results as messages of their own."""
+    call = {"id": "1", "type": "function", "function": {"name": "read", "arguments": "{}"}}
+    return {
+        "model": "anthropic/claude-haiku-5.5",
+        "stream": True,
+        "tools": [{"type": "function", "function": {"name": name}} for name in ("read", "write")],
+        "messages": [
+            {"role": "system", "content": "Rules \ud83d é"},
+            {"role": "user", "content": "Write a case"},
+            {"role": "assistant", "content": None, "tool_calls": [call]},
+            {"role": "tool", "tool_call_id": "1", "content": "first page"},
+            {"role": "assistant", "content": "", "tool_calls": [call, call]},
+            {"role": "tool", "tool_call_id": "1", "content": "second page"},
+            {"role": "tool", "tool_call_id": "1", "content": "third page"},
+        ],
+        **more,
+    }
+
+
+def test_marks_what_the_next_call_sends_again():
+    before, after = ask(), json.loads(nod_gateway.cached(json.dumps(ask()).encode()))
+    assert after["tools"][-1].pop("cache_control") == MARK
+    marked = {}
+    for at, message in enumerate(after["messages"]):
+        if isinstance(message["content"], list):
+            [block] = message["content"]
+            assert block.pop("cache_control") == MARK
+            assert block.pop("type") == "text"
+            message["content"] = marked[at] = block.pop("text")
+            assert not block
+    assert marked == {0: "Rules \ud83d é", 6: "third page"}
+    assert after == before
+
+
+def test_marks_the_text_beside_a_picture():
+    picture = {"type": "image_url", "image_url": {"url": "data:"}}
+    message = {"role": "user", "content": [{"type": "text", "text": "Look"}, picture]}
+    sent = json.loads(nod_gateway.cached(json.dumps(ask(tools=[], messages=[message])).encode()))
+    assert sent["messages"][0]["content"] == [
+        {"type": "text", "text": "Look", "cache_control": MARK},
+        picture,
+    ]
+
+
+@pytest.mark.parametrize("last", [{}, {"content": ""}, {"content": [{"type": "text", "text": ""}]}])
+def test_an_empty_message_is_left_alone_because_claude_refuses_a_mark_there(last):
+    messages = [{"role": "user", "content": "Go on"}, {"role": "assistant", **last}]
+    sent = json.loads(nod_gateway.cached(json.dumps(ask(messages=messages)).encode()))
+    assert sent["messages"][1] == messages[1]
+    assert sent["messages"][0]["content"][0]["cache_control"] == MARK
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"",
+        b"{not json",
+        b"[1, 2]",
+        b'"anthropic/"',
+        b"\xff\xfe",
+        b"[" * 100_000,
+        json.dumps(ask(model="openai/gpt-6-luna")).encode(),
+        json.dumps(ask(model=None)).encode(),
+        json.dumps(ask(messages="hello")).encode(),
+        json.dumps(ask(messages=[1, None])).encode(),
+        json.dumps(ask(tools={"a": 1})).encode(),
+        json.dumps(ask(cache_control=MARK)).encode(),
+    ],
+)
+def test_passes_on_what_it_does_not_mark_byte_for_byte(body):
+    assert nod_gateway.cached(body) is body
+
+
+def test_the_bridge_sends_the_marks(bridge):
+    connection, seen, second = bridge
+    second.set()
+    body = json.dumps(ask()).encode()
+    connection.request("POST", "/v1/chat/completions", body)
+    connection.getresponse().read()
+    assert seen[0][2] == nod_gateway.cached(body) != body

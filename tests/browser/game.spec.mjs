@@ -27,6 +27,9 @@ const test = base.extend({
 });
 
 const TITLE = "The Heavy Luggage Affair"; // case.js, built in
+const STOPS = ["stop2", "stop3", "stop4", "stop5"];
+// Sorted, because the words of an ending leave together.
+const expectWords = (counted, words) => expect.poll(() => counted.map((one) => one.what).sort()).toEqual([...words].sort());
 
 test("a shared link has a title, a text and a picture", async ({ page }) => {
   for (const path of ["/", "/story"]) {
@@ -86,7 +89,61 @@ test("a built-in case can be played from start to finish", async ({ page, counte
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the server answered
   await playToTheEnd(page);
-  await expect.poll(() => counted).toEqual([{ case: "london", what: "started" }, { case: "london", what: "won" }]);
+  await expectWords(counted, ["started", ...STOPS, "won", "rank2", "buyer"]); // one wrong turn
+  for (const one of counted) expect(one).toEqual({ case: "london", what: one.what }); // nothing that links them
+});
+
+test("each word is counted once for a chase, however often it is clicked or drawn, and again for a new one", async ({ page, counted }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await page.getByRole("link", { name: TITLE }).click();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const travel = async (name) => {
+    await page.locator(".board li button", { hasText: name }).click();
+    await page.getByRole("button", { name: "Skip" }).evaluate((button) => { button.click(); button.click(); });
+  };
+  const take = page.getByRole("button", { name: "Take the case" });
+  await take.click();
+  await travel(cities[1].name);
+  await page.locator(".witness button").first().click(); // draws the stop again
+  await page.getByRole("button", { name: "Suspect files" }).click();
+  await page.getByRole("button", { name: "Done" }).click(); // and again
+  await travel(cities[1].flights.find((flight) => flight.to !== cities[2].id).name);
+  await page.getByRole("button", { name: "Pick up the trail" }).click();
+  await expectWords(counted, ["started", "stop2"]);
+
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "All mysteries" })).toBeVisible();
+  await page.goForward();
+  await expect(take).toBeVisible();
+  await expectWords(counted, ["started", "stop2"]); // Back does not go on with the chase
+
+  await take.click();
+  for (const { name } of cities.slice(1)) await travel(name);
+  const { name } = suspects.find((one) => one.id === thief);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).dblclick();
+  await expectWords(counted, ["started", "stop2", "started", ...STOPS, "won", "rank3", "buyer"]);
+});
+
+test("a thief caught after the handover counts no buyer", async ({ page, counted }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  for (const [i, city] of cities.entries()) {
+    if (i) await page.locator(".board li button", { hasText: city.name }).click();
+    for (const { role } of city.witnesses) await page.locator(".witness button", { hasText: role }).click();
+  }
+  const { name } = suspects.find((one) => one.id === thief);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).click();
+  await expect(page.getByText("The buyer got away.")).toBeVisible();
+  await expectWords(counted, ["started", ...STOPS, "won", "rank1"]);
 });
 
 test("an arrest of the wrong suspect is counted as one", async ({ page, counted }) => {
@@ -104,10 +161,10 @@ test("an arrest of the wrong suspect is counted as one", async ({ page, counted 
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Arrest " + name }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Wrong name on the warrant" })).toBeVisible();
-  await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", "wrongWarrant"]);
+  await expectWords(counted, ["started", ...STOPS, "wrongWarrant"]);
   await page.getByRole("button", { name: "Play again" }).click();
   await page.getByRole("button", { name: "Take the case" }).click();
-  await expect.poll(() => counted.length).toBe(3); // a new chase
+  await expectWords(counted, ["started", ...STOPS, "wrongWarrant", "started"]); // a new chase
 });
 
 base("the game does not wait for the counter, or mind when it fails", async ({ page }) => {
@@ -924,7 +981,7 @@ test("the news waits for the end of a chase", async ({ page, counted }) => {
   await expect(bar(page)).toContainText("Your case is ready");
   await expect(page.locator("#live")).toContainText("Your case is ready");
   await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeFocused();
-  await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", "timeout"]);
+  await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", "stop2", "stop3", "timeout"]);
 });
 
 test("a failed case can be tried again with the same choices", async ({ page }) => {
@@ -1305,7 +1362,9 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await expect(page.locator(".lie b")).toHaveText(says);
     await expect(page.locator(".lie s")).toHaveText(liar.says);
     if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
-    await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", right ? "won" : "wrongWarrant"]);
+    const said = { "the liar": "liar", "an honest one": "honest", "I can't tell": "unsure" }[answer];
+    const ending = !right ? ["wrongWarrant"] : ["won", "buyer", said === "liar" ? "rank3" : "rank2"];
+    await expectWords(counted, ["started", ...STOPS, said, ...ending]);
     await page.evaluate(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data.text; }; });
     await page.getByRole("button", { name: "Share" }).click();
     const sent = await page.evaluate(() => globalThis.sent);

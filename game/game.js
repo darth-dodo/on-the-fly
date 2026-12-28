@@ -364,7 +364,11 @@
             el("blockquote", {}, "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”"),
             el("p", {}, "Marine Drive is exactly that. The new clue passes.")),
           el("li", {}, el("h3", {}, "The case still fails"),
-            el("p", {}, "Another clue in the case was still unfair, so nobody can play it."))))));
+            el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))),
+      el("section", { class: "page credit" },
+        el("h2", {}, "Inspired by two classics"),
+        el("p", {}, "Our game owes its idea to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and the board game ", el("cite", {}, "Scotland Yard"),
+          ". It is an independent project, not connected to their makers. The characters, cases and pictures were made for this game."))));
   }
 
   function step(file, alt, heading, text) {
@@ -932,7 +936,7 @@
   const start = () => {
     addEventListener(served ? "popstate" : "hashchange", route);
     if (served) document.addEventListener("click", follow);
-    if (!served || page() !== "how") route(); // someone may be reading it already
+    if (page() !== "how" || document.body.dataset.screen !== "how") route(); // someone may be reading it already
   };
 
   /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */

@@ -480,6 +480,13 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         assert ask("/" + script)[0] == 200
 
 
+def test_the_error_page_names_the_version_of_its_script(ask, monkeypatch):
+    monkeypatch.setattr(server, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
+    status, body, _ = ask("/lisbn", headers={"Accept": "text/html"})
+    assert status == 404
+    assert '<script src="/error.js?v=d18c938"' in body.decode()
+
+
 def test_an_old_link_has_the_same_preview_as_the_new_one(ask, case):
     case_id = str(uuid.uuid4())
     (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))

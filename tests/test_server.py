@@ -514,6 +514,22 @@ def test_a_wrong_route_that_fits_nothing_gets_both_repairs_as_small_calls(case, 
     assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 1, "done")
 
 
+def test_both_wrong_routes_of_one_leg_may_fit_nothing(case, monkeypatch):
+    def solver(c):
+        said = nothing_fits_montreal(c)
+        said[1]["fits"]["Cartagena"] = [None, None]
+        return said
+
+    write(monkeypatch, [copy.deepcopy(case) for _ in range(3)], solver)
+    assert server.jobs[99]["status"] == "done"
+
+
+def also_on_another_leg(c):
+    said = nothing_fits_montreal(c)
+    said[0]["fits"]["Havana"] = [None, None]
+    return said
+
+
 def also_both(c):
     said = nothing_fits_montreal(c)
     said[0]["fits"]["Havana"] = facts(c, 0, "Havana")
@@ -541,7 +557,10 @@ def also_a_rule(c):
     return nothing_fits_montreal(c)
 
 
-@pytest.mark.parametrize("solver", [also_both, also_wrong, also_named, also_silent, also_a_rule])
+@pytest.mark.parametrize(
+    "solver",
+    [also_on_another_leg, also_both, also_wrong, also_named, also_silent, also_a_rule],
+)
 def test_nothing_else_is_let_through_on_the_last_draft(case, monkeypatch, solver):
     drafts = [copy.deepcopy(case) for _ in range(3)]
     if solver is also_a_rule:

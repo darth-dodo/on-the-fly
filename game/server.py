@@ -970,11 +970,19 @@ def only(kind, problems):
     return all(p.kind == kind for p in problems)
 
 
+def forgivable(problems):
+    """After the last repair, one leg may have wrong routes that fit no clue. Nothing else is let through."""
+    legs_hit = {
+        id(p.clues[0]) for p in problems if p.kind == FITS_NOTHING
+    }  # each has its own clues
+    return only(FITS_NOTHING, problems) and len(legs_hit) <= 1
+
+
 def repaired(c, file, session, theme, plan):
     """The case and what is still wrong with it after at most REPAIRS repairs. A small call counts like one by nod.
 
-    A small call comes first. If the solver then still objects, nod takes over. But when all that is wrong is a wrong
-    route that fits no clue, a second small call is tried, because nod costs far more."""
+    A small call comes first. If the solver then still objects, nod takes over. But when what is
+    left would be let through anyway, a second small call is tried, because nod costs far more."""
     problems = problems_with(c, theme, plan)
     ours: dict[str, str] = {}  # what we have rewritten since nod saved its file
     for draft in range(1, REPAIRS + 1):
@@ -983,7 +991,7 @@ def repaired(c, file, session, theme, plan):
         log(f"draft {draft}:", problems)
         record(records.unfair_draft, writing.case, problems)
         at("repair")
-        minor = only(FITS_NOTHING, problems)
+        minor = forgivable(problems)
         todo = [p for p in problems if p.kind != NO_ANSWER]
         if (minor or not ours) and (better := rewrite(c, todo)):
             ours |= dict(said_by(better).items() - said_by(c).items())
@@ -1045,7 +1053,7 @@ def make_case(case_id, order):
         if problems:
             log("last draft:", problems)
             record(records.unfair_draft, case_id, problems)
-            if not only(FITS_NOTHING, problems):
+            if not forgivable(problems):
                 return fail("unfair")
             record(records.step, case_id, "repair", LET_THROUGH)
         c.update(id=case_id, made=int(time.time() * 1000), note=clean_note(c), order=order)

@@ -246,7 +246,7 @@ classDiagram
         hours : number
         wrongLine? : decoys only
         country? : in new cases, checked on one continent only
-        facts : 2 or 3 texts
+        facts : 3 texts, 2 in older cases
         hint? : older cases
     }
     class Learned {
@@ -423,7 +423,17 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 
 **Places**
 
-- Every route option has two or three facts of at most 13 words (nod is asked for 10), and the player sees them all.
+- Every route option has exactly three facts of at most 13 words (nod is asked for 10), and the player sees them all. A saved case is not checked again, so older private ones with two facts stay playable. The `publish-case` skill does check, and stops at them.
+- The three options answer the same three questions. On each question another option is the odd one out:
+
+  | | Question 1 | Question 2 | Question 3 |
+  |---|---|---|---|
+  | Right route | same as A | same as B | its own |
+  | Decoy A | same as the right route | its own | same as B |
+  | Decoy B | its own | same as the right route | same as A |
+
+  The clues are about questions 1 and 2. Without question 3, the right route was the only one with something in common with both others, and nobody had to read a clue ([#170](https://github.com/darth-dodo/on-the-fly/issues/170)). The brief asks for this grid. Code counts the facts but does not notice when the two decoys share nothing: the same answer can be given in other words.
+- nod often writes the right route first and the facts in the order of the grid. So `board` in `game.js` shows the routes by name, and moves the lines of a leg by the same number of places for all three routes. That number comes from the city's id and position, so a leg always looks the same.
 - Both place clues fit the right route, each through another fact, and every decoy fits exactly one. After the last repair, decoys that fit none are let through, on any leg. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.

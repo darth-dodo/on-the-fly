@@ -39,7 +39,7 @@ The game is free and has no accounts. These pages have a light and a dark mode, 
 
 1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has.
 2. **Question witnesses.** Each of the first four places has three. Two know something about the next place and one saw the thief. The card says which. Every question costs time.
-3. **Choose where to go.** There are three routes, each with a guidebook: two or three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back.
+3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Older private cases may have two. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, unless a twist makes that bad advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
 6. **See how it ended.** You win, name the wrong person or run out of time. The ending shows the real facts behind the clues, with sources, for the part of the route you solved.
@@ -118,6 +118,8 @@ Nobody marks their own work. nod writes, and others decide:
 What this guarantees to a player:
 
 - Exactly one route fits both clues about the next place, in the view of the second model. Neither of the other two fits both. Each should fit one clue, but routes that fit none may be let through.
+- The guidebook alone does not show the right route. Any two routes have a fact in common, and the third fact, which only the two wrong routes share, has no clue. nod is asked for this. Code checks only that there are three facts.
+- The routes stand in alphabetical order. The facts of a leg have the same order for all three, and it changes along the way, so no position gives anything away.
 - Every clue can be solved from the facts on the screen. No clue and fact share a telling word, so comparing words is not enough.
 - No clue names the next place, its country or one of the routes. In a chase inside one city, the city itself may be named.
 - The clues about the thief leave one suspect together, but no single one gives the thief away.

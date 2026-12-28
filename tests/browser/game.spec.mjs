@@ -86,7 +86,7 @@ async function playToTheEnd(page) {
 }
 
 test("a built-in case can be played from start to finish", async ({ page, counted }, { annotations }) => {
-  const asked = { page: 0, api: 0 }; // game/limits.py allows 3000 and 600 a minute, and 60 counted words
+  const asked = { page: 0, api: 0 }; // game/limits.py allows 600 and 120 a minute, and 60 counted words
   page.on("request", (request) => {
     const { protocol, pathname } = new URL(request.url());
     if (protocol === "http:" && pathname !== "/api/play") asked[pathname.startsWith("/api/") ? "api" : "page"]++;

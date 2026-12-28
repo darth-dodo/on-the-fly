@@ -23,7 +23,7 @@ ORDER = {"place": "berlin", "loot": "any", "subject": "art", "mood": "noir", "wh
 
 
 @pytest.fixture
-def report(tmp_path):
+def data(tmp_path):
     def save(case_id, title, order):
         c = {"title": title, "order": order, "cities": [{"id": "secretcity"}]}
         (tmp_path / f"{case_id}.json").write_text(json.dumps(c))
@@ -38,9 +38,14 @@ def report(tmp_path):
         records.play(tmp_path, "1798369295620", what)
     records.play(tmp_path, KEY, "timeout")
     before = (tmp_path / "attempts.db").read_bytes()
-    text = "\n".join(stats.stats(tmp_path))
+    data = stats.collect(tmp_path)
     assert (tmp_path / "attempts.db").read_bytes() == before
-    return text
+    return data
+
+
+@pytest.fixture
+def report(data):
+    return "\n".join(stats.text(data))
 
 
 def test_a_private_story_is_counted_but_not_given_away(report):
@@ -60,16 +65,19 @@ def test_deleted_stories_still_count(report):
     assert "Plays of deleted stories: 1 started: 1 without an ending" in report
 
 
-def test_it_knows_every_word_and_story_the_game_counts():
+def test_it_knows_every_word_the_game_counts():
     assert {"started", *stats.ENDINGS, *stats.MORE} == set(records.PLAYS)
-    assert records.BUILT_IN == stats.BUILT_IN
 
 
 def test_an_error_hides_the_id(tmp_path):
     records.begin(tmp_path, KEY, ORDER)
     (tmp_path / f"{KEY}.json").symlink_to(tmp_path / "gone")
     done = subprocess.run(
-        [sys.executable, str(SKILL), str(tmp_path)], capture_output=True, text=True, check=False
+        [sys.executable, str(SKILL), str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={"PYTHONPATH": str(Path(records.__file__).parent)},
     )
     assert done.returncode == 1
     assert "FileNotFoundError" in done.stderr
@@ -82,4 +90,31 @@ def test_a_hidden_story_is_marked(tmp_path):
     with sqlite3.connect(tmp_path / "cases.db") as db:
         db.execute("CREATE TABLE hidden (id TEXT)")
         db.execute("INSERT INTO hidden VALUES ('open')")
-    assert "Open Title (hidden): not played yet" in "\n".join(stats.stats(tmp_path))
+    assert "Open Title (hidden): not played yet" in "\n".join(stats.text(stats.collect(tmp_path)))
+
+
+def test_the_page_gives_nothing_away_and_loads_nothing(data):
+    page = stats.page(data)
+    assert "Open Title" in page
+    assert '"DATA"' not in page
+    for secret in ("Secret", "secretcity", KEY, KEY[:8], GONE[:8], "http:", "https:", "src="):
+        assert secret not in page
+
+
+def test_a_title_cannot_end_the_script(data):
+    data["public"][0]["title"] = "</script><img>"
+    assert "</script><img>" not in stats.page(data)
+
+
+def test_problems_are_told_by_kind_only(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    records.unfair_draft(
+        tmp_path,
+        KEY,
+        [
+            "Secretcity: X is a decoy, but a solver says it fits neither place clue.",
+            "stopped: OSError",
+        ],
+    )
+    data = stats.collect(tmp_path)
+    assert data["problems"] == [("solver: fits neither place clue", 1)]

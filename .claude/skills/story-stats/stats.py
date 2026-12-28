@@ -1,9 +1,9 @@
-"""Prints how the stories are played and which private ones were made. Reads only, and asks no AI.
+"""Shows how the stories are played and which private ones were made. Reads only, and asks no AI.
 
-python3 stats.py            asks the Sprite, by sending it this file
-python3 stats.py <cases>    reads a local folder of cases
+python3 stats.py            asks the Sprite, by sending it this file, then prints the numbers and opens them as a page
+python3 stats.py <cases>    the half that runs there: prints the numbers of a folder of cases as JSON
 
-Never prints the title, an id or the stops of a private story: an id opens it, and a title could tell who ordered it.
+Never gives away the title, an id or the stops of a private story: an id opens it, and a title could tell who ordered it.
 The place somebody chose, such as Berlin, is shown.
 """
 
@@ -11,14 +11,12 @@ import json
 import sqlite3
 import subprocess
 import sys
+import tempfile
+import webbrowser
 from collections import Counter
 from pathlib import Path
 
 LIVE = "/home/sprite/on-the-fly/game/cases"
-BUILT_IN = {
-    "london": "The Heavy Luggage Affair",
-    "lisbon": "The Case of the Silent Nightingale",
-}
 ENDINGS = {"won": "won", "wrongWarrant": "wrong arrest", "timeout": "out of time"}
 MORE = {
     **{f"stop{n}": f"reached stop {n}" for n in range(2, 6)},
@@ -52,7 +50,11 @@ def hidden(cases):
     return found
 
 
-def stats(cases):
+def collect(cases):
+    """Everything the text and the page need, without any id. It runs on the Sprite, so only this leaves it."""
+    sys.path.append(str(cases.parent))
+    import records  # noqa: PLC0415 - lies next to the cases
+
     db = sqlite3.connect(f"file:{cases / 'attempts.db'}?mode=ro", uri=True, timeout=10)
     plays: dict[str, Counter] = {}
     for case_id, what, times in db.execute(
@@ -60,17 +62,27 @@ def stats(cases):
     ):
         plays.setdefault(case_id, Counter())[what] = times
     (since,) = db.execute("SELECT MIN(day) FROM plays").fetchone()
+    db.row_factory = sqlite3.Row
     orders = {
-        row[0]: row[1:]
+        row["id"]: dict(row)
         for row in db.execute(
-            "SELECT id, started, result, ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440), "
-            "(SELECT SUM(cost) FROM calls WHERE attempt = id), "
-            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%') FROM attempts"
+            "SELECT id, started, COALESCE(result, 'not finished') result, place, loot, subject, mood, "
+            "ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440) minutes, "
+            "(SELECT SUM(cost) FROM calls WHERE attempt = id) cost, "
+            "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%') drafts "
+            "FROM attempts ORDER BY started, rowid"
+        )
+    }
+    found = {
+        (row[0], records.kind(row[1]))
+        for row in db.execute(
+            "SELECT attempt, problem FROM problems WHERE problem NOT LIKE 'stopped%'"
         )
     }
     db.close()
+
     taken_off = hidden(cases)
-    public, private = dict(BUILT_IN), {}
+    public, private = dict(records.BUILT_IN), {}
     for file in cases.glob("*.json"):
         if not file.name.startswith("draft-"):
             c = json.loads(file.read_text())
@@ -80,39 +92,80 @@ def stats(cases):
             else:
                 public[file.stem] = c["title"]
 
-    yield f"Plays are counted since {since or 'now: nobody has played yet'}. Stops, ranks, buyer and liar only since 28 December 2026, 11:26 Berlin."
-    yield "\nPublic stories"
-    for case_id in sorted(public, key=lambda one: -plays.get(one, Counter())["started"]):
-        yield f"  {public[case_id]}{' (hidden)' if case_id in taken_off else ''}: {played(plays.get(case_id))}"
+    def told(case_id):
+        return {"hidden": case_id in taken_off, "plays": plays.get(case_id, {})}
 
-    total = sum((plays.get(one, Counter()) for one in private), Counter())
+    chosen = ("place", "loot", "subject", "mood")
+    return {
+        "since": since,
+        "public": sorted(
+            ({"title": title, **told(one)} for one, title in public.items()),
+            key=lambda story: -story["plays"].get("started", 0),
+        ),
+        "private": [
+            {
+                "chosen": ", ".join(str(private[one].get(key, "?")) for key in chosen),
+                **{
+                    key: orders.get(one, {}).get(key)
+                    for key in ("started", "minutes", "cost", "drafts")
+                },
+                **told(one),
+            }
+            for one in sorted(private, key=lambda one: orders.get(one, {}).get("started", ""))
+        ],
+        "orders": [
+            {
+                "chosen": ", ".join(str(order[key]) for key in chosen),
+                **{key: order[key] for key in ("started", "result", "minutes", "cost", "drafts")},
+                "gone": order["result"] == "done" and one not in {*public, *private},
+            }
+            for one, order in orders.items()
+        ],
+        "problems": Counter(kind for _, kind in found).most_common(),
+        "lost": sum(
+            (count for one, count in plays.items() if one not in {*public, *private}), Counter()
+        ),
+    }
+
+
+def text(data):
+    def hint(story):
+        return " (hidden)" if story["hidden"] else ""
+
+    yield f"Plays are counted since {data['since'] or 'now: nobody has played yet'}. Stops, ranks, buyer and liar only since 28 December 2026, 11:26 Berlin."
+    yield "\nPublic stories"
+    for story in data["public"]:
+        yield f"  {story['title']}{hint(story)}: {played(Counter(story['plays']))}"
+
+    private = data["private"]
+    total = sum((Counter(story["plays"]) for story in private), Counter())
     yield f"\nPrivate stories: {len(private)} saved, {played(total)}"
-    for case_id in sorted(private, key=lambda one: orders.get(one, ("",))[0]):
-        order = private[case_id]
-        started, _, minutes, cost, drafts = orders.get(case_id, (None,) * 5)
-        chosen = ", ".join(str(order.get(key, "?")) for key in ("place", "loot", "subject", "mood"))
-        off = "  (hidden)" if case_id in taken_off else ""
-        yield f"  {f'{started} UTC' if started else 'before the records'}  {chosen}{off}"
+    for story in private:
+        started, minutes, cost, drafts = (
+            story[key] for key in ("started", "minutes", "cost", "drafts")
+        )
+        yield f"  {f'{started} UTC' if started else 'before the records'}  {story['chosen']}{hint(story)}"
         made = [
             f"{minutes:.0f} minutes" if minutes is not None else "",
             f"${cost:.2f} for nod" if cost else "",
             f"unfair drafts: {drafts}" if drafts else "",
         ]
-        yield "      " + "; ".join([*filter(None, made), played(plays.get(case_id))])
+        yield "      " + "; ".join([*filter(None, made), played(Counter(story["plays"]))])
 
-    results = Counter(row[1] or "not finished" for row in orders.values())
+    orders = data["orders"]
     yield f"\nOrders since the records began: {len(orders)}"
-    for result, number in results.most_common():
+    for result, number in Counter(order["result"] for order in orders).most_common():
         yield f"  {number} {result}"
-    gone = sum(
-        row[1] == "done" and one not in private and one not in public for one, row in orders.items()
-    )
-    if gone:
+    if gone := sum(order["gone"] for order in orders):
         yield f"  {gone} finished stories were deleted since"
-    if lost := sum(
-        (count for one, count in plays.items() if one not in {*public, *private}), Counter()
-    ):
-        yield f"  Plays of deleted stories: {played(lost)}"
+    if data["lost"]:
+        yield f"  Plays of deleted stories: {played(Counter(data['lost']))}"
+
+
+def page(data):
+    # A "<" in a title could end the script the data lies in.
+    safe = json.dumps(data).replace("<", "\\u003c")
+    return (Path(__file__).parent / "page.html").read_text().replace('"DATA"', safe)
 
 
 def ask_the_sprite():
@@ -126,14 +179,19 @@ def ask_the_sprite():
     )
     if done.returncode:
         sys.exit(f"The Sprite said: {(done.stderr or done.stdout).strip()[-400:]}")
-    print(done.stdout.strip())
+    return json.loads(done.stdout)
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
-            print("\n".join(stats(Path(sys.argv[1]))))
+            print(json.dumps(collect(Path(sys.argv[1]))))
         except Exception as error:  # its text can hold the name of a file, which is the id
             sys.exit(f"The records could not be read: {type(error).__name__}")
     else:
-        ask_the_sprite()
+        numbers = ask_the_sprite()
+        print("\n".join(text(numbers)))
+        file = Path(tempfile.mkdtemp(prefix="story-stats-")) / "story-stats.html"
+        file.write_text(page(numbers))
+        webbrowser.open(file.as_uri())
+        print(f"\nOpened {file}")

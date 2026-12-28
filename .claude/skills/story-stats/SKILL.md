@@ -5,13 +5,17 @@ description: Use when Abhishek asks for story stats, story analytics, plays, how
 
 # Story stats
 
-Run from the repo root, with a `fly` login. It takes a few seconds, changes nothing and calls no AI:
+Run from the repo root, with a `fly` login. It takes a few seconds, changes nothing on the server and calls no AI. It prints the numbers and opens them as a page in the browser:
 
 ```sh
 python3 .claude/skills/story-stats/stats.py
 ```
 
+The page is one file in a temporary folder, made new each time and thrown away by the system. It loads nothing and nothing is uploaded: publish it only when Abhishek asks.
+
 ## Report
+
+The page shows the numbers, so say only what stands out, in this order:
 
 1. **Plays:** started, won, lost, and without an ending. An open chase and a closed tab look the same, so never call them "gave up".
 2. **How far:** where the numbers drop from one stop to the next.
@@ -25,4 +29,4 @@ python3 .claude/skills/story-stats/stats.py
 
 ## Private stories
 
-The script never prints their title, link, stops or id, only what was chosen. Do not look them up for a report. Keep the lines about single private stories out of the repo, issues and pull requests, because they are public. Totals are fine.
+The text and the page never show their title, link, stops or id, only what was chosen. Do not look them up for a report. Keep the lines about single private stories out of the repo, issues and pull requests, because they are public. Totals are fine.

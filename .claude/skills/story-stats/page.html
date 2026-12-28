@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>On the Fly story stats</title>
+<style>
+:root{color-scheme:light dark;--fg:light-dark(#222,#eee);--mut:light-dark(#5c5c5c,#aaa);--bg:light-dark(#fff,#161616);--card:light-dark(#f8f8f8,#202020);--line:light-dark(#ddd,#3a3a3a);--blue:light-dark(#3b6fd4,#6f9bf0);--won:light-dark(#2a8a4a,#4db874);--wrong:light-dark(#c0392b,#e8705f);--late:light-dark(#d08a00,#e5a93a);--open:light-dark(#aaa,#777)}
+body{margin:0 auto;padding:16px;max-width:1080px;display:grid;gap:24px;font:16px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+h1{font:400 34px/1.1 Georgia,serif;margin:0 0 8px}
+h2{font-size:18px;line-height:1.3;margin:0 0 4px}
+p{margin:0;max-width:68ch}
+.mut{color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.big{display:block;font:400 36px/1.1 Georgia,serif}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.chart{margin-top:16px}
+.r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 12px;align-items:center;padding:5px 0;font-size:14px}
+.bar{display:flex;gap:2px;height:20px;align-items:center}
+.bar i{height:100%;border-radius:2px;background:var(--blue)}
+.bar span{padding-left:6px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:500}
+.bar .won,.key .won{background:var(--won)}.bar .wrong,.key .wrong{background:var(--wrong)}.bar .late,.key .late{background:var(--late)}.bar .open,.key .open{background:var(--open)}
+@media(max-width:560px){.r{grid-template-columns:1fr}}
+</style>
+<header><h1>How the stories are doing</h1><p id="lead"></p><p class="mut" id="note"></p></header>
+<section class="kpis" id="figures"></section>
+<section class="card"><h2>Chases per story</h2><p class="mut" id="unplayed"></p><div class="chart" id="plays"></div>
+<div class="key"><span><i class="won"></i>Won</span><span><i class="wrong"></i>Wrong arrest</span><span><i class="late"></i>Out of time</span><span><i class="open"></i>No ending counted</span></div></section>
+<section class="card"><h2>Private stories</h2><p class="mut">Without titles and links, because a link opens the story for anybody.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Ordered<th>Place, loot, subject, mood<th>Started<th>Won<th>Wrong arrest<th>Out of time</thead><tbody id="private"></tbody></table></div></section>
+<div class="two">
+<section class="card"><h2>How far players get</h2><p class="mut">Stops are counted only since 11:26 Berlin time on 28 December 2026. Earlier chases show up as started, but not at the stops.</p><div class="chart" id="far"></div></section>
+<section class="card"><h2>Why drafts were sent back</h2><p class="mut">In how many orders our checks found each problem. One order can have several.</p><div class="chart" id="problems"></div></section>
+</div>
+<section class="card"><h2>Every order, newest first</h2><p class="mut">Minutes include waiting in the queue. The cost is nod's part. The solver and the pictures come on top.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Ordered<th>Result<th>Place, loot, subject, mood<th>Minutes<th>nod's cost<th>Unfair drafts</thead><tbody id="orders"></tbody></table></div></section>
+<script type="application/json" id="data">"DATA"</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const d = JSON.parse($("data").textContent);
+const node = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+const when = (at) => at ? new Date(at.replace(" ", "T") + "Z").toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "before the records";
+const stories = [...d.public.map((s) => ({ ...s, name: s.title })), ...d.private.map((s, i) => ({ ...s, name: `Private story ${i + 1}` }))]
+  .map((s) => ({ ...s, name: s.name + (s.hidden ? " (hidden)" : ""), n: (what) => s.plays[what] ?? 0 }));
+const everything = [...stories, { n: (what) => d.lost[what] ?? 0 }];
+const sum = (what) => everything.reduce((total, s) => total + s.n(what), 0);
+const bars = (id, rows) => { const max = Math.max(3, ...rows.map((r) => r.parts.reduce((t, [n]) => t + n, 0)));
+  $(id).replaceChildren(...rows.map((r) => { const row = node("div", "", "r"), bar = node("div", "", "bar");
+    for (const [n, cls] of r.parts) if (n) { const i = node("i", "", cls); i.style.width = `${75 * n / max}%`; bar.append(i); }
+    bar.append(node("span", r.says)); row.append(node("div", r.name), bar); return row; })); };
+const rows = (id, list) => $(id).replaceChildren(...list.map((cells) => { const tr = node("tr"); tr.append(...cells.map((c) => node("td", c))); return tr; }));
+
+const done = d.orders.filter((o) => o.result === "done").length, costs = d.orders.filter((o) => o.cost).map((o) => o.cost);
+$("lead").textContent = `${sum("started")} chases were counted, and ${sum("won")} of them ended with the thief caught. Of ${d.orders.length} ordered stories, ${done} were finished.`;
+$("note").textContent = `${sum("started") < 20 ? "A small sample: read it as a first impression. " : ""}Plays are counted since ${d.since ?? "now"}. Made ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}, and does not update itself. Times are yours.`;
+for (const [value, says] of [
+  [sum("started"), "chases started"],
+  [d.private.length, "private stories saved"],
+  [d.orders.length ? `${Math.round(100 * done / d.orders.length)}%` : "none", "of orders became a story"],
+  [costs.length ? `$${(costs.reduce((a, b) => a + b, 0) / costs.length).toFixed(2)}` : "none", `nod's cost per order, for the ${costs.length} orders where it was measured`],
+]) { const card = node("div", "", "card"); card.append(node("span", value, "big"), says); $("figures").append(card); }
+
+const started = stories.filter((s) => s.n("started")).sort((a, b) => b.n("started") - a.n("started"));
+$("unplayed").textContent = `Stories nobody has started yet are left out: ${stories.length - started.length} of them.`;
+bars("plays", started.map((s) => { const parts = [["won", "won", "won"], ["wrongWarrant", "wrong", "wrong arrest"], ["timeout", "late", "out of time"]].map(([what, cls, says]) => [s.n(what), cls, says]);
+  parts.push([Math.max(0, s.n("started") - parts.reduce((t, [n]) => t + n, 0)), "open", "no ending"]);
+  return { name: s.name, parts, says: parts.filter(([n]) => n).map(([n, , says]) => `${n} ${says}`).join(", ") }; }));
+bars("far", [["Started", "started"], ...[2, 3, 4, 5].map((n) => [`Reached stop ${n}`, `stop${n}`]), ["Won", "won"]].map(([name, what]) => ({ name, says: sum(what), parts: [[sum(what)]] })));
+const PLAIN = { "solver: does not fit this clue": "A clue does not fit the right stop", "solver: fits both place clues": "A wrong route fits both clues", "solver: fits neither place clue": "A wrong route fits no clue", "solver: gives the next stop away": "A clue gives the next stop away",
+  "person clues agree with the gang table": "A clue about the thief is wrong", "person clues leave one suspect together never alone": "Clues point to several suspects, or to one too early",
+  "route arrivals and witnesses": "Mistakes in the route or the witnesses", "three flights per leg exactly one correct": "Not exactly one right route of three",
+  "The thief must be": "The story had the wrong thief", "two or three short facts for every route option": "A route had no proper facts",
+  "solver: gave no answer": "The second AI gave no answer", "solver: rest on the same fact": "Two clues rest on the same fact",
+  "https source for every city with place clues": "A source is missing", "no clue repeats a fact or names a line": "A clue repeats a fact word for word",
+  "no decoy twice and no text gives the thief away": "A wrong route appears twice, or a text names the thief", "no quote names the next city its country or a flight option": "A witness names a place on the route" };
+bars("problems", d.problems.map(([kind, n]) => ({ name: PLAIN[kind] ?? kind, says: n, parts: [[n]] })));
+rows("private", stories.slice(d.public.length).reverse().map((s) => [s.name, when(s.started), s.chosen, s.n("started"), s.n("won"), s.n("wrongWarrant"), s.n("timeout")]));
+const RESULT = { done: "Finished", unfair: "Thrown away as unfair" };
+rows("orders", [...d.orders].reverse().map((o) => [when(o.started), (RESULT[o.result] ?? o.result) + (o.gone ? ", deleted since" : ""), o.chosen, o.minutes ?? "", o.cost ? `$${o.cost.toFixed(2)}` : "not measured", o.drafts]));
+</script>

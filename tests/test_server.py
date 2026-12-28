@@ -1485,6 +1485,35 @@ def test_a_private_case_is_listed_once_published_and_no_longer_after_undo(ask, c
     assert [f.name for f in server.CASES.iterdir()] == [file.name]  # nothing left behind
 
 
+def test_the_order_of_plays_names_only_public_cases_and_no_numbers(ask, case):
+    def order():
+        code, body, _ = ask("/api/most-played")
+        assert code == 200
+        return json.loads(body)
+
+    def start(case_id, times):
+        for _ in range(times):
+            records.play(server.CASES, case_id, "started")
+
+    assert order() == []
+    assert not (server.CASES / "attempts.db").exists()  # looking must not create it
+
+    public = {**ORDER, "who": "public"}
+    old, new, hidden, unplayed = (saved(case, made=at, order=public)[0] for at in (1, 2, 3, 4))
+    private, gone = saved(case)[0], str(uuid.uuid4())
+    hide.main([hidden], server.CASES)
+    for case_id, times in ((private, 9), (hidden, 8), (gone, 7)):
+        start(case_id, times)
+    assert order() == []
+    for case_id, times in ((old, 2), (new, 2), ("london", 2), ("lisbon", 3)):
+        start(case_id, times)
+    records.play(server.CASES, unplayed, "opened")  # looking at a case is no play
+    assert order() == ["lisbon", new, old, "london"]  # as many plays: the newest first
+
+    (server.CASES / "attempts.db").write_bytes(b"damaged" * 1000)
+    assert order() == []
+
+
 def test_what_cannot_be_published_stays_as_it_was(case):
     draft, _ = saved(case, "draft-")
     hidden, _ = saved(case)

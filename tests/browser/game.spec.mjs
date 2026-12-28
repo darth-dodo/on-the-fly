@@ -1303,6 +1303,7 @@ test("the place is one menu with continents and cities, which fits a phone and w
 
 const filters = (page) => ({
   search: page.getByRole("searchbox", { name: "Search" }), where: page.getByRole("combobox", { name: "Where?" }),
+  sort: page.getByRole("combobox", { name: "Sort" }),
   unsolved: page.getByRole("button", { name: "Not solved yet" }), found: page.locator(".found"),
   all: page.getByRole("button", { name: "Show all mysteries" }), titles: page.locator(".tiles li:visible h2"),
 });
@@ -1367,6 +1368,70 @@ test("search, place and not solved yet narrow the list, alone and together, and 
   await expect(unsolved).toHaveAttribute("aria-pressed", "false");
 });
 
+test("all mysteries can be sorted, together with search and filters, and the order stays after a visit to a case", async ({ page }) => {
+  const OWL = "9314053b-211d-4f26-899f-dc2f4efa663a", CUCKOO = "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc"; // Berlin, and the second one has a liar
+  await page.addInitScript((id) => localStorage.setItem("ranks", JSON.stringify({ [id]: 2 })), CUCKOO);
+  let answer;
+  const asked = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/api/most-played", async (route) => { await asked; return route.fulfill({ json: ["london", OWL] }); });
+  await page.goto("/mysteries");
+  const { search, where, sort, all, titles } = filters(page);
+  const liars = ["The Tin Cuckoo Caper", "The Tidewater Sextant"];
+  const honest = ["The Velvet Metronome", "The Lamplight Harmonium", "The Pneumatic Owl Affair", "The Gramophone Lark Affair"]; // newest first
+  const oldest = ["The Ember Tortoise", "The Case of the Starlight Lamp", "The Case of the Glass Astrolabe", TITLE, "The Case of the Silent Nightingale"];
+  const order = async () => {
+    const now = await titles.allTextContents();
+    return now.filter((title) => [...liars, ...honest, ...oldest].includes(title)); // a new case in the repo does not break this
+  };
+
+  await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Easiest first"]); // the plays are not known yet
+  await expect(sort).toHaveValue("new");
+  const fresh = [liars[1], ...honest, ...oldest, liars[0]];
+  expect(await order()).toEqual(fresh);
+  answer();
+  await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Most played", "Easiest first"]);
+  expect(await order()).toEqual(fresh); // nothing jumps
+
+  await sort.focus();
+  await page.keyboard.type("Newest");
+  await expect(sort).toHaveValue("newest");
+  await expect(sort).toBeFocused();
+  expect(await order()).toEqual([...liars, ...honest, ...oldest]);
+  await sort.selectOption("Easiest first");
+  expect(await order()).toEqual([...honest, ...oldest, ...liars]);
+  await sort.selectOption("Most played");
+  const played = [TITLE, "The Pneumatic Owl Affair"];
+  expect(await order()).toEqual([...played, ...[...liars, ...honest, ...oldest].filter((title) => !played.includes(title))]);
+
+  await where.selectOption("Berlin");
+  expect(await order()).toEqual(["The Pneumatic Owl Affair", "The Tin Cuckoo Caper", "The Gramophone Lark Affair"]);
+  await search.fill("affair");
+  await page.getByRole("link", { name: /Gramophone/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Gramophone Lark Affair");
+  await page.goBack();
+  await expect(sort).toHaveValue("played");
+  await expect(titles).toHaveText(["The Pneumatic Owl Affair", "The Gramophone Lark Affair"]);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["ranks"]);
+
+  await search.fill("nothing like this");
+  await all.click();
+  await expect(sort).toHaveValue("played"); // an order hides nothing
+  expect((await order())[0]).toBe(TITLE);
+});
+
+for (const [what, answer] of [["fails", { body: "no answer" }], ["knows no plays", { json: [] }]]) {
+  test(`without "Most played" the list is sorted all the same, when the server ${what}`, async ({ page }) => {
+    await page.route("**/api/most-played", (route) => route.fulfill(answer));
+    const answered = page.waitForResponse("**/api/most-played");
+    await page.goto("/mysteries");
+    await answered;
+    const { sort, titles } = filters(page);
+    await sort.selectOption("Easiest first");
+    await expect(titles.last()).toHaveText("The Tidewater Sextant");
+    await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Easiest first"]);
+  });
+}
+
 test("the search finds only what a card shows: no later stop, thief or wrong route", async ({ page }) => {
   await page.goto("/mysteries");
   const { search, titles } = filters(page);
@@ -1396,9 +1461,9 @@ test("the filters fit a small phone and keep what is typed while your cases chan
   await page.setViewportSize({ width: 320, height: 640 });
   await page.clock.install();
   await page.goto("/mysteries");
-  const { search, where, unsolved, titles } = filters(page);
+  const { search, where, sort, unsolved, titles } = filters(page);
   await expect(unsolved).toBeHidden(); // nothing is solved
-  for (const one of [search, where]) {
+  for (const one of [search, where, sort]) {
     const { x, width, height } = await one.boundingBox();
     expect(height).toBeGreaterThanOrEqual(44);
     expect(x + width).toBeLessThanOrEqual(320);
@@ -1423,7 +1488,10 @@ test("a list as short as one row has no filters", async ({ page }) => {
 
 test("the offline game can be searched", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html#mysteries", import.meta.url).href);
-  const { search, titles } = filters(page);
+  const { search, sort, titles } = filters(page);
+  await expect(sort.locator("option")).toHaveText(["New for you", "Newest", "Easiest first"]); // no server counts plays here
+  await sort.selectOption("Easiest first");
+  await expect(titles.last()).toHaveText("The Tidewater Sextant");
   await search.fill("krakow");
   await expect(titles).toHaveText(["The Velvet Metronome"]);
 });
@@ -1614,8 +1682,6 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
     await expect(footer.getByRole("link", { name: "Hack-mas 2026" })).toHaveAttribute("href", "https://fly.io/hackmas/");
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/darth-dodo/on-the-fly");
   }
-  await expect(page.locator(".tiles li h2").first()).toHaveText("The Case of the Silent Nightingale"); // home page cases first
-  await expect(page.locator(".tiles li h2").last()).not.toHaveText("The Velvet Metronome");
   await page.goto("/");
   await expect(play(page)).toBeInViewport();
 });

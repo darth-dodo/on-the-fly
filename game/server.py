@@ -975,6 +975,20 @@ def listed(c):
     return c.get("order", {}).get("who") != "link"
 
 
+def public_cases():
+    """The generated cases on the site, oldest first."""
+    gone = hidden(CASES)
+    return [c for c in saved_cases() if listed(c) and str(c["id"]) not in gone]
+
+
+def most_played():
+    """Ids of the public cases somebody started, the most played first, then the newest. The built-in ones are the oldest.
+    Without the numbers, and never another id, because the id of a private case is its key."""
+    times = record(records.started) or {}
+    ids = [*(str(c["id"]) for c in reversed(public_cases())), *records.BUILT_IN]
+    return sorted((one for one in ids if one in times), key=lambda one: -times[one])
+
+
 COUNTRIES = 3  # at least, unless the chase stays in one city. The brief asks for four
 
 
@@ -1573,10 +1587,9 @@ class Handler(BaseHTTPRequestHandler):
         if url == "/health":
             return self.reply(200, {"status": "ok", "commit": COMMIT})
         if url == "/api/cases":
-            gone = hidden(CASES)
-            return self.reply(
-                200, [c for c in saved_cases() if listed(c) and str(c["id"]) not in gone]
-            )
+            return self.reply(200, public_cases())
+        if url == "/api/most-played":
+            return self.reply(200, most_played())
         if url == "/api/job":
             return self.reply(200, summary())
         # Apart from the job, because the front page must not wait for OpenRouter.

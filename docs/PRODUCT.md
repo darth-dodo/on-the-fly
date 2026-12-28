@@ -31,7 +31,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first. Linked next to "Privacy" |
-| `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. Above them, the cases this browser ordered |
+| `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "New for you" (the default: not solved first), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 

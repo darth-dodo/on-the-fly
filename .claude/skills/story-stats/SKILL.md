@@ -17,7 +17,7 @@ The page is one file in a temporary folder, made new each time and thrown away b
 
 The page shows the numbers, so say only what stands out, in this order:
 
-1. **Plays:** started, won, lost, and without an ending. An open chase and a closed tab look the same, so never call them "gave up".
+1. **Plays:** started, won, lost, given up, and without an ending. An open chase and a closed tab look the same, so never call those "given up": that is only for the button. A chase from before the button came (#197) is never counted as one.
 2. **How far:** where the numbers drop from one stop to the next.
 3. **Private stories:** how many there are, what people chose, minutes, cost and plays.
 4. **Orders:** finished against thrown away.

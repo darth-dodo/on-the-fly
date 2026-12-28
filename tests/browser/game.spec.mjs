@@ -894,6 +894,49 @@ for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "unt
   });
 }
 
+const SEXTANT = "b6424e9c-999f-4aec-a2e0-50c6148f8f06"; // the public case with a liar
+for (const [answer, right, says] of [["the liar", true, "You caught the liar."], ["the liar", false, "You caught the liar."],
+  ["an honest one", true, "You accused an honest witness."], ["I can't tell", true, "You could not tell who lied."]]) {
+  test(`asked who lied, the player says ${answer} and arrests the ${right ? "right" : "wrong"} one`, async ({ page, counted }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const shot = async (name) => {
+      if (process.env.SHOTS && info.project.name === "chromium") await page.screenshot({ path: `${process.env.SHOTS}/liar-${right}-${name}.png`, fullPage: true });
+    };
+    await page.goto("/#" + SEXTANT);
+    await page.getByRole("button", { name: "Take the case" }).click();
+    const { cities, suspects, thief } = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id), SEXTANT);
+    for (const [i, city] of cities.entries()) {
+      if (i) await page.locator(".board li button", { hasText: city.name }).click();
+      await page.locator(".witness button", { hasText: city.witnesses.find((w) => w.kind === "person").role }).click();
+    }
+    const people = cities.flatMap((city) => city.witnesses.filter((w) => w.kind === "person"));
+    const liar = people.find((w) => w.lie);
+    const { name } = suspects.find((one) => (one.id === thief) === right);
+    await page.getByRole("button", { name: "Make the arrest" }).click();
+    await page.getByRole("radio", { name }).check();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Arrest " + name }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: "Who lied to you?" })).toBeFocused();
+    await page.locator(".witness button").first().evaluate((button) => button.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2 })));
+    await expect(page.getByRole("heading", { level: 1, name: "Who lied to you?" })).toBeVisible(); // a double click answers nothing
+    await expect(page.locator(".witness button")).toHaveCount(people.length);
+    await expect(page.locator("#app")).not.toContainText(/Case closed|Wrong name|clue about/);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot("question");
+    const pick = answer === "the liar" ? liar : people.find((w) => !w.lie);
+    await page.getByRole("button", { name: answer === "I can't tell" ? answer : pick.says }).press("Enter");
+
+    await expect(page.getByRole("heading", { level: 1, name: right ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
+    await expect(page.locator(".lie b")).toHaveText(says);
+    await expect(page.locator(".lie s")).toHaveText(liar.says);
+    if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
+    await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", right ? "won" : "wrongWarrant"]);
+    await shot("ending");
+  });
+}
+
 // Set SHOTS to a folder to also save pictures.
 test("a new Mumbai case shows its own five suspects, each with a portrait", async ({ page }, info) => {
   const id = "00000000-0000-4000-8000-000000000002";

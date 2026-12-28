@@ -125,6 +125,29 @@ test("a chase inside one city counts in minutes", () => {
   assert.equal(G.spanText(C, 1), "1 hour");
 });
 
+test("the player can accuse only a witness who told them about the thief", () => {
+  const says = (role, more) => ({ role, says: role, hours: 1, kind: "person", ...more });
+  const c = { ...C, twist: "liar", cities: C.cities.map((city, i) => ({ ...city, witnesses: [
+    says("guide", { kind: "place" }), says("baker" + i, i === 1 && { lie: "black" })] })) };
+  const last = c.cities.length - 1;
+  const at = (...asked) => ({ ...G.newGame(c), city: last, asked });
+  const [honest, liar] = [c.cities[0].id + ":1", c.cities[1].id + ":1"];
+  const all = at(c.cities[0].id + ":0", honest, liar);
+
+  assert.deepEqual([...G.heard(c, all)].map((w) => [w.key, w.role, w.city]),
+    [[honest, "baker0", c.cities[0].name], [liar, "baker1", c.cities[1].name]]);
+  assert.equal(G.accuse(c, all, liar).accused, liar);
+  for (const wrong of [null, "x:1", c.cities[0].id + ":0", c.cities[last].id + ":1"]) assert.equal(G.accuse(c, all, wrong).accused, null);
+  assert.equal(G.accuse(c, { ...all, status: "timeout" }, liar).accused, null);
+
+  const verdict = (s, key) => G.liarVerdict(c, G.accuse(c, s, key));
+  assert.equal(verdict(all, liar), "You caught the liar.");
+  assert.equal(verdict(all, honest), "You accused an honest witness.");
+  assert.equal(verdict(all, null), "You could not tell who lied.");
+  assert.equal(verdict(at(honest), honest), "You accused an honest witness. You never questioned the liar.");
+  assert.equal(verdict(at(), null), "You never questioned the liar.");
+});
+
 test("the ending explains who lied, and keeps the thief secret after a wrong arrest", () => {
   const suspects = [{ id: "x", name: "X", hair: "silver" }, { id: "y", name: "Y", hair: "black" }];
   const lie = { role: "barber", trait: "hair", lie: "black" };

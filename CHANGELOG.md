@@ -7,7 +7,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.5.0] Beat the Buyer - 2026-12-28
+## [0.5.0] The Getaway - 2026-12-28
 
 Every chase is now a race you can lose without losing the case.
 

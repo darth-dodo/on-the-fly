@@ -2,7 +2,8 @@
 
 python3 case.py                      lists the private cases
 python3 case.py "<title>" <folder>   saves the case, its sources and its pictures, and prints what to check
-python3 case.py --publish "<title>"  and --undo "<title>"
+python3 case.py --publish <folder>   puts exactly the case checked in that folder on the site
+python3 case.py --undo <folder>      takes it back
 
 For a trial: --file <case.json> <folder> --site <address of a local game>
 """
@@ -32,7 +33,24 @@ for f in sorted(pathlib.Path("/home/sprite/on-the-fly/game/cases").glob("*.json"
 
 
 def on_sprite(*command, text=None):
-    done = subprocess.run(
+    try:
+        done = run_there(command, text)
+    except subprocess.TimeoutExpired:
+        # "from None", because the error itself names the command, and with it the id
+        raise SystemExit(
+            "The Sprite did not answer in a minute. Look before you try again."
+        ) from None
+    if done.returncode:
+        # The command may hold the id, which is the key of a private case.
+        said = (done.stderr or done.stdout).strip()[-400:]
+        for word in command:
+            said = said.replace(word, "...")
+        sys.exit(f"The Sprite said: {said}")
+    return done.stdout
+
+
+def run_there(command, text):
+    return subprocess.run(
         [
             "fly",
             "sprites",
@@ -49,9 +67,6 @@ def on_sprite(*command, text=None):
         timeout=60,
         check=False,
     )
-    if done.returncode:
-        sys.exit(f"The Sprite said: {(done.stderr or done.stdout).strip()[-400:]}")
-    return done.stdout
 
 
 def ordered():
@@ -91,20 +106,27 @@ def closest(fact, text):
 
 
 def collect(c, folder, site):
+    if folder.resolve().is_relative_to(ROOT):
+        sys.exit("Take a folder outside the repo: the case file holds the key.")
+    stops = []
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "case.json").write_text(json.dumps({**c, "site": site}))
     print(f"# {c['title']}\ntwist: {c.get('twist')}, thief: {c['thief']}")
-    print("rules:", check_case.failures(c) or "all pass")
+    stops += [f"rule: {one}" for one in check_case.failures(c)]
     for key in ("briefing", "win", "lose", "wrongWarrant", "note"):
         print(f"{key}: {c.get(key)}")
     pages = {}
     for n, city in enumerate(c["cities"], 1):
         print(f"\n## {n}. {city['name']}, {city['country']}\n{city['arrival']}")
+        print(
+            f"picture: city-{city['id']}={city['name']}, {city['country']}. {city.get('scene') or ''}"
+        )
         for w in city["witnesses"]:
             lie = f", LIES: {w['lie']}" if w.get("lie") else ""
             print(f"- {w['role']} ({w['kind']}{lie}): {w['says']}")
         for flight in city["flights"]:
-            print(f"- route to {flight['name']}: {flight.get('wrongLine') or 'the right one'}")
+            right = flight.get("wrongLine") or "the right one"
+            print(f"- route to {flight['name']} ({flight.get('hint')}): {right}")
         for fact in city["learned"]:
             url = fact["url"]
             if url not in pages:
@@ -112,7 +134,7 @@ def collect(c, folder, site):
                     pages[url] = plain(get(url).decode("utf-8", "replace"))
                 except OSError as error:
                     pages[url] = ""
-                    print(f"  SOURCE DOES NOT OPEN: {url} {error}")
+                    stops.append(f"source does not open: {url} {error}")
                 (folder / f"source-{len(pages)}.txt").write_text(f"{url}\n{pages[url]}")
             print(f"  FACT {fact['fact']}\n    {url}")
             for sentence in closest(fact["fact"], pages[url]):
@@ -124,9 +146,9 @@ def collect(c, folder, site):
             file.write_bytes(get(f"{site}/assets/city-{city['id']}.jpg"))
             inputs += ["-i", str(file)]
         except OSError as error:
-            print(f"NO PICTURE for {city['name']}: {error}")
+            stops.append(f"no picture for {city['name']}: {error}")
     count = len(inputs) // 2
-    if count > 1:
+    if count == len(c["cities"]):  # with a gap the order would mislead
         sizes = "".join(f"[{i}]scale=600:400[p{i}];" for i in range(count))
         row = "".join(f"[p{i}]" for i in range(count))
         subprocess.run(
@@ -134,10 +156,15 @@ def collect(c, folder, site):
              str(folder / "pictures.jpg")],
             check=True,
         )  # fmt: skip
+    print("\nSTOPS:", *stops or ["none found by the script"], sep="\n- ")
+    sys.exit(bool(stops))
 
 
-def publish(title, undo):
-    c = named(title)
+def publish(folder, undo):
+    checked = json.loads((folder / "case.json").read_text())
+    c = next((one for one in ordered() if one["id"] == checked["id"]), None)
+    if not c or any(c[key] != checked[key] for key in ("title", "cities", "suspects", "thief")):
+        sys.exit("This is not the case that was checked. Collect it again.")
     option = ["--undo"] if undo else []
     on_sprite("python3", "/home/sprite/on-the-fly/game/publish.py", *option, c["id"])
     public = any(one.get("id") == c["id"] for one in json.loads(get(f"{LIVE}/api/cases")))
@@ -160,7 +187,7 @@ def main():
     if args.publish or args.undo:
         if not args.title or args.folder or args.publish == args.undo:
             sys.exit(__doc__)
-        publish(args.title, args.undo)
+        publish(Path(args.title), args.undo)
     elif args.title and args.folder:
         c = json.loads(Path(args.title).read_text()) if args.file else named(args.title)
         collect(c, args.folder, args.site)

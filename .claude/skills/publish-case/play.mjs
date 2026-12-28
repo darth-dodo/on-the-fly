@@ -10,7 +10,8 @@ const browser = await chromium.launch();
 async function play(width, height, right) {
   const name = `${width === 390 ? "phone" : "laptop"}-${right ? "won" : "wrong"}`;
   const seen = new Set();
-  const problem = (text) => {
+  const problem = (said) => {
+    const text = said.replaceAll(c.id, "<id>"); // the id is the key of a private case
     if (!seen.has(text)) console.log("PROBLEM", name + ":", text);
     seen.add(text);
     process.exitCode = 1;

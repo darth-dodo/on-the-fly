@@ -222,8 +222,8 @@
 
   /** Whether every word typed is in the text. Capitals and accents do not matter. */
   function finds(text, typed) {
-    // An accent becomes a sign of its own, which is dropped. These three letters have none to drop.
-    const plain = (words) => words.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[łøı]/g, (letter) => ({ ł: "l", ø: "o", ı: "i" })[letter]);
+    // An accent becomes a sign of its own, which is dropped. These three letters have none to drop, and phones type a curly apostrophe.
+    const plain = (words) => words.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[łøı’]/g, (letter) => ({ ł: "l", ø: "o", ı: "i", "’": "'" })[letter]);
     return plain(typed).split(/\s+/).every((word) => plain(text).includes(word));
   }
 
@@ -529,7 +529,9 @@
       }
       const left = tiles.filter((tile) => !tile.item.hidden).length;
       all.hidden = left > 0;
-      const text = !left ? "No mystery fits that. The thief would be pleased." : (left < tiles.length ? left + " of " : "") + tiles.length + " mysteries";
+      // With the place, or a screen reader hears nothing when the next place has as many
+      const text = !left ? "No mystery fits that." + (sought.unsolved ? "" : " The thief would be pleased.")
+        : (left < tiles.length ? left + " of " : "") + tiles.length + " mysteries" + (sought.place && ", " + sought.place);
       if (found.textContent !== text) found.textContent = text; // or a screen reader says it again
     }
     function fill() {

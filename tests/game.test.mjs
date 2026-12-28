@@ -76,6 +76,7 @@ test("a search needs every word, and ignores capitals, accents and spaces around
   for (const typed of ["", "  ", "krakow", "KRAKÓW ", "metronome the", "Krako\u0301w", "metro"]) assert.ok(G.finds(card, typed), typed);
   for (const typed of ["krakow lima", "x", "velvetmetronome"]) assert.ok(!G.finds(card, typed), typed);
   assert.ok(G.finds("Łódź, Tromsø, Diyarbakır", "lodz tromso diyarbakir"));
+  assert.ok(G.finds("The Fool's Lantern", "fool’s") && G.finds("The Fool’s Lantern", "fool's"));
 });
 
 test("a flight not on the board does nothing", () => {

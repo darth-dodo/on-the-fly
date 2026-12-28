@@ -1295,7 +1295,10 @@ test("search, place and not solved yet narrow the list, alone and together, and 
     "All places", "Worldwide", "Cities Berlin Mumbai"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
+  await where.selectOption("Mumbai");
+  await expect(found).toHaveText(`2 of ${count} mysteries, Mumbai`);
   await where.selectOption("Berlin");
+  await expect(found).toHaveText(`2 of ${count} mysteries, Berlin`); // as many, so only the place says that the list changed
   await expect(titles).toHaveCount(2);
   await search.fill("affair");
   await expect(titles).toHaveCount(2);
@@ -1317,6 +1320,8 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   await search.fill("nothing like this");
   await expect(titles).toHaveCount(0);
+  await expect(found).toHaveText("No mystery fits that."); // with everything solved, no thief is pleased
+  await unsolved.click();
   await expect(found).toHaveText("No mystery fits that. The thief would be pleased.");
   await all.focus();
   await page.keyboard.press("Enter");

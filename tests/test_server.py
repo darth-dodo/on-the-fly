@@ -4,6 +4,7 @@ import gzip
 import html
 import http.client
 import json
+import random
 import re
 import shutil
 import sqlite3
@@ -15,9 +16,11 @@ import urllib.error
 import urllib.request
 import urllib.robotparser
 import uuid
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from http.server import ThreadingHTTPServer
+from itertools import combinations
 from pathlib import Path
 
 import check_case
@@ -26,6 +29,7 @@ import publish
 import pytest
 import records
 import server
+from test_check_case import one_way, ranks
 from voice import HOLD, LINES, remark
 
 KEEP_AWAKE = server.keep_awake  # the fixture below replaces it
@@ -98,9 +102,22 @@ def test_balanced_hours_keep_the_time_rules(case, asking):
     used, wrong = check_case.balance(case)
     assert used + sum(wrong[-2:]) <= 127
     assert used + sum(wrong[:4]) >= 129
-    for city, following in check_case.legs(case):
-        right = next(f["hours"] for f in city["flights"] if f["to"] == following["id"])
-        assert any(f["hours"] / 2 < right for f in city["flights"] if f["to"] != following["id"])
+    assert {len(set(one_way(*leg))) for leg in check_case.legs(case)} == {3}
+
+
+def test_the_right_route_is_the_shortest_the_middle_and_the_longest_equally_often(
+    case, monkeypatch
+):
+    monkeypatch.setattr(server, "TRIES", 2_000)
+    random.seed(188)
+    found, alike = Counter(), 0
+    for _ in range(60):
+        server.balance_hours(case)
+        found.update(ranks(case))
+        alike += sum(one == other for one, other in combinations(ranks(case), 2))
+    assert all(60 <= found[rank] <= 100 for rank in range(3)), found  # 80 is a third
+    # No leg tells about another: of the 360 pairs, chance alone makes 120 alike.
+    assert 90 <= alike <= 150
 
 
 @pytest.mark.parametrize("hours", [None, "8", float("nan"), float("inf"), [], {}])

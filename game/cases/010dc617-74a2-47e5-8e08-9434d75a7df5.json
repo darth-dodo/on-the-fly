@@ -85,7 +85,7 @@
         {
           "to": "chorbazaar",
           "name": "Chor Bazaar",
-          "hours": 9,
+          "hours": 6,
           "facts": [
             "Known for antiques and other used goods",
             "Squeezed into tight lanes full of stalls",
@@ -95,7 +95,7 @@
         {
           "to": "zaveribazaar",
           "name": "Zaveri Bazaar",
-          "hours": 14,
+          "hours": 22,
           "facts": [
             "Jewellers sell gold and diamonds",
             "Squeezed into tight lanes full of shops",
@@ -106,7 +106,7 @@
         {
           "to": "florafountain",
           "name": "Flora Fountain",
-          "hours": 16,
+          "hours": 24,
           "facts": [
             "Booksellers offer used paperbacks on the pavement",
             "A fountain where wide roads meet",
@@ -153,7 +153,7 @@
         {
           "to": "mahimcauseway",
           "name": "Mahim Causeway",
-          "hours": 10,
+          "hours": 12,
           "facts": [
             "Built in the 1840s on top of a swamp",
             "Joins what used to be two islands",
@@ -163,7 +163,7 @@
         {
           "to": "bandraworlisealink",
           "name": "Bandra Worli Sea Link",
-          "hours": 20,
+          "hours": 26,
           "facts": [
             "Hangs from cables high above a bay",
             "Joins two parts of the city for cars",
@@ -174,7 +174,7 @@
         {
           "to": "mahalaxmi",
           "name": "Mahalaxmi Racecourse",
-          "hours": 14,
+          "hours": 10,
           "facts": [
             "Laid out on what used to be a marsh",
             "Horses run on its oval track in winter",
@@ -221,7 +221,7 @@
         {
           "to": "bandstand",
           "name": "Bandstand Promenade",
-          "hours": 11,
+          "hours": 7,
           "facts": [
             "A paved promenade by the sea, over a kilometre long",
             "Film stars live in the houses along it",
@@ -231,7 +231,7 @@
         {
           "to": "versova",
           "name": "Versova",
-          "hours": 14,
+          "hours": 26,
           "facts": [
             "A sandy beach where fishing boats land",
             "Many film and television people live nearby",
@@ -242,7 +242,7 @@
         {
           "to": "worlisea",
           "name": "Worli Sea Face",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "A paved promenade by the sea",
             "A cable bridge starts at one end",
@@ -299,7 +299,7 @@
         {
           "to": "girgaonchowpatty",
           "name": "Girgaon Chowpatty",
-          "hours": 16,
+          "hours": 26,
           "facts": [
             "A grand curved drive ends here",
             "Sandy shore in the south of the city",
@@ -310,7 +310,7 @@
         {
           "to": "vileparle",
           "name": "Vile Parle",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "Planes land at the airport next door",
             "Home of a famous biscuit factory for decades",

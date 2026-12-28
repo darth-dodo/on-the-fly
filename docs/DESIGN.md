@@ -39,7 +39,7 @@ The home page, "All mysteries", "How it works" and the story page use these role
 | its text | navy | navy | 7.3 and 7.3 |
 | `edge`, its border | navy | mustard | 13.6 and 5.5 against the page |
 
-- The first visit follows the device's setting. The button in the header changes it, and the choice is remembered on all three pages.
+- The first visit follows the device's setting. The button in the header changes it, and the choice is remembered on all of them.
 - **Light is sunset, dark is night.** Each big city picture comes in both. The other pictures are the same in both modes.
 - Text needs a contrast of at least 4.5, or 3 when it is 24 px or larger.
 
@@ -69,10 +69,13 @@ The home page, "All mysteries", "How it works" and the story page use these role
 - **Second choice:** an underlined link.
 - **Header:** the name on the left. On the right "All mysteries", sound, and light or dark. Icons are 24 px inside a 44 px button, and each has a spoken name.
 - **City picture:** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city and stops the changing. Only the picture on screen and the next one are downloaded. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
+- **Poster to take home:** an upright JPEG, 1200 by 1500 pixels, the same in light and dark mode. The middle of the stop's picture sits on cream paper, with a thin navy line around it. Below it stands the place in large navy capitals, on one line or two, whichever is larger. The last line, in teal, has the case title in typewriter letters on the left and "onthefly.cc" on the right. No large area stays empty. The ending shows each one as a small poster with "Download" or "Share" under it: five in a row, or two on a phone.
 - **Trip between two places:** one of four pictures fills the page and moves slowly for 2.6 seconds, sideways on a flight and forwards in a taxi. Day or night follows the clock of the chase. The names and the clock are on a cream card at the bottom left, or at the top on a phone. It never shows the next place, and shows no real landmark, because that would be a clue.
+- **Guidebook:** two or three plain facts under each route on the board, always open, in a smaller size inside the route's own thin border. They are not part of the button, so a screen reader reads them as a list called "About" and the place. No icons and no headings: with three routes on a phone it must stay calm.
 - **Mystery tile:** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.
 - **News bar:** under the header, on the home page, "How it works", a briefing and an ending. "All mysteries" and the story page show the state themselves, and a chase is never interrupted. Navy with cream text in both modes, one short sentence, one mustard button and "Close". It takes its own space and never lies over the page.
 - **Story page:** words on the left and one picture to the edge of the window, at least 600 px high. On a phone the picture comes under the first words and button. The picture shows the state: nod at the typewriter while ordering and waiting, the five suspects when the case is ready, the lone suitcase when it failed.
+- **Error pages:** the layout of the story page. The heading says what happened, one or two sentences say what to do, and nothing hides the problem behind a joke. A wrong address leads to the home page, a failure on our side offers to try again first. Both show the lone suitcase at the airport. When the server is gone, the page comes from Cloudflare with a scene drawn in SVG, because no photo can be loaded: the same suitcase on an empty platform, at sunset or at night. It follows the device's light or dark setting, not the button.
 - **Choices:** four short lists of round buttons, side by side, and in two columns on a phone. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
 - **How it works:** a page of its own (`/how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.

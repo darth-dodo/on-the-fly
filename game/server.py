@@ -448,7 +448,7 @@ def solve(c):
             ],
         },
         {"Authorization": "Bearer " + key} if key else {},
-        120,
+        300,
     )
     log("solver cost", (reply.get("usage") or {}).get("cost"))
     text = reply["choices"][0]["message"]["content"] or ""
@@ -601,6 +601,7 @@ news = threading.Condition()
 told: dict[str, list] = {}  # case id to its lines, oldest first
 seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
 ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+ANY_ID = re.compile(rf"{ID}|\d{{13}}")  # the oldest cases are numbered by the time they were made
 CASE_FILE = re.compile(
     r"(?:draft-|case-)*[0-9a-f]{8}[-_][0-9a-f_-]+(?:\.json)?", re.I
 )  # or a part of an id
@@ -930,17 +931,17 @@ def start_case(order):
         return 202, job_of(case_id)  # the only time the address of a case is given out
 
 
-def known_play(case_id, what):
+def playable(case_id):
     """The id becomes a file name, so it is checked first."""
-    if what not in records.PLAYS or not isinstance(case_id, str):
-        return False
-    if case_id in records.BUILT_IN:
-        return True
-    return (
-        bool(re.fullmatch(rf"{ID}|\d{{13}}", case_id))
+    return case_id in records.BUILT_IN or (
+        bool(ANY_ID.fullmatch(case_id))
         and (CASES / f"{case_id}.json").is_file()
         and case_id not in hidden(CASES)
     )
+
+
+def known_play(case_id, what):
+    return what in records.PLAYS and isinstance(case_id, str) and playable(case_id)
 
 
 def job_of(case_id):
@@ -959,21 +960,57 @@ TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".jpg": "image/jpeg",
+    ".txt": "text/plain; charset=utf-8",
 }
 # Written by scripts/deploy.sh.
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
 ONE_CASE = re.compile(rf"/api/(case|job|live)/({ID})")
-PAGES = {"/": "index.html", "/story": "story.html"}
-GAME = re.compile(r"/[a-z0-9-]+")  # a page of the game, such as /lisbon: game.js draws it
+PAGES = {
+    "/": "index.html",
+    "/how": "index.html",
+    "/mysteries": "index.html",
+    "/story": "story.html",
+}
 SITE = "https://onthefly.cc"
 PUBLIC = re.compile(
-    r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
+    r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms)\.txt"
 )
+# The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
+WRONG_ADDRESS = {
+    "title": "A wrong turn",
+    "text": "There is no page at this address. The link may have a typing mistake in it, or the case it led to is gone or not finished yet.",
+    "go": "/",
+    "button": "Go to the home page",
+    "other": "/mysteries",
+    "link": "See all mysteries",
+}
+OUR_FAULT = {
+    "title": "Something broke on our side",
+    "text": "We could not open this page. Please try again in a moment. If that does not help, start again from the home page.",
+    "go": "",
+    "button": "Try again",
+    "other": "/",
+    "link": "Go to the home page",
+}
+
+
+def html_file(name):
+    """A page whose scripts carry the version, because a browser may keep an old script for hours."""
+    page = (HERE / name).read_text(encoding="utf-8")
+    version = f"?v={COMMIT[:7]}" if COMMIT else ""
+    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
+
+
+def error_page(code):
+    page = html_file("error.html")
+    for slot, words in (WRONG_ADDRESS if code < 500 else OUR_FAULT).items():
+        page = page.replace("{{" + slot + "}}", words)
+    return page.encode()
 
 
 def shared(url):
-    """index.html, with the preview other sites show for a link to a case. Nothing past its first stop."""
-    page = (HERE / "index.html").read_text(encoding="utf-8")
+    """index.html, with the preview other sites show for a link to a playable case. Nothing past its first stop."""
+    page = html_file("index.html")
     name = url[1:]
     c = next(
         (
@@ -983,11 +1020,8 @@ def shared(url):
         ),
         None,
     )
-    file = CASES / f"{name}.json"
-    if re.fullmatch(rf"{ID}|\d+", name) and file.is_file() and name not in hidden(CASES):
-        c = load(file)
     if not c:
-        return page.encode()
+        c = load(CASES / f"{name}.json")
     first = c["cities"][0]
     tags = {"title": c["title"], "description": c["briefing"], "url": SITE + url}
     if (HERE / f"assets/city-{first['id']}.jpg").is_file():
@@ -1031,7 +1065,26 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def reply(self, code, body, kind="application/json"):
+    def end_headers(self):
+        # Whether or not the case exists, or the header would tell.
+        if ANY_ID.search(getattr(self, "path", "").lower()):
+            self.send_header("X-Robots-Tag", "noindex")
+        super().end_headers()
+
+    def wants_page(self):
+        """Someone looking at a browser window, and not a script, a picture or the API."""
+        return (
+            self.command in ("GET", "HEAD")
+            and "text/html" in self.headers.get("Accept", "")
+            and not self.path.startswith(("/api/", "/assets/"))
+        )
+
+    def reply(self, code, body, kind="application/json", location=None):
+        if code >= 400 and self.wants_page():
+            try:
+                body, kind = error_page(code), TYPES[".html"]
+            except OSError:
+                traceback.print_exc()  # the JSON is still an answer
         body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind)
@@ -1041,9 +1094,11 @@ class Handler(BaseHTTPRequestHandler):
                 body = gzip.compress(body, 6)
                 self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header(
-            "Cache-Control", "public, max-age=86400" if kind == "image/jpeg" else "no-cache"
-        )
+        if location:
+            self.send_header("Location", location)
+        # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
+        keep = {"image/jpeg": "public, max-age=86400", TYPES[".html"]: "no-store"}
+        self.send_header("Cache-Control", keep.get(kind, "no-cache"))
         for name, value in HEADERS.items():
             self.send_header(name, value)
         self.end_headers()
@@ -1097,7 +1152,15 @@ class Handler(BaseHTTPRequestHandler):
                 done = {"id": case_id, "status": "done", "title": c["title"], **c.get("order", {})}
                 return self.reply(200, c if kind == "case" else done)
             return self.reply(404, {"error": "Not found"})
-        if url not in PAGES and GAME.fullmatch(url):
+        # Links from before the pages had addresses: /?case=lisbon
+        old = re.search(r"[?&]case=([a-z0-9-]+)(?:&|$)", self.path) if url == "/" else None
+        if old and playable(old[1]):
+            url = "/" + old[1]
+        # /lisbon/ and /Lisbon. Only to a page that exists, so never to another website.
+        page = "/" + url.strip("/").lower()
+        if url != page and (page in PAGES or playable(page[1:])):
+            return self.reply(301, b"", TYPES[".html"], page + self.path[len(url) :])
+        if playable(url[1:]):
             try:
                 page = shared(url)
             except (
@@ -1107,14 +1170,15 @@ class Handler(BaseHTTPRequestHandler):
                 TypeError,
             ) as error:  # only the preview is lost
                 log("preview:", repr(error))
-                page = (HERE / "index.html").read_bytes()
+                page = html_file("index.html").encode()
             return self.reply(200, page, TYPES[".html"])
         name = PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():
             return self.reply(404, {"error": "Not found"})
-        self.reply(200, (HERE / name).read_bytes(), TYPES[Path(name).suffix])
+        body = html_file(name).encode() if name.endswith(".html") else (HERE / name).read_bytes()
+        self.reply(200, body, TYPES[Path(name).suffix])
 
     def live(self, case_id):
         lines = told.setdefault(case_id, []) if case_id in jobs else []

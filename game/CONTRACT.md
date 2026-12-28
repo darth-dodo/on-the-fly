@@ -1,6 +1,6 @@
 # City chase: contract for the first case
 
-Historical: this describes the first case only. The current spec is `docs/SPEC.md`.
+Historical: this describes the first case only. For what is true today, see `docs/PRODUCT.md` and `docs/ARCHITECTURE.md`.
 
 Throwaway prototype. One question: is chasing a thief city to city with clues fun?
 Everything is static and must work by opening `index.html` from disk (file://), with no build, no server and no network.
@@ -63,7 +63,8 @@ A classic script that sets one global, also loadable in Node through `vm`:
           kind: "place" | "person",
           trait                           // person clues only: "hair" | "hobby" | "food" | "accessory"
         }],
-        flights: [{ to, name, hours, wrongLine? }],  // three options, exactly one is the next route city;
+        flights: [{ to, name, hours, facts, wrongLine? }],  // three options, exactly one is the next route city;
+                                          // facts: 2 or 3 short ones, shown on the board. Older cases have none, or a hint;
                                           // decoys have wrongLine and hours covers out and back; last city has []
         learned: [{ fact, url }]          // what the place clues relied on, shown after the case
       }],
@@ -71,7 +72,7 @@ A classic script that sets one global, also loadable in Node through `vm`:
     }
 
 - Cities 1 to 4 have two `place` clues about the NEXT city and one `person` clue about the thief. City 5 has three witnesses who say the thief is close by; at least one is a `person` clue.
-- Taken together, the two place clues fit exactly one of the three flight options. Either clue alone should help without naming the city or country.
+- Taken together, the two place clues fit exactly one of the three flight options, and each decoy fits one of them. The `facts` alone must show it: the player has never been there. Either clue alone should help without naming the city or country.
 - The person clues in cities 1 to 4 together leave exactly one suspect. No single one does.
 - Clues never contradict the gang table.
 

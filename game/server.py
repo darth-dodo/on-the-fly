@@ -581,7 +581,7 @@ def rewrite(c, problems):
     try:
         text, cost = chat(REPAIRER, "medium", prompt)
         said = json.loads(without_dashes(text[text.index("{") : text.rindex("}") + 1]))
-        if set(said) != set(wanted):
+        if not set(wanted) <= set(said):  # anything extra, such as a note, is never read
             raise ValueError(f"asked for {list(wanted)}, got {list(said)}")
         for name, (i, k) in wanted.items():
             better["cities"][i]["witnesses"][k]["says"] = said[name]

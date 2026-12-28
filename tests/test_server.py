@@ -424,8 +424,11 @@ def test_a_problem_knows_the_place_clues_whose_words_cause_it(case):
     assert [p.clues for p in check_case.failures(case) if "title" in p] == [()]
 
 
-def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, monkeypatch):
-    asked = small(monkeypatch, json.dumps({"2.1": FAIR}))
+@pytest.mark.parametrize(
+    "extra", [{}, {"note": "Hard."}, {"2.2": "They like walls."}, {"facts": ["French is spoken"]}]
+)
+def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, monkeypatch, extra):
+    asked = small(monkeypatch, json.dumps({"2.1": FAIR, **extra}))
     before = with_a_copied_word(case)
     server.problems_with(before, {}, PLAN)
     after = server.rewrite(before, server.verdict(before, {}))
@@ -451,8 +454,6 @@ def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, m
         '["2.1"]',
         '{"2.1": 5}',
         '{"2.1": ""}',
-        json.dumps({"2.1": FAIR, "2.2": "They like walls."}),
-        json.dumps({"2.1": FAIR, "facts": ["French is spoken"]}),
         '{"2.1": "They said that they were off to Quebec City."}',
         '{"2.1": "Everybody there speaks French."}',
     ],

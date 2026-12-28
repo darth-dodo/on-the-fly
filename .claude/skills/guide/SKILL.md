@@ -18,7 +18,7 @@ Dry, short, kind, like the game. Read the `LINES` for `dry` in `game/voice.py` o
 - Keep the cases secret: never name a thief, a liar or the next stop of a case. The case files and the address `/api/cases` contain the answers, so warn before you open one.
 
 > **Where do travel times come from?**
-> `balance_hours` in `game/server.py`. nod proposes the hours, and our code replaces them, so that the right route is not always the shortest. The rule it must keep is `time_balance_every_witness_asked` in `game/check_case.py`. Next: `uv run pytest -q tests/test_server.py -k hours` shows what may not break. nod was not consulted. It took it well.
+> `balance_hours` in `game/onthefly/fairness/flight_hours.py`. nod proposes the hours, and our code replaces them, so that the right route is not always the shortest. The rule it must keep is `time_balance_every_witness_asked` in `game/check_case.py`. Next: `uv run pytest -q tests/test_server.py -k hours` shows what may not break. nod was not consulted. It took it well.
 
 ## First day
 
@@ -45,8 +45,8 @@ Ordering a new case fails here, on purpose. `run-game.sh` and `run-nod.sh` are f
 Follow a case, one stop at a time. At each stop open the file, show the few lines that matter, and ask whether to go on:
 
 1. `game/story.html`: somebody orders a case, from fixed lists.
-2. `game/server.py`, `make_case`: nod gets `game/brief.md` and writes.
-3. `game/check_case.py`, `RULES`, then `solve` and `judge` in `game/server.py`: others decide whether it is fair.
+2. `game/onthefly/writing/pipeline.py`, `make_case`: nod gets `game/brief.md` and writes.
+3. `game/check_case.py`, `RULES`, then `solve` and `judge` in `game/onthefly/fairness/solving.py`: others decide whether it is fair.
 4. The part on the data in `docs/ARCHITECTURE.md`: what a finished case looks like, without spoilers.
 5. `game/game.js`: the chase. The rules are at the top, the screens below.
 
@@ -59,7 +59,7 @@ What the files do not tell you at first sight:
 - **The hours of a wrong route** in a case file already include the way back. The board shows half (`oneWayHours`), or the wrong routes would look longer and give themselves away.
 - **Texts of the pages** are in `game/game.js`, except the order page: `game/story.html` and `game/story.js`.
 - **What happens when something fails** is a table in `docs/ARCHITECTURE.md`, and in plain sentences in `tests/behaviour/failures.feature`.
-- **A new place on the order menu** stands in several lists. For a city, follow Berlin: `themes/berlin.json`, `PLACES` in `game/server.py`, the menu in `game/story.html`, a second `PLACES` in `game/game.js`, then the tests and documents that `git grep -il berlin -- tests docs README.md` finds. It also needs suspects who live there (`game/cast.py`): three in every line-up, so five like Berlin has, because exactly three can leave no fair line-up (`tests/test_cast.py`). Their portraits and the picture for a wrong turn are paid, so ask the owner in an issue before you begin.
+- **A new place on the order menu** stands in several lists. For a city, follow Berlin: `themes/berlin.json`, `PLACES` in `game/onthefly/orders/menu.py`, the menu in `game/story.html`, a second `PLACES` in `game/game.js`, then the tests and documents that `git grep -il berlin -- tests docs README.md` finds. It also needs suspects who live there (`game/cast.py`): three in every line-up, so five like Berlin has, because exactly three can leave no fair line-up (`tests/test_cast.py`). Their portraits and the picture for a wrong turn are paid, so ask the owner in an issue before you begin.
 
 ### Change something
 

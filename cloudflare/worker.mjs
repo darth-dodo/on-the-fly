@@ -4,7 +4,7 @@ import page from "./page.mjs";
 // so the request goes to that address instead of passing our host name on.
 const GAME = "https://on-the-fly-canvf.sprites.app";
 
-/** Someone looking at a browser window, and not a script, a picture or the API. The same rule as in game/server.py. */
+/** Someone looking at a browser window, and not a script, a picture or the API. The same rule as in game/onthefly/web. */
 const wantsPage = ({ method, headers }, pathname) => ["GET", "HEAD"].includes(method)
   && (headers.get("Accept") || "").includes("text/html") && !/^\/(api|assets)\//.test(pathname);
 /** Nobody answered behind the Sprite's address. The game's own 500 has a page already. */

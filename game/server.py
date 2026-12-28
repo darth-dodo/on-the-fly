@@ -624,9 +624,12 @@ def out_of_credit(max_age=60):
 def keep_awake(*args):
     # A Sprite sleeps when nobody is connected. Elsewhere this command does not exist, and nothing happens.
     if shutil.which("sprite-env"):
-        subprocess.run(
-            ["sprite-env", "keep-awake", *args], check=False, capture_output=True, timeout=30
-        )
+        try:
+            subprocess.run(
+                ["sprite-env", "keep-awake", *args], check=True, capture_output=True, timeout=30
+            )
+        except (OSError, subprocess.SubprocessError) as error:  # never worth a paid case
+            log("keep awake:", repr(error))
 
 
 # ---------- Three cases at a time, the rest in a queue ----------
@@ -971,7 +974,7 @@ def repaired(c, file, session, theme, plan):
     """The case and what is still wrong with it after at most REPAIRS repairs. A small call counts like one by nod.
 
     A small call comes first. If the solver then still objects, nod takes over. But when all that is wrong is a wrong
-    route that fits no clue, one small call is enough, because the case may be let through with that."""
+    route that fits no clue, a second small call is tried, because nod costs far more."""
     problems = problems_with(c, theme, plan)
     ours: dict[str, str] = {}  # what we have rewritten since nod saved its file
     for draft in range(1, REPAIRS + 1):
@@ -985,8 +988,6 @@ def repaired(c, file, session, theme, plan):
         if (minor or not ours) and (better := rewrite(c, todo)):
             ours |= dict(said_by(better).items() - said_by(c).items())
             c, problems = better, verdict(better, theme)
-            if minor and only(FITS_NOTHING, problems):
-                break
             continue
         record(records.step, writing.case, "repair", "nod")
         message = (

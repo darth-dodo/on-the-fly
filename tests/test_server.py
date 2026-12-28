@@ -26,6 +26,7 @@ import records
 import server
 from voice import HOLD, LINES, remark
 
+KEEP_AWAKE = server.keep_awake  # the fixture below replaces it
 GOOD = check_case.load(server.HERE / "case-2.js")
 ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "who": "link"}
 
@@ -505,11 +506,12 @@ def test_a_wrong_route_that_fits_nothing_is_let_through_only_after_the_last_repa
     assert "solver: fits neither place clue" in said
 
 
-def test_one_small_call_is_enough_when_a_wrong_route_fits_nothing(case, monkeypatch):
+def test_a_wrong_route_that_fits_nothing_gets_both_repairs_as_small_calls(case, monkeypatch):
     clues = [w["says"] for w in check_case.place(case["cities"][1])]
-    asked = small(monkeypatch, json.dumps(dict(zip(["2.1", "2.2"], clues, strict=True))))
+    answer = json.dumps(dict(zip(["2.1", "2.2"], clues, strict=True)))
+    asked = small(monkeypatch, answer, answer)
     sent = write(monkeypatch, [case], nothing_fits_montreal)
-    assert (len(asked), len(sent), server.jobs[99]["status"]) == (1, 1, "done")
+    assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 1, "done")
 
 
 def also_both(c):
@@ -588,6 +590,26 @@ def test_nod_never_hears_of_the_solvers_slips(case, monkeypatch):
     assert "Montreal" in sent[1]
     assert "gave no answer" not in sent[1]
     assert server.jobs[99]["status"] == "done"
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        subprocess.TimeoutExpired("sprite-env", 30),
+        subprocess.CalledProcessError(1, "sprite-env"),
+        OSError("gone"),
+    ],
+)
+def test_a_sprite_that_does_not_answer_never_ends_a_case(case, monkeypatch, capsys, error):
+    def run(*_, **__):
+        raise error
+
+    monkeypatch.setattr(server, "keep_awake", KEEP_AWAKE)
+    monkeypatch.setattr(server.shutil, "which", lambda _: "/bin/sprite-env")
+    monkeypatch.setattr(server.subprocess, "run", run)
+    write(monkeypatch, [case])
+    assert server.jobs[99]["status"] == "done"
+    assert "keep awake: " in capsys.readouterr().out
 
 
 def test_the_sprite_is_kept_awake_anew_at_every_step(case, monkeypatch):

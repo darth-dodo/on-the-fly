@@ -65,12 +65,16 @@ def theme_file(name):
     return json.loads((HERE.parent / f"themes/{name}.json").read_text(encoding="utf-8"))
 
 
+REAL_COUNTRY = "If the country of a place is not in the list, choose another place. Never write a different country for it."
+
+
 def continent(name, countries):
     brief = (
         f"The whole chase stays in {name}: five cities in at least four countries, and every decoy is in {name} too. "
         f"Each city must itself lie in {name}, not only another part of its country. Never five places inside one city.\n"
         f"- `country` is always exactly one of these names: {', '.join(countries)}.\n"
         "- Give every entry of `flights` a `country` from this list as well.\n"
+        f"- {REAL_COUNTRY}\n"
         "- The game makes every trip 5 to 13 hours long. So choose cities far apart, not neighbours, "
         "and write no line or fact that says how long a trip takes."
     )
@@ -133,6 +137,25 @@ def plain_id(name):
     return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", name).lower()) or name
 
 
+# Other names of the countries in themes/continents.json
+SPELLED = {
+    "USA": "United States",
+    "United States of America": "United States",
+    "UK": "United Kingdom",
+    "England": "United Kingdom",
+    "Scotland": "United Kingdom",
+    "Wales": "United Kingdom",
+    "Northern Ireland": "United Kingdom",
+    "Czech Republic": "Czechia",
+    "Türkiye": "Turkey",
+    "Côte d'Ivoire": "Ivory Coast",
+    "Cabo Verde": "Cape Verde",
+    "Federated States of Micronesia": "Micronesia",
+    "The Bahamas": "Bahamas",
+    "The Netherlands": "Netherlands",
+}
+
+
 def tidy(c):
     """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
     flights = [f for city in c["cities"] for f in city["flights"]]
@@ -142,6 +165,9 @@ def tidy(c):
             city["id"] = plain_id(city["id"])
         for f in flights:
             f["to"] = plain_id(f["to"])
+    for one in [*c["cities"], *flights]:
+        if isinstance(one.get("country"), str):
+            one["country"] = SPELLED.get(one["country"], one["country"])
     field = {s[t]: t for s in CAST for t in TRAITS}
     for city in c["cities"]:
         for w in city["witnesses"]:
@@ -983,7 +1009,7 @@ def off_the_continent(c, theme):
             f"The player asked for a chase inside {theme['name']}: these places are outside it, or their `country` is "
             f"missing or spelled differently: {', '.join(outside)}. Replace each place that is not in {theme['name']} "
             "with one that is. For the others, write the `country`, also in `flights`, exactly as in this list: "
-            f"{', '.join(theme['countries'])}."
+            f"{', '.join(theme['countries'])}. {REAL_COUNTRY}"
         )
     ]
 

@@ -2159,6 +2159,23 @@ def test_a_wrong_route_off_the_continent_goes_back_to_nod(european, country):
     assert records.kind(problem) == "The player asked for a chase inside Europe"
 
 
+def test_another_name_of_a_country_costs_no_repair(european):
+    european["cities"][1]["country"] = "The Netherlands"
+    wrong_routes(european)[0]["country"] = "Czech Republic"
+    assert server.problems_with(european, server.PLACES["europe"]) == []
+    listed = {name for one in CONTINENTS for name in server.PLACES[one]["countries"]}
+    assert set(server.SPELLED.values()) <= listed
+    assert not set(server.SPELLED) & listed
+
+
+def test_nod_is_never_pushed_to_write_a_wrong_country(european):
+    wrong_routes(european)[0]["country"] = "Kosovo"
+    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    brief = server.write_brief("1", {**ORDER, "place": "europe"}, [GOOD], PLAN)
+    assert server.REAL_COUNTRY in problem
+    assert server.REAL_COUNTRY in brief
+
+
 def test_a_stop_off_the_continent_is_named_once(european):
     european["cities"][1]["country"] = "Mexico"
     (problem,) = server.problems_with(european, server.PLACES["europe"])

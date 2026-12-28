@@ -409,7 +409,7 @@
           el("a", { href: addressOf(keyOf(one)) },
             picture("card-" + one.cities[0].id, ""),
             el("h2", {}, one.title),
-            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country),
+            el("p", {}, unit(one) === 60 ? "Five days " + (PLACES[one.order?.place] ? "across " + PLACES[one.order.place] : "around the world") + ", from " + one.cities[0].name : "One day in " + one.cities[0].country),
             rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one))))))),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },

@@ -376,7 +376,7 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 ## What we trust, and what we do not
 
 - **Visitors are not trusted.** They choose from fixed lists. Orders and play counts need the header `X-New-Case`, which stops other websites from sending them through a visitor's browser. It does not stop a person with a script. Only files that match `PUBLIC` are served.
-- **No visitor can use up everything.** See [the limits](#limits-for-each-visitor).
+- **One visitor cannot use up the orders or flood the server.** See [the limits](#limits-for-each-visitor).
 - **The privacy page must stay true.** When the browser keeps something new, or the server counts, logs or sends something new, change `privacyScreen` in `game.js` in the same pull request. A browser test knows every key the browser keeps.
 - **nod's output is not trusted.** nod reads the open web, and a page could try to steer it. `read_case` takes one file by name, skips links and ignores anything over 200 KB. The result is parsed as data and checked, never run. The browser shows it as text, never as HTML, and a content security policy lets pages load only our own files.
 - **nod is kept on a short lead.** The brief tells it not to sign in, post or contact anyone. Its own page, on port 4310, must never be public.
@@ -392,11 +392,11 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 |---|---|
 | Orders that are accepted | 5 a day, from midnight to midnight UTC |
 | `POST /api/play` | 60 a minute |
-| Every other call to `/api/`, orders included. A live stream counts once, when it is opened | 120 a minute |
-| Pages, scripts and pictures | 600 a minute |
+| Every other call to `/api/`, orders included. A live stream counts once, when it is opened | 600 a minute |
+| Pages, scripts and pictures | 3,000 a minute |
 | `/health` | None |
 
-One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page.
+One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. The limits leave room for a school or an office behind one address. Only the 5 orders a day are tight there.
 
 - **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
 - **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.
@@ -408,9 +408,9 @@ One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and
 1. Merge. The deploy changes nothing for players yet.
 2. In `cloudflare/`: `npx wrangler secret put WORKER_SECRET`, with a long random value.
 3. In `cloudflare/`: `npx wrangler deploy`.
-4. Give the Sprite's service `http` the same `WORKER_SECRET`, next to the variables it already has, and restart it.
+4. On the Sprite, write the same value to `/home/sprite/worker-secret`, readable only by its owner, and restart the service `http`. A file, because a service can only be replaced as a whole, with all its keys.
 
-To switch it off, remove the variable from the service and restart it. To change the secret, switch it off first.
+To switch it off, remove the file and restart the service. To change the secret, switch it off first.
 
 ## Where the money goes
 
@@ -534,7 +534,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (none: no limits for a visitor) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |

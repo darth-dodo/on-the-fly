@@ -1,0 +1,50 @@
+<title>On the Fly costs</title>
+<style>
+.nod{--c:var(--blue)}.other{--c:light-dark(#f47230,#e76624)}.small{--c:light-dark(#00b894,#00a888)}.unknown{--c:var(--open)}.rest{--c:var(--line)}.near{--c:var(--late)}.full{--c:var(--wrong)}
+.bar i,.key i{background:var(--c)}
+th,td{white-space:normal}
+.r small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+</style>
+<header><h1>What a story costs</h1><p id="lead"></p><p class="mut" id="note"></p><p id="missing"></p></header>
+<section class="kpis" id="figures"></section>
+<section class="card"><h2>The caps, and how full they are</h2><p class="mut" id="first"></p><div class="chart" id="caps"></div></section>
+<div class="two">
+<section class="card"><h2>AI spending per day</h2><p class="mut">This month, in days of UTC. OpenRouter tells only today and the whole month, so what our records miss on earlier days has no date.</p><div class="chart" id="days"></div>
+<div class="key"><span class="nod"><i></i>nod, for orders</span><span class="other"><i></i>nod, without an order</span><span class="small"><i></i>Second AI, repairs, pictures</span><span class="unknown"><i></i>Not in our records</span></div></section>
+<section class="card"><h2>What the AI was paid for</h2><p class="mut" id="bill"></p><div class="chart" id="kinds"></div></section>
+</div>
+<section class="card"><h2>The same in numbers</h2><p class="mut">A call that names no story counts for the orders if one was being written at that moment. So other work of nod at the same time can hide in there.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Day<th>For<th>Dollars</thead><tbody id="table"></tbody></table></div></section>
+<script>
+const money = (n) => n == null ? "not known" : `$${n.toFixed(2)}`;
+const group = (kind) => ["nod", "other", "unknown"].includes(kind) ? kind : "small";
+const total = (list) => list.reduce((t, [, , cost]) => t + cost, 0);
+const day = (at) => at ? new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) + (at === d.today ? ", today" : "") : "Earlier, day not known";
+const { nod, log, attempts, first } = d;
+const basis = nod ? `measured since ${when(nod.since)}, from ${nod.attempts} attempts` : "no call was recorded yet";
+$("lead").textContent = (d.story == null ? "The cost of a playable story is not known yet." : `One playable story costs about ${money(d.story)} of AI, rejected ones included.`)
+  + (first ? ` The ${first.name} runs out first: what is left pays for about ${Math.floor(first.covers)} more.` : "");
+const sample = nod && nod.attempts < 20 ? `A small sample of ${nod.attempts} attempts: read it as a first impression. ` : "";
+const others = d.story == null ? "" : log ? `The second AI and the pictures are counted since ${when(log.since)}. ` : "The second AI and the pictures are missing in it. ";
+$("note").textContent = `${sample}${others}The server is not part of it. Made ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}, and does not update itself. Times are yours.`;
+$("missing").textContent = d.missing.length ? `Could not be read: ${d.missing.join(", ")}.` : "";
+for (const [value, says] of [
+  [money(d.story), `AI cost per playable story, ${basis}, ${nod?.passed ?? 0} of them passed`],
+  [money(d.attempt), `AI cost per attempt, ${basis}`],
+  [attempts?.attempts ? `${Math.round(100 * attempts.passed / attempts.attempts)}%` : "not known", attempts?.attempts ? `pass rate, measured: ${attempts.passed} of ${attempts.attempts} attempts since ${when(attempts.since)}${attempts.attempts < 20 ? ", a small sample" : ""}` : "pass rate"],
+  [money(d.left), "OpenRouter credit left, measured now, shared with other projects"],
+]) { const card = node("div", "", "card"); card.append(node("span", value, "big"), says); $("figures").append(card); }
+
+$("first").textContent = first ? `Counted in stories, the ${first.name} is first. Then: ${first.then}. The server costs by the hour it is awake, not by the story, so it is not compared.` : "Which one is first cannot be told without the cost of a story.";
+bars("caps", d.caps.map((c) => { const full = c.limit ? 100 * c.spent / c.limit : 0;
+  return { name: c.name, says: c.limit ? `${Math.round(full)}%` : "no limit", parts: [[Math.min(100, full), full >= 90 ? "full" : full >= 75 ? "near" : "nod"], [Math.max(0, 100 - full), "rest"]] }; }), 100);
+[...$("caps").children].forEach((row, i) => { const c = d.caps[i];
+  row.firstChild.append(node("small", `${money(c.spent)}${c.limit ? ` of ${money(c.limit)}` : ""}, ${c.how}. ${c.covers == null ? "" : `Pays for about ${Math.floor(c.covers)} more stories. `}When it is reached: ${c.then}.`)); });
+const chart = (id, names, column, name) => bars(id, names.map((one) => { const list = d.days.filter((x) => x[column] === one);
+  return { name: name(one), says: money(total(list)), parts: ["nod", "other", "small", "unknown"].map((cls) => { const sum = total(list.filter((x) => group(x[1]) === cls)); return [sum, cls, money(sum)]; }) }; }), 0.01);
+chart("days", [...new Set(d.days.map((x) => x[0]))].sort(), 0, day);
+chart("kinds", Object.keys(d.kinds).filter((k) => d.days.some((x) => x[1] === k)), 1, (k) => d.kinds[k]);
+const over = d.over > 0.05 ? `Our records hold ${money(d.over)} more, because the bill can lag behind.` : "What our records do not explain is shown in grey.";
+$("bill").textContent = d.bill ? `OpenRouter's bill is ${money(d.bill.month)} this month and ${money(d.bill.today)} today, measured. ${over}` : "Only what our records hold: OpenRouter's bill could not be read.";
+rows("table", d.days.map(([at, kind, cost]) => [day(at), d.kinds[kind], money(cost)]));
+</script>

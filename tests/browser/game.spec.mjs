@@ -181,6 +181,8 @@ test("the offline game can be played from start to finish", async ({ page, count
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
   await page.getByRole("link", { name: "How it works" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How it works");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy, in plain words");
   await page.getByRole("link", { name: "All mysteries" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
   await page.getByRole("link", { name: "On the Fly" }).click();
@@ -189,6 +191,43 @@ test("the offline game can be played from start to finish", async ({ page, count
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0); // a file has no address to share
   await expectPosters(page, ["London", "Budapest", "Istanbul", "Nairobi", "Kyoto"]);
+});
+
+test("the privacy page opens from every footer", async ({ page }, { project }) => {
+  for (const from of ["/", "/how", "/mysteries", "/story", "/lisbon"]) {
+    await page.goto(from);
+    const footer = await page.locator(".foot").evaluate((node) => globalThis.getComputedStyle(node).color);
+    if (from === "/lisbon") expect(footer).toBe("rgb(246, 234, 208)"); // cream, because this page is always teal
+    if (from === "/lisbon" && process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-lisbon.png`, fullPage: true });
+    await page.getByRole("link", { name: "Privacy" }).click();
+    await expect(page).toHaveURL("/privacy");
+    await expect(page.getByRole("heading", { level: 1, name: "Privacy, in plain words" })).toBeFocused();
+  }
+  await expect(page).toHaveTitle("Privacy | On the Fly");
+  for (const [mode, width] of [["light", 1280], ["dark", 390]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    const colour = (selector) => page.locator(selector).first().evaluate((node) => globalThis.getComputedStyle(node).color);
+    expect(await colour(".page a")).toBe(await colour(".page p")); // blue cannot be read on the dark ground
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-privacy-${mode}.png`, fullPage: true });
+  }
+  expect(await page.context().cookies()).toEqual([]);
+  expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/privacy">');
+});
+
+test("the privacy page names everything the browser keeps", () => {
+  const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
+  const code = ["game.js", "story.js", "score.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
+  const words = { // key: what the page calls it
+    ranks: "best rank for each case", mode: "light or dark mode", sound: "whether the sound is on",
+    ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
+  };
+  const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
+  expect([...new Set(kept)].sort()).toEqual(Object.keys(words).sort());
+  expect(code).not.toMatch(/document\.cookie|sessionStorage|indexedDB|sendBeacon/);
+  const text = read("game.js").match(/function privacyScreen[\s\S]*?\n {2}}/)[0];
+  for (const word of Object.values(words)) expect(text).toContain(word);
 });
 
 test("the offline game holds the portraits of its own suspects only", () => {

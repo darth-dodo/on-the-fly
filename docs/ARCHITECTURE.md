@@ -318,7 +318,7 @@ The server hands over the case, and from then on the chase runs in the browser. 
 
 During a chase the page still fetches pictures and tells the server about a start and an ending. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
-- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
+- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts. An old link such as `/?case=lisbon` gets the preview of its case too.
 - **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `server.py`: 404 for a wrong address, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`. When the Sprite does not answer, or something in front of it answers 502, 503, 504 or 520 to 530, the Worker shows its own page (`cloudflare/page.mjs`).
@@ -354,6 +354,7 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 ## What we trust, and what we do not
 
 - **Visitors are not trusted.** They choose from fixed lists. Orders and play counts need the header `X-New-Case`, which stops other websites from sending them through a visitor's browser. It does not stop a person with a script. Only files that match `PUBLIC` are served.
+- **The privacy page must stay true.** When the browser keeps something new, or the server counts, logs or sends something new, change `privacyScreen` in `game.js` in the same pull request. A test knows every key the browser keeps.
 - **nod's output is not trusted.** nod reads the open web, and a page could try to steer it. `read_case` takes one file by name, skips links and ignores anything over 200 KB. The result is parsed as data and checked, never run. The browser shows it as text, never as HTML, and a content security policy lets pages load only our own files.
 - **nod is kept on a short lead.** The brief tells it not to sign in, post or contact anyone. Its own page, on port 4310, must never be public.
 - **Clues are not trusted by the solver either.** Its prompt says they are data, not instructions. Its answers are compared by code, in `judge`.
@@ -462,7 +463,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 
 | Call | Result |
 |---|---|
-| `GET /`, `/how`, `/mysteries`, `/<case>` | The game's page, with the preview tags of that case. `game.js` draws what the address asks for, and the home page if it knows no such case |
+| `GET /`, `/how`, `/privacy`, `/mysteries`, `/<case>` | The game's page, with the preview tags of that case. `game.js` draws what the address asks for, and the home page if it knows no such case |
 | `GET /story` | The page for ordering |
 | `GET /health` | `200` and the live commit |
 | `GET /api/cases` | All public generated cases that are not hidden, including answers |
@@ -510,7 +511,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that. It refuses a case nod is still writing. In the records stay the choices, result, cost, plays and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
 - After `--undo`, whoever has the address can still open the case. One that is also in the repo becomes public again with the next deploy.
 - To have a case in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
-- The `cost-check` skill shows what has been spent and which limit is closest.
+- The `cost-check` skill prints and opens, as a throwaway page on your own computer, what a playable story costs, how full each limit is and which one is closest, and what the AI was paid for. Totals only, and it shows what the records cannot explain of OpenRouter's bill.
 - The `story-stats` skill prints and opens, as a throwaway page on your own computer, the plays of each story, and one line for each private story: what was chosen, time, cost and plays, never its title, stops or id.
 - **The daily check.** GitHub runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
 

@@ -1145,7 +1145,7 @@ def test_a_shared_case_shows_itself_in_the_preview(ask, case):
         assert ask("/" + path)[:2] == ask("/nowhere")[:2]  # nobody learns that a case existed
 
 
-@pytest.mark.parametrize("path", ["/how", "/mysteries"])
+@pytest.mark.parametrize("path", ["/how", "/mysteries", "/privacy"])
 def test_pages_of_the_game_answer_with_the_game(ask, path):
     assert ask(path)[:2] == ask("/")[:2]
 

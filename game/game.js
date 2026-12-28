@@ -932,7 +932,7 @@
   const start = () => {
     addEventListener(served ? "popstate" : "hashchange", route);
     if (served) document.addEventListener("click", follow);
-    if (!served || page() !== "how") route(); // someone may be reading it already
+    if (page() !== "how" || document.body.dataset.screen !== "how") route(); // someone may be reading it already
   };
 
   /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */

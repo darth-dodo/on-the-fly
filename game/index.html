@@ -77,8 +77,8 @@ h1:focus { outline: none; box-shadow: none; }
 .foot { max-width: 1180px; margin: auto; padding: 28px 24px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; }
 .foot a { color: inherit; }
 /* One misplaced tap must not end a chase. */
-:is([data-screen=city], [data-screen=travel], [data-screen=wrong]) .top a { display: none; }
-:is([data-screen=city], [data-screen=travel], [data-screen=wrong]) #sound { margin-left: auto; }
+:is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
+:is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
 body:not([data-screen=home], [data-screen=mysteries]) :is(#dark, .foot) { display: none; }
 
 /* An ordered case is ready, or has failed */
@@ -273,6 +273,12 @@ fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:
 .verdict .portrait { width: 240px; flex: none; margin: 0; border: 6px solid var(--navy); }
 .wrongWarrant h1, .timeout h1 { color: var(--brick); }
 .verdict p { margin-top: 8px; }
+.witness q { font-family: var(--type); }
+.single .witnesses { margin: 14px 0; }
+.single .witness { border: 2px solid var(--navy); box-shadow: none; }
+.lie { margin-top: 12px; padding-left: 14px; border-left: 4px solid var(--brick); }
+.lie blockquote { margin: 0; font-family: var(--type); }
+.lie s { text-decoration-color: var(--brick); text-decoration-thickness: 1px; }
 .ending h2 { margin: 26px 0 10px; border-top: 2px solid var(--navy); padding-top: 14px; }
 .facts li { padding: 8px 0; border-bottom: 1px solid #b9cbd0; }
 .facts a { color: var(--brick); display: block; width: fit-content; padding: 10px 0; }

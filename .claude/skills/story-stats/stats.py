@@ -75,7 +75,9 @@ def collect(cases):
     }
     found = {
         (row[0], records.kind(row[1]))
-        for row in db.execute("SELECT attempt, problem FROM problems")
+        for row in db.execute(
+            "SELECT attempt, problem FROM problems WHERE problem NOT LIKE 'stopped%'"
+        )
     }
     db.close()
 

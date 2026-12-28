@@ -111,7 +111,10 @@ def test_problems_are_told_by_kind_only(tmp_path):
     records.unfair_draft(
         tmp_path,
         KEY,
-        ["Secretcity: X is a decoy, but a solver says it fits neither place clue."],
+        [
+            "Secretcity: X is a decoy, but a solver says it fits neither place clue.",
+            "stopped: OSError",
+        ],
     )
     data = stats.collect(tmp_path)
     assert data["problems"] == [("solver: fits neither place clue", 1)]

@@ -311,20 +311,27 @@
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
           play,
+          el("a", { href: "#how" }, "How it works"),
           askNod()),
         // Pressing it also stops the changing, so a player can stay with a city.
         el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
-          views, tag, el("span", { class: "sr" }, " Show the next place"))),
+          views, tag, el("span", { class: "sr" }, " Show the next place"))));
+    timer = setInterval(() => document.hidden || calm.matches || play.matches(":hover, :focus") || next(), 4000);
+  }
+
+  function howScreen() {
+    document.title = "How it works | On the Fly";
+    show("how", el("main", {},
       el("section", { class: "band" },
         el("div", { class: "page" },
-          el("h2", {}, "How it works"),
+          el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
             step("how-write", "A small robot types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
               "nod is an AI agent. It reads about real places on the web, then plans a chase through five of them and writes the clues."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
-              "Question witnesses, choose where to go next, and name one of five suspects before time runs out.")))),
+              "Question witnesses, choose where to go next, and name one of five suspects. Be quick: the thief is about to meet a buyer.")))),
       // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
       el("section", { class: "page rejected" },
         el("div", {},
@@ -339,12 +346,11 @@
             el("blockquote", {}, "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”"),
             el("p", {}, "Marine Drive is exactly that. The new clue passes.")),
           el("li", {}, el("h3", {}, "The case still fails"),
-            el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))));
-    timer = setInterval(() => calm.matches || play.matches(":hover, :focus") || next(), 4000);
+            el("p", {}, "Another clue in the case was still unfair, so nobody can play it."))))));
   }
 
   function step(file, alt, heading, text) {
-    return el("li", {}, picture(file, alt), el("h3", {}, heading), el("p", {}, text));
+    return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, text));
   }
 
   function mysteriesScreen() {
@@ -811,13 +817,14 @@
   });
   showMode();
 
-  // The part after # is the page: home, mysteries or a case. It works without a server, and so does the Back button.
+  // The part after # is the page: home, mysteries, how or a case. It works without a server, and so does the Back button.
   const wanted = new URLSearchParams(location.search).get("case");
   const page = () => location.hash.slice(1) || wanted;
   function route() {
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
+    else if (page() === "how") howScreen();
     else homeScreen();
   }
   // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.

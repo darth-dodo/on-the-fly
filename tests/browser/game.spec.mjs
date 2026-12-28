@@ -309,6 +309,23 @@ for (const [twist, shown] of [[undefined, 1], ["classic", 1], ["liar", 0], ["lat
   });
 }
 
+test("how it works has its own page, and the home page does not load its pictures", async ({ page }) => {
+  const asked = [];
+  page.on("request", (request) => asked.push(request.url()));
+  const pictures = () => asked.filter((url) => url.includes("/how-")).length;
+  await page.goto("/");
+  await expect(page.locator(".cta").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(pictures()).toBe(0);
+  await page.getByRole("link", { name: "How it works" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "How it works" })).toBeFocused();
+  await expect(page).toHaveTitle("How it works | On the Fly");
+  await expect(page.getByRole("heading", { level: 2, name: "Another AI tests it" })).toBeVisible();
+  await expect.poll(pictures).toBeGreaterThan(0);
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
 test("a late player misses the buyer and still wins", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#london");
@@ -610,6 +627,13 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
 
+  // It holds still in a hidden tab.
+  const hide = (hidden) => page.evaluate((value) => Object.defineProperty(globalThis.document, "hidden", { value, configurable: true }), hidden);
+  await hide(true);
+  await page.clock.runFor(9000);
+  await expect(play(page)).toHaveText("Play the Mumbai case");
+  await hide(false);
+
   // It holds still for someone about to press the button.
   await play(page).focus();
   await page.clock.runFor(9000);
@@ -644,11 +668,11 @@ const READY = { status: "done", title: "The Moonlit Accordion" };
 const bar = (page) => page.getByRole("region", { name: "News about your case" });
 const chosen = (page) => page.evaluate(() => Object.fromEntries(new globalThis.FormData(globalThis.document.querySelector("#order"))));
 
-test("a case that gets ready is announced on the home page until it is closed", async ({ page }) => {
+test("a case that gets ready is announced on how it works until it is closed", async ({ page }) => {
   const job = await orderedCase(page, "running");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(play(page)).toBeVisible();
+  await page.goto("/#how"); // a long page, so it can show that the text does not jump
+  await expect(page.getByRole("heading", { level: 1, name: "How it works" })).toBeVisible();
   await expect(bar(page)).toBeHidden();
   await page.locator(".tiles li").first().evaluate((node) => node.scrollIntoView());
   const spot = () => page.locator(".tiles li").first().evaluate((node) => Math.round(node.getBoundingClientRect().top));
@@ -874,9 +898,9 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
   await expect(play(page)).toBeInViewport();
 });
 
-test("the home page shows a real rejected case, and it fits a phone", async ({ page }) => {
+test("how it works shows a real rejected case, and it fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/#how");
   const section = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "A case that was thrown away" }) });
   await expect(section).toBeVisible();
   await expect(section.getByRole("heading", { level: 3 })).toHaveText(["nod writes a clue", "The other AI objects", "nod repairs it", "The case still fails"]);

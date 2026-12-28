@@ -2,7 +2,7 @@
 
 How On the Fly looks, and why. Read this before changing a page or making a picture.
 
-**Status:** the home page, the "All mysteries" page, the story page and their light and dark modes are built. The briefing and the chase still have the older look, on teal.
+**Status:** the home page, "All mysteries", "How it works", the story page and their light and dark modes are built. The briefing and the chase still have the older look, on teal.
 
 ## The idea
 
@@ -27,7 +27,7 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 
 ### Light and dark
 
-The home page, "All mysteries" and the story page use these roles, never the colours directly.
+The home page, "All mysteries", "How it works" and the story page use these roles, never the colours directly.
 
 | Role | Light | Dark | Contrast, light and dark |
 |---|---|---|---|
@@ -71,11 +71,11 @@ The home page, "All mysteries" and the story page use these roles, never the col
 - **City picture:** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city and stops the changing. Only the picture on screen and the next one are downloaded. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
 - **Trip between two places:** one of four pictures fills the page and moves slowly for 2.6 seconds, sideways on a flight and forwards in a taxi. Day or night follows the clock of the chase. The names and the clock are on a cream card at the bottom left, or at the top on a phone. It never shows the next place, and shows no real landmark, because that would be a clue.
 - **Mystery tile:** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.
-- **News bar:** under the header, on the home page, a briefing and an ending. "All mysteries" and the story page show the state themselves, and a chase is never interrupted. Navy with cream text in both modes, one short sentence, one mustard button and "Close". It takes its own space and never lies over the page.
+- **News bar:** under the header, on the home page, "How it works", a briefing and an ending. "All mysteries" and the story page show the state themselves, and a chase is never interrupted. Navy with cream text in both modes, one short sentence, one mustard button and "Close". It takes its own space and never lies over the page.
 - **Story page:** words on the left and one picture to the edge of the window, at least 600 px high. On a phone the picture comes under the first words and button. The picture shows the state: nod at the typewriter while ordering and waiting, the five suspects when the case is ready, the lone suitcase when it failed.
 - **Choices:** four short lists of round buttons, side by side, and in two columns on a phone. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
-- **How it works:** three pictures with a short heading and at most three sentences each.
+- **How it works:** a page of its own (`#how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.
 - **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 
 ## Movement

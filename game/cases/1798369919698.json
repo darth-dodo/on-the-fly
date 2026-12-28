@@ -95,7 +95,7 @@
         {
           "to": "bhuleshwar",
           "name": "Bhuleshwar",
-          "hours": 18,
+          "hours": 16,
           "facts": [
             "Lanes full of fruit and flower stalls",
             "Known for its many temples",
@@ -106,7 +106,7 @@
         {
           "to": "rajabaitower",
           "name": "Rajabai Clock Tower",
-          "hours": 16,
+          "hours": 10,
           "facts": [
             "The university library is downstairs",
             "Its big dials can be read from far off",
@@ -161,7 +161,7 @@
         {
           "to": "victoriaterminus",
           "name": "Victoria Terminus",
-          "hours": 7,
+          "hours": 5,
           "facts": [
             "Grand Gothic building, finished in the 1880s",
             "Its lines all end here",
@@ -171,7 +171,7 @@
         {
           "to": "churchgate",
           "name": "Churchgate",
-          "hours": 12,
+          "hours": 16,
           "facts": [
             "Plain modern building from the 1950s",
             "Its line ends here",
@@ -182,7 +182,7 @@
         {
           "to": "byculla",
           "name": "Byculla",
-          "hours": 10,
+          "hours": 20,
           "facts": [
             "Its building dates from the 1890s",
             "Its trains stop here and carry on",
@@ -237,7 +237,7 @@
         {
           "to": "chowpatty",
           "name": "Girgaon Chowpatty",
-          "hours": 9,
+          "hours": 7,
           "facts": [
             "West-facing city beach on the bay",
             "Ganesh festival processions end here every year",
@@ -247,7 +247,7 @@
         {
           "to": "lalbaug",
           "name": "Lalbaug",
-          "hours": 16,
+          "hours": 20,
           "facts": [
             "Mill quarter, away from the shore",
             "Famous for its Ganesh festival every year",
@@ -258,7 +258,7 @@
         {
           "to": "hajiali",
           "name": "Haji Ali",
-          "hours": 18,
+          "hours": 16,
           "facts": [
             "On an islet, with open water to the west",
             "Tomb of a Muslim saint, open all year",
@@ -334,7 +334,7 @@
         {
           "to": "gateway",
           "name": "Gateway of India",
-          "hours": 18,
+          "hours": 20,
           "facts": [
             "A stone arch, built for a royal visit",
             "Stands on the quay where ferries leave",

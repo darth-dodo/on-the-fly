@@ -127,7 +127,7 @@ What this guarantees to a player:
 - The clues about the thief leave one suspect together, but no single one gives the thief away.
 - After asking every witness, there is still time for the two longest wrong turns, but not for four.
 - Every place with such clues has at least one source for them.
-- The right route is never the shortest one, so the times do not give it away.
+- The right route is the shortest, the middle or the longest one by chance, equally often over many cases. One leg tells nothing about the next. No two routes of a leg take equally long.
 
 The oldest public cases are from before some of these rules. The exact rules are in [ARCHITECTURE.md](ARCHITECTURE.md#the-rules-of-a-fair-case).
 

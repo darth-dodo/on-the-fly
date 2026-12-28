@@ -458,7 +458,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 **Time**
 
 - After asking every witness, the player can still win after the two longest wrong turns, and loses after the four shortest.
-- The right route is never the shortest one.
+- `balance_hours` draws for each leg on its own whether the right route is the shortest, the middle or the longest one. Each is right one time in three, and one leg tells nothing about another. No two routes of a leg take equally long. `check_case.py` does not check this, because older cases do not follow it.
 
 `python3 game/check_case.py <file>` checks one case.
 

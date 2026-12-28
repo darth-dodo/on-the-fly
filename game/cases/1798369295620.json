@@ -85,7 +85,7 @@
         {
           "to": "accra",
           "name": "Accra",
-          "hours": 7,
+          "hours": 10,
           "facts": [
             "English is the official language",
             "Keeps Greenwich time, summer and winter",
@@ -95,7 +95,7 @@
         {
           "to": "lagos",
           "name": "Lagos",
-          "hours": 12,
+          "hours": 18,
           "facts": [
             "English is the official language",
             "Always one hour ahead of Greenwich",
@@ -106,7 +106,7 @@
         {
           "to": "dakar",
           "name": "Dakar",
-          "hours": 20,
+          "hours": 10,
           "facts": [
             "French is the official language",
             "Keeps Greenwich time, summer and winter",
@@ -165,7 +165,7 @@
         {
           "to": "capetown",
           "name": "Cape Town",
-          "hours": 10,
+          "hours": 8,
           "facts": [
             "Famous vineyards lie close by",
             "Midsummer falls in December",
@@ -175,7 +175,7 @@
         {
           "to": "bordeaux",
           "name": "Bordeaux",
-          "hours": 18,
+          "hours": 14,
           "facts": [
             "Famous vineyards lie all around",
             "Midsummer falls in June",
@@ -186,7 +186,7 @@
         {
           "to": "luanda",
           "name": "Luanda",
-          "hours": 16,
+          "hours": 10,
           "facts": [
             "Grew rich on offshore oil",
             "Midsummer falls in December",
@@ -251,7 +251,7 @@
         {
           "to": "kathmandu",
           "name": "Kathmandu",
-          "hours": 14,
+          "hours": 20,
           "facts": [
             "Hinduism is the country's most common religion",
             "In a high valley, far from any coast",
@@ -262,7 +262,7 @@
         {
           "to": "maputo",
           "name": "Maputo",
-          "hours": 20,
+          "hours": 14,
           "facts": [
             "Christianity is the country's most common religion",
             "A busy harbour on a tropical ocean",
@@ -327,7 +327,7 @@
         {
           "to": "victoria",
           "name": "Victoria",
-          "hours": 22,
+          "hours": 12,
           "facts": [
             "Tropical, with heavy rain in most months",
             "Home to fewer than thirty thousand people",
@@ -338,7 +338,7 @@
         {
           "to": "muscat",
           "name": "Muscat",
-          "hours": 10,
+          "hours": 20,
           "facts": [
             "Desert climate, with almost no rain",
             "Home to more than a million people",

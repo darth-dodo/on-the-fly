@@ -85,7 +85,7 @@
         {
           "to": "kottbussertor",
           "name": "Kottbusser Tor",
-          "hours": 7,
+          "hours": 10,
           "facts": [
             "An old city gate once stood near here",
             "Known for its Turkish snack bars and grocers",
@@ -95,7 +95,7 @@
         {
           "to": "oranienburgertor",
           "name": "Oranienburger Tor",
-          "hours": 12,
+          "hours": 14,
           "facts": [
             "An old city gate once stood here",
             "Theatres and offices stand nearby",
@@ -106,7 +106,7 @@
         {
           "to": "mehringdamm",
           "name": "Mehringdamm",
-          "hours": 14,
+          "hours": 18,
           "facts": [
             "Runs along an old army barracks",
             "Known for snack stands with long queues",
@@ -157,7 +157,7 @@
         {
           "to": "potsdamerplatz",
           "name": "Potsdamer Platz",
-          "hours": 8,
+          "hours": 9,
           "facts": [
             "Glass office towers from the 1990s",
             "At the corner of the big central park",
@@ -178,7 +178,7 @@
         {
           "to": "lutzowplatz",
           "name": "Lützowplatz",
-          "hours": 14,
+          "hours": 22,
           "facts": [
             "An open square with lawns",
             "A short walk from the big central park",
@@ -229,7 +229,7 @@
         {
           "to": "alexanderplatz",
           "name": "Alexanderplatz",
-          "hours": 8,
+          "hours": 10,
           "facts": [
             "Department stores and malls stand around it",
             "In East Berlin, shut off until the Wall fell",
@@ -239,7 +239,7 @@
         {
           "to": "zoologischergarten",
           "name": "Zoologischer Garten",
-          "hours": 14,
+          "hours": 22,
           "facts": [
             "Department stores and malls stand close by",
             "The busy centre of old West Berlin",
@@ -311,7 +311,7 @@
         {
           "to": "bayerischerplatz",
           "name": "Bayerischer Platz",
-          "hours": 14,
+          "hours": 20,
           "facts": [
             "A famous physicist once lived near here",
             "Its station lies below the ground",
@@ -322,7 +322,7 @@
         {
           "to": "schlesischestor",
           "name": "Schlesisches Tor",
-          "hours": 14,
+          "hours": 10,
           "facts": [
             "Next to a river bridge with two brick towers",
             "Its station stands on a viaduct",

@@ -142,6 +142,10 @@ The case list SHALL contain only public cases that are not hidden. A private cas
 - **WHEN** the case is unknown, waiting or finished, or 50 people are watching already
 - **THEN** the answer is 204, and browsers stop asking
 
+#### Scenario: Someone leaves
+- **WHEN** 50 people are watching and one of them closes the page or loses the connection
+- **THEN** the place is free again within 30 seconds, and the next person can watch
+
 #### Scenario: Nothing about other cases
 - **WHEN** nod mentions a file of another case
 - **THEN** its name and id do not appear in the stream

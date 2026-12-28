@@ -8,7 +8,7 @@ The game has passed prototype and MVP. Its server has not.
 
 - `game/server.py` holds everything in about 1,200 lines: web pages, queue, the talk with nod, the solver, the rules for repairs. [#143](https://github.com/darth-dodo/on-the-fly/pull/143) makes it longer.
 - What comes in from visitors, nod and other models is checked by hand, each time in its own way.
-- Most tests reach into that one file. Of the 99 test functions in `tests/test_server.py`, 36 send requests to a server, and only 12 of those leave the inside of the module alone. So they cannot prove that a new server behaves like the old one.
+- Most tests reach into that one file. Of the 102 test functions in `tests/test_server.py`, 36 send requests to a server, and only 12 of those leave the inside of the module alone. So they cannot prove that a new server behaves like the old one.
 
 ## What Changes
 
@@ -16,11 +16,10 @@ The game has passed prototype and MVP. Its server has not.
 - **Packages on the Sprite, for the first time.** Installed from the lock file into a folder for each version, before the switch. Going back takes the old packages with the old code.
 - **FastAPI and Uvicorn** serve the pages and the API, in one process.
 - **Pydantic** checks an order, a play, a saved job, and the shape of what nod writes.
-- **Pydantic AI** makes our own two kinds of AI call, but only if the measurements of [#140](https://github.com/darth-dodo/on-the-fly/issues/140) show that the solver judges at least as well with it. nod stays the writer.
 - **Checks for packages** in CI: known weaknesses, and pull requests for updates.
 - **BREAKING (internal):** the game no longer runs with Python alone. This replaces decision record 0001.
 
-SQLModel was part of the idea in #144. The design advises against it. That is the owner's choice (see Open Questions in `design.md`).
+**Later, only if the owner says yes:** Pydantic AI for our own AI calls, and SQLModel. Both were part of the idea in #144 and are not in the tasks. The first must prove itself in the measurements of [#140](https://github.com/darth-dodo/on-the-fly/issues/140), the second is advised against. The reasons are in `design.md`.
 
 ## What stays the same
 
@@ -33,6 +32,8 @@ SQLModel was part of the idea in #144. The design advises against it. That is th
 
 Nothing is written down as an OpenSpec capability yet, so all three are new. The first two describe what the server does today, including the open pull request #143. The third is new behaviour.
 
+The scenarios of #145 will say the first two again, as tests that run. Then those stay, and `public-web` and `case-writing` are deleted here (task 0.4).
+
 ### New Capabilities
 - `public-web`: what the outside sees: pages, API, headers, compression, redirects, the live view, and that slow AI calls never hold up a page.
 - `case-writing`: how an order becomes a case: queue, limits, restarts, repairs, and what never counts as fair.
@@ -44,14 +45,14 @@ None.
 ## Impact
 
 - **Code:** `game/server.py` and new modules, `scripts/deploy.sh`, `scripts/install_release.sh`, `pyproject.toml`, `uv.lock`, CI. Nothing in `game/*.js`, `game/*.html` or `cloudflare/`.
-- **Tests:** the scenarios of [#145](https://github.com/darth-dodo/on-the-fly/issues/145) and the browser tests stay as they are and prove the change. The tests that patch the inside of `server.py` (85 places) must follow the code into its new modules. That is the largest part of the first group.
-- **Memory:** measured on a Mac, see `design.md`. The web part adds about 30 MB, Pydantic AI about 65 MB more. nod and its six containers use most of the Sprite's memory, so it is measured there too before the switch.
-- **Running cost:** none for the packages. The checks of the AI group cost a little money, and the amount is asked for before.
+- **Tests:** the scenarios of [#145](https://github.com/darth-dodo/on-the-fly/issues/145) and the browser tests stay as they are and prove the change. The tests that patch the inside of `server.py` (88 places) must follow the code into its new modules. That is the largest part of the first group.
+- **Memory:** measured on a Mac, see `design.md`. The web part adds about 30 MB. nod and its six containers use most of the Sprite's memory, so it is measured there too before the switch.
+- **Running cost:** none for the packages. One new case is ordered after the switch, and the money for it is asked for before.
 
 ## Risk
 
 - **The live stream and slow AI calls.** Built the obvious way, 50 people watching a case stop every page for everyone. This was tried and seen, and the design avoids it.
-- **The first packages at run time.** 14 packages for the web part, 25 with Pydantic AI. Each is someone else's code on a machine that can spend money.
+- **The first packages at run time.** 14 packages for the web part. Each is someone else's code on a machine that can spend money.
 - **More ways for a deploy to fail.** So the install happens before anything is switched, and a failed one changes nothing.
 - **What it does not bring.** Players notice nothing. The server has no known speed or load problem that this solves. The gain is for whoever changes it next.
 

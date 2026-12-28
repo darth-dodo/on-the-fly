@@ -36,16 +36,18 @@ What shapes the design:
 
 `make_case` waits, sleeps and reads files. The three threads and their locks are tested, also across restarts. They start and end independently of FastAPI.
 
-The start file opens the port first, then takes up the queue, then serves, by handing the open socket to Uvicorn. That is today's order. With FastAPI's `lifespan` alone the queue would start before the port is known to be free, and a server that then fails to start could already have sent something to nod.
+The start file opens the port first, then takes up the queue, then serves, by handing the open socket to Uvicorn. That is today's order, with one addition: it tries for up to 10 seconds to get the lock on the queue, before it serves anything (decision 6). With FastAPI's `lifespan` alone the queue would start before the port is known to be free, and a server that then fails to start could already have sent something to nod.
 
 **Lost:** making the pipeline `async`. It is a rewrite of the most delicate part for no gain. FastAPI's background tasks: they belong to a request and do not survive a restart.
 
-### 3. Routes are plain `def`, except the live view, and AI has its own small pool
+### 3. Which routes are plain `def`, and a small pool for AI
+
+Routes are plain `def`, except the live view, `/api/credit` and the two `POST` routes. Those are `async`. The `POST` routes read the body, for 30 seconds at most, and then all three run today's function in a thread. `/api/credit` and `/api/new` use a limiter with 5 places.
 
 Starlette runs `def` routes in a pool of 40 threads. Today every request has its own thread, without a limit. That difference is the largest risk of the move:
 
 - **The live view.** Tried with the stream as a normal generator that waits, as today: with 50 viewers, a page did not answer within 8 seconds. As an `async` generator that sleeps between looks at the new lines: 2 milliseconds with the same 50 viewers. So the live view is `async` and looks twice a second. The limit of 50 viewers stays.
-- **The check of the AI credit.** It may take 6 seconds, and everyone waits behind one lock. 40 people on the front page would fill the pool. So `/api/credit` and the check inside `/api/new` run in a small limiter of their own (`anyio.CapacityLimiter`).
+- **The check of the AI credit.** It may take 6 seconds, and everyone waits behind one lock. 40 people on the front page would fill the pool. So those two routes get the limiter of their own (`anyio.CapacityLimiter`), which a plain `def` route cannot have.
 
 **Lost:** everything `async`. One forgotten blocking call would then stop the whole site, while a blocking `def` route stops one of 40. A larger pool: it moves the limit and does not remove it.
 
@@ -58,13 +60,14 @@ Tried on a new app, and all different from today's server:
 - `/a/` leads to `/a` with 307 and an address that contains the host. Switched off (`redirect_slashes=False`). Our own 301 stays.
 - Wrong input answers 422 with a copy of the input and its own wording. Our words and codes stay, through our own handlers for errors.
 - Addresses arrive decoded, so `/%6cisbon` would become a second address of `/lisbon`. Today it is a 404. The raw path is matched, as now.
-- Unknown methods answer 405, today 501. Nobody depends on it, so this is accepted.
+- Unknown methods answer 405, today 501, and `GET /api/new` answers 405, today 404. Nobody depends on it, so this is accepted.
+- Uvicorn logs every address, and with it the ids of private cases. Switched off (`access_log=False`).
 - Answers are HTTP/1.1 instead of 1.0, so connections stay open and the live view comes in chunks. Accepted. The Worker in front must be tried with it.
-- A connection that never sends a request stays open. It was still open after 34 seconds, today it ends after 30. It holds no thread, so it cannot stop a page. A scenario with 200 such connections checks that.
+- A connection that never sends a request stays open. It was still open after 34 seconds, today it ends after 30. It holds no thread, but it holds an open file. With only 128 of them allowed, the review saw the new server still failing after 35 seconds, while today's answered again after 40. So the limit on the Sprite is looked up in group 2, and a scenario with 200 such connections checks the rest.
 
 The body of a `POST` is read by hand up to 1,000 bytes, after the header `X-New-Case` was checked. FastAPI would read a body of any size first.
 
-Security headers, `X-Robots-Tag` and `Cache-Control` go on in one small ASGI middleware, so that no route and no error can forget them.
+Security headers, `X-Robots-Tag` and `Cache-Control` go on in one small ASGI middleware, so that no route and no error can forget them. It is wrapped around the finished app, not added with `add_middleware`: Starlette answers a 500 outside of those, and that answer had none of our headers (tried both ways).
 
 ### 5. Starlette's compression, and a plain stream
 
@@ -78,7 +81,7 @@ Tried: with one open live view, Uvicorn does not end on a stop signal until the 
 
 Ctrl+C in development keeps today's immediate exit, or Python would wait for the writers.
 
-The new process must not start before the old one is gone. Otherwise it finds the queue locked and leaves it alone for as long as it lives. Today the old one ends at once. Group 2 checks on the Sprite that a restart waits for these 2 seconds.
+**The next server has to wait for the lock.** While Uvicorn waits for a viewer, its port is already free (tried). So a new server can start, find the queue locked by the old one, and leave it alone for as long as it lives. Today the old one ends at once. Therefore a new server tries for 10 seconds before it counts as a second copy. It serves nothing in that time: an order saved before the old queue is loaded would overwrite it.
 
 ### 7. One environment for each lock file, outside the live folder
 
@@ -90,11 +93,18 @@ The new process must not start before the old one is gone. Otherwise it finds th
   previous/   game/venv.txt
 ```
 
-`install_release.sh` first runs `uv sync --frozen --no-dev --no-build` into that folder with the Sprite's own Python, then writes `venv.txt` beside `commit.txt`. The folder is made where it stays, because environments contain their own path.
+`install_release.sh` installs into that folder with the Sprite's own Python, then writes `venv.txt` beside `commit.txt`. The folder is made where it stays, because environments contain their own path.
+
+```sh
+UV_PROJECT_ENVIRONMENT=<folder> UV_PYTHON_DOWNLOADS=never \
+  uv sync --frozen --no-dev --no-build --python "$(command -v python3)"
+```
+
+The install ends by writing a file `complete` into the folder. A folder without it is deleted and made again. `uv sync` alone does not notice missing files: with one file of FastAPI deleted, it reported success and the import still failed (tried).
 
 - **Going back is one step.** Code and `venv.txt` travel together, so `previous` points to its own packages.
 - **Hashes.** `uv.lock` holds one for every file. Tried with a changed hash: `uv` refused to install. `--no-build` means that no package runs its own code during the install.
-- **Same lock file, same folder.** Most deploys change no package, so `uv` only checks that nothing is missing. This also repairs an install that was cut off.
+- **Same lock file, same folder.** Most deploys change no package. They find a complete folder and install nothing.
 - **Old folders.** After a good deploy, all but those of the live and the previous version are deleted. They hold nothing but packages. This is the one exception to "a deploy never deletes", and it never looks inside the live folder.
 - **Space.** On a Mac 12 MB for the web part and 51 MB with Pydantic AI. The Sprite has far more free.
 
@@ -104,7 +114,7 @@ The new process must not start before the old one is gone. Otherwise it finds th
 
 ### 8. The start file switches to the environment by itself
 
-`server.py` stays the name that the service starts. If `venv.txt` is there, it replaces itself (`os.execv`) with the Python of that environment. The process number stays the same (tried), so services and the trial on the spare port work as before. Without `venv.txt` it runs as it is, which is how `uv run python game/server.py` starts it on a developer's computer.
+`server.py` stays the name that the service starts. If `venv.txt` is there, it replaces itself (`os.execv`) with the Python of that environment. It knows that it has switched when `sys.prefix` is that folder. Comparing the paths of the two Pythons does not work, because both lead to the same file (tried). The process number stays the same (tried), so services and the trial on the spare port work as before. Without `venv.txt` it runs as it is, which is how `uv run python game/server.py` starts it on a developer's computer.
 
 The settings of the service on the Sprite do not change. So going back to a version without packages also just works.
 
@@ -137,7 +147,7 @@ Saved cases keep all their fields, also unknown ones, because old cases must loa
 
 **Lost:** models everywhere. All rules, tests and old files would change at once, for no safety that the edges do not give.
 
-### 13. Pydantic AI: only behind the measurements
+### 13. Pydantic AI: later, only if the owner says yes, and behind the measurements
 
 Tried against a pretend OpenRouter:
 
@@ -146,11 +156,11 @@ Tried against a pretend OpenRouter:
 - **Repeated calls.** The client underneath sends a failed call up to 3 times by itself. Wrong output is asked for again, 2 calls in all. Our own code already repeats once, so these would multiply. Both are switched off, and our rule stays the only one.
 - **Typed answers change the question.** By default the answer is asked for as a tool call, and with `PromptedOutput` a text and a format are added to our prompt. The solver decides which cases are thrown away, and #137 tuned its prompt by measuring. So typed answers are a change of the solver, not of the plumbing.
 
-Therefore: first the evals of #140, on today's code. Then Pydantic AI, with plain text output and then with typed output. The better one stays. If neither is at least as good as today, this group is dropped.
+Therefore: first the evals of #140, on today's code. Then Pydantic AI, with plain text output and then with typed output. The better one stays, if it is at least as good as today's.
 
 **An honest view:** what it replaces is one function of about 15 lines (`chat` in #143), for about 65 MB of memory and 11 more packages. It pays off if more kinds of AI call follow. For two calls it is a matter of taste.
 
-### 14. SQLModel: advised against
+### 14. SQLModel: later, only if the owner says yes, and advised against
 
 There are two databases with six small tables. They are written by about ten short functions in `records.py` and two in `hide.py`.
 
@@ -159,11 +169,11 @@ There are two databases with six small tables. They are written by about ten sho
 - It adds about 25 MB of memory and does not change a table by itself: moving a column would need yet another tool.
 - Records, the other idea, had its last release in March 2024.
 
-It would earn its place with real accounts, relations or a larger database. Until then: `sqlite3`. **This is the owner's choice**, because it was asked for. If the answer is yes, it is group 6.
+It would earn its place with real accounts, relations or a larger database. Until then: `sqlite3`. **This is the owner's choice**, because it was asked for.
 
 ### 15. Pydantic Evals: not for the start
 
-#140 is planned with the standard library and must come before group 5, because it judges it. Pydantic Evals would be a tool for developers only and would never be installed on the Sprite, so it can replace our script later without risk. It is worth it when comparing runs by hand becomes tedious.
+#140 starts with the standard library, as planned. Pydantic Evals would never be on the Sprite, so it can replace that script later.
 
 ### 16. Updates and known weaknesses
 
@@ -187,11 +197,11 @@ So about 30 MB more for the web part and about 95 MB more with Pydantic AI. Duri
 - **[The install fails or takes long]** It happens before the switch. The old version runs until the trial has answered.
 - **[The package server cannot be reached]** No deploy with new packages then. Deploys without new packages find their folder and need no download. Group 2 checks that.
 - **[The switch loses a case]** The same queue file and the same steps, tested with a real restart from the old to the new server while a case is written, and back.
-- **[Tests are changed together with the code and hide a mistake]** The scenarios and browser tests may not change in groups 1 to 5. The review checks this.
+- **[Tests are changed together with the code and hide a mistake]** The scenarios and browser tests may not change in groups 1 to 4. The review checks this.
 
 ## Migration
 
-Groups 1 to 7 in `tasks.md`. Going back is a revert of the last merge, or `install_release.sh --back` on the Sprite. No saved file changes its form, so an older version can read everything a newer one wrote. Before the switch, a copy of the live queue, cases and databases is loaded by the new server on a separate folder. The copy stays on the Sprite.
+Groups 1 to 5 in `tasks.md`. Going back is a revert of the last merge, or `install_release.sh --back` on the Sprite. No saved file changes its form, so an older version can read everything a newer one wrote. Before the switch, a copy of the live queue, cases and databases is loaded by the new server on a separate folder. The copy stays on the Sprite.
 
 ## Open Questions
 
@@ -199,7 +209,7 @@ For the owner:
 
 1. **When:** A, B or C in the proposal?
 2. **SQLModel:** leave it out, as advised, or build it all the same?
-3. **Pydantic AI:** keep it with the condition of decision 13, or leave it out until there are more AI calls?
+3. **Pydantic AI:** later with the condition of decision 13, or only when there are more AI calls?
 4. **Release:** small merges and one named release at the end, as advised, or one branch and one switch?
 
-To be found out while building: whether the connector accepts a placeholder key, how long a restart on the Sprite waits, and the memory there.
+To be found out while building: memory and the limit of open files on the Sprite. Whether the connector accepts a placeholder key matters only for Pydantic AI.

@@ -2,14 +2,15 @@
 
 Not scheduled. Nothing starts before the owner has chosen a date.
 
-Each group is its own issue and one or more pull requests to `main`, so each goes live by itself. The scenarios of #145 and the browser tests may not change in groups 1 to 5. `make check` and `make browser` pass at the end of every group.
+Each group is its own issue and one or more pull requests to `main`, so each goes live by itself. The scenarios of #145 and the browser tests may not change in groups 1 to 4. `make check` and `make browser` pass at the end of every group.
 
 ## 0. Before the start
 
 - [ ] 0.1 #143 (small repairs) is merged and live. #137 (guidebook) and #139 (play counts) are merged. Check: a new case went from order to ending with all of them
 - [ ] 0.2 The scenarios of #145 are merged and run in CI, and the start command is one setting. Check: they pass on today's server
 - [ ] 0.3 Compare them with `specs/` here. Check: every scenario of `public-web` and `case-writing` has a test from the outside, or a line saying which existing test covers it. Missing ones are added against today's server first
-- [ ] 0.4 The owner has answered the open questions in `design.md`
+- [ ] 0.4 Then say everything once: the scenarios of #145 stay, because they run. Delete `specs/public-web` and `specs/case-writing` from this change, and keep `specs/package-deploys` until its tests exist. Check: the change is still valid
+- [ ] 0.5 The owner has answered the open questions in `design.md`
 
 ## 1. Small modules, without packages
 
@@ -27,17 +28,17 @@ Each group is its own issue and one or more pull requests to `main`, so each goe
 - [ ] 2.1 Add `fastapi` and `uvicorn` to `pyproject.toml` and `uv.lock`. CI runs the Python tests with 3.14 as well. Check: `uv sync --locked` and the tests pass on both versions
 - [ ] 2.2 pip-audit in CI and in the daily check, and Dependabot for `uv`. Check: an old version with a known weakness turns the job red, and the deploy does not wait for this job
 - [ ] 2.3 Tests in `tests/test_deploy.py` for every scenario of `package-deploys`, with a pretend `uv`. Check: they fail first
-- [ ] 2.4 `deploy.sh` also sends `pyproject.toml` and `uv.lock`. `install_release.sh` installs into `venvs/`, writes `venv.txt` (ignored by git, like `commit.txt`), and removes unused folders after a good deploy. Check: 2.3 passes
-- [ ] 2.5 `server.py` changes to the Python that `venv.txt` names. Still the old web part. Check: `/health` answers, and the process number stays the same
-- [ ] 2.6 After the merge, on the Sprite: go back with `--back` and forward again, look at memory and disk before and after, and check that a restart waits until the old process is gone. Check: the numbers are in the issue
+- [ ] 2.4 `deploy.sh` also sends `pyproject.toml` and `uv.lock`. `install_release.sh` installs into `venvs/` with the whole command from the design, writes `complete` into the folder at the end, makes a folder without it again, writes `venv.txt` (ignored by git, like `commit.txt`), and removes unused folders after a good deploy. Check: 2.3 passes
+- [ ] 2.5 `server.py` changes to the Python that `venv.txt` names. It compares `sys.prefix` with that folder to know that it has switched. Still the old web part. Check: `/health` answers, the process number stays the same, and it switches once and not forever
+- [ ] 2.6 After the merge, on the Sprite: go back with `--back` and forward again, look at memory and disk before and after, and note how many open files the service may have (`ulimit -n`). Check: the numbers are in the issue
 
 The live site still runs today's server, only with another Python.
 
 ## 3. FastAPI beside the old web part
 
-- [ ] 3.1 `app.py` with all addresses, the middleware for headers, compression, our own error answers and the live view. Not used live. Check: the scenarios and browser tests pass on both servers in CI
-- [ ] 3.2 Scenarios for what is new with threads: 50 viewers, an OpenRouter that never answers, 200 silent connections, a restart with an open live view. Check: each passes on both servers, and each fails when the design's answer to it is taken out
-- [ ] 3.3 Start in the order port, queue, serve. Check: with the port taken, the server ends and nod gets no message
+- [ ] 3.1 `app.py` with all addresses, the middleware for headers around the finished app, compression, our own error answers and the live view. Not used live. Plain `python3 game/server.py` will stop working with the switch, so change `run-game.sh`, `README.md` and `playwright.config.mjs` to `uv run`, and add `uv` to the browser job in CI. Check: the scenarios and browser tests pass on both servers in CI
+- [ ] 3.2 Scenarios for what is new with threads: 50 viewers, an OpenRouter that never answers, 200 silent connections, a viewer who leaves and gives the place back, a restart with an open live view. Check: each passes on both servers, and each fails when the design's answer to it is taken out
+- [ ] 3.3 Start in the order port, queue, serve. The server tries for 10 seconds to get the lock on the queue before it counts as a second copy, and serves nothing until then. Check: with the port taken, the server ends and nod gets no message. A new server started while the old one waits for a viewer takes up the queue, and no waiting case is lost
 - [ ] 3.4 On the Sprite, try it on the spare port with a copy of the live data in a folder of its own, with no way to reach nod or OpenRouter. Check: the same answers as the live server for pages and case list, and memory noted. Delete the copy
 - [ ] 3.5 The switch: a pull request of one line. Check: `check_site.sh` for both addresses, the live view through the Worker, and a case that was being written goes on
 - [ ] 3.6 Order one case, after asking for the money. Check: it passes from order to ending
@@ -50,21 +51,13 @@ Way back: revert 3.5.
 - [ ] 4.2 A model for a saved job. Check: a damaged entry costs only itself, and a copy of the live queue loads completely
 - [ ] 4.3 A model for the shape of a draft, with sentences for nod. Check: every broken draft in today's tests still becomes a repair and never a crash, and every case in the repo passes
 
-## 5. Pydantic AI, only if it measures up
+## 5. Finish
 
-- [ ] 5.1 #140 is built and has a first result for today's solver. Check: the result is in the repo
-- [ ] 5.2 On the Sprite: one small call through the connector with a placeholder key. Check: it answers, and the cost arrives. If not, stop this group
-- [ ] 5.3 Solver and small repair through Pydantic AI, with its own repeats switched off. Check: a stand-in that fails counts exactly the calls of today
-- [ ] 5.4 Run the evals with text output and with typed output, after asking for the money. Check: no more fair stops refused and no more broken stops let through than today. If neither is as good, close this group and write down why
+- [ ] 5.1 Remove the old web part and the choice between both. Check: scenarios and browser tests pass, and going back one version is tested
+- [ ] 5.2 A decision record that replaces 0001, with what lost. Update `docs/ARCHITECTURE.md`, `docs/PRODUCT.md` if needed, and the README. Check: no document still says that the game needs no packages
+- [ ] 5.3 `openspec archive server-foundation`. Check: `openspec validate --all --strict`
+- [ ] 5.4 A release with a name, chosen by the owner
 
-## 6. SQLModel, only if the owner says yes against the advice
+## Later, only if the owner says yes
 
-- [ ] 6.1 First decide how the bridge and the scripts on the Sprite get their packages, because they share this code. Check: a decision record
-- [ ] 6.2 Replace the functions in `records.py` and `hide.py` one by one. Check: a copy of the live databases gives the same report before and after
-
-## 7. Finish
-
-- [ ] 7.1 Remove the old web part and the choice between both. Check: scenarios and browser tests pass, and going back one version is tested
-- [ ] 7.2 A decision record that replaces 0001, with what lost. Update `docs/ARCHITECTURE.md`, `docs/PRODUCT.md` if needed, and the README. Check: no document still says that the game needs no packages
-- [ ] 7.3 `openspec archive server-foundation`. Check: `openspec validate --all --strict`
-- [ ] 7.4 A release with a name, chosen by the owner
+No tasks yet. **Pydantic AI** for the solver and the small repair needs a first result of #140, a small call through the connector with a placeholder key, and evals that are no worse than today (decision 13). **SQLModel** is advised against, and would first need a way for the bridge and the scripts on the Sprite to get packages (decision 14). Each would be a change of its own.

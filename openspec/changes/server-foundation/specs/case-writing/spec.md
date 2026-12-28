@@ -64,11 +64,15 @@ Every change of the queue SHALL be saved at once. After a restart, also one from
 
 ### Requirement: Only one server works on the queue
 
-A second server on the same folder SHALL answer pages but never write a case or change the queue. A server that cannot take its port SHALL end without touching the queue.
+A second server on the same folder SHALL answer pages, and SHALL never take up or change the saved queue. A server that follows another SHALL wait up to 10 seconds for it to let go of the queue. A server that cannot take its port SHALL end without touching the queue.
 
 #### Scenario: A second copy
 - **WHEN** a second server starts on the same folder while a case waits
 - **THEN** nod gets the order once, and the saved queue is unchanged by the second
+
+#### Scenario: The next server starts before the last one is gone
+- **WHEN** a new server starts while the old one still waits for a viewer to leave
+- **THEN** the new one takes up the queue, and no case is lost
 
 #### Scenario: The port is taken
 - **WHEN** a server starts and its port is in use
@@ -96,7 +100,7 @@ A case SHALL be saved only after our rules and the solver have both judged its l
 
 ### Requirement: Two repairs, the small one first
 
-A draft SHALL get at most two repairs. When only the words of place clues are wrong, a small AI call SHALL rewrite just those. Everything else goes back to nod.
+A draft SHALL get at most two repairs. When only the words of place clues are wrong, a small AI call SHALL rewrite just those. Everything else goes back to nod. If the case is still wrong after a small call, nod makes the next repair, unless all that is left could be let through anyway.
 
 #### Scenario: One bad clue
 - **WHEN** the solver objects to one place clue and nothing else is wrong
@@ -106,13 +110,25 @@ A draft SHALL get at most two repairs. When only the words of place clues are wr
 - **WHEN** the answer of the small call is broken or breaks one of our rules
 - **THEN** it is thrown away, and nod makes that repair
 
+#### Scenario: The small repair was not enough
+- **WHEN** the solver still objects to a fitting route after one small call
+- **THEN** nod makes the second repair and is told the new words
+
+#### Scenario: Only a small thing is left
+- **WHEN** after one small call all that is wrong is wrong routes that fit no clue, on one leg at most
+- **THEN** the second repair is a small call too
+
 #### Scenario: Still unfair
 - **WHEN** a case is unfair after two repairs
 - **THEN** it is thrown away, and its state says so
 
 #### Scenario: The one exception
-- **WHEN** after the last repair all that is wrong is a wrong route that fits no clue, on one leg only
+- **WHEN** after the last repair all that is wrong is wrong routes that fit no clue, on one leg at most
 - **THEN** the case is saved, and the records say that it was let through
+
+#### Scenario: The exception on two legs
+- **WHEN** after the last repair routes on two legs fit no clue
+- **THEN** the case is thrown away
 
 ### Requirement: A failure around the case never costs the case
 

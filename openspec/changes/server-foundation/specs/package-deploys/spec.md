@@ -24,7 +24,7 @@ A deploy SHALL install the packages of the new version, in exactly the versions 
 
 #### Scenario: An install that was cut off
 - **WHEN** a deploy was stopped in the middle of the install and runs again
-- **THEN** the second one completes the packages before it uses them
+- **THEN** the unfinished folder is deleted and installed again, before anything uses it
 
 ### Requirement: The new version is tried with its own packages
 

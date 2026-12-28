@@ -23,7 +23,7 @@ The game has an address of its own, and every chase leaves something behind: a p
 ### Changed
 - "How it works" has its own page, linked from the home page. The home page is shorter and downloads less (#93)
 - Pages have normal addresses, such as `/lisbon` and `/mysteries`, instead of `#` links. Old links still work (#97)
-- Nod may use a place again in another case, so Berlin and Mumbai cases do not run out of well-known places (#113)
+- nod may use a place again in another case, so Berlin and Mumbai cases do not run out of well-known places (#113)
 
 ### Fixed
 - "All mysteries" no longer shows the home page when the browser kept an old script (#119)

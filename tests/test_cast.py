@@ -41,7 +41,8 @@ def test_every_line_up_is_new_and_fits_the_place(place):
         five = plan["suspects"]
         assert plan["thief"] in five
         assert len(set(five)) == 5
-        assert place == "world" or sum(PEOPLE[s]["home"] == place for s in five) >= 3
+        if "set" in server.PLACES[place]:  # a chase inside one city has locals
+            assert sum(PEOPLE[s]["home"] == place for s in five) >= 3
         if plan["twist"] == "late":
             assert len({trait for trait, _ in plan["clues"][:4]}) >= 2
 

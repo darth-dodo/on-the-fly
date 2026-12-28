@@ -500,7 +500,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that. It refuses a case nod is still writing. In the records stay the choices, result, cost, plays and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
 - After `--undo`, whoever has the address can still open the case. One that is also in the repo becomes public again with the next deploy.
 - To have a case in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
-- The `cost-check` skill shows what has been spent and which limit is closest.
+- The `cost-check` skill prints and opens, as a throwaway page on your own computer, what a playable story costs, how full each limit is and which one is closest, and what the AI was paid for. Totals only, and it shows what the records cannot explain of OpenRouter's bill.
 - The `story-stats` skill prints and opens, as a throwaway page on your own computer, the plays of each story, and one line for each private story: what was chosen, time, cost and plays, never its title, stops or id.
 - **The daily check.** GitHub runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
 

@@ -162,16 +162,26 @@ def text(data):
         yield f"  Plays of deleted stories: {played(Counter(data['lost']))}"
 
 
-def page(data):
+def page(data, body=None):
+    """base.html holds the look and the helpers. The cost-check skill puts its own body under it."""
     # A "<" in a title could end the script the data lies in.
     safe = json.dumps(data).replace("<", "\\u003c")
-    return (Path(__file__).parent / "page.html").read_text().replace('"DATA"', safe)
+    here = Path(__file__).parent  # not a default value above: on the Sprite this file has no name
+    base = (here / "base.html").read_text()
+    return base.replace('"DATA"', safe) + (body or here / "page.html").read_text()
 
 
-def ask_the_sprite():
+def show(name, html):
+    file = Path(tempfile.mkdtemp(prefix=f"{name}-")) / f"{name}.html"
+    file.write_text(html)
+    webbrowser.open(file.as_uri())
+    print(f"\nOpened {file}")
+
+
+def ask_the_sprite(script=None):
     done = subprocess.run(
         ["fly", "sprites", "exec", "-s", "on-the-fly", "--stdin", "--", "python3", "-", LIVE],
-        input=Path(__file__).read_text(),
+        input=(script or Path(__file__)).read_text(),
         capture_output=True,
         text=True,
         timeout=60,
@@ -191,7 +201,4 @@ if __name__ == "__main__":
     else:
         numbers = ask_the_sprite()
         print("\n".join(text(numbers)))
-        file = Path(tempfile.mkdtemp(prefix="story-stats-")) / "story-stats.html"
-        file.write_text(page(numbers))
-        webbrowser.open(file.as_uri())
-        print(f"\nOpened {file}")
+        show("story-stats", page(numbers))

@@ -79,7 +79,9 @@ h1:focus { outline: none; box-shadow: none; }
 /* One misplaced tap must not end a chase. */
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy]) :is(#dark, .foot) { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy]) #dark { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=title], [data-screen=end]) .foot { display: none; }
+:is([data-screen=title], [data-screen=end]) .foot { color: var(--cream); }
 
 /* An ordered case is ready, or has failed */
 #news { background: var(--navy); color: var(--cream); }

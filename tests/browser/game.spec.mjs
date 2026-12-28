@@ -194,8 +194,11 @@ test("the offline game can be played from start to finish", async ({ page, count
 });
 
 test("the privacy page opens from every footer", async ({ page }, { project }) => {
-  for (const from of ["/", "/how", "/mysteries", "/story"]) {
+  for (const from of ["/", "/how", "/mysteries", "/story", "/lisbon"]) {
     await page.goto(from);
+    const footer = await page.locator(".foot").evaluate((node) => globalThis.getComputedStyle(node).color);
+    if (from === "/lisbon") expect(footer).toBe("rgb(246, 234, 208)"); // cream, because this page is always teal
+    if (from === "/lisbon" && process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-lisbon.png`, fullPage: true });
     await page.getByRole("link", { name: "Privacy" }).click();
     await expect(page).toHaveURL("/privacy");
     await expect(page.getByRole("heading", { level: 1, name: "Privacy, in plain words" })).toBeFocused();

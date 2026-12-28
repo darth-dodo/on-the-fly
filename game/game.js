@@ -380,11 +380,11 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 28 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, light or dark mode, whether the sound is on, and the links to the cases you ordered. Your ranks and settings never leave it. It asks our server how your cases are doing, but we do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and we do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
-        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep only totals for each case and day, with nothing about who played."),
+        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep only totals for each case and day, with nothing about who played. A private case may have had just one player."),
       ...part("When you order a case",
-        "We keep what you chose from the lists, the finished case, and how nod worked on it: when, for how long, what went wrong and what it cost. You type nothing, and we do not store who ordered it."),
+        "We keep what you chose from the lists, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
@@ -392,12 +392,12 @@
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("What the AI gets",
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
-        " to the companies behind the AI models. The AI gets nothing about you."),
+        " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. None of this says anything about you."),
       ...part("How long it stays",
-        "Cases and totals have no end date. You can ask us to delete a case you ordered. Then the case is gone, and a line in our records stays: what was chosen, when, what it cost and how often it was played."),
+        "Cases and totals have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost and how often it was played, and the server's log and nod's own database can still quote parts of it."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
-        el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
+        el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
   }
 
   function step(file, alt, heading, text) {

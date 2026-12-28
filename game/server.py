@@ -624,7 +624,7 @@ def repair_prompt(c, problems, wanted):
                 "taken words": sorted({w for w in re.findall(r"[^\W_]+", words) if telling(w)}),
             }
         )
-    brief = (HERE / "brief.txt").read_text(encoding="utf-8")
+    brief = (HERE / "brief.md").read_text(encoding="utf-8")
     rules = "".join(
         "- " + brief[brief.index(start) : brief.index(end)]
         for start, end in (
@@ -1114,7 +1114,7 @@ def plan_text(plan):
 
 def write_brief(file, order, known, plan):
     theme = PLACES[order["place"]].get("brief")
-    brief = (HERE / "brief.txt").read_text(encoding="utf-8")
+    brief = (HERE / "brief.md").read_text(encoding="utf-8")
     for slot, value in {
         "FILE": file,
         "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"

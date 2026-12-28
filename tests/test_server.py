@@ -1087,7 +1087,7 @@ def test_public_paths(ask, path):
     [
         "/server.py",
         "/voice.py",
-        "/brief.txt",
+        "/brief.md",
         "/hide.py",
         "/publish.py",
         "/records.py",

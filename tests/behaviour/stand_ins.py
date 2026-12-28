@@ -2,7 +2,7 @@
 
 They know only what the real ones would see: the messages that the game sends them. Known limits:
 
-- They read the wording of brief.txt, of a repair and of the question to the second AI. New words there need new stand-ins.
+- They read the wording of brief.md, of a repair and of the question to the second AI. New words there need new stand-ins.
 - nod's chat is never busy here, so nothing notices two briefs sent at the same moment. The real nod would merge them.
 """
 

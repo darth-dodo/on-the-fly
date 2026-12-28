@@ -18,7 +18,7 @@ The main idea is that **nobody marks their own work**. The agent that writes a c
 | Word | Meaning |
 |---|---|
 | nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `game/brief.txt`, the player's choices and our plan |
+| Brief | The instructions sent to nod, built from `game/brief.md`, the player's choices and our plan |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Facts, or the guidebook | Three short facts the player sees about each route |
@@ -217,7 +217,7 @@ The last two are files so that they also work between separate programs. The sys
 
 ## 4. The data
 
-nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. `check_case.py` and `brief.txt` are the authority.
+nod writes most of a case, and the server adds or overwrites the rest. A `?` marks a field that can be missing. `check_case.py` and `brief.md` are the authority.
 
 ```mermaid
 classDiagram
@@ -592,7 +592,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Question | Open |
 |---|---|
 | What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
-| What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
+| What is nod told? | `brief.md`, filled in by `write_brief`. Themes are in `themes/` |
 | What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |

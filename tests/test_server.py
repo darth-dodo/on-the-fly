@@ -1347,6 +1347,7 @@ def restart(monkeypatch):
 def test_a_restart_keeps_every_case_its_order_and_its_choices(monkeypatch):
     server.jobs.clear()
     server.change("old", id="old", status="done", title="Finished", **ORDER)
+    (server.CASES / "old.json").touch()
     for name, status in (("a", "running"), ("b", "running"), ("c", "queued"), ("d", "queued")):
         server.change(name, id=name, status=status, **{**ORDER, "mood": "noir"})
     taken = []

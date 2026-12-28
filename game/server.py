@@ -509,11 +509,22 @@ def intact(job):
     )
 
 
+def deleted(case_id, job):
+    """clean.py took its file. An order of today stays until tomorrow, because it counts for the limit of the day."""
+    return (
+        job["status"] == "done"
+        and job.get("day") != f"{datetime.now(UTC):%F}"
+        and not (CASES / f"{case_id}.json").is_file()
+    )
+
+
 def carry_on():
     """Takes up the saved queue after a restart. nod kept writing in the meantime."""
     try:
         saved = json.loads((CASES / "queue").read_text(encoding="utf-8")).items()
-        saved = {case_id: job for case_id, job in saved if intact(job)}
+        saved = {
+            case_id: job for case_id, job in saved if intact(job) and not deleted(case_id, job)
+        }
     except FileNotFoundError:
         return
     except (OSError, ValueError, AttributeError) as error:

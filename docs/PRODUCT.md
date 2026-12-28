@@ -138,7 +138,7 @@ These are aims that we give to nod or follow ourselves. Code cannot check all of
 - **Every ordered case is private.** Only the browser that ordered it gets its address and lists it.
 - **Private means unlisted, not locked.** Anyone with the link can play the case, and can read nod's thoughts while it is being written.
 - If you clear your browser's data, you need the link to find your case again.
-- **Public cases** are on "All mysteries". The site's owner can make one of their own cases public, or take any case off the site. Players cannot do either yet.
+- **Public cases** are on "All mysteries". The site's owner can make one of their own cases public, take any case off the site, or delete it for good. Players cannot do any of this yet.
 - The older cases were partly edited by hand, and nod did not write the London one.
 
 ## What is recorded

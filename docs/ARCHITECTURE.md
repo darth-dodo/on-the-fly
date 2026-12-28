@@ -4,7 +4,7 @@ This is the map of the system: the parts, how they talk, and how to run and chan
 
 - **Understand it:** [in one minute](#in-one-minute), [what runs where](#1-what-runs-where), [ordering a case](#2-ordering-a-case), [the life of a case](#3-the-life-of-a-case), [the data](#4-the-data), [the records](#5-the-records), [playing](#6-playing-a-case), [a deploy](#7-a-deploy)
 - **Judge it:** [trust](#what-we-trust-and-what-we-do-not), [money](#where-the-money-goes), [failures](#when-something-breaks), [weak points](#known-weak-points)
-- **Look it up:** [fairness rules](#the-rules-of-a-fair-case), [API](#api), [settings](#settings), [running it](#running-it), [tests](#tests), [where to look](#where-to-look)
+- **Look it up:** [fairness rules](#the-rules-of-a-fair-case), [API](#api), [settings](#settings), [running it](#running-it), [tests](#tests), [evals](#evals), [where to look](#where-to-look)
 
 ## In one minute
 
@@ -585,6 +585,21 @@ GitHub runs all three on every pull request, and keeps the screenshots and trace
 
 `make test` fails when the Python tests run less than 88% of `game/` and `scripts/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
 
+## Evals
+
+The tests cannot say whether a new prompt or model writes better clues, because they never ask one. An eval does, so it costs money and its result varies. It never runs in GitHub's checks.
+
+| Command | What it measures | Cost |
+|---|---|---|
+| `python3 evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
+
+- **When:** before and after a change to the small repair, the solver, the clue rules or one of their models. Compare the two results.
+- **What runs** is the game's own code: `rewrite`, the rules, `solve` and `judge`. There are two differences to a real order: each example gets one repair, and the solver sees only the leg that was broken.
+- **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
+- **Money.** Without `--limit` nothing is called, and the examples and the price are shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
+- **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. The examples are only from public cases, so it holds nothing private, but it does give away stops.
+- **The examples** in `evals/repairs.json` were broken by hand. A test proves that each one is broken as it says.
+
 ## Where to look
 
 What the sections above do not name. Files without a folder are in `game/`.
@@ -597,7 +612,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
-| How is a draft repaired? | `server.py`: `repaired`, `rewrite` |
+| How is a draft repaired? | `server.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `server.py`: `deleted` |

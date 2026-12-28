@@ -36,21 +36,25 @@ NO_ANSWER = "the solver's own mistake"
 class Problem(str):
     """A sentence for nod, and what code must know about it without reading it."""
 
-    clues: tuple  # the place clues whose words cause it. Empty when it is about anything else
+    clues: tuple  # the place clues whose words cause it
+    roles: (
+        tuple  # the place clues whose role causes it. Both are empty when it is about anything else
+    )
     kind: str | None  # one of the two above, where code decides differently
 
-    def __new__(cls, sentence, clues=(), kind=None):
+    def __new__(cls, sentence, clues=(), roles=(), kind=None):
         self = super().__new__(cls, sentence)
-        self.clues, self.kind = tuple(clues), kind
+        self.clues, self.roles, self.kind = tuple(clues), tuple(roles), kind
         return self
 
 
 class Broken(Exception):
     """A rule is broken. The message is sent to nod, so it says what to fix."""
 
-    def __init__(self, message, clues=()):
+    def __init__(self, message, clues=(), roles=()):
         super().__init__(message)
         self.clues = [w for w in clues if w["kind"] == "place"]
+        self.roles = roles
 
 
 def need(ok, message, *clues):
@@ -330,7 +334,7 @@ def two_or_three_short_facts_for_every_route_option(c):
 
 
 def no_clue_repeats_a_fact_or_names_a_line(c):
-    found, clues = [], []
+    found, clues, roles = [], [], []
     for city, _ in legs(c):
         options = [telling(" ".join([f["name"], *(f.get("facts") or [])])) for f in city["flights"]]
         for w in place(city):
@@ -348,8 +352,12 @@ def no_clue_repeats_a_fact_or_names_a_line(c):
                         )
                         + ". The player should reason, not compare words. Say one of them differently."
                     )
-                    clues.append(w)
-    need(not found, " ".join(found), *clues)
+                    if word in telling(w["says"]):
+                        clues.append(w)
+                    if word in telling(w["role"]):
+                        roles.append(w)
+    if found:
+        raise Broken(" ".join(found), clues, roles)
 
 
 def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
@@ -494,7 +502,7 @@ def failures(c):
         try:
             rule(c)
         except Broken as broken:
-            found.append(Problem(f"{label(rule)}: {broken}", broken.clues))
+            found.append(Problem(f"{label(rule)}: {broken}", broken.clues, broken.roles))
         except (
             Exception
         ) as error:  # nod's JSON can have any shape, so a missing or odd field is a broken rule too

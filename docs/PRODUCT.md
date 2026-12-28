@@ -112,7 +112,7 @@ Nobody marks their own work. nod writes, and others decide:
 
 - **Our code** picks five of 20 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
 - **A model from another company** gets the clues and the guidebook, as the player sees them, without the answer. For every clue that fits a route it must quote the fact that says so.
-- **A draft gets two repairs.** If only the words of a clue are wrong, a small AI call rewrites that clue from the guidebook. Everything else goes back to nod. If the case is still unfair after that, it is thrown away.
+- **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes who says a clue when the word is in there. Everything else goes back to nod. If the case is still unfair after that, it is thrown away.
 - **One exception,** decided by the site's owner on 28 December 2026: after the last repair, a wrong route that fits no clue at all does not cost the case, if that happens at only one of the four stops where the player chooses a route. A player can still solve that leg, only a little more easily.
 
 What this guarantees to a player:

@@ -398,9 +398,9 @@ def small(monkeypatch, *said):
     """The small call answers these texts, one after the other. Returns what it was asked."""
     asked, said = [], iter(said)
 
-    def chat(model, _effort, content):
+    def chat(model, _effort, *turns):
         assert model == server.REPAIRER
-        asked.append(content)
+        asked.append(turns[-1])
         return next(said), 0.0012
 
     monkeypatch.setattr(server, "chat", chat)
@@ -459,9 +459,9 @@ def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, m
     ],
 )
 def test_nod_repairs_the_draft_when_the_small_answer_is_broken_or_unfair(case, monkeypatch, said):
-    asked = small(monkeypatch, said)
+    asked = small(monkeypatch, said, said)
     sent = write(monkeypatch, [with_a_copied_word(case), copy.deepcopy(case)])
-    assert (len(asked), len(sent), server.jobs[99]["status"]) == (1, 2, "done")
+    assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 2, "done")
     assert "is in the clue and also in the name or facts" in sent[1]
     assert "were rewritten" not in sent[1]
 
@@ -469,6 +469,202 @@ def test_nod_repairs_the_draft_when_the_small_answer_is_broken_or_unfair(case, m
 def test_nod_repairs_the_draft_when_the_small_call_fails(case, monkeypatch):
     sent = write(monkeypatch, [with_a_copied_word(case), case])  # no network in tests
     assert (len(sent), server.jobs[99]["status"]) == (2, "done")
+
+
+def by_a_gardener(case):
+    """From the draft of a trial: the role alone clashed with a fact of a wrong route, so new words could never help."""
+    bad = copy.deepcopy(case)
+    [route] = [f for f in bad["cities"][1]["flights"] if f["name"] == "Cartagena"]
+    route["to"], route["name"] = "nikolassee", "Nikolassee"
+    route["facts"][0] = "Flat leafy quarter of villas and gardens"
+    check_case.place(bad["cities"][1])[1]["role"] = "Gardener"
+    return bad
+
+
+def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatch):
+    bad = by_a_gardener(case)
+    [clash] = check_case.failures(bad)
+    assert (clash.clues, [w["role"] for w in clash.roles]) == ((), ["Gardener"])
+    asked = small(
+        monkeypatch, '{"2.2 role": "Shoe repairer", "2.2": "Something else.", "2.1": "x"}'
+    )
+    after = server.rewrite(bad, [clash])
+    assert '"rewrite": ["2.2 role"]' in asked[0]
+    assert check_case.place(after["cities"][1])[1]["role"] == "Shoe repairer"
+    check_case.place(after["cities"][1])[1]["role"] = "Gardener"
+    assert after == bad
+
+
+def test_a_role_that_does_not_clash_is_never_changed(case, monkeypatch):
+    small(monkeypatch, json.dumps({"2.1": FAIR, "2.1 role": "Pilot"}))
+    bad = with_a_copied_word(case)
+    after = server.rewrite(bad, check_case.failures(bad))
+    assert [w["role"] for w in after["cities"][1]["witnesses"]] == [
+        w["role"] for w in case["cities"][1]["witnesses"]
+    ]
+
+
+@pytest.mark.parametrize(
+    "role",
+    [
+        "",
+        7,
+        "Garden owner",  # the same clash
+        "evening class Teacher",  # another witness there
+        "Guide from Quebec City",
+        "Seller of shoes, laces, polish and brushes",
+    ],
+)
+def test_a_new_role_keeps_the_rules(case, monkeypatch, role):
+    said = json.dumps({"2.2 role": role})
+    small(monkeypatch, said, said)
+    bad = by_a_gardener(case)
+    assert server.rewrite(bad, check_case.failures(bad)) is None
+
+
+def test_a_new_role_may_not_show_what_a_suspect_wears_when_somebody_may_lie(case):
+    bad = by_a_gardener(case)
+    bad["twist"] = "liar"
+    clash = [p for p in check_case.failures(bad) if p.roles]
+    scarf = next(s["accessory"] for s in bad["suspects"])
+    where = (1, bad["cities"][1]["witnesses"].index(clash[0].roles[0]), "role")
+    assert any(scarf in slip for slip in server.slips(bad, bad, where, f"Seller of a {scarf}"))
+
+
+def test_nod_is_told_a_new_role_too(case, monkeypatch):
+    bad = by_a_gardener(case)
+    small(monkeypatch, '{"2.2 role": "Cobbler"}')
+
+    def hidden(c):
+        said = answers(c)
+        said[1]["givesAway"] = True
+        return said
+
+    sent = write(monkeypatch, [bad, case], in_turn(answers, hidden, answers))
+    assert '"Mexico City, witness ' in sent[1]
+    assert '{"role": "Cobbler", "says": ' in sent[1]
+
+
+def all_eight(c):
+    """The usual draft: on every leg a wrong route fits nothing."""
+    said = answers(c)
+    for leg, (city, following) in zip(said, check_case.legs(c), strict=True):
+        wrong = next(f["name"] for f in city["flights"] if f["to"] != following["id"])
+        leg["fits"][wrong] = [None, None]
+    return said
+
+
+def at_lake_mueggelsee(case):
+    """A leg from the draft of a trial."""
+    c = copy.deepcopy(case)
+    c["cities"][2].update(id="mueggelsee", name="Müggelsee")
+    for f, (to, name, facts) in zip(
+        c["cities"][1]["flights"],
+        [
+            (
+                "gendarmenmarkt",
+                "Gendarmenmarkt",
+                ["A square with two domed churches", "City centre"],
+            ),
+            (
+                "tegelersee",
+                "Tegeler See",
+                ["A lake in the north west", "Steamers leave from its shore"],
+            ),
+            (
+                "mueggelsee",
+                "Müggelsee",
+                ["Berlin's largest lake by area", "Hills and a viewing tower at its south end"],
+            ),
+        ],
+        strict=True,
+    ):
+        f.update(to=to, name=name, facts=facts)
+    return c
+
+
+EIGHT = {
+    f"{leg}.{n}": f"They wanted something for umbrella number {leg}{n}."
+    for leg in range(1, 5)
+    for n in (1, 2)
+}
+
+
+def test_one_call_repairs_all_eight_clues_and_shows_a_grid_for_every_leg(case, monkeypatch):
+    c = at_lake_mueggelsee(case)
+    assert check_case.failures(c) == []
+    asked = small(monkeypatch, json.dumps({"grid": {}, **EIGHT}))
+    after = server.rewrite(c, server.judge(c, all_eight(c)))
+    assert len(asked) == 1
+    said = [w["says"] for city, _ in check_case.legs(after) for w in check_case.place(city)]
+    assert said == list(EIGHT.values())
+    puzzle, reply = asked[0].split("The legs below")[1].split("Reply with JSON only")
+    form = json.loads(reply[reply.index("{") :])
+    assert list(form["grid"]) == [name for name in form if name != "grid"] == list(EIGHT)
+    assert all(f["name"] in puzzle for city, _ in check_case.legs(c) for f in city["flights"])
+    assert '"largest"' in puzzle  # a word that no clue may use
+    assert '"its"' not in puzzle  # this one tells nothing
+
+
+def test_a_second_try_asks_only_for_what_is_still_wrong_and_keeps_the_rest(
+    case, monkeypatch, capsys
+):
+    first = {**EIGHT, "2.1": "They asked for the largest umbrella.", "4.2": "word " * 40}
+    del first["3.1"]
+    turns = []
+    said = iter([first, {name: EIGHT[name] for name in ("2.1", "3.1", "4.2")} | {"1.1": "Later."}])
+
+    def chat(_model, _effort, *asked):
+        turns.append(asked)
+        return json.dumps(next(said)), 0.03
+
+    monkeypatch.setattr(server, "chat", chat)
+    c = at_lake_mueggelsee(case)
+    after = server.rewrite(c, server.judge(c, all_eight(c)))
+    new = [w["says"] for city, _ in check_case.legs(after) for w in check_case.place(city)]
+    assert new == list(EIGHT.values())
+    [_, (question, answer, objection)] = turns
+    assert question == turns[0][0]
+    assert json.loads(answer) == first
+    assert '"largest" is in the clue' in objection
+    assert "40 words, limit is 29" in objection  # both at once, though a rule stops at its first
+    assert json.loads(objection[objection.rindex("{") :]).keys() == {"2.1", "3.1", "4.2"}
+    out = capsys.readouterr().out
+    assert "refused 2.1: 'They asked for the largest umbrella.'" in out
+    assert "umbrella number 11" not in out  # the good ones are not logged
+
+
+def test_nod_starts_from_its_own_file_when_the_second_try_fails_too(case, monkeypatch):
+    bad = {**EIGHT, "2.1": "They were off to Quebec City."}
+    asked = small(monkeypatch, json.dumps(bad), json.dumps(bad))
+    turns = in_turn(all_eight, answers)
+    sent = write(monkeypatch, [copy.deepcopy(case), case], turns)
+    assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 2, "done")
+    assert "umbrella" not in sent[1]
+
+
+def test_a_clue_that_hides_behind_another_is_repaired_in_the_same_call(case, monkeypatch):
+    for leg in (1, 2):  # the rule about length stops at the first
+        check_case.place(case["cities"][leg])[0]["says"] = "word " * 40
+    asked = small(monkeypatch, json.dumps({"2.1": FAIR, "3.1": "They bargained."}))
+    after = server.rewrite(case, check_case.failures(case))
+    assert (len(asked), check_case.failures(after)) == (1, [])
+
+
+def test_the_models_own_answer_goes_back_to_it(monkeypatch):
+    bodies = []
+
+    def call(_url, body, *_):
+        bodies.append(body)
+        return {"choices": [{"message": {"content": "hm"}}], "usage": {"cost": 0.5}}, {}
+
+    monkeypatch.setattr(server, "call", call)
+    assert server.chat("a-model", "low", "one", "two", "three") == ("hm", 0.5)
+    assert bodies[0]["messages"] == [
+        {"role": "user", "content": "one"},
+        {"role": "assistant", "content": "two"},
+        {"role": "user", "content": "three"},
+    ]
 
 
 def test_one_problem_of_another_kind_leaves_the_whole_repair_to_nod(case, monkeypatch):
@@ -654,7 +850,7 @@ def test_the_sprite_is_kept_awake_anew_at_every_step(case, monkeypatch):
 
 def test_the_records_show_which_way_a_case_was_repaired_and_what_it_cost(case, monkeypatch):
     records.begin(server.CASES, 99, ORDER)
-    small(monkeypatch, "no", json.dumps({"2.1": FAIR}))
+    small(monkeypatch, "no", "no", json.dumps({"2.1": FAIR}))
     server.jobs[99]["mood"] = "dry"
     bad = with_a_copied_word(case)
     drafts = iter([bad, copy.deepcopy(bad)])
@@ -670,7 +866,7 @@ def test_the_records_show_which_way_a_case_was_repaired_and_what_it_cost(case, m
     monkeypatch.setattr(server, "paint", lambda *_: None)
     server.make_case(99, ORDER)
     said = "\n".join(records.report(server.CASES))
-    assert "repairs: small call refused $0.0012, nod $0.2100, small call $0.0012" in said
+    assert "repairs: small call refused $0.0024, nod $0.2100, small call $0.0012" in said
 
 
 @pytest.mark.parametrize(

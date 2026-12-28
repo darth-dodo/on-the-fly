@@ -57,7 +57,6 @@ echo "{sysconfig.get_path("purelib")}" > "$(echo "$UV_PROJECT_ENVIRONMENT"/lib/p
 def swap(game, old, new):
     """Replaces a text that stands once in the server's code, whichever file that is."""
     files = [game / "server.py", *(game / "onthefly").rglob("*.py")]
-    files = [file for file in files if file.name != "old_server.py"]  # the site does not use it
     [file] = [file for file in files if old in file.read_text()]
     text = file.read_text()
     assert text.count(old) == 1

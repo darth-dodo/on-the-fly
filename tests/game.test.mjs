@@ -209,9 +209,9 @@ const everyCase = [...builtIn,
   ...made.map((name) => JSON.parse(readFileSync(new URL("../game/cases/" + name, import.meta.url), "utf8")))];
 assert.equal(everyCase.length, made.length + 2);
 for (const c of everyCase) {
-  test("the buyer can be beaten, but not after asking everyone: " + c.title, () => {
+  test("the buyer can be beaten, but not after asking everyone useful: " + c.title, () => {
     const play = (clues) => c.cities.reduce((s, city, i) => {
-      let left = clues;
+      let left = i < c.cities.length - 1 ? clues : 0; // at the last stop they only gossip
       city.witnesses.forEach((w, j) => { if (w.kind === "person" || left-- > 0) s = G.ask(c, s, j); });
       return i < c.cities.length - 1 ? G.fly(c, s, c.cities[i + 1].id) : s;
     }, G.newGame(c));

@@ -47,13 +47,14 @@
     return c.hoursAllowed - s.hours;
   }
 
-  // When the thief meets the buyer: time for the right route, everyone who saw the thief, and most of the other questions.
-  // So it can always be reached, and never after asking everyone. Late is no loss: the thief can still be caught.
+  // When the thief meets the buyer: time for the right route, everyone who saw the thief, and most questions about the way.
+  // So it can always be reached, and never after asking everyone useful. Gossip at the last stop gives no time,
+  // or skipping it would be enough. Late is no loss: the thief can still be caught.
   function meeting(c) {
-    const asking = (saw) => c.cities.flatMap((city) => city.witnesses).filter((w) => (w.kind === "person") === saw)
+    const asking = (cities, saw) => cities.flatMap((city) => city.witnesses).filter((w) => (w.kind === "person") === saw)
       .reduce((sum, w) => sum + w.hours, 0);
     const travel = c.cities.slice(0, -1).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
-    return travel + asking(true) + Math.floor(asking(false) * 0.8);
+    return travel + asking(c.cities, true) + Math.floor(asking(c.cities.slice(0, -1), false) * 0.8);
   }
 
   function isLate(c, s) {

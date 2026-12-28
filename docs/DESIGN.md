@@ -75,7 +75,7 @@ The home page, "All mysteries", "How it works" and the story page use these role
 - **Story page:** words on the left and one picture to the edge of the window, at least 600 px high. On a phone the picture comes under the first words and button. The picture shows the state: nod at the typewriter while ordering and waiting, the five suspects when the case is ready, the lone suitcase when it failed.
 - **Choices:** four short lists of round buttons, side by side, and in two columns on a phone. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
-- **How it works:** a page of its own (`#how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.
+- **How it works:** a page of its own (`/how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.
 - **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 
 ## Movement

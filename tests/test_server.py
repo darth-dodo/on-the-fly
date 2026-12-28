@@ -464,6 +464,13 @@ def test_private_paths(ask, path):
     assert ask(path)[0] == 404
 
 
+@pytest.mark.parametrize(
+    "path", ["/how", "/mysteries", "/lisbon", "/00000000-0000-4000-8000-000000000001"]
+)
+def test_pages_of_the_game_answer_with_the_game(ask, path):
+    assert ask(path)[:2] == ask("/")[:2]
+
+
 @pytest.mark.parametrize("path", ["/", "/game.js", "/api/cases", "/api/case/{id}"])
 def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
     case_id = str(uuid.uuid4())

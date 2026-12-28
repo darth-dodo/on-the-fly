@@ -1128,6 +1128,7 @@ def repaired(c, file, session, theme, plan):
         except Exception as error:
             if not kept:
                 raise
+            traceback.print_exc()
             log("the repair failed, so an earlier draft is used:", repr(error))
             return kept
     if problems:

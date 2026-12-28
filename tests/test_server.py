@@ -2182,6 +2182,13 @@ def test_advice_belongs_to_a_problem_that_exists():
     assert set(records.ADVICE) <= kinds
 
 
+@pytest.mark.parametrize("place", server.PLACES)
+def test_every_brief_asks_for_wrong_routes_that_are_wrong_in_the_world(place):
+    brief = server.write_brief("case-1.json", {**ORDER, "place": place}, [GOOD], PLAN)
+    assert "The grid must be true in the world" in brief
+    assert "Leaving a fact out rules nothing out" in brief
+
+
 def test_a_broken_record_does_not_stop_a_brief():
     (server.CASES / "attempts.db").write_text("not a database" * 100)
     assert "RECENT CASES" not in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)

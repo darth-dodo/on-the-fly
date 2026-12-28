@@ -36,6 +36,9 @@ CLUE RULES
      Fact "Trains stop on a viaduct above the street": good clue "They wanted to buy bread with something rumbling over their head." Bad clue "They asked for the trains on the viaduct."
      Fact "Pays in euros": good clue "The coins from Paris and Rome would do there too, they said."
    - Check the grid. Both clues together fit exactly one option, each decoy fits exactly ONE clue, and its own facts clearly rule out the other. No borderline cases.
+   - The grid must be true in the world, not only on your list. A player who knows the place must reach the same answer. For the clue a decoy misses, check on its page that it really lacks the thing, and pick one with a plain opposite:
+     Clue "a river": good decoy, a town in the desert. Bad decoy, a port on a strait that also has a river, which you just did not mention.
+     Clue "a famous night market": bad decoy, any city that has one too. Leaving a fact out rules nothing out. Clues that fit most cities, such as good food, a market or old temples, need a more definite fact.
    - Whatever only locals or experts know solves nothing: no line numbers, district names or opening years. What used to be there, such as an old city gate, is fine only if one of the `facts` says it.
 3. Never name the next city, its country, its people or any flight option in a clue, and don't mention its most famous landmark.
 4. Each place clue must point to a definite fact that is true of the next stop. A question such as "which district is it in?" says nothing and is not a clue. Clues should be things a curious adult can reason about: food, currency, geography, transport, customs, history, crafts, animals, weather. Use each kind of fact only once in the whole case: if one leg uses the official language, no other leg may. Never use the same decoy city twice.

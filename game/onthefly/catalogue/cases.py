@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 import records
 from check_case import load
 from hide import hidden
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from onthefly.shared import journal, settings
 
@@ -65,9 +66,24 @@ def playable(case_id):
     )
 
 
-def known_play(case_id, what):
-    return (
-        what in (*records.PLAYS, *records.MOMENTS)
-        and isinstance(case_id, str)
-        and playable(case_id)
-    )
+class Play(BaseModel):
+    """What the page may tell us about playing: a case that exists, and one of our own words."""
+
+    model_config = ConfigDict(strict=True)
+
+    case: str
+    what: str
+
+    @field_validator("case")
+    @classmethod
+    def exists(cls, case_id):
+        if not playable(case_id):
+            raise ValueError("no such case")
+        return case_id
+
+    @field_validator("what")
+    @classmethod
+    def is_our_word(cls, what):
+        if what not in (*records.PLAYS, *records.MOMENTS):
+            raise ValueError("no such word")
+        return what

@@ -115,7 +115,7 @@ npx playwright install chromium webkit    # once, for the next line
 make browser                              # plays the game in Chromium and WebKit, and tries the offline file
 ```
 
-The server needs two packages, FastAPI and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing. To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py`.
+The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing. To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py`.
 
 </details>
 

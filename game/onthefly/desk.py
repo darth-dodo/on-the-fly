@@ -1,6 +1,5 @@
 """Takes orders and hands them to the writers, also after a restart."""
 
-import json
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -8,10 +7,11 @@ from datetime import UTC, datetime
 
 import limits
 import records
+from pydantic import ValidationError
 
 from onthefly.catalogue import cases
 from onthefly.orders import book, menu
-from onthefly.shared import ai, journal, settings
+from onthefly.shared import ai, journal
 from onthefly.writing import pipeline
 
 writers = ThreadPoolExecutor(book.AT_ONCE)
@@ -20,29 +20,21 @@ writers = ThreadPoolExecutor(book.AT_ONCE)
 def carry_on():
     """Takes up the saved queue after a restart. nod kept writing in the meantime."""
     try:
-        saved = json.loads((settings.CASES / "queue").read_text(encoding="utf-8")).items()
-        saved = {
-            case_id: menu.ADDED | job
-            for case_id, job in saved
-            if book.intact(job) and not cases.deleted(case_id, job)
-        }
+        saved = book.saved()
     except FileNotFoundError:
         return
     except (OSError, ValueError, AttributeError) as error:
         return journal.log("queue not readable:", repr(error))
-    book.jobs.update(saved)
+    book.jobs.update((c, job) for c, job in saved.items() if not cases.deleted(c, job))
     for case_id in [*book.with_status("running"), *book.with_status("queued")]:
-        writers.submit(pipeline.make_case, case_id, menu.order_of(book.jobs[case_id]))
+        writers.submit(pipeline.make_case, case_id, menu.Order(**book.jobs[case_id]).private())
 
 
 def start_case(order, visitor=None):
-    order = menu.ADDED | order if isinstance(order, dict) else {}
-    if not all(
-        isinstance(order.get(name), str) and order[name] in accepted
-        for name, accepted in menu.CHOICES.items()
-    ):
+    try:
+        order = menu.Order.model_validate(order).private()
+    except ValidationError:
         return 400, {"error": "Choose one answer from each list."}
-    order = menu.order_of(order)
     if ai.out_of_credit():
         return 503, {"error": "nod is out of credit.", "outOfCredit": True}
     with book.starting:  # two clicks at once cannot both take the last place

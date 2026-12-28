@@ -2,6 +2,8 @@
 
 import json
 
+from pydantic import BaseModel, ConfigDict, field_validator
+
 from onthefly.shared import settings
 
 
@@ -68,10 +70,26 @@ CHOICES = {
     "mood": MOODS,
     "players": PLAYERS,
 }
-# What an order from before "Who is playing?" counts as: a saved one, or one from a page that was open all along.
-ADDED = {"players": "any"}
 
 
-def order_of(choices):
-    """Every order is private, whatever was asked for: only people with the link can play it."""
-    return {**{name: choices[name] for name in CHOICES}, "who": "link"}
+class Order(BaseModel):
+    """One answer from each list, and nothing else: what a visitor adds is left out."""
+
+    model_config = ConfigDict(strict=True)
+
+    place: str
+    loot: str
+    subject: str
+    mood: str
+    players: str = "any"  # missing in a saved order, or on an open page, from before that question
+
+    @field_validator(*CHOICES)
+    @classmethod
+    def is_on_the_list(cls, value, field):
+        if value not in CHOICES[field.field_name]:
+            raise ValueError("not on the list")
+        return value
+
+    def private(self):
+        """Whatever was asked for, only people with the link can play an ordered case."""
+        return {**self.model_dump(include=set(CHOICES)), "who": "link"}

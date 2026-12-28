@@ -5,7 +5,9 @@ import json
 import threading
 import time
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
+from pydantic import ConfigDict, ValidationError
 from voice import remark
 
 from onthefly.orders import menu
@@ -63,16 +65,29 @@ def only_copy(patience=0):
     return not second_copy
 
 
-def intact(job):
-    """A newer version may have dropped a choice."""
-    return (
-        isinstance(job, dict)
-        and job.get("status") in ("queued", "running", "done", "failed")
-        and all(
-            (menu.ADDED | job).get(name) in list(accepted)
-            for name, accepted in menu.CHOICES.items()
-        )
-    )
+class Job(menu.Order):
+    """An order as it is saved. What another version of the game added stays in it."""
+
+    model_config = ConfigDict(extra="allow", allow_inf_nan=False)
+
+    status: Literal["queued", "running", "done", "failed"]
+    since: int | float | None = None  # kept as it is, because it chooses nod's line
+    day: str | None = None
+    step: str | None = None
+    plan: dict | None = None
+
+
+def saved():
+    """The jobs of the last run. One that is damaged, or has a choice we dropped, costs only itself."""
+    entries = json.loads((settings.CASES / "queue").read_text(encoding="utf-8")).items()
+    intact = {}
+    for case_id, job in entries:
+        try:
+            intact[case_id] = Job.model_validate(job).model_dump(exclude_none=True)
+        except ValidationError as problem:  # its own words would quote the plan
+            places = {".".join(map(str, error["loc"])) for error in problem.errors()}
+            journal.log("left out of the queue:", case_id[:8], *sorted(places))
+    return intact
 
 
 def full_until():

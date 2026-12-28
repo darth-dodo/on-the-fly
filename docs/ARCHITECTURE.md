@@ -152,7 +152,7 @@ sequenceDiagram
 
 **Before nod starts**
 
-- **Fixed choices.** `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any" (`ADDED`). When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The page ignores the second half of a double click, because each order costs money.
+- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The page ignores the second half of a double click, because each order costs money.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
 - **nod learns from earlier attempts.** `lessons` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is copied into another brief.
@@ -204,7 +204,7 @@ stateDiagram-v2
 
 A failed job gives one of three reasons: `unfair` (there were still problems after two repairs), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes for one answer).
 
-`change` saves every step to `game/cases/queue`, so a restart loses no orders. nod is a separate program and keeps writing while the game restarts. `carry_on` hands the running cases to the writers first, then the queued ones, and `make_case` decides where to pick up:
+`change` saves every step to `game/cases/queue`, so a restart loses no orders. When it is read again, the model `Job` checks each entry, and one that is damaged costs only itself. nod is a separate program and keeps writing while the game restarts. `carry_on` hands the running cases to the writers first, then the queued ones, and `make_case` decides where to pick up:
 
 | Found after the restart | What happens |
 |---|---|

@@ -1966,7 +1966,7 @@ def test_a_restart_does_not_undo_a_publish(case):
     case_id, file = saved(case)
     publish.main([case_id], settings.CASES)
     published = file.read_bytes()
-    pipeline.make_case(case_id, menu.order_of(ORDER))
+    pipeline.make_case(case_id, menu.Order(**ORDER).private())
     assert book.jobs[case_id]["status"] == "done"
     assert file.read_bytes() == published
 
@@ -1974,7 +1974,7 @@ def test_a_restart_does_not_undo_a_publish(case):
 def test_a_draft_that_passed_is_finished_after_a_restart(case, monkeypatch):
     monkeypatch.setattr(pictures, "paint", lambda *_: None)
     case_id, draft = saved(case, "draft-")
-    pipeline.make_case(case_id, menu.order_of(ORDER))
+    pipeline.make_case(case_id, menu.Order(**ORDER).private())
     (done,) = cases.saved_cases()
     assert done["id"] == case_id
     assert not cases.listed(done)
@@ -2506,6 +2506,47 @@ def test_a_damaged_queue_does_not_stop_the_game(monkeypatch, text):
     monkeypatch.setattr(pipeline, "make_case", lambda *_: pytest.fail("started a case"))
     restart(monkeypatch)
     assert book.jobs == {}
+
+
+WAITING = {"id": "good", "status": "queued", "since": 1.5, "day": "2026-12-28", **ORDER}
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        1,
+        [],
+        {"status": "asleep"},
+        {"status": None},
+        {"mood": "sour"},
+        {"mood": ["dry"]},
+        {"since": "yesterday"},
+        {"since": float("nan")},
+        {"day": 28},
+        {"step": 3},
+        {"plan": "the butler"},
+    ],
+    ids=str,
+)
+def test_a_damaged_order_costs_only_itself(monkeypatch, damage):
+    bad = {**WAITING, "id": "bad", **damage} if isinstance(damage, dict) else damage
+    (settings.CASES / "queue").write_text(json.dumps({"bad": bad, "good": WAITING}))
+    taken = []
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: taken.append(args))
+    restart(monkeypatch)
+    desk.writers.shutdown()
+    assert taken == [("good", ORDER)]
+    assert book.jobs == {"good": WAITING}
+    assert book.summary()["waiting"] == 1
+
+
+def test_a_restart_keeps_what_an_older_or_newer_version_saved(monkeypatch):
+    older = {name: value for name, value in WAITING.items() if name not in ("players", "day")}
+    newer = {**WAITING, "plan": {"thief": "Ada"}, "colour": "red"}
+    (settings.CASES / "queue").write_text(json.dumps({"older": older, "newer": newer}))
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: None)
+    restart(monkeypatch)
+    assert book.jobs == {"older": {**older, "players": "any"}, "newer": newer}
 
 
 @pytest.mark.parametrize(

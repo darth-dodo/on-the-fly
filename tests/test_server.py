@@ -1485,6 +1485,35 @@ def test_a_private_case_is_listed_once_published_and_no_longer_after_undo(ask, c
     assert [f.name for f in server.CASES.iterdir()] == [file.name]  # nothing left behind
 
 
+def test_the_order_of_plays_names_only_public_cases_and_no_numbers(ask, case):
+    def order():
+        code, body, _ = ask("/api/most-played")
+        assert code == 200
+        return json.loads(body)
+
+    def start(case_id, times):
+        for _ in range(times):
+            records.play(server.CASES, case_id, "started")
+
+    assert order() == []
+    assert not (server.CASES / "attempts.db").exists()  # looking must not create it
+
+    public = {**ORDER, "who": "public"}
+    old, new, hidden, unplayed = (saved(case, made=at, order=public)[0] for at in (1, 2, 3, 4))
+    private, gone = saved(case)[0], str(uuid.uuid4())
+    hide.main([hidden], server.CASES)
+    for case_id, times in ((private, 9), (hidden, 8), (gone, 7)):
+        start(case_id, times)
+    assert order() == []
+    for case_id, times in ((old, 2), (new, 2), ("london", 2), ("lisbon", 3)):
+        start(case_id, times)
+    records.play(server.CASES, unplayed, "opened")  # looking at a case is no play
+    assert order() == ["lisbon", new, old, "london"]  # as many plays: the newest first
+
+    (server.CASES / "attempts.db").write_bytes(b"damaged" * 1000)
+    assert order() == []
+
+
 def test_what_cannot_be_published_stays_as_it_was(case):
     draft, _ = saved(case, "draft-")
     hidden, _ = saved(case)
@@ -2118,7 +2147,9 @@ def test_without_a_secret_there_are_no_limits_for_a_visitor(ask, monkeypatch):
     assert limits.windows == {}
 
 
-def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(ask, clock):
+def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(
+    ask, clock, monkeypatch
+):
     play = {"case": "london", "what": "opened"}
     kinds = {
         "play": (lambda: ask("/api/play", play, through_the_worker())),
@@ -2128,9 +2159,11 @@ def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(ask,
     assert limits.LIMITS == {
         "order": (5, 86400),
         "play": (60, 60),
-        "api": (120, 60),
-        "page": (600, 60),
+        "api": (600, 60),
+        "page": (3000, 60),
     }
+    for kind, most in (("play", 6), ("api", 12), ("page", 20)):  # the same rule, in less time
+        monkeypatch.setitem(limits.LIMITS, kind, (most, 60))
     for kind, send in kinds.items():
         assert [send()[0] for _ in range(limits.LIMITS[kind][0])].count(429) == 0
         status, body, headers = send()
@@ -2184,7 +2217,18 @@ def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeyp
         assert trace.encode() not in everything
     for code in codes:
         assert code not in files
-        assert code.hex().encode() not in files
+        assert code.hex().encode() not in everything.replace(repr(limits.windows).encode(), b"")
+        assert repr(code) not in printed.out + printed.err
+
+
+def test_the_secret_comes_from_a_file_without_its_line_break(tmp_path, monkeypatch):
+    monkeypatch.delenv("WORKER_SECRET", raising=False)
+    file = tmp_path / "worker-secret"
+    assert limits.secret_in(file) == ""
+    file.write_text("from the file\n")
+    assert limits.secret_in(file) == "from the file"
+    monkeypatch.setenv("WORKER_SECRET", "from the service ")
+    assert limits.secret_in(file) == "from the service"
 
 
 def test_the_key_is_new_each_day_and_old_entries_go(clock):

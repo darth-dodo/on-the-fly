@@ -1,78 +1,227 @@
-"""Prints what On the Fly has really cost. Reads only, never writes a case.
+"""Shows what On the Fly really costs. Reads only, never writes a case and asks no AI.
 
-Run: python3 cost_check.py [attempts passed]   (cases paid for this month that are not in the live log)
+python3 cost_check.py   prints the numbers and opens them as a page
+
+Totals only. An error is told by its kind: its text could hold a key, an address or the id of a private story.
 """
 
 import json
-import re
 import subprocess
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parent / "story-stats"))
+import stats  # noqa: E402 - the page, and the way to the Sprite
 
 SPRITE = "on-the-fly"
 # https://docs.fly.io/sprites/sprites-2/overview, checked 27 December 2026
 CPU_HOUR, GB_HOUR, HOT_GIB_HOUR, WRITES_1000 = 0.0385, 0.021875, 0.000683, 0.005
+PICTURES_CAP = 5  # CAP in game/make_art.py
+KINDS = {
+    "nod": "nod, writing ordered stories",
+    "other": "nod, while no story was written",
+    "check": "The second AI, testing stories",
+    "repair": "Small repairs",
+    "picture": "Pictures",
+    "unknown": "On the bill, but not in our records",
+}
 
 
 def fly(*args):
-    done = subprocess.run(
-        ["fly", "sprites", *args], capture_output=True, text=True, timeout=60, check=False
-    )
-    if done.returncode:
-        sys.exit(f"fly sprites {args[0]} failed: {done.stderr.strip()[-400:]}")
-    return done.stdout
+    return subprocess.run(
+        ["fly", "sprites", *args], capture_output=True, text=True, timeout=60, check=True
+    ).stdout
 
 
 def on_sprite(command):
     return fly("exec", "-s", SPRITE, "--", "sh", "-c", command)
 
 
-env = json.loads(on_sprite("sprite-env services get http"))["service"]["process"]["env"]
-key = json.loads(on_sprite(f"curl -s -m 10 {env['OPENROUTER_BASE_URL']}/key"))["data"]
-credit = json.loads(on_sprite(f"curl -s -m 10 {env['OPENROUTER_BASE_URL']}/credits"))["data"]
-left = credit["total_credits"] - credit["total_usage"]
-pictures = float(on_sprite("cat /home/sprite/on-the-fly/game/.art/spend.json"))
-events = json.loads(on_sprite("sprite-env services logs http --lines 5000"))["events"]
-now = datetime.now(UTC)
-month = now.strftime("%Y-%m-01T00:00:00Z")
-used = json.loads(fly("usage", "-s", SPRITE, "--start", month, "--json"))["usage"][0]
-limit = json.loads(fly("spend-limit", "-s", SPRITE, "--json"))["spend_limit"]
-
-lines = [
-    e["data"].strip()
-    for e in events
-    if datetime.fromtimestamp(e["at_ms"] / 1000, UTC).strftime("%Y-%m") == now.strftime("%Y-%m")
-]
-started = sum(
-    bool(re.search(r"Z nod is researching|\+00:00 (\w{1,8} )?research$", line)) for line in lines
-)
-passed = sum(bool(re.search(r"\+00:00 (\w{1,8} )?done ", line)) for line in lines)
-
-more_started, more_passed = (int(n) for n in sys.argv[1:3]) if len(sys.argv) > 2 else (0, 0)
-ai = key["usage_monthly"]
-server = (
-    used["cpu_time_sec"] / 3600 * CPU_HOUR
-    + used["reserved_memory_byte_sec"] / 1e9 / 3600 * GB_HOUR
-    + used["hot_storage_byte_sec"] / 2**30 / 3600 * HOT_GIB_HOUR
-    + used["storage_write_requests"] / 1000 * WRITES_1000
-)
+def openrouter():
+    env = json.loads(on_sprite("sprite-env services get http"))["service"]["process"]["env"]
+    key = json.loads(on_sprite(f"curl -s -m 10 {env['OPENROUTER_BASE_URL']}/key"))["data"]
+    credit = json.loads(on_sprite(f"curl -s -m 10 {env['OPENROUTER_BASE_URL']}/credits"))["data"]
+    return {
+        "today": key["usage_daily"],
+        "month": key["usage_monthly"],
+        "limit": key["limit"],
+        "bought": credit["total_credits"],
+        "used": credit["total_usage"],
+    }
 
 
-def cap(name, spent, limit, note=""):
-    share = f"{100 * spent / limit:3.0f}% of ${limit:.2f}" if limit else "no limit"
-    print(f"{name:<26}${spent:6.2f}  {share}  {note}")
+def server(now):
+    month = now.strftime("%Y-%m-01T00:00:00Z")
+    used = json.loads(fly("usage", "-s", SPRITE, "--start", month, "--json"))["usage"][0]
+    limit = json.loads(fly("spend-limit", "-s", SPRITE, "--json"))["spend_limit"]
+    return {
+        "spent": used["cpu_time_sec"] / 3600 * CPU_HOUR
+        + used["reserved_memory_byte_sec"] / 1e9 / 3600 * GB_HOUR
+        + used["hot_storage_byte_sec"] / 2**30 / 3600 * HOT_GIB_HOUR
+        + used["storage_write_requests"] / 1000 * WRITES_1000,
+        "limit": (limit["amount_cents"] or 0) / 100,
+    }
 
 
-print(f"On the Fly, {now:%B %Y} so far (UTC)\n")
-cap("OpenRouter key, measured", ai, key["limit"], f"today ${key['usage_daily']:.2f}")
-print(f"{'OpenRouter credit left':<26}${left:6.2f}  whole account")
-cap("Pictures, all time", pictures, 5)
-cap("Fly server, estimated", server, (limit["amount_cents"] or 0) / 100)
-print(f"\nAttempts  {started} in the live log + {more_started} you added")
-print(f"Passed    {passed} in the live log + {more_passed} you added")
-started, passed = started + more_started, passed + more_passed
-if started:
-    print(f"Pass rate                  {100 * passed / started:.0f}%")
-    print(f"AI cost per attempt        ${ai / started:.2f}")
-    print(f"Credit still covers        about {max(0, left) / (ai / started):.0f} attempts")
-print(f"AI cost per playable case  {f'${ai / passed:.2f}' if passed else 'none has passed yet'}")
+def unit(windows, count):
+    """Dollars for each story ("passed") or attempt. Each part is divided by those of the time it was counted in."""
+    if not (windows[0] and windows[0][count]):  # nod is most of the cost
+        return None
+    return sum(part["cost"] / part[count] for part in windows if part and part[count])
+
+
+def with_gaps(days, bill, today):
+    """The days of this month, and what OpenRouter's bill holds on top. It tells only today and the month."""
+    days = [one for one in days if one[0][:7] == today[:7]]
+    if not bill:
+        return days
+    known = sum(cost for day, _, cost in days if day == today)
+    before = sum(cost for day, _, cost in days if day != today)
+    gaps = (("", bill["month"] - bill["today"] - before), (today, bill["today"] - known))
+    return sorted(days + [[day, "unknown", gap] for day, gap in gaps if gap > 0.005])
+
+
+def figures(sprite, bill, fly_bill, missing, now):
+    """Everything the text and the page need."""
+    sprite = sprite or dict.fromkeys(("attempts", "nod", "log", "pictures")) | {"days": []}
+    windows = (sprite["nod"], sprite["log"])
+    story, attempt = unit(windows, "passed"), unit(windows, "attempts")
+    month, log = f"since 1 {now:%B}", sprite["log"]
+    in_log = [cost for day, kind, cost in sprite["days"] if kind == "picture"]
+    drawn = sum(in_log) / log["passed"] if log and log["passed"] else None
+    days = with_gaps(sprite["days"], bill, f"{now:%Y-%m-%d}")
+    caps = []
+
+    def cap(name, money, how, each, then):
+        spent, limit = money
+        covers = max(0, limit - spent) / each if limit and each else None
+        caps.append(
+            {
+                "name": name,
+                "spent": spent,
+                "limit": limit,
+                "how": how,
+                "covers": covers,
+                "then": then,
+            }
+        )
+
+    if bill:
+        cap(
+            "OpenRouter credit",
+            (bill["used"], bill["bought"]),
+            "measured, since the account began, shared with other projects",
+            story,
+            "new stories fail",
+        )
+        cap(
+            "OpenRouter key",
+            (bill["month"], bill["limit"]),
+            f"measured, {month}",
+            story,
+            "new stories fail",
+        )
+    if fly_bill:
+        cap(
+            "Fly server",
+            (fly_bill["spent"], fly_bill["limit"]),
+            f"estimated from list prices, {month}",
+            None,
+            "the whole game is offline",
+        )
+    if sprite["pictures"] is not None:
+        cap(
+            "Pictures",
+            (sprite["pictures"], PICTURES_CAP),
+            "measured, since the first picture",
+            drawn,
+            "new stories have plain panels",
+        )
+    return {
+        "today": f"{now:%Y-%m-%d}",
+        "month": f"{now:%B %Y}",
+        "story": story,
+        "attempt": attempt,
+        "nod": sprite["nod"],
+        "log": log,
+        "attempts": sprite["attempts"],
+        "bill": bill and {"today": bill["today"], "month": bill["month"]},
+        "left": bill and bill["bought"] - bill["used"],
+        "caps": caps,
+        "first": min(
+            (c for c in caps if c["covers"] is not None), key=lambda c: c["covers"], default=None
+        ),
+        "days": days,
+        "over": max(0, sum(one[2] for one in days) - bill["month"]) if bill else 0,
+        "kinds": KINDS,
+        "missing": missing,
+    }
+
+
+def dollars(amount):
+    return "not known" if amount is None else f"${amount:.2f}"
+
+
+def text(data):
+    yield f"On the Fly, {data['month']} so far (UTC)"
+    if data["missing"]:
+        yield f"Could not be read: {', '.join(data['missing'])}"
+    yield f"\nAI cost per playable story  {dollars(data['story'])}, rejected ones included"
+    yield f"AI cost per attempt         {dollars(data['attempt'])}"
+    if nod := data["nod"]:
+        yield f"  measured since {nod['since']}: {nod['attempts']} attempts, {nod['passed']} passed"
+        if nod["attempts"] < 20:
+            yield "  a small sample, under 20 attempts"
+    if log := data["log"]:
+        yield f"  the second AI and pictures since {log['since']}: {log['attempts']} attempts, {log['passed']} passed"
+    else:
+        yield "  without the second AI and pictures"
+    if (all_ := data["attempts"]) and all_["attempts"]:
+        yield f"Pass rate                   {100 * all_['passed'] / all_['attempts']:.0f}%, {all_['passed']} of {all_['attempts']} since {all_['since']}"
+
+    yield "\nCaps"
+    for cap in data["caps"]:
+        share = (
+            f"{100 * cap['spent'] / cap['limit']:3.0f}% of ${cap['limit']:.2f}"
+            if cap["limit"]
+            else "no limit"
+        )
+        covers = (
+            "" if cap["covers"] is None else f", covers about {int(cap['covers'])} more stories"
+        )
+        yield f"  {cap['name']:<18}${cap['spent']:6.2f}  {share}{covers} ({cap['how']})"
+    yield f"  Credit left       {dollars(data['left'])}"
+    if first := data["first"]:
+        yield f"  First to run out by stories: {first['name']}. Then: {first['then']}"
+
+    for title, place in (("day", 0), ("what it was for", 1)):
+        yield f"\nAI spending this month by {title}"
+        totals: dict[str, float] = {}
+        for one in data["days"]:
+            totals[one[place]] = totals.get(one[place], 0) + one[2]
+        for name, cost in sorted(totals.items()):
+            yield f"  {KINDS.get(name, name) or 'Earlier, day not known':<37}${cost:.2f}"
+    if data["bill"]:
+        yield f"  {'OpenRouter bill, measured':<37}${data['bill']['month']:.2f}, today ${data['bill']['today']:.2f}"
+    if data["over"] > 0.05:
+        yield f"  Our records hold ${data['over']:.2f} more than the bill, which can lag behind"
+
+
+if __name__ == "__main__":
+    now, missing = datetime.now(UTC), []
+
+    def source(name, read):
+        try:
+            return read()
+        except (Exception, SystemExit) as error:
+            missing.append(f"{name} ({type(error).__name__})")
+
+    sprite = source("the records", lambda: stats.ask_the_sprite(HERE / "on_sprite.py"))
+    missing += sprite["missing"] if sprite else []
+    numbers = figures(
+        sprite, source("OpenRouter", openrouter), source("Fly", lambda: server(now)), missing, now
+    )
+    print("\n".join(text(numbers)))
+    stats.show("cost-check", stats.page(numbers, HERE / "page.html"))

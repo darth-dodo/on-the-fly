@@ -275,7 +275,7 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 
 **`cases.db`: which cases are off the site.** One table with an id and a date.
 
-- Only `hide.py` writes to it. `server.py` reads it on each request for the list, a case, its page or a job, so hiding works at once.
+- Only `hide.py` and `clean.py` write to it. `clean.py` marks a case before it deletes it, and the mark stays, so a deploy cannot bring back a case that is also in the repo. `server.py` reads it on each request for the list, a case, its page or a job, so hiding works at once.
 - The case's own file is never touched, so hiding can always be undone. nod still sees the stolen objects of hidden cases, so it does not repeat them.
 - No file means nothing is hidden, and the server must never create one. A deploy tries the new version in a folder that is then copied over the live one, so an empty database made during the trial would replace the real one.
 
@@ -481,6 +481,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 ```
 
 - **Publish only your own cases.** A private one belongs to the player who ordered it. The `publish-case` skill checks a case first: rules, facts, pictures and a full play.
+- **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that. It refuses a case nod is still writing. In the records stay the choices, result, cost, plays and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
 - After `--undo`, whoever has the address can still open the case. One that is also in the repo becomes public again with the next deploy.
 - To have a case in the offline game too, add its file to `game/cases/` in the repo with `"who": "public"`.
 - The `cost-check` skill shows what has been spent and which limit is closest.
@@ -513,6 +514,7 @@ Files without a folder are in `game/`.
 | Where do travel times come from? | `server.py`: `balance_hours` |
 | How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
 | How is a case hidden or made public? | `hide.py`, `publish.py`. `server.py`: `listed` |
+| How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `server.py`: `deleted` |
 | Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
 | What does nod "say" on the story page? | `voice.py`: `LINES` |
 | Where are time, cost and plays recorded? | `records.py`. `scripts/nod_gateway.py`: `note` |

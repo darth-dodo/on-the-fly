@@ -292,6 +292,23 @@ test("the ending leads to the next case, and leaves out private and solved ones"
   await expect(heading).toHaveText("All mysteries");
 });
 
+for (const [twist, shown] of [[undefined, 1], ["classic", 1], ["liar", 0], ["late", 0]]) {
+  test(`the tip to skip witnesses is ${shown ? "shown" : "left out"} with the twist ${twist ?? "none"}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#london");
+    await page.getByRole("button", { name: "Take the case" }).waitFor();
+    await page.evaluate(([title, value]) => { globalThis.CASES.find((one) => one.title === title).twist = value; }, [TITLE, twist]);
+    await page.getByRole("button", { name: "Take the case" }).click();
+    const tip = page.getByText("Sure already?");
+    await page.locator(".witness button", { hasText: "Knows the way" }).first().click();
+    await expect(page.locator(".asked")).toHaveCount(1);
+    await expect(tip).toHaveCount(0); // nothing is known about the thief yet
+    await page.locator(".witness button", { hasText: "Saw the thief" }).click();
+    await expect(page.locator(".asked")).toHaveCount(2);
+    await expect(tip).toHaveCount(shown);
+  });
+}
+
 test("a late player misses the buyer and still wins", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#london");
@@ -303,14 +320,16 @@ test("a late player misses the buyer and still wins", async ({ page }) => {
   for (const [index, city] of cities.entries()) {
     const cards = page.locator(".witness");
     for (const [i, witness] of city.witnesses.entries()) {
-      await expect(cards.nth(i).locator("small")).toHaveText(witness.kind === "person" ? "Saw the thief" : "Knows the way");
+      await expect(cards.nth(i).locator("small")).toHaveText(witness.kind === "person" ? "Saw the thief"
+        : index === cities.length - 1 ? "Local gossip" : "Knows the way");
       warned += await cards.nth(i).getByText("Misses the buyer").count();
       await cards.nth(i).getByRole("button").click();
     }
     if (index < cities.length - 1) await page.locator(".board li button", { hasText: cities[index + 1].name }).click();
   }
   expect(warned).toBe(1); // only the question that crosses the line
-  await expect(page.locator(".clock .left")).toHaveText("The buyer is gone");
+  await expect(page.locator(".clock .left")).toHaveText(/^\d+ hours left, buyer gone$/);
+  await expect(page.locator("#live")).toContainText(/The buyer is gone, but you still have \d+ hours to catch the thief\./);
   const { name } = suspects.find((one) => one.id === thief);
   await page.getByRole("button", { name: "Make the arrest" }).click();
   await page.getByRole("radio", { name }).check();

@@ -324,7 +324,7 @@ Look at what is missing here: the server. An arrest is possible only in the fift
 ```mermaid
 stateDiagram-v2
     state "Home page or all mysteries: pick a case" as home
-    state "Briefing: theft, deadline, rules" as title
+    state "Briefing: theft, meeting, deadline, rules" as title
     state "City: witnesses, routes, notebook" as city
     state "Travel" as travel
     state "Wrong turn" as wrong

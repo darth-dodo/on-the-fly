@@ -176,10 +176,17 @@ test("a rank needs a solved case, then the buyer, then no wrong turn and the lia
   for (const status of ["playing", "wrongWarrant", "timeout"]) assert.equal(G.rank(c, won({ status })), 0);
 });
 
+const builtIn = ["case.js", "case-2.js"].map((file) => {
+  const page = vm.createContext({});
+  vm.runInContext(readFileSync(new URL("../game/" + file, import.meta.url), "utf8"), page);
+  return page.CASE;
+});
 const made = readdirSync(new URL("../game/cases/", import.meta.url)).filter((name) => /^[^.].*\.json$/.test(name) && !name.startsWith("draft-"));
-for (const name of made) {
-  test("the buyer can be beaten, but not after asking everyone: " + name, () => {
-    const c = JSON.parse(readFileSync(new URL("../game/cases/" + name, import.meta.url), "utf8"));
+const everyCase = [...builtIn,
+  ...made.map((name) => JSON.parse(readFileSync(new URL("../game/cases/" + name, import.meta.url), "utf8")))];
+assert.equal(everyCase.length, made.length + 2);
+for (const c of everyCase) {
+  test("the buyer can be beaten, but not after asking everyone: " + c.title, () => {
     const play = (clues) => c.cities.reduce((s, city, i) => {
       let left = clues;
       city.witnesses.forEach((w, j) => { if (w.kind === "person" || left-- > 0) s = G.ask(c, s, j); });

@@ -489,7 +489,7 @@
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
-            el("li", {}, el("b", {}, "Ask around"), "Some witnesses know the way, some saw the thief. Every question costs time, and there is not enough for all of them."),
+            el("li", {}, el("b", {}, "Ask around"), "Some witnesses know the way, some saw the thief. Every question costs time. Ask them all and you miss the buyer."),
             el("li", {}, el("b", {}, "Follow the trail"), C.words?.pick || "Pick the right flight. A wrong turn costs you the trip there and back."),
             el("li", {}, el("b", {}, "Name the thief"), "Name your suspect on the warrant before you make the arrest.")))));
   }
@@ -509,8 +509,8 @@
     return el("header", { class: "clock" + (urgent ? " urgent" : "") },
       el("p", { class: "now" }, clockText(C, state.hours)),
       el("p", { class: "left" },
-        late && !urgent ? el("strong", {}, "The buyer is gone") : [el("strong", {}, hoursText(late ? left : meeting(C) - state.hours)), " ",
-          el("span", {}, late ? "until the trail is cold" : "to the buyer")]),
+        el("strong", {}, hoursText(late ? left : meeting(C) - state.hours)), " ",
+        el("span", {}, late ? "left, buyer gone" : "to the buyer")),
       el("div", { class: "bar", "aria-hidden": "true" },
         el("div", { class: "track" },
           el("i", { class: "used", style: "width:" + percent(state.hours) }),
@@ -534,7 +534,7 @@
         : !isLate(C, state) && state.hours + hours > meeting(C) && el("em", {}, " Misses the buyer"));
   }
 
-  const buyerText = () => isLate(C, state) ? "The buyer is gone, but you can still catch the thief."
+  const buyerText = () => isLate(C, state) ? "The buyer is gone, but you still have " + hoursText(hoursLeft(C, state)) + " to catch the thief."
     : hoursText(meeting(C) - state.hours) + " to the buyer.";
 
   function trailList() {
@@ -563,7 +563,7 @@
     }
     return el("li", { class: "witness" },
       el("button", { ...costPreview(witness.hours), onclick: () => onAsk(index) },
-        el("span", {}, el("small", {}, witness.kind === "person" ? "Saw the thief" : "Knows the way"), el("b", {}, witness.role)),
+        el("span", {}, el("small", {}, witness.kind === "person" ? "Saw the thief" : canArrest(C, state) ? "Local gossip" : "Knows the way"), el("b", {}, witness.role)),
         costLabel(witness.hours)));
   }
 
@@ -611,6 +611,9 @@
             el("p", {}, "Warrant: ", el("b", {}, chosen ? chosen.name : "no name yet")),
             el("button", { id: "open-files", onclick: () => openFiles("open-files") },
               chosen ? "Change suspect" : "Suspect files")),
+          // Bad advice with a twist: a liar is found by asking all of them, and a late answer comes at the last stop.
+          !last && !isLate(C, state) && !["liar", "late"].includes(C.twist) && heard(C, state).length > 0 &&
+            el("p", { class: "tip" }, "Sure already? Skip those who saw the thief and save the hours."),
           el("h2", {}, "Notebook"),
           noteList())));
   }

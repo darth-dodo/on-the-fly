@@ -1,5 +1,6 @@
 """Lets nod's server container use the Sprite's OpenRouter connector, which only the Sprite itself can reach.
-It also notes what each call cost, in numbers only, for game/records.py.
+It also asks Claude to cache what nod sends again and again, and notes what each call cost, in numbers only,
+for game/records.py.
 
 Run on the Sprite: CONNECTOR_URL=<gateway_base_url> python3 nod_gateway.py
 """
@@ -39,6 +40,38 @@ DROP = {
 
 GAME = Path(__file__).resolve().parents[1] / "game"
 CASE = re.compile(r"case-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.json")
+
+
+def mark(message):
+    """Ends a cached part at the last text of a message. Says whether there was one."""
+    content = message.get("content")
+    if content and isinstance(content, str):
+        content = message["content"] = [{"type": "text", "text": content}]
+    for block in reversed(content or []):
+        if block.get("text"):  # Claude refuses a mark on an empty text
+            block["cache_control"] = {"type": "ephemeral"}
+            return True
+    return False
+
+
+def cached(body):
+    """Claude reads text it has just seen for a tenth of the price, but only up to a mark. nod's library sets the
+    same three marks when it talks to OpenRouter itself. It does not know that this bridge leads there."""
+    try:
+        if b'"cache_control"' in body:
+            return body
+        sent = json.loads(body)
+        if not sent["model"].startswith("anthropic/"):
+            return body
+        rules = [one for one in sent["messages"] if one["role"] == "system"]
+        talk = [one for one in sent["messages"] if one["role"] != "system"]
+        any(map(mark, rules))  # stops at the first one with a text
+        any(map(mark, reversed(talk)))
+        if tools := sent.get("tools"):
+            tools[-1]["cache_control"] = {"type": "ephemeral"}
+        return json.dumps(sent).encode()
+    except Exception:  # a call without marks only costs more
+        return body
 
 
 def usage_in(end):
@@ -109,13 +142,14 @@ class Gateway(BaseHTTPRequestHandler):
             body = self.body()
         except ValueError:
             return self.refuse(400)
+        asked = cached(body)
         headers = {k: v for k, v in self.headers.items() if k.lower() not in DROP}
         # Models can think for minutes before the first byte.
         upstream = http.client.HTTPConnection(CONNECTOR.hostname, CONNECTOR.port or 80, timeout=600)
         started = False
         since, status, end = time.monotonic(), 502, b""
         try:
-            upstream.request(self.command, CONNECTOR.path + self.path, body or None, headers)
+            upstream.request(self.command, CONNECTOR.path + self.path, asked or None, headers)
             reply = upstream.getresponse()
             started, status = True, reply.status
             self.send_response(reply.status)

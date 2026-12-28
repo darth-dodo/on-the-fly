@@ -77,7 +77,7 @@ flowchart TB
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - It keeps nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
 - **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
-- **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
+- **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers. It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money. It also marks what Claude should cache: the tools, the instructions and the latest message. Text read from the cache costs a tenth. nod's library sets these marks only when it knows that it talks to OpenRouter, and behind the bridge it does not.
 - **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite that `server.py` can read.
 
 nod never runs game code, and the server never runs anything nod wrote.
@@ -355,7 +355,7 @@ Playing uses no AI. Its only cost is the time the server is awake. These are the
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, 5 or 6 a case |
 
-- **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case.
+- **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case, and `records.py` prints how much came from the cache and how many calls were long. From 100,000 tokens on, a call to Haiku 5.5 costs five times as much per token.
 - **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. Of those 12 attempts, 2 passed. Of the first 12 in `attempts.db`, up to 28 December 2026, 5 passed. Both are small samples.
 
 These limits hold the spending back:

@@ -111,13 +111,17 @@ def call(cases, mentioned, answer, usage):
 
 
 def spent(db, attempt):
-    """An answer without a token count broke off, so it counts as failed."""
-    calls, failed, tokens, cost = db.execute(
+    """An answer without a token count broke off, so it counts as failed.
+    A long call has 100,000 tokens or more: from there Haiku 5.5 costs five times as much."""
+    calls, failed, tokens, cached, long, cost = db.execute(
         "SELECT COUNT(*), COUNT(*) FILTER (WHERE status != 200 OR sent IS NULL), "
-        "COALESCE(SUM(sent + written), 0), COALESCE(SUM(cost), 0) FROM calls WHERE attempt IS ?",
+        "COALESCE(SUM(sent + written), 0), COALESCE(100.0 * SUM(cached) / SUM(sent), 0), "
+        "COUNT(*) FILTER (WHERE sent >= 100000), COALESCE(SUM(cost), 0) FROM calls WHERE attempt IS ?",
         (attempt,),
     ).fetchone()
-    return calls and f"{calls} AI calls, {failed} failed, {tokens:,} tokens, ${cost:.2f}"
+    return calls and (
+        f"{calls} AI calls, {failed} failed, {tokens:,} tokens, {cached:.0f}% cached, {long} long, ${cost:.2f}"
+    )
 
 
 def step(cases, case_id, kind, what):

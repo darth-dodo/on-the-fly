@@ -7,6 +7,27 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.4.0] The Red-Eye - 2026-12-28
+
+Name the witness who lied, earn a rank for each case, and look out of the window on the way.
+
+### Added
+- In a case with a liar, the game asks "Who lied to you?" when you make the arrest. The ending shows the lie crossed out (#84)
+- A rank for each solved case, from detective to chief inspector. Your browser remembers the best one, and "All mysteries" shows what you have solved (#85)
+- nod has six remarks for every longer stage in each mood, and changes them every 20 seconds while you wait (#69)
+
+### Changed
+- A trip between two places fills the page with a picture, above the clouds or in a taxi, by day or by night (#87)
+
+### Fixed
+- New pictures show the real place, not one that looks like it (#83)
+- The clock and the music no longer give away a wrong turn during the trip (#87)
+
+### Internal
+- `publish.py` puts a finished private case on the site with one command, and `--undo` takes it back (#72)
+- How often each case is started, solved and lost is counted, with nothing about the player (#73)
+- Character sheets of nod and all 20 suspects, and a script that draws new pictures from them (#68)
+
 ## [0.3.0] The Usual Suspects - 2026-12-27
 
 New cases have a twist, and 20 suspects to choose from. Now and then a witness lies.
@@ -99,7 +120,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darth-dodo/on-the-fly/releases/tag/v0.1.0

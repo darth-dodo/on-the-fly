@@ -142,6 +142,24 @@ test("the player can accuse only a witness who told them about the thief", () =>
   assert.equal(verdict(at(), null), "You never questioned the liar.");
 });
 
+test("a rank needs a solved case, then an unasked witness, then no wrong turn and the liar", () => {
+  const witness = (more) => ({ role: "r", says: "s", hours: 1, kind: "person", ...more });
+  const c = { ...C, cities: C.cities.map((city, i) => ({ ...city, witnesses: [witness(), witness(i === 0 && { lie: "black" })] })) };
+  const every = c.cities.flatMap((city) => [city.id + ":0", city.id + ":1"]);
+  const won = (more) => ({ ...G.newGame(c), status: "won", asked: every.slice(1), ...more });
+  const name = (one, s) => G.RANKS[G.rank(one, s)];
+  assert.equal(name(c, won({ asked: every })), "Detective");
+  assert.equal(name(c, won({ tried: ["a:x"] })), "Sharp detective");
+  assert.equal(name(c, won()), "Chief inspector");
+  const liar = { ...c, twist: "liar" };
+  assert.equal(name(liar, won()), "Sharp detective");
+  assert.equal(name(liar, won({ accused: every[2] })), "Sharp detective");
+  assert.equal(name(liar, won({ accused: every[1] })), "Chief inspector");
+  assert.match(G.rankHint(liar, won()), /liar/);
+  assert.doesNotMatch(G.rankHint(c, won({ tried: ["a:x"] })), /liar/);
+  for (const status of ["playing", "wrongWarrant", "timeout"]) assert.equal(G.rank(c, won({ status })), 0);
+});
+
 test("the ending explains who lied, and keeps the thief secret after a wrong arrest", () => {
   const suspects = [{ id: "x", name: "X", hair: "silver" }, { id: "y", name: "Y", hair: "black" }];
   const lie = { role: "barber", trait: "hair", lie: "black" };

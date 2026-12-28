@@ -140,6 +140,22 @@
       liar ? !s.accused && "The liar fooled you." : "You never questioned the liar."].filter(Boolean).join(" ");
   }
 
+  const RANKS = ["", "Detective", "Sharp detective", "Chief inspector"];
+
+  function rank(c, s) {
+    if (s.status !== "won") return 0;
+    if (s.asked.length === c.cities.flatMap((city) => city.witnesses).length) return 1;
+    const caught = heard(c, s).some((w) => w.lie && w.key === s.accused);
+    return s.tried.length || (c.twist === "liar" && !caught) ? 2 : 3;
+  }
+
+  // What the next rank needs. It may name no witness and no place, because the case can be played again.
+  function rankHint(c, s) {
+    return ["", "Solve it without asking every witness to become a sharp detective.",
+      "Take no wrong turn" + (c.twist === "liar" ? " and catch the liar" : "") + " to become chief inspector.",
+      "There is no higher rank."][rank(c, s)];
+  }
+
   // After a wrong arrest the thief stays a secret, so the case can be played again. Out of time, so does the liar.
   function liarText(c, status) {
     const city = c.cities.find((one) => one.witnesses.some((w) => w.lie));
@@ -153,7 +169,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, heard, accuse, liarVerdict, liarText,
+    newGame, clockText, spanText, hoursLeft, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, setWarrant, canArrest, arrest, earnedFacts, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint,
   };
 
   if (typeof document === "undefined") return;
@@ -186,7 +202,16 @@
     return;
   }
   let state;
-  const won = new Set(); // cases solved since the page was opened
+  // The best rank for each solved case. It stays in this browser, or only on this page when storage is blocked.
+  const saved = () => { try { return { ...JSON.parse(localStorage.getItem("ranks")) }; } catch { return {}; } };
+  let best = saved();
+  const rankOf = (one) => RANKS[best[keyOf(one)]];
+  function keepRank(one, got) {
+    best = { ...best, ...saved() }; // another tab may have added one
+    if (best[keyOf(one)] >= got) return;
+    best[keyOf(one)] = got;
+    try { localStorage.setItem("ranks", JSON.stringify(best)); } catch { /* not remembered */ }
+  }
 
   function el(tag, props, ...kids) {
     const node = document.createElement(tag);
@@ -303,6 +328,8 @@
     document.title = "All mysteries | On the Fly";
     const isHero = (one) => HERO.some((city) => city.id === keyOf(one));
     const chosen = CASES.filter((one) => one.order?.who !== "link");
+    best = { ...best, ...saved() };
+    const solved = chosen.filter(rankOf).length;
     const list = el("ul");
     const yours = el("section", { class: "yours" }, el("h2", {}, "Your cases"), list,
       el("p", {}, "Only this browser shows them. Anyone you send a link to can play that case."));
@@ -324,12 +351,14 @@
     show("mysteries",
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
+        solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
         yours,
         el("ul", { class: "tiles" }, chosen.sort((a, b) => isHero(b) - isHero(a)).map((one) => el("li", {},
           el("a", { href: "#" + keyOf(one) },
             picture("card-" + one.cities[0].id, ""),
             el("h2", {}, one.title),
-            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country)))))),
+            el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country),
+            rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one))))))),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },
           el("h2", {}, "Played them all? nod can write another."),
@@ -350,7 +379,7 @@
   /** Never names the thief: the friend still has to find out. */
   async function share({ currentTarget }) {
     const text = state.status === "won"
-      ? "I solved " + C.title + " with " + hoursText(hoursLeft(C, state)) + " to spare. Can you?"
+      ? "I solved " + C.title + " with " + hoursText(hoursLeft(C, state)) + " to spare. Rank: " + RANKS[rank(C, state)] + ". Can you?"
       : C.title + " got away from me. Can you do better?";
     const url = linkTo(keyOf(C));
     if (navigator.share) {
@@ -685,9 +714,9 @@
     const person = state.status !== "timeout" && suspect(state.warrant);
     const facts = earnedFacts(C, state);
     const solved = state.status === "won";
-    if (solved) won.add(keyOf(C));
+    if (solved) keepRank(C, rank(C, state));
     const at = CASES.indexOf(C);
-    const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !won.has(keyOf(one)));
+    const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !rankOf(one));
     const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "primary", onclick: () => { location.hash = next ? keyOf(next) : "mysteries"; } },
       next ? "Next case" : "All mysteries");
@@ -700,6 +729,7 @@
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),
+            solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
             liar && el("div", { class: "lie" },
               el("p", {}, el("b", {}, liarVerdict(C, state))),
               el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),

@@ -7,6 +7,7 @@ import gzip
 import hashlib
 import html
 import json
+import math
 import os
 import random
 import re
@@ -26,6 +27,7 @@ from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import limits
 import records
 from cast import CAST, PEOPLE
 from check_case import (
@@ -1300,7 +1302,7 @@ def order_of(choices):
     return {**{name: choices[name] for name in CHOICES}, "who": "link"}
 
 
-def start_case(order):
+def start_case(order, visitor=None):
     if not isinstance(order, dict) or not all(
         isinstance(order.get(name), str) and order[name] in accepted
         for name, accepted in CHOICES.items()
@@ -1317,6 +1319,11 @@ def start_case(order):
             }
         if len(with_status("running", "queued")) >= AT_ONCE + MAX_WAITING:
             return 409, {"error": "nod's queue is full. Please try again in a few minutes."}
+        if wait := limits.take("order", visitor):  # last, so only an accepted order counts
+            return 429, {
+                "error": "Five orders a day from one connection is all the ribbon in nod's typewriter can take.",
+                "again": round(limits.clock() + wait) * 1000,
+            }
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a case
         day = f"{datetime.now(UTC):%F}"
         change(case_id, id=case_id, status="queued", since=time.time(), day=day, **order)
@@ -1384,6 +1391,14 @@ WRONG_ADDRESS = {
     "other": "/mysteries",
     "link": "See all mysteries",
 }
+TOO_MANY = {
+    "title": "One moment, please",
+    "text": "Your connection asked for more in one minute than our small server hands out. Please wait a minute and try again.",
+    "go": "",
+    "button": "Try again",
+    "other": "/",
+    "link": "Go to the home page",
+}
 OUR_FAULT = {
     "title": "Something broke on our side",
     "text": "We could not open this page. Please try again in a moment. If that does not help, start again from the home page.",
@@ -1403,7 +1418,11 @@ def html_file(name):
 
 def error_page(code):
     page = html_file("error.html")
-    for slot, words in (WRONG_ADDRESS if code < 500 else OUR_FAULT).items():
+    texts = WRONG_ADDRESS if code < 500 else OUR_FAULT
+    if code == 429:
+        texts = TOO_MANY
+        page = re.sub(r"<img [^>]*>", "", page)  # it would be refused as well
+    for slot, words in texts.items():
         page = page.replace("{{" + slot + "}}", words)
     return page.encode()
 
@@ -1492,7 +1511,7 @@ class Handler(BaseHTTPRequestHandler):
             and not self.path.startswith(("/api/", "/assets/"))
         )
 
-    def reply(self, code, body, kind="application/json", location=None):
+    def reply(self, code, body, kind="application/json", location=None, wait=None):
         if code >= 400 and self.wants_page():
             try:
                 body, kind = error_page(code), TYPES[".html"]
@@ -1509,6 +1528,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         if location:
             self.send_header("Location", location)
+        if wait:
+            self.send_header("Retry-After", str(wait))
         # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
         keep = {"image/jpeg": "public, max-age=86400", TYPES[".html"]: "no-store"}
         self.send_header("Cache-Control", keep.get(kind, "no-cache"))
@@ -1520,12 +1541,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def answer(self, route):
         try:
-            route(self.path.split("?")[0])
+            url = self.path.split("?")[0]
+            if wait := self.too_many(url):
+                error = "That was a lot in one minute. Please wait a minute and try again."
+                return self.reply(429, {"error": error}, wait=wait)
+            route(url)
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             pass  # the visitor left
         except Exception:
             traceback.print_exc()
             self.reply(500, {"error": "Something went wrong."})
+
+    def too_many(self, url):
+        """The seconds to wait when this visitor asks too often. An order counts as a call here, and once more in start_case."""
+        if url == "/health":
+            return None
+        kind = "api" if url.startswith("/api/") else "page"
+        if self.command == "POST" and url == "/api/play":
+            kind = "play"
+        return limits.take(kind, limits.address_in(self.headers))
 
     def do_GET(self):
         self.answer(self.read)
@@ -1636,7 +1670,9 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             sent = None
         if url == "/api/new":
-            return self.reply(*start_case(sent))
+            code, body = start_case(sent, limits.address_in(self.headers))
+            wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
+            return self.reply(code, body, wait=wait)
         if not isinstance(sent, dict) or not known_play(sent.get("case"), sent.get("what")):
             return self.reply(400, {"error": "No such case or word."})
         record(records.play, sent["case"], sent["what"])

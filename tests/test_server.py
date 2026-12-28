@@ -22,9 +22,11 @@ from datetime import UTC, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from itertools import combinations
 from pathlib import Path
+from types import SimpleNamespace
 
 import check_case
 import hide
+import limits
 import publish
 import pytest
 import records
@@ -68,6 +70,8 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "new_plan", lambda *_: PLAN)
     monkeypatch.setattr(server, "told", {})
     monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
+    monkeypatch.setattr(limits, "SECRET", "")
+    monkeypatch.setattr(limits, "windows", {})
 
     def offline(*_args, **_kwargs):
         raise AssertionError("a test tried to use the network")
@@ -2026,6 +2030,182 @@ def test_many_clicks_at_once_never_overfill_the_queue(monkeypatch):
     for click in clicks:
         click.join()
     assert sorted(codes) == [202] * 13 + [409] * 7
+
+
+# ---------- How often one visitor may ask ----------
+
+ADDRESS = "203.0.113.7"
+
+
+def through_the_worker(address=ADDRESS, proof="the secret", **more):
+    return {limits.ADDRESS_HEADER: address, limits.SECRET_HEADER: proof, **START, **more}
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Switches the limits on, at 23:58:20 UTC today. The test moves the time."""
+    late = datetime.now(UTC).replace(hour=23, minute=58, second=20, microsecond=0)
+    now = SimpleNamespace(time=late.timestamp())
+    monkeypatch.setattr(limits, "SECRET", "the secret")
+    monkeypatch.setattr(limits, "clock", lambda: now.time)
+    monkeypatch.setattr(server, "make_case", lambda case_id, _: server.change(case_id, status="x"))
+    return now
+
+
+def test_a_sixth_order_on_one_day_is_refused_and_another_visitor_can_still_order(ask, clock):
+    codes = [ask("/api/new", ORDER, through_the_worker())[0] for _ in range(5)]
+    assert codes == [202] * 5
+    status, body, headers = ask("/api/new", ORDER, through_the_worker())
+    assert (status, headers["Retry-After"]) == (429, "100")
+    said = json.loads(body)
+    assert said["again"] == (clock.time + 100) * 1000  # midnight UTC
+    assert "Five orders a day" in said["error"]
+    assert ask("/api/new", ORDER, through_the_worker("203.0.113.8"))[0] == 202
+    clock.time += 99
+    assert ask("/api/new", ORDER, through_the_worker())[0] == 429
+    clock.time += 1
+    assert ask("/api/new", ORDER, through_the_worker())[0] == 202
+
+
+@pytest.mark.usefixtures("clock")
+def test_a_refused_order_does_not_count(ask, monkeypatch):
+    for _ in range(6):
+        assert ask("/api/new", {"place": "moon"}, through_the_worker())[0] == 400
+    for name, value, code in (
+        ("MAX_WAITING", -server.AT_ONCE, 409),
+        ("out_of_credit", lambda: True, 503),
+        ("PER_DAY", 0, 429),
+    ):
+        with monkeypatch.context() as now:
+            now.setattr(server, name, value)
+            for _ in range(6):
+                status, body, headers = ask("/api/new", ORDER, through_the_worker())
+                assert status == code
+            if code == 429:  # the limit of the whole site is still told apart
+                assert "limit of new cases" in json.loads(body)["error"]
+                assert 0 < int(headers["Retry-After"]) <= 24 * 60 * 60
+    codes = [ask("/api/new", ORDER, through_the_worker())[0] for _ in range(6)]
+    assert codes == [202] * 5 + [429]
+
+
+@pytest.mark.usefixtures("clock")
+def test_orders_at_the_same_moment_cannot_pass_the_limit(ask):
+    with ThreadPoolExecutor(10) as clicks:
+        sent = [clicks.submit(ask, "/api/new", ORDER, through_the_worker()) for _ in range(10)]
+    assert sorted(one.result()[0] for one in sent) == [202] * 5 + [429] * 5
+
+
+@pytest.mark.parametrize("secret", [None, "", "a guess", "the secret ", "\xe9"])
+@pytest.mark.usefixtures("clock")
+def test_an_invented_address_does_not_get_around_the_limit(ask, secret):
+    def order(number):
+        headers = through_the_worker(f"203.0.113.{number}", secret)
+        forged = {"X-Forwarded-For": f"203.0.113.{number}", "Fly-Client-IP": f"203.0.113.{number}"}
+        headers = {name: value for name, value in headers.items() if value is not None}
+        return ask("/api/new", ORDER, headers | forged)[0]
+
+    assert [order(number) for number in range(6)] == [202] * 5 + [429]
+    assert ask("/api/new", ORDER, through_the_worker())[0] == 202  # not their fault
+
+
+@pytest.mark.usefixtures("clock")
+def test_without_a_secret_there_are_no_limits_for_a_visitor(ask, monkeypatch):
+    monkeypatch.setattr(limits, "SECRET", "")
+    monkeypatch.setattr(limits, "LIMITS", dict.fromkeys(limits.LIMITS, (0, 60)))
+    for headers in (START, through_the_worker(), through_the_worker(proof="")):
+        assert ask("/api/new", ORDER, headers)[0] == 202
+        assert ask("/", headers=headers)[0] == 200
+    assert limits.windows == {}
+
+
+def test_every_kind_of_request_has_its_own_limit_and_the_window_opens_again(ask, clock):
+    play = {"case": "london", "what": "opened"}
+    kinds = {
+        "play": (lambda: ask("/api/play", play, through_the_worker())),
+        "api": (lambda: ask("/api/job", headers=through_the_worker())),
+        "page": (lambda: ask("/robots.txt", headers=through_the_worker())),
+    }
+    assert limits.LIMITS == {
+        "order": (5, 86400),
+        "play": (60, 60),
+        "api": (120, 60),
+        "page": (600, 60),
+    }
+    for kind, send in kinds.items():
+        assert [send()[0] for _ in range(limits.LIMITS[kind][0])].count(429) == 0
+        status, body, headers = send()
+        assert (status, headers["Retry-After"]) == (429, "40")
+        assert "again" not in json.loads(body)  # that would close the form for the day
+    assert ask("/health", headers=through_the_worker())[0] == 200
+    assert ask("/api/new", ORDER, through_the_worker())[0] == 429  # it is a call to the API too
+    assert ask("/", headers=through_the_worker("203.0.113.8"))[0] == 200
+    clock.time += 40
+    assert [send()[0] for send in kinds.values()] == [204, 200, 200]
+
+
+@pytest.mark.usefixtures("clock")
+def test_a_browser_over_the_limit_gets_a_page(ask, monkeypatch):
+    monkeypatch.setitem(limits.LIMITS, "page", (0, 60))
+    status, body, headers = ask("/lisbon", headers=through_the_worker(**BROWSER))
+    assert (status, headers["Content-Type"]) == (429, "text/html; charset=utf-8")
+    assert '<a class="cta" href="">Try again</a>' in body.decode()
+    assert "<img" not in body.decode()  # it would be refused as well
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [
+        ("2001:db8:1:2::1", "2001:db8:1:2:ffff::9", True),
+        ("2001:db8:1:2::1", "2001:db8:1:3::1", False),
+        ("::ffff:203.0.113.7", "203.0.113.7", True),
+        ("no address", "", True),
+    ],
+)
+def test_a_visitor_with_ipv6_is_a_whole_home(monkeypatch, one, other, same):
+    monkeypatch.setattr(limits, "SECRET", "the secret")
+    seen = [limits.address_in(through_the_worker(address)) for address in (one, other)]
+    assert (seen[0] == seen[1]) == same
+
+
+@pytest.mark.usefixtures("clock")
+def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeypatch):
+    for _ in range(6):
+        ask("/api/new", ORDER, through_the_worker())
+    ask("/api/play", {"case": "london", "what": "opened"}, through_the_worker())
+    monkeypatch.setattr(server, "summary", lambda: 1 / 0)
+    assert ask("/api/job", headers=through_the_worker())[0] == 500
+    codes = [code for _, seen in limits.windows.values() for code in seen]
+    assert codes
+    printed = capfd.readouterr()
+    files = b"".join(file.read_bytes() for file in tmp_path.rglob("*") if file.is_file())
+    everything = files + printed.out.encode() + printed.err.encode() + repr(limits.windows).encode()
+    assert b"ZeroDivisionError" in everything
+    for trace in (ADDRESS, "the secret"):
+        assert trace.encode() not in everything
+    for code in codes:
+        assert code not in files
+        assert code.hex().encode() not in files
+
+
+def test_the_key_is_new_each_day_and_old_entries_go(clock):
+    limits.take("page", ADDRESS)
+    limits.take("order", ADDRESS)
+    before = {kind: set(seen) for kind, (_, seen) in limits.windows.items()}
+    clock.time += 60
+    limits.take("api", "203.0.113.8")
+    assert [len(limits.windows[kind][1]) for kind in ("page", "order")] == [0, 1]
+    clock.time += 40
+    limits.take("order", ADDRESS)
+    assert before["order"].isdisjoint(limits.windows["order"][1])
+
+
+@pytest.mark.usefixtures("clock")
+def test_the_memory_has_an_end_and_a_flood_locks_nobody_out(monkeypatch):
+    monkeypatch.setattr(limits, "MOST_VISITORS", 3)
+    for number in range(20):
+        assert limits.take("order", f"203.0.113.{number}") is None
+        assert len(limits.windows["order"][1]) <= 3
+    assert limits.take("order", ADDRESS) is None
 
 
 def restart(monkeypatch):

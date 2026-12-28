@@ -929,6 +929,7 @@ TYPES = {
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None
 ONE_CASE = re.compile(rf"/api/(case|job|live)/({ID})")
 PAGES = {"/": "index.html", "/story": "story.html"}
+GAME = re.compile(r"/[a-z0-9-]+")  # a page of the game, such as /lisbon: game.js draws it
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
 )
@@ -1028,7 +1029,7 @@ class Handler(BaseHTTPRequestHandler):
                 done = {"id": case_id, "status": "done", "title": c["title"], **c.get("order", {})}
                 return self.reply(200, c if kind == "case" else done)
             return self.reply(404, {"error": "Not found"})
-        name = PAGES.get(url, url[1:])
+        name = PAGES.get(url) or ("index.html" if GAME.fullmatch(url) else url[1:])
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():

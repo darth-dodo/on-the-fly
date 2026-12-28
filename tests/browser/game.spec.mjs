@@ -89,7 +89,7 @@ test("a built-in case can be played from start to finish", async ({ page, counte
 });
 
 test("an arrest of the wrong suspect is counted as one", async ({ page, counted }) => {
-  await page.goto("/#london");
+  await page.goto("/london");
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -112,7 +112,7 @@ test("an arrest of the wrong suspect is counted as one", async ({ page, counted 
 base("the game does not wait for the counter, or mind when it fails", async ({ page }) => {
   let asked = 0;
   await page.route("**/api/play", (route) => { asked++; return route.abort(); });
-  await page.goto("/#london");
+  await page.goto("/london");
   await page.getByRole("button", { name: "Take the case" }).click();
   await page.locator(".witness button").first().click();
   await expect(page.locator(".asked blockquote")).toBeVisible();
@@ -121,6 +121,11 @@ base("the game does not wait for the counter, or mind when it fails", async ({ p
 
 test("the offline game can be played from start to finish", async ({ page, counted }) => {
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
+  await page.getByRole("link", { name: "How it works" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How it works");
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
+  await page.getByRole("link", { name: "On the Fly" }).click();
   await playToTheEnd(page);
   expect(counted).toEqual([]); // nobody to tell
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
@@ -182,7 +187,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await expect(page.locator("#stages li")).toHaveText([/Done/, /Check the clues: Fixing/, /Waiting/, /Waiting/]);
 
   job = ready;
-  await expect(page.getByRole("link", { name: "Take the case" })).toHaveAttribute("href", "./?case=1");
+  await expect(page.getByRole("link", { name: "Take the case" })).toHaveAttribute("href", "1");
   await expect(page.getByRole("heading", { level: 1, name: "Your case is ready" })).toBeFocused();
   await expect(page.locator("#result")).toHaveText("A test case passed every check.");
   await expect(page.locator("#live")).toBeHidden();
@@ -214,7 +219,7 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   }, Object.keys(jobs));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
-  await page.goto("/#mysteries");
+  await page.goto("/mysteries");
   const rows = page.locator(".yours li");
   await expect(rows).toHaveText([/No answer/, /Being written/, /A private case/, /Could not be written/]);
   down = "";
@@ -242,7 +247,7 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   await expect(page.getByRole("heading", { level: 1, name: "Another private case" })).toBeVisible();
 
   const other = await (await browser.newContext({ baseURL })).newPage();
-  await other.goto("/#mysteries");
+  await other.goto("/mysteries");
   await expect(other.locator(".tiles li").first()).toBeVisible();
   await expect(other.getByText("Your cases")).toBeHidden();
   await other.context().close();
@@ -266,7 +271,7 @@ async function arrest(page, title, rightOne = true) {
 
 test("the ending leads to the next case, and leaves out private and solved ones", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // no flights to skip
-  await page.goto("/#london");
+  await page.goto("/london");
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText(TITLE);
   // Three cases are left: this one, a private one and one more.
@@ -295,7 +300,7 @@ test("the ending leads to the next case, and leaves out private and solved ones"
 for (const [twist, shown] of [[undefined, 1], ["classic", 1], ["liar", 0], ["late", 0]]) {
   test(`the tip to skip witnesses is ${shown ? "shown" : "left out"} with the twist ${twist ?? "none"}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#london");
+    await page.goto("/london");
     await page.getByRole("button", { name: "Take the case" }).waitFor();
     await page.evaluate(([title, value]) => { globalThis.CASES.find((one) => one.title === title).twist = value; }, [TITLE, twist]);
     await page.getByRole("button", { name: "Take the case" }).click();
@@ -309,9 +314,26 @@ for (const [twist, shown] of [[undefined, 1], ["classic", 1], ["liar", 0], ["lat
   });
 }
 
+test("how it works has its own page, and the home page does not load its pictures", async ({ page }) => {
+  const asked = [];
+  page.on("request", (request) => asked.push(request.url()));
+  const pictures = () => asked.filter((url) => url.includes("/how-")).length;
+  await page.goto("/");
+  await expect(page.locator(".cta").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(pictures()).toBe(0);
+  await page.getByRole("link", { name: "How it works" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "How it works" })).toBeFocused();
+  await expect(page).toHaveTitle("How it works | On the Fly");
+  await expect(page.getByRole("heading", { level: 2, name: "Another AI tests it" })).toBeVisible();
+  await expect.poll(pictures).toBeGreaterThan(0);
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
 test("a late player misses the buyer and still wins", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#london");
+  await page.goto("/london");
   const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
   await expect(page.locator(".deadline")).toContainText("The thief meets a buyer on ");
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -343,7 +365,7 @@ test("a late player misses the buyer and still wins", async ({ page }) => {
 test("the best rank of a solved case stays after a reload", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const ranks = () => page.evaluate(() => JSON.parse(globalThis.localStorage.getItem("ranks")));
-  await page.goto("/#london");
+  await page.goto("/london");
   await arrest(page, TITLE, false);
   await expect(page.locator(".rank")).toHaveCount(0);
   expect(await ranks()).toBeNull();
@@ -367,7 +389,7 @@ test("the best rank of a solved case stays after a reload", async ({ page }) => 
   await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, take no wrong turn. Again before the buyer comes.");
   expect(await ranks()).toEqual({ london: 3 });
 
-  await page.goto("/#mysteries");
+  await page.goto("/mysteries");
   await page.reload();
   await expect(page.locator("h1 + .solved")).toBeVisible();
   const cases = await page.locator(".tiles li").count();
@@ -383,7 +405,7 @@ for (const [what, broken] of [["blocked", null], ["damaged", "not json"], ["odd"
       if (text) globalThis.localStorage.setItem("ranks", text);
       else Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } });
     }, broken);
-    await page.goto("/#london");
+    await page.goto("/london");
     await arrest(page, TITLE);
     await expect(page.locator(".rank b")).toHaveText("Chief inspector");
     await page.evaluate(() => { globalThis.location.hash = "mysteries"; });
@@ -398,10 +420,10 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
     Object.defineProperty(navigator, "share", { value: undefined, writable: true });
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { globalThis.sent = text; } } });
   });
-  await page.goto("/#" + HARMONIUM);
+  await page.goto("/" + HARMONIUM);
   const title = "The Lamplight Harmonium";
   const share = page.getByRole("button", { name: "Share" });
-  const link = `${baseURL}/?case=${HARMONIUM}`;
+  const link = `${baseURL}/${HARMONIUM}`;
 
   const thief = await arrest(page, title);
   await share.click();
@@ -449,7 +471,7 @@ test("a case ordered on the story page is listed after going back", async ({ pag
   const id = "00000000-0000-4000-8000-000000000001";
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "running", place: "mumbai" } }));
   await page.clock.install();
-  await page.goto("/#mysteries");
+  await page.goto("/mysteries");
   await expect(page.getByRole("heading", { name: "All mysteries" })).toBeVisible();
   // What the browser does when it shows a page from memory. Playwright switches the real thing off.
   await page.evaluate((one) => {
@@ -514,7 +536,7 @@ test("a ready case has a button that copies its link", async ({ page }) => {
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   await expect(page.locator("#copied")).toHaveText("Link copied"); // read out
-  const link = new URL("/?case=1", page.url()).href;
+  const link = new URL("/1", page.url()).href;
   expect(await page.evaluate(() => globalThis.copied)).toBe(link);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 
@@ -610,6 +632,13 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
 
+  // It holds still in a hidden tab.
+  const hide = (hidden) => page.evaluate((value) => Object.defineProperty(globalThis.document, "hidden", { value, configurable: true }), hidden);
+  await hide(true);
+  await page.clock.runFor(9000);
+  await expect(play(page)).toHaveText("Play the Mumbai case");
+  await hide(false);
+
   // It holds still for someone about to press the button.
   await play(page).focus();
   await page.clock.runFor(9000);
@@ -644,11 +673,11 @@ const READY = { status: "done", title: "The Moonlit Accordion" };
 const bar = (page) => page.getByRole("region", { name: "News about your case" });
 const chosen = (page) => page.evaluate(() => Object.fromEntries(new globalThis.FormData(globalThis.document.querySelector("#order"))));
 
-test("a case that gets ready is announced on the home page until it is closed", async ({ page }) => {
+test("a case that gets ready is announced on how it works until it is closed", async ({ page }) => {
   const job = await orderedCase(page, "running");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(play(page)).toBeVisible();
+  await page.goto("/how"); // a long page, so it can show that the text does not jump
+  await expect(page.getByRole("heading", { level: 1, name: "How it works" })).toBeVisible();
   await expect(bar(page)).toBeHidden();
   await page.locator(".tiles li").first().evaluate((node) => node.scrollIntoView());
   const spot = () => page.locator(".tiles li").first().evaluate((node) => Math.round(node.getBoundingClientRect().top));
@@ -722,17 +751,17 @@ test("a case that got ready while the player was away is announced until it is o
   await expect(play(page)).toBeVisible();
   Object.assign(job, READY);
   await page.goto("/health"); // away. A reload right after a change of page breaks WebKit now and then
-  await page.goto("/#mysteries");
+  await page.goto("/mysteries");
   await expect(page.locator(".yours li")).toContainText("Ready");
   await expect(page.locator("#live")).toHaveText("Your case is ready: The Moonlit Accordion");
   await expect(bar(page)).toBeHidden(); // the list says it already
-  await page.goto("/#home");
+  await page.getByRole("link", { name: "On the Fly" }).click();
   await bar(page).getByRole("link", { name: "Play" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "The Moonlit Accordion" })).toBeVisible();
   await expect(bar(page)).toBeHidden();
   await page.goto("/health");
-  await page.goto("/#home");
+  await page.goto("/");
   await expect(play(page)).toBeVisible();
   await expect(bar(page)).toBeHidden();
 });
@@ -750,7 +779,7 @@ test("a case that was finished before is not announced, and nothing more is aske
 
 test("the news waits for the end of a chase", async ({ page, counted }) => {
   const job = await orderedCase(page, "running");
-  await page.goto("/#lisbon");
+  await page.goto("/lisbon");
   await page.getByRole("button", { name: "Take the case" }).click();
   Object.assign(job, READY);
   await page.clock.runFor(6000);
@@ -795,7 +824,7 @@ test("a failed case can be tried again with the same choices", async ({ page }) 
   expect(await chosen(page)).toEqual(CHOICES);
   await expect(send(page)).toBeEnabled(); // nothing was ordered: that would fail this test
 
-  await page.goto("/#mysteries");
+  await page.goto("/mysteries");
   await page.locator(".yours").getByRole("link", { name: "Try again" }).click();
   await expect(page.getByRole("radio", { name: "Noir" })).toBeChecked();
   expect(await chosen(page)).toEqual(CHOICES);
@@ -852,15 +881,53 @@ test("a link to a case opens it, and one to a case that is gone opens the home p
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Lamplight Harmonium");
   await page.getByRole("link", { name: "On the Fly" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
-  await page.goto("/#nothing-here");
+  await page.goto("/nothing-here");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+test("each page has a normal address: links, Back, reload and old links", async ({ page, context }) => {
+  const heading = page.getByRole("heading", { level: 1 });
+  let loads = 0;
+  page.on("domcontentloaded", () => { loads += 1; });
+  await page.goto("/");
+  await page.getByRole("link", { name: "How it works" }).click();
+  await expect(page).toHaveURL("/how");
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await expect(page).toHaveURL("/mysteries");
+  await expect(heading).toHaveText("All mysteries");
+  expect(await page.locator("a[href*='#']").count()).toBe(0);
+  await page.locator(".tiles a", { hasText: "The Case of the Silent Nightingale" }).click();
+  await expect(page).toHaveURL("/lisbon");
+  await expect(heading).toHaveText("The Case of the Silent Nightingale");
+  await page.goBack();
+  await expect(heading).toHaveText("All mysteries");
+  await page.goBack();
+  await expect(heading).toHaveText("How it works");
+  await page.goForward();
+  await expect(heading).toHaveText("All mysteries");
+  expect(loads).toBe(1); // the music would stop otherwise
+  await page.reload();
+  await expect(heading).toHaveText("All mysteries");
+
+  const [tab] = await Promise.all([context.waitForEvent("page"), page.locator(".tiles a").first().click({ modifiers: ["ControlOrMeta"] })]);
+  await expect(tab.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await tab.close();
+  await expect(page).toHaveURL("/mysteries");
+
+  for (const [old, now, title] of [["/#lisbon", "/lisbon", "The Case of the Silent Nightingale"], ["/#mysteries", "/mysteries", "All mysteries"],
+    ["/#home", "/", /You catch the thief/], ["/?case=" + HARMONIUM, "/" + HARMONIUM, "The Lamplight Harmonium"], ["/#//example.com", "/#//example.com", /You catch the thief/]]) {
+    await page.goto("/health");
+    await page.goto(old);
+    await expect(heading).toHaveText(title);
+    await expect(page).toHaveURL(now);
+  }
 });
 
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   // Fonts differ between devices, so leave room for a wide one.
   await page.addInitScript(() => globalThis.addEventListener("DOMContentLoaded", () => globalThis.document.documentElement.style.setProperty("--poster", "Verdana, 'DejaVu Sans', sans-serif")));
-  for (const address of ["/#home", "/#mysteries"]) {
+  for (const address of ["/", "/mysteries"]) {
     await page.goto(address);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(360);
@@ -870,13 +937,13 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
   }
   await expect(page.locator(".tiles li h2").first()).toHaveText("The Case of the Silent Nightingale"); // home page cases first
   await expect(page.locator(".tiles li h2").last()).not.toHaveText("The Velvet Metronome");
-  await page.goto("/#home");
+  await page.goto("/");
   await expect(play(page)).toBeInViewport();
 });
 
-test("the home page shows a real rejected case, and it fits a phone", async ({ page }) => {
+test("how it works shows a real rejected case, and it fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/how");
   const section = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "A case that was thrown away" }) });
   await expect(section).toBeVisible();
   await expect(section.getByRole("heading", { level: 3 })).toHaveText(["nod writes a clue", "The other AI objects", "nod repairs it", "The case still fails"]);
@@ -898,7 +965,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
         found.startHour = hour;
         return { flights: found.cities[0].flights, next: found.cities[1].id };
       }, [id, startHour]);
-      await page.goto("/#" + id);
+      await page.goto("/#" + id); // the same page, so the change above stays
       await page.getByRole("button", { name: "Take the case" }).click();
       await page.locator(".board li button", { hasText: flights.find((one) => (one.to === next) === right).name }).click();
       await expect.poll(() => shown.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
@@ -936,7 +1003,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
 
 test("leaving during a flight ends the chase", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/#lisbon");
+  await page.goto("/lisbon");
   await page.getByRole("button", { name: "Take the case" }).click();
   await page.locator(".board li button").first().click();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
@@ -969,7 +1036,7 @@ for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "unt
     };
     const shots = async (name) => { await shot(name, 390); await shot(name, 1280); };
 
-    await page.goto("/#" + id);
+    await page.goto("/" + id);
     const take = page.getByRole("button", { name: "Take the case" });
     await expect(take).toBeVisible();
     if (twist) await expect(page.locator(".title-words")).toContainText(says);
@@ -1002,7 +1069,7 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     const shot = async (name) => {
       if (process.env.SHOTS && info.project.name === "chromium") await page.screenshot({ path: `${process.env.SHOTS}/liar-${right}-${name}.png`, fullPage: true });
     };
-    await page.goto("/#" + SEXTANT);
+    await page.goto("/" + SEXTANT);
     await page.getByRole("button", { name: "Take the case" }).click();
     const { cities, suspects, thief } = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id), SEXTANT);
     for (const [i, city] of cities.entries()) {
@@ -1063,7 +1130,7 @@ test("a new Mumbai case shows its own five suspects, each with a portrait", asyn
   };
   const drawn = (image) => expect.poll(() => image.evaluate((one) => one.naturalWidth)).toBe(600);
 
-  await page.goto("/#" + id);
+  await page.goto("/" + id);
   await page.getByRole("button", { name: "Take the case" }).click();
   for (const next of sample.cities.slice(1)) {
     await page.locator(".board li button", { hasText: next.name }).click();

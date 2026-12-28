@@ -34,6 +34,10 @@ A deploy SHALL start the new code with the new packages on a spare port, in a fo
 - **WHEN** the new version ends or does not answer on the spare port
 - **THEN** the deploy fails and nothing live has changed
 
+#### Scenario: A package that cannot be imported
+- **WHEN** the package for AI calls is installed but fails when it is imported
+- **THEN** the deploy fails before the switch, although the trial itself never loads it
+
 #### Scenario: The trial stays away from the queue
 - **WHEN** the trial runs while a case is being written
 - **THEN** nod gets no message from it, and the live queue is unchanged

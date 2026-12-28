@@ -887,6 +887,7 @@ def test_the_timeline_shows_where_the_time_went(case):
     said = "\n".join(records.report(server.CASES))
     label = f"{case['cities'][0]['id']}-{ids[0][:8]}"
     assert f"{label}  research 5.0, check 0.0  (1 searches, 1 pages)" in said
+    assert "not finished" not in said.split("Where the time went")[1]
     assert f"{ORDER['place']}-{ids[1][:8]}" in said  # no case yet, so the place that was ordered
     assert not any(case_id in said for case_id in ids)  # a whole id opens a private case
 

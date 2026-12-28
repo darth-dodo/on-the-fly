@@ -99,7 +99,7 @@ All of them are made with `game/make_art.py`, which holds the shared style and t
 | Place in a case | 3:2 | As in `game/CONTRACT.md`, with nobody in the foreground |
 | Suspect | Square | As in `game/CONTRACT.md` |
 
-The picture shown when a link is shared, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. It is a screenshot of a small page, so its words are real text in our fonts and not painted.
+A shared link to a case shows the picture of its first stop. The picture for every other link, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. It is a screenshot of a small page, so its words are real text in our fonts and not painted.
 
 In the big city pictures there is one small figure, seen from behind: long navy coat, brimmed hat, small brick red bag, long shadow falling towards us.
 

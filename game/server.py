@@ -4,6 +4,7 @@ import base64
 import fcntl
 import gzip
 import hashlib
+import html
 import json
 import os
 import random
@@ -935,9 +936,42 @@ COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exis
 ONE_CASE = re.compile(rf"/api/(case|job|live)/({ID})")
 PAGES = {"/": "index.html", "/story": "story.html"}
 GAME = re.compile(r"/[a-z0-9-]+")  # a page of the game, such as /lisbon: game.js draws it
+SITE = "https://onthefly.cc"
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|case(?:-2)?)\.js|assets/[a-z-]+\.jpg"
 )
+
+
+def shared(url):
+    """index.html, with the preview other sites show for a link to a case. Nothing past its first stop."""
+    page = (HERE / "index.html").read_text(encoding="utf-8")
+    name = url[1:]
+    c = next(
+        (
+            c
+            for c in map(load, (HERE / "case.js", HERE / "case-2.js"))
+            if c["cities"][0]["id"] == name
+        ),
+        None,
+    )
+    file = CASES / f"{name}.json"
+    if re.fullmatch(rf"{ID}|\d+", name) and file.is_file() and name not in hidden(CASES):
+        c = load(file)
+    if not c:
+        return page.encode()
+    first = c["cities"][0]
+    tags = {"title": c["title"], "description": c["briefing"], "url": SITE + url}
+    if (HERE / f"assets/city-{first['id']}.jpg").is_file():
+        tags |= {
+            "image": f"{SITE}/assets/city-{first['id']}.jpg",
+            "image:height": "806",  # as wide as share.jpg
+            "image:alt": f"A travel poster of {first['name']}",
+        }
+    for tag, text in tags.items():
+        start = f'<meta property="og:{tag}" content="'
+        before, after = page.split(start)
+        page = before + start + html.escape(text) + after[after.index('"') :]
+    return page.encode()
 
 
 def policy():
@@ -1034,7 +1068,19 @@ class Handler(BaseHTTPRequestHandler):
                 done = {"id": case_id, "status": "done", "title": c["title"], **c.get("order", {})}
                 return self.reply(200, c if kind == "case" else done)
             return self.reply(404, {"error": "Not found"})
-        name = PAGES.get(url) or ("index.html" if GAME.fullmatch(url) else url[1:])
+        if url not in PAGES and GAME.fullmatch(url):
+            try:
+                page = shared(url)
+            except (
+                OSError,
+                ValueError,
+                LookupError,
+                TypeError,
+            ) as error:  # only the preview is lost
+                log("preview:", repr(error))
+                page = (HERE / "index.html").read_bytes()
+            return self.reply(200, page, TYPES[".html"])
+        name = PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size
         if not PUBLIC.fullmatch(name) or not (HERE / name).is_file():

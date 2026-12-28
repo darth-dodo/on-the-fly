@@ -56,14 +56,14 @@ flowchart TB
     server --> records
     server -->|"brief, repairs"| nodserver
     nodserver --- others
-    others -->|"search, read"| web
     others -->|"nod saves its file"| shared
     shared -->|"server reads it"| server
     nodserver -->|"model calls"| bridge
     bridge -->|"numbers of each call"| records
-    bridge --> connector
+    bridge -->|"passed on"| connector
     server -->|"solver, pictures"| connector
     connector --> router
+    nodserver -->|"search, read"| web
     classDef public fill:#ffe0b3,stroke:#a85b00,color:#102a43
     class server public
     classDef docker fill:#d9f2ee,stroke:#1f7a6d,color:#102a43
@@ -273,7 +273,7 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 
 **`cases.db`: which cases are off the site.** One table with an id and a date.
 
-- Only `hide.py` writes to it. `server.py` reads it on each request for the list, a case or a job, so hiding works at once.
+- Only `hide.py` writes to it. `server.py` reads it on each request for the list, a case, its page or a job, so hiding works at once.
 - The case's own file is never touched, so hiding can always be undone. nod still sees hidden cases in its list of earlier ones, so it does not write them again.
 - No file means nothing is hidden, and the server must never create one. A deploy tries the new version in a folder that is then copied over the live one, so an empty database made during the trial would replace the real one.
 
@@ -303,6 +303,7 @@ The server hands over the case, and from then on the chase runs in the browser. 
 During a chase the page still fetches pictures and tells the server about a start and an ending. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
 - **Addresses.** On the site each page has a normal address: `/`, `/how`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
+- **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. An unknown, deleted or hidden case gets the general preview, and so does any case if something goes wrong.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for the others. So it can always be reached, and never after asking everyone.
@@ -428,7 +429,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 
 | Call | Result |
 |---|---|
-| `GET /`, `/how`, `/mysteries`, `/<case>` | The game's page. `game.js` draws what the address asks for, and the home page if it knows no such case |
+| `GET /`, `/how`, `/mysteries`, `/<case>` | The game's page, with the preview tags of that case. `game.js` draws what the address asks for, and the home page if it knows no such case |
 | `GET /story` | The page for ordering |
 | `GET /health` | `200` and the live commit |
 | `GET /api/cases` | All public generated cases that are not hidden, including answers |
@@ -510,6 +511,7 @@ Files without a folder are in `game/`.
 | Where are time, cost and plays recorded? | `records.py`. `scripts/nod_gateway.py`: `note` |
 | Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
+| What does a shared link show? | `server.py`: `shared` |
 | How are pictures made? | `server.py`: `paint`. `make_art.py`: `generate` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |
 | How does a version go live? | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh`, `.github/workflows/ci.yml` |

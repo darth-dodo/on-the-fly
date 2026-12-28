@@ -80,6 +80,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 - "Next case" goes to a public case you have not solved yet.
 - After a wrong arrest or a missed deadline, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
+- A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into. This also goes for a private case.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 
@@ -168,7 +169,7 @@ The offline file sends nothing. The site runs through Cloudflare and Fly.io, and
 - Ordering a case, following it live, the queue, and news when it is ready
 - A picture for each place. If one fails, the case still plays
 - New cases avoid the places and stolen objects of finished ones, and the last thief
-- A normal address for every page and case, and a title, a text and a picture for shared links
+- A normal address for every page and case, and a preview for shared links
 - Light and dark mode, music, and one offline file
 
 **Partial**

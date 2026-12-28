@@ -431,7 +431,7 @@ def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, m
     asked = small(monkeypatch, json.dumps({"2.1": FAIR, **extra}))
     before = with_a_copied_word(case)
     server.problems_with(before, {}, PLAN)
-    after = server.rewrite(before, server.verdict(before, {}))
+    after, _ = server.rewrite(before, server.verdict(before, {}))
     assert check_case.place(after["cities"][1])[0]["says"] == FAIR
     check_case.place(after["cities"][1])[0]["says"] = COPIED
     assert after == before  # times and facts included
@@ -453,6 +453,7 @@ def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, m
         "{}",
         '["2.1"]',
         '{"2.1": 5}',
+        '{"2.1": ' + "[" * 200_000 + "}",
         '{"2.1": ""}',
         '{"2.1": "They said that they were off to Quebec City."}',
         '{"2.1": "Everybody there speaks French."}',
@@ -488,7 +489,7 @@ def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatc
     asked = small(
         monkeypatch, '{"2.2 role": "Shoe repairer", "2.2": "Something else.", "2.1": "x"}'
     )
-    after = server.rewrite(bad, [clash])
+    after, _ = server.rewrite(bad, [clash])
     assert '"rewrite": ["2.2 role"]' in asked[0]
     assert check_case.place(after["cities"][1])[1]["role"] == "Shoe repairer"
     check_case.place(after["cities"][1])[1]["role"] = "Gardener"
@@ -498,7 +499,7 @@ def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatc
 def test_a_role_that_does_not_clash_is_never_changed(case, monkeypatch):
     small(monkeypatch, json.dumps({"2.1": FAIR, "2.1 role": "Pilot"}))
     bad = with_a_copied_word(case)
-    after = server.rewrite(bad, check_case.failures(bad))
+    after, _ = server.rewrite(bad, check_case.failures(bad))
     assert [w["role"] for w in after["cities"][1]["witnesses"]] == [
         w["role"] for w in case["cities"][1]["witnesses"]
     ]
@@ -519,7 +520,7 @@ def test_a_new_role_keeps_the_rules(case, monkeypatch, role):
     said = json.dumps({"2.2 role": role})
     small(monkeypatch, said, said)
     bad = by_a_gardener(case)
-    assert server.rewrite(bad, check_case.failures(bad)) is None
+    assert server.rewrite(bad, check_case.failures(bad))[0] is None
 
 
 def test_a_new_role_may_not_show_what_a_suspect_wears_when_somebody_may_lie(case):
@@ -594,11 +595,15 @@ def test_one_call_repairs_all_eight_clues_and_shows_a_grid_for_every_leg(case, m
     c = at_lake_mueggelsee(case)
     assert check_case.failures(c) == []
     asked = small(monkeypatch, json.dumps({"grid": {}, **EIGHT}))
-    after = server.rewrite(c, server.judge(c, all_eight(c)))
+    after, _ = server.rewrite(c, server.judge(c, all_eight(c)))
     assert len(asked) == 1
     said = [w["says"] for city, _ in check_case.legs(after) for w in check_case.place(city)]
     assert said == list(EIGHT.values())
-    puzzle, reply = asked[0].split("The legs below")[1].split("Reply with JSON only")
+    prompt, puzzle = asked[0].split("The legs below")
+    puzzle, reply = puzzle.split("Reply with JSON only")
+    for city, _ in check_case.legs(c):  # an objection names this city, and so must its leg
+        assert f"- {city['name']}: " in prompt
+        assert json.dumps({"witnesses stand in": city["name"]}, ensure_ascii=False)[1:-1] in puzzle
     form = json.loads(reply[reply.index("{") :])
     assert list(form["grid"]) == [name for name in form if name != "grid"] == list(EIGHT)
     assert all(f["name"] in puzzle for city, _ in check_case.legs(c) for f in city["flights"])
@@ -620,7 +625,7 @@ def test_a_second_try_asks_only_for_what_is_still_wrong_and_keeps_the_rest(
 
     monkeypatch.setattr(server, "chat", chat)
     c = at_lake_mueggelsee(case)
-    after = server.rewrite(c, server.judge(c, all_eight(c)))
+    after, _ = server.rewrite(c, server.judge(c, all_eight(c)))
     new = [w["says"] for city, _ in check_case.legs(after) for w in check_case.place(city)]
     assert new == list(EIGHT.values())
     [_, (question, answer, objection)] = turns
@@ -647,8 +652,29 @@ def test_a_clue_that_hides_behind_another_is_repaired_in_the_same_call(case, mon
     for leg in (1, 2):  # the rule about length stops at the first
         check_case.place(case["cities"][leg])[0]["says"] = "word " * 40
     asked = small(monkeypatch, json.dumps({"2.1": FAIR, "3.1": "They bargained."}))
-    after = server.rewrite(case, check_case.failures(case))
+    after, _ = server.rewrite(case, check_case.failures(case))
     assert (len(asked), check_case.failures(after)) == (1, [])
+
+
+def test_nod_hears_of_a_hidden_clue_too_when_the_small_call_is_refused(case, monkeypatch):
+    bad = copy.deepcopy(case)
+    for leg in (1, 2):
+        check_case.place(bad["cities"][leg])[0]["says"] = f"word{leg} " * (40 + leg)
+    small(monkeypatch, "no", "no")
+    sent = write(monkeypatch, [bad, case])
+    assert "41 words" in sent[1]
+    assert "42 words" in sent[1]
+
+
+def test_a_leg_that_no_words_can_save_goes_straight_to_nod(case, monkeypatch):
+    said = json.dumps({**EIGHT, "2.1": None, "2.2": None})
+    asked = small(monkeypatch, said)
+    turns = in_turn(all_eight, answers)
+    sent = write(monkeypatch, [at_lake_mueggelsee(case), case], turns)
+    assert (len(asked), len(sent), server.jobs[99]["status"]) == (1, 2, "done")
+    assert sent[1].count("Mexico City: no new words can make this leg fair") == 1
+    assert sent[1].count("Give it another wrong route") == 1
+    assert "umbrella" not in sent[1]
 
 
 def test_the_models_own_answer_goes_back_to_it(monkeypatch):

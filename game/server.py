@@ -571,10 +571,11 @@ def repair_prompt(c, problems, wanted):
         if not rewritten:
             continue
         clues = {f"{i}.{n}": w for n, w in enumerate(place(city), 1)}
-        grid |= {name: ["<next stop>", "<wrong option it fits too>"] for name in clues}
+        grid |= {name: ["<every option it fits>"] for name in clues}
         words = " ".join(" ".join([f["name"], *f["facts"]]) for f in city["flights"])
         puzzle.append(
             {
+                "witnesses stand in": city["name"],
                 "clues": {
                     name: {"role": w["role"], "says": w["says"]} for name, w in clues.items()
                 },
@@ -593,8 +594,13 @@ def repair_prompt(c, problems, wanted):
         )
     brief = (HERE / "brief.txt").read_text(encoding="utf-8")
     rules = "".join(
-        brief[brief.index(start) : brief.index(end)]
-        for start, end in (("   - Then write one clue", "4. Each"), ("6. Witnesses", "7. Every"))
+        "- " + brief[brief.index(start) : brief.index(end)]
+        for start, end in (
+            ("It leads to the fact", "   - Check the grid"),
+            ("Whatever only locals", "3. Never"),
+            ("Never name the next city", "4. Each"),
+            ("Witnesses are ordinary", '   "Lovely silver hair'),  # a person clue, no help here
+        )
     )
     taboo = sorted({in_words(t, s[t]) for s in c["suspects"] for t in TRAITS})
     setting = (
@@ -604,20 +610,24 @@ def repair_prompt(c, problems, wanted):
     )
     return (
         "You repair clues in a detective game. On each leg two witnesses hint at the next stop of a thief. The player knows none "
-        "of the places and picks one of three options by the facts on the screen. A draft failed these checks:\n- "
+        "of the places and picks one of three options by the facts on the screen. A draft failed the checks below. They were "
+        "written for somebody who may also change routes and facts. You may change only words, so take from them what is wrong, "
+        "not what to do. Each names the city where the witnesses of its leg stand.\n- "
         + "\n- ".join(problems)
         + "\n\nRewrite only what `rewrite` lists: `3.2` is what that witness says, `3.2 role` is who they are, in 5 words at most, and "
         "must suit what they say. Everything else is final, also the lines shown after a wrong turn, which must stay true.\n\n"
         "Work through every leg below, one after the other. Each must be complete:\n"
         "1. Give each clue a fact of the next stop, never the same one twice.\n"
-        "2. Give each wrong option to exactly one clue, the one whose fact it nearly shares. Its line after a wrong turn often says "
-        "which. A wrong option without a clue is the most common mistake.\n"
+        "2. Give each wrong option to exactly one clue, where one of its own facts can make the clue true as well. Both may go to "
+        "the same clue. The line after a wrong turn often says which. A wrong option without a clue is the most common mistake.\n"
         "3. Word each clue loosely enough to be true of every option it was given, by their facts, and clearly enough to be untrue "
         "of the rest. A clue that fits only the next stop leaves a wrong option without one.\n"
-        "4. Use only these facts and everyday reasoning. Never use a word from `taken words` or another form of it, in a role neither.\n\n"
-        "The rules the clues were written by:\n"
+        "4. Never force a wrong option onto a clue that none of its facts supports. If no words can give it a clue, the leg "
+        "needs other facts: answer null for everything you should rewrite on that leg, and somebody else repairs the case.\n"
+        "5. Use only these facts and everyday reasoning. Never use a word from `taken words` or another form of it, nor in a role.\n\n"
+        "More rules for a clue:\n"
         + rules
-        + "At most 29 words for each clue. Never say who lies or tells the truth. Never mention: "
+        + "- At most 29 words for each clue. Never say who lies or tells the truth. Never mention: "
         + ", ".join(taboo)
         + ".\n\n"
         + setting
@@ -631,8 +641,8 @@ def repair_prompt(c, problems, wanted):
 def rewrite(c, problems):
     """One small call that rewrites only the place clues these problems are about. Returns a changed copy of the case.
 
-    What breaks a coded rule gets one second try, and the rest is kept. None if that fails too, or if a problem is about
-    anything else: then nod repairs the draft."""
+    What breaks a coded rule gets one second try, and the rest is kept. None if that fails too, if no words can save a
+    leg, or if a problem is about anything else: then nod repairs the draft. The second value is the full list for nod."""
     wanted: dict[str, tuple] = {}
     blank, found = copy.deepcopy(c), blamed(c, problems)
     while found.keys() - wanted.keys():
@@ -643,7 +653,7 @@ def rewrite(c, problems):
             break
         problems, found = [*problems, *hidden], blamed(blank, hidden)
     else:
-        return None
+        return None, problems
     better, cost, turns = copy.deepcopy(c), 0.0, [repair_prompt(c, problems, wanted)]
     for _ in range(2):
         try:
@@ -654,8 +664,18 @@ def rewrite(c, problems):
         cost += price or 0
         try:
             said = json.loads(without_dashes(text[text.index("{") : text.rindex("}") + 1]))
-        except ValueError:
+        except Exception:  # any shape can arrive, also one nested too deeply to read
             said = {}
+        lost = {where[0] for name, where in wanted.items() if name in said and said[name] is None}
+        if lost:
+            hopeless = [
+                f"{c['cities'][i]['name']}: no new words can make this leg fair with the facts it has. "
+                "Give it another wrong route, or other facts."
+                for i in sorted(lost)
+            ]
+            log("small repair:", hopeless)
+            problems = [*problems, *hopeless]
+            break
         wrong = {}
         for name, where in wanted.items():  # anything extra, such as the grid, is never read
             if found_slips := slips(blank, better, where, said.get(name)):
@@ -676,7 +696,7 @@ def rewrite(c, problems):
     way = "small call refused" if wanted else "small call"
     log(way, cost)
     record(records.step, writing.case, "repair", f"{way} ${cost:.4f}")
-    return None if wanted else better
+    return (None if wanted else better), problems
 
 
 CASE_COST = 0.5  # dollars. An attempt costs about 0.42 on average
@@ -1079,7 +1099,10 @@ def repaired(c, file, session, theme, plan):
         at("repair")
         minor = forgivable(problems)
         todo = [p for p in problems if p.kind != NO_ANSWER]
-        if (minor or not ours) and (better := rewrite(c, todo)):
+        better = None
+        if minor or not ours:
+            better, todo = rewrite(c, todo)
+        if better:
             before = said_by(c)
             ours |= {name: w for name, w in said_by(better).items() if w != before[name]}
             c, problems = better, verdict(better, theme)

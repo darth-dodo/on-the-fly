@@ -701,6 +701,30 @@ test("a phone shares the poster as a file, and a cancelled share does nothing", 
   expect(downloads).toBe(1); // none for the cancelled one
 });
 
+for (const width of [320, 390]) test(`a long name next to "Misses the buyer" fits on a ${width} px screen`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto("/london");
+  await page.evaluate((title) => {
+    const story = globalThis.CASES.find((one) => one.title === title);
+    const wrong = story.cities[0].flights.filter((one) => one.to !== story.cities[1].id);
+    ["Georgetown", "Hackescher Markt"].forEach((name, i) => Object.assign(wrong[i], { name, hours: 2 * (story.hoursAllowed - 1) }));
+  }, TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect(page.locator(".board").getByText("Misses the buyer")).toHaveCount(2);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+  // The words stay inside their button and apart from each other
+  for (const row of await page.locator(".board li button").all()) {
+    const [button, name, cost] = await Promise.all([row, row.locator("b"), row.locator(".cost")].map((one) => one.evaluate((e) => {
+      const range = globalThis.document.createRange();
+      range.selectNodeContents(e);
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      return { left, right, top, bottom, inner: e.getBoundingClientRect().right };
+    })));
+    expect(name.right <= cost.left || name.bottom <= cost.top).toBe(true); // beside it, or under it
+    expect(cost.right).toBeLessThanOrEqual(button.inner);
+  }
+});
+
 test("a late player misses the buyer and still wins", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/london");

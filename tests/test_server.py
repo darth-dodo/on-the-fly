@@ -524,6 +524,18 @@ def test_both_wrong_routes_of_one_leg_may_fit_nothing(case, monkeypatch):
     assert server.jobs[99]["status"] == "done"
 
 
+def test_a_leg_without_any_clue_is_repaired_and_no_crash(case, monkeypatch):
+    broken = copy.deepcopy(case)
+    for w in check_case.place(broken["cities"][1]):
+        broken["cities"][1]["witnesses"].remove(w)
+    sent = write(
+        monkeypatch,
+        [broken, case],
+        lambda c: (nothing_fits_montreal if c == broken else answers)(c),
+    )
+    assert (len(sent), server.jobs[99]["status"]) == (2, "done")
+
+
 def also_on_another_leg(c):
     said = nothing_fits_montreal(c)
     said[0]["fits"]["Havana"] = [None, None]

@@ -972,10 +972,8 @@ def only(kind, problems):
 
 def forgivable(problems):
     """After the last repair, one leg may have wrong routes that fit no clue. Nothing else is let through."""
-    legs_hit = {
-        id(p.clues[0]) for p in problems if p.kind == FITS_NOTHING
-    }  # each has its own clues
-    return only(FITS_NOTHING, problems) and len(legs_hit) <= 1
+    # Each leg has its own clues. A leg without any has another problem too, so its clues are never read here.
+    return only(FITS_NOTHING, problems) and len({id(p.clues[0]) for p in problems}) <= 1
 
 
 def repaired(c, file, session, theme, plan):

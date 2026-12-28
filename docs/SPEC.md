@@ -115,7 +115,7 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/index.html`, `game.js` | The game. Rules are pure functions on `globalThis.Game`, screens sit below them |
 | `game/score.js` | The optional background score: a bass, vibraphone and brushes trio, synthesised in the browser with a small room echo. The tune is 16 bars long and gets busier as time runs out. Off until the player turns it on |
 | `game/story.html`, `story.js` | The page for ordering a case and watching it being written |
-| `game/server.py` | Static files, the API and the case pipeline. No packages, only Python |
+| `game/server.py` | Static files, the API and the case pipeline. For the address of a case it also fills the preview that other sites show for a link: the title, the briefing and the picture of the first stop, never anything later. A case that is unknown, deleted or hidden gets the general preview. No packages, only Python |
 | `game/voice.py` | What nod says at each stage, in each mood. Fixed lines written by us, not by nod |
 | `game/brief.txt` | Instructions sent to nod |
 | `themes/*.json` | `brief` is text for nod. `set` holds fields the server forces onto the case. `wrongScene` describes the wrong-turn picture. Players can pick `mumbai` and `berlin`. `india` and `bombay-1973` are kept from earlier cases and are not offered |
@@ -126,12 +126,12 @@ nod is the writer. It never runs game code, and the server never runs anything n
 | `game/cases/` | Generated cases |
 | `game/publish.py` | Makes a finished private case public or private again, at once and without a deploy, by changing `who` in its file. It refuses drafts, hidden cases and the first cases, which have no order. A case that is also in the repo becomes public again with the next deploy |
 | `game/hide.py` | Takes a case off the site or brings it back, at once and without a deploy. Hidden ids are kept in `game/cases/cases.db`, a SQLite file on the Sprite only, so deploys never touch it. nod still sees hidden cases, so it does not write them again. The offline game has every case in the repo |
-| `game/records.py` | How often each case was started, solved, lost on the wrong name and lost on time: one number per case, day and word, nothing about the player. The report puts private cases together in one line. Also every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed. It also picks the advice each new brief starts with: up to three problems that came back most in the last 20 attempts, always in our own words, because a draft belongs to a private case and holds text from web pages. It stores nothing about the visitor |
+| `game/records.py` | How often each case was started, solved, lost on the wrong name and lost on time: one number per case, day and word, nothing about the player. The report puts private cases together in one line. Also every attempt at a new case, with what was unfair, in `game/cases/attempts.db`. Run it to see how many passed and why the others failed, and for the last ten how long each stage took and how often nod turned to a search or a page. A case is shown as its starting place and the first 8 characters of its id, as in the server's log. It also picks the advice each new brief starts with: up to three problems that came back most in the last 20 attempts, always in our own words, because a draft belongs to a private case and holds text from web pages. It stores nothing about the visitor |
 | `scripts/bundle.py` | Builds the single-file game |
 | `run-nod.sh`, `run-game.sh` | Start both on a Mac |
 | `scripts/deploy.sh`, `install_release.sh`, `check_site.sh` | Put a commit on the Sprite, check the public site, and go back if either is unhealthy. Stories do not hold it up |
 | `.github/workflows/watch.yml` | Runs `check_site.sh` once a day from GitHub. A failed run is the alarm |
-| `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach |
+| `scripts/nod_gateway.py` | Lets nod's server container use the connector, which only the Sprite itself can reach. Notes the model, time, tokens and cost of each call for `game/records.py`, never its text |
 | `scripts/nod-sprite.compose.yaml` | Added to nod's self-host compose file. Puts nod's workspace in a folder the game can read |
 
 ## Case format

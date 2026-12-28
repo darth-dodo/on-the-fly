@@ -146,7 +146,7 @@ To take a case off the site, or bring it back with `--show`, run this. It works 
 fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/hide.py <id>
 ```
 
-To see how many attempts at a new case passed, why the others failed, and how often each case was started, solved and lost:
+To see how many attempts at a new case passed, why the others failed, where the time went, and how often each case was started, solved and lost:
 
 ```sh
 fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/records.py

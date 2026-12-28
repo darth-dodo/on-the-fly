@@ -75,7 +75,7 @@ The home page, "All mysteries" and the story page use these roles, never the col
 - **Story page:** words on the left and one picture to the edge of the window, at least 600 px high. On a phone the picture comes under the first words and button. The picture shows the state: nod at the typewriter while ordering and waiting, the five suspects when the case is ready, the lone suitcase when it failed.
 - **Choices:** four short lists of round buttons, side by side, and in two columns on a phone. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
-- **How it works:** three pictures with a short heading and at most three sentences each.
+- **How it works:** a page of its own (`#how`), so the home page stays one screen. Three pictures with a short heading and at most three sentences each.
 - **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 
 ## Movement
@@ -112,4 +112,4 @@ A suspect's hair and accessory are clues, so a picture of one must match `game/c
 - Looked at in light and dark, at 390 and 1280 px.
 - Every button is at least 44 px high and works with the keyboard, with a visible outline.
 - Pictures that say something have a description. Decorative ones have an empty one.
-- The words are true. The older cases were partly edited by hand and London was not written by nod, so it does not appear under "An AI agent writes the mystery". The line under it says "each new case", because the oldest cases were not solved by a second AI first.
+- The words are true. The older cases were partly edited by hand and London was not written by nod, so it does not appear under "An AI agent writes the mystery".

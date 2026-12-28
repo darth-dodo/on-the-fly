@@ -1,1 +1,1 @@
-Changed: the home page says at the top that a second AI must solve each new case before you can play it
+Changed: "How it works" has its own page, linked from the home page. The home page is one screen and downloads less

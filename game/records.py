@@ -1,4 +1,4 @@
-"""How every attempt at a new case went, and how often each case is played, solved and lost.
+"""How every attempt at a new case went, how often each case is played, solved and lost, and when it was opened.
 
 Kept apart from the hidden cases in cases.db, so nothing that goes wrong here can bring one back.
 
@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS calls (
   sent INTEGER, cached INTEGER, written INTEGER, cost REAL);
 CREATE TABLE IF NOT EXISTS plays (
   case_id TEXT, day TEXT, what TEXT, times INTEGER, PRIMARY KEY (case_id, day, what));
+CREATE TABLE IF NOT EXISTS moments (case_id TEXT, what TEXT, at TEXT);
+CREATE INDEX IF NOT EXISTS moments_of_case ON moments (case_id, at);
 """
 # In case.js and case-2.js, so they have no file here.
 BUILT_IN = {
@@ -167,14 +169,26 @@ PLAYS = (
 )
 
 
+# These also save when it happened. "opened" is the page of the case, which is no play, so it has no total.
+MOMENTS = ("opened", "started")
+MOMENTS_A_DAY = 500  # for each case, about 70 kB, so a script cannot fill the disk
+
+
 def play(cases, case_id, what):
-    """Only a number per case and day, so nothing here is about a player."""
+    """A number per case and day, and for MOMENTS the time to the minute. Nothing here is about a player."""
     with opened(cases, wait=1) as db:  # an ending sends up to four words at once
-        db.execute(
-            "INSERT INTO plays VALUES (?, DATE('now'), ?, 1) "
-            "ON CONFLICT DO UPDATE SET times = times + 1",
-            (case_id, what),
-        )
+        if what in PLAYS:
+            db.execute(
+                "INSERT INTO plays VALUES (?, DATE('now'), ?, 1) "
+                "ON CONFLICT DO UPDATE SET times = times + 1",
+                (case_id, what),
+            )
+        if what in MOMENTS:
+            db.execute(
+                "INSERT INTO moments SELECT ?, ?, STRFTIME('%Y-%m-%d %H:%M', 'now') "
+                "WHERE (SELECT COUNT(*) FROM moments WHERE case_id = ? AND at >= DATE('now')) < ?",
+                (case_id, what, case_id, MOMENTS_A_DAY),
+            )
 
 
 def plays(cases):

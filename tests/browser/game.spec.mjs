@@ -899,7 +899,7 @@ for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "unt
 
 const SEXTANT = "b6424e9c-999f-4aec-a2e0-50c6148f8f06"; // the public case with a liar
 for (const [answer, right, says] of [["the liar", true, "You caught the liar."], ["the liar", false, "You caught the liar."],
-  ["an honest one", true, "You accused an honest witness."], ["I can't tell", true, "The liar fooled you."]]) {
+  ["an honest one", true, "You accused an honest witness."], ["I can't tell", true, "You could not tell who lied."]]) {
   test(`asked who lied, the player says ${answer} and arrests the ${right ? "right" : "wrong"} one`, async ({ page, counted }, info) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -922,6 +922,8 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await page.getByRole("button", { name: "Arrest " + name }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "Who lied to you?" })).toBeFocused();
+    await page.locator(".witness button").first().evaluate((button) => button.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2 })));
+    await expect(page.getByRole("heading", { level: 1, name: "Who lied to you?" })).toBeVisible(); // a double click answers nothing
     await expect(page.locator(".witness button")).toHaveCount(people.length);
     await expect(page.locator("#app")).not.toContainText(/Case closed|Wrong name|clue about/);
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

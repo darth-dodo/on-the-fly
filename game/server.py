@@ -1058,9 +1058,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         if location:
             self.send_header("Location", location)
-        self.send_header(
-            "Cache-Control", "public, max-age=86400" if kind == "image/jpeg" else "no-cache"
-        )
+        # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
+        keep = {"image/jpeg": "public, max-age=86400", TYPES[".html"]: "no-store"}
+        self.send_header("Cache-Control", keep.get(kind, "no-cache"))
         for name, value in HEADERS.items():
             self.send_header(name, value)
         self.end_headers()

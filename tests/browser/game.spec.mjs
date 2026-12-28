@@ -3,7 +3,9 @@ import { expect, test as base } from "@playwright/test";
 
 // Every test fails on a console error, a script error, a failed request, or a request to anywhere but the test server.
 const test = base.extend({
-  page: async ({ page, baseURL }, use) => {
+  // What the game counts. Kept here, so no test reaches the real counters.
+  counted: async ({}, use) => use([]), // eslint-disable-line no-empty-pattern
+  page: async ({ page, baseURL, counted }, use) => {
     const problems = [];
     page.on("console", (message) => message.type() === "error" && problems.push("console: " + message.text()));
     page.on("pageerror", (error) => problems.push("script: " + error.message));
@@ -11,6 +13,10 @@ const test = base.extend({
     await page.route(/^https?:/, (route) => {
       const request = route.request();
       if (request.url().startsWith(baseURL + "/") && request.method() === "GET") return route.continue();
+      if (request.url() === baseURL + "/api/play") {
+        counted.push(request.postDataJSON());
+        return route.fulfill({ status: 204 });
+      }
       problems.push("not allowed: " + request.method() + " " + request.url());
       return route.abort();
     });
@@ -75,15 +81,48 @@ async function playToTheEnd(page) {
   await expect(page.locator(".trail li")).toHaveCount(cities.length + 1);
 }
 
-test("a built-in case can be played from start to finish", async ({ page }) => {
+test("a built-in case can be played from start to finish", async ({ page, counted }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the server answered
   await playToTheEnd(page);
+  await expect.poll(() => counted).toEqual([{ case: "london", what: "started" }, { case: "london", what: "won" }]);
 });
 
-test("the offline game can be played from start to finish", async ({ page }) => {
+test("an arrest of the wrong suspect is counted as one", async ({ page, counted }) => {
+  await page.goto("/#london");
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const { name } of cities.slice(1)) {
+    await page.locator(".board li button", { hasText: name }).click();
+    await page.getByRole("button", { name: "Skip" }).click();
+  }
+  const { name } = suspects.find((one) => one.id !== thief);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wrong name on the warrant" })).toBeVisible();
+  await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", "wrongWarrant"]);
+  await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect.poll(() => counted.length).toBe(3); // a new chase
+});
+
+base("the game does not wait for the counter, or mind when it fails", async ({ page }) => {
+  let asked = 0;
+  await page.route("**/api/play", (route) => { asked++; return route.abort(); });
+  await page.goto("/#london");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.locator(".witness button").first().click();
+  await expect(page.locator(".asked blockquote")).toBeVisible();
+  expect(asked).toBe(1);
+});
+
+test("the offline game can be played from start to finish", async ({ page, counted }) => {
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
   await playToTheEnd(page);
+  expect(counted).toEqual([]); // nobody to tell
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0); // a file has no address to share
 });
@@ -610,7 +649,7 @@ test("a case that was finished before is not announced, and nothing more is aske
   expect(job.asked).toBe(1);
 });
 
-test("the news waits for the end of a chase", async ({ page }) => {
+test("the news waits for the end of a chase", async ({ page, counted }) => {
   const job = await orderedCase(page, "running");
   await page.goto("/#lisbon");
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -639,6 +678,7 @@ test("the news waits for the end of a chase", async ({ page }) => {
   await expect(bar(page)).toContainText("Your case is ready");
   await expect(page.locator("#live")).toContainText("Your case is ready");
   await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeFocused();
+  await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", "timeout"]);
 });
 
 test("a failed case can be tried again with the same choices", async ({ page }) => {
@@ -810,7 +850,7 @@ for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "unt
 const SEXTANT = "b6424e9c-999f-4aec-a2e0-50c6148f8f06"; // the public case with a liar
 for (const [answer, right, says] of [["the liar", true, "You caught the liar."], ["the liar", false, "You caught the liar."],
   ["an honest one", true, "You accused an honest witness."], ["I can't tell", true, "The liar fooled you."]]) {
-  test(`asked who lied, the player says ${answer} and arrests the ${right ? "right" : "wrong"} one`, async ({ page }, info) => {
+  test(`asked who lied, the player says ${answer} and arrests the ${right ? "right" : "wrong"} one`, async ({ page, counted }, info) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
     const shot = async (name) => {
@@ -843,6 +883,7 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await expect(page.locator(".lie b")).toHaveText(says);
     await expect(page.locator(".lie s")).toHaveText(liar.says);
     if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
+    await expect.poll(() => counted.map((one) => one.what)).toEqual(["started", right ? "won" : "wrongWarrant"]);
     await shot("ending");
   });
 }

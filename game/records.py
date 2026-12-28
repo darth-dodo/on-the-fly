@@ -1,8 +1,8 @@
-"""How every attempt at a new case went.
+"""How every attempt at a new case went, and how often each case is played, solved and lost.
 
 Kept apart from the hidden cases in cases.db, so nothing that goes wrong here can bring one back.
 
-python3 records.py   prints how many attempts passed, why the others failed, and the last ten
+python3 records.py   prints how many attempts passed, why the others failed, the last ten, and the plays
 """
 
 import re
@@ -11,13 +11,22 @@ from collections import Counter
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from check_case import load
+
 CASES = Path(__file__).resolve().parent / "cases"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS attempts (
   id TEXT PRIMARY KEY, started TEXT DEFAULT CURRENT_TIMESTAMP, ended TEXT, result TEXT,
   place TEXT, loot TEXT, subject TEXT, mood TEXT, who TEXT);
 CREATE TABLE IF NOT EXISTS problems (attempt TEXT, draft INTEGER, problem TEXT);
+CREATE TABLE IF NOT EXISTS plays (
+  case_id TEXT, day TEXT, what TEXT, times INTEGER, PRIMARY KEY (case_id, day, what));
 """
+# In case.js and case-2.js, so they have no file here.
+BUILT_IN = {
+    "london": "The Heavy Luggage Affair",
+    "lisbon": "The Case of the Silent Nightingale",
+}
 # The solver's sentences start with a city, so they are grouped by what they say.
 SOLVER = (
     "gives the next stop away",
@@ -47,8 +56,8 @@ ADVICE = {
 
 
 @contextmanager
-def opened(cases):
-    with closing(sqlite3.connect(cases / "attempts.db")) as db, db:
+def opened(cases, wait=5):
+    with closing(sqlite3.connect(cases / "attempts.db", timeout=wait)) as db, db:
         db.executescript(SCHEMA)
         yield db
 
@@ -77,6 +86,37 @@ def end(cases, case_id, result):
             "UPDATE attempts SET ended = CURRENT_TIMESTAMP, result = ? WHERE id = ? AND ended IS NULL",
             (result, case_id),
         )
+
+
+PLAYS = ("started", "won", "wrongWarrant", "timeout")  # the last three as game.js calls them
+
+
+def play(cases, case_id, what):
+    """Only a number per case and day, so nothing here is about a player."""
+    with opened(cases, wait=0.2) as db:  # a flood of plays must not hold up new cases
+        db.execute(
+            "INSERT INTO plays VALUES (?, DATE('now'), ?, 1) "
+            "ON CONFLICT DO UPDATE SET times = times + 1",
+            (case_id, what),
+        )
+
+
+def plays(cases):
+    """Private cases are one line together: a title could tell who ordered it."""
+    totals: dict[str, Counter] = {}
+    with opened(cases) as db:
+        rows = db.execute("SELECT case_id, what, SUM(times) FROM plays GROUP BY case_id, what")
+        for case_id, what, times in rows.fetchall():
+            file = cases / f"{case_id}.json"
+            c = load(file) if file.is_file() else {}
+            public = c and c.get("order", {}).get("who") != "link"
+            built_in = case_id in BUILT_IN
+            name = c["title"] if public else BUILT_IN[case_id] if built_in else "All private cases"
+            totals.setdefault(name, Counter())[what] += times
+    if totals:
+        yield "\nPlays: started, solved, wrong name, out of time"
+        for name, count in sorted(totals.items(), key=lambda one: -one[1]["started"]):
+            yield "  ".join([*(f"{count[what]:4}" for what in PLAYS), name])
 
 
 def kind(problem):
@@ -125,6 +165,7 @@ def report(cases):
             yield "  ".join(
                 [*start, result, str(drafts), "-" if minutes is None else f"{minutes:.0f}"]
             )
+    yield from plays(cases)
 
 
 if __name__ == "__main__":

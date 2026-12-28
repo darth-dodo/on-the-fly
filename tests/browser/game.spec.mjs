@@ -578,7 +578,7 @@ test("a chase given up at the third stop shows what was earned and nothing else"
   await expect(page.locator(".rank, .lie, .portrait")).toHaveCount(0);
   await expectPosters(page, cities.slice(0, 3).map((city) => city.name));
   await page.evaluate(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data.text; }; });
-  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await page.getByRole("button", { name: "Share", exact: true }).press("Enter");
   const all = await page.evaluate(() => { // hidden parts and the addresses of pictures too
     const body = globalThis.document.body.cloneNode(true);
     body.querySelectorAll("script").forEach((one) => one.remove());
@@ -601,7 +601,7 @@ test("a chase can be given up at the first and the last stop, and a best rank st
   expect(best).toBe('{"london":3}');
   const cities = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities.map((city) => city.name), TITLE);
   for (const stops of [1, 5]) {
-    await page.getByRole("button", { name: "Play again" }).click();
+    await page.getByRole("button", { name: "Play again" }).press("Enter");
     counted.length = 0;
     await page.getByRole("button", { name: "Take the case" }).click();
     for (const name of cities.slice(1, stops)) await page.locator(".board li button", { hasText: name }).click();
@@ -615,6 +615,31 @@ test("a chase can be given up at the first and the last stop, and a best rank st
     await expectWords(counted, ["started", ...STOPS.slice(0, stops - 1), "gaveUp"]);
     expect(await ranks()).toBe(best);
   }
+});
+
+test("a double tap on the answer stays on the ending, and the keyboard works at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/london");
+  const cities = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities.map((city) => city.name), TITLE);
+  const again = page.getByRole("button", { name: "Play again" });
+  for (const stops of [1, 3]) {
+    await page.getByRole("button", { name: "Take the case" }).click();
+    for (const name of cities.slice(1, stops)) await page.locator(".board li button", { hasText: name }).click();
+    await giveUp(page).click();
+    await page.waitForTimeout(500); // until the question takes a tap
+    const { x, y, width, height } = await reallyGiveUp(page).boundingBox();
+    await page.mouse.dblclick(x + width / 2, y + height / 2); // the second one hits what is under the finger by then
+    await expect(trailCold(page)).toBeVisible();
+    await expect(page.locator(".posters li")).toHaveCount(stops);
+    await page.waitForTimeout(500);
+    await again.click();
+  }
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await giveUp(page).click();
+  await reallyGiveUp(page).press("Enter");
+  await again.evaluate((button) => button.click()); // as the keyboard does it, without waiting
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
 });
 
 test("a chase can be given up in the offline game", async ({ page, counted }) => {

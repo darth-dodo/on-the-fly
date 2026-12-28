@@ -793,8 +793,18 @@
     files.showModal();
   }
 
+  /** Ignores a tap in the first half second: it is the second half of a double click on what was there before. Keys work at once. */
+  function settle(node) {
+    const drawn = performance.now();
+    node.addEventListener("click", (event) => {
+      if (!event.detail || performance.now() - drawn >= 500) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    return node;
+  }
+
   function askGiveUp() {
-    const asked = performance.now();
     files.setAttribute("aria-label", "Give up the chase?");
     files.replaceChildren(
       el("form", { method: "dialog", class: "question" },
@@ -802,13 +812,13 @@
         el("p", { id: "stakes" }, "The thief gets away. The posters of the places you reached stay yours."),
         el("div", { class: "buttons" },
           el("button", { class: "primary", "aria-describedby": "stakes" }, "Keep chasing"),
-          el("button", { type: "button", onclick: (event) => {
-            if (event.detail && performance.now() - asked < 500) return; // the second half of a double click
+          settle(el("button", { type: "button", onclick: () => {
             files.onclose = null;
             files.close();
             state = giveUp(state);
             endScreen();
-          } }, "Give up the chase"))));
+            settle(app.querySelector("main")); // or a double tap leaves the ending, and the posters are gone
+          } }, "Give up the chase")))));
     files.onclose = () => document.getElementById("give-up").focus({ preventScroll: true }); // Safari does not do it after a click
     files.showModal();
   }
@@ -822,9 +832,7 @@
 
   // Asked before the arrest is made, so nothing on this screen can tell how it went.
   function liarScreen() {
-    const drawn = performance.now();
-    const answer = (event, witness) => {
-      if (event.detail && performance.now() - drawn < 500) return; // the second half of a double click on "Arrest"
+    const answer = (witness) => {
       count(!witness ? "unsure" : witness.lie ? "liar" : "honest");
       state = arrest(C, accuse(C, state, witness?.key));
       endScreen();
@@ -834,9 +842,10 @@
         el("h1", {}, "Who lied to you?"),
         el("p", {}, "One witness lied about the thief. It may be someone you did not ask. Your answer does not change the arrest."),
         el("ul", { class: "witnesses" }, heard(C, state).map((w) =>
-          el("li", { class: "witness" }, el("button", { onclick: (event) => answer(event, w) },
+          el("li", { class: "witness" }, el("button", { onclick: () => answer(w) },
             el("span", {}, el("b", {}, w.role + ", " + w.city), el("q", {}, w.says)))))),
-        el("button", { id: "no-liar", onclick: (event) => answer(event) }, "I can't tell")));
+        el("button", { id: "no-liar", onclick: () => answer() }, "I can't tell")));
+    settle(app.querySelector("main"));
   }
 
   const counted = new Set(); // in this chase

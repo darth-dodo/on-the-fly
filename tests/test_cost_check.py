@@ -123,6 +123,55 @@ def test_a_bill_that_lags_behind_is_told(cases):
     assert "Our records hold $2.70 more than the bill" in text
 
 
+@pytest.mark.parametrize("today", [1.0, 19.5])
+def test_only_the_records_are_compared_with_the_bill(cases, today):
+    """Today can lag behind, or the earlier days, while the month holds much more than the records."""
+    with sqlite3.connect(cases / "attempts.db") as db:
+        db.execute("INSERT INTO calls (at, cost) VALUES ('2027-03-09 10:00:00', 3)")
+    data, text, _ = shown(on_sprite.collect(cases, lambda: LOG), {**BILL, "today": today})
+    assert data["over"] == 0
+    assert "more than the bill" not in text
+    assert sum(cost for *_, cost in data["days"]) == pytest.approx(BILL["month"])
+    assert all(cost > 0 for *_, cost in data["days"])
+
+
+@pytest.mark.parametrize(("spent", "told"), [(3.7, False), (3.8, True)])
+def test_a_nearly_full_server_is_told_next_to_the_first_cap(cases, spent, told):
+    sprite = on_sprite.collect(cases, lambda: LOG)
+    data, text, _ = shown(sprite, server={"spent": spent, "limit": 5})
+    assert ("Of the caps counted in stories, OpenRouter credit runs out first" in text) != told
+    assert "OpenRouter credit pays for about 3 more stories" in text
+    assert (data["server"] is not None) == told
+    assert ("The server is at 76% of its cap" in text) == told
+
+
+def test_no_cap_is_called_first_without_the_bill(cases):
+    data, *_ = shown(on_sprite.collect(cases, lambda: LOG), bill=None)
+    assert data["first"] is None
+
+
+def test_a_log_without_a_passed_story_is_said_to_be_missing(cases):
+    """Its costs cannot be divided by the stories, so they must not be said to be counted."""
+    log = [logged("2027-03-10 10:05:00", f"2027-03-10T10:05:00+00:00 {BAD[:8]} solver cost 0.02")]
+    data, text, _ = shown(on_sprite.collect(cases, lambda: log))
+    assert data["story"] == pytest.approx(0.94)
+    assert data["log"] is None
+    assert "without the second AI and pictures" in text
+
+
+def test_a_story_being_written_is_not_in_the_cost_yet(cases):
+    with sqlite3.connect(cases / "attempts.db") as db:
+        db.execute("INSERT INTO calls (at, cost) VALUES ('2027-03-10 11:56:00', 0.6)")
+        db.execute(
+            "INSERT INTO steps VALUES (?, '2027-03-10 11:57:00', 'repair', 'small call $0.3000')",
+            (OPEN,),
+        )
+    line = f"2027-03-10T11:58:00+00:00 {OPEN[:8]} solver cost 0.4"
+    sprite = on_sprite.collect(cases, lambda: [*LOG, logged("2027-03-10 11:58:00", line)])
+    assert shown(sprite)[0]["story"] == pytest.approx(1.0)
+    assert sum(cost for *_, cost in sprite["days"]) == pytest.approx(3.7 + 0.6 + 0.3 + 0.4)
+
+
 def test_last_month_is_not_in_this_months_days(cases):
     with sqlite3.connect(cases / "attempts.db") as db:
         db.execute("INSERT INTO calls (at, cost) VALUES ('2027-02-28 10:00:00', 9)")
@@ -149,6 +198,7 @@ def test_a_missing_table_only_takes_its_own_figures_away(cases, table, story):
     assert "(OperationalError)" in sprite["missing"][0]
     data, text, _ = shown(sprite, missing=sprite["missing"])
     assert data["story"] == story
+    assert (data["first"] is None) == (story is None)  # without it, only some caps can be compared
     assert sprite["missing"][0] in text
     assert "OpenRouter credit" in text
     assert "Pictures" in text

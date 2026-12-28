@@ -77,20 +77,24 @@ def with_gaps(days, bill, today):
     days = [one for one in days if one[0][:7] == today[:7]]
     if not bill:
         return days
+    gap = max(0, bill["month"] - sum(cost for *_, cost in days))
     known = sum(cost for day, _, cost in days if day == today)
-    before = sum(cost for day, _, cost in days if day != today)
-    gaps = (("", bill["month"] - bill["today"] - before), (today, bill["today"] - known))
+    now = min(gap, max(0, bill["today"] - known))  # one of the two can lag behind
+    gaps = (("", gap - now), (today, now))
     return sorted(days + [[day, "unknown", gap] for day, gap in gaps if gap > 0.005])
 
 
 def figures(sprite, bill, fly_bill, missing, now):
     """Everything the text and the page need."""
     sprite = sprite or dict.fromkeys(("attempts", "nod", "log", "pictures")) | {"days": []}
-    windows = (sprite["nod"], sprite["log"])
+    log = sprite["log"]
+    if log and not log["passed"]:  # nothing to divide its costs by
+        log = None
+    windows = (sprite["nod"], log)
     story, attempt = unit(windows, "passed"), unit(windows, "attempts")
-    month, log = f"since 1 {now:%B}", sprite["log"]
+    month = f"since 1 {now:%B}"
     in_log = [cost for day, kind, cost in sprite["days"] if kind == "picture"]
-    drawn = sum(in_log) / log["passed"] if log and log["passed"] else None
+    drawn = sum(in_log) / log["passed"] if log else None
     days = with_gaps(sprite["days"], bill, f"{now:%Y-%m-%d}")
     caps = []
 
@@ -151,7 +155,18 @@ def figures(sprite, bill, fly_bill, missing, now):
         "left": bill and bill["bought"] - bill["used"],
         "caps": caps,
         "first": min(
-            (c for c in caps if c["covers"] is not None), key=lambda c: c["covers"], default=None
+            (c for c in caps if bill and story and c["covers"] is not None),
+            key=lambda c: c["covers"],
+            default=None,
+        ),
+        # It costs by the hour, so it cannot be compared in stories. Nearly full, it has to be said all the same.
+        "server": next(
+            (
+                c
+                for c in caps
+                if c["name"] == "Fly server" and c["limit"] and c["spent"] >= 0.75 * c["limit"]
+            ),
+            None,
         ),
         "days": days,
         "over": max(0, sum(one[2] for one in days) - bill["month"]) if bill else 0,
@@ -193,8 +208,13 @@ def text(data):
         )
         yield f"  {cap['name']:<18}${cap['spent']:6.2f}  {share}{covers} ({cap['how']})"
     yield f"  Credit left       {dollars(data['left'])}"
+    near = data["server"]
     if first := data["first"]:
-        yield f"  First to run out by stories: {first['name']}. Then: {first['then']}"
+        if not near:
+            yield f"  Of the caps counted in stories, {first['name']} runs out first. Then: {first['then']}"
+        yield f"  {first['name']} pays for about {int(first['covers'])} more stories"
+    if near:
+        yield f"  The server is at {100 * near['spent'] / near['limit']:.0f}% of its cap. When it is reached: {near['then']}"
 
     for title, place in (("day", 0), ("what it was for", 1)):
         yield f"\nAI spending this month by {title}"

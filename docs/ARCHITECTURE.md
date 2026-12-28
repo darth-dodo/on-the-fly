@@ -359,7 +359,7 @@ The browser receives the whole case, including the answer. That is accepted: the
 Merging to `main` deploys. GitHub runs the checks again, apart from the search for secrets, and only if the `CI Success` job passes does `scripts/deploy.sh` run:
 
 1. **Newer version live?** Then stop. Two merges close together can finish in the wrong order.
-2. **Copy** `game`, `scripts` and `themes` of the commit to `incoming/` on the Sprite.
+2. **Copy** `game`, `scripts` and `themes` of the commit to `incoming/` on the Sprite. If the connection drops, try again, three times in all.
 3. **Try it** on a spare port, 8092. If `/health` or `/story` does not answer, stop: nothing has changed yet.
 4. **Install it.** Keep the old code in `previous/`, copy the new files over and restart the service. If the live port does not answer with the new commit, `previous/` goes back.
 5. **Check it from outside** with `check_site.sh`: the commit, the pages, their scripts and the case list. If that fails for a minute, `previous/` goes back.

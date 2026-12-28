@@ -123,6 +123,8 @@ make browser                              # plays the game in Chromium and WebKi
 
 - [PRODUCT.md](docs/PRODUCT.md): what a player can do, the rules, privacy, limits, and what is not built yet
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why, with diagrams, the API, deploys and running the live site
+- [Decision records](docs/adr/README.md): why it is built this way, and what lost
+- [Making cases cheaper](docs/reports/2026-12-cheaper-cases.md): where nod's money went, with the measurements
 - [DESIGN.md](docs/DESIGN.md): how it looks, and why
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md)
 

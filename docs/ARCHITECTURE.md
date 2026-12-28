@@ -2,6 +2,8 @@
 
 This is the map of the system: the parts, how they talk, and why they are built this way. What the game is and what a player can do is in [PRODUCT.md](PRODUCT.md). Where a document and the code disagree, trust the code. There are no spoilers here.
 
+Why it was decided this way, and what lost, is in the [decision records](adr/README.md). How we made cases cheaper is in [a report](reports/2026-12-cheaper-cases.md).
+
 - **Understand it:** [in one minute](#in-one-minute), [what runs where](#1-what-runs-where), [ordering a case](#2-ordering-a-case), [the life of a case](#3-the-life-of-a-case), [the data](#4-the-data), [the records](#5-the-records), [playing](#6-playing-a-case), [a deploy](#7-a-deploy)
 - **Judge it:** [trust](#what-we-trust-and-what-we-do-not), [money](#where-the-money-goes), [failures](#when-something-breaks), [weak points](#known-weak-points)
 - **Look it up:** [fairness rules](#the-rules-of-a-fair-case), [API](#api), [settings](#settings), [running it](#running-it), [tests](#tests), [where to look](#where-to-look)

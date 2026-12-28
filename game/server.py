@@ -1079,16 +1079,17 @@ def only(kind, problems):
 
 
 def forgivable(problems):
-    """After the last repair, one leg may have wrong routes that fit no clue. Nothing else is let through."""
-    # Each leg has its own clues. A leg without any has another problem too, so its clues are never read here.
-    return only(FITS_NOTHING, problems) and len({id(p.clues[0]) for p in problems}) <= 1
+    """After the last repair, wrong routes may fit no clue. That is easier to solve, not unfair."""
+    return only(FITS_NOTHING, problems)
 
 
 def repaired(c, file, session, theme, plan):
     """The case and what is still wrong with it after at most REPAIRS repairs. A small call counts like one by nod.
 
     A small call comes first. If the solver then still objects, nod takes over. But when what is
-    left would be let through anyway, a second small call is tried, because nod costs far more."""
+    left would be let through anyway, a second small call is tried, because nod costs far more.
+    A repair can also make things worse, so the last draft that would be let through is kept."""
+    kept = None
     problems = problems_with(c, theme, plan)
     ours: dict[str, dict] = {}  # what we have rewritten since nod saved its file
     for draft in range(1, REPAIRS + 1):
@@ -1097,7 +1098,8 @@ def repaired(c, file, session, theme, plan):
         log(f"draft {draft}:", problems)
         record(records.unfair_draft, writing.case, problems)
         at("repair")
-        minor = forgivable(problems)
+        if minor := forgivable(problems):
+            kept = c, problems
         todo = [p for p in problems if p.kind != NO_ANSWER]
         better = None
         if minor or not ours:
@@ -1122,6 +1124,9 @@ def repaired(c, file, session, theme, plan):
         c, ours = ask_nod(session, message, file), {}
         at("check")
         problems = problems_with(c, theme, plan)
+    if kept and not forgivable(problems):
+        log("worse than an earlier draft, which is used:", problems)
+        return kept
     return c, problems
 
 

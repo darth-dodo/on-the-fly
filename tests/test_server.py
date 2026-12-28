@@ -747,6 +747,30 @@ def test_both_wrong_routes_of_one_leg_may_fit_nothing(case, monkeypatch):
     assert server.jobs[99]["status"] == "done"
 
 
+def nothing_fits_any_decoy(c):
+    said = answers(c)
+    for leg, (city, following) in zip(said, check_case.legs(c), strict=True):
+        for f in city["flights"]:
+            if f["to"] != following["id"]:
+                leg["fits"][f["name"]] = [None, None]
+    return said
+
+
+def test_wrong_routes_that_fit_nothing_are_let_through_on_every_leg(case, monkeypatch):
+    write(monkeypatch, [copy.deepcopy(case) for _ in range(3)], nothing_fits_any_decoy)
+    assert server.jobs[99]["status"] == "done"
+
+
+def test_a_repair_that_makes_a_playable_draft_worse_does_not_cost_the_case(case, monkeypatch):
+    drafts = [copy.deepcopy(case) for _ in range(3)]
+    for n, draft in enumerate(drafts):
+        draft["title"] = f"Draft {n}"
+    turns = in_turn(also_both, nothing_fits_any_decoy, also_both)
+    write(monkeypatch, drafts, turns)
+    assert server.jobs[99]["status"] == "done"
+    assert json.loads((server.CASES / "99.json").read_text())["title"] == "Draft 1"
+
+
 def test_a_leg_without_any_clue_is_repaired_and_no_crash(case, monkeypatch):
     broken = copy.deepcopy(case)
     for w in check_case.place(broken["cities"][1]):
@@ -757,12 +781,6 @@ def test_a_leg_without_any_clue_is_repaired_and_no_crash(case, monkeypatch):
         lambda c: (nothing_fits_montreal if c == broken else answers)(c),
     )
     assert (len(sent), server.jobs[99]["status"]) == (2, "done")
-
-
-def also_on_another_leg(c):
-    said = nothing_fits_montreal(c)
-    said[0]["fits"]["Havana"] = [None, None]
-    return said
 
 
 def also_both(c):
@@ -794,7 +812,7 @@ def also_a_rule(c):
 
 @pytest.mark.parametrize(
     "solver",
-    [also_on_another_leg, also_both, also_wrong, also_named, also_silent, also_a_rule],
+    [also_both, also_wrong, also_named, also_silent, also_a_rule],
 )
 def test_nothing_else_is_let_through_on_the_last_draft(case, monkeypatch, solver):
     drafts = [copy.deepcopy(case) for _ in range(3)]

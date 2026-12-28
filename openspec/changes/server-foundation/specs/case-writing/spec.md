@@ -123,7 +123,7 @@ A draft SHALL get at most two repairs. When only the words of place clues are wr
 - **THEN** nod makes the second repair and is told the new words
 
 #### Scenario: Only a small thing is left
-- **WHEN** after one small call all that is wrong is wrong routes that fit no clue, on one leg at most
+- **WHEN** after one small call all that is wrong is wrong routes that fit no clue
 - **THEN** the second repair is a small call too
 
 #### Scenario: Still unfair
@@ -131,12 +131,12 @@ A draft SHALL get at most two repairs. When only the words of place clues are wr
 - **THEN** it is thrown away, and its state says so
 
 #### Scenario: The one exception
-- **WHEN** after the last repair all that is wrong is wrong routes that fit no clue, on one leg at most
+- **WHEN** after the last repair all that is wrong is wrong routes that fit no clue, on any number of legs
 - **THEN** the case is saved, and the records say that it was let through
 
-#### Scenario: The exception on two legs
-- **WHEN** after the last repair routes on two legs fit no clue
-- **THEN** the case is thrown away
+#### Scenario: A repair makes it worse
+- **WHEN** an earlier draft had only wrong routes that fit no clue, and the last one has other problems
+- **THEN** the earlier draft is saved, and the records say that it was let through
 
 ### Requirement: A failure around the case never costs the case
 

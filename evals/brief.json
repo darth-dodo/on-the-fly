@@ -1,0 +1,22 @@
+[
+  {"id": "marrakesh", "from": "Lisbon", "to": "Marrakesh", "country": "Morocco"},
+  {"id": "bergen", "from": "Reykjavik", "to": "Bergen", "country": "Norway"},
+  {"id": "zanzibar-city", "from": "Cairo", "to": "Zanzibar City", "country": "Tanzania"},
+  {"id": "cusco", "from": "Lima", "to": "Cusco", "country": "Peru"},
+  {"id": "busan", "from": "Kyoto", "to": "Busan", "country": "South Korea"},
+  {"id": "venice", "from": "Vienna", "to": "Venice", "country": "Italy"},
+  {"id": "addis-ababa", "from": "Nairobi", "to": "Addis Ababa", "country": "Ethiopia"},
+  {"id": "edinburgh", "from": "Oslo", "to": "Edinburgh", "country": "United Kingdom"},
+  {"id": "singapore", "from": "Hanoi", "to": "Singapore", "country": "Singapore"},
+  {"id": "buenos-aires", "from": "Santiago", "to": "Buenos Aires", "country": "Argentina"},
+  {"id": "kathmandu", "from": "Delhi", "to": "Kathmandu", "country": "Nepal"},
+  {"id": "new-orleans", "from": "Toronto", "to": "New Orleans", "country": "United States"},
+  {"id": "porto", "from": "Dublin", "to": "Porto", "country": "Portugal"},
+  {"id": "istanbul", "from": "Athens", "to": "Istanbul", "country": "Turkey"},
+  {"id": "ubud", "from": "Perth", "to": "Ubud", "country": "Indonesia"},
+  {"id": "cartagena", "from": "Havana", "to": "Cartagena", "country": "Colombia"},
+  {"id": "samarkand", "from": "Tbilisi", "to": "Samarkand", "country": "Uzbekistan"},
+  {"id": "windhoek", "from": "Cape Town", "to": "Windhoek", "country": "Namibia"},
+  {"id": "tallinn", "from": "Helsinki", "to": "Tallinn", "country": "Estonia"},
+  {"id": "hoi-an", "from": "Manila", "to": "Hoi An", "country": "Vietnam"}
+]

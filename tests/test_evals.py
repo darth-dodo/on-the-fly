@@ -4,7 +4,9 @@ import json
 import re
 import urllib.error
 
+import brief
 import check_case
+import common
 import pytest
 import repairs
 import server
@@ -15,7 +17,7 @@ ACCRA = BY_ID["accra-anniversary"]
 ORIGINAL = [
     w["says"]
     for w in check_case.place(
-        repairs.load(repairs.ROOT / "game/cases" / f"{ACCRA['case']}.json")["cities"][0]
+        check_case.load(common.ROOT / "game/cases" / f"{ACCRA['case']}.json")["cities"][0]
     )
 ]
 FITS = {"Accra": [1, 2], "Lagos": [1, None], "Dakar": [None, 2]}
@@ -64,14 +66,14 @@ def models(monkeypatch):
 
 
 def one(limit=1.0, examples=(ACCRA,)):
-    report = repairs.run_all(list(examples), limit)
+    report = common.run_all(repairs.run, list(examples), limit)
     return report["examples"][0], report
 
 
 def test_the_examples_are_public_and_their_cases_are_fair_without_them():
     assert len(BY_ID) == len(EXAMPLES)
     for case_id in {example["case"] for example in EXAMPLES}:
-        c = check_case.load(repairs.ROOT / "game/cases" / f"{case_id}.json")
+        c = check_case.load(common.ROOT / "game/cases" / f"{case_id}.json")
         assert c.get("order", {}).get("who") != "link"
         assert check_case.failures(c) == []
 
@@ -104,15 +106,15 @@ def test_each_example_is_broken_in_the_way_it_says_and_a_small_repair_may_fix_it
 @pytest.mark.parametrize(
     ("change", "result"),
     [
-        ({}, repairs.FAIR),
-        ({"solve": solved(FITS | {"Lagos": [None, None]})}, repairs.EASY),
-        ({"solve": solved(FITS | {"Lagos": [1, 2]})}, repairs.UNFAIR),
-        ({"solve": "I cannot."}, repairs.NO_RESULT),
-        ({"solve": TimeoutError()}, repairs.NO_RESULT),
+        ({}, common.FAIR),
+        ({"solve": solved(FITS | {"Lagos": [None, None]})}, common.EASY),
+        ({"solve": solved(FITS | {"Lagos": [1, 2]})}, common.UNFAIR),
+        ({"solve": "I cannot."}, common.NO_RESULT),
+        ({"solve": TimeoutError()}, common.NO_RESULT),
         ({"repair": '{"1.1": null, "1.2": null}'}, repairs.GAVE_UP),
         ({"repair": '{"1.1": "Off to Accra, they said."}'}, repairs.REFUSED),
         ({"repair": "Sorry."}, repairs.REFUSED),
-        ({"repair": TimeoutError()}, repairs.NO_RESULT),
+        ({"repair": TimeoutError()}, common.NO_RESULT),
     ],
 )
 def test_each_way_a_repair_can_end_has_its_own_name(models, change, result):
@@ -120,7 +122,7 @@ def test_each_way_a_repair_can_end_has_its_own_name(models, change, result):
     row, report = one()
     assert row["result"] == result
     assert report["cost"] == pytest.approx(row["cost"])
-    assert f"1 {result}:" in repairs.summary(report)
+    assert f"1 {result}:" in common.summary(report, repairs.MEANING)
 
 
 def test_the_solver_sees_only_the_repaired_leg(models):
@@ -132,29 +134,29 @@ def test_the_solver_sees_only_the_repaired_leg(models):
 def test_a_clash_with_real_life_is_counted_and_changes_no_result(models):
     models["real"] = real(Lagos=True)
     row, report = one()
-    assert (row["result"], row["clashes"]) == (repairs.FAIR, ["Lagos"])
-    assert "not a failure: 1 of 1 that were asked" in repairs.summary(report)
+    assert (row["result"], row["clashes"]) == (common.FAIR, ["Lagos"])
+    assert "not a failure: 1 of 1 that were asked" in common.summary(report, repairs.MEANING)
 
     for unusable in ("No idea.", '{"Accra": [true, true]}', TimeoutError()):
         models["real"] = unusable
         row, report = one()
-        assert (row["result"], row["clashes"]) == (repairs.FAIR, None)
-        assert "not a failure: 0 of 0 that were asked" in repairs.summary(report)
+        assert (row["result"], row["clashes"]) == (common.FAIR, None)
+        assert "not a failure: 0 of 0 that were asked" in common.summary(report, repairs.MEANING)
 
 
 def test_the_limit_stops_the_run_and_what_was_not_judged_does_not_count(models, monkeypatch):
-    monkeypatch.setattr(repairs, "AT_ONCE", 1)
+    monkeypatch.setattr(common, "AT_ONCE", 1)
     _, report = one(0.03, [ACCRA, ACCRA | {"id": "second"}])
-    assert [row["result"] for row in report["examples"]] == [repairs.FAIR, repairs.NO_RESULT]
+    assert [row["result"] for row in report["examples"]] == [common.FAIR, common.NO_RESULT]
     assert len(models["asked"]) == 3
     assert "limit of $0.03" in report["stopped"]
-    assert "Fair or easy: 1 of 1 that were judged" in repairs.summary(report)
+    assert "Fair or easy: 1 of 1 that were judged" in common.summary(report, repairs.MEANING)
 
 
 def test_a_call_without_a_price_still_counts_against_the_limit(models):
     models["cost"] = None
     _, report = one()
-    assert report["cost"] == pytest.approx(3 * repairs.UNKNOWN)
+    assert report["cost"] == pytest.approx(3 * common.UNKNOWN)
 
 
 def test_a_refused_key_stops_the_run_and_costs_nothing(models):
@@ -167,7 +169,7 @@ def test_a_refused_key_stops_the_run_and_costs_nothing(models):
 def test_the_command_says_the_cost_first_and_runs_only_with_a_limit(
     models, monkeypatch, tmp_path, capsys
 ):
-    monkeypatch.setattr(repairs, "RESULTS", tmp_path)
+    monkeypatch.setattr(common, "RESULTS", tmp_path)
     monkeypatch.setenv("OPENROUTER_API_KEY", "none")
     repairs.main([])
     assert re.match(
@@ -187,4 +189,159 @@ def test_the_command_says_the_cost_first_and_runs_only_with_a_limit(
     saved = json.loads(file.read_text(encoding="utf-8"))
     assert saved["commit"]
     assert len(saved["models"]) == 3
-    assert saved["examples"][0]["result"] == repairs.FAIR
+    assert saved["examples"][0]["result"] == common.FAIR
+
+
+# ---------- The brief ----------
+
+
+LEGS = json.loads(brief.EXAMPLES.read_text(encoding="utf-8"))
+
+
+def public_leg(case_id, leg):
+    """A leg of a public case, as an example and as the answer a perfect writer would give."""
+    c = check_case.load(common.ROOT / "game/cases" / f"{case_id}.json")
+    city, following = check_case.legs(c)[leg - 1]
+    flights = [{k: v for k, v in f.items() if k not in ("to", "hours")} for f in city["flights"]]
+    for f in flights:
+        f.setdefault("country", "Somewhere")
+    witnesses = [{"role": w["role"], "says": w["says"]} for w in check_case.place(city)]
+    example = {
+        "id": "leg",
+        "from": city["name"],
+        "to": following["name"],
+        "country": following["country"],
+    }
+    return example, {"flights": flights, "witnesses": witnesses}
+
+
+LEG, PERFECT = public_leg(ACCRA["case"], ACCRA["leg"])
+
+
+def written(models, monkeypatch, answer, **said):
+    models.update(said)
+    other = server.chat
+
+    def chat(model, effort, *turns, task="other"):
+        if not turns[0].startswith("You write"):
+            return other(model, effort, *turns, task=task)
+        assert model == brief.WRITER
+        return answer, 0.01
+
+    monkeypatch.setattr(server, "chat", chat)
+    report = common.run_all(brief.writer("THE RULES"), [LEG], 1.0) | {"brief": "today"}
+    return report["examples"][0], brief.summary(report)
+
+
+@pytest.mark.parametrize("leg", [1, 2, 3, 4])
+def test_a_fair_leg_stays_fair_in_the_host_case(leg):
+    example, answer = public_leg(ACCRA["case"], leg)
+    c = brief.grafted(example, json.dumps(answer))
+    assert check_case.failures(c) == []
+    [(here, following)] = check_case.legs(common.one_leg(c, 1))
+    assert (here["name"], following["name"]) == (example["from"], example["to"])
+    assert "setting" not in c
+
+
+def test_the_brief_gives_its_rules_filled_in_and_without_lessons(monkeypatch):
+    monkeypatch.setattr(server, "record", lambda *_: ["A lesson from an earlier order"])
+    before = server.HERE, server.record
+    rules = brief.rules()
+    assert (server.HERE, server.record) == before
+    assert rules.startswith("CLUE RULES")
+    assert "each decoy fits exactly ONE clue" in rules
+    assert "{{" not in rules
+    assert "lesson" not in rules.lower()
+    asked = brief.prompt(LEGS[0], rules)
+    assert rules in asked
+    assert LEGS[0]["to"] in asked
+
+
+def test_an_older_brief_is_read_from_its_commit(monkeypatch):
+    old = "Hello {{THIEF}}\nCLUE RULES\n1. Never say {{LIES}}.\n{{LESSONS}}\nNo em dashes or en dashes."
+    asked = []
+
+    def git(*args):
+        asked.append(args)
+        return "game/server.py\ngame/brief.txt" if args[0] == "ls-tree" else old
+
+    monkeypatch.setattr(common, "git", git)
+    home = server.HERE
+    assert re.fullmatch(r'CLUE RULES\n1\. Never say "liar", .*\.', brief.rules("abc"))
+    assert asked[-1] == ("show", "abc:game/brief.txt")
+    assert home == server.HERE
+
+
+def test_a_written_leg_is_judged_like_a_first_draft(models, monkeypatch):
+    row, text = written(models, monkeypatch, json.dumps(PERFECT))
+    assert (row["result"], row["idle"], row["clashes"]) == (common.FAIR, 0, [])
+    assert models["asked"] == ["solve", "real"]  # no repair
+    assert "Wrong routes that fit no clue: 0 of 2" in text
+
+
+def test_wrong_routes_without_a_clue_are_counted_also_when_the_leg_has_other_faults(
+    models, monkeypatch
+):
+    fits = FITS | {"Lagos": [None, None]}
+    row, text = written(models, monkeypatch, json.dumps(PERFECT), solve=solved(fits))
+    assert (row["result"], row["idle"]) == (common.EASY, 1)
+    assert "Wrong routes that fit no clue: 1 of 2" in text
+
+    row, _ = written(
+        models, monkeypatch, json.dumps(PERFECT), solve=solved(fits | {"Accra": [1, None]})
+    )
+    assert (row["result"], row["idle"]) == (common.UNFAIR, 1)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Sorry.",
+        "{}",
+        '{"flights": [], "witnesses": []}',
+        json.dumps(PERFECT | {"flights": PERFECT["flights"][:2]}),
+        json.dumps(PERFECT).replace("Accra", "Abuja"),
+    ],
+)
+def test_an_answer_that_is_no_leg_counts_against_the_brief(models, monkeypatch, answer):
+    row, text = written(models, monkeypatch, answer)
+    assert (row["result"], row["idle"]) == (brief.UNUSABLE, None)
+    assert models["asked"] == []
+    assert "Fair or easy: 0 of 1 that were judged" in text
+
+
+def test_a_leg_without_facts_breaks_a_rule_and_is_not_sent_to_the_solver(models, monkeypatch):
+    flights = [{k: v for k, v in f.items() if k != "facts"} for f in PERFECT["flights"]]
+    row, _ = written(models, monkeypatch, json.dumps(PERFECT | {"flights": flights}))
+    assert (row["result"], row["idle"]) == (common.UNFAIR, None)
+    assert models["asked"] == []
+
+
+def test_a_solver_without_an_answer_says_nothing_about_the_brief(models, monkeypatch):
+    for useless in ("I cannot.", TimeoutError()):
+        row, text = written(models, monkeypatch, json.dumps(PERFECT), solve=useless)
+        assert (row["result"], row["idle"]) == (common.NO_RESULT, None)
+        assert "Fair or easy: 0 of 0 that were judged" in text
+
+
+def test_the_brief_command_needs_a_limit_and_saves_which_brief_it_used(
+    monkeypatch, tmp_path, capsys
+):
+    monkeypatch.setattr(common, "RESULTS", tmp_path)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "none")
+    brief.main([])
+    assert capsys.readouterr().out.startswith(f"{len(LEGS)} examples, about $0.20 for a run")
+    assert list(tmp_path.iterdir()) == []
+
+    monkeypatch.setattr(brief, "rules", lambda commit: f"THE RULES of {commit}")
+    monkeypatch.setattr(server, "chat", lambda *_, **__: ("Sorry.", 0.001))
+    brief.main(["--limit", "1", "--commit", "abc"])
+    [file] = tmp_path.glob("*-brief.json")
+    saved = json.loads(file.read_text(encoding="utf-8"))
+    assert saved["brief"] == "abc"
+    assert len(saved["examples"]) == len(LEGS)
+
+
+def test_the_legs_to_write_are_different_places():
+    places = [leg[end] for leg in LEGS for end in ("from", "to")]
+    assert len(set(places)) == len(places) == 2 * len(LEGS)

@@ -248,6 +248,7 @@ classDiagram
         title? : when done
         reason? : when failed
         plan? : suspects, thief, twist, clues
+        day : when it was ordered, for the daily limit
     }
     Case "1" *-- "5" Suspect : suspects
     Case "1" *-- "5" City : cities
@@ -269,7 +270,7 @@ classDiagram
 
 ## 5. The records
 
-Two small SQLite files sit next to the cases. SQLite comes with Python. They are apart so that nothing that goes wrong in the records can bring a hidden case back. Both exist only on the Sprite.
+Two small SQLite files sit next to the cases. SQLite comes with Python. They are apart so that nothing that goes wrong in the records can bring a hidden case back. Neither is in the repo. A local server makes its own `attempts.db`.
 
 **`cases.db`: which cases are off the site.** One table with an id and a date.
 
@@ -303,7 +304,7 @@ The server hands over the case, and from then on the chase runs in the browser. 
 During a chase the page still fetches pictures and tells the server about a start and an ending. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
 - **Addresses.** On the site each page has a normal address: `/`, `/how`, `/mysteries`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. The first version used `#lisbon` and `?case=`, and those links still work. The offline file has no server, so it still uses `#`.
-- **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. An unknown, deleted or hidden case gets the general preview, and so does any case if something goes wrong.
+- **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. An unknown, deleted or hidden case gets the general preview, and so does a case whose file is damaged.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for the others. So it can always be reached, and never after asking everyone.
@@ -314,7 +315,7 @@ The browser receives the whole case, including the answer. A curious player can 
 
 ## 7. A deploy
 
-Merging to `main` deploys. GitHub runs all checks again, and only if the `CI Success` job passes does `scripts/deploy.sh` run:
+Merging to `main` deploys. GitHub runs the checks again, apart from the search for secrets, and only if the `CI Success` job passes does `scripts/deploy.sh` run:
 
 1. **Newer version live?** Then stop. Two merges close together can finish in the wrong order.
 2. **Copy** the commit to `incoming/` on the Sprite.
@@ -352,7 +353,7 @@ Playing uses no AI. Its only cost is the time the server is awake. These are the
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, 5 or 6 a case |
 
 - **An attempt cost about 42 cents** on average, noted on 27 December 2026 after 12 attempts. Since then the `calls` table measures nod's part of each case.
-- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. Of those 12 attempts, 2 passed. Of the 12 in `attempts.db` on 28 December 2026, 5 passed. Both are small samples.
+- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. Of those 12 attempts, 2 passed. Of the first 12 in `attempts.db`, up to 28 December 2026, 5 passed. Both are small samples.
 
 These limits hold the spending back:
 
@@ -447,7 +448,7 @@ Both `POST` calls need the header `X-New-Case: 1`.
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`), `SOLVER_MODEL` |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL` |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |

@@ -81,6 +81,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 - After a wrong arrest or a missed deadline, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into. This also goes for a private case.
+- "Your posters" offers a poster of each place you reached, to download or to share from a phone. Your browser draws it, so nothing is sent anywhere.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 
@@ -156,8 +157,8 @@ The offline file sends nothing. The site runs through Cloudflare and Fly.io, and
 
 - **Three cases** are written at a time, and ten more can wait.
 - **30 orders a day** for the whole site, counted from midnight to midnight UTC. There is no limit for each person, so one person can use them all.
-- **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Spending caps stop new cases when the money runs out. Finished cases stay playable.
-- **Most attempts fail.** 5 of the 12 attempts on record up to 28 December 2026 gave a playable case, among them the last four.[^record] That is a small sample.
+- **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
+- **Most attempts fail.** 5 of the first 12 attempts on record, up to 28 December 2026, gave a playable case, among them the last four.[^record] That is a small sample.
 - **Fair is not the same as good.** The checks catch unfair cases. They do not catch flat or clumsy ones.
 - **The answer is in the page.** Someone who reads the data in the browser's tools can find it. That is accepted.
 
@@ -191,4 +192,4 @@ More ideas are in the [open issues](https://github.com/darth-dodo/on-the-fly/iss
 Accounts, leaderboards, multiplayer, saved chases, translations, a case editor, or nod chatting with the player during a chase.
 
 [^record]: `game/records.py` on the live server, read on 28 December 2026. The record starts on 27 December 2026.
-[^cost]: Noted in this document on 27 December 2026 (#16), from an earlier 12 attempts. 2 of those passed.
+[^cost]: Noted in the former `SPEC.md` on 27 December 2026 (#16), from an earlier 12 attempts. 2 of those passed.

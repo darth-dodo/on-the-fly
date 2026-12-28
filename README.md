@@ -58,7 +58,7 @@ Played them all? Press "Surprise me" and [have nod write a new one](https://onth
 </table>
 
 ```mermaid
-flowchart LR
+flowchart TB
   you([You order]) --> nod[nod researches<br>and writes]
   nod --> check{Code and a<br>second AI check}
   check -- fair --> paint[A third AI<br>paints it]
@@ -67,7 +67,7 @@ flowchart LR
   check -- still unfair --> bin([Thrown away])
 ```
 
-**It is strict.** Of the 12 attempts on record up to 28 December 2026, 5 became a case you can play. An attempt cost about 42 cents of AI on average, noted on 27 December 2026.
+**It is strict.** Of the first 12 attempts on record, up to 28 December 2026, 5 became a case you can play. An attempt cost about 42 cents of AI on average, noted on 27 December 2026.
 
 **It is not perfect.** The checks catch unfair cases, not dull ones. The older cases were partly edited by hand, and nod did not write the London one.
 

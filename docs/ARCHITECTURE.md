@@ -114,6 +114,8 @@ CREATE TABLE hidden (id TEXT PRIMARY KEY, since TEXT DEFAULT CURRENT_TIMESTAMP)
 
 **Attempts** are in a second file, `game/cases/attempts.db`, so nothing that goes wrong there can bring a hidden case back. `server.py` writes to it through `records.py`: a row in `attempts` for each order, with the choices, start, end and result, and a row in `problems` for everything that was unfair in a draft. Nothing about the visitor is stored. If a row cannot be saved, that is logged and the case goes on. `python3 game/records.py` prints a summary, without the ids of private cases. Each new brief also starts from this record: `lessons()` counts what went wrong in at least two of the last 20 finished attempts and adds our fixed advice for the three most common problems. Nothing from a draft is ever copied into another brief.
 
+**Plays** are in the same file, in the table `plays`: a number per case, day and word (`started`, `won`, `wrongWarrant`, `timeout`). There is no row per play, so nothing says who played or when. Anyone with a script can add to the numbers, so they are a hint and not proof.
+
 **The daily limit** uses neither file. `full_until` counts the orders in the saved queue: 30 a day for the whole site (`PER_DAY`), from midnight to midnight UTC.
 
 ## 3. Ordering a case

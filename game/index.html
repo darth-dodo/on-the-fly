@@ -285,6 +285,11 @@ h1 + .solved { margin-bottom: 32px; }
 .lie blockquote { margin: 0; font-family: var(--type); }
 .lie s { text-decoration-color: var(--brick); text-decoration-thickness: 1px; }
 .ending h2 { margin: 26px 0 10px; border-top: 2px solid var(--navy); padding-top: 14px; }
+.posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px; }
+.posters button { width: 100%; padding: 0; font: 700 1rem/44px var(--poster); }
+.posters button:hover:enabled { background: var(--mustard); }
+.posters button:disabled { opacity: 0.45; cursor: progress; }
+.posters canvas { display: block; width: 100%; }
 .facts li { padding: 8px 0; border-bottom: 1px solid #b9cbd0; }
 .facts a { color: var(--brick); display: block; width: fit-content; padding: 10px 0; }
 

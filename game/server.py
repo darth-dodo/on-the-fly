@@ -949,7 +949,7 @@ PUBLIC = re.compile(
 # The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
 WRONG_ADDRESS = {
     "title": "A wrong turn",
-    "text": "There is no page at this address. The link may have a typing mistake in it, or the case it led to is gone.",
+    "text": "There is no page at this address. The link may have a typing mistake in it, or the case it led to is gone or not finished yet.",
     "go": "/",
     "button": "Go to the home page",
     "other": "/mysteries",

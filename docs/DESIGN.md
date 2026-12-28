@@ -65,6 +65,7 @@ The home page, "All mysteries", "How it works", "Privacy", "What's new" and the 
 ## Parts
 
 - **Main button:** mustard, 56 px high, 2 px border. One per section. It says what will happen: "Play the Lisbon case".
+- **Quieter button:** the same size without the fill, in `ink`. Only on the home page: "Have nod write yours" under the play button. Nothing else stands beside these two.
 - **Main button that is off:** no fill, with its text and border in a softer `ink` (text contrast 6.3). The reason stands next to it.
 - **Second choice:** an underlined link.
 - **Header:** the name on the left. On the right "All mysteries", sound, and light or dark. Icons are 24 px inside a 44 px button, and each has a spoken name.
@@ -78,7 +79,7 @@ The home page, "All mysteries", "How it works", "Privacy", "What's new" and the 
 - **News bar:** under the header, on the home page, "How it works", a briefing and an ending. "All mysteries" and the story page show the state themselves, and a chase is never interrupted. Navy with cream text in both modes, one short sentence, one mustard button and "Close". It takes its own space and never lies over the page.
 - **Story page:** words on the left and one picture to the edge of the window, at least 600 px high. On a phone the picture comes under the first words and button. The picture shows the state: nod at the typewriter while ordering and waiting, the five suspects when the case is ready, the lone suitcase when it failed.
 - **Error pages:** the layout of the story page. The heading says what happened, one or two sentences say what to do, and nothing hides the problem behind a joke. A wrong address leads to the home page, a failure on our side offers to try again first. Too many requests asks for a minute's patience. The first two show the lone suitcase at the airport, the third no picture, because that would be refused too. When the server is gone, the page comes from Cloudflare with a scene drawn in SVG, because no photo can be loaded: the same suitcase on an empty platform, at sunset or at night. It follows the device's light or dark setting, not the button.
-- **Choices:** the place is one native menu with groups, because its list grows: 48 px high, square, with a 2 px `ink` border and a small arrow. The other three are short lists of round buttons. All four stand side by side, and below each other on a phone, where the buttons are in two columns. The chosen answer is bold.
+- **Choices:** one question at a time, the rest folded away. The story page asks "Who is playing?" above its one button, and a closed "Choose more" below it holds the place and three short lists. The place is one native menu with groups, because its list grows: 48 px high, square, with a 2 px `ink` border and a small arrow. The others are round buttons in two columns. The chosen answer is bold.
 - **Stages:** a tick for done, a mustard dot for now, nothing for what is still to come. Only the current one has a second line.
 - **Privacy:** (`/privacy`) one column of short parts, text only.
 - **What's new:** (`/whats-new`) the same column. Each release has its name as a heading, one line with the version and the date, and at most four short bullets.

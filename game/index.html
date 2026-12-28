@@ -109,7 +109,9 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .hero > * { flex: 1 1 500px; min-width: min(500px, 100%); }
 .pitch { padding: 28px 20px 44px max(24px, calc(50% - 566px)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; }
 .pitch h1 { font-size: clamp(33px, 4vw, 52px); }
-.pitch a:not(.cta) { padding: 8px 0; font-size: 19px; color: inherit; }
+.ways { display: grid; gap: 14px; width: min(300px, 100%); }
+.quiet { color: inherit; background: none; border-color: currentColor; }
+.quiet:hover { background: none; text-decoration: underline; }
 .city { position: relative; min-height: min(100vw, 700px); padding: 0; border: 0; overflow: hidden; background: var(--band); }
 .city .picture { position: absolute; inset: 0; aspect-ratio: auto; opacity: 0; transition: opacity .8s; }
 .city .on { opacity: 1; }
@@ -378,6 +380,7 @@ h1 small { white-space: nowrap; }
 <footer class="foot">
   <span><a href="https://github.com/n8n-io/nod">nod</a> is the open source agent from <a href="https://n8n.io">n8n</a></span>
   <span>Made for Fly.io <a href="https://fly.io/hackmas/">Hack-mas 2026</a>. The code is on <a href="https://github.com/darth-dodo/on-the-fly">GitHub</a></span>
+  <a href="how">How it works</a>
   <a href="whats-new">What's new</a>
   <a href="privacy">Privacy</a>
 </footer>

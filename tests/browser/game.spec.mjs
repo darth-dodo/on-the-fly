@@ -49,6 +49,8 @@ test("a shared link has a title, a text and a picture", async ({ page }) => {
   }
 });
 
+const casesAreHere = (page) => expect.poll(() => page.evaluate(() => globalThis.CASES.length)).toBeGreaterThan(2); // two are built in
+
 async function playToTheEnd(page) {
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: TITLE }).click();
@@ -92,7 +94,7 @@ test("a built-in case can be played from start to finish", async ({ page, counte
     if (protocol === "http:" && pathname !== "/api/play") asked[pathname.startsWith("/api/") ? "api" : "page"]++;
   });
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the server answered
+  await casesAreHere(page);
   await playToTheEnd(page);
   await expectWords(counted, ["opened", "started", ...STOPS, "won", "rank2", "buyer"]); // one wrong turn
   annotations.push({ type: "requests", description: JSON.stringify(asked) });
@@ -306,10 +308,12 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   });
 
   await page.goto("/story");
+  await page.getByRole("radio", { name: "Family" }).check();
+  await page.getByText("Choose more").click();
   await page.getByLabel("Where?").selectOption("Europe");
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
-  await page.keyboard.press("Enter"); // sends these choices, not a surprise
+  await page.keyboard.press("Enter"); // sends these choices
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page.locator("#note")).toContainText("2 ahead of yours");
   await expect(page).toHaveURL(/story\?case=1$/);
@@ -320,7 +324,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
 
   job = { ...ready, status: "running", step: "research" };
   await expect(page.locator("#doing")).toHaveText("Reading a page");
-  expect(order).toEqual({ place: "europe", loot: "any", subject: "any", mood: "noir" });
+  expect(order).toEqual({ place: "europe", loot: "any", subject: "any", mood: "noir", players: "family" });
   await expect(page.locator("#stages li")).toHaveText([/Research five places: Now/, /Check the clues: Waiting/, /Waiting/, /Waiting/]);
   // A new remark is shown, but only a new stage is announced.
   await expect(page.locator("#stage")).toContainText("Research five places: Now. ");
@@ -921,7 +925,6 @@ test("a case ordered on the story page is listed after going back", async ({ pag
   await expect(page.locator(".yours li")).toContainText("Being written");
 });
 
-const surprise = (page) => page.getByRole("button", { name: "Surprise me" });
 const send = (page) => page.getByRole("button", { name: "Send nod to work" });
 
 // Nothing here reaches the server. `answer` is what an order gets back, and the orders are counted.
@@ -934,19 +937,57 @@ async function openForOrders(page, answer) {
   return orders;
 }
 
-test("\"Surprise me\" is on the first screen of a phone and orders one case, also after a double click", async ({ page }) => {
+test("the order form asks one question, and its button orders one case, also after a double click", async ({ page }) => {
   const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
   await page.addInitScript(() => { Math.random = () => 0.99; });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/story");
-  await expect(surprise(page)).toBeEnabled();
-  await expect(surprise(page)).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
-  await surprise(page).dblclick();
+  for (const [width, height] of [[320, 640], [1280, 800], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/story");
+    await expect(send(page)).toBeEnabled();
+    await expect(page.locator("#order").getByRole("group")).toHaveCount(2); // the question, and the closed part
+    await expect(page.locator("#order").getByRole("radio")).toHaveCount(4);
+    await expect(page.locator("#order").getByRole("button")).toHaveCount(1);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    if (height > 640) await expect(page.getByText("Choose more")).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.getByRole("radio", { name: "Family" }).check();
+  await send(page).dblclick();
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
-  expect(orders).toEqual([{ place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+  // Nobody opened "Choose more", so chance picked the place and the mood.
+  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+});
+
+test("the folded choices open with the keyboard, and once seen they are sent as they stand, also when closed again", async ({ page }) => {
+  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+  await page.addInitScript(() => { Math.random = () => 0.99; });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await send(page).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("summary", { hasText: "Choose more" })).toBeFocused();
+  await expect(page.locator("summary", { hasText: "Choose more" })).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Where?")).toBeHidden(); // the closed part is no stop on the way
+  await page.keyboard.press("Shift+Tab");
+  const spots = () => page.evaluate(() => ["#title", "#send", "#order img"].map((one) => {
+    const { top, height } = globalThis.document.querySelector(one).getBoundingClientRect();
+    return [top + globalThis.scrollY, height];
+  }));
+  const before = await spots();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Where?")).toBeVisible();
+  expect(await spots()).toEqual(before); // nothing jumps
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Where?")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Where?")).toBeHidden();
+  await send(page).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "dry" }]);
 });
 
 test("a full queue is said next to the button that was pressed, which can be pressed again", async ({ page }) => {
@@ -957,7 +998,7 @@ test("a full queue is said next to the button that was pressed, which can be pre
     globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "nod's queue is full." }, { status: 409 })) : real(path, options);
   });
   await page.goto("/story");
-  for (const button of [send(page), surprise(page)]) {
+  for (const button of [send(page), send(page)]) {
     await button.click();
     await expect(button.locator("xpath=following-sibling::*[1]")).toHaveText("nod's queue is full.");
     await expect(button).toBeFocused();
@@ -997,12 +1038,9 @@ test("a failed case on the story page can be tried again with the same choices",
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(send(page)).toBeEnabled();
   expect(await chosen(page)).toEqual(CHOICES);
-  await expect(page.getByRole("heading", { name: "Or choose" })).toBeInViewport();
-  await expect(surprise(page)).not.toBeInViewport();
+  await expect(page.getByLabel("Where?")).toBeVisible(); // nothing it sends is folded away
   // The second half of a double click on "Try again" lands on this page, on whatever is under it.
-  for (const button of [surprise(page), send(page)]) {
-    await button.evaluate((one) => one.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2, bubbles: true, cancelable: true })));
-  }
+  await send(page).evaluate((one) => one.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2, bubbles: true, cancelable: true })));
   await expect(send(page)).toBeEnabled();
   expect(orders).toEqual([]);
 });
@@ -1014,12 +1052,12 @@ test("a slow order says it is being sent, and a lost answer that nod may be writ
     globalThis.fetch = (path, options) => path === "api/new" ? new Promise((_, lose) => { globalThis.lose = () => lose(new TypeError("Failed to fetch")); }) : real(path, options);
   });
   await page.goto("/story");
-  await surprise(page).click();
+  await send(page).click();
   await expect(page.locator("#sending")).toHaveText("Sending your order.");
   await page.evaluate(() => globalThis.lose());
   await expect(page.locator("#problem")).toContainText("nod may already be writing your case");
   await expect(page.locator("#sending")).toBeEmpty();
-  await expect(surprise(page)).toBeFocused();
+  await expect(send(page)).toBeFocused();
 });
 
 test("an order refused for the day leads to a finished case", async ({ page }) => {
@@ -1047,8 +1085,6 @@ test("when the day's cases are used up, the story page says until when and offer
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
   await page.goto("/story");
   await expect(page.locator("#intro")).toContainText(/possible from 0?1:00/);
-  await expect(page.locator("#why")).toContainText(/possible from 0?1:00/);
-  await expect(surprise(page)).toBeDisabled();
   await expect(send(page)).toBeDisabled();
   await expect(page.getByRole("link", { name: "Play a finished case" })).toBeVisible();
 
@@ -1056,7 +1092,6 @@ test("when the day's cases are used up, the story page says until when and offer
   await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: true } }));
   await page.reload();
   await expect(page.locator("#intro")).toContainText("out of credit");
-  await expect(surprise(page)).toBeDisabled();
   await expect(send(page)).toBeDisabled();
 });
 
@@ -1097,9 +1132,39 @@ test("the home page shows one city after another, and the button plays the one o
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });
 
+test("the home page has one main button and a quieter one, and nothing moves when the server answers", async ({ page }) => {
+  let answer;
+  let asked;
+  await page.route("**/api/cases", async (route) => { await asked; return route.continue(); });
+  for (const [width, height] of [[390, 844], [1280, 800]]) {
+    asked = new Promise((resolve) => { answer = resolve; });
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const order = page.getByRole("link", { name: "Have nod write yours" });
+    const spots = () => Promise.all([play(page), order].map((one) => one.boundingBox()));
+    const before = await spots();
+    answer();
+    await casesAreHere(page);
+    expect(await spots()).toEqual(before);
+    for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
+    await expect(order).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator(".pitch a")).toHaveCount(2); // nothing else competes
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.getByRole("link", { name: "Have nod write yours" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Have nod write a case" })).toBeVisible();
+});
+
+test("without the server the home page does not offer to order", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch")); });
+  await page.goto("/");
+  await expect(play(page)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Have nod write/ })).toHaveCount(0);
+});
+
 // One ordered case whose state the test changes. Nothing reaches the server's queue.
 const ORDERED = "00000000-0000-4000-8000-000000000001";
-const CHOICES = { place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
+const CHOICES = { players: "friends", place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
 async function orderedCase(page, status) {
   const job = { id: ORDERED, status, ...CHOICES, asked: 0 };
   const made = await (await page.request.get("/api/cases")).json();
@@ -1272,9 +1337,13 @@ test("a failed case can be tried again with the same choices", async ({ page }) 
   await expect(play(page)).toBeVisible();
   await expect(bar(page)).toBeHidden();
 
-  await page.goto("/story?place=atlantis&loot=%22%5D&subject=art&who=public");
+  await page.goto("/story?players=undefined&occasion=wedding&place=atlantis&loot=%22%5D&subject=art&who=public");
   await expect(page.getByRole("radio", { name: "Art" })).toBeChecked();
-  expect(await chosen(page)).toEqual({ place: "world", loot: "any", subject: "art", mood: "dry" });
+  expect(await chosen(page)).toEqual({ players: "any", place: "world", loot: "any", subject: "art", mood: "dry" });
+  await expect(page.getByLabel("Where?")).toBeVisible();
+  await page.goto("/story?players=family");
+  await expect(page.getByRole("radio", { name: "Family" })).toBeChecked();
+  await expect(page.getByLabel("Where?")).toBeHidden();
   await page.goto("/story?place=north-america&loot=any&subject=any&mood=dry");
   await expect(page.getByLabel("Where?")).toHaveValue("north-america");
 });
@@ -1284,6 +1353,7 @@ test("the place is one menu with continents and cities, which fits a phone and w
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/story");
   await expect(send(page)).toBeEnabled();
+  await page.getByText("Choose more").click();
   const menu = page.getByRole("combobox", { name: "Where?" });
   await expect(menu).toHaveValue("world");
   expect(await menu.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.value).join("")))).toEqual([
@@ -1298,7 +1368,7 @@ test("the place is one menu with continents and cities, which fits a phone and w
   await send(page).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ place: "europe", loot: "any", subject: "any", mood: "dry" }]);
+  expect(orders).toEqual([{ players: "any", place: "europe", loot: "any", subject: "any", mood: "dry" }]);
 });
 
 const filters = (page) => ({
@@ -1557,7 +1627,7 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   expect(await paper()).toBe("rgb(246, 234, 208)");
 
   // The story page shares the choice, both ways.
-  await page.getByRole("link", { name: "Have nod write a new one" }).click();
+  await page.getByRole("link", { name: "Have nod write yours" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Have nod write a case" })).toBeVisible();
   await expect(button).toHaveAttribute("aria-pressed", "false");
   expect(await paper()).toBe("rgb(246, 234, 208)");
@@ -1741,7 +1811,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
     const shown = page.locator(".travel .view img");
     const seen = async (right, startHour) => {
       await page.goto("/");
-      await expect(page.getByRole("link", { name: "Have nod write a new one" })).toBeVisible(); // the cases are here
+      await casesAreHere(page);
       const { flights, next } = await page.evaluate(([key, hour]) => {
         const found = globalThis.CASES.find((one) => (one.id || one.cities[0].id) === key);
         found.startHour = hour;

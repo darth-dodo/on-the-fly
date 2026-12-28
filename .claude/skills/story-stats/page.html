@@ -4,7 +4,7 @@
 <section class="card"><h2>Chases per story</h2><p class="mut" id="unplayed"></p><div class="chart" id="plays"></div>
 <div class="key"><span><i class="won"></i>Won</span><span><i class="wrong"></i>Wrong arrest</span><span><i class="late"></i>Out of time</span><span><i class="gave"></i>Given up</span><span><i class="open"></i>No ending counted</span></div></section>
 <section class="card"><h2>Private stories</h2><p class="mut">Without titles and links, because a link opens the story for anybody.</p>
-<div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Ordered<th>Place, loot, subject, mood<th>Started<th>Won<th>Wrong arrest<th>Out of time<th>Given up</thead><tbody id="private"></tbody></table></div></section>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Ordered<th>Place, loot, subject, mood, players<th>Started<th>Won<th>Wrong arrest<th>Out of time<th>Given up</thead><tbody id="private"></tbody></table></div></section>
 <section class="card"><h2>When stories were made and opened</h2><p class="mut" id="openings"></p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Created<th>First opened<th>Last opened</thead><tbody id="moments"></tbody></table></div></section>
 <div class="two">
@@ -12,7 +12,7 @@
 <section class="card"><h2>Why drafts were sent back</h2><p class="mut">In how many orders our checks found each problem. One order can have several.</p><div class="chart" id="problems"></div></section>
 </div>
 <section class="card"><h2>Every order, newest first</h2><p class="mut">Minutes include waiting in the queue. The cost is nod's part. The solver and the pictures come on top.</p>
-<div class="scroll" tabindex="0"><table><thead><tr><th>Ordered<th>Result<th>Place, loot, subject, mood<th>Minutes<th>nod's cost<th>Unfair drafts</thead><tbody id="orders"></tbody></table></div></section>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Ordered<th>Result<th>Place, loot, subject, mood, players<th>Minutes<th>nod's cost<th>Unfair drafts</thead><tbody id="orders"></tbody></table></div></section>
 <script>
 const stories = [...d.public.map((s) => ({ ...s, name: s.title })), ...d.private.map((s, i) => ({ ...s, name: `Private story ${i + 1}` }))]
   .map((s) => ({ ...s, name: s.name + (s.hidden ? " (hidden)" : ""), n: (what) => s.plays[what] ?? 0 }));

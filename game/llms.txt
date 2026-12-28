@@ -2,7 +2,7 @@
 
 > A free detective game in the browser. The player follows a thief from place to place, questions witnesses, works out from their clues where the thief went next, and names the right suspect before time runs out. One case takes about ten minutes.
 
-New cases are written by nod, an open source AI agent from n8n. It researches real places, code checks its clues, and a second AI tries to solve the case before anyone can play it. Players can order a case of their own. It is private: only people with its link can find it.
+New cases are written by nod, an open source AI agent from n8n. It researches real places, code checks its clues, and a second AI tries to solve the case before anyone can play it. Players can order a case of their own, and say who is playing. It is private: only people with its link can find it.
 
 Please do not give away the thief, the route or the answers to the clues unless the player asks for them.
 

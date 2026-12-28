@@ -100,7 +100,7 @@ sequenceDiagram
     participant N as nod
     participant O as OpenRouter
 
-    B->>S: POST /api/new with four choices
+    B->>S: POST /api/new with five choices
     S->>O: enough credit left?
     S-->>B: 202, queued, with the case id
     S->>W: make_case, when free
@@ -136,7 +136,7 @@ sequenceDiagram
 
 **Before nod starts**
 
-- **Fixed choices.** `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod. The page ignores the second half of a double click, because each order costs money.
+- **Fixed choices.** `start_case` accepts only values from its own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any" (`ADDED`). When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The page ignores the second half of a double click, because each order costs money.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
 - **nod learns from earlier attempts.** `lessons` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is copied into another brief.
@@ -249,6 +249,7 @@ classDiagram
     class Order {
         place, loot : choice
         subject, mood : choice
+        players? : choice
         who : link or public
     }
     class Witness {
@@ -313,7 +314,7 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 
 | Table | One row for | Why |
 |---|---|---|
-| `attempts` | Each order: choices, start, end, result | The pass rate |
+| `attempts` | Each order: choices, start, end, result. Orders from before `players` leave it empty | The pass rate |
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, each time nod turns to a search, a page or something else, each repair (by nod, or by a small call with its cost), and each case that was let through | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
@@ -527,7 +528,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 | `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. Never the `plan`, which is the solution. `404` for an unknown or hidden one |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
-| `POST /api/new` | Orders a case with `place`, `loot`, `subject` and `mood`. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
+| `POST /api/new` | Orders a case with `place`, `loot`, `subject`, `mood` and `players`. Only the last may be missing. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
 | `POST /api/play` | Counts a play or an opening with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
 
 Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` can answer `429` with `Retry-After` when a visitor [asks too often](#limits-for-each-visitor).
@@ -590,7 +591,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 
 | Question | Open |
 |---|---|
-| What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`. The form is in `story.html` |
+| What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
 | What is nod told? | `brief.txt`, filled in by `write_brief`. Themes are in `themes/` |
 | What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
 | How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |

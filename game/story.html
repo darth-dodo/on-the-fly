@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Have nod write a case | On the Fly</title>
-<meta name="description" content="Choose a place and a mood. The agent nod researches it, writes a chase through five places, and you can watch it work.">
+<meta name="description" content="Say who is playing. The agent nod researches real places, writes a chase through five of them, and you can watch it work.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="On the Fly">
 <meta property="og:title" content="Have an AI agent write you a mystery">
-<meta property="og:description" content="Choose a place and a mood. The agent nod researches it, writes a chase through five places, and you can watch it work.">
+<meta property="og:description" content="Say who is playing. The agent nod researches real places, writes a chase through five of them, and you can watch it work.">
 <meta property="og:url" content="https://onthefly.cc/story">
 <meta property="og:image" content="https://onthefly.cc/assets/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -32,8 +32,8 @@ document.documentElement.dataset.mode = mode || (matchMedia("(prefers-color-sche
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--ground); font: 18px/1.45 "Iowan Old Style", Palatino, Georgia, serif; overflow-wrap: break-word; }
-h1, h2, p, ol, fieldset { margin: 0; padding: 0; border: 0; }
-h1, h2, legend, [for=place] { font-family: var(--poster); font-weight: 800; line-height: 1.14; text-wrap: balance; }
+h1, p, ol, fieldset { margin: 0; padding: 0; border: 0; }
+h1, legend, [for=place] { font-family: var(--poster); font-weight: 800; line-height: 1.14; text-wrap: balance; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 a { color: inherit; }
 h1:focus { outline: none; }
@@ -62,17 +62,17 @@ h1:focus { outline: none; }
 .head h1 { font-size: clamp(33px, 4vw, 52px); }
 .head p { max-width: 27em; font-size: 19px; }
 
-.choose { max-width: 1180px; margin: auto; padding: 72px 24px 64px; }
-.choose h2 { font-size: clamp(30px, 3.4vw, 42px); }
-.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin: 32px 0 36px; }
 legend, [for=place] { display: block; padding: 0; margin-bottom: 8px; font-size: 21px; }
 /* The arrow is drawn here, so that it has the colour of the text in both modes */
 select { appearance: none; width: 100%; min-height: 48px; margin: 0; padding: 8px 40px 8px 12px; font: inherit; font-weight: 700; color: var(--ink); background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 20px center / 7px 7px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 13px center / 7px 7px no-repeat var(--ground); border: 2px solid var(--ink); border-radius: 2px; cursor: pointer; }
+fieldset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; width: 100%; max-width: 440px; }
 fieldset label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
-.four input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; cursor: pointer; }
-.four input:checked { background: radial-gradient(var(--ink) 0 5px, transparent 5.5px); }
+fieldset input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; cursor: pointer; }
+fieldset input:checked { background: radial-gradient(var(--ink) 0 5px, transparent 5.5px); }
 fieldset label:has(:checked) { font-weight: 700; }
-.choose > p { margin-top: 14px; }
+/* Its own triangle shows whether it is open */
+#more summary { display: list-item; padding: 9px 0; list-style: revert; }
+#more > div { display: grid; gap: 26px; max-width: 440px; padding: 14px 0 10px; }
 .problem { font-weight: 700; }
 p:empty { display: none; }
 
@@ -92,6 +92,8 @@ summary::-webkit-details-marker { display: none; }
 .thoughts li { padding: 8px 0; }
 #copy { min-height: 44px; padding: 8px 16px; font: inherit; color: inherit; background: none; border: 2px solid var(--ink); border-radius: 2px; cursor: pointer; }
 
+/* Nothing above "Choose more" moves when it opens, and the picture keeps its size */
+@media (min-width: 861px) { #order .scene { min-height: 620px; grid-template-rows: 0 auto; } #order .head { align-self: start; } #order img { height: 620px; } }
 @media (max-width: 860px) {
   .top { gap: 0; padding-right: 14px; }
   .top a { padding: 10px 4px; }
@@ -100,9 +102,6 @@ summary::-webkit-details-marker { display: none; }
   .scene > div, .scene > .rest { padding: 24px; margin: 0; }
   .scene > img { display: block; height: auto; aspect-ratio: 3 / 2; }
   .cta { width: 100%; }
-  .choose { padding: 48px 24px; }
-  .four { grid-template-columns: 1fr; gap: 26px; }
-  .four fieldset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
 }
 </style>
 </head>
@@ -113,68 +112,73 @@ summary::-webkit-details-marker { display: none; }
   <button id="dark" class="icon" type="button" aria-pressed="false">Dark mode</button>
 </header>
 
-<form id="order">
+<form id="order" autocomplete="off">
   <main aria-labelledby="title">
     <section class="scene">
       <div class="head">
         <h1 id="title">Have nod write a case</h1>
-        <p id="intro">An AI agent called nod researches real places and writes a chase nobody has played yet.</p>
-        <button id="surprise" class="cta" type="button" disabled>Surprise me</button>
+        <p id="intro" role="status">An AI agent called nod researches real places and writes a chase nobody has played yet.</p>
+        <fieldset>
+          <legend>Who is playing?</legend>
+          <label><input type="radio" name="players" value="any" checked>Anyone</label>
+          <label><input type="radio" name="players" value="solo">Just me</label>
+          <label><input type="radio" name="players" value="family">Family</label>
+          <label><input type="radio" name="players" value="friends">Friends</label>
+        </fieldset>
+        <button id="send" class="cta" type="submit" disabled>Send nod to work</button>
         <p id="problem" class="problem" role="alert"></p>
         <p id="sending" role="status"></p>
+        <details id="more">
+          <summary>Choose more</summary>
+          <div>
+            <div>
+              <label for="place">Where?</label>
+              <select id="place" name="place">
+                <option value="world" selected>Worldwide</option>
+                <optgroup label="Continents">
+                  <option value="africa">Africa</option>
+                  <option value="asia">Asia</option>
+                  <option value="europe">Europe</option>
+                  <option value="north-america">North America</option>
+                  <option value="oceania">Oceania</option>
+                  <option value="south-america">South America</option>
+                </optgroup>
+                <optgroup label="Cities">
+                  <option value="berlin">Berlin</option>
+                  <option value="mumbai">Mumbai</option>
+                </optgroup>
+              </select>
+            </div>
+            <fieldset>
+              <legend>What was stolen?</legend>
+              <label><input type="radio" name="loot" value="any" checked>Anything</label>
+              <label><input type="radio" name="loot" value="jewel">A jewel</label>
+              <label><input type="radio" name="loot" value="painting">A painting</label>
+              <label><input type="radio" name="loot" value="instrument">An instrument</label>
+              <label><input type="radio" name="loot" value="recipe">A recipe</label>
+            </fieldset>
+            <fieldset>
+              <legend>Clues about what?</legend>
+              <label><input type="radio" name="subject" value="any" checked>Everything</label>
+              <label><input type="radio" name="subject" value="science">Science</label>
+              <label><input type="radio" name="subject" value="art">Art</label>
+              <label><input type="radio" name="subject" value="history">History</label>
+              <label><input type="radio" name="subject" value="food">Food</label>
+              <label><input type="radio" name="subject" value="nature">Nature</label>
+            </fieldset>
+            <fieldset>
+              <legend>What mood?</legend>
+              <label><input type="radio" name="mood" value="dry" checked>Dry</label>
+              <label><input type="radio" name="mood" value="cosy">Cosy</label>
+              <label><input type="radio" name="mood" value="noir">Noir</label>
+            </fieldset>
+          </div>
+        </details>
         <p id="usual">It usually takes four to six minutes. Your case is private: find it under "All mysteries".</p>
         <p id="going" hidden>nod is still on your last case. <a class="second">See how it is going</a></p>
         <a id="finished" class="second" href="mysteries" hidden>Play a finished case</a>
       </div>
       <img src="assets/how-write.jpg" alt="nod, a mustard yellow robot, types at a desk at night under a map of the world">
-    </section>
-    <section class="choose" aria-labelledby="choose">
-      <h2 id="choose" tabindex="-1">Or choose</h2>
-      <div class="four">
-        <div>
-          <label for="place">Where?</label>
-          <select id="place" name="place">
-            <option value="world" selected>Worldwide</option>
-            <optgroup label="Continents">
-              <option value="africa">Africa</option>
-              <option value="asia">Asia</option>
-              <option value="europe">Europe</option>
-              <option value="north-america">North America</option>
-              <option value="oceania">Oceania</option>
-              <option value="south-america">South America</option>
-            </optgroup>
-            <optgroup label="Cities">
-              <option value="berlin">Berlin</option>
-              <option value="mumbai">Mumbai</option>
-            </optgroup>
-          </select>
-        </div>
-        <fieldset>
-          <legend>What was stolen?</legend>
-          <label><input type="radio" name="loot" value="any" checked>Anything</label>
-          <label><input type="radio" name="loot" value="jewel">A jewel</label>
-          <label><input type="radio" name="loot" value="painting">A painting</label>
-          <label><input type="radio" name="loot" value="instrument">An instrument</label>
-          <label><input type="radio" name="loot" value="recipe">A recipe</label>
-        </fieldset>
-        <fieldset>
-          <legend>Clues about what?</legend>
-          <label><input type="radio" name="subject" value="any" checked>Everything</label>
-          <label><input type="radio" name="subject" value="science">Science</label>
-          <label><input type="radio" name="subject" value="art">Art</label>
-          <label><input type="radio" name="subject" value="history">History</label>
-          <label><input type="radio" name="subject" value="food">Food</label>
-          <label><input type="radio" name="subject" value="nature">Nature</label>
-        </fieldset>
-        <fieldset>
-          <legend>What mood?</legend>
-          <label><input type="radio" name="mood" value="dry" checked>Dry</label>
-          <label><input type="radio" name="mood" value="cosy">Cosy</label>
-          <label><input type="radio" name="mood" value="noir">Noir</label>
-        </fieldset>
-      </div>
-      <button id="send" class="cta" type="submit" disabled>Send nod to work</button>
-      <p id="why" role="alert"></p>
     </section>
   </main>
 </form>

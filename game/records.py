@@ -8,7 +8,7 @@ python3 records.py   prints how many attempts passed, why the others failed, the
 import re
 import sqlite3
 from collections import Counter
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 
 from check_case import load
@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS plays (
 CREATE TABLE IF NOT EXISTS moments (case_id TEXT, what TEXT, at TEXT);
 CREATE INDEX IF NOT EXISTS moments_of_case ON moments (case_id, at);
 """
+# For a database from before "Who is playing?". Its older orders keep it empty.
+ADDED = "ALTER TABLE attempts ADD COLUMN players TEXT"
 # In case.js and case-2.js, so they have no file here.
 BUILT_IN = {
     "london": "The Heavy Luggage Affair",
@@ -72,6 +74,8 @@ ADVICE = {
 def opened(cases, wait=5):
     with closing(sqlite3.connect(cases / "attempts.db", timeout=wait)) as db, db:
         db.executescript(SCHEMA)
+        with suppress(sqlite3.OperationalError):  # it is there already
+            db.execute(ADDED)
         yield db
 
 
@@ -84,8 +88,9 @@ LET_THROUGH = (
 def begin(cases, case_id, order):
     with opened(cases) as db:
         db.execute(
-            "INSERT INTO attempts (id, place, loot, subject, mood, who) VALUES (?, ?, ?, ?, ?, ?)",
-            (case_id, *(order[name] for name in ("place", "loot", "subject", "mood", "who"))),
+            "INSERT INTO attempts (id, place, loot, subject, mood, players, who) "
+            "VALUES (:id, :place, :loot, :subject, :mood, :players, :who)",
+            {**order, "id": case_id},
         )
         db.execute(
             "DELETE FROM steps WHERE attempt NOT IN "

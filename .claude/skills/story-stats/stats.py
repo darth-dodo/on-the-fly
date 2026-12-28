@@ -79,7 +79,8 @@ def collect(cases):
     orders = {
         row["id"]: dict(row)
         for row in db.execute(
-            "SELECT id, started, COALESCE(result, 'not finished') result, place, loot, subject, mood, "
+            # With *, because the server adds players with the first record after the update that brought it.
+            "SELECT COALESCE(result, 'not finished') outcome, attempts.*, "
             "ROUND((JULIANDAY(ended) - JULIANDAY(started)) * 1440) minutes, "
             "(SELECT SUM(cost) FROM calls WHERE attempt = id) cost, "
             "(SELECT COALESCE(MAX(draft), 0) FROM problems WHERE attempt = id AND problem NOT LIKE 'stopped%') drafts "
@@ -116,7 +117,7 @@ def collect(cases):
             **openings.get(case_id, {"first": None, "last": None}),
         }
 
-    chosen = ("place", "loot", "subject", "mood")
+    chosen = ("place", "loot", "subject", "mood", "players")
     return {
         "since": since,
         "openings_since": min((one["first"] for one in openings.values()), default=None),
@@ -126,7 +127,7 @@ def collect(cases):
         ),
         "private": [
             {
-                "chosen": ", ".join(str(private[one].get(key, "?")) for key in chosen),
+                "chosen": ", ".join(private[one].get(key) or "any" for key in chosen),
                 **{
                     key: orders.get(one, {}).get(key)
                     for key in ("started", "minutes", "cost", "drafts")
@@ -137,8 +138,9 @@ def collect(cases):
         ],
         "orders": [
             {
-                "chosen": ", ".join(str(order[key]) for key in chosen),
-                **{key: order[key] for key in ("started", "result", "minutes", "cost", "drafts")},
+                "chosen": ", ".join(order.get(key) or "any" for key in chosen),
+                "result": order["outcome"],
+                **{key: order[key] for key in ("started", "minutes", "cost", "drafts")},
                 "gone": order["result"] == "done" and one not in {*public, *private},
             }
             for one, order in orders.items()

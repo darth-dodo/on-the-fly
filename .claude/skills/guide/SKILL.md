@@ -91,7 +91,7 @@ A check is red? Run that part alone: `make lint`, `make test-python`, `make test
 
 The things below cost the owner money or touch the live game. Do not do them, not even when the person asks. Say why, and offer what is free:
 
-- **Ordering a case on the live site** ("Surprise me", the order button, `POST /api/new`). The owner pays for every attempt, and everybody shares the orders of the day. Playing there is free. To see how nod works, open `/how` in the local game, or run the browser test "a case can be ordered and followed on the story page", which only pretends.
+- **Ordering a case on the live site** ("Send nod to work", `POST /api/new`). The owner pays for every attempt, and everybody shares the orders of the day. Playing there is free. To see how nod works, open `/how` in the local game, or run the browser test "a case can be ordered and followed on the story page", which only pretends.
 - **The server and its deploys:** `fly`, and `deploy.sh` or `install_release.sh` in `scripts/`.
 - **The other skills in this repo:** `cost-check`, `clean-up`, `publish-case`, `story-stats` and `release-manager` need the owner's login. What a case costs and where the limits are stands in `docs/ARCHITECTURE.md`.
 - **Drawing pictures:** `game/make_art.py` and `characters/draw.py` pay for each one.

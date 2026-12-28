@@ -9,7 +9,7 @@
   <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
-      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The button says: Play the Lisbon case">
+      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The two buttons say: Play the Lisbon case, and Have nod write yours">
     </picture>
   </a>
 </p>
@@ -40,7 +40,7 @@ Some chases cross the world in five days. Others cross Mumbai or Berlin in one.
 
 <p align="center"><img src="docs/pictures/cities.jpg" width="860" alt="The same figure in Lisbon, Mumbai, Seville, Berlin, Hobart and Kraków, by sunset and by night"></p>
 
-Played them all? Press "Surprise me" and [have nod write a new one](https://onthefly.cc/story). You can watch it work.
+Or [have nod write yours](https://onthefly.cc/story): say who is playing and send nod to work. You can watch it work.
 
 ## How a case gets written
 

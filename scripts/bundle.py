@@ -10,7 +10,7 @@ def js(s): return s.replace('</script','<\\/script')
 for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('score.js',(P/'score.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):
     h,n=re.subn(r'<script[^>]*src="(?:\./)?'+re.escape(name)+r'"[^>]*></script>',lambda m:'<script>\n'+js(body)+'\n</script>',h); assert n==1,name
 h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(globalThis.CASE, ...'+js(json.dumps(made))+');</script>')
-for page,link in (('./','#home'),('mysteries','#mysteries'),('privacy','#privacy'),('whats-new','#whats-new')): assert h.count(f'href="{page}"')==1,page; h=h.replace(f'href="{page}"',f'href="{link}"') # no server
+for page,link in (('./','#home'),('mysteries','#mysteries'),('how','#how'),('privacy','#privacy'),('whats-new','#whats-new')): assert h.count(f'href="{page}"')==1,page; h=h.replace(f'href="{page}"',f'href="{link}"') # no server
 h=re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n','',h) # a file on disk has no link preview
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'
 pathlib.Path('on-the-fly.html').write_text(h)

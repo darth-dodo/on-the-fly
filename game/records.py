@@ -146,7 +146,11 @@ def end(cases, case_id, result):
         )
 
 
-PLAYS = ("started", "won", "wrongWarrant", "timeout")  # the last three as game.js calls them
+# As game.js calls them. Each is a total of its own: a word that says two things at once would link them.
+PLAYS = (
+    *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
+    *("rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure"),
+)
 
 
 def play(cases, case_id, what):
@@ -172,9 +176,10 @@ def plays(cases):
             name = c["title"] if public else BUILT_IN[case_id] if built_in else "All private cases"
             totals.setdefault(name, Counter())[what] += times
     if totals:
-        yield "\nPlays: started, solved, wrong name, out of time"
+        yield "\nPlays"
+        yield "  ".join([*(f"{what:>4}" for what in PLAYS), "case"])
         for name, count in sorted(totals.items(), key=lambda one: -one[1]["started"]):
-            yield "  ".join([*(f"{count[what]:4}" for what in PLAYS), name])
+            yield "  ".join([*(f"{count[what]:{max(4, len(what))}}" for what in PLAYS), name])
 
 
 def kind(problem):

@@ -286,12 +286,13 @@ Two small SQLite files sit next to the cases. SQLite comes with Python. They are
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, and each time nod turns to a search, a page or something else | The timeline: where the minutes go |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
-| `plays` | Each case, day and word (`started`, `won`, `wrongWarrant`, `timeout`), with a number | Which cases are played and solved |
+| `plays` | Each case, day and word, with a number | Which cases are played and solved, how hard they are, and where players stop |
 
 - **The bridge writes `calls`**, because it is the one place that all of nod's AI calls pass. It keeps the end of each answer, where OpenRouter puts the token count and the cost, and never saves the text.
 - **Which case a call belongs to is a best guess.** The bridge looks for the name of a case file in the call and takes the most frequent one that is being written. A call that names none is counted apart.
 - **Records may never stop a case.** If a row cannot be saved, that is logged and the work goes on.
 - **Nothing is about the visitor.** nod's thoughts are not saved either, because they may tell who did it. Only the last 200 attempts keep their steps and calls.
+- **The words of a play** are `started`, `stop2` to `stop5` (came to that stop), one ending (`won`, `wrongWarrant` or `timeout`), `rank1` to `rank3` and `buyer` (caught before the handover) for a solved case, and `liar`, `honest` or `unsure` for the answer to "Who lied to you?". The game sends each word at most once for a chase, in a request of its own that names only the case and the word.
 - **Plays are a hint, not proof.** Anyone with a script can add to the numbers.
 - **The report** (`python3 records.py`) names an attempt by its starting place and the first 8 characters of its id, and puts all plays of private cases in one line. A whole id would open a private case.
 

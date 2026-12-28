@@ -255,8 +255,8 @@ def test_a_public_site_that_only_half_works_is_rolled_back(sprite, fault):
                 '"commit": COMMIT if "x-public" not in self.headers else "0"',
             ),
             "missing script": (
-                "name = PAGES.get(url, url[1:])",
-                'name = PAGES.get(url, url[1:].replace("score.js", "gone"))',
+                "name = PAGES.get(url) or",
+                'name = PAGES.get(url, "gone" if url == "/score.js" else "") or',
             ),
             "no cases": NO_CASES,
         }[fault]

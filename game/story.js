@@ -101,7 +101,7 @@
       const title = document.createElement("b");
       title.textContent = job.title;
       $("result").replaceChildren(title, " passed every check.");
-      $("take").href = "./?case=" + job.id;
+      $("take").href = job.id;
       $("other").textContent = "Have nod write another";
       $("other").href = "story";
       show("how-solve", "50%", "Five suspects stand in silhouette behind a lit window, with a red bag on the ground outside");
@@ -110,7 +110,7 @@
       $("result").textContent = noCredit ? NO_CREDIT
         : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
       $("take").textContent = noCredit ? "Play a finished case" : "Try again";
-      $("take").href = noCredit ? "./#mysteries" : "story?" + new URLSearchParams({ place, loot, subject, mood });
+      $("take").href = noCredit ? "mysteries" : "story?" + new URLSearchParams({ place, loot, subject, mood });
       $("other").textContent = "Play a finished case";
       show("city-wrong", "62%", "A lone red suitcase on a baggage belt in an empty airport");
     }

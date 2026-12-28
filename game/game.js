@@ -214,6 +214,9 @@
     { id: "1798374116488", name: "Hobart", art: "hobart", at: "60%" },
     { id: "e8de8a69-6f50-4121-ba20-45bb62d8ec23", name: "Kraków", art: "krakow", at: "35%" },
   ];
+  // On the site a page has an address of its own, such as /lisbon. A file on disk only has the part after #.
+  const served = location.protocol.startsWith("http");
+  const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
   const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
   let online = false; // nod can only be asked when the server answers
@@ -295,7 +298,7 @@
       at = (at + 1) % cities.length;
       const city = cities[at];
       play.textContent = "Play the " + city.name + " case";
-      play.href = "#" + city.id;
+      play.href = addressOf(city.id);
       tag.textContent = CASES.find((one) => keyOf(one) === city.id).title;
       // A hidden picture is not downloaded, so only this one and the next are fetched.
       views.forEach((pair, i) => pair.forEach((view) => {
@@ -311,7 +314,7 @@
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
           play,
-          el("a", { href: "#how" }, "How it works"),
+          el("a", { href: addressOf("how") }, "How it works"),
           askNod()),
         // Pressing it also stops the changing, so a player can stay with a city.
         el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
@@ -383,7 +386,7 @@
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
         yours,
         el("ul", { class: "tiles" }, chosen.sort((a, b) => isHero(b) - isHero(a)).map((one) => el("li", {},
-          el("a", { href: "#" + keyOf(one) },
+          el("a", { href: addressOf(keyOf(one)) },
             picture("card-" + one.cities[0].id, ""),
             el("h2", {}, one.title),
             el("p", {}, unit(one) === 60 ? "Five days around the world, from " + one.cities[0].name : "One day in " + one.cities[0].country),
@@ -395,7 +398,7 @@
     redraw = draw;
   }
 
-  const linkTo = (id) => new URL("./?case=" + id, location.href).href;
+  const linkTo = (id) => new URL(id, location.href).href;
 
   async function copy(button, text) {
     live.textContent = "";
@@ -424,7 +427,7 @@
     const [status, ...actions] = {
       queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
       running: () => ["Being written", link("story?case=" + job.id, "Watch")],
-      done: () => ["Ready, " + place, link("#" + job.id, "Play"),
+      done: () => ["Ready, " + place, link(addressOf(job.id), "Play"),
         el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, ": " + name))],
       failed: () => ["Could not be written", link(orderAgain(job), "Try again", () => setWaiting(job.id, false))],
       unknown: () => ["No answer from the server. Trying again"],
@@ -463,7 +466,7 @@
     news.hidden = !job;
     news.replaceChildren(...(job ? [el("div", {},
       el("p", {}, text(job)),
-      el("span", {}, job.status === "done" ? el("a", { href: "#" + job.id, onclick: () => { if (page() === job.id) route(); } }, "Play") // the address may not change
+      el("span", {}, job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
         : el("a", { href: orderAgain(job), onclick: () => setWaiting(job.id, false) }, "Try again"),
       el("button", { type: "button", onclick: () => {
         setWaiting(job.id, false);
@@ -768,7 +771,7 @@
     const at = CASES.indexOf(C);
     const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !rankOf(one));
     const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
-    const onward = el("button", { class: solved && "primary", onclick: () => { location.hash = next ? keyOf(next) : "mysteries"; } },
+    const onward = el("button", { class: solved && "primary", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
     const late = isLate(C, state);
     const spare = meeting(C) - state.hours;
@@ -793,7 +796,7 @@
             el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
-              location.protocol.startsWith("http") && el("button", { onclick: share }, "Share")))),
+              served && el("button", { onclick: share }, "Share")))),
         el("h2", {}, "Your route"),
         trailList(),
         el("h2", {}, "What the clues were built on"),
@@ -817,10 +820,16 @@
   });
   showMode();
 
-  // The part after # is the page: home, mysteries, how or a case. It works without a server, and so does the Back button.
-  const wanted = new URLSearchParams(location.search).get("case");
-  const page = () => location.hash.slice(1) || wanted;
+  // The page is home, mysteries, how or a case. Old links have it after # or in ?case=.
+  const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
+  const page = () => oldPage() || (served && location.pathname.split("/").pop()) || "home";
+  function go(name) {
+    if (!served) { location.hash = name; return; }
+    if (name !== page()) history.pushState(null, "", addressOf(name));
+    route();
+  }
   function route() {
+    if (served && /^[\w-]+$/.test(oldPage())) history.replaceState(null, "", addressOf(oldPage()));
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); } else if (page() === "mysteries") mysteriesScreen();
@@ -828,7 +837,21 @@
     else homeScreen();
   }
   // Drawn once the cases are known. Links work from then on, so a late answer cannot interrupt a chase.
-  const start = () => { addEventListener("hashchange", route); route(); };
+  const start = () => {
+    addEventListener(served ? "popstate" : "hashchange", route);
+    if (served) document.addEventListener("click", follow);
+    route();
+  };
+
+  /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */
+  function follow(event) {
+    const link = event.target.closest("a");
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
+    if (name === undefined || !(["", "mysteries", "how"].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    event.preventDefault();
+    go(name || "home");
+  }
 
   const api = async (path) => {
     const response = await fetch("api/" + path, { signal: AbortSignal.timeout(10_000) }); // one that hangs must not stop the rest
@@ -872,7 +895,7 @@
   addEventListener("storage", (event) => { if (event.key === "ordered") Promise.resolve(asking).then(refresh); });
 
   // Generated cases, only when the server is behind the page.
-  if (location.protocol.startsWith("http")) {
+  if (served) {
     // The one in the address may be someone else's private case.
     Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);

@@ -1,15 +1,17 @@
 """Build on-the-fly.html, the whole game in one file. Run from the repo root: python3 scripts/bundle.py"""
-import base64,json,pathlib,re
+import base64,json,pathlib,re,sys
+sys.path.insert(0,'game')
+from cast import CAST
 P=pathlib.Path('game'); h=(P/'index.html').read_text(); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
 made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('draft-') for c in [json.loads(f.read_text())] if c.get('order',{}).get('who')!='link']
-played=c+(P/'case-2.js').read_text()+json.dumps(made) # portraits of suspects in no offline case stay out
-imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith(('card-','share')) and (not f.name.startswith('thief-') or f'"{f.stem[6:]}"' in played)}
+imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith(('card-','share','sheet-'))} # the character sheets are too large for one file
 old='src: "assets/" + file + ".jpg"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file.replace("card-", "city-")]') # one size is enough offline
 def js(s): return s.replace('</script','<\\/script')
 for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('score.js',(P/'score.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):
     h,n=re.subn(r'<script[^>]*src="(?:\./)?'+re.escape(name)+r'"[^>]*></script>',lambda m:'<script>\n'+js(body)+'\n</script>',h); assert n==1,name
 h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(globalThis.CASE, ...'+js(json.dumps(made))+');</script>')
+assert h.count('id="people">[]<')==1; h=h.replace('id="people">[]<','id="people">'+json.dumps(CAST)+'<')
 for page,link in (('./','#home'),('mysteries','#mysteries'),('how','#how'),('privacy','#privacy'),('whats-new','#whats-new')): assert h.count(f'href="{page}"')==1,page; h=h.replace(f'href="{page}"',f'href="{link}"') # no server
 h=re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n','',h) # a file on disk has no link preview
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'

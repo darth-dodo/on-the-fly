@@ -150,8 +150,8 @@ class Handler(BaseHTTPRequestHandler):
                 journal.log("preview:", repr(error))
                 page = pages.html_file("index.html").encode()
             return self.reply(200, page, pages.TYPES[".html"])
-        if url == "/whats-new":
-            return self.reply(200, pages.whats_new(), pages.TYPES[".html"])
+        if url in pages.OWN_WORDS:
+            return self.reply(200, pages.own_words(url), pages.TYPES[".html"])
         name = pages.PAGES.get(url) or url[1:]
         if name.startswith("assets/card-") and not (settings.HERE / name).is_file():
             name = name.replace("card-", "city-", 1)  # made before cards had their own size

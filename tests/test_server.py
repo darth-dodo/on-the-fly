@@ -33,6 +33,7 @@ import publish
 import pytest
 import records
 import uvicorn
+from cast import CAST
 from onthefly import desk
 from onthefly.catalogue import cases
 from onthefly.fairness import continents, flight_hours, solving
@@ -1377,6 +1378,51 @@ def test_whats_new_has_its_own_title_and_description(ask):
     assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
 
 
+def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
+    home = ask("/")[1].decode()
+    for one in CAST:
+        status, body, _ = ask("/" + one["id"])
+        page = body.decode()
+        assert status == 200
+        assert f"<title>{one['name']} | On the Fly</title>" in page
+        assert f'<meta property="og:url" content="https://onthefly.cc/{one["id"]}">' in page
+        assert page.count(f'description" content="{one["blurb"]}"') == 2
+        portrait = f"assets/thief-{one['id']}.jpg"
+        assert f'<meta property="og:image" content="https://onthefly.cc/{portrait}">' in page
+        assert (settings.HERE / portrait).is_file()
+        assert (
+            f'og:image:alt" content="A portrait with {one["hair"]} hair and {one["accessory"]}"'
+            in page
+        )
+        assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
+    assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
+    assert ask("/moriarty")[0] == 404
+
+
+def test_no_suspect_shares_an_address_with_a_page_or_a_case():
+    """Their addresses are one word, like /how and /lisbon."""
+    words = [url[1:] for url in pages.PAGES]
+    assert len(words) == 7 + 20
+    assert not {one["id"] for one in CAST} & {
+        *records.BUILT_IN,
+        "how",
+        "mysteries",
+        "privacy",
+        "story",
+    }
+
+
+def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
+    page = ask("/")[1].decode()
+    told = json.loads(
+        re.search(r'<script type="application/json" id="people">(.*?)</script>', page)[1]
+    )
+    assert told == CAST
+    assert len(told) == 20
+    seen = {"id", "name", "home", "hair", "hobby", "food", "accessory", "blurb"}
+    assert all(set(one) == seen for one in told)
+
+
 def test_the_sitemap_names_every_page(ask):
     status, body, headers = ask("/sitemap.txt")
     assert (status, headers["Content-Type"]) == (200, "text/plain; charset=utf-8")
@@ -1483,6 +1529,7 @@ def test_common_typing_mistakes_lead_to_the_page(location, case):
         "/lisbon/": "/lisbon",
         "/Lisbon": "/lisbon",
         "/HOW//": "/how",
+        "/Ines": "/ines",
         "/Story/?case=A": "/story?case=A",
         f"/{case_id.upper()}/": f"/{case_id}",
     }.items():

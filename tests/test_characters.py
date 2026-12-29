@@ -28,6 +28,12 @@ def test_every_suspect_has_a_sheet_and_a_profile_that_match_the_game(one):
     assert f"- **Likes:** {one['hobby']} and {one['food']}" in lines
 
 
+@pytest.mark.parametrize("one", CAST, ids=lambda one: one["id"])
+def test_the_site_has_a_small_copy_of_every_sheet(one):
+    copy = FOLDER.parent / f"game/assets/sheet-{one['id']}.jpg"
+    assert 20_000 < copy.stat().st_size < 150_000
+
+
 def test_a_new_picture_is_drawn_from_the_sheets(tmp_path, monkeypatch):
     """Nothing is paid for: the picture service is a stand-in."""
     sent = {}

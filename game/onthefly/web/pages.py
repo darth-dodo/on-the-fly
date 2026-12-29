@@ -3,8 +3,10 @@
 import base64
 import hashlib
 import html
+import json
 import re
 
+from cast import CAST, PEOPLE
 from check_case import load
 
 from onthefly.catalogue import cases
@@ -25,9 +27,17 @@ PAGES = {
     "/mysteries": "index.html",
     "/privacy": "index.html",
     "/story": "story.html",
+    "/suspects": "index.html",
     "/whats-new": "index.html",
+    **{"/" + one["id"]: "index.html" for one in CAST},
 }
 SITE = "https://onthefly.cc"
+# Pages of index.html with a title and a description of their own, for search engines and link previews.
+OWN_WORDS = {
+    "/suspects": ("The suspects", "Meet the 20 suspects of On the Fly. All of them have an alibi."),
+    "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
+    **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
+}
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms|sitemap)\.txt"
 )
@@ -59,8 +69,10 @@ OUR_FAULT = {
 
 
 def html_file(name):
-    """A page whose scripts carry the version, because a browser may keep an old script for hours."""
+    """A page whose scripts carry the version, because a browser may keep an old script for hours.
+    index.html also gets the suspects, so their pages need no second answer."""
     page = (settings.HERE / name).read_text(encoding="utf-8")
+    page = page.replace('id="people">[]<', f'id="people">{json.dumps(CAST)}<')
     version = f"?v={settings.COMMIT[:7]}" if settings.COMMIT else ""
     return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
 
@@ -105,15 +117,24 @@ def shared(url):
     return page.encode()
 
 
-def whats_new():
-    """index.html with a title and a description of its own, for search engines and link previews."""
+def own_words(url):
+    """index.html with the words of OWN_WORDS. A suspect also has their portrait in the preview."""
     page = html_file("index.html")
-    for tag, words in (
-        (r"<title>", "What's new | On the Fly"),
-        (r'og:title" content="', "What's new | On the Fly"),
-        (r'description" content="', "What changed in the game with each release, newest first."),
-        (r'og:url" content="', SITE + "/whats-new"),
-    ):
+    title, description = OWN_WORDS[url]
+    tags = {
+        r"<title>": f"{title} | On the Fly",
+        r'og:title" content="': f"{title} | On the Fly",
+        r'description" content="': description,
+        r'og:url" content="': SITE + url,
+    }
+    if person := PEOPLE.get(url[1:]):
+        tags |= {
+            r'og:image" content="': f"{SITE}/assets/thief-{person['id']}.jpg",
+            r'og:image:width" content="': "600",
+            r'og:image:height" content="': "600",
+            r'og:image:alt" content="': f"A portrait with {person['hair']} hair and {person['accessory']}",
+        }
+    for tag, words in tags.items():
         page = re.sub(rf'({tag})[^"<]*', rf"\g<1>{words}", page)
     return page.encode()
 

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, test as base } from "@playwright/test";
 import worker from "../../cloudflare/worker.mjs";
 
@@ -306,13 +306,10 @@ test("the privacy page names everything the browser keeps", () => {
   for (const word of Object.values(words)) expect(text).toContain(word);
 });
 
-test("the offline game holds the portraits of its own suspects only", () => {
-  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8").match(/"thief-[a-z]+"(?=: "data:)/g);
-  const cases = new URL("../../game/cases/", import.meta.url);
-  const made = readdirSync(cases).filter((name) => name.endsWith(".json")).flatMap((name) => JSON.parse(readFileSync(new URL(name, cases), "utf8")).suspects);
-  const ids = [...new Set(made.map((one) => one.id))];
-  expect(ids.length).toBeLessThan(20); // else this test proves nothing
-  expect(packed.sort()).toEqual(ids.map((id) => `"thief-${id}"`).sort());
+test("the offline game holds the portrait of every suspect, and none of the large sheets", () => {
+  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
+  expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(20);
+  expect(packed).not.toMatch(/"sheet-[a-z]+": "data:/);
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -711,6 +708,25 @@ test("a double tap on the answer stays on the ending, and the keyboard works at 
   await reallyGiveUp(page).press("Enter");
   await again.evaluate((button) => button.click()); // as the keyboard does it, without waiting
   await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+});
+
+test("a double tap stays on the ending also when the browser is busy drawing it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/london");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await giveUp(page).click();
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { // the ending is there, and the browser needs a while before it can show it
+    new globalThis.MutationObserver((_, watch) => {
+      watch.disconnect();
+      for (const end = globalThis.performance.now() + 900; globalThis.performance.now() < end;);
+    }).observe(globalThis.document.getElementById("app"), { childList: true });
+  });
+  const { x, y, width, height } = await reallyGiveUp(page).boundingBox();
+  await page.mouse.dblclick(x + width / 2, y + height / 2);
+  await page.waitForTimeout(300);
+  await expect(trailCold(page)).toBeVisible();
 });
 
 test("a chase can be given up in the offline game", async ({ page, counted }) => {
@@ -2063,4 +2079,141 @@ test("the music plays on when nod is asked to write a case, and on the way back"
   await expect(page).toHaveURL("/");
   await page.locator(".pitch h1").click();
   await expect(sound).toHaveText("Sound: on");
+});
+
+const main = (page) => page.locator("main");
+const heading1 = (page) => page.getByRole("heading", { level: 1 });
+
+test("all 20 suspects can be met from All mysteries, and each leads to a mystery", async ({ page }) => {
+  await page.goto("/mysteries");
+  await page.getByRole("link", { name: "Meet the suspects" }).click();
+  await expect(page).toHaveURL("/suspects");
+  await expect(page).toHaveTitle("The suspects | On the Fly");
+  await expect(heading1(page)).toBeFocused();
+  const names = await page.locator(".people h2").allTextContents();
+  expect(names).toHaveLength(20);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+
+  await page.getByRole("link", { name: "Kojo Reinke" }).press("Enter");
+  await expect(page).toHaveURL("/kojo");
+  await expect(page).toHaveTitle("Kojo Reinke | On the Fly");
+  await expect(heading1(page)).toBeFocused();
+  await expect(page.getByRole("term")).toHaveText(["Hair", "Hobby", "Food", "Accessory", "Home"]);
+  await expect(page.getByRole("definition")).toHaveText(["black", "knitting", "pastries", "round glasses", "Berlin"]);
+  for (const alt of ["A portrait with black hair and round glasses", /^Kojo Reinke from the front/]) {
+    const image = page.getByRole("img", { name: alt });
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.getByRole("link", { name: "The Tidal Opal Brooch of Pampa Row" }).click();
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await page.goBack();
+  await expect(heading1(page)).toHaveText("Kojo Reinke");
+  await page.getByRole("link", { name: "All suspects" }).click();
+  await expect(heading1(page)).toHaveText("The suspects");
+
+  await page.goto("/ines"); // straight from a shared link
+  await expect(heading1(page)).toHaveText("Ines Quill");
+  await expect(page.getByRole("definition").last()).toHaveText("Anywhere in the world");
+  const titles = await page.locator(".tiles h3").allTextContents();
+  expect(titles.length).toBeGreaterThan(3);
+  expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
+});
+
+test("a suspect in no public mystery says so, and private cases stay out", async ({ page }) => {
+  await page.route("**/api/cases", async (route) => {
+    const made = await (await route.fetch()).json();
+    const secret = { ...made[0], id: "00000000-0000-4000-8000-000000000001", title: "A private matter", order: { who: "link" } };
+    secret.suspects = [{ ...made[0].suspects[0], id: "perin" }, ...made[0].suspects.slice(1)];
+    await route.fulfill({ json: [...made, secret] });
+  });
+  await page.goto("/perin");
+  await expect(main(page)).toContainText("No public mystery yet.");
+  await expect(main(page)).not.toContainText("A private matter");
+  await expect(main(page).getByRole("link", { name: "Have nod write a new one" })).toHaveAttribute("href", "story");
+});
+
+test("the pages of the suspects are the same whoever the thief is, also after the case was solved", async ({ page }) => {
+  let thief = 0;
+  await page.route("**/api/cases", async (route) => {
+    const made = await (await route.fetch()).json();
+    await route.fulfill({ json: made.map((one) => ({ ...one, thief: one.suspects[thief].id })) });
+  });
+  for (const ranks of ["{}", JSON.stringify({ [HARMONIUM]: 2 })]) {
+    const seen = [];
+    for (thief of [0, 1]) {
+      const all = [];
+      for (const name of ["suspects", "ines", "bruno", "odette", "casper", "mina"]) {
+        await page.goto("/" + name);
+        await page.evaluate((to) => globalThis.localStorage.setItem("ranks", to), ranks);
+        await page.reload();
+        await expect(page.locator(".tiles li").first()).toBeVisible();
+        all.push(await main(page).innerHTML());
+      }
+      seen.push(all);
+      // The five look alike too: each says whether the case was solved, and nobody who did it
+      const solved = all.slice(1).map((html) => html.split("Solved: ").length - 1);
+      expect(solved).toEqual(Array(5).fill(ranks === "{}" ? 0 : 1));
+      expect(all.join(" ")).not.toMatch(/thief(?!-[a-z]+\.jpg)|guilty|culprit/i);
+    }
+    expect(seen[0]).toEqual(seen[1]);
+  }
+});
+
+test("no link leads from a chase to the suspects", async ({ page }) => {
+  await page.goto("/lisbon");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect(page.locator("[data-screen=city]")).toBeVisible();
+  await expect(page.getByRole("link")).toHaveCount(0);
+  await page.getByRole("button", { name: "Suspect files" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("link")).toHaveCount(0);
+});
+
+test("the suspects fit a small phone and a laptop, in light and dark", async ({ page }, { project }) => {
+  for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [name, title] of [["suspects", "The suspects"], ["evaristo", "Evaristo Luz"]]) {
+      await page.goto("/" + name);
+      await expect(heading1(page)).toHaveText(title);
+      await expect(page.locator(".tiles li").first()).toBeVisible();
+      await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+      expect(await page.evaluate(() => globalThis.document.querySelector("#app").scrollWidth)).toBeLessThanOrEqual(width);
+      const colour = (selector) => page.locator(selector).first().evaluate((node) => globalThis.getComputedStyle(node).color);
+      if (name === "evaristo") expect(await colour(".page > p a")).toBe(await colour("h1"));
+      for (const box of await main(page).getByRole("link").all()) expect((await box.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      if (process.env.SHOTS) {
+        for (const image of await page.locator("main img").all()) await image.scrollIntoViewIfNeeded();
+        await page.waitForLoadState("networkidle");
+        await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-${name}-${mode}-${width}.png`, fullPage: true });
+      }
+    }
+  }
+});
+
+test("the page of a suspect says so when the server has no mysteries, and works with a blocked storage", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }));
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/api/cases", async (route) => { await held; await route.fulfill({ body: "not json" }); });
+  await page.goto("/kojo");
+  await expect(heading1(page)).toHaveText("Kojo Reinke"); // also while the cases are on their way
+  await expect(main(page)).toContainText("One moment...");
+  answer();
+  await expect(main(page)).toContainText("our server does not answer");
+  await expect(main(page)).not.toContainText("No public mystery yet");
+  await page.goto("/suspects");
+  await expect(page.locator(".people li")).toHaveCount(20);
+});
+
+test("the offline game has the suspects, without the sheets", async ({ page }) => {
+  await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await page.getByRole("link", { name: "Meet the suspects" }).click();
+  await expect(page.locator(".people li")).toHaveCount(20);
+  await page.getByRole("link", { name: "Nabil Fanous" }).click();
+  await expect(heading1(page)).toHaveText("Nabil Fanous");
+  await expect(main(page)).toContainText("No public mystery yet.");
+  await expect(page.locator("main img")).toHaveCount(1);
+  await expect(page.locator("main a[href=story]")).toHaveCount(0);
 });

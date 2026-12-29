@@ -1,7 +1,7 @@
 """How many broken clues does the small repair make fair again? Run it before and after a change to the repair, the solver, the clue rules or a model.
 
-python3 evals/repairs.py               shows the examples and what a run costs. Calls nobody
-python3 evals/repairs.py --limit 0.60  runs them, spends at most about that many dollars, and saves the result
+uv run evals/repairs.py               shows the examples and what a run costs. Calls nobody
+uv run evals/repairs.py --limit 0.60  runs them, spends at most about that many dollars, and saves the result
 
 Each example in repairs.json is one leg of a public case with one or two clues broken on purpose. The rest of the
 leg stays as it was, also the line after a wrong turn, which still speaks of the old clue."""
@@ -10,7 +10,10 @@ import json
 
 import common
 from check_case import failures, legs, load, place
-from common import EASY, FAIR, NO_RESULT, ROOT, clashes, one_leg, server
+from common import EASY, FAIR, NO_RESULT, ROOT, clashes, one_leg
+from onthefly.fairness import solving
+from onthefly.shared import journal
+from onthefly.writing import repairing
 
 EXAMPLES = common.HERE / "repairs.json"
 EACH = 0.02  # dollars for one example: a repair of about 1.2 cents, the solver, and the question about real life
@@ -49,7 +52,7 @@ def known_problems(example):
             "outside": [example.get("outside"), None],
             "givesAway": False,
         }
-        problems += server.judge(alone, [answer])
+        problems += solving.judge(alone, [answer])
     return c, problems
 
 
@@ -62,19 +65,19 @@ def outcome(better, todo, problems):
 
 def run(example, purse):
     """Repairs one example once and judges it. Never raises, so one bad call does not lose the others."""
-    server.writing.case = example["id"]
+    journal.writing.case = example["id"]
     leg = example["leg"]
     row = {"id": example["id"], "broken": example["broken"]}
     problems, clash, words = None, None, None
     try:
         c, known = known_problems(example)
-        better, todo = server.rewrite(c, known)
+        better, todo = repairing.rewrite(c, known)
         if better is not None:
             words = [
                 {"role": w["role"], "says": w["says"]} for w in place(better["cities"][leg - 1])
             ]
             alone = one_leg(better, leg)
-            problems = failures(better) + server.objections(alone)
+            problems = failures(better) + solving.objections(alone)
         result = outcome(better, todo, problems)
         # A lost call looks like a refused answer, but says nothing about the repair.
         if result == REFUSED and example["id"] in purse.failed:

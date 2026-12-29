@@ -44,6 +44,15 @@ echo $! > "$SPRITE_HOME/pid"
 """
 
 
+def swap(game, old, new):
+    """Replaces a text that stands once in the server's code, whichever file that is."""
+    files = [game / "server.py", *(game / "onthefly").rglob("*.py")]
+    [file] = [file for file in files if old in file.read_text()]
+    text = file.read_text()
+    assert text.count(old) == 1
+    file.write_text(text.replace(old, new))
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -108,13 +117,9 @@ class Sprite:
         return done.stdout.strip()
 
     def commit(self, **swaps):
-        """Commits the repo after replacing text in server.py."""
-        file = self.repo / "game/server.py"
-        text = file.read_text()
+        """Commits the repo after replacing text in the server's code."""
         for old, new in swaps.values():
-            assert text.count(old) == 1
-            text = text.replace(old, new)
-        file.write_text(text)
+            swap(self.repo / "game", old, new)
         self.git("add", "-A")
         self.git("commit", "-q", "--allow-empty", "-m", "version")
         return self.git("rev-parse", "HEAD")
@@ -277,12 +282,12 @@ def test_a_public_site_that_only_half_works_is_rolled_back(sprite, fault):
     sprite.commit(
         broken={
             "wrong commit": (
-                '"commit": COMMIT',
-                '"commit": COMMIT if "x-public" not in self.headers else "0"',
+                '"commit": settings.COMMIT',
+                '"commit": settings.COMMIT if "x-public" not in self.headers else "0"',
             ),
             "missing script": (
-                "name = PAGES.get(url) or",
-                'name = PAGES.get(url, "gone" if url == "/score.js" else "") or',
+                "name = pages.PAGES.get(url) or",
+                'name = pages.PAGES.get(url, "gone" if url == "/score.js" else "") or',
             ),
             "no cases": NO_CASES,
         }[fault]
@@ -369,11 +374,8 @@ def test_a_deploy_neither_waits_for_stories_nor_loses_one(sprite, nod, bad):
         "rest": ("time.sleep(4)", "time.sleep(0.1)"),
         "tries": ("TRIES = 300_000", "TRIES = 30_000"),
     }
-    server = sprite.live / "prototype/server.py"
-    code = server.read_text()
     for old, new in hurry.values():
-        code = code.replace(old, new)
-    server.write_text(code)
+        swap(sprite.live / "prototype", old, new)
     sprite.restart()
 
     def ask(path, body=None):

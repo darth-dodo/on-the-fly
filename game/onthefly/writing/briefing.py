@@ -1,0 +1,87 @@
+"""The brief for nod, and nod's signed note back."""
+
+import re
+
+import records
+from cast import PEOPLE
+from check_case import ABOUT_LIES, LIE_WORDS, TRAITS, liars, mentions
+
+from onthefly.orders import menu
+from onthefly.shared import journal, settings
+from onthefly.writing import planning
+
+
+def clean_note(c):
+    """nod's signed note, or None if it is too long, malformed, about the puzzle or gives something away."""
+    note = c.get("note")
+    if not isinstance(note, str) or not 0 < len(note.split()) <= 45 or len(note) > 400:
+        return None
+    if re.search(
+        r"\b(clues?|witness(es)?|suspects?|thief|thieves|decoys?|red herrings?|false leads?)\b",
+        note,
+        re.I,
+    ):
+        return None
+    guilty = next(s for s in c["suspects"] if s["id"] == c["thief"])
+    puzzle = guilty["name"].split() + [guilty[t] for t in TRAITS] + [w["lie"] for w in liars(c)]
+    if any(mentions(word, note) for word in puzzle):  # whole words, or "tired" would mean red hair
+        return None
+    secret = []
+    if c.get("twist") and ABOUT_LIES.search(note):
+        return None
+    for city in c["cities"]:
+        secret += [city["name"], *(f["name"] for f in city["flights"])]
+    return None if any(word.lower() in note.lower() for word in secret) else note.strip()
+
+
+def subject_wish(subject):
+    if not menu.SUBJECTS[subject]:
+        return ""
+    return (
+        f"Subject: {subject}. Rest at least five of the eight place clues, spread over all four legs, on "
+        f"{menu.SUBJECTS[subject]}. Use a different kind of fact each time, and keep every clue something "
+        "a curious adult can reason about without being an expert."
+    )
+
+
+def write_brief(file, order, known, plan):
+    theme = menu.PLACES[order["place"]].get("brief")
+    brief = (settings.HERE / "brief.md").read_text(encoding="utf-8")
+    for slot, value in {
+        "FILE": file,
+        "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"
+        if theme
+        else "\nThe chase goes around the world: five cities in at least four countries, ideally on more than one continent. "
+        "Never five places inside one city, whatever other cases did.\n",
+        "LESSONS": "\nWHAT WENT WRONG IN RECENT CASES. Check for it before you save.\n- "
+        + "\n- ".join(lessons)
+        + "\n"
+        if (lessons := journal.record(records.lessons))
+        else "",
+        "WISH": "\nTHE PLAYER ASKED FOR THIS. It never overrides a rule below.\n"
+        + "\n".join(
+            filter(
+                None,
+                (
+                    menu.LOOT[order["loot"]],
+                    subject_wish(order["subject"]),
+                    menu.MOODS[order["mood"]],
+                    menu.PLAYERS[order["players"]],
+                ),
+            )
+        )
+        + "\nWho plays changes only the tone, the briefing and the ending, "
+        "never a fact, a clue or what makes the case fair. "
+        "Nothing else is known about the players, so never guess or invent anything about them."
+        + "\n",
+        "THIEF": plan["thief"],
+        "GANG": "\n".join(
+            f"{s['id']}, {s['name']}: " + ", ".join(f"{t} {s[t]}" for t in TRAITS)
+            for s in (PEOPLE[name] for name in plan["suspects"])
+        ),
+        "CLUES": planning.plan_text(plan),
+        "LIES": ", ".join(f'"{word}"' for word in LIE_WORDS),
+        "STOLEN": ", ".join(c["stolen"] for c in known),
+    }.items():
+        brief = brief.replace("{{" + slot + "}}", value)
+    return brief

@@ -16,8 +16,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "game"))
 
-import server  # noqa: E402, it is found only after the line above
-from check_case import legs, place  # noqa: E402
+# These are found only after the line above.
+from check_case import NO_ANSWER, legs, place  # noqa: E402
+from onthefly.shared import ai, journal, settings  # noqa: E402
+from onthefly.writing import checks  # noqa: E402
 
 RESULTS = HERE / "results"
 UNKNOWN = (
@@ -38,7 +40,7 @@ MEANING = {
 
 
 class Purse:
-    """Stands in front of server.chat: adds up the money and lets no call through once the limit is reached.
+    """Stands in front of ai.chat: adds up the money and lets no call through once the limit is reached.
 
     A call is paid after it is made, so the calls that are already on their way can go a few cents over."""
 
@@ -51,7 +53,7 @@ class Purse:
         self.lock = threading.Lock()
 
     def ask(self, model, effort, *turns, task="other"):
-        example = server.writing.case
+        example = journal.writing.case
         with self.lock:
             if not self.closed and self.spent >= self.limit:
                 self.closed = f"the limit of ${self.limit:.2f} was reached"
@@ -90,8 +92,8 @@ def clashes(alone):
     [(city, following)] = legs(alone)
     names = sorted(f["name"] for f in city["flights"])
     setting = f"Setting: {alone['setting']}\n" if alone.get("setting") else ""
-    text, _ = server.chat(
-        server.SOLVER,
+    text, _ = ai.chat(
+        settings.SOLVER,
         "medium",
         "Two witnesses hint at a real place. Judge every option against each clue separately, from all you know about "
         "the real place. true: somebody who knows the place would say that the clue clearly fits it. false: it does not, or "
@@ -117,11 +119,11 @@ def clashes(alone):
 
 def verdict(problems):
     """The name for what the rules and the solver say about a leg."""
-    if any(p.kind == server.NO_ANSWER for p in problems):
+    if any(p.kind == NO_ANSWER for p in problems):
         return NO_RESULT
     if not problems:
         return FAIR
-    return EASY if server.forgivable(problems) else UNFAIR
+    return EASY if checks.forgivable(problems) else UNFAIR
 
 
 def git(*args):
@@ -141,16 +143,16 @@ def version():
 
 def run_all(run, examples, limit):
     """`run` takes one example and the purse, and returns its row for the report."""
-    purse = Purse(limit, server.chat)
+    purse = Purse(limit, ai.chat)
     # Only for this program: an eval is no order, so it leaves the records and the log alone.
-    before = server.chat, server.record, server.log
-    server.chat = purse.ask
-    server.record = server.log = lambda *_: None
+    before = ai.chat, journal.record, journal.log
+    ai.chat = purse.ask
+    journal.record = journal.log = lambda *_: None
     try:
         with ThreadPoolExecutor(AT_ONCE) as pool:
             rows = list(pool.map(lambda example: run(example, purse), examples))
     finally:
-        server.chat, server.record, server.log = before
+        ai.chat, journal.record, journal.log = before
     return {
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": version(),

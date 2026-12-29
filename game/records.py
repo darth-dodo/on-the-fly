@@ -111,7 +111,7 @@ def begin(cases, case_id, order):
 def written_with(cases, case_id, release, brief):
     """Which version of the game sent nod its brief, and a fingerprint of brief.md, so pass rates can be compared.
 
-    The solver's and the small repair's words are in server.py, so for them the release counts."""
+    The solver's and the small repair's words are in onthefly, so for them the release counts."""
     with opened(cases) as db:
         db.execute(
             "UPDATE attempts SET release = ?, brief = ? WHERE id = ?",

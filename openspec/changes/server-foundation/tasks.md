@@ -1,27 +1,27 @@
 # Tasks
 
-Not scheduled. Nothing starts before the owner has chosen a date.
+Started on 28 December 2026, as a stack of pull requests that the owner merges one by one.
 
 Each group is its own issue and one or more pull requests to `main`, so each goes live by itself. The scenarios of #145 and the browser tests may not change in groups 1 to 5. `make check` and `make browser` pass at the end of every group.
 
 ## 0. Before the start
 
-- [ ] 0.1 #137 (guidebook), #139 (play counts) and #143 (small repairs) are merged and live. Check: a new case went from order to ending with all of them
-- [ ] 0.2 The scenarios of #145 are merged and run in CI, and the start command is one setting. Check: they pass on today's server
-- [ ] 0.3 Compare them with `specs/` here. Check: every scenario of `public-web` and `case-writing` has a test from the outside, or a line saying which existing test covers it. Missing ones are added against today's server first
+- [x] 0.1 #137 (guidebook), #139 (play counts) and #143 (small repairs) are merged and live. Check: a new case went from order to ending with all of them
+- [x] 0.2 The scenarios of #145 are merged and run in CI, and the start command is one setting. Check: they pass on today's server
+- [x] 0.3 Compare them with `specs/` here. Check: every scenario of `public-web` and `case-writing` has a test from the outside, or a line saying which existing test covers it. Missing ones are added against today's server first
 - [ ] 0.4 Then say everything once: the scenarios of #145 stay, because they run. Delete `specs/public-web` and `specs/case-writing` from this change, and keep `specs/package-deploys` and `specs/ai-answers` until their tests exist. Check: the change is still valid
-- [ ] 0.5 The owner has answered the open questions in `design.md`
+- [x] 0.5 The owner has answered: start now, as a stack of pull requests that are merged one by one, with domains instead of flat modules, and packages are welcome. SQLModel stays out, as advised
 
-## 1. Small modules, without packages
+## 1. Domains, without packages
 
-- [ ] 1.1 A test that no file in `game/` or `scripts/` has the name of a standard module, and that `records`, `publish`, `hide`, `clean` and `nod_gateway` import with `python3 -S`. Check: it fails with an empty `game/queue.py`
-- [ ] 1.2 Move the solver, the small repair and the credit check into `solving.py`. Check: their tests patch the new module, and none was dropped (count before and after)
-- [ ] 1.3 Move the talk with nod, the plan, the brief, the repairs and the pictures into `writing.py`. Check: as above
-- [ ] 1.4 Move the queue, the limits and the restart into `orders.py`. Check: as above, and the deploy test with a case in the making passes
-- [ ] 1.5 Move pages, headers and API into `web.py`. `server.py` only starts them. Check: scenarios and browser tests unchanged and green, and the old start command works
-- [ ] 1.6 Describe the modules in `docs/ARCHITECTURE.md`. Check: every file it names exists
+Built as packages by domain in `game/onthefly/` instead of four flat modules, as the owner asked. `docs/ARCHITECTURE.md` lists them.
 
-**Stop here and decide again.** The code is easier to read and to change, the game still needs no packages, and nothing below is needed for that to be useful.
+- [x] 1.1 A test that no file in `game/` or `scripts/` has the name of a standard module, and that `records`, `publish`, `hide`, `clean` and `nod_gateway` import with `python3 -S`
+- [x] 1.2 Move the code of `server.py` into the domains. Check: the tests patch the new modules, none was dropped (340 in `tests/test_server.py` before and after), scenarios unchanged and green, and the old start command works
+- [x] 1.3 A test that a domain only uses the ones before it. Check: it fails when `fairness` imports from `writing`
+- [x] 1.4 Describe the domains in `docs/ARCHITECTURE.md`
+
+**The planned stop.** The owner decided to go on. The code is easier to read and to change, the game still needs no packages, and nothing below is needed for that to be useful.
 
 ## 2. Packages on the Sprite, not used yet
 

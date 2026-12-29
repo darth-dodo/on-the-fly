@@ -9,7 +9,9 @@ import check_case
 import common
 import pytest
 import repairs
-import server
+from check_case import NO_ANSWER
+from onthefly.shared import ai, journal, settings
+from onthefly.writing import checks, repairing
 
 EXAMPLES = json.loads(repairs.EXAMPLES.read_text(encoding="utf-8"))
 BY_ID = {example["id"]: example for example in EXAMPLES}
@@ -61,7 +63,7 @@ def models(monkeypatch):
             raise said[which]
         return said[which], said["cost"]
 
-    monkeypatch.setattr(server, "chat", chat)
+    monkeypatch.setattr(ai, "chat", chat)
     return said
 
 
@@ -91,14 +93,14 @@ def test_each_example_is_broken_in_the_way_it_says_and_a_small_repair_may_fix_it
         "names the place": "names Santo Domingo",
     }[example["broken"]]
     assert any(words in p for p in problems)
-    assert all(p.kind != server.NO_ANSWER for p in problems)
+    assert all(p.kind != NO_ANSWER for p in problems)
     if "fits" in example:
         assert check_case.failures(c) == []  # only the solver could notice
         names = {f["name"] for f in c["cities"][example["leg"] - 1]["flights"]}
         assert names == example["fits"].keys()
     if example["broken"] == "fits nothing":
-        assert server.forgivable(problems)
-    wanted = server.blamed(c, problems)
+        assert checks.forgivable(problems)
+    wanted = repairing.blamed(c, problems)
     assert wanted
     assert {name.split(".")[0] for name in wanted} == {str(example["leg"])}
 
@@ -182,9 +184,9 @@ def test_the_command_says_the_cost_first_and_runs_only_with_a_limit(
         repairs.main(["--limit", "0"])
     monkeypatch.setattr(repairs, "EXAMPLES", tmp_path / "one.json")
     repairs.EXAMPLES.write_text(json.dumps([ACCRA]), encoding="utf-8")
-    kept = server.chat, server.record, server.log
+    kept = ai.chat, journal.record, journal.log
     repairs.main(["--limit", "1"])
-    assert (server.chat, server.record, server.log) == kept
+    assert (ai.chat, journal.record, journal.log) == kept
     [file] = tmp_path.glob("*-repairs.json")
     saved = json.loads(file.read_text(encoding="utf-8"))
     assert saved["commit"]
@@ -220,7 +222,7 @@ LEG, PERFECT = public_leg(ACCRA["case"], ACCRA["leg"])
 
 def written(models, monkeypatch, answer, **said):
     models.update(said)
-    other = server.chat
+    other = ai.chat
 
     def chat(model, effort, *turns, task="other"):
         if not turns[0].startswith("You write"):
@@ -228,7 +230,7 @@ def written(models, monkeypatch, answer, **said):
         assert model == brief.WRITER
         return answer, 0.01
 
-    monkeypatch.setattr(server, "chat", chat)
+    monkeypatch.setattr(ai, "chat", chat)
     report = common.run_all(brief.writer("THE RULES"), [LEG], 1.0) | {"brief": "today"}
     return report["examples"][0], brief.summary(report)
 
@@ -244,10 +246,10 @@ def test_a_fair_leg_stays_fair_in_the_host_case(leg):
 
 
 def test_the_brief_gives_its_rules_filled_in_and_without_lessons(monkeypatch):
-    monkeypatch.setattr(server, "record", lambda *_: ["A lesson from an earlier order"])
-    before = server.HERE, server.record
+    monkeypatch.setattr(journal, "record", lambda *_: ["A lesson from an earlier order"])
+    before = settings.HERE, journal.record
     rules = brief.rules()
-    assert (server.HERE, server.record) == before
+    assert (settings.HERE, journal.record) == before
     assert rules.startswith("CLUE RULES")
     assert "each decoy fits exactly ONE clue" in rules
     assert "{{" not in rules
@@ -266,10 +268,10 @@ def test_an_older_brief_is_read_from_its_commit(monkeypatch):
         return "game/server.py\ngame/brief.txt" if args[0] == "ls-tree" else old
 
     monkeypatch.setattr(common, "git", git)
-    home = server.HERE
+    home = settings.HERE
     assert re.fullmatch(r'CLUE RULES\n1\. Never say "liar", .*\.', brief.rules("abc"))
     assert asked[-1] == ("show", "abc:game/brief.txt")
-    assert home == server.HERE
+    assert home == settings.HERE
 
 
 def test_a_written_leg_is_judged_like_a_first_draft(models, monkeypatch):
@@ -334,7 +336,7 @@ def test_the_brief_command_needs_a_limit_and_saves_which_brief_it_used(
     assert list(tmp_path.iterdir()) == []
 
     monkeypatch.setattr(brief, "rules", lambda commit: f"THE RULES of {commit}")
-    monkeypatch.setattr(server, "chat", lambda *_, **__: ("Sorry.", 0.001))
+    monkeypatch.setattr(ai, "chat", lambda *_, **__: ("Sorry.", 0.001))
     brief.main(["--limit", "1", "--commit", "abc"])
     [file] = tmp_path.glob("*-brief.json")
     saved = json.loads(file.read_text(encoding="utf-8"))

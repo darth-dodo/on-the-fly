@@ -7,6 +7,44 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.9.0] The Usual Questions - 2026-12-28
+
+Ordering a case is down to one simple question: who is playing? Three new mysteries take the chase through South America, Oceania and North America, and the list of mysteries now starts with a bit of everywhere.
+
+### Added
+- An order can say who is playing, and nod writes with that in mind (#238)
+- One connection can order five cases a day, so one visitor cannot use up the orders of everybody (#224)
+- A "Sort" menu on "All mysteries": A bit of everywhere, Newest, Most played and Easiest first (#226)
+- The Tidal Opal Brooch of Pampa Row, a chase through South America, from Ushuaia to Iquique (#239)
+- The Brine Theorbo of Mata Hill, a chase through Oceania, from Sydney to Port Moresby (#239)
+- The Weeping Orchard Triptych, a chase through North America, from Quebec City to Granada in Nicaragua (#239)
+
+### Changed
+- The privacy page says which numbers about the AI go to Langfuse, and that no text does (#243)
+- Ordering a case asks one question. Place, loot, clues and mood are folded away under "Choose more", and "Surprise me" is gone, because the one button does the same (#238)
+- The home page has "Play" and a quieter "Have nod write yours". "How it works" moved to the bottom (#238)
+- The privacy page says that an order keeps who is playing (#238)
+- The privacy page says how the server counts requests without saving who asks (#224)
+- "All mysteries" starts with one case from everywhere that you have not solved: one worldwide, one from each continent, one in Mumbai and one in Berlin (#226)
+- A new picture of Ushuaia, with its snowy mountains (#239)
+
+### Fixed
+- The Tidewater Sextant is listed under Europe, where all its cities are, and no longer under "Worldwide" (#232)
+- The music plays on while nod is asked to write a case, and that page has the sound button too (#241)
+- nod looks for wrong routes that fit one of the two clues again. After the last change to this, most orders were thrown away (#245)
+- Arresting the wrong person in The Lamplight Harmonium ends with a text that fits (#235)
+
+### Internal
+- An eval measures how many broken clues the small repair makes fair again (#244)
+- Every order keeps the release and a fingerprint of nod's brief, and `records.py` shows the pass rate for each version (#243)
+- AI calls carry a label without the case id, so OpenRouter can pass their numbers on to Langfuse (#243)
+- nod's brief is now `game/brief.md` instead of `brief.txt`, with the same words (#243)
+- Limits for each visitor on every page and API route, off until `WORKER_SECRET` is set on the server and in the Worker (#224)
+- The server reads the secret of the Worker from a file (#228)
+- The browser tests run on Playwright 1.66.1, because its older WebKit crashed on GitHub now and then and held up a deploy (#231)
+- A deploy tries the upload to the Sprite again when the connection drops (#231)
+- nod is told what the ending after a wrong arrest is about (#235)
+
 ## [0.8.0] The One That Got Away - 2026-12-28
 
 A thief can get away now, and you still go home with something: give up a chase, and the posters of the places you reached are yours. Where you do go on, only the clues tell the right route. And with more mysteries to play, there is a way to find the one you want.
@@ -229,7 +267,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.5.0...v0.6.0

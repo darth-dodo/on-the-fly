@@ -1,8 +1,8 @@
 """How good are the legs that the rules in nod's brief lead to? Run it before and after a change to the brief.
 
-python3 evals/brief.py                             shows what a run costs. Calls nobody
-python3 evals/brief.py --limit 0.40                runs it, spends at most about that many dollars, and saves the result
-python3 evals/brief.py --limit 0.40 --commit d237547    the same with the brief of an older commit
+uv run evals/brief.py                             shows what a run costs. Calls nobody
+uv run evals/brief.py --limit 0.40                runs it, spends at most about that many dollars, and saves the result
+uv run evals/brief.py --limit 0.40 --commit d237547    the same with the brief of an older commit
 
 nod's model writes 20 single legs in one call each: two wrong routes, the facts and the two place clues. Our rules and
 the solver judge them as they judge a first draft. This leaves out nod itself, its research, the lessons from earlier
@@ -16,7 +16,10 @@ from pathlib import Path
 
 import common
 from check_case import FITS_NOTHING, TRAITS, claims, failures, in_words, load, person, place
-from common import NO_RESULT, ROOT, clashes, one_leg, server
+from common import NO_RESULT, ROOT, clashes, one_leg
+from onthefly.fairness import solving
+from onthefly.shared import ai, journal, settings
+from onthefly.writing import briefing, checks, talk
 
 EXAMPLES = common.HERE / "brief.json"
 WRITER = os.environ.get("WRITER_MODEL", "anthropic/claude-haiku-5.5")  # the one nod uses
@@ -42,8 +45,8 @@ def rules(commit=None):
         "clues": [claims(c, person(city))[0] for city in c["cities"]],
     }
     order = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "players": "any"}
-    now = server.HERE, server.record
-    server.record = lambda *_: (
+    now = settings.HERE, journal.record
+    journal.record = lambda *_: (
         None
     )  # no lessons from earlier orders, or two runs could not be compared
     with tempfile.TemporaryDirectory() as folder:
@@ -53,11 +56,11 @@ def rules(commit=None):
             Path(folder, "brief.md").write_text(
                 common.git("show", f"{commit}:{old}"), encoding="utf-8"
             )
-            server.HERE = Path(folder)
+            settings.HERE = Path(folder)
         try:
-            brief = server.write_brief("case.json", order, [], plan)
+            brief = briefing.write_brief("case.json", order, [], plan)
         finally:
-            server.HERE, server.record = now
+            settings.HERE, journal.record = now
     return brief[brief.index("CLUE RULES") : brief.index("No em dashes or en dashes")].strip()
 
 
@@ -85,16 +88,16 @@ def grafted(example, text):
     c = copy.deepcopy(load(HOST))
     here, following = c["cities"][:2]
     try:
-        said = json.loads(server.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
+        said = json.loads(talk.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
         flights = [
             {key: f[key] for key in ("name", "country", "facts", "wrongLine") if key in f}
             for f in said["flights"]
         ]
         witnesses = [{"role": w["role"], "says": w["says"]} for w in said["witnesses"]]
-        ids = [server.plain_id(f["name"]) for f in flights]
+        ids = [checks.plain_id(f["name"]) for f in flights]
     except Exception as error:  # any shape can arrive
         raise Unusable(repr(error)) from error
-    goal = server.plain_id(example["to"])
+    goal = checks.plain_id(example["to"])
     if len(flights) != 3 or len(witnesses) != 2 or ids.count(goal) != 1:
         raise Unusable("not three options with the next stop among them, and two witnesses")
     old = {f["to"] == following["id"]: f["hours"] for f in here["flights"]}
@@ -106,7 +109,7 @@ def grafted(example, text):
             f.pop("wrongLine", None)
     for w, new in zip(place(here), witnesses, strict=True):
         w.update(new)
-    here.update(id=server.plain_id(example["from"]), name=example["from"], country="Elsewhere")
+    here.update(id=checks.plain_id(example["from"]), name=example["from"], country="Elsewhere")
     here["flights"] = flights
     following.update(id=goal, name=example["to"], country=example["country"])
     c.pop("setting", None)  # the host plays inside one city, the leg does not
@@ -117,7 +120,7 @@ def writer(brief):
     """What `run_all` calls for each example."""
 
     def run(example, _purse):
-        server.writing.case = example["id"]
+        journal.writing.case = example["id"]
         row: dict = {
             "id": example["id"],
             "clashes": None,
@@ -126,7 +129,7 @@ def writer(brief):
             "problems": [],
         }
         try:
-            text, _ = server.chat(WRITER, "medium", prompt(example, brief), task="eval")
+            text, _ = ai.chat(WRITER, "medium", prompt(example, brief), task="eval")
             c = grafted(example, text)
             alone = one_leg(c, 1)
             here = alone["cities"][0]
@@ -140,7 +143,7 @@ def writer(brief):
                 isinstance(f.get("facts"), list) and all(isinstance(x, str) for x in f["facts"])
                 for f in here["flights"]
             ):
-                problems += server.objections(alone)
+                problems += solving.objections(alone)
                 row["idle"] = sum(p.kind == FITS_NOTHING for p in problems)
             row |= {"result": common.verdict(problems), "problems": [str(p) for p in problems]}
         except Unusable as error:

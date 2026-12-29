@@ -1,0 +1,405 @@
+{
+  "title": "The Cloudberry Harp of Stern Lane",
+  "stolen": "The Cloudberry Harp of Stern Lane",
+  "briefing": "The Cloudberry Harp has gone missing from the bureau's music room, and a warm cup of tea is waiting on your desk. Follow the trail across five European cities, and let the witnesses lead you from one to the next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "deniz",
+  "cities": [
+    {
+      "id": "glasgow",
+      "name": "Glasgow",
+      "country": "United Kingdom",
+      "arrival": "Glasgow greeted you with grey light on the Clyde and a bakery queue that would not budge.",
+      "scene": "The River Clyde with the Kelvingrove Art Gallery and Museum beside its park.",
+      "witnesses": [
+        {
+          "role": "Ferry clerk",
+          "hours": 2,
+          "says": "They wanted a town that began where two currents came together. I said that sounds damp.",
+          "kind": "place"
+        },
+        {
+          "role": "Gallery guard",
+          "hours": 3,
+          "says": "They have loved the early Flemish masters since school, and hoped to stand before a real one. I own a poster of a cat.",
+          "kind": "place"
+        },
+        {
+          "role": "Café owner",
+          "hours": 2,
+          "trait": "food",
+          "says": "They ordered pickles with their tea and said it was a regional habit.",
+          "kind": "person",
+          "lie": "pickles"
+        }
+      ],
+      "flights": [
+        {
+          "to": "ghent",
+          "name": "Ghent",
+          "country": "Belgium",
+          "hours": 7,
+          "facts": [
+            "Two rivers, the Scheldt and the Leie, meet there.",
+            "Its cathedral holds the Ghent Altarpiece by Van Eyck.",
+            "Many people cycle and walk around the old centre."
+          ]
+        },
+        {
+          "to": "brno",
+          "name": "Brno",
+          "country": "Czechia",
+          "hours": 18,
+          "facts": [
+            "Two rivers, the Svitava and Svratka, meet there.",
+            "Its main sight is a hilltop castle called Špilberk.",
+            "Trams run across the city on many lines."
+          ],
+          "wrongLine": "The river clue fits here, but the art clue does not, since nobody travels here for the Flemish masters."
+        },
+        {
+          "to": "bruges",
+          "name": "Bruges",
+          "country": "Belgium",
+          "hours": 12,
+          "facts": [
+            "Canals run through it, and it lies near the coast.",
+            "Its Groeningemuseum shows works by Jan van Eyck.",
+            "Known for its lace, a textile technique."
+          ],
+          "wrongLine": "The art clue fits here through its Flemish masters, but the river clue does not, since this town grew beside canals, not where two rivers meet."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Ghent sits where the Scheldt and Leie rivers meet.",
+          "url": "https://en.wikipedia.org/wiki/Ghent"
+        },
+        {
+          "fact": "St Bavo's Cathedral in Ghent holds the Ghent Altarpiece by Van Eyck.",
+          "url": "https://en.wikipedia.org/wiki/Ghent"
+        }
+      ]
+    },
+    {
+      "id": "ghent",
+      "name": "Ghent",
+      "country": "Belgium",
+      "arrival": "Ghent was quiet on a Tuesday, and the bells in the old tower kept good time.",
+      "scene": "The medieval waterfront of Ghent with its towers rising over the old river quay.",
+      "witnesses": [
+        {
+          "role": "Canal guide",
+          "hours": 2,
+          "says": "They bought a large bag of popcorn and ate it on the bench. I did not mention the pigeons.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Bookshop assistant",
+          "hours": 3,
+          "says": "They wanted to eat lunch watching broad water flow past, without leaving town. I said bring a napkin.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum attendant",
+          "hours": 3,
+          "says": "They wanted to pore over celebrated old artworks that tell stories in pictures, the sort visitors queue to see. I suggested television. No queue.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "florence",
+          "name": "Florence",
+          "country": "Italy",
+          "hours": 8,
+          "facts": [
+            "The Arno river crosses the city centre.",
+            "Its Uffizi gallery holds Renaissance masterpieces.",
+            "Summers are hot and winters cool and damp."
+          ]
+        },
+        {
+          "to": "ruse",
+          "name": "Ruse",
+          "country": "Bulgaria",
+          "hours": 18,
+          "facts": [
+            "Stands on the Danube, at the Romanian border.",
+            "Its Neo-Baroque houses earned it the name Little Vienna.",
+            "Known for its long bridge to Giurgiu."
+          ],
+          "wrongLine": "The river clue fits here, but the art clue does not, since people come to Ruse for its houses and not for famous old pictures."
+        },
+        {
+          "to": "siena",
+          "name": "Siena",
+          "country": "Italy",
+          "hours": 20,
+          "facts": [
+            "Sits on hills, far from any big river.",
+            "Its cathedral floor has marble inlaid with scenes.",
+            "Known for a horse race in its main square."
+          ],
+          "wrongLine": "The art clue fits here, but the river clue does not, since Siena sits far from any big river."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Arno river flows through Florence.",
+          "url": "https://en.wikipedia.org/wiki/Florence"
+        },
+        {
+          "fact": "The Uffizi Gallery is a major art museum in Florence.",
+          "url": "https://en.wikipedia.org/wiki/Florence"
+        }
+      ]
+    },
+    {
+      "id": "florence",
+      "name": "Florence",
+      "country": "Italy",
+      "arrival": "Florence was warm and crowded, and it smelled of coffee and old stone.",
+      "scene": "The dome of Florence Cathedral rising above the terracotta rooftops.",
+      "witnesses": [
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "They wore green gloves in the warm lobby and said they were for the draught.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 3,
+          "says": "They asked where they could feed ducks on very wide, moving water without giving up shops and cafés.",
+          "kind": "place"
+        },
+        {
+          "role": "Shop assistant",
+          "hours": 2,
+          "says": "They hoped to walk among saints made by skilled artists centuries ago. I said I only fold shirts.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "prague",
+          "name": "Prague",
+          "country": "Czechia",
+          "hours": 6,
+          "facts": [
+            "The Vltava river flows through the city.",
+            "Its old bridge is lined with statues of holy men.",
+            "Trams rattle across the city's bridges."
+          ]
+        },
+        {
+          "to": "rotterdam",
+          "name": "Rotterdam",
+          "country": "Netherlands",
+          "hours": 16,
+          "facts": [
+            "The Nieuwe Maas divides the city in two.",
+            "Its heart was rebuilt after the bombing of 1940.",
+            "Known for the largest seaport in Europe."
+          ],
+          "wrongLine": "The river clue fits here, but the art clue does not, since the old heart was destroyed in 1940 and the city is known for modern buildings."
+        },
+        {
+          "to": "assisi",
+          "name": "Assisi",
+          "country": "Italy",
+          "hours": 18,
+          "facts": [
+            "Sits on a hillside, with no big river nearby.",
+            "Its basilica holds frescoes painted by Giotto.",
+            "Known for pilgrims and olive groves on the slopes."
+          ],
+          "wrongLine": "The art clue fits here through its frescoes, but the river clue does not, since Assisi has no big river nearby."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Prague is located on the Vltava River.",
+          "url": "https://en.wikipedia.org/wiki/Prague"
+        },
+        {
+          "fact": "Charles Bridge in Prague stands near Prague Castle.",
+          "url": "https://en.wikipedia.org/wiki/Prague"
+        }
+      ]
+    },
+    {
+      "id": "prague",
+      "name": "Prague",
+      "country": "Czechia",
+      "arrival": "Prague was cold and bright, and it was full of people holding cameras.",
+      "scene": "Charles Bridge with the hilltop castle rising behind it over the river.",
+      "witnesses": [
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "They had black hair and asked for a window seat, and I gave them the good one.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Bakery worker",
+          "hours": 3,
+          "says": "They wanted a city on a bay, with salt air rolling off the water. I said we only have the bakery.",
+          "kind": "place"
+        },
+        {
+          "role": "Tour guide",
+          "hours": 3,
+          "says": "They planned a morning craning at sacred pictures on the walls of old houses of prayer.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "thessaloniki",
+          "name": "Thessaloniki",
+          "country": "Greece",
+          "hours": 10,
+          "facts": [
+            "Sits on the northern shore of the Thermaic Gulf.",
+            "Its churches hold Byzantine mosaics, a UNESCO site.",
+            "Its long waterfront promenade is busy in summer."
+          ]
+        },
+        {
+          "to": "gdynia",
+          "name": "Gdynia",
+          "country": "Poland",
+          "hours": 16,
+          "facts": [
+            "A seaport on the Baltic, on the Gulf of Gdańsk.",
+            "A fishing village until its port was built in the 1920s.",
+            "Has a large port with ferries to Sweden."
+          ],
+          "wrongLine": "The bay clue fits here, but the art clue does not, since Gdynia was a small fishing village until the 1920s and is not known for old painted churches."
+        },
+        {
+          "to": "padua",
+          "name": "Padua",
+          "country": "Italy",
+          "hours": 18,
+          "facts": [
+            "Sits on flat land far from the sea.",
+            "Its Scrovegni chapel is covered in frescoes by Giotto.",
+            "Known for the big Prato della Valle square."
+          ],
+          "wrongLine": "The art clue fits here through its frescoes, but the bay clue does not, since Padua sits far from the sea."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Thessaloniki lies on the northern fringe of the Thermaic Gulf.",
+          "url": "https://en.wikipedia.org/wiki/Thessaloniki"
+        },
+        {
+          "fact": "Thessaloniki has many Byzantine monuments and a World Heritage Site.",
+          "url": "https://en.wikipedia.org/wiki/Thessaloniki"
+        }
+      ]
+    },
+    {
+      "id": "thessaloniki",
+      "name": "Thessaloniki",
+      "country": "Greece",
+      "arrival": "Thessaloniki was sunny, and a gull had clearly taken over the nearest bench.",
+      "scene": "The White Tower of Thessaloniki beside the sea front.",
+      "witnesses": [
+        {
+          "role": "Ferry clerk",
+          "hours": 2,
+          "says": "They asked how long the walk to the harbour would take, and whether the gulls were friendly.",
+          "kind": "place"
+        },
+        {
+          "role": "Chestnut seller",
+          "hours": 3,
+          "says": "They bought a paper bag of roasted chestnuts and said the trip was nearly over.",
+          "kind": "place"
+        },
+        {
+          "role": "Hat seller",
+          "hours": 2,
+          "says": "Their black hair was tucked under a hat, and they paid with exact change.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You found the Cloudberry Harp and the person who took it. The museum choir sings in your honour, a little off key.",
+  "lose": "The harp stays lost, but the tea is still hot and the case can wait. You can try again whenever you like.",
+  "wrongWarrant": "You arrested the wrong person at the last stop. They were very polite about it and offered you a biscuit. The game is over.",
+  "note": "I enjoyed reading about river meetings and old altarpieces. Tram histories were harder to pin down, so I hope I have them right.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    }
+  ],
+  "id": "e26740e3-bbd6-4b98-ac00-c365103ad132",
+  "made": 1798534387229,
+  "order": {
+    "place": "europe",
+    "loot": "instrument",
+    "subject": "art",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "My tabs now hold nine cloudberry jam recipes. I have no mouth."
+}

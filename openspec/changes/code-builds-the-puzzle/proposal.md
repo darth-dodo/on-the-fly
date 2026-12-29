@@ -55,7 +55,7 @@ Yes, for the research, not for the puzzle. [nod's documentation](https://nod.n8n
 
 Somebody who argues why each wrong route could fit in real life would catch the mistake that no check of ours sees (#210). It should not be a helper of nod, because nobody marks their own work (decision record 0002): a small call of our own to another company's model, like the solver.
 
-We have it already: `clashes` in `evals/common.py` asks exactly this, and only the evals use it. Nobody has tested whether it is right. People found at least five such routes on 29 December, among them Lyon, Kodaikanal and Panama City. So first we ask it about routes whose answer we know, for a few cents, and put it into the game only if it finds most of them and rarely cries wolf.
+We have it already: `clashes` in `evals/common.py` asks exactly this, and only the evals use it. On 29 December it found only 1 of 6 such routes. A sceptic that must name a real fact for each clue found 4, with 5 false alarms in 7 stories ([the test](../../../docs/experiments.md)). People found at least five such routes on 29 December, among them Lyon, Kodaikanal and Panama City. So next, a second look checks only what the sceptic names, on new stories. It goes into the game only if it finds most of them and rarely cries wolf.
 
 ## Order of work
 

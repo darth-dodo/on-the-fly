@@ -71,7 +71,7 @@ flowchart TB
     class nodserver,others docker
 ```
 
-- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. Its packages are [installed by each deploy](#7-a-deploy), but nothing uses them yet. The cases and the queue are plain files.
+- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. It runs on FastAPI and Uvicorn, whose packages each deploy [installs](#7-a-deploy). [ADR 0018](adr/0018-fastapi-with-threads.md) says why. The cases and the queue are plain files.
 - **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
   - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
   - It adds two headers for the [limits](#limits-for-each-visitor): the visitor's address and a secret. What a visitor sends under these names is dropped.
@@ -216,7 +216,12 @@ A failed job gives one of three reasons: `unfair` (there were still problems aft
 
 ### Threads and locks in the server
 
-Many things happen at once in one Python process: one thread for each web request, three writer threads (the `writers` pool), and one listener (`follow_nod`) for each case being written. The locks keep them from tripping over each other.
+Many things happen at once in one Python process. There is only one, because the queue and the live lines are in its memory. The locks keep its threads from tripping over each other.
+
+- **Pages and most of the API** are plain functions, which FastAPI runs in a pool of 40 threads.
+- **An order and the check of the AI credit** can wait 6 seconds for OpenRouter. They have 5 places of their own (`asking`), so they never take the threads of the pages.
+- **A live view** holds no thread. It sleeps and looks for new lines twice a second.
+- **Three writer threads** (the `writers` pool) and one listener (`follow_nod`) for each case being written have nothing to do with the web part.
 
 | Lock | Guards | Without it |
 |---|---|---|
@@ -225,7 +230,7 @@ Many things happen at once in one Python process: one thread for each web reques
 | `painting` | `make_art.py`, one case at a time | Two runs could each miss the other's spending |
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
 | `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
-| `seats` | At most 50 live viewers, since each holds a thread | Viewers could use up the server |
+| `seats` | At most 50 live viewers, since each keeps a connection open | Viewers could use up the server |
 | File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
 | File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
 
@@ -571,7 +576,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
+| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
@@ -653,9 +658,9 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
-| Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/old_server.py`: `Handler.live`. `story.js`: `listen`, `watch` |
+| Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/routes/orders.py`: `live`, `news`. `story.js`: `listen`, `watch` |
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take` |
-| Which addresses does the server answer? | `onthefly/web/old_server.py`: `Handler.read` and `Handler.start` |
+| Which addresses does the server answer? | `onthefly/web/routes/`. What is around every answer: `onthefly/web/answers.py` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
 | How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The posters to take home are `drawPoster` in `game.js` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |

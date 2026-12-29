@@ -79,10 +79,10 @@ nod needs a real computer: it runs as six Docker containers, one of them a web b
 
 **Just play.** Open `game/index.html` in a browser. Two cases work with no server and no network.
 
-**Play all saved cases.** With Python 3.12 or newer, run this and open http://localhost:8080. It needs no packages:
+**Play all saved cases.** With [uv](https://docs.astral.sh/uv/), run this and open http://localhost:8080. It installs the packages, and Python too if yours is older than 3.12:
 
 ```sh
-python3 game/server.py
+uv run --no-dev python game/server.py
 ```
 
 <details>
@@ -115,7 +115,7 @@ npx playwright install chromium webkit    # once, for the next line
 make browser                              # plays the game in Chromium and WebKit, and tries the offline file
 ```
 
-`package.json` and `pyproject.toml` list only tools that check the game. The game and its server need none of them. To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py`.
+The server needs two packages, FastAPI and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing. To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py`.
 
 </details>
 

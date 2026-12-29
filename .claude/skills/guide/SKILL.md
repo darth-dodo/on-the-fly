@@ -26,16 +26,15 @@ If the request already says what they want, do that. Otherwise ask one question,
 
 ### Run it
 
-1. `python3 --version`. The game needs 3.12 or newer and no packages. The Python that comes with a Mac is often older and stops with `cannot import name 'UTC'`.
+1. `uv --version`. It installs the packages of the server, and Python too if theirs is older than 3.12. That needs no question, anything else on their computer does.
 2. Start it in the background. With these settings it cannot order a case, spend money or call anybody:
 
    ```sh
-   NOD_URL=http://127.0.0.1:9 OPENROUTER_BASE_URL=http://127.0.0.1:9 OPENROUTER_API_KEY= PORT=8080 python3 game/server.py
+   NOD_URL=http://127.0.0.1:9 OPENROUTER_BASE_URL=http://127.0.0.1:9 OPENROUTER_API_KEY= PORT=8080 uv run --no-dev python game/server.py
    ```
 
-   - Python too old, but `uv` is there: put `uv run --no-project --python 3.12 python` in place of `python3`, here and in every other command with `python3`. Installing what the project itself lists (`make install`) needs no question, anything else on their computer does.
    - "Address already in use": take another `PORT`. Leave the other program alone.
-   - Neither Python nor `uv`: open `game/index.html` in the browser. Two built-in cases work without a server.
+   - No `uv`: offer to [install it](https://docs.astral.sh/uv/getting-started/installation/), or open `game/index.html` in the browser. Two built-in cases work without a server.
 3. Check that `/health` answers. Then give them the address and send them to play one case: ten minutes that explain more than any document. Tell them that the game runs in the background, that you stop it when they ask, and which command starts it without you, stopped with Ctrl+C: the one that just worked here, with its port and settings.
 
 Ordering a new case fails here, on purpose. `run-game.sh` and `run-nod.sh` are for paid orders and expect the owner's own folders.

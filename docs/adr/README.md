@@ -6,7 +6,7 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull 
 
 **A new one:** take the next number and write a title, one to three sentences on what and why, and what lost, if that helps the next reader. While it is not live, a status line comes first. When a decision is replaced, keep the file and say what replaced it.
 
-- [0001](0001-no-runtime-packages.md) The game needs no packages to run
+- [0001](0001-no-runtime-packages.md) The game needs no packages to run (replaced by 0018)
 - [0002](0002-nobody-marks-their-own-work.md) Nobody marks their own work
 - [0003](0003-nothing-nod-writes-is-trusted.md) Nothing nod writes is trusted
 - [0004](0004-code-plans-the-thief.md) Code plans the thief, nod only writes the sentences
@@ -23,3 +23,4 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull 
 - [0015](0015-facts-on-the-board.md) Clues rest on facts the player can see (**not live yet**)
 - [0016](0016-small-model-with-a-cache.md) nod keeps its small model, and our bridge turns on the cache
 - [0017](0017-trace-without-text.md) AI calls are traced in Langfuse without their text, and prompts stay in the repo
+- [0018](0018-fastapi-with-threads.md) The server runs on FastAPI, in one process, and cases are written in threads

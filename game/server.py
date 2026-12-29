@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-WEB_PART = os.environ.get("WEB_PART", "old")  # or "fastapi", until the old one is removed
+WEB_PART = os.environ.get("WEB_PART", "fastapi")  # or "old", until that one is removed
 
 
 def use_its_packages():

@@ -6,7 +6,7 @@ One row for each change that was tried, also the ones that lost. The rules for a
 
 | # | Date | Change | Number it should lower | Before | After | Verdict | Pull request |
 |---|---|---|---|---|---|---|---|
-| 1 | Starts with the merge | nod fills in a grid for each leg before it writes: which clue each route fits, and why the other one is wrong there in real life | Wrong routes that fit no clue, per first draft | About 5 of 8 | | Open | PRLINK |
+| 1 | Starts with the merge | nod fills in a grid for each leg before it writes: which clue each route fits, and why the other one is wrong there in real life | Wrong routes that fit no clue, per first draft | About 5 of 8 | | Open | [#277](https://github.com/darth-dodo/on-the-fly/pull/277) |
 
 **The rule for trial 1, written before it starts:** keep the change if, with 20 readable first drafts for each brief, the number is lower by more than 2 standard errors and at most 2 fewer orders passed. Otherwise drop it. It ends itself when 6 of its first 8 orders fail.
 

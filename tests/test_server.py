@@ -365,6 +365,33 @@ def test_nod_is_told_to_carry_on_when_it_stops_early(monkeypatch):
     assert len(sent) == 3
 
 
+def test_nod_saves_a_file_again_that_cannot_be_read(monkeypatch):
+    folder = server.NOD_DATA / "workspaces" / "nod"
+    folder.mkdir(parents=True)
+    sent = []
+
+    def nod_saves(*texts):
+        def nod(_url, body=None, *_args, **_kwargs):
+            if body:
+                sent.append(body["text"])
+                (folder / "case-1.json").write_text(texts[len(sent) - 1])
+            return {"turns": [{"status": "succeeded"}], "tasks": []}, {}
+
+        sent.clear()
+        monkeypatch.setattr(server, "call", nod)
+
+    broken, whole = '{"win": "They said "hello" twice"}', '{"win": "They said \\"hello\\" twice"}'
+    monkeypatch.setattr(server.time, "sleep", lambda _: None)
+    nod_saves(broken, whole)
+    assert server.ask_nod({}, "the brief", "case-1.json") == {"win": 'They said "hello" twice'}
+    assert "case-1.json" in sent[1]
+    assert "line 1 column 21" in sent[1]
+    nod_saves(broken, broken, broken)
+    with pytest.raises(json.JSONDecodeError):  # the records get the real reason
+        server.ask_nod({}, "the brief", "case-1.json")
+    assert len(sent) == 3
+
+
 # ---------- One case from start to finish ----------
 
 

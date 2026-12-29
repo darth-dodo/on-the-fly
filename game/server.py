@@ -402,6 +402,10 @@ CARRY_ON = (
     "Never invent a fact, but save your best version even if a decoy is not settled: "
     "the checks come next, and you can fix what they find. Finish when `{file}` is saved."
 )
+SAVE_AGAIN = (
+    "`{file}` is not valid JSON: {error}. Most often a quotation mark inside a text is missing its backslash. "
+    "Correct that in the whole file, change nothing else, and save it again under the same name."
+)
 
 
 @contextmanager
@@ -433,7 +437,9 @@ def ask_nod(session, message, file, sent=False):
 
     since = 0 if sent else time.time()
     deadline = time.time() + 15 * 60
-    for text in (message, CARRY_ON.format(file=file), CARRY_ON.format(file=file)):
+    text = message
+    problem: Exception
+    for _ in range(3):
         with nods_ear():
             if not sent:
                 # Before a restart another brief may have gone in. This also stops a brief whose time has run out.
@@ -444,9 +450,13 @@ def ask_nod(session, message, file, sent=False):
         wait_while(at_work, session, deadline)
         try:
             return read_case(file, since)
-        except NotSaved:
+        except NotSaved as error:
             log("nod stopped without saving")
-    raise NotSaved(file)
+            problem, text = error, CARRY_ON.format(file=file)
+        except json.JSONDecodeError as error:
+            log("nod saved a broken file:", error)
+            problem, text = error, SAVE_AGAIN.format(file=file, error=error)
+    raise problem
 
 
 def wait_while(busy, session, deadline):

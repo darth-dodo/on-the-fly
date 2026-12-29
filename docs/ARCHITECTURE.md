@@ -143,7 +143,7 @@ sequenceDiagram
 
 **While nod writes**
 
-- **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, at most twice. Its chat merges messages that arrive together, so briefs go in one at a time.
+- **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, and if its file is not valid JSON, it is told where and saves it again: at most two more messages in all. Its chat merges messages that arrive together, so briefs go in one at a time.
 - **The live lines are decoration.** They pass through a narrow filter, `overheard`, which removes the names of case files, because an id is the key to a private case. If they fail, the case carries on. The remarks "nod says" are fixed lines from `voice.py`.
 
 **The checks**

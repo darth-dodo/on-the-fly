@@ -9,6 +9,8 @@ import errno
 import json
 import os
 import queue
+import socket
+import ssl
 import threading
 import time
 import traceback
@@ -24,14 +26,15 @@ from onthefly.shared import journal, settings
 # Beside the folder of the game, /home/sprite/sentry-dsn on the Sprite, where a deploy never touches it.
 FILE = settings.HERE.parent.parent / "sentry-dsn"
 QUIET = 60 * 60  # seconds until the same error is sent again
-MOST_KINDS = 30  # different errors in that time, so at most this many messages an hour
+AGAIN = 5 * 60  # the same, when it did not arrive
+MOST_KINDS = 30  # different errors in an hour, so at most this many messages arrive in it
 MOST_WAITING = 20
 MOST_FRAMES = 50
 MOST_CAUSES = 10
 
 clock = time.monotonic
 lock = threading.Lock()  # guards heard and sender
-# Each error to when it was sent, and how often it was kept back since
+# Each error to when it may be sent again, and how often it was kept back until then
 heard: dict[tuple, list] = {}
 sender: threading.Thread | None = None
 waiting: queue.Queue = queue.Queue(MOST_WAITING)
@@ -40,12 +43,16 @@ waiting: queue.Queue = queue.Queue(MOST_WAITING)
 def target():
     """Where to send, and the key for it. A wrong setting may never stop the game, and is not printed."""
     try:
-        dsn = (os.environ.get("SENTRY_DSN") or (FILE.read_text() if FILE.exists() else "")).strip()
+        dsn = os.environ.get("SENTRY_DSN")  # an empty one switches it off, whatever the file says
+        if dsn is None:
+            dsn = FILE.read_text() if FILE.exists() else ""
+        dsn = dsn.strip()
         if not dsn:
             return None
         parts = urllib.parse.urlsplit(dsn)
         project = parts.path.strip("/")
-        if parts.scheme in ("http", "https") and parts.username and project.isdigit():
+        usable = parts.scheme in ("http", "https") and parts.username and project.isdigit()
+        if usable and parts.port != 0:  # reading a wrong port raises a ValueError
             host = parts.netloc.rpartition("@")[2]
             return f"{parts.scheme}://{host}/api/{project}/envelope/", parts.username
     except (OSError, ValueError):
@@ -58,10 +65,12 @@ TARGET = target()
 
 
 def code_of(error):
-    """All we take from the error itself, because a code quotes nobody."""
+    """All we take from the error itself, because a number quotes nobody. Python lets words stand in its place."""
     if isinstance(error, urllib.error.HTTPError):
-        return f"HTTP {error.code}"
-    if isinstance(error, OSError) and error.errno:
+        return f"HTTP {error.code}" if isinstance(error.code, int) else ""
+    if isinstance(error, (ssl.SSLError, socket.gaierror)):  # they count in their own way
+        return ""
+    if isinstance(error, OSError) and isinstance(error.errno, int):
         return errno.errorcode.get(error.errno, str(error.errno))
     return ""
 
@@ -117,50 +126,72 @@ def key_of(causes):
 def kept_back(key):
     """How often this error was not sent since the last time, or None if it is not sent now either."""
     now = clock()
-    if key in heard:
-        sent, count = heard[key]
-        if now - sent < QUIET:
-            heard[key][1] += 1
-            return None
-    else:
-        if len(heard) >= MOST_KINDS:
-            for old in [one for one, (sent, _) in heard.items() if now - sent >= QUIET]:
-                del heard[old]
-        if len(heard) >= MOST_KINDS:
-            return None
-        count = 0
-    heard[key] = [now, 0]
-    return count
+    with lock:
+        if key in heard:
+            again, count = heard[key]
+            if now < again:
+                heard[key][1] += 1
+                return None
+        else:
+            if len(heard) >= MOST_KINDS:
+                for old in [one for one, (again, _) in heard.items() if now >= again]:
+                    del heard[old]
+            if len(heard) >= MOST_KINDS:
+                return None
+            count = 0
+        heard[key] = [now + QUIET, 0]
+        return count
+
+
+def missed(key, count):
+    """It did not arrive, so it counts as kept back and may go again soon."""
+    with lock:
+        if key in heard:
+            heard[key] = [clock() + AGAIN, heard[key][1] + count + 1]
+
+
+def wake_sender():
+    """Starts the thread that sends, also when it could not start before or has died."""
+    global sender
+    with lock:
+        if not (sender and sender.is_alive()):
+            fresh = threading.Thread(target=send_all, daemon=True)
+            fresh.start()
+            sender = fresh
+
+
+def message(causes, count):
+    case, stage = (getattr(journal.writing, name, None) for name in ("case", "stage"))
+    tags = {"case": case and str(case)[:8], "stage": case and stage}
+    return {
+        "event_id": uuid.uuid4().hex,
+        "timestamp": datetime.now(UTC).isoformat(),
+        "platform": "python",
+        "level": "error",
+        "release": settings.COMMIT,
+        "environment": "production" if settings.COMMIT else "local",
+        "tags": {name: value for name, value in tags.items() if value},
+        "extra": {"kept back": count},
+        "exception": {"values": causes},
+    }
 
 
 def report(error):
     """Hands the error to the sender and returns at once. Never raises, because it is called where something just broke."""
-    global sender
     if not TARGET:
         return
     try:
         causes = described(error)
-        with lock:
-            count = kept_back(key_of(causes))
-            if count is None:
-                return
-            if not sender:
-                sender = threading.Thread(target=send_all, daemon=True)
-                sender.start()
-        case, stage = (getattr(journal.writing, name, None) for name in ("case", "stage"))
-        tags = {"case": case and str(case)[:8], "stage": case and stage}
-        event = {
-            "event_id": uuid.uuid4().hex,
-            "timestamp": datetime.now(UTC).isoformat(),
-            "platform": "python",
-            "level": "error",
-            "release": settings.COMMIT,
-            "environment": "production" if settings.COMMIT else "local",
-            "tags": {name: value for name, value in tags.items() if value},
-            "extra": {"kept back": count},
-            "exception": {"values": causes},
-        }
-        waiting.put_nowait((TARGET, event))
+        key = key_of(causes)
+        count = kept_back(key)
+        if count is None:
+            return
+        try:
+            wake_sender()
+            waiting.put_nowait((TARGET, message(causes, count), key, count))
+        except Exception:
+            missed(key, count)
+            raise
     except queue.Full:
         journal.log("Sentry is too slow, so an error was not sent")
     except Exception as problem:
@@ -169,13 +200,24 @@ def report(error):
 
 def send_all():
     while True:
-        where, event = waiting.get()
+        where, event, key, count = waiting.get()
         try:
             send(where, event)
         except Exception as problem:  # its words could hold the address
+            missed(key, count)
             journal.log("Sentry did not take an error:", type(problem).__name__, code_of(problem))
         finally:
             waiting.task_done()
+
+
+class NoDetour(urllib.request.HTTPRedirectHandler):
+    """A redirect would take the key to another address and leave the error behind, so it counts as a failure."""
+
+    def redirect_request(self, *_):
+        return None
+
+
+opener = urllib.request.build_opener(NoDetour)
 
 
 def send(where, event):
@@ -189,5 +231,5 @@ def send(where, event):
             "X-Sentry-Auth": f"Sentry sentry_version=7, sentry_key={key}, sentry_client=on-the-fly/1",
         },
     )
-    with urllib.request.urlopen(request, timeout=10):
+    with opener.open(request, timeout=10):
         pass

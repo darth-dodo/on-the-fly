@@ -233,6 +233,7 @@ Many things happen at once in one Python process. There is only one, because the
 - **An order and the check of the AI credit** can wait 6 seconds for OpenRouter. They have 5 places of their own (`asking`), so they never take the threads of the pages.
 - **A live view** holds no thread. It sleeps and looks for new lines twice a second.
 - **Three writer threads** (the `writers` pool) and one listener (`follow_nod`) for each case being written have nothing to do with the web part.
+- **One thread sends errors to Sentry**, if that is switched on. It starts with the first error, and nobody waits for it.
 
 | Lock | Guards | Without it |
 |---|---|---|
@@ -242,6 +243,7 @@ Many things happen at once in one Python process. There is only one, because the
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
 | `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
 | `seats` | At most 50 live viewers, since each keeps a connection open | Viewers could use up the server |
+| `lock` in `sentry.py` | Which errors went to Sentry, and the thread that sends them | The same error could go twice, or two threads could send |
 | File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
 | File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
 
@@ -513,18 +515,18 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 
 ### Who hears about it
 
-An error that breaks a page, ends a case or a repair, or damages the queue file goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log.
+An error that breaks a page, ends a case or a repair, or comes from a damaged queue file or an order in it goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log, and so do broken pages with `WEB_PART=old`.
 
 - **What is sent:** the type of the error and of what led to it, a code such as `HTTP 503`, the files, functions and lines, the version, the stage and the first 8 characters of the case. Never the error's own words, because they can quote a case or a path with its id. Those are in the log.
-- **Nobody waits for it.** One thread sends, with 10 seconds for each step of the connection. At most 20 errors wait for it, and more are dropped. If Sentry fails, one line in the log says so.
-- **The same error** goes once an hour, with the number that was kept back. At most 30 different ones go in that time. A restart forgets both.
+- **Nobody waits for it.** One thread sends, with 10 seconds for each step of the connection. At most 20 errors wait for it, and more are dropped. If Sentry fails or sends us to another address, one line in the log says so.
+- **The same error** goes once an hour, with the number that was kept back. If it did not arrive, it may go again after 5 minutes, but only when it happens again. At most 30 different ones go in an hour. A restart forgets all of this.
 
 **Switching it on.** Without an address nothing is sent.
 
 1. In Sentry, make a project for Python and copy its DSN. Check that its alert writes to you about new issues.
 2. On the Sprite, write the DSN to `/home/sprite/sentry-dsn`, readable only by its owner, and restart the service `http`. Cases being written [carry on](#7-a-deploy) after it.
 
-An address that cannot be used switches Sentry off, and the log says so at the start.
+An address that is not written like a DSN switches Sentry off, and the log says so at the start. If it only leads nowhere, the log says so with each error that could not be sent.
 
 ## Known weak points
 
@@ -608,7 +610,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log) |
+| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |

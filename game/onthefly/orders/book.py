@@ -89,6 +89,7 @@ def saved():
         except ValidationError as problem:  # its own words would quote the plan
             places = {".".join(map(str, error["loc"])) for error in problem.errors()}
             journal.log("left out of the queue:", case_id[:8], *sorted(places))
+            sentry.report(problem)
     return intact
 
 

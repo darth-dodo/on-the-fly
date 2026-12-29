@@ -284,10 +284,14 @@
 
   // How many places each case has shown its player, for the posters. Kept like the ranks.
   const savedPlaces = () => { try { return { ...JSON.parse(localStorage.getItem("posters")) }; } catch { return {}; } };
-  let places = savedPlaces();
+  const places = savedPlaces();
   const reachedIn = (one) => placesReached(one, places[keyOf(one)], !!rankOf(one));
+  /** Another tab may have added some, and this one may not have been able to save. So the higher number wins. */
+  function readPlaces() {
+    for (const [key, got] of Object.entries(savedPlaces())) if (!(places[key] > got)) places[key] = got;
+  }
   function keepPlaces(one, got) {
-    places = { ...places, ...savedPlaces() }; // another tab may have added one
+    readPlaces();
     if (placesReached(one, places[keyOf(one)]) >= got) return;
     places[keyOf(one)] = got;
     try { localStorage.setItem("posters", JSON.stringify(places)); } catch { /* not remembered */ }
@@ -416,7 +420,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 29 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your posters, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and we do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your posters, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your posters it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -651,9 +655,7 @@
   function postersScreen() {
     document.title = "The posters | On the Fly";
     best = { ...best, ...saved() };
-    places = { ...places, ...savedPlaces() };
-    const cases = CASES.filter((one) => one.order?.who !== "link" || mine.some((job) => job.id === keyOf(one)))
-      .sort((a, b) => (reachedIn(b) > 0) - (reachedIn(a) > 0) || madeAt(b) - madeAt(a));
+    readPlaces();
     const row = (one) => {
       const got = reachedIn(one), all = one.cities.length;
       // The first place is no secret: the briefing names it
@@ -663,28 +665,42 @@
           el("a", { href: addressOf(keyOf(one)) }, got === all ? "Play again" : "Play", el("span", { class: "sr" }, ": " + one.title))),
         el("ul", {}, one.cities.slice(0, Math.max(got, 1)).map((city) => {
           const view = picture("card-" + city.id, "");
-          const item = el("li", {}, el("button", { type: "button", onclick: () => openPoster(one, cityPoster(city)) }, view, city.name));
+          const item = el("li", {}, el("button", { type: "button", onclick: (event) => openPoster(event.currentTarget, one, cityPoster(city)) }, view, city.name));
           view.firstChild.addEventListener("error", () => item.remove());
           return item;
-        }), got > 0 && el("li", {}, el("button", { type: "button", onclick: () => openPoster(one, quipPoster(one)) },
+        }), got > 0 && el("li", {}, el("button", { type: "button", onclick: (event) => openPoster(event.currentTarget, one, quipPoster(one)) },
           el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"), "Says nod"))));
     };
+    const absent = el("p", { hidden: !served || online }, "Some posters may be missing here, because our server does not answer. Please try again in a moment.");
+    const list = el("div");
+    let drawn = "";
+    const draw = () => {
+      const cases = CASES.filter((one) => one.order?.who !== "link" || reachedIn(one) || mine.some((job) => job.id === keyOf(one)))
+        .sort((a, b) => madeAt(b) - madeAt(a));
+      const now = cases.map(keyOf).join();
+      if (now === drawn) return; // whoever reads it keeps their place
+      drawn = now;
+      list.replaceChildren(...cases.filter(reachedIn).map(row), el("div", { class: "unplayed" }, cases.filter((one) => !reachedIn(one)).map(row)));
+    };
+    draw();
     show("posters", el("main", { class: "page" },
       el("h1", {}, "The posters"),
-      el("p", { class: "meet" }, "Every place you reach leaves you a poster. The first one of each mystery is on the house."),
-      cases.filter(reachedIn).map(row),
-      el("div", { class: "unplayed" }, cases.filter((one) => !reachedIn(one)).map(row))));
+      el("p", { class: "meet" }, "Finish a chase, or give it up, and every place you reached leaves you a poster. The first one of each mystery is on the house."),
+      absent, list));
+    redraw = draw;
+    // Cases that were played from somebody else's link are not in any list
+    const others = Object.keys(places).filter((id) => served && isId(id) && !CASES.some((one) => keyOf(one) === id));
+    Promise.all(others.map((id) => api("case/" + id).then(add).catch(() => { absent.hidden = false; }))).then(draw);
   }
 
   /** One poster, large, to download or share. */
-  function openPoster(one, [name, what, load]) {
-    const from = document.activeElement;
+  function openPoster(from, one, [name, what, load]) {
     const item = posterItem(one, [name, what, load], () => { item.replaceWith(el("p", {}, "This poster could not be drawn.")); });
     files.setAttribute("aria-label", "Poster: " + name);
     files.replaceChildren(el("form", { method: "dialog", class: "question" },
       el("div", { class: "files-head" }, el("h2", {}, name), el("button", { class: "primary" }, "Close")),
       el("ul", { class: "posters large" }, item)));
-    files.onclose = () => from.focus({ preventScroll: true });
+    files.onclose = () => from.focus({ preventScroll: true }); // Safari does not do it after a click
     files.showModal();
   }
 

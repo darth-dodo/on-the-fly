@@ -2288,7 +2288,7 @@ test("a case solved before there was a gallery shows all its posters, and each o
   await expect(row.locator("li")).toHaveCount(6);
   for (const at of [4, 5]) {
     const small = row.getByRole("button").nth(at);
-    await small.press("Enter");
+    await small.click(); // Safari leaves the focus elsewhere after a click
     const dialog = page.getByRole("dialog");
     const button = dialog.getByRole("button", { name: /^Download/ });
     await expect(button).toBeEnabled();
@@ -2344,4 +2344,68 @@ test("the gallery fits a small phone and a laptop, in light and dark", async ({ 
       await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-posters-${mode}-${width}.png`, fullPage: true });
     }
   }
+});
+
+test("a private case played from somebody's link keeps its posters in this browser, and only there", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000002";
+  await page.route("**/api/case/" + id, async (route) => {
+    const [made] = await (await page.request.get("/api/cases")).json();
+    await route.fulfill({ json: { ...made, id, title: "A friend's mystery", order: { who: "link" } } });
+  });
+  await page.goto("/posters");
+  await expect(page.locator(".gallery").nth(3)).toBeVisible();
+  await expect(rowOf(page, "A friend's mystery")).toHaveCount(0);
+  await keep(page, { posters: JSON.stringify({ [id]: 2 }) });
+  await page.reload();
+  await expect(rowOf(page, "A friend's mystery")).toContainText("2 of 5 posters");
+});
+
+test("without the server the gallery says that posters may be missing", async ({ page }) => {
+  await page.route("**/api/cases", (route) => route.fulfill({ body: "not json" }));
+  await page.goto("/posters");
+  await expect(page.getByText("our server does not answer")).toBeVisible();
+  await expect(page.locator(".gallery")).toHaveCount(2); // the built-in ones
+  await page.unroute("**/api/cases");
+  await page.reload();
+  await expect(page.locator(".gallery").nth(3)).toBeVisible();
+  await expect(page.getByText("our server does not answer")).toBeHidden();
+});
+
+test("a full storage does not hide a poster that was just earned", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/how");
+  await keep(page, { posters: '{"london":1}' });
+  await page.goto("/london");
+  await page.evaluate(() => { globalThis.Storage.prototype.setItem = () => { throw new Error("full"); }; });
+  const { cities } = (await allCases(page)).find((one) => one.title === TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.locator(".board li button", { hasText: cities[1].name }).click();
+  await giveUp(page).click();
+  await reallyGiveUp(page).press("Enter");
+  await page.getByRole("link", { name: "All your posters" }).press("Enter");
+  await expect(rowOf(page, TITLE)).toContainText("2 of 5 posters");
+});
+
+test("the gallery is the same whoever the thief is, and Back closes an open poster", async ({ page }) => {
+  let thief = 0;
+  await page.route("**/api/cases", async (route) => {
+    const made = await (await route.fetch()).json();
+    await route.fulfill({ json: made.map((one) => ({ ...one, thief: one.suspects[thief].id })) });
+  });
+  await page.goto("/how");
+  await keep(page, { ranks: JSON.stringify({ [HARMONIUM]: 2 }) });
+  const seen = [];
+  for (thief of [0, 1]) {
+    await page.goto("/posters");
+    await expect(rowOf(page, "The Lamplight Harmonium")).toContainText("5 of 5 posters");
+    seen.push(await main(page).innerHTML());
+  }
+  expect(seen[0]).toBe(seen[1]);
+  await page.goto("/mysteries");
+  await page.getByRole("link", { name: "See the posters" }).click();
+  await page.locator(".gallery button").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(heading1(page)).toHaveText("All mysteries");
+  await expect(page.getByRole("dialog")).toBeHidden();
 });

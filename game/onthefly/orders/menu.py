@@ -1,0 +1,77 @@
+"""What a player can choose. An order holds nothing else."""
+
+import json
+
+from onthefly.shared import settings
+
+
+def theme_file(name):
+    return json.loads((settings.HERE.parent / f"themes/{name}.json").read_text(encoding="utf-8"))
+
+
+REAL_COUNTRY = "If the country of a place is not in the list, choose another place. Never write a different country for it."
+
+
+def continent(name, countries):
+    brief = (
+        f"The whole chase stays in {name}: five cities in at least four countries, and every decoy is in {name} too. "
+        f"Each city must itself lie in {name}, not only another part of its country. Never five places inside one city.\n"
+        f"- `country` is always exactly one of these names: {', '.join(countries)}.\n"
+        "- Give every entry of `flights` a `country` from this list as well.\n"
+        f"- {REAL_COUNTRY}\n"
+        "- The game makes every trip 5 to 13 hours long. So choose cities far apart, not neighbours, "
+        "and write no line or fact that says how long a trip takes."
+    )
+    return {"name": name, "countries": countries, "brief": brief}
+
+
+# Everything a visitor can choose. Fixed lists, because free text would let strangers write instructions for nod.
+# A theme file holds a brief for nod and fixed fields the game sets itself. The continents share one file and one brief.
+PLACES = {
+    "world": {},
+    **{place_id: continent(**one) for place_id, one in theme_file("continents").items()},
+    **{name: theme_file(name) for name in ("mumbai", "berlin")},
+}
+LOOT = {
+    "any": "",
+    "jewel": "The stolen object is an invented jewel or piece of jewellery.",
+    "painting": "The stolen object is an invented painting.",
+    "instrument": "The stolen object is an invented musical instrument.",
+    "recipe": "The stolen object is an invented, closely guarded recipe.",
+}
+SUBJECTS = {
+    "any": "",
+    "science": "scientific discoveries, instruments, geology, astronomy, medicine, engineering and inventions",
+    "art": "painting, sculpture, architecture, design, crafts, music, theatre and film",
+    "history": "past rulers, trade routes, revolutions, archaeology, old industries and how the place came to be",
+    "food": "dishes, drinks, ingredients, markets, farming and eating customs",
+    "nature": "landscape, rivers and seas, climate, animals, plants and parks",
+}
+MOODS = {
+    "dry": "Mood: dry. Understated, deadpan witnesses.",
+    "cosy": "Mood: cosy. Warm, gently funny witnesses, small comforts, nobody in real danger.",
+    "noir": "Mood: noir. Short, weary, atmospheric sentences and black humour. No violence.",
+}
+# It only colours the tone. write_brief says so, and that nothing else is known about the players.
+PLAYERS = {
+    "any": "",
+    "solo": "Who plays: one person alone. The briefing and the ending greet a lone detective.",
+    "family": "Who plays: a family. Whatever the mood, everything is suitable for children: nothing cruel, crude or frightening.",
+    "friends": "Who plays: friends. The witnesses tease a little, and the ending cheers the whole group.",
+}
+
+
+CHOICES = {
+    "place": PLACES,
+    "loot": LOOT,
+    "subject": SUBJECTS,
+    "mood": MOODS,
+    "players": PLAYERS,
+}
+# What an order from before "Who is playing?" counts as: a saved one, or one from a page that was open all along.
+ADDED = {"players": "any"}
+
+
+def order_of(choices):
+    """Every order is private, whatever was asked for: only people with the link can play it."""
+    return {**{name: choices[name] for name in CHOICES}, "who": "link"}

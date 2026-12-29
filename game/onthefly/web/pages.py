@@ -1,0 +1,140 @@
+"""The pages, their words and the headers they are sent with."""
+
+import base64
+import hashlib
+import html
+import re
+
+from check_case import load
+
+from onthefly.catalogue import cases
+from onthefly.shared import settings
+
+TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".jpg": "image/jpeg",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+
+ONE_CASE = re.compile(rf"/api/(case|job|live)/({cases.ID})")
+PAGES = {
+    "/": "index.html",
+    "/how": "index.html",
+    "/mysteries": "index.html",
+    "/privacy": "index.html",
+    "/story": "story.html",
+    "/whats-new": "index.html",
+}
+SITE = "https://onthefly.cc"
+PUBLIC = re.compile(
+    r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms|sitemap)\.txt"
+)
+# The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
+WRONG_ADDRESS = {
+    "title": "A wrong turn",
+    "text": "There is no page at this address. The link may have a typing mistake in it, or the case it led to is gone or not finished yet.",
+    "go": "/",
+    "button": "Go to the home page",
+    "other": "/mysteries",
+    "link": "See all mysteries",
+}
+TOO_MANY = {
+    "title": "One moment, please",
+    "text": "Your connection asked for more in one minute than our small server hands out. Please wait a minute and try again.",
+    "go": "",
+    "button": "Try again",
+    "other": "/",
+    "link": "Go to the home page",
+}
+OUR_FAULT = {
+    "title": "Something broke on our side",
+    "text": "We could not open this page. Please try again in a moment. If that does not help, start again from the home page.",
+    "go": "",
+    "button": "Try again",
+    "other": "/",
+    "link": "Go to the home page",
+}
+
+
+def html_file(name):
+    """A page whose scripts carry the version, because a browser may keep an old script for hours."""
+    page = (settings.HERE / name).read_text(encoding="utf-8")
+    version = f"?v={settings.COMMIT[:7]}" if settings.COMMIT else ""
+    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
+
+
+def error_page(code):
+    page = html_file("error.html")
+    texts = WRONG_ADDRESS if code < 500 else OUR_FAULT
+    if code == 429:
+        texts = TOO_MANY
+        page = re.sub(r"<img [^>]*>", "", page)  # it would be refused as well
+    for slot, words in texts.items():
+        page = page.replace("{{" + slot + "}}", words)
+    return page.encode()
+
+
+def shared(url):
+    """index.html, with the preview other sites show for a link to a playable case. Nothing past its first stop."""
+    page = html_file("index.html")
+    name = url[1:]
+    c = next(
+        (
+            c
+            for c in map(load, (settings.HERE / "case.js", settings.HERE / "case-2.js"))
+            if c["cities"][0]["id"] == name
+        ),
+        None,
+    )
+    if not c:
+        c = load(settings.CASES / f"{name}.json")
+    first = c["cities"][0]
+    tags = {"title": c["title"], "description": c["briefing"], "url": SITE + url}
+    if (settings.HERE / f"assets/city-{first['id']}.jpg").is_file():
+        tags |= {
+            "image": f"{SITE}/assets/city-{first['id']}.jpg",
+            "image:height": "806",  # as wide as share.jpg
+            "image:alt": f"A travel poster of {first['name']}",
+        }
+    for tag, text in tags.items():
+        start = f'<meta property="og:{tag}" content="'
+        before, after = page.split(start)
+        page = before + start + html.escape(text) + after[after.index('"') :]
+    return page.encode()
+
+
+def whats_new():
+    """index.html with a title and a description of its own, for search engines and link previews."""
+    page = html_file("index.html")
+    for tag, words in (
+        (r"<title>", "What's new | On the Fly"),
+        (r'og:title" content="', "What's new | On the Fly"),
+        (r'description" content="', "What changed in the game with each release, newest first."),
+        (r'og:url" content="', SITE + "/whats-new"),
+    ):
+        page = re.sub(rf'({tag})[^"<]*', rf"\g<1>{words}", page)
+    return page.encode()
+
+
+def policy():
+    """The page may load only its own files. Its inline scripts are allowed by their hash."""
+    inline = re.findall(
+        r"<script>(.*?)</script>", (settings.HERE / "index.html").read_text(encoding="utf-8"), re.S
+    )
+    hashes = " ".join(
+        f"'sha256-{base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()}'"
+        for code in inline
+    )
+    return (
+        "default-src 'none'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; "
+        f"script-src 'self' {hashes}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    )
+
+
+HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": policy(),
+}

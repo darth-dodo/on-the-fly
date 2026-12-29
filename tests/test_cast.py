@@ -7,19 +7,23 @@ from itertools import pairwise
 
 import check_case
 import pytest
-import server
 import twists
 from cast import CAST, PEOPLE
 from check_case import TRAITS, TWISTS
+from onthefly.catalogue import cases
+from onthefly.fairness import solving
+from onthefly.orders import book, menu
+from onthefly.shared import settings
+from onthefly.writing import checks, planning
 from test_server import GOOD, answers, fresh, write  # noqa: F401 (fresh keeps tests offline)
 from test_twists import FIRST_FIVE, checked, draft
 
-NEW_PLAN = server.new_plan  # fresh replaces it
+NEW_PLAN = planning.new_plan  # fresh replaces it
 
 
 @pytest.fixture(autouse=True)
 def solved(monkeypatch):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
 
 
 def several(place, count=60):
@@ -31,7 +35,7 @@ def several(place, count=60):
     return plans
 
 
-@pytest.mark.parametrize("place", server.PLACES)
+@pytest.mark.parametrize("place", menu.PLACES)
 def test_every_line_up_is_new_and_fits_the_place(place):
     plans = several(place)
     for before, after in pairwise(plans):
@@ -41,13 +45,13 @@ def test_every_line_up_is_new_and_fits_the_place(place):
         five = plan["suspects"]
         assert plan["thief"] in five
         assert len(set(five)) == 5
-        if "set" in server.PLACES[place]:  # a chase inside one city has locals
+        if "set" in menu.PLACES[place]:  # a chase inside one city has locals
             assert sum(PEOPLE[s]["home"] == place for s in five) >= 3
         if plan["twist"] == "late":
             assert len({trait for trait, _ in plan["clues"][:4]}) >= 2
 
 
-@pytest.mark.parametrize("place", server.PLACES)
+@pytest.mark.parametrize("place", menu.PLACES)
 def test_anyone_in_a_line_up_can_be_the_thief_in_every_twist(place):
     for plan in several(place, 12):
         five = [PEOPLE[name] for name in plan["suspects"]]
@@ -68,9 +72,9 @@ def test_whoever_was_guilty_least_often_is_more_likely_to_be_the_thief():
 
 def test_the_record_is_the_saved_cases_and_those_being_written(monkeypatch):
     seen = []
-    monkeypatch.setattr(server, "new_case", lambda place, past: seen.append((place, past)))
-    server.change("a", status="running", plan={"thief": "kojo", "suspects": ["kojo", "linh"]})
-    server.change("b", status="failed", plan={"thief": "anton", "suspects": ["anton"]})
+    monkeypatch.setattr(planning, "new_case", lambda place, past: seen.append((place, past)))
+    book.change("a", status="running", plan={"thief": "kojo", "suspects": ["kojo", "linh"]})
+    book.change("b", status="failed", plan={"thief": "anton", "suspects": ["anton"]})
     NEW_PLAN([GOOD], "berlin")
     assert seen == [
         ("berlin", [("casper", [s["id"] for s in GOOD["suspects"]]), ("kojo", ["kojo", "linh"])])
@@ -79,36 +83,36 @@ def test_the_record_is_the_saved_cases_and_those_being_written(monkeypatch):
 
 @pytest.mark.parametrize("known", [[], [{}], [{"thief": "nobody", "suspects": [{"id": "gone"}]}]])
 def test_an_empty_or_odd_record_does_not_stop_a_case(known):
-    server.jobs.clear()
+    book.jobs.clear()
     assert len(NEW_PLAN(known, "mumbai")["suspects"]) == 5
 
 
-@pytest.mark.parametrize("place", server.PLACES)
+@pytest.mark.parametrize("place", menu.PLACES)
 def test_a_new_case_gets_its_own_five_and_keeps_them_after_a_restart(monkeypatch, place):
     plan = twists.new_case(place, [])
-    monkeypatch.setattr(server, "new_plan", lambda *_: plan)
+    monkeypatch.setattr(planning, "new_plan", lambda *_: plan)
     (brief,) = write(monkeypatch, [draft(plan)])
-    (c,) = server.saved_cases()
+    (c,) = cases.saved_cases()
     assert check_case.failures(c) == []
     assert [s["id"] for s in c["suspects"]] == plan["suspects"]
     for s in c["suspects"]:
         person = PEOPLE[s["id"]]
         assert s == {key: person[key] for key in ("id", "name", *TRAITS, "blurb")}
-        assert (server.HERE / f"assets/thief-{s['id']}.jpg").is_file()
+        assert (settings.HERE / f"assets/thief-{s['id']}.jpg").is_file()
     for person in CAST:
         assert (person["name"] in brief) == (person["id"] in plan["suspects"])
 
-    (server.CASES / "99.json").unlink()
-    saved = json.loads((server.CASES / "queue").read_text())["99"]
-    monkeypatch.setattr(server, "jobs", {99: {**saved, "status": "running", "step": "repair"}})
-    monkeypatch.setattr(server, "new_plan", lambda *_: pytest.fail("other suspects"))
+    (settings.CASES / "99.json").unlink()
+    saved = json.loads((settings.CASES / "queue").read_text())["99"]
+    monkeypatch.setattr(book, "jobs", {99: {**saved, "status": "running", "step": "repair"}})
+    monkeypatch.setattr(planning, "new_plan", lambda *_: pytest.fail("other suspects"))
     write(monkeypatch, [draft(plan)])
-    assert [s["id"] for s in server.saved_cases()[0]["suspects"]] == plan["suspects"]
+    assert [s["id"] for s in cases.saved_cases()[0]["suspects"]] == plan["suspects"]
 
 
 def test_a_draft_ordered_before_there_was_a_cast_keeps_the_people_nod_wrote():
     c = copy.deepcopy(GOOD)
-    assert server.problems_with(c, {}) == []
+    assert checks.problems_with(c, {}) == []
     assert c["suspects"] == GOOD["suspects"]
 
 

@@ -6,7 +6,7 @@
   const more = $("more");
   const STAGES = [
     ["research", "Research five places", "nod reads real pages about each stop"],
-    ["check", "Check the clues", "Twelve rules, so the chase can be won and lost"],
+    ["check", "Check the clues", "Strict rules, so the chase can be won and lost"],
     ["solve", "Try to solve it", "A second AI plays the route without the answer"],
     ["paint", "Paint the stops", "One postcard for every place"],
   ];

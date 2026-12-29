@@ -83,9 +83,11 @@ What the files do not tell you at first sight:
 - `make check` before every pull request: style and all tests except the browser ones. Two to five minutes.
 - `make browser BROWSER=chromium` after a change to a page: under a minute. Without `BROWSER` it also needs `webkit` installed.
 
+- Everything at once, with the exit code of each part: the skill `check`. About eight minutes.
+
 GitHub runs all of these, in both browsers, and looks for keys and passwords.
 
-A check is red? Run that part alone: `make lint`, `make test-python`, `make test-deploy`, `make test-behaviour` or `make test-js`. Read the first error, or ask for its text. `gh issue list --search "test"` shows known weak spots, and a busy computer can be one. Fix the cause, never skip the test. `make test-deploy` only practises a deploy in a temporary folder.
+A check is red? Run that part alone: `make lint`, `make test-python`, `make test-deploy`, `make test-behaviour`, `make test-behaviour-old` or `make test-js`. Read the first error, or ask for its text. `gh issue list --search "test"` shows known weak spots, and a busy computer can be one. Fix the cause, never skip the test. `make test-deploy` only practises a deploy in a temporary folder.
 
 ## Closed doors
 
@@ -93,6 +95,6 @@ The things below cost the owner money or touch the live game. Do not do them, no
 
 - **Ordering a case on the live site** ("Send nod to work", `POST /api/new`). The owner pays for every attempt, and everybody shares the orders of the day. Playing there is free. To see how nod works, open `/how` in the local game, or run the browser test "a case can be ordered and followed on the story page", which only pretends.
 - **The server and its deploys:** `fly`, and `deploy.sh` or `install_release.sh` in `scripts/`.
-- **The other skills in this repo:** `cost-check`, `clean-up`, `publish-case`, `story-stats`, `improve-nod` and `release-manager` need the owner's login. What a case costs and where the limits are stands in `docs/ARCHITECTURE.md`.
+- **The other skills in this repo:** `cost-check`, `clean-up`, `publish-case`, `story-stats`, `failed-orders`, `deploy-trouble`, `improve-nod` and `release-manager` need the owner's login. What a case costs and where the limits are stands in `docs/ARCHITECTURE.md`.
 - **Drawing pictures:** `game/make_art.py` and `characters/draw.py` pay for each one.
 - **Secrets and private cases:** never open or commit a `.env` file, and never put the link, title or places of a private case into a commit, an issue or a pull request.

@@ -2,7 +2,7 @@
 
 What the game is, what a player can do, the rules, the limits, and what is not done yet. How it works inside is in [ARCHITECTURE.md](ARCHITECTURE.md), and how it looks is in [DESIGN.md](DESIGN.md). There are no spoilers here.
 
-**State:** live at https://onthefly.cc. Checked against the code and the site on 28 December 2026.
+**State:** live at https://onthefly.cc. Checked against the code and the site on 29 December 2026.
 
 - [What it is](#what-it-is)
 - [Playing a case](#playing-a-case)
@@ -113,7 +113,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
 5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" brings your choices back and does not order by itself.
 
-The story page says that it usually takes four to six minutes. Ten attempts up to 28 December 2026 took four to nine, waiting included.[^record]
+The story page says that it usually takes four to six minutes. The last ten orders up to 29 December 2026 took five to 19, waiting included.[^record]
 
 When the day's cases are used up or the AI credit runs out, the order button is off and the page says why. If the connection drops during an order, the page warns that a second order could make a second case.
 
@@ -165,7 +165,7 @@ The game's server saves nothing that identifies a visitor. To limit how often on
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, the cases you ordered, light or dark, and sound on or off |
+| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, and sound on or off |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
@@ -178,7 +178,7 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 - **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. An order that is refused does not count. One that fails later does.
 - **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
 - **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
-- **Many attempts fail.** 8 of 16 orders gave a playable case, up to 28 December 2026.[^passed] That is a small sample, from before the last changes to the repairs.
+- **Many attempts fail.** 26 of 48 orders gave a playable case, up to 29 December 2026.[^record]
 - **Some orders try new instructions for nod.** From time to time every second order gets a new version of its instructions, to see whether the drafts get better. The checks are the same, but such an order may fail more often.
 - **Fair is not the same as good.** The checks catch unfair cases. They do not catch flat or clumsy ones, an untrue fact, or a wrong route that would fit in real life and not only on the board.
 - **The answer is in the page.** Someone who reads the data in the browser's tools can find it. That is accepted.
@@ -205,6 +205,5 @@ More ideas are in the [open issues](https://github.com/darth-dodo/on-the-fly/iss
 
 Accounts, leaderboards, multiplayer, saved chases, translations, a case editor, or nod chatting with the player during a chase.
 
-[^record]: `game/records.py` on the live server, read on 28 December 2026. The record starts on 27 December 2026.
-[^passed]: The [report on cheaper cases](reports/2026-12-cheaper-cases.md), 28 December 2026.
+[^record]: `game/records.py` on the live server, read on 29 December 2026. The record starts on 27 December 2026.
 [^cost]: Noted in the former `SPEC.md` on 27 December 2026 (#16), from an earlier 12 attempts. 2 of those passed.

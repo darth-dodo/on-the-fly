@@ -1,0 +1,42 @@
+---
+name: deploy-trouble
+description: Use when a deploy of On the Fly failed, the live site shows an old version or does not answer, or somebody wants to go back to an older version.
+---
+
+# Deploy trouble
+
+How a deploy works is in "A deploy" in `docs/ARCHITECTURE.md`. A failed one normally leaves the old version running, so look first.
+
+## 1. Look
+
+```sh
+curl -s https://onthefly.cc/health                        # the commit that is live
+git fetch -q origin && git rev-parse origin/main          # the commit that should be
+sh scripts/check_site.sh https://onthefly.cc              # do the pages answer?
+gh run list --workflow CI --branch main --limit 5
+gh run view <id> --log-failed
+```
+
+If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that one works, the trouble is at Cloudflare or in the Worker, which no deploy touches.
+
+## 2. What the run says
+
+| In the run | What it means | Do |
+|---|---|---|
+| `deploy` was skipped | A check failed or was cancelled. A browser download that hangs is known ([#164](https://github.com/darth-dodo/on-the-fly/issues/164)) | Hang or known flaky test: run it again. Otherwise fix it |
+| `exec_stream_lost`, then "The upload failed, trying again" | The connection dropped ([#130](https://github.com/darth-dodo/on-the-fly/issues/130)). The upload is tried three times since [#231](https://github.com/darth-dodo/on-the-fly/pull/231) | Red after three: run it again |
+| `exec_stream_lost` after "Trying ... on a spare port" | It dropped during the install, which is not repeated | Look at `/health` first. Old commit and the site works: run it again |
+| "A newer version ... is already live" | Two merges finished in the other order | Nothing |
+| "could not be installed" or "does not start", "Nothing was changed" | The old version runs | Read the error above it, fix it in a new pull request |
+| "The previous version is live again" | The new one was unhealthy and was taken back | The same |
+| "THE GAME IS DOWN" | Neither version answers | Tell Abhishek at once |
+
+**Run it again**, only after a yes, because it deploys: `gh run rerun <id> --failed`.
+
+**Go back to an older version:** revert the newer commit in a pull request. Abhishek merges it, and that deploys. Running an old deploy again does nothing.
+
+## Never
+
+- Never delete or change files on the Sprite by hand. A deploy adds files and deletes none, except an old `game/brief-next.md`. Cases, queue and records live in the same folder.
+- Never revert [#46](https://github.com/darth-dodo/on-the-fly/pull/46), which renamed the folder to `game/`, and never remove the link `prototype`. Fix forward.
+- Never skip a check to get a deploy through.

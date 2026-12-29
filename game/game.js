@@ -564,7 +564,8 @@
       face = next;
       button.style.setProperty("--face", face);
       button.setAttribute("aria-label", one.name + ", " + FACES[face]);
-      excuse.textContent = face === FACES.length - 1 ? "\u201c" + EXCUSES[number % EXCUSES.length].replace("VERSION", "version " + version) + "\u201d" : "";
+      const says = ["", "Me?", EXCUSES[number % EXCUSES.length].replace("VERSION", "version " + version)][face];
+      excuse.textContent = says && "\u201c" + says + "\u201d";
     }
     look(0);
     return button;

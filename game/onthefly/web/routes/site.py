@@ -42,8 +42,8 @@ def page_or_file(request: Request):
         )
     if cases.playable(url[1:]):
         return Response(page_of_case(url), media_type=answers.HTML)
-    if url == "/whats-new":
-        return Response(pages.whats_new(), media_type=answers.HTML)
+    if url in pages.OWN_WORDS:
+        return Response(pages.own_words(url), media_type=answers.HTML)
     name = pages.PAGES.get(url) or url[1:]
     if name.startswith("assets/card-") and not (settings.HERE / name).is_file():
         name = name.replace("card-", "city-", 1)  # made before cards had their own size

@@ -1,6 +1,10 @@
 # Characters
 
-nod and the 20 suspects as character sheets, for videos, posts and new pictures. The game does not use this folder, so the site stays small.
+nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows smaller copies of the suspects' sheets, `game/assets/sheet-<id>.jpg`. After a change to a sheet, make its copy again:
+
+```sh
+ffmpeg -y -i characters/ines.jpg -vf scale=1200:-2 -q:v 5 game/assets/sheet-ines.jpg
+```
 
 ## Draw a new picture
 

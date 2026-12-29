@@ -53,6 +53,7 @@ Meet the suspects: every one of the 20 now has a page. A gallery fills up with t
 - A proposal to let code choose the routes of a story from checked facts (#280)
 - A plan for pages about the suspects and a gallery of posters (#274)
 - An eval compares two versions of nod's brief on single legs (#251)
+- Errors that break a page or a case can go to Sentry, without their words, the whole id of the case or anything about a visitor (#300)
 
 ## [0.9.0] The Usual Questions - 2026-12-28
 

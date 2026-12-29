@@ -1398,13 +1398,14 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
         )
         assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
     assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
+    assert "<title>The posters | On the Fly</title>" in ask("/posters")[1].decode()
     assert ask("/moriarty")[0] == 404
 
 
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 7 + 20
+    assert len(words) == 8 + 20
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",

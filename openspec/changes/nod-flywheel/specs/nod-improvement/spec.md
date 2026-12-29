@@ -26,13 +26,13 @@ A turn SHALL NOT change the rules, the solver, the number of repairs, or what is
 - **WHEN** most drafts fail one of our rules
 - **THEN** the turn changes how nod is told about it, and leaves the rule alone
 
-### Requirement: Cheap test first
+### Requirement: Real orders decide
 
-Each change SHALL go through the brief eval before a trial, against the current brief, and SHALL stop there when it is not better. The skill SHALL say the price and ask before it spends anything.
+Only a trial on real orders SHALL decide about a change. The brief eval MAY be used to look at an idea, but SHALL NOT turn it down alone, because it did not find the brief of #211 worse. The skill SHALL say the price and ask before it spends anything.
 
 #### Scenario: Not better on single legs
 - **WHEN** the new brief has as many problems as the current one in the eval
-- **THEN** there is no trial, and the log says that it ended at the screen
+- **THEN** the log has the numbers, and the change can still go on trial
 
 ### Requirement: The owner decides what goes live
 
@@ -44,7 +44,7 @@ A second brief, and a new current one, SHALL reach the site only through a pull 
 
 ### Requirement: Nothing tried is forgotten
 
-`docs/experiments.md` SHALL have a row for each change that was tried: date, change, number, before, after, verdict and pull request, also when it ended at the screen. It SHALL hold totals only, nothing about a single private case.
+`docs/experiments.md` SHALL have a row for each change that was tried: date, change, number, before, after, verdict and pull request. It SHALL hold totals only, nothing about a single private case.
 
 #### Scenario: The same idea again
 - **WHEN** an idea in the log was dropped

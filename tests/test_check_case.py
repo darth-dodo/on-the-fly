@@ -149,6 +149,23 @@ def test_a_line_about_a_suspect_assumes_no_gender(case):
     assert any("'Her' assumes a gender" in line for line in check_case.failures(case))
 
 
+@pytest.mark.parametrize("name", ["Zagreb Airport", "Sofia International", "aéroport de Lyon"])
+def test_a_route_is_not_named_after_an_airport(case, name):
+    wrong = next(f for f in case["cities"][0]["flights"] if "wrongLine" in f)
+    wrong["name"] = name
+    assert any(f"{name} is named after an airport" in line for line in check_case.failures(case))
+    for city in case["cities"]:
+        city["country"] = "Berlin"
+    assert not any("named after an airport" in line for line in check_case.failures(case))
+
+
+def test_no_route_of_a_public_case_is_named_after_an_airport():
+    files = [GAME / "case.js", GAME / "case-2.js", *(GAME / "cases").glob("*.json")]
+    for c in map(check_case.load, files):
+        for f in [f for city in c["cities"] for f in city["flights"]]:
+            assert not check_case.AIRPORT.search(f["name"]), f"{c['title']}: {f['name']}"
+
+
 def test_no_suspect_and_no_ending_of_a_public_case_assumes_a_gender():
     files = [GAME / "case.js", GAME / "case-2.js", *(GAME / "cases").glob("*.json")]
     for c in map(check_case.load, files):

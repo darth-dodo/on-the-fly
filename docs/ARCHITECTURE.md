@@ -546,6 +546,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The clue it misses should be wrong for it in the real world too: nod and the small repair are asked for that, and no code checks it. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
+- No route option is named after an airport ("Airport", "International"): once only the wrong ones were ([#285](https://github.com/darth-dodo/on-the-fly/issues/285)). In a chase inside one city an airport may be a stop.
 - Each of the first four places has at least one fact with an https source.
 - No decoy is used twice, and none is a stop of the same case.
 - A worldwide case, or one on a continent, uses at least three countries. nod is asked for four.

@@ -32,6 +32,9 @@ ABOUT_LIES = re.compile(rf"\b({'|'.join(LIE_WORDS)})\b", re.I)
 # The suspects have no gender: a clue must not give one away, and an ending is the same for whoever was arrested.
 GENDER = re.compile(r"\b(he|she|him|her|his|hers|himself|herself|man|woman|lady|gentleman)\b", re.I)
 
+# Only the wrong routes were named like this once, so nobody had to read a clue.
+AIRPORT = re.compile(r"airport|a[ée]roport|\binternational\b", re.I)
+
 FITS_NOTHING = "a wrong route fits neither clue"
 NO_ANSWER = "the solver's own mistake"
 
@@ -310,6 +313,8 @@ def clue_counts(c):
 
 def three_flights_per_leg_exactly_one_correct(c):
     route = {city["id"] for city in c["cities"]}
+    # In a chase inside one city, which has a single "country", an airport can be a real stop.
+    abroad = len({city["country"] for city in c["cities"]}) > 1
     for city, following in legs(c):
         name, flights = city["id"], city["flights"]
         need(len(flights) == 3, f"{name}: three flights")
@@ -317,6 +322,10 @@ def three_flights_per_leg_exactly_one_correct(c):
         need(sum(f["to"] == following["id"] for f in flights) == 1, f"{name}: one correct flight")
         for f in flights:
             text(f["name"], f"{name} flight name")
+            need(
+                not (abroad and AIRPORT.search(f["name"])),
+                f"{name}: {f['name']} is named after an airport. Name every option after its city or town",
+            )
             need(whole(f["hours"]) and f["hours"] > 0, f"{name} to {f['to']}: hours")
             if f["to"] == following["id"]:
                 need(f["name"] == following["name"], f"{name}: flight name matches the city")

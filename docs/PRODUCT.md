@@ -49,7 +49,7 @@ A wrong address or a failure leads to a page with a way back.
 3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back. Older cases may have only two facts for each route, or none.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, when that is good advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
-6. **See how it ended.** You win, name the wrong person, run out of time or give up. The ending shows the real facts behind the clues, with sources, for the part of the route you solved.
+6. **See how it ended.** You win, name the wrong person, run out of time or give up. The first screen says how it went, your rank and what to do next. Below it stand a postcard from the last place you reached, and nod with its note and its own postcard. "How the case was built" opens your route and the real facts behind the clues, with sources, for the part of the route you solved.
 
 A chase can cross the world or one continent in five days, or one city in a single day. On a continent, the wrong routes stay there too, so the continent never gives the answer away.
 
@@ -89,7 +89,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into, also for a private case.
-- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. The last one carries a funny line from nod, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
+- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. It shows the last place, and "Show the others" the rest. nod's own postcard stands beside nod and carries a funny line, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 

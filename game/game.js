@@ -1337,17 +1337,24 @@
     return el("li", {}, button);
   }
 
-  /** The postcards of an ending: one for each stop reached, and one for nod's line. */
+  /** The postcards of an ending: one for each stop reached, the last one first. The page shows one until asked. */
   function postcardRow() {
-    const row = el("section", {}, el("h2", {}, "Your postcards"), el("ul", { class: "postcards" },
-      [...reached(C, state).map(cityPostcard), quipPostcard(C)].map((postcard) => {
+    const list = el("ul", { class: "postcards" },
+      reached(C, state).map(cityPostcard).reverse().map((postcard) => {
         const item = postcardItem(C, postcard, () => {
           item.remove();
           if (!row.querySelector("li")) row.remove();
         });
         return item;
-      })),
-    el("p", {}, el("a", { href: addressOf("postcards") }, "All your postcards")));
+      }));
+    const others = el("button", { onclick: () => {
+      row.classList.remove("one");
+      others.remove();
+      heading.focus({ preventScroll: true }); // the button is gone, and Tab goes on with the first postcard
+    } }, "Show the others");
+    const heading = el("h2", { tabindex: "-1" }, "Your postcards");
+    const row = el("section", { class: "shelf one" }, heading, list,
+      el("p", {}, others, el("a", { href: addressOf("postcards") }, "All your postcards")));
     return row;
   }
 
@@ -1380,14 +1387,15 @@
     }
     const at = CASES.indexOf(C);
     const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !rankOf(one));
-    const again = el("button", { class: !solved && "primary", onclick: titleScreen }, "Play again");
-    const onward = el("button", { class: solved && "primary", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
+    const again = el("button", { class: !solved && "cta", onclick: titleScreen }, "Play again");
+    const onward = el("button", { class: solved && "cta", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
     const spare = meeting(C) - state.hours;
     const liar = liarText(C, state.status);
+    const signed = el("ul", { class: "postcards" }, postcardItem(C, quipPostcard(C), () => signed.remove()));
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
-      el("main", { class: "poster single ending " + state.status },
+      el("main", { class: "page ending" },
         el("div", { class: "verdict" },
           person && picture("thief-" + person.id, "Portrait of " + person.name, "portrait"),
           el("div", {},
@@ -1397,26 +1405,35 @@
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
               : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
-            liar && el("div", { class: "lie" },
-              el("p", {}, el("b", {}, liarVerdict(C, state))),
-              el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
-              el("p", {}, liar)),
-            lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
-            el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
+        liar && el("div", { class: "lie" },
+          el("p", {}, el("b", {}, liarVerdict(C, state))),
+          el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
+          el("p", {}, liar)),
+        lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         postcardRow(),
-        el("h2", {}, "Your route"),
-        trailList(),
-        el("h2", {}, "What the clues were built on"),
-        facts.length
-          ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
-            el("a", { href: f.url, target: "_blank", rel: "noopener" },
-              "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
-              el("span", { class: "sr" }, " (opens in a new tab)")))))
-          : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
-        C.note && el("aside", { class: "note" }, el("h2", {}, "A note from nod"), el("p", {}, C.note))));
+        el("section", { class: "byline" },
+          picture("how-write", "nod, a mustard yellow robot, types at a desk at night under a map of the world"),
+          el("div", {},
+            el("h2", {}, "Meet nod, the detective at the desk"),
+            el("p", {}, "A great detective can work sitting down. nod reads up on five real places, sets every clue and gives each witness something to say.",
+              C.quip && " Its postcard belongs to this case alone."),
+            C.note && el("blockquote", {}, el("p", {}, C.note)),
+            online && el("p", {}, askNod({}, "Have nod write one for you"))),
+          signed),
+        el("details", {}, el("summary", {}, "How the case was built"),
+          el("h2", {}, "Your route"),
+          trailList(),
+          el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
+          el("h2", {}, "What the clues were built on"),
+          facts.length
+            ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
+              el("a", { href: f.url, target: "_blank", rel: "noopener" },
+                "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
+                el("span", { class: "sr" }, " (opens in a new tab)")))))
+            : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."))));
   }
 
   // Light or dark. index.html sets the first one before anything is drawn.

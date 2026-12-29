@@ -483,7 +483,7 @@ test("the ending leads to the next case, and leaves out private and solved ones"
     CASES.splice(1, 0, { ...CASES[1], id: "private", order: { who: "link" } });
     return CASES[2].title;
   });
-  const main = page.locator(".ending .primary");
+  const main = page.locator(".ending .cta");
   await arrest(page, TITLE, false);
   await expect(main).toHaveText("Play again");
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
@@ -560,8 +560,11 @@ async function takePostcard(page, name) {
 }
 
 async function expectPostcards(page, names, line = /./) {
-  await expect(page.locator(".postcards button")).toHaveText([...names.map((name) => "Download the postcard from " + name), /^Download the postcard with nod's line: .{20,}/]);
+  await expect(page.locator(".postcards button")).toHaveText([...names.toReversed().map((name) => "Download the postcard from " + name), /^Download the postcard with nod's line: .{20,}/]);
   await expect(page.locator(".postcards button").last()).toContainText(line);
+  await expect(page.locator(".postcards li").filter({ visible: true })).toHaveCount(2); // the last place, and nod's
+  if (names.length > 1) await page.getByRole("button", { name: "Show the others" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Show the others" })).toBeHidden();
   for (const name of [...names, "Says nod"]) {
     const { file, size, paper, drawnOn } = await takePostcard(page, name);
     expect(file).toBe("on-the-fly-" + name.toLowerCase().replaceAll(" ", "-") + ".jpg");
@@ -571,15 +574,49 @@ async function expectPostcards(page, names, line = /./) {
   }
 }
 
+for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the warrant", false], ["Out of time", true, 1]]) {
+  test(`${ending}: the result and the next step are on the first screen of a phone, the rest is one step away`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/" + SEXTANT);
+    const take = page.getByRole("button", { name: "Take the case" });
+    await take.waitFor();
+    const { title, cities } = await page.evaluate(([id, allowed]) => {
+      const one = globalThis.CASES.find((other) => other.id === id);
+      if (allowed) one.hoursAllowed = allowed;
+      return one;
+    }, [SEXTANT, hours]);
+    if (hours) {
+      await take.click();
+      await page.locator(".board li button", { hasText: cities[1].name }).click();
+    } else await arrest(page, title, right);
+    await expect(page.getByRole("heading", { level: 1, name: ending })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Next case" })).toBeInViewport({ ratio: 1 });
+    if (right && !hours) await expect(page.locator(".rank")).toBeInViewport({ ratio: 1 });
+
+    await expect(page.getByRole("img", { name: /^nod, a mustard yellow robot/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /postcard with nod's line/ })).toBeVisible();
+    const facts = page.getByRole("heading", { name: "What the clues were built on" });
+    await expect(facts).toBeHidden();
+    await page.locator("summary", { hasText: "How the case was built" }).press("Enter");
+    await expect(facts).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your route" })).toBeVisible();
+    for (const mode of ["light", "dark"]) {
+      if (await page.evaluate(() => globalThis.document.documentElement.dataset.mode) !== mode) await page.locator("#dark").click();
+      expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    }
+  });
+}
+
 test("after an ending the postcards of all stops can be downloaded", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
   await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
-  for (const [width, columns] of [[1280, 3], [390, 2]]) { // six postcards, so no gap in either
+  for (const [width, columns] of [[1280, 5], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
-    const lefts = await page.locator(".postcards li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
-    expect(lefts).toHaveLength(6);
+    const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
+    expect(lefts).toHaveLength(5);
     expect(new Set(lefts).size).toBe(columns);
   }
 });
@@ -600,7 +637,7 @@ test("out of time, only the stops reached have a postcard, and one without a pic
   for (const name of cities.slice(1, 4)) await page.locator(".board li button", { hasText: name }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeVisible();
   await expectPostcards(page, [cities[0], cities[2]]);
-  const row = await page.locator("section", { has: page.locator(".postcards") }).innerHTML();
+  const row = await page.locator(".ending").innerHTML();
   for (const name of cities.slice(3)) expect(row).not.toContain(name);
 });
 
@@ -708,7 +745,7 @@ test("a chase can be given up at the first and the last stop, and a best rank st
     await expect(page.locator(".postcards li")).toHaveCount(stops + 1); // and nod's
     await expect(page.getByText("Solve a leg of the chase to unlock the facts behind its clues.")).toHaveCount(stops === 1 ? 1 : 0);
     await expect(page.locator(".ending .buttons button")).toHaveText(["Play again", "Next case", "Share"]);
-    await expect(page.locator(".ending .primary")).toHaveText("Play again");
+    await expect(page.locator(".ending .cta")).toHaveText("Play again");
     await expectWords(counted, ["started", ...STOPS.slice(0, stops - 1), "gaveUp"]);
     expect(await ranks()).toBe(best);
   }
@@ -784,6 +821,7 @@ test("a phone shares the postcard as a file, and a cancelled share does nothing"
   page.on("download", () => downloads++);
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale");
+  await page.getByRole("button", { name: "Show the others" }).click();
   const button = page.getByRole("button", { name: "Share the postcard from Quebec City" });
   await page.evaluate(() => { globalThis.refusal = "AbortError"; });
   await button.click();
@@ -2469,6 +2507,7 @@ test("the gallery fits a small phone and a laptop, in light and dark", async ({ 
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: /^Download/ })).toBeEnabled();
     expect(await dialog.evaluate((node) => node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await dialog.locator("canvas").evaluate((card) => card.clientWidth)).toBeGreaterThan(Math.min(280, width * 0.75)); // large, on a phone too
     if (process.env.SHOTS) {
       await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-postcard-${mode}-${width}.png` });
       await page.keyboard.press("Escape");

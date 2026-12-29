@@ -79,9 +79,9 @@ h1:focus { outline: none; box-shadow: none; }
 /* One misplaced tap must not end a chase. */
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) #dark { display: none; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=title], [data-screen=end]) .foot { display: none; }
-:is([data-screen=title], [data-screen=end]) .foot { color: var(--cream); }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=end]) #dark { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=end], [data-screen=title]) .foot { display: none; }
+[data-screen=title] .foot { color: var(--cream); }
 
 /* An ordered case is ready, or has failed */
 #news { background: var(--navy); color: var(--cream); }
@@ -93,9 +93,9 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 #news :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; box-shadow: none; }
 
 /* Home page, list of mysteries and how it works, light or dark */
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) .top { color: inherit; }
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=end]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=end]) .top { color: inherit; }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=end]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
 [data-screen=mysteries] #all { visibility: hidden; }
 .page { max-width: 1180px; margin: auto; padding: 44px 24px 72px; }
 :is(.page, .pitch) :is(h1, h2, h3) { font-family: var(--poster); font-weight: 800; line-height: 1.14; letter-spacing: 0; text-transform: none; }
@@ -204,6 +204,43 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 [data-screen=suspects] .page > h2 { margin-bottom: 24px; font-size: clamp(26px, 3vw, 36px); }
 .band .page.more { padding: 48px 24px 52px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
 .band .more > h2 { margin: 0; font-size: clamp(26px, 3vw, 36px); }
+
+/* The result of a chase */
+.ending > * + * { margin-top: 32px; padding-top: 28px; border-top: 2px solid var(--line); }
+.ending h1 { margin: 0 0 14px; }
+.ending h2 { margin-bottom: 14px; font-size: 24px; }
+.ending p { max-width: 40em; font-size: 18px; }
+.verdict { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 48px; align-items: center; }
+.verdict:not(:has(.portrait)) { grid-template-columns: minmax(0, 1fr); }
+.verdict p + p { margin-top: 10px; }
+.rank b { display: block; font: 700 24px/1.3 var(--poster); }
+.ending .buttons { margin-top: 24px; align-items: center; gap: 6px 28px; }
+.ending .buttons .cta { min-height: 56px; }
+.ending button:not(.cta, .postcards button) { min-height: 48px; padding: 8px 0; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; text-decoration: underline; }
+.ending .lie blockquote { max-width: 32em; margin: 8px 0; font: 18px/1.45 var(--type); }
+.lie s { text-decoration-thickness: 1px; }
+.postcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.postcards button { width: 100%; padding: 0; font: 700 18px/44px var(--poster); color: var(--navy); background: var(--cream); border-color: var(--edge); }
+.postcards button:hover:enabled { background: var(--mustard); }
+.postcards button:disabled { opacity: 0.45; cursor: progress; }
+.postcards canvas { display: block; width: 100%; }
+.shelf p { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; }
+.one { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 0 28px; align-items: center; }
+.one h2 { grid-column: 1 / -1; }
+.one .postcards { grid-template-columns: minmax(0, 1fr); }
+.one p { display: block; }
+.one p :is(a, button) { display: block; width: fit-content; }
+.one li:not(:first-child), .one ul:has(li:only-child) + p button { display: none; }
+.ending a { display: inline-block; padding: 10px 0; color: inherit; }
+.byline { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 220px; gap: 24px 40px; align-items: center; }
+.byline .postcards { grid-template-columns: minmax(0, 1fr); }
+.byline blockquote { margin: 14px 0; padding-left: 16px; border-left: 2px solid var(--line); }
+.byline blockquote p { font: 18px/1.45 var(--type); }
+.ending summary { width: fit-content; min-height: 44px; font: 800 24px/44px var(--poster); cursor: pointer; }
+.ending details h2 { margin-top: 24px; font-size: 21px; }
+.ending .trail .wrong::after { background: var(--ink); }
+.facts li { padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); font-size: 18px; }
+.facts a { width: fit-content; display: block; }
 
 /* Clock */
 .clock {
@@ -331,40 +368,18 @@ fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:
 .howto li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 38px; height: 38px; border-radius: 50%; background: var(--mustard); color: var(--navy); font: 700 1.2rem/38px var(--poster); text-align: center; }
 .howto b { display: block; font: 700 1.1rem var(--poster); }
 .board li b small { display: block; margin-top: 3px; font: 400 0.85rem/1.3 Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--cream); }
-.note { padding: 14px 16px; background: var(--cream); }
-.note p { margin-top: 6px; font-family: var(--type); }
 .deadline { font-family: var(--type); font-weight: 700; }
 .single { max-width: 760px; margin: 24px auto; padding: 16px 20px 24px; }
 .single .picture { margin: 0 0 14px; }
 .single > .primary, .single .buttons { margin-top: 14px; }
-.ending { max-width: 960px; }
-.verdict { display: flex; gap: 24px; align-items: center; }
-.verdict .portrait { width: 240px; flex: none; margin: 0; border: 6px solid var(--navy); }
-.wrongWarrant h1, .timeout h1, .gaveUp h1 { color: var(--brick); }
-.verdict p { margin-top: 8px; }
-.rank b { display: block; font: 700 1.3rem var(--poster); color: var(--brick); }
 .solved { font-weight: 700; }
 h1:has(+ .solved) { margin-bottom: 8px; }
 h1 + .solved { margin-bottom: 32px; }
 .witness q { font-family: var(--type); }
 .single .witnesses { margin: 14px 0; }
 .single .witness { border: 2px solid var(--navy); box-shadow: none; }
-.lie { margin-top: 12px; padding-left: 14px; border-left: 4px solid var(--brick); }
-.lie blockquote { margin: 0; font-family: var(--type); }
-.lie s { text-decoration-color: var(--brick); text-decoration-thickness: 1px; }
-.ending h2 { margin: 26px 0 10px; border-top: 2px solid var(--navy); padding-top: 14px; }
-.postcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (min-width: 600px) { .postcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* six after a full chase, so no gap */
-.postcards button { width: 100%; padding: 0; font: 700 1rem/44px var(--poster); }
-.postcards button:hover:enabled { background: var(--mustard); }
-.postcards button:disabled { opacity: 0.45; cursor: progress; }
-.postcards canvas { display: block; width: 100%; }
-.postcards + p { margin-top: 10px; }
-.postcards + p a { display: inline-block; padding: 10px 0; color: inherit; }
-.large { margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
+.postcards.large { margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
 .large canvas { width: auto; max-width: 100%; max-height: calc(100vh - 230px); margin: auto; }
-.facts li { padding: 8px 0; border-bottom: 1px solid #b9cbd0; }
-.facts a { color: var(--brick); display: block; width: fit-content; padding: 10px 0; }
 
 /* Travel */
 [data-screen=travel] { background: var(--navy); }
@@ -399,8 +414,6 @@ h1 small { white-space: nowrap; }
   .title-poster { grid-template-columns: minmax(0, 1fr); }
   .title-poster .picture { height: auto; min-height: 0; aspect-ratio: 5 / 2; }
   .single { margin: 14px; padding: 14px; }
-  .verdict { flex-direction: column; align-items: flex-start; }
-  .verdict .portrait { width: 180px; }
   .travel { align-items: start; }
   dialog { padding: 12px; }
   .person { grid-template-columns: minmax(0, 1fr); }
@@ -411,6 +424,18 @@ h1 small { white-space: nowrap; }
   .suspect .picture { grid-row: 1 / span 3; align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 860px) {
+  .ending { padding-top: 14px; }
+  .verdict:has(.portrait) { grid-template-columns: 96px minmax(0, 1fr); gap: 0 16px; }
+  .verdict > div:not(.portrait) { display: contents; }
+  .verdict:has(.portrait) > div > :is(p, .buttons) { grid-column: 1 / -1; }
+  .verdict:has(.portrait) .portrait + div > h1 + p { margin-top: 14px; }
+  .ending h1 { margin: 0; }
+  .byline { grid-template-columns: minmax(0, 1fr); }
+  .byline .postcards { width: min(100%, 260px); }
+  .postcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .one { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+}
 </style>
 </head>
 <body data-screen="home">

@@ -2096,6 +2096,9 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
   await page.goto("/ines"); // straight from a shared link
   await expect(heading1(page)).toHaveText("Ines Quill");
   await expect(page.getByRole("definition").last()).toHaveText("Anywhere in the world");
+  const titles = await page.locator(".tiles h3").allTextContents();
+  expect(titles.length).toBeGreaterThan(3);
+  expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
 });
 
 test("a suspect in no public mystery says so, and private cases stay out", async ({ page }) => {
@@ -2169,13 +2172,19 @@ test("the suspects fit a small phone and a laptop, in light and dark", async ({ 
   }
 });
 
-test("without the answer about the suspects the game still plays", async ({ page }) => {
-  await page.route("**/api/suspects", (route) => route.fulfill({ json: {}, status: 200 }));
+test("the page of a suspect says so when the server has no mysteries, and works with a blocked storage", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }));
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/api/cases", async (route) => { await held; await route.fulfill({ body: "not json" }); });
+  await page.goto("/kojo");
+  await expect(heading1(page)).toHaveText("Kojo Reinke"); // also while the cases are on their way
+  await expect(main(page)).toContainText("One moment...");
+  answer();
+  await expect(main(page)).toContainText("our server does not answer");
+  await expect(main(page)).not.toContainText("No public mystery yet");
   await page.goto("/suspects");
-  await expect(main(page)).toContainText("cannot be reached right now");
-  await page.goto("/mysteries");
-  await expect(page.locator(".tiles li").nth(3)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Meet the suspects" })).toHaveCount(0);
+  await expect(page.locator(".people li")).toHaveCount(20);
 });
 
 test("the offline game has the suspects, without the sheets", async ({ page }) => {

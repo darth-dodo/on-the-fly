@@ -255,7 +255,7 @@
   const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
   const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
-  let people = globalThis.SUSPECTS || []; // all 20. The offline file has them, the site asks the server
+  const people = JSON.parse(document.getElementById("people").textContent); // all 20, from cast.py
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
@@ -604,9 +604,7 @@
     const byName = [...people].sort((a, b) => a.name.localeCompare(b.name));
     show("suspects", el("main", { class: "page" },
       el("h1", {}, "The suspects"),
-      people.length
-        ? el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two.")
-        : el("p", {}, "The suspects cannot be reached right now, which is typical. Please try again in a moment."),
+      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two."),
       el("ul", { class: "tiles people" }, byName.map((one) => el("li", {},
         el("a", { href: addressOf(one.id) }, picture("thief-" + one.id, ""), el("h2", {}, one.name)))))));
   }
@@ -626,9 +624,9 @@
       // The offline file leaves the large sheets out
       served && picture("sheet-" + one.id, one.name + " from the front, the side and the back, and with three faces: smiling, surprised and annoyed", "sheet"),
       el("h2", {}, "A suspect in"),
-      cases.length
-        ? el("ul", { class: "tiles" }, cases.map((c) => tileOf(c, "h3")))
-        : el("p", {}, "No public mystery yet. Each new case gets five of the " + people.length + " suspects, and nobody can choose which. ", askNod()),
+      cases.length > 0 && el("ul", { class: "tiles" }, cases.map((c) => tileOf(c, "h3"))),
+      served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
+      !cases.length && (online || !served) && el("p", {}, "No public mystery yet. Each new case gets five of the " + people.length + " suspects, and nobody can choose which. ", askNod()),
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
   }
 
@@ -670,7 +668,7 @@
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
-        people.length > 0 && el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects")),
+        el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
         grid),
@@ -1260,10 +1258,11 @@
   });
   showMode();
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => oldPage() || (served && location.pathname.split("/").pop()) || "home";
+  const personAt = () => people.find((one) => one.id === page());
   function go(name) {
     if (!served) { location.hash = name; return; }
     if (name !== page()) history.pushState(null, "", addressOf(name));
@@ -1274,9 +1273,8 @@
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); count("opened", opened, keyOf(found)); } else if (page() === "mysteries") mysteriesScreen();
-    else if (page() === "suspects") suspectsScreen();
     else if (still[page()]) still[page()]();
-    else if (people.some((one) => one.id === page())) suspectScreen(people.find((one) => one.id === page()));
+    else if (personAt()) suspectScreen(personAt());
     else homeScreen();
   }
   /** Until the cases are known, so that no page looks like an empty home page. */
@@ -1286,9 +1284,9 @@
     else if (page() === "mysteries") {
       document.title = "All mysteries | On the Fly";
       show("mysteries", el("main", { class: "page" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
-    } else if (page() === "suspects") {
-      document.title = "The suspects | On the Fly";
-      show("suspects", el("main", { class: "page" }, el("h1", {}, "The suspects"), el("p", {}, "Looking for them...")));
+    } else if (personAt()) {
+      document.title = personAt().name + " | On the Fly";
+      show("suspects", el("main", { class: "page" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
     } else show("mysteries", el("main", { class: "page" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
@@ -1303,7 +1301,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "suspects", ...Object.keys(still), ...people.map((one) => one.id)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", ...Object.keys(still), ...people.map((one) => one.id)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }
@@ -1353,10 +1351,9 @@
   if (served) {
     waitScreen();
     // The one in the address may be someone else's private case.
-    const asked = api("suspects").then((all) => { if (Array.isArray(all)) people = all; }).catch(() => {}); // the cases play without them
     Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);
-    }).catch(() => { online = false; }).then(() => asked).then(() => { // without the server, the two built-in cases still play
+    }).catch(() => { online = false; }).then(() => { // without the server, the two built-in cases still play
       start();
       if (asking) refresh(); // the list of cases failed first
       setInterval(() => { if (mine.some(busy)) refresh(); }, 5000);

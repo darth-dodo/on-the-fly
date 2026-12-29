@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import html
+import json
 import re
 
 from cast import CAST, PEOPLE
@@ -68,8 +69,10 @@ OUR_FAULT = {
 
 
 def html_file(name):
-    """A page whose scripts carry the version, because a browser may keep an old script for hours."""
+    """A page whose scripts carry the version, because a browser may keep an old script for hours.
+    index.html also gets the suspects, so their pages need no second answer."""
     page = (settings.HERE / name).read_text(encoding="utf-8")
+    page = page.replace('id="people">[]<', f'id="people">{json.dumps(CAST)}<')
     version = f"?v={settings.COMMIT[:7]}" if settings.COMMIT else ""
     return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
 

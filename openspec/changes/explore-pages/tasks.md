@@ -4,7 +4,7 @@ Two issues and two pull requests. After each, the site works and can go back by 
 
 ## 1. Suspects (#272)
 
-- [x] 1.1 `GET /api/suspects` from `cast.py`. Check: a Python test for all 20 and for exactly the fields a player may see
+- [x] 1.1 The suspects from `cast.py` as data in the page. Check: a Python test for all 20 and for exactly the fields a player may see
 - [x] 1.2 The addresses `/suspects` and one for each suspect, with title, description and preview picture. Check: Python tests, also for a wrong address and for words used twice
 - [x] 1.3 The sheets as smaller copies. Check: a test that each suspect has one, its size, and that the offline file has none. Portrait and sheet of each suspect compared by eye
 - [x] 1.4 The list and the page of one suspect. Check: browser tests in Chromium and WebKit, also for a suspect in no public mystery and for a blocked storage

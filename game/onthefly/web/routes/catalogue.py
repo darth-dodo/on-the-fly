@@ -1,7 +1,6 @@
 """The finished cases, and how often they are played."""
 
 import records
-from cast import CAST
 from fastapi import APIRouter, HTTPException, Response
 from hide import hidden
 from pydantic import ValidationError
@@ -22,12 +21,6 @@ def public():
 @router.api_route("/most-played", methods=["GET", "HEAD"])
 def most_played():
     return answers.Json(cases.most_played())
-
-
-@router.api_route("/suspects", methods=["GET", "HEAD"])
-def suspects():
-    """Who they are. Never in which case anybody was the thief."""
-    return answers.Json(CAST)
 
 
 @router.api_route("/case/{case_id}", methods=["GET", "HEAD"])

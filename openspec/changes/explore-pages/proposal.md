@@ -39,7 +39,7 @@ None. No capability is archived in `openspec/specs/` yet.
 ## Impact
 
 - `game/game.js`, `game/index.html`: three screens and their style.
-- `game/onthefly/web/`: the new addresses, titles and link previews, and `GET /api/suspects`.
+- `game/onthefly/web/`: the new addresses, titles and link previews, and the suspects as data in the page.
 - `game/assets/`: 20 smaller copies of the character sheets, made from `characters/`.
 - `scripts/bundle.py`, `game/sitemap.txt`, `game/llms.txt`.
 - The privacy text, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`.

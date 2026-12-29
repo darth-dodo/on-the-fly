@@ -11,7 +11,6 @@ from pathlib import Path
 
 import limits
 import records
-from cast import CAST
 from check_case import load
 from hide import hidden
 from pydantic import ValidationError
@@ -107,8 +106,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"status": "ok", "commit": settings.COMMIT})
         if url == "/api/cases":
             return self.reply(200, cases.public_cases())
-        if url == "/api/suspects":
-            return self.reply(200, CAST)
         if url == "/api/most-played":
             return self.reply(200, cases.most_played())
         if url == "/api/job":

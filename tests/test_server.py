@@ -1412,10 +1412,11 @@ def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     }
 
 
-def test_the_server_tells_who_the_suspects_are_and_nothing_about_cases(ask):
-    status, body, _ = ask("/api/suspects")
-    told = json.loads(body)
-    assert status == 200
+def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
+    page = ask("/")[1].decode()
+    told = json.loads(
+        re.search(r'<script type="application/json" id="people">(.*?)</script>', page)[1]
+    )
     assert told == CAST
     assert len(told) == 20
     seen = {"id", "name", "home", "hair", "hobby", "food", "accessory", "blurb"}

@@ -3,9 +3,10 @@
 import gzip
 import json
 import math
+import os
 import re
 import traceback
-from http.server import BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import limits
@@ -210,3 +211,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"error": "No such case or word."})
         journal.record(records.play, sent["case"], sent["what"])
         self.reply(204, b"")
+
+
+def serve(host, port):
+    web = ThreadingHTTPServer((host, port), Handler)
+    if book.only_copy():
+        desk.carry_on()
+    try:
+        web.serve_forever()
+    except KeyboardInterrupt:
+        os._exit(0)  # without waiting for the writers: the queue is saved

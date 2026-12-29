@@ -1,0 +1,54 @@
+"""The pages and their files. Included last, because its last route takes every address that is left."""
+
+import re
+from pathlib import Path
+
+from fastapi import APIRouter, Request, Response
+
+from onthefly.catalogue import cases
+from onthefly.shared import journal, settings
+from onthefly.web import answers, pages
+
+router = APIRouter()
+
+
+@router.api_route("/health", methods=["GET", "HEAD"])
+def health():
+    return answers.Json({"status": "ok", "commit": settings.COMMIT})
+
+
+def page_of_case(url):
+    try:
+        return pages.shared(url)
+    except (OSError, ValueError, LookupError, TypeError) as error:  # only the preview is lost
+        journal.log("preview:", repr(error))
+        return pages.html_file("index.html")
+
+
+@router.api_route("/{address:path}", methods=["GET", "HEAD"])
+def page_or_file(request: Request):
+    url, query = request.url.path, request.url.query
+    # Links from before the pages had addresses: /?case=lisbon
+    old = re.search(r"(?:^|&)case=([a-z0-9-]+)(?:&|$)", query) if url == "/" else None
+    if old and cases.playable(old[1]):
+        url = "/" + old[1]
+    # /lisbon/ and /Lisbon. Only to a page that exists, so never to another website.
+    page = "/" + url.strip("/").lower()
+    if url != page and (page in pages.PAGES or cases.playable(page[1:])):
+        return Response(
+            status_code=301,
+            headers={"Location": page + (f"?{query}" if query else "")},
+            media_type=answers.HTML,
+        )
+    if cases.playable(url[1:]):
+        return Response(page_of_case(url), media_type=answers.HTML)
+    if url == "/whats-new":
+        return Response(pages.whats_new(), media_type=answers.HTML)
+    name = pages.PAGES.get(url) or url[1:]
+    if name.startswith("assets/card-") and not (settings.HERE / name).is_file():
+        name = name.replace("card-", "city-", 1)  # made before cards had their own size
+    if not pages.PUBLIC.fullmatch(name) or not (settings.HERE / name).is_file():
+        raise answers.not_found()
+    if name.endswith(".html"):
+        return Response(pages.html_file(name), media_type=answers.HTML)
+    return Response((settings.HERE / name).read_bytes(), media_type=pages.TYPES[Path(name).suffix])

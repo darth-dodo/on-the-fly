@@ -37,15 +37,29 @@ def change(case_id, **more):
             journal.log("queue not saved:", repr(error))
 
 
-def only_copy():
-    """False when another game already works on this folder's queue. The lock lasts as long as this process."""
+def locked(file):
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+def only_copy(patience=0):
+    """False when another game already works on this folder's queue. The lock lasts as long as this process.
+
+    Tries for `patience` seconds, because the version before this one may still be on its way out."""
     global second_copy
     locks.append((settings.CASES / "queue.lock").open("w"))
-    try:
-        fcntl.flock(locks[-1], fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        second_copy = True
-        journal.log("Another copy of the game is running here, so this one leaves the queue alone")
+    deadline = time.monotonic() + patience
+    while not locked(locks[-1]):
+        if time.monotonic() >= deadline:
+            second_copy = True
+            journal.log(
+                "Another copy of the game is running here, so this one leaves the queue alone"
+            )
+            break
+        time.sleep(0.1)
     return not second_copy
 
 

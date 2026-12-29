@@ -1247,11 +1247,11 @@
 
   // For a case without a line of its own
   const QUIPS = [
-    "I have forty tabs open. This is what I'm like.",
-    "I needed one fact. I have eleven, and a new hobby.",
-    "My tea has gone cold so often it now considers itself soup.",
-    "I booked one day off and spent it here, admiring my calendar.",
-    "I suggested stick figures. There was a vote."
+    "I solved it sitting down. Standing seemed excessive.",
+    "I needed one fact. I deduced the other ten.",
+    "I never left my desk. The truth came to me.",
+    "I noticed everything. Then I noticed the biscuits.",
+    "I read the whole archive. It thanked me."
   ];
   const caseNumber = (one) => [...keyOf(one)].reduce((sum, letter) => sum + letter.codePointAt(0), 0); // the same on every visit
   const quip = (one) => one.quip || QUIPS[caseNumber(one) % QUIPS.length];

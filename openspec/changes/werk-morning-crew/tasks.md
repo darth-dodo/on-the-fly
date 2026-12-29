@@ -1,0 +1,34 @@
+# Tasks
+
+Not before 2 January 2027, 09:00 Berlin time (#118). Groups 1, 3 and 4 need the owner's Mac. After each group the live site works, and nothing on it has changed.
+
+## 1. Try the risky parts, build nothing
+
+- [ ] 1.1 Install Werk and connect the Claude plan. Check: a thread answers, and says which skills it sees with a temporary `.agents/skills` link
+- [ ] 1.2 A test bot runs `fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/records.py` through a script and one exact rule. Check: a routine does it with nobody there, and the same script with an argument asks first
+- [ ] 1.3 The same bot with the limits of "The rest of each bot is shut". Check: with nobody there it writes `message.txt`, and is refused a web page, a `curl`, `fly`, a second file, and a script of the same name in another folder
+- [ ] 1.4 A test bot hands a report to a second one by routine. Check: three of three tries start the second one, also when Werk was closed at that time
+- [ ] 1.5 Write the results into `design.md`. Check: if 1.2 or 1.3 fails, stop here and tell the owner. If 1.4 fails, take the way without the Bookkeeper
+
+## 2. The files in the repo, one pull request
+
+- [ ] 2.1 `AGENTS.md`, `CLAUDE.md` and the link `.agents/skills`. Check: each rule stands in `guide` or `docs/` already, a test finds all skills through the link, and the deploy tests pass
+- [ ] 2.2 An option for `cost-check` that opens no page. Check: a test with the option opens nothing, and one without it still does
+- [ ] 2.3 `crew/numbers.sh`. Check: a test with a fake `fly` in which one source fails still prints the others and names the missing one, a second run prints the difference, and no output has part of a case id
+- [ ] 2.4 `crew/live.sh`. Check: a test for each scenario of "An alert only when a deploy went wrong", with a fake GitHub and a fake site
+- [ ] 2.5 `crew/post.sh`. Check: tests refuse a whole id, 8 characters of one, a link and a long text, and no output contains the webhook address
+- [ ] 2.6 The three bot files and `crew/README.md`. Check: a test reads each file, finds only fields of Werk's format and no secret or home folder, and every script it names exists
+- [ ] 2.7 A line in `changelog.d/` and the crew in `docs/ARCHITECTURE.md`. Check: `make check`, and a review by someone who did not write it
+
+## 3. Set up the crew
+
+- [ ] 3.1 The private channel, the Slack app and the webhook address in the keychain. Check: `post.sh` sends a test message, and the phone shows it
+- [ ] 3.2 The clone for the crew, the three bots, their limits and exact rules, and the Chief as lead. Check: the owner ticks each line of `crew/README.md`
+- [ ] 3.3 A dry run. Check: a briefing by routine, one with the records switched off, one alert from a made-up old commit, and one refused message with an id
+
+## 4. Two weeks of use
+
+- [ ] 4.1 Note each day whether the briefing came, was right and was useful. Check: a short list in the issue, with totals only
+- [ ] 4.2 Compare the use of the Claude plan with a week before. Check: the number is in the issue, and Guard wakes less often if it is too much
+- [ ] 4.3 The owner decides: keep, change or stop, and whether wave 2 is planned. Check: the decision is in the issue
+- [ ] 4.4 Archive this change with `openspec archive werk-morning-crew`. Check: `openspec validate --all --strict`

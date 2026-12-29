@@ -461,6 +461,15 @@
   ];
   const WHATS_NEW = [
     {
+      "version": "0.10.0", "name": "The Rogues' Gallery",
+      "lines": [
+        "Meet all 20 suspects: smiling, surprised and annoyed. Each of them has an excellent alibi.",
+        "Five new mysteries: one each through Europe, Asia, Oceania, North America and South America.",
+        "A gallery keeps the posters of the places you reach. The first one of each mystery already hangs there.",
+        "One more poster at the end of a chase, with a line from nod. nod thinks it is funny."
+      ]
+    },
+    {
       "version": "0.9.0", "name": "The Usual Questions",
       "lines": [
         "Ordering a case now takes one question: who is playing? nod would have preferred forty.",

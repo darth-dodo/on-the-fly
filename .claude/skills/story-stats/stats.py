@@ -93,6 +93,7 @@ def collect(cases):
             "SELECT attempt, problem FROM problems WHERE problem NOT LIKE 'stopped%'"
         )
     }
+    warnings = records.warnings(db)
     db.close()
 
     taken_off = hidden(cases)
@@ -146,6 +147,7 @@ def collect(cases):
             for one, order in orders.items()
         ],
         "problems": Counter(kind for _, kind in found).most_common(),
+        "warnings": sorted(warnings.items(), key=lambda one: -one[1]["warned"]),
         "lost": sum(
             (count for one, count in plays.items() if one not in {*public, *private}), Counter()
         ),
@@ -195,6 +197,10 @@ def text(data):
         yield f"  {gone} finished stories were deleted since"
     if data["lost"]:
         yield f"  Plays of deleted stories: {played(Counter(data['lost']))}"
+    if data["warnings"]:
+        yield "\nFirst drafts that had a problem although nod was warned, and without a warning"
+        for name, n in data["warnings"]:
+            yield f"  {n['again']} of {n['warned']}, {n['anyway']} of {n['unwarned']}: {name}"
 
 
 def page(data, body=None):

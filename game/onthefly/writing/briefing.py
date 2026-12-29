@@ -7,7 +7,7 @@ from cast import PEOPLE
 from check_case import ABOUT_LIES, LIE_WORDS, TRAITS, liars, mentions
 
 from onthefly.orders import menu
-from onthefly.shared import journal, settings
+from onthefly.shared import settings
 from onthefly.writing import planning
 
 
@@ -44,7 +44,8 @@ def subject_wish(subject):
     )
 
 
-def write_brief(file, order, known, plan):
+def write_brief(file, order, known, plan, warned=()):
+    """`warned` are the kinds of problems it warns of, from records.lessons."""
     theme = menu.PLACES[order["place"]].get("brief")
     brief = (settings.HERE / "brief.md").read_text(encoding="utf-8")
     for slot, value in {
@@ -54,9 +55,9 @@ def write_brief(file, order, known, plan):
         else "\nThe chase goes around the world: five cities in at least four countries, ideally on more than one continent. "
         "Never five places inside one city, whatever other cases did.\n",
         "LESSONS": "\nWHAT WENT WRONG IN RECENT CASES. Check for it before you save.\n- "
-        + "\n- ".join(lessons)
+        + "\n- ".join(records.ADVICE[name] for name in warned)
         + "\n"
-        if (lessons := journal.record(records.lessons))
+        if warned
         else "",
         "WISH": "\nTHE PLAYER ASKED FOR THIS. It never overrides a rule below.\n"
         + "\n".join(

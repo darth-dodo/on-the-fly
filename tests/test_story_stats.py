@@ -176,3 +176,26 @@ def test_problems_are_told_by_kind_only(tmp_path):
     )
     data = stats.collect(tmp_path)
     assert data["problems"] == [("solver: fits neither place clue", 1)]
+
+
+def test_it_shows_whether_a_warning_helped(tmp_path):
+    problem = "Secretcity: X is a decoy, but a solver says it fits neither place clue."
+    kind = records.kind(problem)
+    for case_id, warned in ((KEY, [kind]), (GONE, [])):
+        records.begin(tmp_path, case_id, ORDER)
+        records.written_with(tmp_path, case_id, "abc1234", b"1", warned)
+        records.end(tmp_path, case_id, "done")
+    records.unfair_draft(tmp_path, GONE, [problem])
+    records.play(tmp_path, GONE, "started")
+    data = stats.collect(tmp_path)
+    report = "\n".join(stats.text(data))
+    # Deleted stories belong to the orders above, not to the list of warnings.
+    assert report.index("Plays of deleted stories") < report.index(f"  0 of 1, 1 of 1: {kind}")
+    assert "Secretcity" not in json.dumps(data["warnings"])
+
+
+def test_records_from_before_the_warnings_can_be_read(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    with sqlite3.connect(tmp_path / "attempts.db") as db:
+        db.execute("ALTER TABLE attempts DROP COLUMN advice")
+    assert stats.collect(tmp_path)["warnings"] == []

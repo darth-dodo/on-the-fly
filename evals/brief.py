@@ -3,10 +3,11 @@
 uv run evals/brief.py                             shows what a run costs. Calls nobody
 uv run evals/brief.py --limit 0.40                runs it, spends at most about that many dollars, and saves the result
 uv run evals/brief.py --limit 0.40 --commit d237547    the same with the brief of an older commit
+uv run evals/brief.py --limit 0.40 --advice       the same with the advice nod gets after mistakes in earlier orders
 
 nod's model writes 20 single legs in one call each: two wrong routes, the facts and the two place clues. Our rules and
-the solver judge them as they judge a first draft. This leaves out nod itself, its research, the lessons from earlier
-orders and all repairs, so it compares two briefs and does not say how many orders will pass."""
+the solver judge them as they judge a first draft. This leaves out nod itself, its research and all repairs, so it
+compares two briefs and does not say how many orders will pass."""
 
 import copy
 import json
@@ -15,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 import common
+import records
 from check_case import FITS_NOTHING, TRAITS, claims, failures, in_words, load, person, place
 from common import NO_RESULT, ROOT, clashes, one_leg
 from onthefly.fairness import solving
@@ -27,6 +29,13 @@ EACH = 0.01  # dollars for one leg: writing it, the solver, and the question abo
 # A fair public case. Each new leg takes the place of its first one, so all 14 rules can judge the leg.
 HOST = ROOT / "game/cases/98c1e6ca-62e1-45e9-8f83-0f5acef2dafc.json"
 
+# The most common problems in the 20 orders before 29 December 2026, so what nod is warned about then. Fixed, or two runs could not be compared.
+ADVICE = (
+    "solver: fits neither place clue",
+    "solver: does not fit this clue",
+    "no clue repeats a fact or names a line",
+)
+
 UNUSABLE = "unusable"
 MEANING = {**common.MEANING, UNUSABLE: "the answer did not have the shape that was asked for"}
 
@@ -35,8 +44,8 @@ class Unusable(Exception):
     """The model's answer is not a leg."""
 
 
-def rules(commit=None):
-    """The clue rules as nod gets them, filled in by the game's own code."""
+def rules(commit=None, warned=()):
+    """The clue rules as nod gets them, filled in by the game's own code. The advice stands right after them."""
     c = load(HOST)
     plan = {
         "thief": c["thief"],
@@ -45,10 +54,7 @@ def rules(commit=None):
         "clues": [claims(c, person(city))[0] for city in c["cities"]],
     }
     order = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "players": "any"}
-    now = settings.HERE, journal.record
-    journal.record = lambda *_: (
-        None
-    )  # no lessons from earlier orders, or two runs could not be compared
+    now = settings.HERE
     with tempfile.TemporaryDirectory() as folder:
         if commit:  # the file was called brief.txt once
             names = common.git("ls-tree", "--name-only", commit, "game/").splitlines()
@@ -58,9 +64,9 @@ def rules(commit=None):
             )
             settings.HERE = Path(folder)
         try:
-            brief = briefing.write_brief("case.json", order, [], plan)
+            brief = briefing.write_brief("case.json", order, [], plan, warned)
         finally:
-            settings.HERE, journal.record = now
+            settings.HERE = now
     return brief[brief.index("CLUE RULES") : brief.index("No em dashes or en dashes")].strip()
 
 
@@ -165,18 +171,24 @@ def writer(brief):
 def summary(report):
     idle = [row["idle"] for row in report["examples"] if row["idle"] is not None]
     more = [f"Wrong routes that fit no clue: {sum(idle)} of {2 * len(idle)}"]
-    return f"Brief: {report['brief']}\n" + common.summary(report, MEANING, more)
+    advice = "with" if report["advice"] else "without"
+    return f"Brief: {report['brief']}, {advice} advice\n" + common.summary(report, MEANING, more)
 
 
 def main(argv=None):
     parser = common.parser_for("Tests the clue rules in nod's brief on single legs.")
     parser.add_argument("--commit", help="use the brief of this commit instead of today's")
+    parser.add_argument(
+        "--advice", action="store_true", help="add the advice on the most common mistakes"
+    )
     said = parser.parse_args(argv)
+    warned = ADVICE if said.advice else ()
     examples = json.loads(EXAMPLES.read_text(encoding="utf-8"))
     if common.may_run(parser, said.limit, examples, EACH):
-        brief = rules(said.commit)
+        brief = rules(said.commit, warned)
         report = common.run_all(writer(brief), examples, said.limit)
         report["brief"] = said.commit or report["commit"]
+        report["advice"] = [records.ADVICE[name] for name in warned]
         print(summary(report))
         common.save(report, "brief")
 

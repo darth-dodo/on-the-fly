@@ -11,6 +11,8 @@
 <section class="card"><h2>How far players get</h2><p class="mut">Stops are counted only since 11:26 Berlin time on 28 December 2026. Earlier chases show up as started, but not at the stops.</p><div class="chart" id="far"></div></section>
 <section class="card"><h2>Why drafts were sent back</h2><p class="mut">In how many orders our checks found each problem. One order can have several.</p><div class="chart" id="problems"></div></section>
 </div>
+<section class="card"><h2>Does nod learn from a warning?</h2><p class="mut" id="warned"></p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Problem<th>First drafts with it after a warning<th>Without a warning</thead><tbody id="warnings"></tbody></table></div></section>
 <section class="card"><h2>Every order, newest first</h2><p class="mut">Minutes include waiting in the queue. The cost is nod's part. The solver and the pictures come on top.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Ordered<th>Result<th>Place, loot, subject, mood, players<th>Minutes<th>nod's cost<th>Unfair drafts</thead><tbody id="orders"></tbody></table></div></section>
 <script>
@@ -43,6 +45,8 @@ const PLAIN = { "solver: does not fit this clue": "A clue does not fit the right
   "https source for every city with place clues": "A source is missing", "no clue repeats a fact or names a line": "A clue repeats a fact word for word",
   "no decoy twice and no text gives the thief away": "A wrong route appears twice, or a text names the thief", "no quote names the next city its country or a flight option": "A witness names a place on the route" };
 bars("problems", d.problems.map(([kind, n]) => ({ name: PLAIN[kind] ?? kind, says: n, parts: [[n]] })));
+$("warned").textContent = d.warnings.length ? "The brief warns nod of the three most common problems. If a warning helps, the share after it is clearly smaller. A hint and no proof: nod is warned only while a mistake is common." : "No order has saved its warnings yet.";
+rows("warnings", d.warnings.map(([kind, n]) => [PLAIN[kind] ?? kind, `${n.again} of ${n.warned}`, `${n.anyway} of ${n.unwarned}`]));
 rows("private", stories.slice(d.public.length).reverse().map((s) => [s.name, when(s.started), s.chosen, s.n("started"), s.n("won"), s.n("wrongWarrant"), s.n("timeout"), s.n("gaveUp")]));
 $("openings").textContent = `${d.openings_since ? `Openings are counted since ${when(d.openings_since)}` : "Openings are not counted yet"}. One is a look at the page of a story, also without starting it.`;
 rows("moments", [...stories].sort((a, b) => (b.created ?? "").localeCompare(a.created ?? "")).map((s) => [s.name, s.created ? when(s.created) : "not known", ...[s.first, s.last].map((at) => at ? when(at) : "none counted")]));

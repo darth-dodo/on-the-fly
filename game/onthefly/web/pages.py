@@ -25,19 +25,21 @@ PAGES = {
     "/": "index.html",
     "/how": "index.html",
     "/mysteries": "index.html",
-    "/posters": "index.html",
+    "/postcards": "index.html",
     "/privacy": "index.html",
     "/story": "story.html",
     "/suspects": "index.html",
     "/whats-new": "index.html",
     **{"/" + one["id"]: "index.html" for one in CAST},
 }
+# Pages that moved, so that links to the old address still work
+MOVED = {"/posters": "/postcards"}
 SITE = "https://onthefly.cc"
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
-    "/posters": (
-        "The posters",
-        "Travel posters from every mystery. Finish a chase, and every place you reached leaves you one.",
+    "/postcards": (
+        "The postcards",
+        "Postcards from every mystery. Finish a chase, and every place you reached leaves you one.",
     ),
     "/suspects": ("The suspects", "Meet the 20 suspects of On the Fly. All of them have an alibi."),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
@@ -113,7 +115,7 @@ def shared(url):
         tags |= {
             "image": f"{SITE}/assets/city-{first['id']}.jpg",
             "image:height": "806",  # as wide as share.jpg
-            "image:alt": f"A travel poster of {first['name']}",
+            "image:alt": f"A travel picture of {first['name']}",
         }
     for tag, text in tags.items():
         start = f'<meta property="og:{tag}" content="'

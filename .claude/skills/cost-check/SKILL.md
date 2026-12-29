@@ -36,6 +36,6 @@ Say which figures are measured (AI) and which are estimated (server, from Fly's 
 
 - **nod's calls and small repairs**: the tables `calls` and `steps` in `attempts.db`, since 28 December 2026. Each part is divided by the attempts since it was first counted.
 - **The second AI and the pictures**: the live log, which forgets old lines. That is why they have a date of their own.
-- **The bill**: OpenRouter tells only today and this month. Attempts from before the records, the line on nod's poster (under a cent each), and anything else that used the key, are in the bill but not in the tables: the page shows them as "not in our records".
+- **The bill**: OpenRouter tells only today and this month. Attempts from before the records, the line on nod's postcard (under a cent each), and anything else that used the key, are in the bill but not in the tables: the page shows them as "not in our records".
 - **nod, while no story was written**: calls that name no story of the live game. Test orders from another copy of the game land here too, unless a live story was being written then. They are not in the cost of a story. nod's other work during an order cannot be told apart and is.
 - **A play** uses no AI. Its only cost is the time the server is awake, about 16 cents an hour, shared by everyone playing.

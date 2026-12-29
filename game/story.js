@@ -8,7 +8,7 @@
     ["research", "Research five places", "nod reads real pages about each stop"],
     ["check", "Check the clues", "Twelve rules, so the chase can be won and lost"],
     ["solve", "Try to solve it", "A second AI plays the route without the answer"],
-    ["paint", "Paint the stops", "One poster for every place"],
+    ["paint", "Paint the stops", "One postcard for every place"],
   ];
   let drawn;
 

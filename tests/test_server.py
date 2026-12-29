@@ -1397,7 +1397,7 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
         )
         assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
     assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
-    assert "<title>The posters | On the Fly</title>" in ask("/posters")[1].decode()
+    assert "<title>The postcards | On the Fly</title>" in ask("/postcards")[1].decode()
     assert ask("/moriarty")[0] == 404
 
 
@@ -1532,6 +1532,8 @@ def test_common_typing_mistakes_lead_to_the_page(location, case):
         "/Lisbon": "/lisbon",
         "/HOW//": "/how",
         "/Ines": "/ines",
+        "/posters": "/postcards",
+        "/Posters/?from=a-friend": "/postcards?from=a-friend",
         "/Story/?case=A": "/story?case=A",
         f"/{case_id.upper()}/": f"/{case_id}",
     }.items():

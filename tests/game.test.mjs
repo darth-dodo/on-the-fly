@@ -167,7 +167,7 @@ test("only facts from solved legs are shown", () => {
   assert.equal(G.earnedFacts(C, atEnd()).length, 3);
 });
 
-test("only the stops the player reached get a poster", () => {
+test("only the stops the player reached get a postcard", () => {
   const ids = (c, s) => G.reached(c, s).map((city) => city.id).join();
   assert.equal(ids(C, G.fly(C, start(), "n")), "a"); // a wrong turn is no stop
   assert.equal(ids(C, G.fly(C, start(), "b")), "a,b");
@@ -176,7 +176,7 @@ test("only the stops the player reached get a poster", () => {
   assert.equal(ids(short, G.fly(short, G.newGame(short), "b")), "a"); // out of time on the way to b
 });
 
-test("a place name fills the poster on one line or two, and always fits", () => {
+test("a place name fills the postcard on one line or two, and always fits", () => {
   const measure = (line) => line.length * 70; // the width at 100 px
   const fit = (name) => G.lettering(name, 1000, measure);
   assert.deepEqual({ ...fit("Lima"), lines: fit("Lima").lines.join("/") }, { lines: "Lima", spacing: 0.96, size: 326 });
@@ -288,7 +288,7 @@ test("the ending explains who lied, and keeps the thief secret after a wrong arr
   assert.equal(G.liarText(C, "won"), "");
 });
 
-test("the posters kept for a case are never more than it has, and broken data counts as none", () => {
+test("the postcards kept for a case are never more than it has, and broken data counts as none", () => {
   for (const [kept, places] of [[undefined, 0], [1, 1], [2, 2], [3, 3], [9, 3], [0, 0], [-1, 0], [1.5, 0], ["2", 0], [null, 0], [{}, 0], [NaN, 0]]) {
     assert.equal(G.placesReached(C, kept, false), places);
     assert.equal(G.placesReached(C, kept, true), 3); // solved, so all of them

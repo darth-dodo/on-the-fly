@@ -34,7 +34,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "A bit of everywhere" (the default: the newest unsolved case from each place, first worldwide, then the continents, Mumbai and Berlin, then the other unsolved ones, and solved ones last), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
 | `/suspects`, "The suspects" | All 20 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/ines`, for example | One suspect: portrait, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
-| `/posters`, "The posters" | A row for each mystery, also for the private ones you ordered or finished a chase in. The poster of its first place is there for everyone, the others once you have reached those places in a finished chase, together with nod's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
+| `/postcards`, "The postcards" | A row for each mystery, also for the private ones you ordered or finished a chase in. The postcard of its first place is there for everyone, the others once you have reached those places in a finished chase, together with nod's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
@@ -85,11 +85,11 @@ Your browser remembers the best rank for each case. The ending says what the nex
 ### Playing again and sharing
 
 - "Next case" goes to a public case you have not solved yet. When there is none, the button leads to "All mysteries".
-- "Give up the chase", below the notebook at every stop, ends a chase. The game asks first whether you are sure. You keep the posters, the route and the facts you earned, and a best rank from before.
+- "Give up the chase", below the notebook at every stop, ends a chase. The game asks first whether you are sure. You keep the postcards, the route and the facts you earned, and a best rank from before.
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into, also for a private case.
-- "Your posters" offers a poster of each place you reached, to download or to share from a phone. The last one carries a funny line from nod, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
+- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. The last one carries a funny line from nod, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 

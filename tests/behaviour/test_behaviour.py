@@ -658,15 +658,15 @@ def own_page(game, stories):
         assert html.escape(story["title"]) in page.text, case_id
 
 
-@then("each poster of their stops is handed out")
-def posters(game, stories):
+@then("each picture of their stops is handed out")
+def pictures(game, stories):
     stops = {city["id"] for story in stories.values() for city in story["cities"]}
     painted = [one for one in stops if (game.folder / f"game/assets/city-{one}.jpg").is_file()]
     assert painted
     for stop in painted:
-        poster = game.raw(f"/assets/city-{stop}.jpg")
-        assert (poster.code, poster.headers["Content-Type"]) == (200, "image/jpeg"), stop
-        assert poster.body == (game.folder / f"game/assets/city-{stop}.jpg").read_bytes(), stop
+        picture = game.raw(f"/assets/city-{stop}.jpg")
+        assert (picture.code, picture.headers["Content-Type"]) == (200, "image/jpeg"), stop
+        assert picture.body == (game.folder / f"game/assets/city-{stop}.jpg").read_bytes(), stop
 
 
 @given("only the public case is on the list")

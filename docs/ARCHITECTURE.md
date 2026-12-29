@@ -264,7 +264,7 @@ classDiagram
         thief : suspect id
         win, lose, wrongWarrant : text
         note? : text from nod, or null
-        quip? : line on nod's poster, or null
+        quip? : line on nod's postcard, or null
         twist? : classic, late or liar
         made? : time in milliseconds
         unitMinutes? : number
@@ -333,7 +333,7 @@ classDiagram
 - **Set by the server:** `id`, `made`, `order`, `twist`, `lie`, the suspects, the thief, the `trait` of each planned clue, the `hours` of the routes and the `name` of the right one. Whatever nod writes there is replaced or dropped. A wrong thief is also a problem that needs a repair.
 - **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
-- **`quip`** is the line on nod's poster at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
+- **`quip`** is the line on nod's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 
@@ -384,12 +384,12 @@ The server hands over the case, and from then on the chase runs in the browser. 
 
 During a chase the page still fetches pictures and tells the server about a start, each new stop and an ending. The page of a case tells it about an opening. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
-- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/posters`, one for each suspect such as `/ines`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. The offline file has no server, so it uses `#`.
+- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/postcards`, one for each suspect such as `/ines`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. `/posters`, the first address of the postcards, leads to `/postcards` (`MOVED` in `pages.py`). The offline file has no server, so it uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **Search gives nothing away.** "All mysteries" searches only the title and the line on a card (`filters` in `game.js`), never the rest of the case, which holds the later stops and the thief. What is typed or chosen stays in memory until the page is loaded again. It is not in the address, not saved and not sent.
 - **The order of the tiles** comes from `ORDERS` in `game.js`. Cases that are equal come newest first, by `made`, and the two built-in ones have no date, so they count as the oldest. "A bit of everywhere" takes the place of a case from `whereOf`, so a case without an order counts as worldwide, and the places come in the order of `PLACES`. "Easiest first" puts cases in which a witness lies last. The page does not say why, because that would spoil them. "Most played" needs `/api/most-played`, which the page asks for once the list is drawn. Without an answer, or offline, the choice is not there.
 - **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too, without the suspects beside them (`bystander`), because it leaves the faces out. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The server gives this page a title and a description of its own (`own_words`), and the pages of the suspects too.
-- **The posters.** An ending keeps the number of places reached under `posters` in the browser, one number for each case, and the higher one wins. A case with a rank counts as complete, so no older player lost any. The gallery loads the pictures while scrolling, small ones where there are any (`card-`), and draws the poster itself only when one is opened (`posterItem`). A private case played from a link is asked for by its id, because no list has it.
+- **The postcards.** An ending keeps the number of places reached under `posters` (their first name) in the browser, one number for each case, and the higher one wins. A case with a rank counts as complete, so no older player lost any. The gallery loads the pictures while scrolling, small ones where there are any (`card-`), and draws the postcard itself only when one is opened (`postcardItem`). A private case played from a link is asked for by its id, because no list has it.
 - **The suspects** come from `cast.py`. The server writes them into `index.html` as data (`html_file`), and `bundle.py` into the offline file, so their pages work without another request. Their pages list the public cases by title and never read who the thief is: a browser test swaps the thief and expects the same pages. `assets/faces-<id>.jpg` holds the three faces from the sheet in `characters/`, cut out by `characters/faces.py`. The offline file leaves them out.
 - **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
 - **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `onthefly/web/pages.py`: 404 for a wrong address, 429 for too many requests, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
@@ -397,7 +397,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
-- **The posters** are drawn in the browser (`drawPoster`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
+- **The postcards** are drawn in the browser (`drawPostcard`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
 - **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `sound`, `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
 - **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded. The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
 
@@ -479,7 +479,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 | Writing | `anthropic/claude-haiku-5.5` | Nearly all of it. A call with 100,000 tokens or more costs five times as much per token |
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
 | Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | About 1 cent a leg. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
-| The line on nod's poster | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
+| The line on nod's postcard | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 5 a case. A place that has a picture keeps it |
 
 - **What is measured.** The `calls` table has nod's part of each case, and `steps` has each small repair. `records.py` prints both, how much came from the cache and how many calls were long. The solver and the pictures are only in the server's log. More is in [a report](reports/2026-12-cheaper-cases.md).
@@ -592,7 +592,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 | Call | Result |
 |---|---|
-| `GET /`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/posters`, `/<suspect>`, `/<case>` | The game's page, with the preview tags of that case, that suspect, `/suspects`, `/posters` or `/whats-new` |
+| `GET /`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/postcards`, `/<suspect>`, `/<case>` | The game's page, with the preview tags of that case, that suspect, `/suspects`, `/postcards` or `/whats-new` |
 | `GET /story` | The page for ordering |
 | `GET /health` | `200` and the live commit |
 | `GET /api/cases` | All public generated cases that are not hidden, including answers |
@@ -688,7 +688,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `onthefly/fairness/solving.py`: `solve` and `judge` |
-| Who writes the line on nod's poster? | `onthefly/writing/quip.py`: `quip_for` |
+| Who writes the line on nod's postcard? | `onthefly/writing/quip.py`: `quip_for` |
 | How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
@@ -697,6 +697,6 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take` |
 | Which addresses does the server answer? | `onthefly/web/routes/`. What is around every answer: `onthefly/web/answers.py` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
-| How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The posters to take home are `drawPoster` in `game.js` |
+| How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The postcards to take home are `drawPostcard` in `game.js` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |
 | Is a behaviour tested? | `tests/behaviour/*.feature`, in plain sentences. Then `tests/`, where the test names read as sentences |

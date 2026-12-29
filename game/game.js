@@ -147,7 +147,7 @@
     return c.cities.slice(0, s.city + 1);
   }
 
-  // A place name for a poster: on one line or broken into two, whichever gives the larger letters.
+  // A place name for a postcard: on one line or broken into two, whichever gives the larger letters.
   // `measure` gives the width of a line at 100 pixels. Accents need room above and below, so their letters are smaller.
   function lettering(name, width, measure) {
     const [one, two, spacing] = /\p{M}/u.test(name.normalize("NFD")) ? [250, 130, 1.2] : [326, 163, 0.96];
@@ -282,7 +282,8 @@
     try { localStorage.setItem("ranks", JSON.stringify(best)); } catch { /* not remembered */ }
   }
 
-  // How many places each case has shown its player, for the posters. Kept like the ranks.
+  // How many places each case has shown its player, for the postcards. Kept like the ranks, and still
+  // under their first name, or players would lose the ones they have.
   const savedPlaces = () => { try { return { ...JSON.parse(localStorage.getItem("posters")) }; } catch { return {}; } };
   const places = savedPlaces();
   const reachedIn = (one) => placesReached(one, places[keyOf(one)], !!rankOf(one));
@@ -420,7 +421,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 29 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your posters, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your posters it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -468,8 +469,8 @@
       "lines": [
         "Meet all 20 suspects: smiling, surprised and annoyed. Each of them has an excellent alibi.",
         "Five new mysteries: one each through Europe, Asia, Oceania, North America and South America.",
-        "A gallery keeps the posters of the places you reach. The first one of each mystery already hangs there.",
-        "One more poster at the end of a chase, with a line from nod. nod thinks it is funny."
+        "A gallery keeps the postcards from the places you reach. The first one of each mystery already hangs there.",
+        "One more postcard at the end of a chase, with a line from nod. nod thinks it is funny."
       ]
     },
     {
@@ -484,7 +485,7 @@
     {
       "version": "0.8.0", "name": "The One That Got Away",
       "lines": [
-        "You can give up a chase and keep the posters. The thief sends regards.",
+        "You can give up a chase and keep the postcards. The thief sends regards.",
         "Only the clues tell you the right route now. The guidebook and the clock no longer let it slip.",
         "All mysteries has a search and filters, so you can find one you have not solved.",
         "A privacy page says in plain words what is stored, and what is not."
@@ -503,7 +504,7 @@
       "version": "0.6.0", "name": "The Calling Card",
       "lines": [
         "The game has its own address, onthefly.cc. The old one still works.",
-        "Take the posters home. After an ending, there is one for each place you reached.",
+        "Take the postcards home. After an ending, there is one for each place you reached.",
         "Send someone a link to a case, and it shows the title, the briefing and a picture of the first stop.",
         "A wrong address leads to a lost suitcase and a way back, not to a line of code."
       ]
@@ -696,9 +697,9 @@
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
   }
 
-  /** Every mystery with the posters this browser has earned. Of the others it tells only how many there are. */
-  function postersScreen() {
-    document.title = "The posters | On the Fly";
+  /** Every mystery with the postcards this browser has earned. Of the others it tells only how many there are. */
+  function postcardsScreen() {
+    document.title = "The postcards | On the Fly";
     best = { ...best, ...saved() };
     readPlaces();
     const row = (one) => {
@@ -706,17 +707,17 @@
       // The first place is no secret: the briefing names it
       return el("section", { class: "gallery" },
         el("h2", {}, one.title),
-        el("p", {}, Math.max(got, 1) + " of " + all + " posters. ",
+        el("p", {}, Math.max(got, 1) + " of " + all + " postcards. ",
           el("a", { href: addressOf(keyOf(one)) }, got === all ? "Play again" : "Play", el("span", { class: "sr" }, ": " + one.title))),
         el("ul", {}, one.cities.slice(0, Math.max(got, 1)).map((city) => {
           const view = picture("card-" + city.id, "");
-          const item = el("li", {}, el("button", { type: "button", onclick: (event) => openPoster(event.currentTarget, one, cityPoster(city)) }, view, city.name));
+          const item = el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, cityPostcard(city)) }, view, city.name));
           view.firstChild.addEventListener("error", () => item.remove());
           return item;
-        }), got > 0 && el("li", {}, el("button", { type: "button", onclick: (event) => openPoster(event.currentTarget, one, quipPoster(one)) },
+        }), got > 0 && el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, quipPostcard(one)) },
           el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"), "Says nod"))));
     };
-    const absent = el("p", { hidden: !served || online }, "Some posters may be missing here, because our server does not answer. Please try again in a moment.");
+    const absent = el("p", { hidden: !served || online }, "Some postcards may be missing here, because our server does not answer. Please try again in a moment.");
     const list = el("div");
     let drawn = "";
     const draw = () => {
@@ -728,9 +729,9 @@
       list.replaceChildren(...cases.filter(reachedIn).map(row), el("div", { class: "unplayed" }, cases.filter((one) => !reachedIn(one)).map(row)));
     };
     draw();
-    show("posters", el("main", { class: "page" },
-      el("h1", {}, "The posters"),
-      el("p", { class: "meet" }, "Finish a chase, or give it up, and every place you reached leaves you a poster. The first one of each mystery is on the house."),
+    show("postcards", el("main", { class: "page" },
+      el("h1", {}, "The postcards"),
+      el("p", { class: "meet" }, "Finish a chase, or give it up, and every place you reached leaves you a postcard. The first one of each mystery is on the house."),
       absent, list));
     redraw = draw;
     // Cases that were played from somebody else's link are not in any list
@@ -738,13 +739,13 @@
     Promise.all(others.map((id) => api("case/" + id).then(add).catch(() => { absent.hidden = false; }))).then(draw);
   }
 
-  /** One poster, large, to download or share. */
-  function openPoster(from, one, [name, what, load]) {
-    const item = posterItem(one, [name, what, load], () => { item.replaceWith(el("p", {}, "This poster could not be drawn.")); });
-    files.setAttribute("aria-label", "Poster: " + name);
+  /** One postcard, large, to download or share. */
+  function openPostcard(from, one, [name, what, load]) {
+    const item = postcardItem(one, [name, what, load], () => { item.replaceWith(el("p", {}, "This postcard could not be drawn.")); });
+    files.setAttribute("aria-label", "Postcard: " + name);
     files.replaceChildren(el("form", { method: "dialog", class: "question" },
       el("div", { class: "files-head" }, el("h2", {}, name), el("button", { class: "primary" }, "Close")),
-      el("ul", { class: "posters large" }, item)));
+      el("ul", { class: "postcards large" }, item)));
     files.onclose = () => from.focus({ preventScroll: true }); // Safari does not do it after a click
     files.showModal();
   }
@@ -789,7 +790,7 @@
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
-        el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("posters") }, "See the posters")),
+        el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
         grid),
@@ -1191,7 +1192,7 @@
     files.replaceChildren(
       el("form", { method: "dialog", class: "question" },
         el("h2", {}, "Give up the chase?"),
-        el("p", { id: "stakes" }, "The thief gets away. The posters of the places you reached stay yours."),
+        el("p", { id: "stakes" }, "The thief gets away. The postcards from the places you reached stay yours."),
         el("div", { class: "buttons" },
           el("button", { class: "primary", "aria-describedby": "stakes" }, "Keep chasing"),
           settle(el("button", { type: "button", onclick: () => {
@@ -1199,7 +1200,7 @@
             files.close();
             state = giveUp(state);
             endScreen();
-            settle(app.querySelector("main")); // or a double tap leaves the ending, and the posters are gone
+            settle(app.querySelector("main")); // or a double tap leaves the ending, and the postcards are gone
           } }, "Give up the chase")))));
     files.onclose = () => document.getElementById("give-up").focus({ preventScroll: true }); // Safari does not do it after a click
     files.showModal();
@@ -1288,8 +1289,8 @@
     lines.forEach((line, i) => { pen.fillText(line, side + room, top + i * size * 1.14); });
   };
 
-  /** Draws a travel poster: a picture on cream paper with a name under it. Gives the file. */
-  async function drawPoster(canvas, name, title, loading) {
+  /** Draws a travel postcard: a picture on cream paper with a name under it. Gives the file. */
+  async function drawPostcard(canvas, name, title, loading) {
     const paint = await loading;
     const pen = canvas.getContext("2d");
     const side = 36, width = canvas.width - 2 * side, height = 1000, foot = canvas.height - 50;
@@ -1317,16 +1318,16 @@
     return new File([blob], "on-the-fly-" + name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("-") + ".jpg", { type: blob.type });
   }
 
-  // A poster: its name, what it is, and what loads its picture
-  const cityPoster = (city) => [city.name, "the poster of " + city.name, () => cityPicture(city)];
-  const quipPoster = (one) => ["Says nod", "the poster with nod's line: " + quip(one), () => quipPicture(one)];
+  // A postcard: its name, what it is, and what loads its picture
+  const cityPostcard = (city) => [city.name, "the postcard from " + city.name, () => cityPicture(city)];
+  const quipPostcard = (one) => ["Says nod", "the postcard with nod's line: " + quip(one), () => quipPicture(one)];
 
-  /** A button with the poster. It works once its file is ready: Safari opens the share menu only straight from a tap. */
-  function posterItem(one, [name, what, load], failed) {
+  /** A button with the postcard. It works once its file is ready: Safari opens the share menu only straight from a tap. */
+  function postcardItem(one, [name, what, load], failed) {
     const canvas = el("canvas", { width: 1200, height: 1500 });
     const label = el("span", {}, "Download");
     const button = el("button", { type: "button", disabled: true }, canvas, label, el("span", { class: "sr" }, " " + what));
-    drawPoster(canvas, name, one.title, load()).then((file) => {
+    drawPostcard(canvas, name, one.title, load()).then((file) => {
       // A laptop can have a share menu too, but often one that cannot save the file.
       const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] });
       if (menu) label.textContent = "Share";
@@ -1336,17 +1337,17 @@
     return el("li", {}, button);
   }
 
-  /** The posters of an ending: one for each stop reached, and one for nod's line. */
-  function posterRow() {
-    const row = el("section", {}, el("h2", {}, "Your posters"), el("ul", { class: "posters" },
-      [...reached(C, state).map(cityPoster), quipPoster(C)].map((poster) => {
-        const item = posterItem(C, poster, () => {
+  /** The postcards of an ending: one for each stop reached, and one for nod's line. */
+  function postcardRow() {
+    const row = el("section", {}, el("h2", {}, "Your postcards"), el("ul", { class: "postcards" },
+      [...reached(C, state).map(cityPostcard), quipPostcard(C)].map((postcard) => {
+        const item = postcardItem(C, postcard, () => {
           item.remove();
           if (!row.querySelector("li")) row.remove();
         });
         return item;
       })),
-    el("p", {}, el("a", { href: addressOf("posters") }, "All your posters")));
+    el("p", {}, el("a", { href: addressOf("postcards") }, "All your postcards")));
     return row;
   }
 
@@ -1405,7 +1406,7 @@
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
-        posterRow(),
+        postcardRow(),
         el("h2", {}, "Your route"),
         trailList(),
         el("h2", {}, "What the clues were built on"),
@@ -1432,7 +1433,10 @@
   const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
-  const page = () => oldPage() || (served && location.pathname.split("/").pop()) || "home";
+  const page = () => {
+    const name = oldPage() || (served && location.pathname.split("/").pop()) || "home";
+    return name === "posters" ? "postcards" : name; // what the postcards were called at first
+  };
   const personAt = () => people.find((one) => one.id === page());
   function go(name) {
     if (!served) { location.hash = name; return; }
@@ -1440,11 +1444,11 @@
     route();
   }
   function route() {
-    if (served && /^[\w-]+$/.test(oldPage())) history.replaceState(null, "", addressOf(oldPage()));
+    if (served && /^[\w-]+$/.test(oldPage())) history.replaceState(null, "", addressOf(page()));
     if (files.open) { files.onclose = null; files.close(); }
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); count("opened", opened, keyOf(found)); } else if (page() === "mysteries") mysteriesScreen();
-    else if (page() === "posters") postersScreen();
+    else if (page() === "postcards") postcardsScreen();
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
     else homeScreen();
@@ -1456,9 +1460,9 @@
     else if (page() === "mysteries") {
       document.title = "All mysteries | On the Fly";
       show("mysteries", el("main", { class: "page" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
-    } else if (page() === "posters") {
-      document.title = "The posters | On the Fly";
-      show("posters", el("main", { class: "page" }, el("h1", {}, "The posters"), el("p", {}, "Loading the cases...")));
+    } else if (page() === "postcards") {
+      document.title = "The postcards | On the Fly";
+      show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
       show("suspects", el("main", { class: "page" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
@@ -1476,7 +1480,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "posters", ...Object.keys(still), ...people.map((one) => one.id)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }

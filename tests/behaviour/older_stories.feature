@@ -5,4 +5,4 @@ Feature: Older stories
     Then each story comes back word for word
     And the list holds all of them, oldest first
     And the page of each story shows its title
-    And each poster of their stops is handed out
+    And each picture of their stops is handed out

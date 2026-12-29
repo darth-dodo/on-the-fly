@@ -1,4 +1,6 @@
-"""Starts the game. Run: python3 server.py   (nod must be running to write new cases)
+"""Starts the game. Run: uv run --no-dev python game/server.py   (nod must be running to write new cases)
+
+On the Sprite the command is python3 server.py, because use_its_packages finds the packages there.
 
 The code is in the folder onthefly, one package for each domain.
 """

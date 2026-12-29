@@ -32,16 +32,16 @@ Built as packages by domain in `game/onthefly/` instead of four flat modules, as
 - [x] 2.5 `server.py` changes to the Python that `venv.txt` names. It compares `sys.prefix` with that folder to know that it has switched. Still the old web part. Check: `/health` answers, the process number stays the same, and it switches once and not forever
 - [ ] 2.6 After the merge, on the Sprite: go back with `--back` and forward again, look at memory and disk before and after, and note how many open files the service may have (`ulimit -n`). Check: the numbers are in the issue
 
-The live site still runs today's server, only with another Python.
+At this point the live site ran the old server, only with another Python.
 
 ## 3. FastAPI beside the old web part
 
 - [x] 3.1 `app.py` with all addresses, the middleware for headers around the finished app, compression, our own error answers and the live view. Not used live. Plain `python3 game/server.py` will stop working with the switch, so change `run-game.sh`, `README.md` and `playwright.config.mjs` to `uv run`, and add `uv` to the browser job in CI. Check: the scenarios and browser tests pass on both servers in CI
 - [x] 3.2 Scenarios for what is new with threads: 50 viewers, an OpenRouter that never answers, 200 silent connections, small answers on a connection that stays open, a viewer who leaves and gives the place back, a restart with an open live view. Check: each passes on both servers, and each fails when the design's answer to it is taken out
 - [x] 3.3 Start in the order port, queue, serve. The server tries for 10 seconds to get the lock on the queue before it counts as a second copy, and serves nothing until then. Check: with the port taken, the server ends and nod gets no message. A new server started while the old one waits for a viewer takes up the queue, and no waiting case is lost
-- [ ] 3.4 On the Sprite, try it on the spare port with a copy of the live data in a folder of its own, with no way to reach nod or OpenRouter. Check: the same answers as the live server for pages and case list, and memory noted. Delete the copy
-- [ ] 3.5 The switch: a pull request of one line. Check: `check_site.sh` for both addresses, the live view through the Worker, and a case that was being written goes on
-- [ ] 3.6 Order one case, after asking for the money. Check: it passes from order to ending
+- [ ] 3.4 On the Sprite, try it on the spare port with a copy of the live data in a folder of its own, with no way to reach nod or OpenRouter. Check: the same answers as the live server for pages and case list, and memory noted. Delete the copy. **Not done before the switch.** Old and new were compared on one computer instead (#265). Memory is still open
+- [ ] 3.5 The switch: a pull request of one line. Check: `check_site.sh` for both addresses, the live view through the Worker, and a case that was being written goes on. **Live since #254**, both addresses and the live view work. Still open: a restart of the live site while a case is being written. The tests cover it
+- [x] 3.6 Order one case, after asking for the money. Check: it passes from order to ending. Done on 29 December 2026, with a case from Europe
 
 Way back: revert 3.5.
 
@@ -69,7 +69,7 @@ Way back: revert the small repair (5.4) or the solver (5.6), each alone. After 5
 ## 6. Finish
 
 - [ ] 6.1 Remove the old web part and the choice between both. Check: scenarios and browser tests pass, and going back one version is tested
-- [ ] 6.2 A decision record that replaces 0001, with what lost. Update `docs/ARCHITECTURE.md`, `docs/PRODUCT.md` if needed, and the README. Check: no document still says that the game needs no packages
+- [x] 6.2 A decision record that replaces 0001, with what lost. Update `docs/ARCHITECTURE.md`, `docs/PRODUCT.md` if needed, and the README. Check: no document still says that the game needs no packages
 - [ ] 6.3 `openspec archive server-foundation`. Check: `openspec validate --all --strict`
 - [ ] 6.4 A release with a name, chosen by the owner
 

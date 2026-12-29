@@ -2,7 +2,7 @@
 
 How On the Fly looks, and why. Read this before changing a page or making a picture.
 
-**Status:** all pages have this look, light and dark, except the briefing, the chase and the ending. Those still have the older one, on teal.
+**Status:** all pages have this look, light and dark, except the briefing and the chase. Those still have the older one, on teal.
 
 ## The idea
 
@@ -27,7 +27,7 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 
 ### Light and dark
 
-The home page, "All mysteries", "The suspects", "The postcards", "How it works", "Privacy", "What's new" and the story page use these roles, never the colours directly.
+The home page, "All mysteries", "The suspects", "The postcards", "How it works", "Privacy", "What's new", the ending and the story page use these roles, never the colours directly.
 
 | Role | Light | Dark | Contrast, light and dark |
 |---|---|---|---|
@@ -70,8 +70,10 @@ The home page, "All mysteries", "The suspects", "The postcards", "How it works",
 - **Second choice:** an underlined link.
 - **Header:** the name on the left. On the right "All mysteries", sound, and light or dark. Icons are 24 px inside a 44 px button, and each has a spoken name.
 - **City picture:** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city and stops the changing. Only the picture on screen and the next one are downloaded. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
-- **Postcard to take home:** an upright JPEG, 1200 by 1500 pixels, the same in light and dark mode. The middle of the stop's picture sits on cream paper, with a thin navy line around it. Below it stands the place in large navy capitals, on one line or two, whichever is larger. The last line, in teal, has the case title in typewriter letters on the left and "onthefly.cc" on the right. No large area stays empty. The ending shows each one as a small postcard with "Download" or "Share" under it: three in a row, or two on a phone.
-- **nod's postcard:** the last one of an ending. Instead of a picture it has nod's line in large letters on mustard, teal, brick or navy, and below it "Says nod". Each case keeps its colour.
+- **Postcard to take home:** an upright JPEG, 1200 by 1500 pixels, the same in light and dark mode. The middle of the stop's picture sits on cream paper, with a thin navy line around it. Below it stands the place in large navy capitals, on one line or two, whichever is larger. The last line, in teal, has the case title in typewriter letters on the left and "onthefly.cc" on the right. No large area stays empty. The ending shows each one as a small postcard with "Download" or "Share" under it: the last place alone, and after "Show the others" five in a row, or two on a phone.
+- **Ending:** the portrait of the arrested, what happened, the rank and one main button, all on the first screen of a phone. "Next case" is the main button after a win, "Play again" after anything else. Below it, each with a line above: the lie, one postcard, nod, and "How the case was built", which is closed at first.
+- **nod on the ending:** the picture of nod at the typewriter, one sentence about its work, its note in typewriter letters and its own postcard. The heading does not say that nod wrote this case, because that is not true for London.
+- **nod's postcard:** instead of a picture it has nod's line in large letters on mustard, teal, brick or navy, and below it "Says nod". Each case keeps its colour.
 - **Giving up:** a plain underlined "Give up the chase" in cream, last on the screen of a stop and never next to the routes, because a loud one makes people stop. It asks once, in the same dialog as the suspect files but at most 560 px wide. "Keep chasing" is the main button and comes first.
 - **Trip between two places:** one of four pictures fills the page and moves slowly for 2.6 seconds, sideways on a flight and forwards in a taxi. Day or night follows the clock of the chase. The names and the clock are on a cream card at the bottom left, or at the top on a phone. It never shows the next place, and shows no real landmark, because that would be a clue.
 - **Guidebook:** three plain facts (two in older cases) under each route on the board, always open, in a smaller size inside the route's own thin border. They are not part of the button, so a screen reader reads them as a list called "About" and the place. No icons and no headings: with three routes on a phone it must stay calm.

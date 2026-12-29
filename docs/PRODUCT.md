@@ -34,6 +34,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "A bit of everywhere" (the default: the newest unsolved case from each place, first worldwide, then the continents, Mumbai and Berlin, then the other unsolved ones, and solved ones last), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
 | `/suspects`, "The suspects" | All 20 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/ines`, for example | One suspect: portrait, traits, home, a drawing from every side, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
+| `/posters`, "The posters" | A row for each mystery, also for the private ones you ordered or finished a chase in. The poster of its first place is there for everyone, the others once you have reached those places in a finished chase, together with nod's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 

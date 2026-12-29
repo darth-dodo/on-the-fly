@@ -25,6 +25,7 @@ PAGES = {
     "/": "index.html",
     "/how": "index.html",
     "/mysteries": "index.html",
+    "/posters": "index.html",
     "/privacy": "index.html",
     "/story": "story.html",
     "/suspects": "index.html",
@@ -34,6 +35,10 @@ PAGES = {
 SITE = "https://onthefly.cc"
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
+    "/posters": (
+        "The posters",
+        "Travel posters from every mystery. Finish a chase, and every place you reached leaves you one.",
+    ),
     "/suspects": ("The suspects", "Meet the 20 suspects of On the Fly. All of them have an alibi."),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},

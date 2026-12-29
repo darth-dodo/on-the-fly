@@ -287,3 +287,10 @@ test("the ending explains who lied, and keeps the thief secret after a wrong arr
   for (const status of ["timeout", "gaveUp"]) assert.equal(G.liarText(liar, status), "");
   assert.equal(G.liarText(C, "won"), "");
 });
+
+test("the posters kept for a case are never more than it has, and broken data counts as none", () => {
+  for (const [kept, places] of [[undefined, 0], [1, 1], [2, 2], [3, 3], [9, 3], [0, 0], [-1, 0], [1.5, 0], ["2", 0], [null, 0], [{}, 0], [NaN, 0]]) {
+    assert.equal(G.placesReached(C, kept, false), places);
+    assert.equal(G.placesReached(C, kept, true), 3); // solved, so all of them
+  }
+});

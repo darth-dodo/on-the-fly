@@ -6,3 +6,4 @@ Fixed: the endings and the lines about the suspects no longer assume that somebo
 Internal: the first trial of a new brief: nod plans which clue each route fits before it writes
 Internal: a log of every experiment with nod's brief, in docs/experiments.md
 Internal: the improve-nod skill runs one turn of the loop that makes nod better
+Internal: a proposal to let code choose the routes of a story from checked facts

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs every check as a part of its own, several at a time, and passes only when each part returned 0.
 cd "$(dirname "$0")/../../.." || exit 1
+unset BROWSER # or `make browser` runs only that one
 logs=$(mktemp -d)
 
 part() {
@@ -27,6 +28,7 @@ for name in browser $first $then; do
   echo "$name: exit code $code"
   [ "$code" = 0 ] || failed=1
 done
+echo "Checked: $(pwd), $(git rev-parse --short HEAD) and what is not committed"
 echo "Logs: $logs"
 [ $failed = 0 ] && echo "PASSED" || echo "FAILED"
 exit $failed

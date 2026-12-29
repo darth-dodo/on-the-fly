@@ -25,15 +25,16 @@ If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that 
 |---|---|---|
 | `deploy` was skipped | A check failed or was cancelled. A browser download that hangs is known ([#164](https://github.com/darth-dodo/on-the-fly/issues/164)) | Hang or known flaky test: run it again. Otherwise fix it |
 | `exec_stream_lost`, then "The upload failed, trying again" | The connection dropped ([#130](https://github.com/darth-dodo/on-the-fly/issues/130)). The upload is tried three times since [#231](https://github.com/darth-dodo/on-the-fly/pull/231) | Red after three: run it again |
-| `exec_stream_lost` after "Trying ... on a spare port" | It dropped during the install, which is not repeated | Look at `/health` first. Old commit and the site works: run it again |
+| `deploy` was cancelled | A newer merge took its place | Nothing. Look at the newer run |
+| `exec_stream_lost` while packages are installed, or after "Trying ... on a spare port" | It dropped during the install, which is not repeated | Look at `/health` first. Old commit and the site works: run it again |
 | "A newer version ... is already live" | Two merges finished in the other order | Nothing |
 | "could not be installed" or "does not start", "Nothing was changed" | The old version runs | Read the error above it, fix it in a new pull request |
 | "The previous version is live again" | The new one was unhealthy and was taken back | The same |
 | "THE GAME IS DOWN" | Neither version answers | Tell Abhishek at once |
 
-**Run it again**, only after a yes, because it deploys: `gh run rerun <id> --failed`.
+**Run it again**, only after a yes, because it deploys, and only the newest run on `main`: `gh run rerun <id> --failed`.
 
-**Go back to an older version:** revert the newer commit in a pull request. Abhishek merges it, and that deploys. Running an old deploy again does nothing.
+**Go back to an older version:** revert the newer commit in a pull request. Abhishek merges it, and that deploys. Never use an old deploy for that: it stops when `/health` shows a newer commit, but when the site does not answer it installs the old version.
 
 ## Never
 

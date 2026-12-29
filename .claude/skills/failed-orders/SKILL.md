@@ -33,7 +33,7 @@ Both commands need a `fly` login, change nothing and call no AI.
 | `error` | `stopped: ...` | Our code, the second AI or the connection to nod failed. The text names the error. Find it in `game/onthefly/`, or see whether a deploy ran at that time |
 | `not finished` | Nothing yet | It waits or is being written. A restart does not lose it |
 
-AI calls with another status than 200 point to OpenRouter or the bridge, not to nod.
+AI calls "without a full answer" or with another status than 200 point to OpenRouter or the bridge, not to nod.
 
 - **Never order the story again to see whether it works.** Each order costs money: ask first.
 - **Never make a check softer** because an order failed.

@@ -13,6 +13,7 @@ sh .claude/skills/check/check.sh
 
 - **It passed only if the last line says PASSED.** Report the exit code of each part. "82 passed" in a log is not enough: a part can print that and still fail.
 - **FAILED:** read the log of each part with another code than 0, in the folder that the output names. Fix the cause, never skip the test. Then run everything again, because a fix can break another part.
+- **Is it your code?** It checks the checkout it stands in, and names it at the end. GitHub also plays the browser tests on the old web part.
 - **Files changed while it ran?** Then it says nothing about them. Run it again.
 - **A browser test that timed out** can be a busy computer: [#196](https://github.com/darth-dodo/on-the-fly/issues/196) is a known one, on the "Skip" button of the travel screen. Repeat that test alone before you call it that:
 

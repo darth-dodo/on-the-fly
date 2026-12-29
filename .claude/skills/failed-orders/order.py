@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 LIVE = "/home/sprite/on-the-fly/game/cases"
-REST = re.compile(r"\b([0-9a-f]{8})(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+REST = re.compile(r"([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f-]*")
 
 
 def told(cases, start):
@@ -36,7 +36,9 @@ def told(cases, start):
     ):
         lines.append(f"{at}  {kind}: {what}")
     for status, count in db.execute(
-        "SELECT status, COUNT(*) FROM calls WHERE attempt = ? GROUP BY status", (case_id,)
+        "SELECT status || CASE WHEN sent IS NULL THEN ', without a full answer' ELSE '' END AS told, COUNT(*) "
+        "FROM calls WHERE attempt = ? GROUP BY told",
+        (case_id,),
     ):
         lines.append(f"{count} AI calls with status {status}")
     db.close()

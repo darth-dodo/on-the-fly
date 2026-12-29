@@ -2,7 +2,7 @@
 
 The game's server was one Python file of 1,748 lines on the standard library. We are moving it to [FastAPI](https://fastapi.tiangolo.com/) in seven pull requests, without a change for players until the fifth.
 
-**Where it stands on 29 December 2026:** four of seven are merged. The site still runs the old server. The switch is [#254](https://github.com/darth-dodo/on-the-fly/pull/254).
+**Where it stands on 29 December 2026:** six of seven are merged, and the site runs on FastAPI since [#254](https://github.com/darth-dodo/on-the-fly/pull/254).
 
 ## How we approached it
 
@@ -19,8 +19,8 @@ The layout borrows from FastAPI's guide to [bigger applications](https://fastapi
 2. [#247](https://github.com/darth-dodo/on-the-fly/pull/247), merged: the big file is split by domain. Nothing else changes.
 3. [#248](https://github.com/darth-dodo/on-the-fly/pull/248), merged: a deploy installs packages, and tries the new version before it switches.
 4. [#253](https://github.com/darth-dodo/on-the-fly/pull/253), merged: the FastAPI server, unused by the site.
-5. [#254](https://github.com/darth-dodo/on-the-fly/pull/254), open: **the switch**, the only one that changes what visitors reach.
-6. [#255](https://github.com/darth-dodo/on-the-fly/pull/255), open: Pydantic checks orders, the saved queue and play records as they come in.
+5. [#254](https://github.com/darth-dodo/on-the-fly/pull/254), merged: **the switch**, the only one that changes what visitors reach.
+6. [#255](https://github.com/darth-dodo/on-the-fly/pull/255), merged: Pydantic checks orders, the saved queue and play records as they come in.
 7. [#256](https://github.com/darth-dodo/on-the-fly/pull/256), open: the old server goes.
 
 ## What the tests found
@@ -34,8 +34,10 @@ The layout borrows from FastAPI's guide to [bigger applications](https://fastapi
 - **Docker:** too much for one small server.
 - **Pydantic AI, and a model for nod's drafts:** they change how cases are written, so they wait for a measured eval ([#256](https://github.com/darth-dodo/on-the-fly/pull/256)).
 
-## What we do not know yet
+## After the switch
 
-The new server has not run on the live machine. After the switch we look at both addresses, the live view of a case being written, and memory ([#254](https://github.com/darth-dodo/on-the-fly/pull/254)).
+- **The same answers.** On 29 December we asked both servers for the pages, words and posters of all 12 older stories, 788 requests in all. Everything a player gets was the same. Only the empty answer of a live view that is over lost two headers it did not need.
+- **The live site.** A European case ordered on [onthefly.cc](https://onthefly.cc) was written in about nine minutes. The live board followed every stage, and the case can be played to the end.
+- **In CI.** Every older story is now read over HTTP and played in two browsers on each pull request.
 
-> **Result of the switch: not known yet.** Add the date and what we saw here.
+**Not known yet:** how much memory the new server uses on the live machine, and how it does over several days.

@@ -17,9 +17,9 @@ Written into the log before the trial starts, with the one number it should lowe
 
 - **Keep:** at least 20 readable first drafts for each brief, the number is lower by more than twice the standard error of the difference, and the new brief passed at most 2 fewer orders for every 20.
 - **Drop:** the same number of drafts and not kept. "No clear difference" is a drop too, or the brief only ever grows.
-- **Ended early:** 6 of the first 8 finished orders failed. A brief as good as today's (55%) meets that by bad luck about 9 times in 100. That price is small: the change can be tried again.
+- **Ended early:** 6 of the first 8 finished orders failed. A brief as good as today's (55%) meets that by bad luck about 9 times in 100. That price is small: the change can be tried again, with one character changed, because a trial is known by the fingerprints of its two briefs.
 
-Orders that end for lack of money or through an outage count for neither.
+Orders that end for lack of money or through an outage count for neither. An order without a file, with a broken one, or not done in 15 minutes counts as failed, because a brief can cause that. A slow provider can too, but it hits both briefs alike.
 
 ## Turns, not chance
 

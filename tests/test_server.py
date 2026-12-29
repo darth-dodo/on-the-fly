@@ -2870,13 +2870,48 @@ def test_a_bad_trial_ends_itself(failed, goes_on):
 
 
 @pytest.mark.usefixtures("new_brief")
-def test_stopping_without_a_file_counts_against_a_brief():
+def test_what_nod_itself_does_wrong_counts_against_a_brief():
     current, new = prints()
     for n in range(6):
-        in_trial(f"new {n}", new, "error", ["stopped without a file: NotSaved('x')"])
+        why = (records.NO_FILE, records.BROKEN_FILE, records.TOO_SLOW)[n % 3]
+        in_trial(f"new {n}", new, "error", [f"{why}: NotSaved('x')"])
         in_trial(f"old {n}", current)
     in_trial("one more", current)
     assert ordered("next") == "brief.md"
+
+
+@pytest.mark.parametrize(
+    ("error", "kind"),
+    [
+        (talk.NotSaved("x"), records.NO_FILE),
+        (talk.BrokenFile("bad", "{", 1), records.BROKEN_FILE),
+        (talk.TooSlow("x"), records.TOO_SLOW),
+        (json.JSONDecodeError("a web page of a service that is down", "<", 0), "stopped"),
+        (urllib.error.URLError("refused"), "stopped"),
+    ],
+)
+def test_the_records_tell_nods_failures_from_an_outage(monkeypatch, error, kind):
+    def fails():
+        raise error
+        yield
+
+    records.begin(settings.CASES, 99, ORDER)
+    write(monkeypatch, fails())
+    with records.opened(settings.CASES) as db:
+        [(problem,)] = db.execute("SELECT problem FROM problems").fetchall()
+    assert records.kind(problem) == kind
+
+
+def test_an_order_leaves_the_trial_when_a_deploy_changes_the_brief_first(new_brief):
+    in_trial("before", prints()[0])
+    assert ordered(99) == "brief-next.md"
+    changed = new_brief.read_bytes() + b"Another trial."
+    records.written_with(settings.CASES, 99, "abc1234", changed)
+    records.end(settings.CASES, 99, "done")
+    said = "\n".join(records.report(settings.CASES))
+    assert f"{prints()[1]}  0 of 0 passed" in said
+    assert "20 first drafts missing" in said  # nothing yet for the new brief
+    assert f"{records.fingerprint(changed)}  " in said
 
 
 @pytest.mark.usefixtures("new_brief")
@@ -2913,6 +2948,19 @@ def test_failed_orders_are_part_of_the_price_of_a_story():
         with records.opened(settings.CASES) as db:
             db.execute("INSERT INTO calls (attempt, cost) VALUES (?, 0.3)", (n,))
             db.execute("UPDATE attempts SET started = DATETIME(ended, '-9 minutes')")
+    # Its calls are gone, like those of all but the latest orders, so it is no part of the price
+    records.begin(settings.CASES, "old", ORDER)
+    records.written_with(settings.CASES, "old", "abc1234", b"2")
+    records.end(settings.CASES, "old", "done")
+    with records.opened(settings.CASES) as db:
+        db.execute(
+            "UPDATE attempts SET brief = (SELECT brief FROM attempts WHERE id = 0), result = 'done'"
+        )
+        db.execute("UPDATE attempts SET result = 'unfair' WHERE id IN (2, 3)")
+    said = "\n".join(records.by_brief(settings.CASES))
+    assert "$0.60 for nod a story" in said
+    with records.opened(settings.CASES) as db:
+        db.execute("DELETE FROM attempts WHERE id = 'old'")
     said = "\n".join(records.by_brief(settings.CASES))
     assert "5.0 stories for every 10 orders, 9 minutes an order, $0.60 for nod a story" in said
 

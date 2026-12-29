@@ -26,6 +26,10 @@ While a trial runs, a new order SHALL get the brief that had fewer orders in thi
 - **WHEN** a draft written with the new brief needs a small repair
 - **THEN** the repair gets its rules from the new brief too
 
+#### Scenario: Another brief before nod got the first
+- **WHEN** a deploy changes the new brief while an order still waits for nod's ear
+- **THEN** the order gets the changed brief and counts for no trial that it was not part of
+
 ### Requirement: A trial never stops or softens a case
 
 The rules, the solver and the repairs SHALL be the same for both briefs. If the records cannot be read, orders SHALL get the current brief.
@@ -45,6 +49,10 @@ As soon as at most 2 of the first 8 finished orders with the new brief can still
 #### Scenario: Two of eight
 - **WHEN** the sixth of the first 8 finished orders with the new brief has failed
 - **THEN** the next order gets the current brief, and the records say that the trial ended early
+
+#### Scenario: nod itself fails
+- **WHEN** orders with the new brief end without a file, with one that cannot be read, or after 15 minutes
+- **THEN** each counts as failed
 
 #### Scenario: An outage
 - **WHEN** three orders with the new brief end because a service is down

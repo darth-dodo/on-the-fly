@@ -87,8 +87,13 @@ def make_case(case_id, order):
         hang_pictures(c, theme, accepted, ready)
     except Exception as error:
         traceback.print_exc()
-        # Only a missing file is nod's own doing, so only that becomes a lesson.
-        kind = "stopped without a file" if isinstance(error, talk.NotSaved) else "stopped"
+        # What is nod's own doing gets a name, because it counts against a brief on trial.
+        kinds = {
+            talk.NotSaved: records.NO_FILE,
+            talk.BrokenFile: records.BROKEN_FILE,
+            talk.TooSlow: records.TOO_SLOW,
+        }
+        kind = kinds.get(type(error), "stopped")
         journal.record(records.unfair_draft, case_id, [f"{kind}: {error!r}"[:300]])
         progress.fail("credit" if ai.out_of_credit(max_age=0) else "error")
     finally:

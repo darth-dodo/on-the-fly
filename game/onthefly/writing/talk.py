@@ -21,6 +21,14 @@ class NotSaved(Exception):
     """nod stopped without saving the file."""
 
 
+class BrokenFile(json.JSONDecodeError):
+    """nod saved a file that cannot be read."""
+
+
+class TooSlow(RuntimeError):
+    """nod's time ran out."""
+
+
 CARRY_ON = (
     "Yes, continue. Nobody is here to answer questions, so make every choice yourself. "
     "If a stop or decoy is hard to support, swap it for an easier one. "
@@ -78,7 +86,7 @@ def ask_nod(session, message, file, sent=False):
         except NotSaved as error:
             journal.log("nod stopped without saving")
             problem, text = error, CARRY_ON.format(file=file)
-        except json.JSONDecodeError as error:
+        except BrokenFile as error:
             journal.log("nod saved a broken file:", error)
             problem, text = error, SAVE_AGAIN.format(file=file, error=error)
     raise problem
@@ -90,7 +98,7 @@ def wait_while(busy, session, deadline):
         state, _ = outside.call(settings.NOD + "/api/state", headers=session)
         if not busy(state):
             return
-    raise RuntimeError("nod took more than 15 minutes.")
+    raise TooSlow("nod took more than 15 minutes.")
 
 
 def read_case(file, since):
@@ -104,7 +112,10 @@ def read_case(file, since):
                 found.append((info.st_mtime, path))
     if not found:
         raise NotSaved(file)
-    return json.loads(without_dashes(max(found)[1].read_text(encoding="utf-8")))
+    try:
+        return json.loads(without_dashes(max(found)[1].read_text(encoding="utf-8")))
+    except json.JSONDecodeError as error:
+        raise BrokenFile(error.msg, error.doc, error.pos) from error
 
 
 def without_dashes(text):

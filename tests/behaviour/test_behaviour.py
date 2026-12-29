@@ -98,6 +98,35 @@ def no_nod(nod):
     nod.down = True
 
 
+@given("the owner has switched on Sentry")
+def sentry_on(game, sentry):
+    game.env["SENTRY_DSN"] = sentry.address.replace("//", "//key@") + "/42"
+    (game.folder / "game/commit.txt").write_text("c0ffee" * 6 + "c0ff")
+
+
+@given("Sentry takes calls but never answers")
+def stuck_sentry(sentry):
+    sentry.stuck = True
+
+
+@then("Sentry is told the cause, the version and the stage")
+def owner_hears(game, sentry):
+    game.wait_for(lambda: sentry.told, "Sentry to be told")
+    event = json.loads(sentry.told[0].splitlines()[2])
+    cause = event["exception"]["values"][-1]
+    assert (cause["type"], cause["value"]) == ("HTTPError", "HTTP 503")
+    assert event["release"] == "c0ffee" * 6 + "c0ff"
+    assert event["tags"]["stage"] == "research"
+
+
+@then("neither the address of the case nor the folders of the server")
+def nothing_private(game, orders, sentry):
+    case_id = id_of(orders[0])
+    assert case_id[:8] in sentry.told[0]
+    assert case_id not in sentry.told[0]
+    assert str(game.folder) not in sentry.told[0]
+
+
 @given("nod names the thief in every briefing")
 def careless_nod(nod):
     nod.names_the_thief = True

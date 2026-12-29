@@ -25,7 +25,8 @@ def strip(sheet):
     drawn = np.abs(pixels - ground).sum(axis=2) > 70
     left, right = runs(drawn.sum(axis=0) > 3, 12)[-1]  # the faces are the last column
     rows = runs(drawn[:, left : right + 1].sum(axis=1) > 3, 4)
-    assert len(rows) == 3, rows
+    if len(rows) != 3:
+        raise SystemExit(f"Expected three faces, found these rows: {rows}")
     faces = Image.new("RGB", (3 * SIZE, SIZE))
     for number, (top, bottom) in enumerate(rows):
         head = np.flatnonzero(drawn[top : top + 200, left : right + 1].any(axis=0)) + left

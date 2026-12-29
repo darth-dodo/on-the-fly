@@ -15,13 +15,13 @@ Two issues and two pull requests. After each, the site works and can go back by 
 
 ## 2. Posters (#273)
 
-- [ ] 2.1 Reached places are saved at every ending, the higher number wins, and a rank counts as all. Check: Node tests, also for broken saved data
-- [ ] 2.2 The gallery, and one poster opened to download or share. Check: browser tests in Chromium and WebKit
-- [ ] 2.3 No later place is named before it was reached. Check: a browser test that looks for every such name in the text, picture names and descriptions of the page
-- [ ] 2.4 The links on "All mysteries" and the ending, none during a chase, and all of it in the offline file. Check: browser tests
-- [ ] 2.5 Keyboard, screen reader names, light and dark, 390 and 1280 px. Check: as in 1.7
-- [ ] 2.6 The privacy text names what is kept. Check: the review compares it with what the browser saves
-- [ ] 2.7 Product, architecture and design documents, sitemap and `llms.txt`. Check: as in 1.8
+- [x] 2.1 Reached places are saved at every ending, the higher number wins, and a rank counts as all. Check: Node tests, also for broken saved data
+- [x] 2.2 The gallery, and one poster opened to download or share. Check: browser tests in Chromium and WebKit
+- [x] 2.3 No later place is named before it was reached. Check: a browser test that looks for every such name in the text, picture names and descriptions of the page
+- [x] 2.4 The links on "All mysteries" and the ending, none during a chase, and all of it in the offline file. Check: browser tests
+- [x] 2.5 Keyboard, screen reader names, light and dark, 390 and 1280 px. Check: as in 1.7
+- [x] 2.6 The privacy text names what is kept. Check: the review compares it with what the browser saves
+- [x] 2.7 Product, architecture and design documents, sitemap and `llms.txt`. Check: as in 1.8
 
 ## 3. After both
 

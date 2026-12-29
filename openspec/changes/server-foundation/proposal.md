@@ -1,6 +1,6 @@
 # Proposal
 
-**Status: proposed, not scheduled.** Merging this plan starts nothing. The site's owner decides if and when it is built, see [When to pick this up](#when-to-pick-this-up). Tracked in [#144](https://github.com/darth-dodo/on-the-fly/issues/144).
+**Status: the site runs on FastAPI since 29 December 2026.** Groups 1 to 4 of the [tasks](tasks.md) are built, apart from 4.3 and three checks on the Sprite. Group 5, Pydantic AI, is not started and waits for a measured eval. What follows is the plan as it was written before. How it went is in [the report](../../../docs/reports/2026-12-move-to-fastapi.md). Tracked in [#144](https://github.com/darth-dodo/on-the-fly/issues/144).
 
 ## Why
 

@@ -47,7 +47,8 @@ Follow a case, one stop at a time. At each stop open the file, show the few line
 2. `game/onthefly/writing/pipeline.py`, `make_case`: nod gets `game/brief.md` and writes.
 3. `game/check_case.py`, `RULES`, then `solve` and `judge` in `game/onthefly/fairness/solving.py`: others decide whether it is fair.
 4. The part on the data in `docs/ARCHITECTURE.md`: what a finished case looks like, without spoilers.
-5. `game/game.js`: the chase. The rules are at the top, the screens below.
+5. `game/onthefly/web/routes/`: the addresses the server answers. The table "The domains of the server" in `docs/ARCHITECTURE.md` says which folder is about what.
+6. `game/game.js`: the chase. The rules are at the top, the screens below.
 
 ### Understand one part
 
@@ -67,7 +68,7 @@ What the files do not tell you at first sight:
 3. For a page, take the picture of before now, on a phone's width and a wide one, in light and dark.
 4. Find the test that covers it: `tests/behaviour/*.feature` are plain sentences about the server, and the test names elsewhere read as sentences. When what the game does changes, change its test and its lines in `docs/` too.
 5. The house rules:
-   - The game runs without packages, and new tools need a reason in an issue.
+   - The server runs on FastAPI, Uvicorn and Pydantic, the pages on nothing. A new package or tool needs a reason in an issue. The scripts directly in `game/` stay without packages, because the Sprite runs them with its own Python.
    - No em dashes or en dashes, in code, texts or commit messages.
    - What the browser keeps, or the server counts or sends, must stand on the privacy page (`privacyScreen` in `game/game.js`).
 6. Add one file in `changelog.d/`, as its README says.

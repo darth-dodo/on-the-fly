@@ -11,4 +11,4 @@
 
 **Consequences:** the game no longer starts with a plain `python3`, only through `uv run`. A deploy installs the packages before it switches, and a weakness found in one of them is now ours to fix. `make audit` looks for those every day.
 
-Written on 28 December 2026 from [#144](https://github.com/darth-dodo/on-the-fly/issues/144).
+Written on 28 December 2026 from [#144](https://github.com/darth-dodo/on-the-fly/issues/144). Live since 29 December 2026 ([#254](https://github.com/darth-dodo/on-the-fly/pull/254)). How it went is in [the report](../reports/2026-12-move-to-fastapi.md).

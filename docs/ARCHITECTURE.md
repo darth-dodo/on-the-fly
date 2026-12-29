@@ -102,6 +102,14 @@ nod never runs game code, and the server never runs anything nod wrote.
 | `desk` | Takes an order and hands it to a writer, also after a restart |
 | `web` | Pages, addresses, headers and the API |
 
+**What a request passes** in `onthefly/web/`:
+
+1. `answers.py`, `Envelope`: counts the visitor for the [limits](#limits-for-each-visitor), and puts the security headers around every answer, errors too.
+2. `dependencies.py`: checks a case id, the header of our own page, and that a body is short JSON.
+3. `routes/`: `orders`, `catalogue` and `site`. `site` comes last, because it takes every address that is left. The routes only translate: what they answer comes from the other packages.
+
+`app.py` puts this together and starts Uvicorn. FastAPI's own pages about the API (`/docs`) are off. Pydantic models check only what comes in from outside: `Order` (`orders/menu.py`), `Play` (`catalogue/cases.py`), and `Job` (`orders/book.py`) for the saved queue. Inside, the game uses plain dictionaries.
+
 The files directly in `game/` stay as they were. The owner's scripts and the bridge on the Sprite use some of them with the system's Python, so those never need a package.
 
 ## 2. Ordering a case
@@ -401,6 +409,7 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 
 - An install that fails changes nothing. A folder without the file `complete` was cut off and is made again.
 - Versions with the same lock file share a folder, so most deploys install nothing. After a good deploy only the folders of the live and the previous version stay.
+- A restart takes a few seconds. The old version gives viewers of a live view 2 seconds (`GOODBYE`), and the page connects again by itself. The new one waits up to 10 seconds for the queue before it serves anybody.
 - Going back brings the old `venv.txt` and with it the old packages, without a connection.
 - `make audit` looks for known weaknesses, in CI and once a day. It does not hold up a deploy. Dependabot suggests updates once a month.
 
@@ -509,7 +518,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
 - **Visitors who do not come through the Worker share one count.** Somebody who floods the Sprite's own address shuts out everybody else there, the check of a deploy included. A deploy during such a flood goes back to the previous version. Players at `onthefly.cc` keep their own counts.
 - **Many addresses get around the limits for a visitor.** The 30 orders a day still hold.
-- **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured.
+- **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured, and neither has the server since it runs on FastAPI. On a Mac it needed about 30 MB more than before.
 
 # Reference
 

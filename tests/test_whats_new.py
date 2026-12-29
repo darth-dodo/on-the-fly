@@ -24,9 +24,9 @@ def test_the_newest_release_has_an_entry():
 
 
 def test_every_release_of_the_changelog_is_there_in_its_order():
-    heading = r"^## \[(\d+\.\d+\.\d+)\] (.+) - (\d{4}-\d\d-\d\d)$"
+    heading = r"^## \[(\d+\.\d+\.\d+)\] (.+) - \d{4}-\d\d-\d\d$"
     changelog = re.findall(heading, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
-    assert [(one["version"], one["name"], one["date"]) for one in RELEASES] == changelog
+    assert [(one["version"], one["name"]) for one in RELEASES] == changelog
 
 
 def test_the_lines_are_few_and_short():

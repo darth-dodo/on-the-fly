@@ -133,6 +133,15 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 :is([data-screen=privacy], [data-screen=whats-new]) .page :is(p, li) { max-width: 40em; font-size: 18px; }
 [data-screen=privacy] .page a { color: inherit; }
 :is([data-screen=privacy], [data-screen=whats-new]) .page h1 { margin-bottom: 20px; }
+[data-screen=whats-new] section { max-width: 720px; margin-bottom: 40px; display: grid; grid-template-columns: 1fr 104px; column-gap: 24px; }
+[data-screen=whats-new] .page h2 { margin: 0; align-self: end; }
+[data-screen=whats-new] section > p { margin: 4px 0 0; }
+[data-screen=whats-new] section > :is(.excuse, ul) { grid-column: 1 / -1; }
+[data-screen=whats-new] .page .excuse { font: 700 18px/1.4 var(--poster); text-align: right; }
+[data-screen=whats-new] .page .excuse:not(:empty) { margin-top: 10px; }
+.bystander { grid-area: 1 / 2 / span 2; width: 104px; min-height: 0; padding: 0; border: 0; background: none; }
+.bystander .picture { aspect-ratio: 1; }
+.bystander .picture img { width: 300%; max-width: none; transform: translateX(calc(var(--face) * -100% / 3)); }
 [data-screen=whats-new] .page ul { margin-top: 8px; padding-left: 24px; list-style: disc; }
 [data-screen=whats-new] .page li { margin-bottom: 6px; }
 .credit { padding: 0 24px 76px; }

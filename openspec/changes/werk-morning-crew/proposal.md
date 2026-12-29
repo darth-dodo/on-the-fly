@@ -1,6 +1,6 @@
 # Three Werk bots that say each morning what needs attention
 
-**Status: proposed on 29 December 2026.** Building starts after Hack-mas closes on 2 January 2027 at 09:00 (#118).
+**Status: proposed on 29 December 2026.** The owner wants to start on 30 December 2026, before Hack-mas closes (#118), to raise the quality and ship more features sooner.
 
 ## Why
 
@@ -34,7 +34,7 @@ Knowing how On the Fly is doing takes several commands by hand: `game/records.py
 Decided on 29 December 2026:
 
 1. **A crew, not one bot.** All ten bots are wanted, in waves. Each wave gets its own change.
-2. **Trust grows in steps:** report, then open pull requests, then merge docs and tests. Each step needs its own yes. This wave only reports.
+2. **Trust grows in steps:** report, then open pull requests, then merge docs and tests. Each step needs its own yes. This wave only reports. Wave 2 (Planner, Fixer and Reviewer) is planned as soon as group 3 works, and does not wait for the two weeks of group 4.
 3. **Messages come through Slack.**
 4. **The owner's Claude plan pays for the bots.** They never use the game's OpenRouter credit.
 5. **The setup lives in this public repo**, without secrets, balances or private stories.

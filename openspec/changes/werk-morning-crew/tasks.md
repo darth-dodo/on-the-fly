@@ -1,6 +1,6 @@
 # Tasks
 
-Not before 2 January 2027, 09:00 Berlin time (#118). Groups 1, 3 and 4 need the owner's Mac. After each group the live site works, and nothing on it has changed.
+Starts on 30 December 2026. Groups 1, 3 and 4 need the owner's Mac. Group 2 can be built at the same time as group 1, but its bot files (2.6) wait for the results of group 1. Until Hack-mas closes on 2 January 2027 at 09:00 (#118), a merge waits until no story is being written and the site is checked after it. After each group the live site works, and nothing on it has changed.
 
 ## 1. Try the risky parts, build nothing
 
@@ -30,5 +30,5 @@ Not before 2 January 2027, 09:00 Berlin time (#118). Groups 1, 3 and 4 need the 
 
 - [ ] 4.1 Note each day whether the briefing came, was right and was useful. Check: a short list in the issue, with totals only
 - [ ] 4.2 Compare the use of the Claude plan with a week before. Check: the number is in the issue, and Guard wakes less often if it is too much
-- [ ] 4.3 The owner decides: keep, change or stop, and whether wave 2 is planned. Check: the decision is in the issue
+- [ ] 4.3 The owner decides: keep, change or stop. Check: the decision is in the issue
 - [ ] 4.4 Archive this change with `openspec archive werk-morning-crew`. Check: `openspec validate --all --strict`

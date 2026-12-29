@@ -1,0 +1,405 @@
+{
+  "title": "The Saltmarsh Concertina of Ruby Bend",
+  "stolen": "The Saltmarsh Concertina of Ruby Bend, an invented concertina with brass reeds that hum before rain.",
+  "briefing": "A rare concertina vanished from a quiet Accra shop, and the trail is warm but thin. Follow the witnesses across five African cities before the tea goes cold.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "jagoda",
+  "cities": [
+    {
+      "id": "accra",
+      "name": "Accra",
+      "country": "Ghana",
+      "arrival": "The harbour smells of salt and fried plantain, and the shop bell has stopped ringing.",
+      "scene": "Accra's Atlantic coastline with fishing boats drawn up on the sand at dusk.",
+      "witnesses": [
+        {
+          "role": "Market seller",
+          "hours": 2,
+          "says": "They bought chillies by the bagful and asked me to keep the change quiet.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 3,
+          "says": "They bought one last grilled fish, because the next stop is a very long way from any beach. I gave them two.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 2,
+          "says": "They packed a warm jumper and asked whether the nights get cold.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "addisababa",
+          "name": "Addis Ababa",
+          "country": "Ethiopia",
+          "hours": 10,
+          "facts": [
+            "Capital at 2,355 metres, Africa's highest.",
+            "Landlocked, bordering Eritrea and Djibouti.",
+            "Ethiopia's capital and largest city."
+          ]
+        },
+        {
+          "to": "capetown",
+          "name": "Cape Town",
+          "country": "South Africa",
+          "hours": 18,
+          "facts": [
+            "Lies on the shore of Table Bay.",
+            "Its winters bring rain and wind from the Atlantic.",
+            "Seat of the South African parliament."
+          ],
+          "wrongLine": "Its winter nights can be cold, so the jumper fits, but Cape Town is on the coast, so the beach clue fails."
+        },
+        {
+          "to": "tamale",
+          "name": "Tamale",
+          "country": "Ghana",
+          "hours": 16,
+          "facts": [
+            "In the savanna of the north, far from the coast.",
+            "Average daily low of about 23 degrees.",
+            "Third-largest city of Ghana."
+          ],
+          "wrongLine": "Tamale is far from any beach, but even its nights are warm, so nobody packs a warm jumper for it."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Addis Ababa is at 2,355 metres, the highest capital in Africa.",
+          "url": "https://en.wikipedia.org/wiki/Addis_Ababa"
+        },
+        {
+          "fact": "Ethiopia is landlocked and borders Eritrea and Djibouti.",
+          "url": "https://en.wikipedia.org/wiki/Ethiopia"
+        }
+      ]
+    },
+    {
+      "id": "addisababa",
+      "name": "Addis Ababa",
+      "country": "Ethiopia",
+      "arrival": "Coffee smoke hangs over the hills, and somebody is singing in the next room.",
+      "scene": "Addis Ababa's hilltop skyline with eucalyptus trees and low cloud at dawn.",
+      "witnesses": [
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "They had black hair and asked for the quietest room, away from the lift.",
+          "kind": "person",
+          "trait": "hair",
+          "lie": "black"
+        },
+        {
+          "role": "Bus conductor",
+          "hours": 3,
+          "says": "Their next stop began as a small camp for distant rulers, they said.",
+          "kind": "place"
+        },
+        {
+          "role": "Shoe repairer",
+          "hours": 2,
+          "says": "They said the streets there never once go flat, so bring good shoes.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kigali",
+          "name": "Kigali",
+          "country": "Rwanda",
+          "hours": 9,
+          "facts": [
+            "Founded in 1907 as a German administrative outpost.",
+            "Landlocked, with rolling hills near the centre.",
+            "Capital since independence, on a hilly landscape."
+          ]
+        },
+        {
+          "to": "antananarivo",
+          "name": "Antananarivo",
+          "country": "Madagascar",
+          "hours": 16,
+          "facts": [
+            "A Malagasy king made it his capital about 1610.",
+            "Built along a long, rocky ridge.",
+            "Capital and largest city of Madagascar."
+          ],
+          "wrongLine": "The steep streets fit, but a Malagasy king chose this place, not distant rulers, so the camp clue fails."
+        },
+        {
+          "to": "portharcourt",
+          "name": "Port Harcourt",
+          "country": "Nigeria",
+          "hours": 20,
+          "facts": [
+            "The British governor Frederick Lugard founded it in 1912.",
+            "Lies on low delta land by the Bonny River.",
+            "Known for its harbour and its oil trade."
+          ],
+          "wrongLine": "It was founded for a distant empire, so the camp clue fits, but it lies on low delta land, so the steep streets clue fails."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kigali was founded in 1907 as a German administrative outpost.",
+          "url": "https://en.wikipedia.org/wiki/Kigali"
+        },
+        {
+          "fact": "Kigali lies in rolling hills near the country's centre.",
+          "url": "https://en.wikipedia.org/wiki/Kigali"
+        }
+      ]
+    },
+    {
+      "id": "kigali",
+      "name": "Kigali",
+      "country": "Rwanda",
+      "arrival": "Rain comes in off the hills, and the streets shine like old copper.",
+      "scene": "Kigali's green hills with houses stepping up the slopes under a grey sky.",
+      "witnesses": [
+        {
+          "role": "Bakery owner",
+          "hours": 2,
+          "says": "They had red hair and ordered a plain bread roll. I respect that.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Tour guide",
+          "hours": 3,
+          "says": "Their next city sits right on the sea, with salt in the air and boats in the bay.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum guard",
+          "hours": 2,
+          "says": "They said the place once ran the whole region, then lost its job.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "mombasa",
+          "name": "Mombasa",
+          "country": "Kenya",
+          "hours": 5,
+          "facts": [
+            "Port city on Mombasa Island, Indian Ocean.",
+            "First capital of British East Africa, before Nairobi.",
+            "Kenya's oldest and second-largest city."
+          ]
+        },
+        {
+          "to": "maputo",
+          "name": "Maputo",
+          "country": "Mozambique",
+          "hours": 18,
+          "facts": [
+            "Lies on a broad natural inlet of the Indian Ocean.",
+            "Capital of Mozambique since independence in 1975.",
+            "The country's largest city."
+          ],
+          "wrongLine": "The sea clue fits, but Maputo is still the capital, so it never lost its job."
+        },
+        {
+          "to": "zomba",
+          "name": "Zomba",
+          "country": "Malawi",
+          "hours": 14,
+          "facts": [
+            "Sits at the foot of a high plateau, inland.",
+            "Capital of Malawi until Lilongwe replaced it.",
+            "Its old parliament stayed there until 1994."
+          ],
+          "wrongLine": "It lost its job as a capital, so that clue fits, but Zomba is inland, so the sea clue fails."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Mombasa is a port on the Indian Ocean.",
+          "url": "https://en.wikipedia.org/wiki/Mombasa"
+        },
+        {
+          "fact": "Mombasa was the first capital of British East Africa.",
+          "url": "https://en.wikipedia.org/wiki/Mombasa"
+        }
+      ]
+    },
+    {
+      "id": "mombasa",
+      "name": "Mombasa",
+      "country": "Kenya",
+      "arrival": "The bay is busy with boats, and a warm breeze tugs at every awning.",
+      "scene": "Mombasa's old Fort Jesus on the coast with blue and white buildings behind it.",
+      "witnesses": [
+        {
+          "role": "Harbour clerk",
+          "hours": 2,
+          "says": "They had red hair and ordered a pot of tea, then asked me to hold a rolled cloth.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Café owner",
+          "hours": 3,
+          "says": "Their next stop is where all the paperwork and deals go, they said.",
+          "kind": "place"
+        },
+        {
+          "role": "Ferry operator",
+          "hours": 2,
+          "says": "They wanted a city on flat-topped uplands where the afternoon sun is strong.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "lusaka",
+          "name": "Lusaka",
+          "country": "Zambia",
+          "hours": 6,
+          "facts": [
+            "Lies on a plateau at about 1,279 metres.",
+            "Centre of commerce and government in Zambia.",
+            "Capital of Zambia, in the south-central part."
+          ]
+        },
+        {
+          "to": "mbeya",
+          "name": "Mbeya",
+          "country": "Tanzania",
+          "hours": 20,
+          "facts": [
+            "Sits at 1,700 metres in south-west Tanzania.",
+            "Highland valley ringed by mountains, with cold, dry winters.",
+            "Called the Scotland of Africa."
+          ],
+          "wrongLine": "The upland clue fits, but Mbeya is a regional town in a narrow valley. The government offices and big deals are elsewhere."
+        },
+        {
+          "to": "dar",
+          "name": "Dar es Salaam",
+          "country": "Tanzania",
+          "hours": 18,
+          "facts": [
+            "Largest city and financial hub of Tanzania.",
+            "On a natural harbour on the Indian Ocean coast.",
+            "Tanzania's capital until 1996, when Dodoma took over."
+          ],
+          "wrongLine": "It is a financial hub, so the paperwork clue fits it, but its harbour is on the coast, not on uplands."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lusaka lies on a plateau at about 1,279 metres.",
+          "url": "https://en.wikipedia.org/wiki/Lusaka"
+        },
+        {
+          "fact": "Lusaka is the centre of commerce and government in Zambia.",
+          "url": "https://en.wikipedia.org/wiki/Lusaka"
+        }
+      ]
+    },
+    {
+      "id": "lusaka",
+      "name": "Lusaka",
+      "country": "Zambia",
+      "arrival": "The market is quiet now, and the last bus has already left the square.",
+      "scene": "Lusaka's central square with tall office blocks and a wide, open sky.",
+      "witnesses": [
+        {
+          "role": "Neighbour",
+          "hours": 2,
+          "says": "A pair of green gloves was left on the bench, and nobody came back for them.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Shopkeeper",
+          "hours": 3,
+          "says": "They had been asking about the roads out of town, and about a quiet place to sit.",
+          "kind": "place"
+        },
+        {
+          "role": "Cab driver",
+          "hours": 2,
+          "says": "They wanted a place with a long history of trade and old railway lines.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the concertina wrapped in a tea towel, and the thief has already put the kettle on.",
+  "lose": "The trail goes cold in the last town, and the concertina is gone for good. The tea is still warm, though.",
+  "wrongWarrant": "The person you arrested had nothing to do with the concertina. They accept the apology with good humour and a biscuit.",
+  "note": "I enjoyed tracing old colonial offices, though the altitude tables gave me a headache for an afternoon.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    }
+  ],
+  "id": "d5d610d4-735e-49a4-a211-eb8933333610",
+  "made": 1798538363817,
+  "order": {
+    "place": "africa",
+    "loot": "instrument",
+    "subject": "history",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "The concertina hums before rain. I've bought my desk tiny wellington boots."
+}

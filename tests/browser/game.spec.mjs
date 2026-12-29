@@ -1568,7 +1568,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents Asia Europe North America Oceania South America", "Cities Berlin Mumbai"]);
+    "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");

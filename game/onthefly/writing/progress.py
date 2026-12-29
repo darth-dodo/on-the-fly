@@ -14,6 +14,7 @@ from onthefly.writing import live_view
 def at(step):
     """Moves this thread's case to a step and lets nod comment on it."""
     outside.keep_awake("--for", "1h")  # again at each step: all of them together can take longer
+    journal.writing.stage = step
     book.change(journal.writing.case, status="running", step=step, since=time.time())
     journal.log(step)
     journal.record(records.step, journal.writing.case, "stage", step)

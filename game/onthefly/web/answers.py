@@ -11,6 +11,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from onthefly.catalogue import cases
+from onthefly.shared import sentry
 from onthefly.web import pages
 
 HTML = pages.TYPES[".html"]
@@ -44,8 +45,9 @@ def error(request, code, words, headers=None):
     if wants_page(request):
         try:
             return Response(pages.error_page(code), code, headers, HTML)
-        except OSError:
+        except OSError as problem:
             traceback.print_exc()  # the JSON is still an answer
+            sentry.report(problem)
     return Json({"error": words}, code, headers)
 
 
@@ -57,8 +59,9 @@ def refused(request, problem):
 
 
 def broken(request, problem):
-    """For our log. The visitor learns nothing about it."""
+    """For our log and Sentry. The visitor learns nothing about it."""
     traceback.print_exception(problem)
+    sentry.report(problem)
     request.scope["noted"] = True
     return error(request, 500, "Something went wrong.")
 
@@ -106,6 +109,7 @@ class Envelope:
             return await answer(scope, receive, with_headers)
         try:
             await self.app(scope, receive, with_headers)
-        except Exception:  # FastAPI raises it once more after the answer
+        except Exception as problem:  # FastAPI raises it once more after the answer
             if not scope.get("noted"):  # it broke in the middle of an answer
                 traceback.print_exc()
+                sentry.report(problem)

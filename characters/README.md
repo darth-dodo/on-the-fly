@@ -1,9 +1,9 @@
 # Characters
 
-nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows smaller copies of the suspects' sheets, `game/assets/sheet-<id>.jpg`. After a change to a sheet, make its copy again:
+nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the faces again and look at them:
 
 ```sh
-ffmpeg -y -i characters/ines.jpg -vf scale=1200:-2 -q:v 5 game/assets/sheet-ines.jpg
+uv run --with pillow --with numpy python characters/faces.py
 ```
 
 ## Draw a new picture

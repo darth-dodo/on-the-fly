@@ -282,7 +282,7 @@ test("the page with what is new opens from every footer, and lists the newest re
   }
   await expect(page).toHaveTitle("What's new | On the Fly");
   await expect(page.getByRole("heading", { level: 2 }).last()).toHaveText("The First Case");
-  await expect(page.locator("main p").last()).toHaveText("Version 0.1.0, 27 December 2026");
+  await expect(page.locator("main section").last()).toContainText("Case 0.1.0, closed");
   for (const [mode, width] of [["light", 1280], ["dark", 390]]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
@@ -290,6 +290,35 @@ test("the page with what is new opens from every footer, and lists the newest re
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-whats-new-${mode}-${width}.png`, fullPage: true });
   }
   expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/whats-new">');
+});
+
+test("a suspect stands beside each release, and does not like to be tapped", async ({ page }) => {
+  await page.goto("/whats-new");
+  const releases = page.locator("main section");
+  await expect(page.locator(".bystander")).toHaveCount(await releases.count());
+  const first = releases.last(); // the oldest release keeps the first suspect
+  const suspect = first.getByRole("button");
+  const excuse = first.getByRole("status");
+  await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
+  await expect(excuse).toBeEmpty();
+  await suspect.click();
+  await expect(suspect).toHaveAccessibleName("Ines Quill, surprised");
+  await expect(excuse).toHaveText("\u201cMe?\u201d");
+  await suspect.press("Enter");
+  await expect(suspect).toHaveAccessibleName("Ines Quill, annoyed");
+  await expect(excuse).toHaveText("\u201cI was nowhere near version 0.1.0.\u201d");
+  await expect.poll(() => suspect.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  const [frame, face] = [await suspect.boundingBox(), await suspect.locator("img").boundingBox()];
+  expect(face.x + face.width).toBeCloseTo(frame.x + frame.width, 0); // the last of the three faces shows
+  await suspect.press("Space");
+  await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
+  await expect(excuse).toBeEmpty();
+
+  await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
+  const [name, closed] = [await releases.last().getByRole("heading").boundingBox(), await releases.last().getByText("Case 0.1.0, closed").boundingBox()];
+  expect(closed.x).toBe(name.x); // it does not slide into the empty place of the face
+  expect(closed.y).toBeGreaterThan(name.y);
+  await expect(page.locator(".bystander")).toHaveCount(0);
 });
 
 test("the privacy page names everything the browser keeps", () => {
@@ -306,10 +335,10 @@ test("the privacy page names everything the browser keeps", () => {
   for (const word of Object.values(words)) expect(text).toContain(word);
 });
 
-test("the offline game holds the portrait of every suspect, and none of the large sheets", () => {
+test("the offline game holds the portrait of every suspect, and none of the faces", () => {
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(20);
-  expect(packed).not.toMatch(/"sheet-[a-z]+": "data:/);
+  expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -1081,20 +1110,129 @@ test("a ready case has a button that copies its link", async ({ page }) => {
   await click;
 });
 
-test("a failed case on the story page can be tried again with the same choices", async ({ page }) => {
-  const orders = await openForOrders(page, { id: 1, status: "failed", reason: "unfair", says: "Binned.", ...CHOICES });
+const ORDERED = "00000000-0000-4000-8000-000000000001";
+const OTHER = "00000000-0000-4000-8000-000000000003";
+const DONE = "00000000-0000-4000-8000-000000000004";
+const CHOICES = { players: "friends", place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
+const READY = { status: "done", title: "The Moonlit Accordion" };
+const NEW = "00000000-0000-4000-8000-000000000002";
+/** Counts the orders. Each gets the next of the answers, as { status, json }, or no answer at all if there is none. */
+async function countOrders(page, ...answers) {
+  const orders = [];
+  await page.exposeFunction("ordering", (body) => { orders.push(JSON.parse(body)); return answers.shift(); });
+  // From inside the page, because every failed request would fail the test.
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = async (path, options) => {
+      if (path !== "api/new") return real(path, options);
+      const answer = await globalThis.ordering(options.body);
+      if (!answer) throw new TypeError("Failed to fetch");
+      return globalThis.Response.json(answer.json, { status: answer.status });
+    };
+  });
+  return orders;
+}
+const ACCEPTED = { status: 202, json: { id: NEW, status: "queued", ahead: 0, ...CHOICES } };
+const keptIds = (page) => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("ordered") || "{}")));
+const tryAgain = (where) => where.getByRole("button", { name: /^Try again/ });
+
+/** Two failed cases and a finished one in this browser. A new order is in the queue. */
+async function withFailedCases(page) {
+  const ids = [OTHER, ORDERED, DONE];
+  await page.route("**/api/job/*", (route) => {
+    const id = route.request().url().split("/").at(-1);
+    return route.fulfill({ json: id === NEW ? ACCEPTED.json : { id, ...CHOICES, ...(id === DONE ? READY : { status: "failed", reason: "unfair" }) } });
+  });
+  const made = await (await page.request.get("/api/cases")).json();
+  await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...made[0], id: DONE, title: READY.title, order: { who: "link" } } }));
+  await page.goto("/health");
+  await page.evaluate((all) => localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(all.map((id) => [id, id])))), ids);
+}
+
+test("a failed case in the list is ordered again with one tap, and the new order takes its place", async ({ page }) => {
+  const orders = await countOrders(page, ACCEPTED);
+  await withFailedCases(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/story?case=1");
-  await expect(page.locator("#result")).toContainText("unfair after two repairs");
-  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
-  await page.getByRole("link", { name: "Try again" }).click();
-  await expect(send(page)).toBeEnabled();
-  expect(await chosen(page)).toEqual(CHOICES);
-  await expect(page.getByLabel("Where?")).toBeVisible(); // nothing it sends is folded away
-  // The second half of a double click on "Try again" lands on this page, on whatever is under it.
-  await send(page).evaluate((one) => one.dispatchEvent(new globalThis.MouseEvent("click", { detail: 2, bubbles: true, cancelable: true })));
-  await expect(send(page)).toBeEnabled();
+  await page.goto("/mysteries");
+  const rows = page.locator(".yours li");
+  await expect(rows).toHaveText([/Ready/, /Could not be written/, /Could not be written/]);
+  await tryAgain(rows.nth(1)).focus();
+  await tryAgain(rows.nth(1)).evaluate((button) => { button.click(); button.click(); }); // a double tap
+  await expect(rows).toHaveText([/Ready/, /Next in the queue.*Watch/, /Could not be written/]);
+  await expect(page).toHaveURL("/mysteries");
+  await expect(rows.nth(1).getByRole("link", { name: "Watch" })).toBeFocused();
+  await expect(page.locator("#live")).toHaveText("Ordered again.");
+  expect(orders).toEqual([CHOICES]);
+  expect(await keptIds(page)).toEqual([OTHER, NEW, DONE]);
+  await page.reload();
+  await expect(rows).toHaveText([/Ready/, /Next in the queue/, /Could not be written/]);
+});
+
+test("a failed case stays, with the reason, until an order is accepted", async ({ page }) => {
+  const orders = await countOrders(page,
+    { status: 429, json: { error: "Enough.", again: 1798426800000 } },
+    { status: 409, json: { error: "nod's queue is full." } },
+    { status: 503, json: { error: "nod is out of credit.", outOfCredit: true } },
+    undefined, ACCEPTED);
+  await withFailedCases(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/mysteries");
+  const row = page.locator(".yours li").nth(1);
+  await tryAgain(row).focus();
+  for (const reason of [/^Enough\. New ones are possible from .+\.$/, "nod's queue is full.", "nod is out of credit.", /may already be writing/]) {
+    await page.keyboard.press("Enter");
+    await expect(row.locator("p")).toHaveText(reason);
+    await expect(page.locator("#live")).toHaveText(reason);
+    await expect(tryAgain(row)).toBeFocused();
+    expect(await keptIds(page)).toEqual([OTHER, ORDERED, DONE]);
+  }
+  // Only the row: the header is too wide at 320 px (#129).
+  expect(await row.evaluate((one) => [one.scrollWidth <= one.clientWidth, one.getBoundingClientRect().right <= 320])).toEqual([true, true]);
+  await page.keyboard.press("Enter");
+  await expect(row).toContainText("Next in the queue");
+  expect(orders).toHaveLength(5);
+});
+
+test("a failed case that was ordered again in another tab is not ordered twice", async ({ page }) => {
+  const orders = await countOrders(page);
+  await withFailedCases(page);
+  // Only the storage changes here, as if this tab had not heard of it yet.
+  const elsewhere = () => page.evaluate((ids) => localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(ids.map((id) => [id, id])))), [NEW]);
+  await page.goto("/mysteries");
+  await expect(page.locator(".yours li")).toHaveCount(3);
+  await elsewhere();
+  await tryAgain(page.locator(".yours li").nth(1)).click();
+  await expect(page.locator(".yours li")).toHaveText([/Next in the queue/]);
+
+  await withFailedCases(page);
+  await page.goto("/story?case=" + ORDERED);
+  await expect(tryAgain(page)).toBeVisible();
+  await elsewhere();
+  await tryAgain(page).click();
+  await expect(page).toHaveURL("/mysteries");
+  await expect(page.locator(".yours li")).toHaveText([/Next in the queue/]);
   expect(orders).toEqual([]);
+});
+
+test("a failed case on the story page is ordered again with one tap", async ({ page }) => {
+  const orders = await countOrders(page, { status: 409, json: { error: "nod's queue is full." } }, ACCEPTED);
+  await withFailedCases(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/story?case=" + ORDERED);
+  await expect(page.locator("#result")).toContainText("unfair after two repairs");
+  await tryAgain(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#trouble")).toHaveText("nod's queue is full.");
+  await expect(tryAgain(page)).toBeFocused();
+  expect(await keptIds(page)).toEqual([OTHER, ORDERED, DONE]);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
+
+  await tryAgain(page).dblclick();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  await expect(page).toHaveURL("/story?case=" + NEW);
+  await expect(tryAgain(page)).toBeHidden();
+  expect(orders).toEqual([CHOICES, CHOICES]);
+  expect(await keptIds(page)).toEqual([OTHER, NEW, DONE]);
 });
 
 test("a slow order says it is being sent, and a lost answer that nod may be writing already", async ({ page }) => {
@@ -1215,8 +1353,6 @@ test("without the server the home page does not offer to order", async ({ page }
 });
 
 // One ordered case whose state the test changes. Nothing reaches the server's queue.
-const ORDERED = "00000000-0000-4000-8000-000000000001";
-const CHOICES = { players: "friends", place: "mumbai", loot: "recipe", subject: "food", mood: "noir" };
 async function orderedCase(page, status) {
   const job = { id: ORDERED, status, ...CHOICES, asked: 0 };
   const made = await (await page.request.get("/api/cases")).json();
@@ -1226,9 +1362,7 @@ async function orderedCase(page, status) {
   await page.clock.install();
   return job;
 }
-const READY = { status: "done", title: "The Moonlit Accordion" };
 const bar = (page) => page.getByRole("region", { name: "News about your case" });
-const chosen = (page) => page.evaluate(() => Object.fromEntries(new globalThis.FormData(globalThis.document.querySelector("#order"))));
 
 test("a case that gets ready is announced on how it works until it is closed", async ({ page }) => {
   const job = await orderedCase(page, "running");
@@ -1366,38 +1500,23 @@ test("the news waits for the end of a chase", async ({ page, counted }) => {
   await expect.poll(() => counted.map((one) => one.what)).toEqual(["opened", "started", "stop2", "stop3", "timeout"]);
 });
 
-test("a failed case can be tried again with the same choices", async ({ page }) => {
-  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
-  await page.route("**/api/credit", (route) => route.fulfill({ json: { outOfCredit: false } }));
-  const job = await orderedCase(page, "running");
+test("a failed case on the news bar is ordered again with one tap", async ({ page }) => {
+  const orders = await countOrders(page, { status: 409, json: { error: "nod's queue is full." } }, ACCEPTED);
+  await withFailedCases(page);
+  await page.evaluate((id) => localStorage.setItem("waiting-" + id, "1"), ORDERED);
   await page.goto("/");
-  await expect(play(page)).toBeVisible();
-  job.status = "failed";
-  await page.clock.runFor(6000);
   await expect(bar(page)).toContainText("Your case could not be written");
   await expect(page.locator("#live")).toHaveText("Your case could not be written");
-  await bar(page).getByRole("link", { name: "Try again" }).click();
-  await expect(page.getByRole("radio", { name: "Noir" })).toBeChecked();
-  expect(await chosen(page)).toEqual(CHOICES);
-  await expect(send(page)).toBeEnabled(); // nothing was ordered: that would fail this test
-
-  await page.goto("/mysteries");
-  await page.locator(".yours").getByRole("link", { name: "Try again" }).click();
-  await expect(page.getByRole("radio", { name: "Noir" })).toBeChecked();
-  expect(await chosen(page)).toEqual(CHOICES);
+  await tryAgain(bar(page)).click();
+  await expect(bar(page)).toContainText("nod's queue is full.");
+  await tryAgain(bar(page)).click();
+  await expect(page).toHaveURL("/story?case=" + NEW);
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  expect(orders).toEqual([CHOICES, CHOICES]);
+  expect(await keptIds(page)).toEqual([OTHER, NEW, DONE]);
   await page.goto("/");
   await expect(play(page)).toBeVisible();
   await expect(bar(page)).toBeHidden();
-
-  await page.goto("/story?players=undefined&occasion=wedding&place=atlantis&loot=%22%5D&subject=art&who=public");
-  await expect(page.getByRole("radio", { name: "Art" })).toBeChecked();
-  expect(await chosen(page)).toEqual({ players: "any", place: "world", loot: "any", subject: "art", mood: "dry" });
-  await expect(page.getByLabel("Where?")).toBeVisible();
-  await page.goto("/story?players=family");
-  await expect(page.getByRole("radio", { name: "Family" })).toBeChecked();
-  await expect(page.getByLabel("Where?")).toBeHidden();
-  await page.goto("/story?place=north-america&loot=any&subject=any&mood=dry");
-  await expect(page.getByLabel("Where?")).toHaveValue("north-america");
 });
 
 test("the place is one menu with continents and cities, which fits a phone and works with the keyboard", async ({ page }) => {
@@ -2100,7 +2219,7 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
   await expect(heading1(page)).toBeFocused();
   await expect(page.getByRole("term")).toHaveText(["Hair", "Hobby", "Food", "Accessory", "Home"]);
   await expect(page.getByRole("definition")).toHaveText(["black", "knitting", "pastries", "round glasses", "Berlin"]);
-  for (const alt of ["A portrait with black hair and round glasses", /^Kojo Reinke from the front/]) {
+  for (const alt of ["A portrait with black hair and round glasses", "Kojo Reinke three times: smiling, surprised and annoyed"]) {
     const image = page.getByRole("img", { name: alt });
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
@@ -2122,7 +2241,7 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
 
 test("a suspect in no public mystery says so, and private cases stay out", async ({ page }) => {
   await page.route("**/api/cases", async (route) => {
-    const made = await (await route.fetch()).json();
+    const made = (await (await route.fetch()).json()).filter((one) => !one.suspects.some(({ id }) => id === "perin")); // a new case in the repo may have this suspect
     const secret = { ...made[0], id: "00000000-0000-4000-8000-000000000001", title: "A private matter", order: { who: "link" } };
     secret.suspects = [{ ...made[0].suspects[0], id: "perin" }, ...made[0].suspects.slice(1)];
     await route.fulfill({ json: [...made, secret] });
@@ -2206,7 +2325,7 @@ test("the page of a suspect says so when the server has no mysteries, and works 
   await expect(page.locator(".people li")).toHaveCount(20);
 });
 
-test("the offline game has the suspects, without the sheets", async ({ page }) => {
+test("the offline game has the suspects, without the faces", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: "Meet the suspects" }).click();

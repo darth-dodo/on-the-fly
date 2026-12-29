@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from onthefly.catalogue import cases
 from onthefly.orders import book, menu
-from onthefly.shared import ai, journal
+from onthefly.shared import ai, journal, sentry
 from onthefly.writing import pipeline
 
 writers = ThreadPoolExecutor(book.AT_ONCE)
@@ -24,7 +24,8 @@ def carry_on():
     except FileNotFoundError:
         return
     except (OSError, ValueError, AttributeError) as error:
-        return journal.log("queue not readable:", repr(error))
+        journal.log("queue not readable:", repr(error))
+        return sentry.report(error)
     book.jobs.update((c, job) for c, job in saved.items() if not cases.deleted(c, job))
     for case_id in [*book.with_status("running"), *book.with_status("queued")]:
         writers.submit(pipeline.make_case, case_id, menu.Order(**book.jobs[case_id]).private())

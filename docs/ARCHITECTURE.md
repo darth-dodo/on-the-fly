@@ -161,6 +161,7 @@ sequenceDiagram
 **Before nod starts**
 
 - **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The page ignores the second half of a double click, because each order costs money.
+- **"Try again"** (`tryAgain` in `game.js`, `orderAgain` in `story.js`) sends the choices of the failed case as a new order, with a new id. The server does not link the two. The browser swaps the ids in `ordered` only after the server has accepted. Before it sends, it checks that the failed id is still in `ordered`, so a case tried again in one tab is not ordered twice in another.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
 - **nod learns from earlier attempts.** `lessons` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. Each order saves which problems it was warned about, and `records.py` shows whether they stopped. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is copied into another brief.
@@ -232,6 +233,7 @@ Many things happen at once in one Python process. There is only one, because the
 - **An order and the check of the AI credit** can wait 6 seconds for OpenRouter. They have 5 places of their own (`asking`), so they never take the threads of the pages.
 - **A live view** holds no thread. It sleeps and looks for new lines twice a second.
 - **Three writer threads** (the `writers` pool) and one listener (`follow_nod`) for each case being written have nothing to do with the web part.
+- **One thread sends errors to Sentry**, if that is switched on. It starts with the first error, and nobody waits for it.
 
 | Lock | Guards | Without it |
 |---|---|---|
@@ -241,6 +243,7 @@ Many things happen at once in one Python process. There is only one, because the
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
 | `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
 | `seats` | At most 50 live viewers, since each keeps a connection open | Viewers could use up the server |
+| `lock` in `sentry.py` | Which errors went to Sentry, and the thread that sends them | The same error could go twice, or two threads could send |
 | File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
 | File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
 
@@ -384,9 +387,9 @@ During a chase the page still fetches pictures and tells the server about a star
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **Search gives nothing away.** "All mysteries" searches only the title and the line on a card (`filters` in `game.js`), never the rest of the case, which holds the later stops and the thief. What is typed or chosen stays in memory until the page is loaded again. It is not in the address, not saved and not sent.
 - **The order of the tiles** comes from `ORDERS` in `game.js`. Cases that are equal come newest first, by `made`, and the two built-in ones have no date, so they count as the oldest. "A bit of everywhere" takes the place of a case from `whereOf`, so a case without an order counts as worldwide, and the places come in the order of `PLACES`. "Easiest first" puts cases in which a witness lies last. The page does not say why, because that would spoil them. "Most played" needs `/api/most-played`, which the page asks for once the list is drawn. Without an answer, or offline, the choice is not there.
-- **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The server gives this page a title and a description of its own (`own_words`), and the pages of the suspects too.
+- **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too, without the suspects beside them (`bystander`), because it leaves the faces out. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The server gives this page a title and a description of its own (`own_words`), and the pages of the suspects too.
 - **The posters.** An ending keeps the number of places reached under `posters` in the browser, one number for each case, and the higher one wins. A case with a rank counts as complete, so no older player lost any. The gallery loads the pictures while scrolling, small ones where there are any (`card-`), and draws the poster itself only when one is opened (`posterItem`). A private case played from a link is asked for by its id, because no list has it.
-- **The suspects** come from `cast.py`. The server writes them into `index.html` as data (`html_file`), and `bundle.py` into the offline file, so their pages work without another request. Their pages list the public cases by title and never read who the thief is: a browser test swaps the thief and expects the same pages. `assets/sheet-<id>.jpg` are copies of the sheets in `characters/`, 1200 px wide. The offline file leaves them out.
+- **The suspects** come from `cast.py`. The server writes them into `index.html` as data (`html_file`), and `bundle.py` into the offline file, so their pages work without another request. Their pages list the public cases by title and never read who the thief is: a browser test swaps the thief and expects the same pages. `assets/faces-<id>.jpg` holds the three faces from the sheet in `characters/`, cut out by `characters/faces.py`. The offline file leaves them out.
 - **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
 - **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `onthefly/web/pages.py`: 404 for a wrong address, 429 for too many requests, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
 - **Bots.** `robots.txt` asks bots that train AI to stay away, and every bot to leave `/api/` alone. Others are welcome: `llms.txt` tells assistants what the game is, and `sitemap.txt` lists the pages, but no cases. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
@@ -511,6 +514,21 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
 | Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
+### Who hears about it
+
+An error that breaks a page, ends a case or a repair, or comes from a damaged queue file or an order in it goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log, and so do broken pages with `WEB_PART=old`.
+
+- **What is sent:** the type of the error and of what led to it, a code such as `HTTP 503`, the files, functions and lines, the version, the stage and the first 8 characters of the case. Never the error's own words, because they can quote a case or a path with its id. Those are in the log.
+- **Nobody waits for it.** One thread sends, with 10 seconds for each step of the connection. At most 20 errors wait for it, and more are dropped. If Sentry fails or sends us to another address, one line in the log says so.
+- **The same error** goes once an hour, with the number that was kept back. If it did not arrive, it may go again after 5 minutes, but only when it happens again. At most 30 different ones go in an hour. A restart forgets all of this.
+
+**Switching it on.** Without an address nothing is sent.
+
+1. In Sentry, make a project for Python and copy its DSN. Check that its alert writes to you about new issues.
+2. On the Sprite, write the DSN to `/home/sprite/sentry-dsn`, readable only by its owner, and restart the service `http`. Cases being written [carry on](#7-a-deploy) after it.
+
+An address that is not written like a DSN switches Sentry off, and the log says so at the start. If it only leads nowhere, the log says so with each error that could not be sent.
+
 ## Known weak points
 
 What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
@@ -547,6 +565,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The clue it misses should be wrong for it in the real world too: nod and the small repair are asked for that, and no code checks it. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
+- No route option is named after an airport ("Airport", "International"): once only the wrong ones were ([#285](https://github.com/darth-dodo/on-the-fly/issues/285)). In a chase inside one city an airport may be a stop.
 - Each of the first four places has at least one fact with an https source.
 - No decoy is used twice, and none is a stop of the same case.
 - A worldwide case, or one on a continent, uses at least three countries. nod is asked for four.
@@ -592,7 +611,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
+| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |

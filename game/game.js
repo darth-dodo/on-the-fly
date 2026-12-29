@@ -438,17 +438,33 @@
       ...part("Where we watch the AI",
         "To see what a case costs and where its writing gets stuck, OpenRouter can send ", el("a", { href: "https://langfuse.com/privacy" }, "Langfuse"),
         " the numbers of each AI call: the model, the time, how long it took, its size and cost, whether it failed, and which version of the game and of our instructions to nod it used. Never the text, your choices or the link to your case. A code stands for the case, and nobody can turn it back into the link."),
+      ...part("When something breaks",
+        "Our server can tell ", el("a", { href: "https://sentry.io/privacy/" }, "Sentry"),
+        " about an error, so that we hear of it: what kind it was, where in our code, when, in which version of the game, and at which stage of which case. For the case it gets only the first 8 characters of its code, which are not enough to open it. Never the text of the case, your choices, your internet address or anything else about you."),
       ...part("How long it stays",
-        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted."),
+        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
+  const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
+  const EXCUSES = [
+    "I was nowhere near VERSION.",
+    "It was like that when I got here.",
+    "I only came in to ask the time.",
+    "That is not my suitcase.",
+    "I have never even met a VERSION.",
+    "Ask anybody. I was at the opera.",
+    "I would like a word with whoever drew this.",
+    "I have a receipt for all of it.",
+    "I was asleep for most of VERSION.",
+    "Please stop tapping. I bruise easily."
+  ];
   const WHATS_NEW = [
     {
-      "version": "0.9.0", "name": "The Usual Questions", "date": "2026-12-28",
+      "version": "0.9.0", "name": "The Usual Questions",
       "lines": [
         "Ordering a case now takes one question: who is playing? nod would have preferred forty.",
         "Three new mysteries: South America, Oceania and North America. The thieves have been collecting air miles.",
@@ -457,7 +473,7 @@
       ]
     },
     {
-      "version": "0.8.0", "name": "The One That Got Away", "date": "2026-12-28",
+      "version": "0.8.0", "name": "The One That Got Away",
       "lines": [
         "You can give up a chase and keep the posters. The thief sends regards.",
         "Only the clues tell you the right route now. The guidebook and the clock no longer let it slip.",
@@ -466,7 +482,7 @@
       ]
     },
     {
-      "version": "0.7.0", "name": "The Paper Trail", "date": "2026-12-28",
+      "version": "0.7.0", "name": "The Paper Trail",
       "lines": [
         "Every route now has a guidebook. It is enough to solve every clue, even if you have never been there.",
         "A new case can stay on one continent. There are six to choose from. The penguins were not asked.",
@@ -475,7 +491,7 @@
       ]
     },
     {
-      "version": "0.6.0", "name": "The Calling Card", "date": "2026-12-28",
+      "version": "0.6.0", "name": "The Calling Card",
       "lines": [
         "The game has its own address, onthefly.cc. The old one still works.",
         "Take the posters home. After an ending, there is one for each place you reached.",
@@ -484,7 +500,7 @@
       ]
     },
     {
-      "version": "0.5.0", "name": "The Getaway", "date": "2026-12-28",
+      "version": "0.5.0", "name": "The Getaway",
       "lines": [
         "The thief now meets a buyer at a fixed time. Get there first and you catch both.",
         "Come late and you can still catch the thief. The buyer does not wait.",
@@ -493,7 +509,7 @@
       ]
     },
     {
-      "version": "0.4.0", "name": "The Red-Eye", "date": "2026-12-28",
+      "version": "0.4.0", "name": "The Red-Eye",
       "lines": [
         "If a case has a liar, you can say who it was when you make the arrest. The ending crosses out the lie.",
         "Every solved case earns a rank, up to chief inspector. Your browser remembers your best one.",
@@ -501,7 +517,7 @@
       ]
     },
     {
-      "version": "0.3.0", "name": "The Usual Suspects", "date": "2026-12-27",
+      "version": "0.3.0", "name": "The Usual Suspects",
       "lines": [
         "Every new case has a twist: a witness who lies, an answer that comes late, or no trick at all. We say which.",
         "15 new suspects make it 20. Each new case has five of them, and all five look guilty.",
@@ -509,7 +525,7 @@
       ]
     },
     {
-      "version": "0.2.0", "name": "The Private Eye", "date": "2026-12-27",
+      "version": "0.2.0", "name": "The Private Eye",
       "lines": [
         "Every case you order is now private. Only people with its link can play it.",
         "A bar tells you when your case is ready, or could not be written. It never interrupts a chase.",
@@ -518,7 +534,7 @@
       ]
     },
     {
-      "version": "0.1.0", "name": "The First Case", "date": "2026-12-27",
+      "version": "0.1.0", "name": "The First Case",
       "lines": [
         "The chase begins: question witnesses, choose where to go next, and name one of five suspects in time.",
         "Order a case of your own. You choose the place and what the clues are about, and nod writes it.",
@@ -529,13 +545,33 @@
 
   function whatsNewScreen() {
     document.title = "What's new | On the Fly";
-    const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, date, lines }) => [
-        el("h2", {}, name),
-        el("p", {}, "Version " + version + ", ", el("time", { datetime: date }, day(date))),
-        el("ul", {}, lines.map((line) => el("li", {}, line)))])));
+      WHATS_NEW.map(({ version, name, lines }, at) => {
+        const excuse = el("p", { class: "excuse", role: "status" });
+        return el("section", {},
+          el("h2", {}, name),
+          el("p", {}, "Case " + version + ", closed"),
+          served && bystander(WHATS_NEW.length - 1 - at, version, excuse), // counted from the first release, so everyone keeps their place
+          excuse,
+          el("ul", {}, lines.map((line) => el("li", {}, line))));
+      })));
+  }
+
+  /** A suspect who happens to stand next to a release. Nothing on the page says that they can be tapped. */
+  function bystander(number, version, excuse) {
+    const one = people[number % people.length];
+    const button = el("button", { type: "button", class: "bystander", onclick: () => look((face + 1) % FACES.length) }, picture("faces-" + one.id, ""));
+    let face;
+    function look(next) {
+      face = next;
+      button.style.setProperty("--face", face);
+      button.setAttribute("aria-label", one.name + ", " + FACES[face]);
+      const says = ["", "Me?", EXCUSES[number % EXCUSES.length].replace("VERSION", "version " + version)][face];
+      excuse.textContent = says && "\u201c" + says + "\u201d";
+    }
+    look(0);
+    return button;
   }
 
   function step(file, alt, heading, text) {
@@ -642,8 +678,8 @@
           el("h1", {}, one.name),
           el("p", {}, one.blurb),
           el("dl", {}, Object.entries(traits).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
-      // The offline file leaves the large sheets out
-      served && picture("sheet-" + one.id, one.name + " from the front, the side and the back, and with three faces: smiling, surprised and annoyed", "sheet"),
+      // The offline file leaves the faces out
+      served && picture("faces-" + one.id, one.name + " three times: smiling, surprised and annoyed", "faces"),
       el("h2", {}, "A suspect in"),
       cases.length > 0 && el("ul", { class: "tiles" }, cases.map((c) => tileOf(c, "h3"))),
       served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
@@ -724,7 +760,9 @@
       yours.hidden = !mine.length;
       if (rows.size === old.size && [...rows].every(([id, one]) => one === old.get(id))) return;
       list.replaceChildren(...[...rows.values()].map((one) => one.item));
-      if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus({ preventScroll: true });
+      // The keyboard stays on its row, or on the one that took its place.
+      const next = rows.get(row) || [...rows.values()][[...old.keys()].indexOf(row)];
+      if (row) (was.isConnected ? was : next?.item.querySelector("a, button"))?.focus({ preventScroll: true });
     };
     draw();
     const tiles = chosen.map((one) => ({ one, ...whereOf(one), item: tileOf(one) }));
@@ -785,19 +823,59 @@
     const place = PLACES[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
     const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, ": " + name));
+    const line = el("p");
     const [status, ...actions] = {
       queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
       running: () => ["Being written", link("story?case=" + job.id, "Watch")],
       done: () => ["Ready, " + place, link(addressOf(job.id), "Play"),
         el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, ": " + name))],
-      failed: () => ["Could not be written", link(orderAgain(job), "Try again", () => setWaiting(job.id, false))],
+      failed: () => ["Could not be written", el("button", { type: "button", onclick: () => tryAgain(job, line) }, "Try again", el("span", { class: "sr" }, ": " + name))],
       unknown: () => ["No answer from the server. Trying again"],
     }[job.status]();
-    return el("li", { "data-id": job.id }, el("div", {}, el("h3", {}, name), el("p", {}, status)), el("span", {}, actions));
+    line.textContent = status;
+    return el("li", { "data-id": job.id }, el("div", {}, el("h3", {}, name), line), el("span", {}, actions));
   }
 
-  /** The story page with the same choices. It ignores any that are not on its lists. */
-  const orderAgain = ({ players, place, loot, subject, mood }) => "story?" + new URLSearchParams({ players, place, loot, subject, mood });
+  const sending = new Set(); // failed cases being ordered again, because a double tap must not pay for two
+  /**
+   * Orders a failed case again with the same choices. Only when the server has accepted it does the new one take its place.
+   * `line` says how it goes. With `watch`, the page where nod writes opens, unless the player has moved on.
+   */
+  async function tryAgain(job, line, watch) {
+    if (sending.has(job.id)) return;
+    if (!orderedIds().includes(job.id)) return void refresh(); // another tab did it already
+    const say = (text) => { if (line.isConnected) live.textContent = line.textContent = text; };
+    const { players, place, loot, subject, mood } = job;
+    sending.add(job.id);
+    say("Sending your order.");
+    let answer;
+    try {
+      const response = await fetch("api/new", {
+        method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
+        body: JSON.stringify({ players, place, loot, subject, mood }),
+      });
+      answer = await response.json();
+    } catch {
+      return say("The connection dropped, so nod may already be writing your case. Trying again could order a second one.");
+    } finally { sending.delete(job.id); }
+    if (!answer.id) {
+      const from = answer.again && new Date(answer.again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return say(answer.error + (from ? ` New ones are possible from ${from}.` : ""));
+    }
+    try {
+      const ids = orderedIds().map((id) => id === job.id ? answer.id : id);
+      localStorage.setItem("following", answer.id);
+      localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(ids.map((id) => [id, id]))));
+    } catch { /* storage full: this page still shows it */ }
+    setWaiting(job.id, false);
+    setWaiting(answer.id, true);
+    if (watch && line.isConnected) return void location.assign("story?case=" + answer.id);
+    say("Ordered again.");
+    await asking; // it may still bring the old list
+    mine = mine.map((one) => one.id === job.id ? answer : one);
+    redraw?.();
+    tell();
+  }
 
   /** Remembers that this browser saw a case being written, until its end has been opened or closed. story.js does too. */
   function setWaiting(id, waiting) {
@@ -825,10 +903,11 @@
     onBar = job?.id;
     const top = app.getBoundingClientRect().top;
     news.hidden = !job;
+    const line = job && el("p", {}, text(job));
     news.replaceChildren(...(job ? [el("div", {},
-      el("p", {}, text(job)),
+      line,
       el("span", {}, job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
-        : el("a", { href: orderAgain(job), onclick: () => setWaiting(job.id, false) }, "Try again"),
+        : el("button", { type: "button", class: "main", onclick: () => tryAgain(job, line, true) }, "Try again"),
       el("button", { type: "button", onclick: () => {
         setWaiting(job.id, false);
         tell();
@@ -1414,14 +1493,17 @@
     } catch { return known || { id, status: "unknown" }; }
   }
 
-  /** story.js keeps the list. "following" is the last case ordered, which used to be left out of it. */
+  /** The cases this browser ordered, oldest first. "following" is the last one, which used to be left out of the list. */
+  function orderedIds() {
+    try {
+      const ids = [...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}")), localStorage.getItem("following")];
+      return [...new Set(ids.filter(isId))];
+    } catch { return []; } // storage blocked
+  }
+
   let asking;
   function loadMine() {
-    let ids = [];
-    try {
-      ids = [...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}")), localStorage.getItem("following")];
-    } catch { /* storage blocked */ }
-    asking ||= Promise.all([...new Set(ids.filter(isId))].map(askAbout)).then((jobs) => {
+    asking ||= Promise.all(orderedIds().map(askAbout)).then((jobs) => {
       mine = jobs.filter((job) => job.status).reverse();
       asking = null;
     });

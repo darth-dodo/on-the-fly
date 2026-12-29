@@ -38,7 +38,7 @@ from onthefly import desk
 from onthefly.catalogue import cases
 from onthefly.fairness import continents, flight_hours, solving
 from onthefly.orders import book, menu
-from onthefly.shared import ai, journal, outside, settings
+from onthefly.shared import ai, journal, outside, sentry, settings
 from onthefly.web import app, old_server, pages
 from onthefly.writing import (
     briefing,
@@ -107,6 +107,7 @@ def fresh(monkeypatch, tmp_path, tmp_path_factory):
     monkeypatch.setattr(limits, "windows", {})
     monkeypatch.setattr(limits, "ORDERS", tmp_path_factory.mktemp("memory") / "orders")
     monkeypatch.setattr(limits, "only_in_memory", lambda _: True)
+    monkeypatch.setattr(sentry, "TARGET", None)
 
     def offline(*_args, **_kwargs):
         raise AssertionError("a test tried to use the network")

@@ -8,7 +8,7 @@ Players can meet the people of the game outside a case, without learning who did
 
 ### Requirement: Every suspect can be met
 
-The site SHALL list all suspects by name at `/suspects`, and SHALL give each a page of its own with their portrait, character sheet, hair, hobby, food, accessory, home and one line about them.
+The site SHALL list all suspects by name at `/suspects`, and SHALL give each a page of its own with their portrait, three expressions, hair, hobby, food, accessory, home and one line about them.
 
 #### Scenario: Looking around
 - **WHEN** a visitor opens `/suspects`
@@ -68,4 +68,4 @@ The game SHALL NOT link to the suspect pages between the start of a chase and it
 
 #### Scenario: Offline
 - **WHEN** the game runs from the downloaded file
-- **THEN** the list and the pages open without the character sheets, and nothing is asked of a server
+- **THEN** the list and the pages open without the expressions, and nothing is asked of a server

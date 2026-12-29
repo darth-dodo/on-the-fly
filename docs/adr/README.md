@@ -24,3 +24,4 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull 
 - [0016](0016-small-model-with-a-cache.md) nod keeps its small model, and our bridge turns on the cache
 - [0017](0017-trace-without-text.md) AI calls are traced in Langfuse without their text, and prompts stay in the repo
 - [0018](0018-fastapi-with-threads.md) The server runs on FastAPI, in one process, and cases are written in threads
+- [0019](0019-errors-without-their-words.md) Errors go to Sentry without their words, and without a package

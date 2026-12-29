@@ -30,10 +30,10 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours" |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
-| `/whats-new`, "What's new" | What each release changed, for players, newest first. Linked next to "Privacy" |
+| `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. A suspect stands beside each and does not like to be tapped. Linked next to "Privacy" |
 | `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "A bit of everywhere" (the default: the newest unsolved case from each place, first worldwide, then the continents, Mumbai and Berlin, then the other unsolved ones, and solved ones last), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
 | `/suspects`, "The suspects" | All 20 suspects by name. Linked at the top of "All mysteries", never during a chase |
-| `/ines`, for example | One suspect: portrait, traits, home, a drawing from every side, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
+| `/ines`, for example | One suspect: portrait, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/posters`, "The posters" | A row for each mystery, also for the private ones you ordered or finished a chase in. The poster of its first place is there for everyone, the others once you have reached those places in a finished chase, together with nod's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
@@ -111,7 +111,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 2. **Wait in the queue** if three cases are already being written. The page says how many are ahead of yours.
 3. **Follow the work.** The page shows four stages: research, check, solve and paint. If a picture fails, the case still plays without it. The page also shows what nod is doing, and a remark that changes every 20 seconds. We wrote the remarks. nod's real thoughts spoil the case, so they stay closed until you open them.
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
-5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" brings your choices back and does not order by itself.
+5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 
 The story page says that it usually takes four to six minutes. Ten attempts up to 28 December 2026 took four to nine, waiting included.[^record]
 
@@ -169,6 +169,7 @@ The game's server saves nothing that identifies a visitor. To limit how often on
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
+| Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |
 
 The offline file sends nothing. Cases, totals and the times of opening and starting have no end date. The stages, the websites and the costs of nod's calls stay only for the latest 200 orders. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
 

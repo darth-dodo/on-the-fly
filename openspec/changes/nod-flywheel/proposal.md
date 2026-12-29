@@ -25,15 +25,13 @@ One turn of the loop, one change at a time:
       |                          |
  keep or drop            one change to the brief
       ^                          |
-      |                  cheap screen: 20 legs with each brief, about 40 cents
-      |                          |  worse or equal: stop here
       └── live trial: every second order gets the new brief
 ```
 
 - **A live trial of two briefs.** While `game/brief-next.md` exists, orders take turns between it and `brief.md`. Everything after the brief stays the same: rules, solver and repairs.
 - **A trial that goes wrong ends itself.** As soon as 6 of the first 8 orders with the new brief have failed, all orders get the old one again. That would have stopped #211 after 8 orders.
 - **The records give the verdict:** keep, drop, or not clear yet, by a rule fixed before the trial.
-- **A skill, `improve-nod`,** runs one turn: read the records, close the last trial, pick the worst mistake, write one change, screen it, open the pull request.
+- **A skill, `improve-nod`,** runs one turn: read the records, close the last trial, pick the worst mistake, write one change, open the pull request.
 - **A log, `docs/experiments.md`,** with every change that was tried, also the ones that lost.
 
 ## What stays the same
@@ -44,8 +42,8 @@ One turn of the loop, one change at a time:
 
 ## The owner's choices
 
-1. **Who may put a new brief in front of players?** Decided on 29 December 2026: the owner merges each trial and each winner. Claude writes and screens it, the owner merges it into a trial, the trial runs and can end by itself, the owner merges the winner. Two taps for each turn.
-2. **Money.** The screen costs about 40 cents a turn (estimate). A trial uses the orders that come in anyway. Filling one with paid test orders costs about $12 for 40 orders, counting only nod's part at 29 cents, and needs a yes each time.
+1. **Who may put a new brief in front of players?** Decided on 29 December 2026: the owner merges each trial and each winner. Claude writes it, the owner merges it into a trial, the trial runs and can end by itself, the owner merges the winner. Two taps for each turn.
+2. **Money.** A trial uses the orders that come in anyway. Filling one with paid test orders costs about $12 for 40 orders, counting only nod's part at 29 cents, and needs a yes each time.
 3. **What happens to the advice of today.** The first experiment tests it. If it does not help, it goes.
 
 ## Capabilities

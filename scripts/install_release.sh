@@ -40,6 +40,7 @@ put() { # folder
   gateway=same
   cmp -s "$1/scripts/nod_gateway.py" on-the-fly/scripts/nod_gateway.py || gateway=new
   cp -R "$1/." on-the-fly/ || return 1
+  [ -f "$1/game/brief-next.md" ] || rm -f on-the-fly/game/brief-next.md # a copy deletes nothing, and the file means a trial
   [ $gateway = same ] || sprite-env services restart nod-gateway > /dev/null || return 1
   sprite-env services restart http > /dev/null
 }

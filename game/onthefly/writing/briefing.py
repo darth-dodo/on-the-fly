@@ -7,8 +7,7 @@ from cast import PEOPLE
 from check_case import ABOUT_LIES, LIE_WORDS, TRAITS, liars, mentions
 
 from onthefly.orders import menu
-from onthefly.shared import settings
-from onthefly.writing import planning
+from onthefly.writing import planning, trial
 
 
 def clean_note(c):
@@ -47,7 +46,7 @@ def subject_wish(subject):
 def write_brief(file, order, known, plan, warned=()):
     """`warned` are the kinds of problems it warns of, from records.lessons."""
     theme = menu.PLACES[order["place"]].get("brief")
-    brief = (settings.HERE / "brief.md").read_text(encoding="utf-8")
+    brief = trial.file().read_text(encoding="utf-8")
     for slot, value in {
         "FILE": file,
         "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"

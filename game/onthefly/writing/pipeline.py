@@ -22,6 +22,7 @@ from onthefly.writing import (
     quip,
     repairing,
     talk,
+    trial,
 )
 
 
@@ -65,11 +66,12 @@ def make_case(case_id, order):
         ).start()
         brief = ""
         if not sent:
-            warned = journal.record(records.lessons) or []
+            used = trial.choose(case_id).read_bytes()
+            # A brief may leave the advice out, to try whether it helps
+            warned = (b"{{LESSONS}}" in used and journal.record(records.lessons)) or []
             brief = briefing.write_brief(file, order, known, plan, warned)
-            template = (settings.HERE / "brief.md").read_bytes()
             release = settings.COMMIT and settings.COMMIT[:7]
-            journal.record(records.written_with, case_id, release, template, warned)
+            journal.record(records.written_with, case_id, release, used, warned)
         c = talk.ask_nod(session, brief, file, sent)
         progress.at("check")
         c, problems = repairing.repaired(c, file, session, theme, plan)

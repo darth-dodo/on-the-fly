@@ -269,6 +269,22 @@ def test_a_hidden_case_stays_hidden_after_a_deploy(sprite):
     assert shown() == before - {gone}
 
 
+def test_a_trial_of_a_new_brief_ends_with_the_deploy_that_drops_its_file(sprite):
+    live = sprite.live / "prototype/brief-next.md"
+    file = sprite.repo / "game/brief-next.md"
+    file.write_text("new")
+    sprite.commit()
+    assert sprite.deploy().returncode == 0
+    assert live.read_text() == "new"
+    file.unlink()
+    sprite.commit()
+    assert sprite.deploy().returncode == 0
+    assert not live.exists()
+    back = ["sh", sprite.live / "scripts/install_release.sh", "--back"]
+    subprocess.run(back, env=sprite.env, check=True, capture_output=True)
+    assert live.read_text() == "new"  # going back brings the trial back too
+
+
 def test_a_version_that_does_not_start_changes_nothing(sprite):
     sprite.commit(broken=("import base64\n", "raise SystemExit\n"))
     done = sprite.deploy()

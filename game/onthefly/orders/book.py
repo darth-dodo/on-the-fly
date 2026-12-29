@@ -75,6 +75,7 @@ class Job(menu.Order):
     day: str | None = None
     step: str | None = None
     plan: dict | None = None
+    brief: str | None = None  # its file, if the order is part of a trial
 
 
 def saved():
@@ -119,7 +120,8 @@ def summary():
 def job_of(case_id):
     waiting = with_status("queued")
     ahead = {"ahead": waiting.index(case_id)} if case_id in waiting else {}
-    job = {key: value for key, value in jobs[case_id].items() if key != "plan"}  # the solution
+    # The plan is the solution, and which brief it got is our business
+    job = {key: value for key, value in jobs[case_id].items() if key not in ("plan", "brief")}
     if job["status"] in ("queued", "running") and "since" in job:  # else its line is saved
         step = job.get("step", "queued")
         job["says"] = remark(job["mood"], step, case_id, job["since"], time.time())

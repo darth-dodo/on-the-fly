@@ -157,6 +157,8 @@ sequenceDiagram
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
 - **nod learns from earlier attempts.** `lessons` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. Each order saves which problems it was warned about, and `records.py` shows whether they stopped. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is copied into another brief.
 
+- **A new brief can be tried on real orders.** While `game/brief-next.md` exists, orders take turns between it and `brief.md` (`trial.py`). An order keeps its brief, also in the small repair and after a restart. Rules, solver and repairs are the same for both, so a worse brief costs orders and never lets an unfair case through. `records.py` compares first drafts, because repairs hide what a brief did, and says keep or drop after 20 for each. If 6 of the first 8 orders with the new brief fail, all later ones get the current brief again. The owner merges each trial and each winner.
+
 **While nod writes**
 
 - **nod tells us little, so we poll.** `ask_nod` sends a message, then asks every four seconds whether a task that mentions this file is still working. If nod stops without saving, it is told to carry on, and if its file is not valid JSON, it is told where and saves it again: at most two more messages in all. Its chat merges messages that arrive together, so briefs go in one at a time.
@@ -337,7 +339,7 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 
 | Table | One row for | Why |
 |---|---|---|
-| `attempts` | Each order: choices, start, end, result, and the release and a fingerprint of `brief.md` that nod was sent. The kinds of problems its brief warned of are there too (`advice`). Older orders leave `players`, `release`, `brief` and `advice` empty | The pass rate and the problems per first draft for each version of the brief, and whether a warning helps (`warnings`) |
+| `attempts` | Each order: choices, start, end, result, and the release and a fingerprint of `brief.md` that nod was sent. The kinds of problems its brief warned of are there too (`advice`). `trial` holds the two fingerprints of a trial it was part of. Older orders leave `players`, `release`, `brief`, `advice` and `trial` empty | The pass rate and the problems per first draft for each version of the brief, and whether a warning helps (`warnings`) |
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, each time nod turns to a search, a page or something else, each repair (by nod, or by a small call with its cost), and each case that was let through | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
@@ -404,7 +406,7 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 - Going back brings the old `venv.txt` and with it the old packages, without a connection.
 - `make audit` looks for known weaknesses, in CI and once a day. It does not hold up a deploy. Dependabot suggests updates once a month.
 
-**Why stories survive.** nod is not part of the deploy, so it keeps writing. A deploy adds files and never deletes any: the queue, the cases, both databases and the pictures stay, and the restarted game picks them up as in section 3. A file deleted in the repo stays on the Sprite, too.
+**Why stories survive.** nod is not part of the deploy, so it keeps writing. A deploy adds files and never deletes any, except `game/brief-next.md` when the new version has none, because that file means a trial: the queue, the cases, both databases and the pictures stay, and the restarted game picks them up as in section 3. A file deleted in the repo stays on the Sprite, too.
 
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story. The bridge loads `records.py` when it notes its first call, so a change to that file alone reaches it only after `sprite-env services restart nod-gateway`.
 
@@ -649,7 +651,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Question | Open |
 |---|---|
 | What can a player choose? | `onthefly/orders/menu.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
-| What is nod told? | `brief.md`, filled in by `write_brief`. How well its clue rules work: `evals/brief.py`. Themes are in `themes/` |
+| What is nod told? | `brief.md`, filled in by `write_brief`, or the brief on trial (`trial.py`). How well its clue rules work: `evals/brief.py`. Themes are in `themes/` |
 | What are the steps of writing a case? | `onthefly/writing/`: `make_case` in `pipeline.py`, then `problems_with` in `checks.py` |
 | How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |

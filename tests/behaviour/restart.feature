@@ -34,6 +34,15 @@ Feature: A restart in the middle
     Then the case is finished after a while
     And nod was asked to write it only once
 
+  Scenario: A restart gives a visitor no new orders
+    Given the computer has a folder that is only in memory
+    And the server knows visitors apart
+    When one visitor orders 3 cases
+    And the server stops
+    And the server starts again
+    And one visitor orders 3 cases
+    Then only 5 orders are accepted
+
   Scenario: One damaged order costs no other player their case
     Given nod takes a long time for each case
     And 5 players have ordered a case

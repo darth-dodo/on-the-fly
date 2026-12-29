@@ -486,7 +486,7 @@ test("how it works has its own page, and the home page does not load its picture
 
 /** Presses a poster's button with the keyboard, and gives the file's name, its size, and a pixel of the paper beside the picture. */
 async function takePoster(page, name) {
-  const button = page.getByRole("button", { name: "Download the poster of " + name });
+  const button = page.getByRole("button", { name: name === "Says nod" ? "Download the poster with nod's line" : "Download the poster of " + name });
   await expect(button).toBeEnabled();
   const [download] = await Promise.all([page.waitForEvent("download"), button.press("Enter")]);
   const path = await download.path();
@@ -506,9 +506,10 @@ async function takePoster(page, name) {
   return { file: download.suggestedFilename(), ...drawn };
 }
 
-async function expectPosters(page, names) {
-  await expect(page.locator(".posters button")).toHaveText(names.map((name) => "Download the poster of " + name));
-  for (const name of names) {
+async function expectPosters(page, names, line = /./) {
+  await expect(page.locator(".posters button")).toHaveText([...names.map((name) => "Download the poster of " + name), /^Download the poster with nod's line: .{20,}/]);
+  await expect(page.locator(".posters button").last()).toContainText(line);
+  for (const name of [...names, "Says nod"]) {
     const { file, size, paper } = await takePoster(page, name);
     expect(file).toBe("on-the-fly-" + name.toLowerCase().replaceAll(" ", "-") + ".jpg");
     expect(size).toEqual([1200, 1500]);
@@ -520,7 +521,13 @@ test("after an ending the posters of all stops can be downloaded", async ({ page
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
-  await expectPosters(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"]);
+  await expectPosters(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
+  for (const [width, columns] of [[1280, 3], [390, 2]]) { // six posters, so no gap in either
+    await page.setViewportSize({ width, height: 844 });
+    const lefts = await page.locator(".posters li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
+    expect(lefts).toHaveLength(6);
+    expect(new Set(lefts).size).toBe(columns);
+  }
 });
 
 test("out of time, only the stops reached have a poster, and one without a picture has none", async ({ page }) => {
@@ -532,6 +539,7 @@ test("out of time, only the stops reached have a poster, and one without a pictu
     const one = globalThis.CASES.find((other) => other.title === title);
     const [first, second] = one.cities.map((city, i) => city.flights.find((flight) => flight.to === one.cities[i + 1]?.id)?.hours);
     one.hoursAllowed = first + second + 1; // over on the way to the fourth stop
+    delete one.quip; // an older case: the page has lines of its own
     return one.cities.map((city) => city.name);
   }, TITLE);
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -643,7 +651,7 @@ test("a chase can be given up at the first and the last stop, and a best rank st
     await giveUp(page).click();
     await reallyGiveUp(page).press("Enter");
     await expect(trailCold(page)).toBeFocused();
-    await expect(page.locator(".posters li")).toHaveCount(stops);
+    await expect(page.locator(".posters li")).toHaveCount(stops + 1); // and nod's
     await expect(page.getByText("Solve a leg of the chase to unlock the facts behind its clues.")).toHaveCount(stops === 1 ? 1 : 0);
     await expect(page.locator(".ending .buttons button")).toHaveText(["Play again", "Next case", "Share"]);
     await expect(page.locator(".ending .primary")).toHaveText("Play again");
@@ -666,7 +674,7 @@ test("a double tap on the answer stays on the ending, and the keyboard works at 
     const { x, y, width, height } = await reallyGiveUp(page).boundingBox();
     await page.mouse.dblclick(x + width / 2, y + height / 2); // the second one hits what is under the finger by then
     await expect(trailCold(page)).toBeVisible();
-    await expect(page.locator(".posters li")).toHaveCount(stops);
+    await expect(page.locator(".posters li")).toHaveCount(stops + 1); // and nod's
     await page.waitForTimeout(500);
     await again.click();
   }

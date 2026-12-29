@@ -297,11 +297,48 @@ def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
         assert server.clean_note({**case, "note": note}) is None, note
 
 
-def test_the_notes_of_the_cases_in_the_repo_keep_to_the_same_rule():
-    for path in (server.HERE / "cases").glob("*.json"):
-        case = json.loads(path.read_text(encoding="utf-8"))
+def test_the_notes_and_lines_of_the_cases_in_the_repo_keep_to_the_same_rule():
+    lines = []
+    for path in (*(server.HERE / "cases").glob("*.json"), *server.HERE.glob("case*.js")):
+        case = server.load(path)
         if case.get("note"):
             assert server.clean_note(case) == case["note"], path.name
+        assert server.clean_note({**case, "note": case["quip"]}) == case["quip"], path.name
+        lines.append(case["quip"])
+    assert len(set(lines)) == len(lines)
+
+
+def test_nods_line_is_fresh_and_gives_nothing_away(case, monkeypatch):
+    asked = []
+
+    def says(*lines):
+        def chat(_model, _effort, prompt, **_label):
+            asked.append(prompt)
+            return "Here: " + json.dumps(lines), 0.005
+
+        monkeypatch.setattr(server, "chat", chat)
+        return server.quip_for(case, ORDER, [{"quip": "I have tabs."}, {"title": "Older"}])
+
+    guilty = check_case.thief(case)
+    assert says(
+        "I have tabs.", f"I like {guilty['food']}.", 7, "word " * 19, "My tea is soup."
+    ) == ("My tea is soup.")
+    assert "I have tabs." in asked[0]
+    for secret in (guilty["name"], *(city["name"] for city in case["cities"])):
+        assert secret not in asked[0]
+    assert says("I have tabs.") is None
+
+
+def test_a_case_does_without_nods_line_when_the_call_fails(case, monkeypatch):
+    for answer in ("no list", '{"a": 1}', "[1, "):
+        monkeypatch.setattr(server, "chat", lambda *_, answer=answer, **__: (answer, 0))
+        assert server.quip_for(case, ORDER, []) is None
+
+    def down(*_, **__):
+        raise OSError("down")
+
+    monkeypatch.setattr(server, "chat", down)
+    assert server.quip_for(case, ORDER, []) is None
 
 
 # ---------- Reading what nod saved ----------
@@ -406,6 +443,7 @@ def write(monkeypatch, drafts, solver=answers):
     monkeypatch.setattr(server, "ask_nod", ask)
     monkeypatch.setattr(server, "solve", solver)
     monkeypatch.setattr(server, "paint", lambda *_: None)
+    monkeypatch.setattr(server, "quip_for", lambda *_: "I have tabs.")
     server.make_case(99, ORDER)
     return sent
 
@@ -420,6 +458,7 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
         ORDER,
         "I read about trams for an hour.",
     )
+    assert saved["quip"] == "I have tabs."
 
 
 def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):

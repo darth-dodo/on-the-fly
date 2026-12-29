@@ -1,6 +1,7 @@
 // Researched and written by nod. Flight hours rebalanced afterwards so the right flight does not stand out.
 globalThis.CASE = {
   "title": "The Case of the Silent Nightingale",
+  "quip": "The brass nightingale and I share a desk. It gets more compliments.",
   "stolen": "The Clockmaker's Brass Nightingale",
   "briefing": "A brass nightingale that sings only at dawn has vanished from a clockmaker's collection in Lisbon. Follow the thief across five cities and name them before your time runs out.",
   "startHour": 9,

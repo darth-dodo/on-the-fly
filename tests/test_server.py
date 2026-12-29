@@ -2709,6 +2709,12 @@ def test_the_records_show_which_mistakes_stop_after_a_warning():
     order("d", [vague, away])  # a clean first draft
     order("e", [vague, away], ["stopped: URLError('refused')"], result="error")  # no draft
     order("f", [vague, away], [AWAY], result=None)  # not finished
+    # Nobody could read these to the end, so they say nothing about the two warnings.
+    order("h", [vague, away], ["stopped without a file: NotSaved('case-1.json')"], result="error")
+    order(
+        "i", [vague, away], ["The case does not have the JSON shape in the brief (KeyError: 'to')."]
+    )
+    order("j", [vague, away], ["Lima: the solver gave no answer about names in the clues."])
     records.begin(settings.CASES, "g", ORDER)  # from before the advice was saved
     records.unfair_draft(settings.CASES, "g", [VAGUE])
     records.end(settings.CASES, "g", "done")
@@ -2718,12 +2724,28 @@ def test_the_records_show_which_mistakes_stop_after_a_warning():
         vague: {"warned": 3, "again": 2, "unwarned": 1, "anyway": 1},  # it stays
         away: {"warned": 3, "again": 0, "unwarned": 1, "anyway": 1},  # it stops
         idle: {"warned": 0, "again": 0, "unwarned": 4, "anyway": 1},
+        records.NO_FILE: {"warned": 0, "again": 0, "unwarned": 7, "anyway": 1},
     }
     said = "\n".join(records.report(settings.CASES))
     assert f"   2 of 3      1 of 1   {vague}" in said
     assert "Quito" not in said
     # Four first drafts: two wrong routes without a clue, and four other problems.
     assert "0.5 and 1.0, from 4 first drafts" in said
+
+
+def test_a_draft_that_is_not_read_to_the_end_is_known_as_such(case):
+    no_cities, no_way, no_shape = (copy.deepcopy(case) for _ in range(3))
+    no_cities["cities"].pop()
+    no_way["cities"][0]["flights"] = [f | {"to": "nowhere"} for f in no_way["cities"][0]["flights"]]
+    del no_shape["cities"][0]["flights"]
+    kinds = set()
+    for draft in (no_cities, no_way, no_shape):
+        [problem] = checks.problems_with(draft, {})
+        kinds.add(records.kind(problem))
+    assert len(kinds) == 3
+    assert kinds < records.UNREAD
+    silent = {records.kind(problem) for problem in solving.judge(copy.deepcopy(case), None)}
+    assert silent < records.UNREAD
 
 
 def test_an_order_saves_which_advice_it_was_sent(case, monkeypatch):

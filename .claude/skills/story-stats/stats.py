@@ -195,12 +195,12 @@ def text(data):
         yield f"  {number} {result}"
     if gone := sum(order["gone"] for order in orders):
         yield f"  {gone} finished stories were deleted since"
+    if data["lost"]:
+        yield f"  Plays of deleted stories: {played(Counter(data['lost']))}"
     if data["warnings"]:
         yield "\nFirst drafts that had a problem although nod was warned, and without a warning"
         for name, n in data["warnings"]:
             yield f"  {n['again']} of {n['warned']}, {n['anyway']} of {n['unwarned']}: {name}"
-    if data["lost"]:
-        yield f"  Plays of deleted stories: {played(Counter(data['lost']))}"
 
 
 def page(data, body=None):

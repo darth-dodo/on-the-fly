@@ -186,8 +186,11 @@ def test_it_shows_whether_a_warning_helped(tmp_path):
         records.written_with(tmp_path, case_id, "abc1234", b"1", warned)
         records.end(tmp_path, case_id, "done")
     records.unfair_draft(tmp_path, GONE, [problem])
+    records.play(tmp_path, GONE, "started")
     data = stats.collect(tmp_path)
-    assert f"  0 of 1, 1 of 1: {kind}" in "\n".join(stats.text(data))
+    report = "\n".join(stats.text(data))
+    # Deleted stories belong to the orders above, not to the list of warnings.
+    assert report.index("Plays of deleted stories") < report.index(f"  0 of 1, 1 of 1: {kind}")
     assert "Secretcity" not in json.dumps(data["warnings"])
 
 

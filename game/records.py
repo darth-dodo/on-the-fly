@@ -298,9 +298,22 @@ def lessons(cases, attempts=20, most=3):
     return [name for name, count in counts.most_common(most) if count > 1]
 
 
+NO_FILE = "stopped without a file"
+# With one of these the first draft was not read to the end, so a mistake that is missing may still be in it.
+UNREAD = {
+    NO_FILE,
+    "solver: gave no answer",
+    "The case does not have the JSON shape in the brief",
+    "The case needs five cities, with three flights from each of the first four.",
+    "A city has no flight to the next stop.",
+    "No fair set of flight hours exists for these witness hours.",
+}
+
+
 def first_drafts(db):
     """The kinds of problems in the first draft of each finished order, one for each row. Only it shows what the
-    brief did, because later drafts had repairs. After a crash or an outage nothing is known about the draft."""
+    brief did, because later drafts had repairs. After a crash or an outage nothing is known about the draft.
+    One gap: a solver that broke down next to a failed rule leaves no trace, so its mistakes look absent."""
     drafts: dict[str, list] = {
         attempt: [] for (attempt,) in db.execute("SELECT id FROM attempts WHERE ended IS NOT NULL")
     }
@@ -322,7 +335,10 @@ def warnings(db):
     ).fetchall():
         if attempt not in drafts:
             continue
+        unread = not UNREAD.isdisjoint(drafts[attempt])
         for name in ADVICE:
+            if unread and name != NO_FILE:
+                continue
             one = found.setdefault(name, {"warned": 0, "again": 0, "unwarned": 0, "anyway": 0})
             warned, happened = name in json.loads(advice), name in drafts[attempt]
             one["warned" if warned else "unwarned"] += 1
@@ -393,7 +409,8 @@ def by_brief(cases):
         briefs = dict(db.execute("SELECT id, brief FROM attempts"))
         first: dict[str, list] = {}
         for attempt, kinds in first_drafts(db).items():
-            first.setdefault(briefs[attempt], []).append(kinds)
+            if UNREAD.isdisjoint(kinds):
+                first.setdefault(briefs[attempt], []).append(kinds)
     if rows:
         yield "\nPassed, by version of the brief: first order (UTC), passed, releases"
         yield "Then for each first draft: wrong routes that fit no clue, and other problems. Fewer is better"

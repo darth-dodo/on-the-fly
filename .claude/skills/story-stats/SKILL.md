@@ -21,7 +21,7 @@ The page shows the numbers, so say only what stands out, in this order:
 2. **How far:** where the numbers drop from one stop to the next.
 3. **Private stories:** how many there are, what people chose, minutes, cost and plays.
 4. **Orders:** finished against thrown away.
-   For each mistake nod is warned about, the output also says how often its first draft had it after a warning and without one. A warning helps only if the first share is clearly smaller. Under 20 orders on each side, call it a small sample.
+   For each mistake nod is warned about, the output also says how often its first draft had it after a warning and without one. A warning helps only if the first share is clearly smaller. Call it a hint, not proof, because nod is warned only while a mistake is common. Under 20 orders on each side, call it a small sample.
 5. **Openings:** when stories were created, and first and last opened.
 
 - Read the first line of the output: a zero from before that date means "not counted", not "nobody".

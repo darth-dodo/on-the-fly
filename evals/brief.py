@@ -29,7 +29,7 @@ EACH = 0.01  # dollars for one leg: writing it, the solver, and the question abo
 # A fair public case. Each new leg takes the place of its first one, so all 14 rules can judge the leg.
 HOST = ROOT / "game/cases/98c1e6ca-62e1-45e9-8f83-0f5acef2dafc.json"
 
-# The problems nod was warned about most at the end of December 2026. Fixed, or two runs could not be compared.
+# The most common problems in the 20 orders before 29 December 2026, so what nod is warned about then. Fixed, or two runs could not be compared.
 ADVICE = (
     "solver: fits neither place clue",
     "solver: does not fit this clue",

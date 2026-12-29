@@ -29,9 +29,9 @@ def test_every_suspect_has_a_sheet_and_a_profile_that_match_the_game(one):
 
 
 @pytest.mark.parametrize("one", CAST, ids=lambda one: one["id"])
-def test_the_site_has_a_small_copy_of_every_sheet(one):
-    copy = FOLDER.parent / f"game/assets/sheet-{one['id']}.jpg"
-    assert 20_000 < copy.stat().st_size < 150_000
+def test_the_site_has_the_faces_of_every_suspect(one):
+    faces = FOLDER.parent / f"game/assets/faces-{one['id']}.jpg"
+    assert 20_000 < faces.stat().st_size < 150_000
 
 
 def test_a_new_picture_is_drawn_from_the_sheets(tmp_path, monkeypatch):

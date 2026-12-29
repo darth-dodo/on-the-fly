@@ -155,7 +155,7 @@ sequenceDiagram
 - **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The page ignores the second half of a double click, because each order costs money.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 20 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
-- **nod learns from earlier attempts.** `lessons` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is copied into another brief.
+- **nod learns from earlier attempts.** `lessons` counts what went wrong in at least two of the last 20 finished attempts, and adds our advice on the three most common problems to the next brief. Each order saves which problems it was warned about, and `records.py` shows whether they stopped. The words are always ours. A draft belongs to a private case and holds text from web pages, so nothing from it is copied into another brief.
 
 **While nod writes**
 
@@ -337,7 +337,7 @@ Two small SQLite files sit next to the cases, and neither is in the repo. They a
 
 | Table | One row for | Why |
 |---|---|---|
-| `attempts` | Each order: choices, start, end, result, and the release and a fingerprint of `brief.md` that nod was sent. Older orders leave `players`, `release` and `brief` empty | The pass rate, also for each version of the brief |
+| `attempts` | Each order: choices, start, end, result, and the release and a fingerprint of `brief.md` that nod was sent. The kinds of problems its brief warned of are there too (`advice`). Older orders leave `players`, `release`, `brief` and `advice` empty | The pass rate and the problems per first draft for each version of the brief, and whether a warning helps (`warnings`) |
 | `problems` | Everything unfair in a draft | The lessons for the next brief |
 | `steps` | Each stage, each time nod turns to a search, a page or something else, each repair (by nod, or by a small call with its cost), and each case that was let through | The timeline: where the minutes go, and which way a case was repaired |
 | `calls` | Each call nod makes to its AI: model, status, seconds, tokens, cost | What a case costs, and how many calls fail |
@@ -635,7 +635,7 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
-- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web, lessons from earlier orders or repairs. So it compares two briefs and does not say how many orders will pass. It has not been proved yet that it does: it should find the brief of #211 worse than the one before.
+- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web or repairs, and without the advice on common mistakes unless you add `--advice`. A run with it and one without show whether the advice helps. So it compares two briefs and does not say how many orders will pass. It has not been proved yet that it does: it should find the brief of #211 worse than the one before.
 - **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
 - **Money.** Without `--limit` nothing is called, and the price is shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
 - **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. It holds nothing private, but the one of the repairs gives away stops of public cases.

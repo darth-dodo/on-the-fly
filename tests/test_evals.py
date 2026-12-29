@@ -8,6 +8,7 @@ import brief
 import check_case
 import common
 import pytest
+import records
 import repairs
 from check_case import NO_ANSWER
 from onthefly.shared import ai, journal, settings
@@ -231,7 +232,10 @@ def written(models, monkeypatch, answer, **said):
         return answer, 0.01
 
     monkeypatch.setattr(ai, "chat", chat)
-    report = common.run_all(brief.writer("THE RULES"), [LEG], 1.0) | {"brief": "today"}
+    report = common.run_all(brief.writer("THE RULES"), [LEG], 1.0) | {
+        "brief": "today",
+        "advice": [],
+    }
     return report["examples"][0], brief.summary(report)
 
 
@@ -245,15 +249,17 @@ def test_a_fair_leg_stays_fair_in_the_host_case(leg):
     assert "setting" not in c
 
 
-def test_the_brief_gives_its_rules_filled_in_and_without_lessons(monkeypatch):
-    monkeypatch.setattr(journal, "record", lambda *_: ["A lesson from an earlier order"])
-    before = settings.HERE, journal.record
+def test_the_brief_gives_its_rules_filled_in_and_advice_only_when_asked():
+    before = settings.HERE
     rules = brief.rules()
-    assert (settings.HERE, journal.record) == before
+    assert before == settings.HERE
     assert rules.startswith("CLUE RULES")
     assert "each decoy fits exactly ONE clue" in rules
     assert "{{" not in rules
-    assert "lesson" not in rules.lower()
+    assert "RECENT CASES" not in rules
+    warned = brief.rules(warned=brief.ADVICE)
+    assert warned.startswith(rules)  # nothing else differs
+    assert [records.ADVICE[name] in warned for name in brief.ADVICE] == [True] * 3
     asked = brief.prompt(LEGS[0], rules)
     assert rules in asked
     assert LEGS[0]["to"] in asked
@@ -335,12 +341,16 @@ def test_the_brief_command_needs_a_limit_and_saves_which_brief_it_used(
     assert capsys.readouterr().out.startswith(f"{len(LEGS)} examples, about $0.20 for a run")
     assert list(tmp_path.iterdir()) == []
 
-    monkeypatch.setattr(brief, "rules", lambda commit: f"THE RULES of {commit}")
+    monkeypatch.setattr(
+        brief, "rules", lambda commit, warned: f"THE RULES of {commit}, {len(warned)}"
+    )
     monkeypatch.setattr(ai, "chat", lambda *_, **__: ("Sorry.", 0.001))
-    brief.main(["--limit", "1", "--commit", "abc"])
+    brief.main(["--limit", "1", "--commit", "abc", "--advice"])
     [file] = tmp_path.glob("*-brief.json")
     saved = json.loads(file.read_text(encoding="utf-8"))
     assert saved["brief"] == "abc"
+    assert saved["advice"] == [records.ADVICE[name] for name in brief.ADVICE]
+    assert "Brief: abc, with advice" in capsys.readouterr().out
     assert len(saved["examples"]) == len(LEGS)
 
 

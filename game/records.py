@@ -6,10 +6,12 @@ python3 records.py   prints how many attempts passed, why the others failed, the
 """
 
 import hashlib
+import json
 import re
 import sqlite3
 from collections import Counter
 from contextlib import closing, contextmanager, suppress
+from itertools import chain
 from pathlib import Path
 
 from check_case import load
@@ -29,9 +31,10 @@ CREATE TABLE IF NOT EXISTS plays (
 CREATE TABLE IF NOT EXISTS moments (case_id TEXT, what TEXT, at TEXT);
 CREATE INDEX IF NOT EXISTS moments_of_case ON moments (case_id, at);
 """
-# For a database from before "Who is playing?" and the version of the brief. Its older orders keep them empty.
+# For a database from before "Who is playing?", the version of the brief and the advice. Its older orders keep them empty.
 ADDED = tuple(
-    f"ALTER TABLE attempts ADD COLUMN {name} TEXT" for name in ("players", "release", "brief")
+    f"ALTER TABLE attempts ADD COLUMN {name} TEXT"
+    for name in ("players", "release", "brief", "advice")
 )
 # In case.js and case-2.js, so they have no file here.
 BUILT_IN = {
@@ -108,14 +111,15 @@ def begin(cases, case_id, order):
         )
 
 
-def written_with(cases, case_id, release, brief):
-    """Which version of the game sent nod its brief, and a fingerprint of brief.md, so pass rates can be compared.
+def written_with(cases, case_id, release, brief, warned=()):
+    """Which version of the game sent nod its brief, a fingerprint of brief.md, and the kinds of problems it was
+    warned about, so pass rates can be compared and we see whether a warning helps.
 
     The solver's and the small repair's words are in onthefly, so for them the release counts."""
     with opened(cases) as db:
         db.execute(
-            "UPDATE attempts SET release = ?, brief = ? WHERE id = ?",
-            (release, hashlib.sha256(brief).hexdigest()[:8], case_id),
+            "UPDATE attempts SET release = ?, brief = ?, advice = ? WHERE id = ?",
+            (release, hashlib.sha256(brief).hexdigest()[:8], json.dumps(list(warned)), case_id),
         )
 
 
@@ -282,7 +286,7 @@ def forget(cases, case_id):
 
 
 def lessons(cases, attempts=20, most=3):
-    """Advice on the problems that came back most in the latest finished attempts. One bad case is no pattern."""
+    """The kinds of problems that came back most in the latest finished attempts, for ADVICE. One bad case is no pattern."""
     with opened(cases) as db:
         rows = db.execute(
             "SELECT attempt, problem FROM problems WHERE attempt IN (SELECT id FROM attempts "
@@ -291,7 +295,39 @@ def lessons(cases, attempts=20, most=3):
         ).fetchall()
     kinds = {(attempt, kind(problem)) for attempt, problem in rows}
     counts = Counter(name for _, name in kinds if name in ADVICE)
-    return [ADVICE[name] for name, count in counts.most_common(most) if count > 1]
+    return [name for name, count in counts.most_common(most) if count > 1]
+
+
+def first_drafts(db):
+    """The kinds of problems in the first draft of each finished order, one for each row. Only it shows what the
+    brief did, because later drafts had repairs. After a crash or an outage nothing is known about the draft."""
+    drafts: dict[str, list] = {
+        attempt: [] for (attempt,) in db.execute("SELECT id FROM attempts WHERE ended IS NOT NULL")
+    }
+    for attempt, problem in db.execute("SELECT attempt, problem FROM problems WHERE draft = 1"):
+        if attempt in drafts:
+            drafts[attempt].append(kind(problem))
+    return {attempt: kinds for attempt, kinds in drafts.items() if "stopped" not in kinds}
+
+
+def warnings(db):
+    """For each problem we have advice on: first drafts after a warning and without one, and how many had it.
+    Only orders that saved their advice count. It reads only, so the skills can use it too."""
+    if "advice" not in {column[1] for column in db.execute("PRAGMA table_info(attempts)")}:
+        return {}
+    drafts = first_drafts(db)
+    found: dict[str, dict[str, int]] = {}
+    for attempt, advice in db.execute(
+        "SELECT id, advice FROM attempts WHERE advice IS NOT NULL"
+    ).fetchall():
+        if attempt not in drafts:
+            continue
+        for name in ADVICE:
+            one = found.setdefault(name, {"warned": 0, "again": 0, "unwarned": 0, "anyway": 0})
+            warned, happened = name in json.loads(advice), name in drafts[attempt]
+            one["warned" if warned else "unwarned"] += 1
+            one["again" if warned else "anyway"] += happened
+    return {name: one for name, one in found.items() if one["warned"] or one["anyway"]}
 
 
 def repairs(db, case_id):
@@ -354,10 +390,29 @@ def by_brief(cases):
             "COUNT(*) FILTER (WHERE result = 'done'), COUNT(*) FROM attempts "
             "WHERE brief IS NOT NULL AND ended IS NOT NULL GROUP BY brief ORDER BY MIN(started)"
         ).fetchall()
+        briefs = dict(db.execute("SELECT id, brief FROM attempts"))
+        first: dict[str, list] = {}
+        for attempt, kinds in first_drafts(db).items():
+            first.setdefault(briefs[attempt], []).append(kinds)
     if rows:
         yield "\nPassed, by version of the brief: first order (UTC), passed, releases"
+        yield "Then for each first draft: wrong routes that fit no clue, and other problems. Fewer is better"
         for brief, since, releases, passed, ended in rows:
             yield f"{brief}  {since}  {passed} of {ended}  {releases}"
+            if drafts := first.get(brief):
+                kinds = Counter(chain(*drafts))
+                idle = kinds.pop("solver: fits neither place clue", 0)
+                yield f"      {idle / len(drafts):.1f} and {kinds.total() / len(drafts):.1f}, from {len(drafts)} first drafts"
+
+
+def by_warning(cases):
+    """Whether nod still makes a mistake in its first draft after the brief warned it."""
+    with opened(cases) as db:
+        found = warnings(db)
+    if found:
+        yield "\nFirst drafts that had a problem although nod was warned, and without a warning"
+        for name, n in sorted(found.items(), key=lambda one: -one[1]["warned"]):
+            yield f"{n['again']:4} of {n['warned']:<3} {n['anyway']:4} of {n['unwarned']:<3} {name}"
 
 
 def report(cases):
@@ -400,6 +455,7 @@ def report(cases):
                 ]
             )
     yield from by_brief(cases)
+    yield from by_warning(cases)
     yield from timeline(cases)
     yield from plays(cases)
 

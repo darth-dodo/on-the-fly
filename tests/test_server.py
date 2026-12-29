@@ -1,5 +1,4 @@
 import copy
-import functools
 import gzip
 import hashlib
 import html
@@ -2631,7 +2630,10 @@ def finished(case_id, *problems):
 
 
 def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
-    brief = functools.partial(briefing.write_brief, "case-1.json", ORDER, [GOOD], PLAN)
+    def brief():
+        warned = records.lessons(settings.CASES)
+        return briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN, warned)
+
     both = "Lima: Quito is a decoy, but a solver says it fits both place clues."
     vague = (
         'Lima: Quito is the right flight, but a solver says it does not fit this clue: "Secret."'
@@ -2643,8 +2645,8 @@ def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
     finished("two", both, "something new: nobody has advice for this")
     finished("three", both, vague)
     assert records.lessons(settings.CASES) == [
-        records.ADVICE["solver: fits both place clues"],
-        records.ADVICE["solver: does not fit this clue"],
+        "solver: fits both place clues",
+        "solver: does not fit this clue",
     ]
     assert "A decoy fitted both clues" in brief()
     assert "Quito" not in brief()
@@ -2662,7 +2664,7 @@ def test_an_outage_is_no_lesson_for_nod(case):
     assert records.lessons(settings.CASES) == []
     for number in range(3):
         finished(f"unsaved {number}", "stopped without a file: NotSaved('case-1.json')")
-    assert records.lessons(settings.CASES) == [records.ADVICE["stopped without a file"]]
+    assert records.lessons(settings.CASES) == ["stopped without a file"]
 
 
 def test_advice_belongs_to_a_problem_that_exists():
@@ -2679,9 +2681,60 @@ def test_the_brief_asks_for_wrong_routes_that_fit_one_clue_and_miss_the_other_in
     assert rule.count("ad decoy") == 3
 
 
-def test_a_broken_record_does_not_stop_a_brief():
+def test_a_broken_record_does_not_stop_a_brief(case, monkeypatch):
     (settings.CASES / "attempts.db").write_text("not a database" * 100)
-    assert "RECENT CASES" not in briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    sent = write(monkeypatch, [case])
+    assert "RECENT CASES" not in sent[0]
+    assert book.jobs[99]["status"] == "done"
+
+
+VAGUE = "Lima: Quito is the right flight, but a solver says it does not fit this clue: x"
+IDLE = "Lima: Quito is a decoy, but a solver says it fits neither place clue."
+AWAY = "Lima: a solver says this clue gives the next stop away: x"
+
+
+def test_the_records_show_which_mistakes_stop_after_a_warning():
+    def order(case_id, warned, *drafts, result="done"):
+        records.begin(settings.CASES, case_id, ORDER)
+        records.written_with(settings.CASES, case_id, "abc1234", b"1", warned)
+        for problems in drafts:
+            records.unfair_draft(settings.CASES, case_id, problems)
+        if result:
+            records.end(settings.CASES, case_id, result)
+
+    vague, idle, away = (records.kind(text) for text in (VAGUE, IDLE, AWAY))
+    order("a", [], [VAGUE, AWAY, IDLE, IDLE])
+    order("b", [vague, away], [VAGUE], [AWAY])  # a later draft does not count
+    order("c", [vague, away], [VAGUE])
+    order("d", [vague, away])  # a clean first draft
+    order("e", [vague, away], ["stopped: URLError('refused')"], result="error")  # no draft
+    order("f", [vague, away], [AWAY], result=None)  # not finished
+    records.begin(settings.CASES, "g", ORDER)  # from before the advice was saved
+    records.unfair_draft(settings.CASES, "g", [VAGUE])
+    records.end(settings.CASES, "g", "done")
+    with records.opened(settings.CASES) as db:
+        found = records.warnings(db)
+    assert found == {
+        vague: {"warned": 3, "again": 2, "unwarned": 1, "anyway": 1},  # it stays
+        away: {"warned": 3, "again": 0, "unwarned": 1, "anyway": 1},  # it stops
+        idle: {"warned": 0, "again": 0, "unwarned": 4, "anyway": 1},
+    }
+    said = "\n".join(records.report(settings.CASES))
+    assert f"   2 of 3      1 of 1   {vague}" in said
+    assert "Quito" not in said
+    # Four first drafts: two wrong routes without a clue, and four other problems.
+    assert "0.5 and 1.0, from 4 first drafts" in said
+
+
+def test_an_order_saves_which_advice_it_was_sent(case, monkeypatch):
+    for name in ("one", "two"):
+        finished(name, VAGUE)
+    records.begin(settings.CASES, 99, ORDER)
+    sent = write(monkeypatch, [case])
+    assert "A clue did not lead to any fact" in sent[0]
+    with records.opened(settings.CASES) as db:
+        (advice,) = db.execute("SELECT advice FROM attempts WHERE id = 99").fetchone()
+    assert json.loads(advice) == ["solver: does not fit this clue"]
 
 
 def test_a_worldwide_case_stays_worldwide(monkeypatch):

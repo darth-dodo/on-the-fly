@@ -303,7 +303,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(excuse).toBeEmpty();
   await suspect.click();
   await expect(suspect).toHaveAccessibleName("Ines Quill, surprised");
-  await expect(excuse).toBeEmpty();
+  await expect(excuse).toHaveText("\u201cMe?\u201d");
   await suspect.press("Enter");
   await expect(suspect).toHaveAccessibleName("Ines Quill, annoyed");
   await expect(excuse).toHaveText("\u201cI was nowhere near version 0.1.0.\u201d");
@@ -315,7 +315,9 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(excuse).toBeEmpty();
 
   await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
-  await expect(releases.last()).toContainText("Case 0.1.0, closed");
+  const [name, closed] = [await releases.last().getByRole("heading").boundingBox(), await releases.last().getByText("Case 0.1.0, closed").boundingBox()];
+  expect(closed.x).toBe(name.x); // it does not slide into the empty place of the face
+  expect(closed.y).toBeGreaterThan(name.y);
   await expect(page.locator(".bystander")).toHaveCount(0);
 });
 

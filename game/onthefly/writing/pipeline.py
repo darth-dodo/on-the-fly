@@ -1,0 +1,101 @@
+"""Writes one case, from the order to the pictures. A restart takes it up where it was."""
+
+import json
+import threading
+import time
+import traceback
+
+import records
+from check_case import load
+from records import LET_THROUGH
+
+from onthefly.catalogue import cases
+from onthefly.orders import book, menu
+from onthefly.shared import ai, files, journal, outside, settings
+from onthefly.writing import (
+    briefing,
+    checks,
+    live_view,
+    pictures,
+    planning,
+    progress,
+    quip,
+    repairing,
+    talk,
+)
+
+
+def make_case(case_id, order):
+    journal.writing.case = case_id
+    step = book.jobs.get(case_id, {}).get(
+        "step"
+    )  # only a case from before a restart has one already
+    book.change(case_id, id=case_id, **order)
+    file = f"case-{case_id}.json"
+    finished = threading.Event()
+    ready = settings.CASES / f"{case_id}.json"
+    accepted = settings.CASES / f"draft-{case_id}.json"  # passed every check, but not painted yet
+    try:
+        outside.keep_awake("--for", "1h")
+        theme = menu.PLACES[order["place"]]
+        if ready.is_file():  # not written again: it may have been published since
+            return progress.finish(load(ready))
+        if accepted.is_file():
+            return hang_pictures(load(accepted), theme, accepted, ready)
+        if not step:
+            progress.at("research")
+            if ai.out_of_credit():  # it may have run out while this case was waiting
+                return progress.fail("credit")
+        session = talk.nod_login()
+        # Past research nod has the brief for certain. During it, nod itself knows.
+        sent = bool(step) and (
+            step != "research"
+            or file in json.dumps(outside.call(settings.NOD + "/api/state", headers=session)[0])
+        )
+        known = [
+            load(settings.HERE / "case.js"),
+            load(settings.HERE / "case-2.js"),
+            *cases.saved_cases(),
+        ]
+        plan = planning.plan_of(case_id, order["place"], known, sent)
+        threading.Thread(
+            target=live_view.follow_nod,
+            args=(session, case_id, finished),
+            daemon=True,
+        ).start()
+        brief = "" if sent else briefing.write_brief(file, order, known, plan)
+        if not sent:
+            template = (settings.HERE / "brief.md").read_bytes()
+            journal.record(
+                records.written_with, case_id, settings.COMMIT and settings.COMMIT[:7], template
+            )
+        c = talk.ask_nod(session, brief, file, sent)
+        progress.at("check")
+        c, problems = repairing.repaired(c, file, session, theme, plan)
+        if problems:
+            if not checks.forgivable(problems):
+                return progress.fail("unfair")
+            journal.record(records.step, case_id, "repair", LET_THROUGH)
+        c.update(id=case_id, made=int(time.time() * 1000), note=briefing.clean_note(c), order=order)
+        c["quip"] = quip.quip_for(c, order, known)
+        files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
+        hang_pictures(c, theme, accepted, ready)
+    except Exception as error:
+        traceback.print_exc()
+        # Only a missing file is nod's own doing, so only that becomes a lesson.
+        kind = "stopped without a file" if isinstance(error, talk.NotSaved) else "stopped"
+        journal.record(records.unfair_draft, case_id, [f"{kind}: {error!r}"[:300]])
+        progress.fail("credit" if ai.out_of_credit(max_age=0) else "error")
+    finally:
+        finished.set()
+        with book.starting:  # the Sprite must stay awake for the others
+            if not book.with_status("running", "queued"):
+                outside.keep_awake("--release")
+
+
+def hang_pictures(c, theme, accepted, ready):
+    progress.at("paint")
+    with pictures.painting:
+        pictures.paint(c, theme)
+    accepted.replace(ready)
+    progress.finish(c)

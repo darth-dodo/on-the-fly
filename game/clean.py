@@ -8,7 +8,7 @@ python3 clean.py --delete <name> <code>  deletes it for good, unless it is no lo
 Never takes a title, because nod writes titles and nobody should have to put one in a command. Never prints the id
 of a private case, because it is the key.
 Never writes the queue: the running server has it in memory and would save it over any change. The order of a deleted
-case has no use any more, and carry_on in server.py drops it after a restart.
+case has no use any more, and carry_on in onthefly/desk.py drops it after a restart.
 """
 
 import hashlib

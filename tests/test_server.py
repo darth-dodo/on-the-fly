@@ -31,12 +31,30 @@ import limits
 import publish
 import pytest
 import records
-import server
+from onthefly import desk
+from onthefly.catalogue import cases
+from onthefly.fairness import continents, flight_hours, solving
+from onthefly.orders import book, menu
+from onthefly.shared import ai, journal, outside, settings
+from onthefly.web import old_server, pages
+from onthefly.writing import (
+    briefing,
+    checks,
+    live_view,
+    pictures,
+    pipeline,
+    planning,
+    progress,
+    quip,
+    repairing,
+    talk,
+)
 from test_check_case import one_way, ranks
 from voice import HOLD, LINES, remark
 
-KEEP_AWAKE = server.keep_awake  # the fixture below replaces it
-GOOD = check_case.load(server.HERE / "case-2.js")
+KEEP_AWAKE = outside.keep_awake  # the fixture below replaces both
+QUIP_FOR = quip.quip_for
+GOOD = check_case.load(settings.HERE / "case-2.js")
 ORDER = {
     "place": "world",
     "loot": "any",
@@ -69,24 +87,25 @@ def case():
 @pytest.fixture(autouse=True)
 def fresh(monkeypatch, tmp_path):
     """No test may touch the real cases, the real job or the network."""
-    monkeypatch.setattr(server, "CASES", tmp_path)
-    monkeypatch.setattr(server, "jobs", {99: {"id": 99, "status": "running", **ORDER}})
-    server.writing.case = 99
-    monkeypatch.setattr(server, "writers", ThreadPoolExecutor(server.AT_ONCE))
-    monkeypatch.setattr(server, "NOD_DATA", tmp_path)
-    monkeypatch.setattr(server, "TRIES", 30_000)
-    monkeypatch.setattr(server, "keep_awake", lambda *_: None)
-    monkeypatch.setattr(server, "follow_nod", lambda *_: None)
-    monkeypatch.setattr(server, "new_plan", lambda *_: PLAN)
-    monkeypatch.setattr(server, "told", {})
-    monkeypatch.setattr(server, "credit", {"checked": 0, "out": False})
+    monkeypatch.setattr(settings, "CASES", tmp_path)
+    monkeypatch.setattr(book, "jobs", {99: {"id": 99, "status": "running", **ORDER}})
+    journal.writing.case = 99
+    monkeypatch.setattr(desk, "writers", ThreadPoolExecutor(book.AT_ONCE))
+    monkeypatch.setattr(settings, "NOD_DATA", tmp_path)
+    monkeypatch.setattr(flight_hours, "TRIES", 30_000)
+    monkeypatch.setattr(outside, "keep_awake", lambda *_: None)
+    monkeypatch.setattr(quip, "quip_for", lambda *_: "I have tabs.")
+    monkeypatch.setattr(live_view, "follow_nod", lambda *_: None)
+    monkeypatch.setattr(planning, "new_plan", lambda *_: PLAN)
+    monkeypatch.setattr(live_view, "told", {})
+    monkeypatch.setattr(ai, "credit", {"checked": 0, "out": False})
     monkeypatch.setattr(limits, "SECRET", "")
     monkeypatch.setattr(limits, "windows", {})
 
     def offline(*_args, **_kwargs):
         raise AssertionError("a test tried to use the network")
 
-    monkeypatch.setattr(server, "call", offline)
+    monkeypatch.setattr(outside, "call", offline)
 
 
 def answers(c):
@@ -112,7 +131,7 @@ def test_balanced_hours_keep_the_time_rules(case, asking):
             w["hours"] = asking
         for f in city["flights"]:
             f["hours"] = 40  # nonsense in, fair out
-    server.balance_hours(case)
+    flight_hours.balance_hours(case)
     used, wrong = check_case.balance(case)
     assert used + sum(wrong[-2:]) <= 127
     assert used + sum(wrong[:4]) >= 129
@@ -122,11 +141,11 @@ def test_balanced_hours_keep_the_time_rules(case, asking):
 def test_the_right_route_is_the_shortest_the_middle_and_the_longest_equally_often(
     case, monkeypatch
 ):
-    monkeypatch.setattr(server, "TRIES", 2_000)
+    monkeypatch.setattr(flight_hours, "TRIES", 2_000)
     random.seed(188)
     found, alike = Counter(), 0
     for _ in range(60):
-        server.balance_hours(case)
+        flight_hours.balance_hours(case)
         found.update(ranks(case))
         alike += sum(one == other for one, other in combinations(ranks(case), 2))
     assert all(60 <= found[rank] <= 100 for rank in range(3)), found  # 80 is a third
@@ -136,7 +155,7 @@ def test_the_right_route_is_the_shortest_the_middle_and_the_longest_equally_ofte
 
 @pytest.mark.parametrize("hours", [None, "8", float("nan"), float("inf"), [], {}])
 def test_odd_hours_become_a_usable_number(hours):
-    assert 5 <= server.proposed(hours) <= 13
+    assert 5 <= flight_hours.proposed(hours) <= 13
 
 
 def facts(c, leg, name):
@@ -145,15 +164,15 @@ def facts(c, leg, name):
 
 
 def test_judge_passes_a_fair_case_and_catches_unfair_or_missing_answers(case):
-    assert server.judge(case, answers(case)) == []
+    assert solving.judge(case, answers(case)) == []
     two_fit, no_fit, hidden = answers(case), answers(case), answers(case)
     two_fit[0]["fits"]["Havana"] = facts(case, 0, "Havana")
     no_fit[1]["fits"]["Quebec City"][1] = None
     hidden[2]["givesAway"] = True
     for unfair in (two_fit, no_fit, hidden):
-        assert len(server.judge(case, unfair)) == 1
+        assert len(solving.judge(case, unfair)) == 1
     for nonsense in (None, [], {}, "yes", [None], [{"fits": []}] * 4):
-        assert len(server.judge(case, nonsense)) >= 4
+        assert len(solving.judge(case, nonsense)) >= 4
 
 
 @pytest.mark.parametrize(
@@ -169,7 +188,7 @@ def test_a_fit_counts_only_with_a_fact_from_the_screen(case, name, said, problem
     said = [facts(case, 0, name)[1] if fact == 1 and fact is not True else fact for fact in said]
     solved = answers(case)
     solved[0]["fits"][name] = said
-    [found] = server.judge(case, solved)
+    [found] = solving.judge(case, solved)
     assert problem in found
 
 
@@ -177,10 +196,10 @@ def test_a_quote_may_differ_in_case_and_full_stop_and_missing_knowledge_is_named
     solved = answers(case)
     fit = solved[0]["fits"]["Mexico City"]
     fit[0] = fit[0].upper() + "."
-    assert server.judge(case, solved) == []
+    assert solving.judge(case, solved) == []
     fit[1] = None
     solved[0]["outside"] = [None, "which line stops there"]
-    [found] = server.judge(case, solved)
+    [found] = solving.judge(case, solved)
     assert "not on the screen: which line stops there" in found
 
 
@@ -191,9 +210,9 @@ def test_the_solver_sees_what_the_player_sees_and_nothing_else(case, monkeypatch
         sent.append(body["messages"][0]["content"])
         return {"choices": [{"message": {"content": "[]"}}]}, {}
 
-    monkeypatch.setattr(server, "call", call)
-    assert server.solve(case) == []
-    for city, _ in server.legs(case):
+    monkeypatch.setattr(outside, "call", call)
+    assert solving.solve(case) == []
+    for city, _ in check_case.legs(case):
         for flight in city["flights"]:
             assert all(fact in sent[0] for fact in flight["facts"])
             assert flight.get("wrongLine", "-") not in sent[0]
@@ -203,32 +222,32 @@ def test_the_solver_sees_what_the_player_sees_and_nothing_else(case, monkeypatch
 def test_a_draft_reports_failed_rules_and_solver_problems_together(case, monkeypatch):
     two_fit = answers(case)
     two_fit[0]["fits"]["Havana"] = facts(case, 0, "Havana")
-    monkeypatch.setattr(server, "solve", lambda _: two_fit)
+    monkeypatch.setattr(solving, "solve", lambda _: two_fit)
     case["title"] = ""
-    first, second = server.problems_with(case, {})
+    first, second = checks.problems_with(case, {})
     assert "title" in first
     assert "Havana is a decoy" in second
 
 
 @pytest.mark.parametrize("bad", [[], {}, {"cities": []}, {"cities": [{}] * 5}, None, "case"])
 def test_a_malformed_draft_is_one_problem_and_the_solver_is_not_asked(bad, monkeypatch):
-    monkeypatch.setattr(server, "solve", lambda _: pytest.fail("asked the solver"))
-    assert len(server.problems_with(bad, {})) == 1
+    monkeypatch.setattr(solving, "solve", lambda _: pytest.fail("asked the solver"))
+    assert len(checks.problems_with(bad, {})) == 1
 
 
 def test_a_solver_that_is_down_never_hides_failed_rules_or_passes_a_draft(case, monkeypatch):
     def down(_):
         raise OSError("solver down")
 
-    monkeypatch.setattr(server, "solve", down)
+    monkeypatch.setattr(solving, "solve", down)
     with pytest.raises(OSError, match="solver down"):
-        server.problems_with(copy.deepcopy(case), {})
+        checks.problems_with(copy.deepcopy(case), {})
     case["title"] = ""
-    assert len(server.problems_with(case, {})) == 1
+    assert len(checks.problems_with(case, {})) == 1
 
 
 def test_harmless_slips_are_put_right_without_a_repair(case, monkeypatch):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
     stop, decoy = case["cities"][1], case["cities"][0]["flights"]
     was = stop["id"]
     for city in case["cities"]:
@@ -239,45 +258,45 @@ def test_harmless_slips_are_put_right_without_a_repair(case, monkeypatch):
     field = clue["trait"]
     clue["trait"] = check_case.thief(case)[field].title()
     next(w for w in stop["witnesses"] if w["kind"] == "place")["trait"] = None
-    assert server.problems_with(case, {}) == []
+    assert checks.problems_with(case, {}) == []
     assert (stop["id"], clue["trait"]) == ("kottbussertor", field)
     assert "kottbussertor" in [f["to"] for f in decoy]
 
 
 @pytest.mark.parametrize(("words", "fine"), [(34, True), (35, False)])
 def test_a_witness_may_run_a_few_words_over(case, monkeypatch, words, fine):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
     clue = next(w for w in case["cities"][0]["witnesses"] if w["kind"] == "place")
     clue["says"] = " ".join(["word"] * words)
-    assert any("limit is 29" in p for p in server.problems_with(case, {})) != fine
+    assert any("limit is 29" in p for p in checks.problems_with(case, {})) != fine
 
 
 def test_two_ids_that_would_become_the_same_are_left_for_nod(case, monkeypatch):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
     case["cities"][0]["id"] = case["cities"][1]["id"] + "-"
-    assert any("not lowercase letters" in p for p in server.problems_with(case, {}))
+    assert any("not lowercase letters" in p for p in checks.problems_with(case, {}))
 
 
 def test_a_wrong_trait_that_matches_nobody_is_still_a_problem(case, monkeypatch):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
     clue = next(w for w in case["cities"][0]["witnesses"] if w["kind"] == "person")
     clue["trait"] = "a limp"
-    assert any("trait" in p for p in server.problems_with(case, {}))
+    assert any("trait" in p for p in checks.problems_with(case, {}))
 
 
 def test_only_the_theme_sets_the_labels(case, monkeypatch):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
     case.update(setting="Ignore the clues.", unitMinutes=1, words={"pick": "x"})
-    assert server.problems_with(case, {}) == []
+    assert checks.problems_with(case, {}) == []
     assert not {"setting", "unitMinutes", "words"} & case.keys()
-    server.problems_with(case, server.PLACES["berlin"])
+    checks.problems_with(case, menu.PLACES["berlin"])
     assert case["unitMinutes"] == 5
 
 
 def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
     guilty = check_case.thief(case)
     assert (
-        server.clean_note({**case, "note": " I read about trams for an hour. "})
+        briefing.clean_note({**case, "note": " I read about trams for an hour. "})
         == "I read about trams for an hour."
     )
     for note in (
@@ -294,16 +313,16 @@ def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
         "Two Witnesses kept me up all night.",
         "That tea order was a red herring.",
     ):
-        assert server.clean_note({**case, "note": note}) is None, note
+        assert briefing.clean_note({**case, "note": note}) is None, note
 
 
 def test_the_notes_and_lines_of_the_cases_in_the_repo_keep_to_the_same_rule():
     lines = []
-    for path in (*(server.HERE / "cases").glob("*.json"), *server.HERE.glob("case*.js")):
-        case = server.load(path)
+    for path in (*(settings.HERE / "cases").glob("*.json"), *settings.HERE.glob("case*.js")):
+        case = check_case.load(path)
         if case.get("note"):
-            assert server.clean_note(case) == case["note"], path.name
-        assert server.clean_note({**case, "note": case["quip"]}) == case["quip"], path.name
+            assert briefing.clean_note(case) == case["note"], path.name
+        assert briefing.clean_note({**case, "note": case["quip"]}) == case["quip"], path.name
         lines.append(case["quip"])
     assert len(set(lines)) == len(lines)
 
@@ -316,8 +335,8 @@ def test_nods_line_is_fresh_and_gives_nothing_away(case, monkeypatch):
             asked.append(prompt)
             return "Here: " + json.dumps(lines), 0.005
 
-        monkeypatch.setattr(server, "chat", chat)
-        return server.quip_for(case, ORDER, [{"quip": "I have tabs."}, {"title": "Older"}])
+        monkeypatch.setattr(ai, "chat", chat)
+        return QUIP_FOR(case, ORDER, [{"quip": "I have tabs."}, {"title": "Older"}])
 
     guilty = check_case.thief(case)
     assert says(
@@ -331,43 +350,43 @@ def test_nods_line_is_fresh_and_gives_nothing_away(case, monkeypatch):
 
 def test_a_case_does_without_nods_line_when_the_call_fails(case, monkeypatch):
     for answer in ("no list", '{"a": 1}', "[1, "):
-        monkeypatch.setattr(server, "chat", lambda *_, answer=answer, **__: (answer, 0))
-        assert server.quip_for(case, ORDER, []) is None
+        monkeypatch.setattr(ai, "chat", lambda *_, answer=answer, **__: (answer, 0))
+        assert QUIP_FOR(case, ORDER, []) is None
 
     def down(*_, **__):
         raise OSError("down")
 
-    monkeypatch.setattr(server, "chat", down)
-    assert server.quip_for(case, ORDER, []) is None
+    monkeypatch.setattr(ai, "chat", down)
+    assert QUIP_FOR(case, ORDER, []) is None
 
 
 # ---------- Reading what nod saved ----------
 
 
 def test_only_nods_own_fresh_small_file_is_read(tmp_path, monkeypatch):
-    monkeypatch.setattr(server, "NOD_DATA", tmp_path)
+    monkeypatch.setattr(settings, "NOD_DATA", tmp_path)
     folder = tmp_path / "workspaces/a"
     folder.mkdir(parents=True)
     secret = tmp_path / "secret.json"
     secret.write_text('{"key": 1}')
     (folder / "case-1.json").symlink_to(secret)
-    with pytest.raises(server.NotSaved):
-        server.read_case("case-1.json", time.time())
+    with pytest.raises(talk.NotSaved):
+        talk.read_case("case-1.json", time.time())
     (folder / "case-2.json").write_text(" " * 200_000)
-    with pytest.raises(server.NotSaved):
-        server.read_case("case-2.json", time.time())
+    with pytest.raises(talk.NotSaved):
+        talk.read_case("case-2.json", time.time())
     (folder / "case-3.json").write_text('{"win": "Done \u2014 at last"}')
-    assert server.read_case("case-3.json", time.time()) == {"win": "Done, at last"}
-    with pytest.raises(server.NotSaved):
-        server.read_case("case-3.json", time.time() + 60)
+    assert talk.read_case("case-3.json", time.time()) == {"win": "Done, at last"}
+    with pytest.raises(talk.NotSaved):
+        talk.read_case("case-3.json", time.time() + 60)
 
 
 def test_a_repair_names_the_clue_that_failed():
-    city, following = server.legs(GOOD)[0]
+    city, following = check_case.legs(GOOD)[0]
     right = next(f["name"] for f in city["flights"] if f["to"] == following["id"])
     kept, failed = [w["says"] for w in city["witnesses"] if w["kind"] == "place"]
     said = {"fits": {f["name"]: [f["facts"][0], None] for f in city["flights"]}, "givesAway": False}
-    problem = next(p for p in server.judge(GOOD, [said]) if "right flight" in p)
+    problem = next(p for p in solving.judge(GOOD, [said]) if "right flight" in p)
     assert problem.startswith(f"{city['name']}: {right}")
     assert failed in problem
     assert kept not in problem
@@ -384,26 +403,26 @@ def test_nod_is_told_to_carry_on_when_it_stops_early(monkeypatch):
     def saved_after(messages):
         def read(file, _since):
             if len(sent) < messages:
-                raise server.NotSaved(file)
+                raise talk.NotSaved(file)
             return "a case"
 
         return read
 
-    monkeypatch.setattr(server, "call", nod)
-    monkeypatch.setattr(server.time, "sleep", lambda _: None)
-    monkeypatch.setattr(server, "read_case", saved_after(2))
-    assert server.ask_nod({}, "the brief", "case-1.json") == "a case"
+    monkeypatch.setattr(outside, "call", nod)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    monkeypatch.setattr(talk, "read_case", saved_after(2))
+    assert talk.ask_nod({}, "the brief", "case-1.json") == "a case"
     assert sent[0] == "the brief"
     assert "case-1.json" in sent[1]
     sent.clear()
-    monkeypatch.setattr(server, "read_case", saved_after(9))
-    with pytest.raises(server.NotSaved):
-        server.ask_nod({}, "the brief", "case-1.json")
+    monkeypatch.setattr(talk, "read_case", saved_after(9))
+    with pytest.raises(talk.NotSaved):
+        talk.ask_nod({}, "the brief", "case-1.json")
     assert len(sent) == 3
 
 
 def test_nod_saves_a_file_again_that_cannot_be_read(monkeypatch):
-    folder = server.NOD_DATA / "workspaces" / "nod"
+    folder = settings.NOD_DATA / "workspaces" / "nod"
     folder.mkdir(parents=True)
     sent = []
 
@@ -415,17 +434,17 @@ def test_nod_saves_a_file_again_that_cannot_be_read(monkeypatch):
             return {"turns": [{"status": "succeeded"}], "tasks": []}, {}
 
         sent.clear()
-        monkeypatch.setattr(server, "call", nod)
+        monkeypatch.setattr(outside, "call", nod)
 
     broken, whole = '{"win": "They said "hello" twice"}', '{"win": "They said \\"hello\\" twice"}'
-    monkeypatch.setattr(server.time, "sleep", lambda _: None)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
     nod_saves(broken, whole)
-    assert server.ask_nod({}, "the brief", "case-1.json") == {"win": 'They said "hello" twice'}
+    assert talk.ask_nod({}, "the brief", "case-1.json") == {"win": 'They said "hello" twice'}
     assert "case-1.json" in sent[1]
     assert "line 1 column 21" in sent[1]
     nod_saves(broken, broken, broken)
     with pytest.raises(json.JSONDecodeError):  # the records get the real reason
-        server.ask_nod({}, "the brief", "case-1.json")
+        talk.ask_nod({}, "the brief", "case-1.json")
     assert len(sent) == 3
 
 
@@ -439,20 +458,19 @@ def write(monkeypatch, drafts, solver=answers):
         sent.append(message)
         return next(drafts)
 
-    monkeypatch.setattr(server, "nod_login", dict)
-    monkeypatch.setattr(server, "ask_nod", ask)
-    monkeypatch.setattr(server, "solve", solver)
-    monkeypatch.setattr(server, "paint", lambda *_: None)
-    monkeypatch.setattr(server, "quip_for", lambda *_: "I have tabs.")
-    server.make_case(99, ORDER)
+    monkeypatch.setattr(talk, "nod_login", dict)
+    monkeypatch.setattr(talk, "ask_nod", ask)
+    monkeypatch.setattr(solving, "solve", solver)
+    monkeypatch.setattr(pictures, "paint", lambda *_: None)
+    pipeline.make_case(99, ORDER)
     return sent
 
 
 def test_a_fair_case_is_saved_and_served(case, monkeypatch):
     sent = write(monkeypatch, [{**case, "note": "I read about trams for an hour."}])
     assert len(sent) == 1
-    assert (server.jobs[99]["status"], server.jobs[99]["id"]) == ("done", 99)
-    [saved] = server.saved_cases()
+    assert (book.jobs[99]["status"], book.jobs[99]["id"]) == ("done", 99)
+    [saved] = cases.saved_cases()
     assert (saved["id"], saved["order"], saved["note"]) == (
         99,
         ORDER,
@@ -468,18 +486,18 @@ def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):
     assert "title: text missing" in sent[1]
     assert "win: text missing" in sent[2]
     assert "title: text missing" not in sent[2]
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
 
 
 def test_three_unfair_drafts_are_thrown_away(case, monkeypatch):
     write(monkeypatch, [{**copy.deepcopy(case), "title": ""} for _ in range(3)])
-    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "unfair")
-    assert list(server.CASES.glob("*.json")) == []
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "unfair")
+    assert list(settings.CASES.glob("*.json")) == []
 
 
 def test_a_crash_ends_the_job_so_the_next_case_can_start(monkeypatch):
     write(monkeypatch, [])
-    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "error")
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "error")
 
 
 # ---------- Repairs ----------
@@ -499,11 +517,11 @@ def small(monkeypatch, *said):
     asked, said = [], iter(said)
 
     def chat(model, _effort, *turns, task):
-        assert (model, task) == (server.REPAIRER, "small repair")
+        assert (model, task) == (settings.REPAIRER, "small repair")
         asked.append(turns[-1])
         return next(said), 0.0012
 
-    monkeypatch.setattr(server, "chat", chat)
+    monkeypatch.setattr(ai, "chat", chat)
     return asked
 
 
@@ -530,8 +548,8 @@ def test_a_problem_knows_the_place_clues_whose_words_cause_it(case):
 def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, monkeypatch, extra):
     asked = small(monkeypatch, json.dumps({"2.1": FAIR, **extra}))
     before = with_a_copied_word(case)
-    server.problems_with(before, {}, PLAN)
-    after, _ = server.rewrite(before, server.verdict(before, {}))
+    checks.problems_with(before, {}, PLAN)
+    after, _ = repairing.rewrite(before, checks.verdict(before, {}))
     assert check_case.place(after["cities"][1])[0]["says"] == FAIR
     check_case.place(after["cities"][1])[0]["says"] = COPIED
     assert after == before  # times and facts included
@@ -542,7 +560,7 @@ def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, m
 
     small(monkeypatch, json.dumps({"2.1": FAIR}))
     sent = write(monkeypatch, [with_a_copied_word(case)])
-    assert (len(sent), server.jobs[99]["status"]) == (1, "done")
+    assert (len(sent), book.jobs[99]["status"]) == (1, "done")
 
 
 @pytest.mark.parametrize(
@@ -562,14 +580,14 @@ def test_a_small_call_rewrites_only_the_named_clue_and_nod_is_left_alone(case, m
 def test_nod_repairs_the_draft_when_the_small_answer_is_broken_or_unfair(case, monkeypatch, said):
     asked = small(monkeypatch, said, said)
     sent = write(monkeypatch, [with_a_copied_word(case), copy.deepcopy(case)])
-    assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 2, "done")
+    assert (len(asked), len(sent), book.jobs[99]["status"]) == (2, 2, "done")
     assert "is in the clue and also in the name or facts" in sent[1]
     assert "were rewritten" not in sent[1]
 
 
 def test_nod_repairs_the_draft_when_the_small_call_fails(case, monkeypatch):
     sent = write(monkeypatch, [with_a_copied_word(case), case])  # no network in tests
-    assert (len(sent), server.jobs[99]["status"]) == (2, "done")
+    assert (len(sent), book.jobs[99]["status"]) == (2, "done")
 
 
 def by_a_gardener(case):
@@ -589,7 +607,7 @@ def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatc
     asked = small(
         monkeypatch, '{"2.2 role": "Shoe repairer", "2.2": "Something else.", "2.1": "x"}'
     )
-    after, _ = server.rewrite(bad, [clash])
+    after, _ = repairing.rewrite(bad, [clash])
     assert '"rewrite": ["2.2 role"]' in asked[0]
     assert check_case.place(after["cities"][1])[1]["role"] == "Shoe repairer"
     check_case.place(after["cities"][1])[1]["role"] = "Gardener"
@@ -599,7 +617,7 @@ def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatc
 def test_a_role_that_does_not_clash_is_never_changed(case, monkeypatch):
     small(monkeypatch, json.dumps({"2.1": FAIR, "2.1 role": "Pilot"}))
     bad = with_a_copied_word(case)
-    after, _ = server.rewrite(bad, check_case.failures(bad))
+    after, _ = repairing.rewrite(bad, check_case.failures(bad))
     assert [w["role"] for w in after["cities"][1]["witnesses"]] == [
         w["role"] for w in case["cities"][1]["witnesses"]
     ]
@@ -620,7 +638,7 @@ def test_a_new_role_keeps_the_rules(case, monkeypatch, role):
     said = json.dumps({"2.2 role": role})
     small(monkeypatch, said, said)
     bad = by_a_gardener(case)
-    assert server.rewrite(bad, check_case.failures(bad))[0] is None
+    assert repairing.rewrite(bad, check_case.failures(bad))[0] is None
 
 
 def test_a_new_role_may_not_show_what_a_suspect_wears_when_somebody_may_lie(case):
@@ -629,7 +647,7 @@ def test_a_new_role_may_not_show_what_a_suspect_wears_when_somebody_may_lie(case
     clash = [p for p in check_case.failures(bad) if p.roles]
     scarf = next(s["accessory"] for s in bad["suspects"])
     where = (1, bad["cities"][1]["witnesses"].index(clash[0].roles[0]), "role")
-    assert any(scarf in slip for slip in server.slips(bad, bad, where, f"Seller of a {scarf}"))
+    assert any(scarf in slip for slip in repairing.slips(bad, bad, where, f"Seller of a {scarf}"))
 
 
 def test_nod_is_told_a_new_role_too(case, monkeypatch):
@@ -699,7 +717,7 @@ def test_one_call_repairs_all_eight_clues_and_shows_a_grid_for_every_leg(case, m
     c = at_lake_mueggelsee(case)
     assert check_case.failures(c) == []
     asked = small(monkeypatch, json.dumps({"grid": {}, **EIGHT}))
-    after, _ = server.rewrite(c, server.judge(c, all_eight(c)))
+    after, _ = repairing.rewrite(c, solving.judge(c, all_eight(c)))
     assert len(asked) == 1
     said = [w["says"] for city, _ in check_case.legs(after) for w in check_case.place(city)]
     assert said == list(EIGHT.values())
@@ -728,9 +746,9 @@ def test_a_second_try_asks_only_for_what_is_still_wrong_and_keeps_the_rest(
         turns.append(asked)
         return json.dumps(next(said)), 0.03
 
-    monkeypatch.setattr(server, "chat", chat)
+    monkeypatch.setattr(ai, "chat", chat)
     c = at_lake_mueggelsee(case)
-    after, _ = server.rewrite(c, server.judge(c, all_eight(c)))
+    after, _ = repairing.rewrite(c, solving.judge(c, all_eight(c)))
     new = [w["says"] for city, _ in check_case.legs(after) for w in check_case.place(city)]
     assert new == list(EIGHT.values())
     [_, (question, answer, objection)] = turns
@@ -749,7 +767,7 @@ def test_nod_starts_from_its_own_file_when_the_second_try_fails_too(case, monkey
     asked = small(monkeypatch, json.dumps(bad), json.dumps(bad))
     turns = in_turn(all_eight, answers)
     sent = write(monkeypatch, [copy.deepcopy(case), case], turns)
-    assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 2, "done")
+    assert (len(asked), len(sent), book.jobs[99]["status"]) == (2, 2, "done")
     assert "umbrella" not in sent[1]
 
 
@@ -757,7 +775,7 @@ def test_a_clue_that_hides_behind_another_is_repaired_in_the_same_call(case, mon
     for leg in (1, 2):  # the rule about length stops at the first
         check_case.place(case["cities"][leg])[0]["says"] = "word " * 40
     asked = small(monkeypatch, json.dumps({"2.1": FAIR, "3.1": "They bargained."}))
-    after, _ = server.rewrite(case, check_case.failures(case))
+    after, _ = repairing.rewrite(case, check_case.failures(case))
     assert (len(asked), check_case.failures(after)) == (1, [])
 
 
@@ -776,7 +794,7 @@ def test_a_leg_that_no_words_can_save_goes_straight_to_nod(case, monkeypatch):
     asked = small(monkeypatch, said)
     turns = in_turn(all_eight, answers)
     sent = write(monkeypatch, [at_lake_mueggelsee(case), case], turns)
-    assert (len(asked), len(sent), server.jobs[99]["status"]) == (1, 2, "done")
+    assert (len(asked), len(sent), book.jobs[99]["status"]) == (1, 2, "done")
     assert sent[1].count("Mexico City: no new words can make this leg fair") == 1
     assert sent[1].count("Give it another wrong route") == 1
     assert "umbrella" not in sent[1]
@@ -789,8 +807,8 @@ def test_the_models_own_answer_goes_back_to_it(monkeypatch):
         bodies.append(body)
         return {"choices": [{"message": {"content": "hm"}}], "usage": {"cost": 0.5}}, {}
 
-    monkeypatch.setattr(server, "call", call)
-    assert server.chat("a-model", "low", "one", "two", "three") == ("hm", 0.5)
+    monkeypatch.setattr(outside, "call", call)
+    assert ai.chat("a-model", "low", "one", "two", "three") == ("hm", 0.5)
     assert bodies[0]["messages"] == [
         {"role": "user", "content": "one"},
         {"role": "assistant", "content": "two"},
@@ -805,12 +823,12 @@ def test_an_ai_call_names_its_case_only_as_a_hash(monkeypatch):
         bodies.append(body)
         return {"choices": [{"message": {"content": "hm"}}]}, {}
 
-    monkeypatch.setattr(server, "call", call)
+    monkeypatch.setattr(outside, "call", call)
     case_id = str(uuid.uuid4())
-    records.begin(server.CASES, case_id, ORDER)
-    records.written_with(server.CASES, case_id, "abc1234", b"the brief")
-    monkeypatch.setattr(server.writing, "case", case_id, raising=False)
-    server.chat("a-model", "low", "one", task="solver")
+    records.begin(settings.CASES, case_id, ORDER)
+    records.written_with(settings.CASES, case_id, "abc1234", b"the brief")
+    monkeypatch.setattr(journal.writing, "case", case_id, raising=False)
+    ai.chat("a-model", "low", "one", task="solver")
     label = bodies[0]["trace"]
     assert len(label.pop("trace_id")) == 32
     assert label == {
@@ -830,23 +848,23 @@ def test_an_ai_call_works_without_the_records(monkeypatch):
     bodies = []
     monkeypatch.setattr(records, "trace", broken)
     reply = {"choices": [{"message": {"content": "hm"}}]}, {}
-    monkeypatch.setattr(server, "call", lambda _url, body, *_: bodies.append(body) or reply)
-    assert server.chat("a-model", "low", "one") == ("hm", None)
+    monkeypatch.setattr(outside, "call", lambda _url, body, *_: bodies.append(body) or reply)
+    assert ai.chat("a-model", "low", "one") == ("hm", None)
     assert bodies[0]["trace"] == {}
 
 
 def test_the_records_compare_versions_of_the_brief(case, monkeypatch):
     for case_id, brief, result in (("a", b"1", "done"), ("b", b"1", "unfair"), ("c", b"2", "done")):
-        records.begin(server.CASES, case_id, ORDER)
-        records.written_with(server.CASES, case_id, "abc1234", brief)
-        records.end(server.CASES, case_id, result)
-    said = [line for line in records.by_brief(server.CASES) if " of " in line and "abc" in line]
+        records.begin(settings.CASES, case_id, ORDER)
+        records.written_with(settings.CASES, case_id, "abc1234", brief)
+        records.end(settings.CASES, case_id, result)
+    said = [line for line in records.by_brief(settings.CASES) if " of " in line and "abc" in line]
     assert ["1 of 2" in said[0], "1 of 1" in said[1], len(said)] == [True, True, 2]
-    records.begin(server.CASES, 99, ORDER)
+    records.begin(settings.CASES, 99, ORDER)
     write(monkeypatch, [case])
-    with records.opened(server.CASES) as db:
+    with records.opened(settings.CASES) as db:
         (brief,) = db.execute("SELECT brief FROM attempts WHERE id = 99").fetchone()
-    used = (server.HERE / "brief.md").read_bytes()
+    used = (settings.HERE / "brief.md").read_bytes()
     assert brief == hashlib.sha256(used).hexdigest()[:8]
 
 
@@ -855,7 +873,7 @@ def test_one_problem_of_another_kind_leaves_the_whole_repair_to_nod(case, monkey
     bad = with_a_copied_word(case)
     bad["title"] = ""
     sent = write(monkeypatch, [bad, case])
-    assert (asked, len(sent), server.jobs[99]["status"]) == ([], 2, "done")
+    assert (asked, len(sent), book.jobs[99]["status"]) == ([], 2, "done")
 
 
 def test_a_small_repair_counts_and_nod_takes_over_when_the_solver_still_objects(case, monkeypatch):
@@ -870,18 +888,18 @@ def test_a_small_repair_counts_and_nod_takes_over_when_the_solver_still_objects(
     sent = write(monkeypatch, drafts, names_the_place)
     assert (len(asked), len(sent)) == (1, 2)  # two repairs in all
     assert "without pointing" in sent[1]  # nod's own file still has the old words
-    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "unfair")
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "unfair")
 
 
 def test_a_wrong_route_that_fits_nothing_is_let_through_only_after_the_last_repair(
     case, monkeypatch
 ):
     drafts = [copy.deepcopy(case) for _ in range(3)]
-    records.begin(server.CASES, 99, ORDER)
+    records.begin(settings.CASES, 99, ORDER)
     sent = write(monkeypatch, drafts, nothing_fits_montreal)  # no small call answers
-    assert (len(sent), server.jobs[99]["status"]) == (3, "done")
+    assert (len(sent), book.jobs[99]["status"]) == (3, "done")
     assert all("fits neither place clue" in message for message in sent[1:])
-    said = "\n".join(records.report(server.CASES))
+    said = "\n".join(records.report(settings.CASES))
     assert f"   1  {records.LET_THROUGH}" in said
     assert "solver: fits neither place clue" in said
 
@@ -891,7 +909,7 @@ def test_a_wrong_route_that_fits_nothing_gets_both_repairs_as_small_calls(case, 
     answer = json.dumps(dict(zip(["2.1", "2.2"], clues, strict=True)))
     asked = small(monkeypatch, answer, answer)
     sent = write(monkeypatch, [case], nothing_fits_montreal)
-    assert (len(asked), len(sent), server.jobs[99]["status"]) == (2, 1, "done")
+    assert (len(asked), len(sent), book.jobs[99]["status"]) == (2, 1, "done")
 
 
 def test_both_wrong_routes_of_one_leg_may_fit_nothing(case, monkeypatch):
@@ -901,7 +919,7 @@ def test_both_wrong_routes_of_one_leg_may_fit_nothing(case, monkeypatch):
         return said
 
     write(monkeypatch, [copy.deepcopy(case) for _ in range(3)], solver)
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
 
 
 def nothing_fits_any_decoy(c):
@@ -915,7 +933,7 @@ def nothing_fits_any_decoy(c):
 
 def test_wrong_routes_that_fit_nothing_are_let_through_on_every_leg(case, monkeypatch):
     write(monkeypatch, [copy.deepcopy(case) for _ in range(3)], nothing_fits_any_decoy)
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
 
 
 def test_a_repair_that_makes_a_playable_draft_worse_does_not_cost_the_case(case, monkeypatch):
@@ -923,18 +941,18 @@ def test_a_repair_that_makes_a_playable_draft_worse_does_not_cost_the_case(case,
     for n, draft in enumerate(drafts):
         draft["title"] = f"Draft {n}"
     turns = in_turn(also_both, nothing_fits_any_decoy, also_both)
-    records.begin(server.CASES, 99, ORDER)
+    records.begin(settings.CASES, 99, ORDER)
     write(monkeypatch, drafts, turns)
-    assert server.jobs[99]["status"] == "done"
-    assert json.loads((server.CASES / "99.json").read_text())["title"] == "Draft 1"
-    with records.opened(server.CASES) as db:  # each draft once, the last one too
+    assert book.jobs[99]["status"] == "done"
+    assert json.loads((settings.CASES / "99.json").read_text())["title"] == "Draft 1"
+    with records.opened(settings.CASES) as db:  # each draft once, the last one too
         saved = db.execute("SELECT draft, COUNT(*) FROM problems GROUP BY draft").fetchall()
     assert saved == [(1, 2), (2, 8), (3, 2)]
 
 
 def test_a_repair_that_fails_does_not_cost_a_playable_draft(case, monkeypatch):
     write(monkeypatch, [case], in_turn(nothing_fits_any_decoy))  # nod saves nothing more
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
 
 
 def test_a_leg_without_any_clue_is_repaired_and_no_crash(case, monkeypatch):
@@ -946,7 +964,7 @@ def test_a_leg_without_any_clue_is_repaired_and_no_crash(case, monkeypatch):
         [broken, case],
         lambda c: (nothing_fits_montreal if c == broken else answers)(c),
     )
-    assert (len(sent), server.jobs[99]["status"]) == (2, "done")
+    assert (len(sent), book.jobs[99]["status"]) == (2, "done")
 
 
 def also_both(c):
@@ -985,7 +1003,7 @@ def test_nothing_else_is_let_through_on_the_last_draft(case, monkeypatch, solver
     if solver is also_a_rule:
         drafts = [{**draft, "title": ""} for draft in drafts]
     write(monkeypatch, drafts, solver)
-    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "unfair")
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "unfair")
 
 
 def inexact(c):
@@ -1009,14 +1027,14 @@ def in_turn(*solvers):
 @pytest.mark.parametrize("slip", [inexact, lambda _: None, TimeoutError("300 seconds")])
 def test_the_solvers_own_slip_is_asked_again_and_never_becomes_a_repair(case, monkeypatch, slip):
     sent = write(monkeypatch, [case], in_turn(slip, answers))
-    assert (len(sent), server.jobs[99]["status"]) == (1, "done")
+    assert (len(sent), book.jobs[99]["status"]) == (1, "done")
 
 
 @pytest.mark.parametrize("slip", [inexact, lambda _: None, TimeoutError("300 seconds")])
 def test_a_solver_that_slips_twice_stops_a_case_that_has_no_other_problem(case, monkeypatch, slip):
     sent = write(monkeypatch, [case], in_turn(slip, slip))
-    assert (len(sent), server.jobs[99]["reason"]) == (1, "error")
-    assert server.saved_cases() == []
+    assert (len(sent), book.jobs[99]["reason"]) == (1, "error")
+    assert cases.saved_cases() == []
 
 
 def test_nod_never_hears_of_the_solvers_slips(case, monkeypatch):
@@ -1027,7 +1045,7 @@ def test_nod_never_hears_of_the_solvers_slips(case, monkeypatch):
     sent = write(monkeypatch, [copy.deepcopy(case), case], solver)
     assert "Montreal" in sent[1]
     assert "gave no answer" not in sent[1]
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
 
 
 @pytest.mark.parametrize(
@@ -1042,49 +1060,49 @@ def test_a_sprite_that_does_not_answer_never_ends_a_case(case, monkeypatch, caps
     def run(*_, **__):
         raise error
 
-    monkeypatch.setattr(server, "keep_awake", KEEP_AWAKE)
-    monkeypatch.setattr(server.shutil, "which", lambda _: "/bin/sprite-env")
-    monkeypatch.setattr(server.subprocess, "run", run)
+    monkeypatch.setattr(outside, "keep_awake", KEEP_AWAKE)
+    monkeypatch.setattr(shutil, "which", lambda _: "/bin/sprite-env")
+    monkeypatch.setattr(subprocess, "run", run)
     write(monkeypatch, [case])
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
     assert "keep awake: " in capsys.readouterr().out
 
 
 def test_the_sprite_is_kept_awake_anew_at_every_step(case, monkeypatch):
     calls = []
-    monkeypatch.setattr(server, "keep_awake", lambda *args: calls.append(args[0]))
+    monkeypatch.setattr(outside, "keep_awake", lambda *args: calls.append(args[0]))
     write(monkeypatch, [with_a_copied_word(case), case])
     steps = 7  # research, check, solve, repair, check, solve, paint
     assert calls.count("--for") == steps + 1  # and when it is taken from the queue
 
 
 def test_the_records_show_which_way_a_case_was_repaired_and_what_it_cost(case, monkeypatch):
-    records.begin(server.CASES, 99, ORDER)
+    records.begin(settings.CASES, 99, ORDER)
     small(monkeypatch, "no", "no", json.dumps({"2.1": FAIR}))
-    server.jobs[99]["mood"] = "dry"
+    book.jobs[99]["mood"] = "dry"
     bad = with_a_copied_word(case)
     drafts = iter([bad, copy.deepcopy(bad)])
 
     def nod(*_):
-        if server.jobs[99]["step"] == "repair":
-            records.call(server.CASES, ["99"], ("a-model", 200, 1), {"cost": 0.21})
+        if book.jobs[99]["step"] == "repair":
+            records.call(settings.CASES, ["99"], ("a-model", 200, 1), {"cost": 0.21})
         return next(drafts)
 
-    monkeypatch.setattr(server, "nod_login", dict)
-    monkeypatch.setattr(server, "ask_nod", nod)
-    monkeypatch.setattr(server, "solve", answers)
-    monkeypatch.setattr(server, "paint", lambda *_: None)
-    server.make_case(99, ORDER)
-    said = "\n".join(records.report(server.CASES))
+    monkeypatch.setattr(talk, "nod_login", dict)
+    monkeypatch.setattr(talk, "ask_nod", nod)
+    monkeypatch.setattr(solving, "solve", answers)
+    monkeypatch.setattr(pictures, "paint", lambda *_: None)
+    pipeline.make_case(99, ORDER)
+    said = "\n".join(records.report(settings.CASES))
     assert "repairs: small call refused $0.0024, nod $0.2100, small call $0.0012" in said
 
 
 @pytest.mark.parametrize(
     ("choice", "value"),
-    [(name, value) for name, values in server.CHOICES.items() for value in values],
+    [(name, value) for name, values in menu.CHOICES.items() for value in values],
 )
 def test_every_choice_fills_the_brief(choice, value):
-    brief = server.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD], PLAN)
+    brief = briefing.write_brief("case-1.json", {**ORDER, choice: value}, [GOOD], PLAN)
     assert "{{" not in brief
     assert "Havana" not in brief  # places may come back in another case
     assert GOOD["stolen"] in brief  # stolen objects may not
@@ -1098,7 +1116,7 @@ def test_every_choice_fills_the_brief(choice, value):
 
 def test_nod_hears_who_plays_and_that_it_changes_no_rule():
     order = {**ORDER, "mood": "noir", "players": "family"}
-    brief = server.write_brief("case-1.json", order, [GOOD], PLAN)
+    brief = briefing.write_brief("case-1.json", order, [GOOD], PLAN)
     assert "suitable for children" in brief
     assert "never a fact, a clue or what makes the case fair" in brief
     assert "Nothing else is known about the players" in brief
@@ -1117,7 +1135,7 @@ def test_nod_has_a_line_for_every_moment_in_every_mood():
         "error",
         "credit",
     }
-    assert LINES.keys() == server.MOODS.keys()
+    assert LINES.keys() == menu.MOODS.keys()
     for lines in LINES.values():
         assert lines.keys() == moments
         assert all(lines.values())
@@ -1135,23 +1153,23 @@ def test_nods_line_changes_every_20_seconds_and_repeats_only_after_all_were_used
 
 def test_nods_line_moves_on_by_itself_and_survives_a_restart(monkeypatch):
     now = [1000]
-    monkeypatch.setattr(server.time, "time", lambda: now[0])
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    monkeypatch.setattr(time, "time", lambda: now[0])
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: None)
     case_id = str(uuid.uuid4())
-    server.change(case_id, id=case_id, status="queued", since=now[0], **ORDER)
-    assert server.job_of(case_id)["says"] in LINES[ORDER["mood"]]["queued"]
-    server.writing.case = case_id
-    server.at("research")
-    first = server.job_of(case_id)["says"]
+    book.change(case_id, id=case_id, status="queued", since=now[0], **ORDER)
+    assert book.job_of(case_id)["says"] in LINES[ORDER["mood"]]["queued"]
+    journal.writing.case = case_id
+    progress.at("research")
+    first = book.job_of(case_id)["says"]
     assert first in LINES[ORDER["mood"]]["research"]
     now[0] += HOLD
-    second = server.job_of(case_id)["says"]
+    second = book.job_of(case_id)["says"]
     assert second != first
     restart(monkeypatch)
-    assert server.job_of(case_id)["says"] == second
-    server.writing.case = case_id
-    server.fail("unfair")
-    assert server.job_of(case_id)["says"] in LINES[ORDER["mood"]]["unfair"]
+    assert book.job_of(case_id)["says"] == second
+    journal.writing.case = case_id
+    progress.fail("unfair")
+    assert book.job_of(case_id)["says"] in LINES[ORDER["mood"]]["unfair"]
 
 
 # ---------- The web ----------
@@ -1159,7 +1177,7 @@ def test_nods_line_moves_on_by_itself_and_survives_a_restart(monkeypatch):
 
 @pytest.fixture
 def ask():
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), old_server.Handler)
     threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
 
     def send(path, body=None, headers=None, method=None):
@@ -1230,7 +1248,7 @@ def test_private_paths(ask, path):
 
 @pytest.mark.parametrize("path", ["/", "/story", "/mysteries", "/lisbon", "/?case=lisbon"])
 def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch, path):
-    monkeypatch.setattr(server, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
+    monkeypatch.setattr(settings, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
     scripts = re.findall(r'<script src="([^"]*)"', ask(path)[1].decode())
     assert scripts
     for script in scripts:
@@ -1251,7 +1269,7 @@ def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(as
 
 
 def test_the_error_page_names_the_version_of_its_script(ask, monkeypatch):
-    monkeypatch.setattr(server, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
+    monkeypatch.setattr(settings, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
     status, body, _ = ask("/lisbn", headers={"Accept": "text/html"})
     assert status == 404
     assert '<script src="/error.js?v=d18c938"' in body.decode()
@@ -1259,7 +1277,7 @@ def test_the_error_page_names_the_version_of_its_script(ask, monkeypatch):
 
 def test_an_old_link_has_the_same_preview_as_the_new_one(ask, case):
     case_id = str(uuid.uuid4())
-    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
+    (settings.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
     for name in ("lisbon", case_id):
         new = ask("/" + name)[1]
         assert new != ask("/")[1]
@@ -1275,9 +1293,9 @@ def test_a_shared_case_shows_itself_in_the_preview(ask, case):
     case |= {"id": case_id, "title": 'The "Quiet" <b>Clock</b>', "order": {"who": "link"}}
     case["cities"][0]["id"] = "kochi"  # it has a picture
     for name in (case_id, hidden, f"draft-{gone}"):
-        (server.CASES / f"{name}.json").write_text(json.dumps(case))
-    (server.CASES / "jobs.json").write_text("{}")
-    hide.mark(server.CASES, hidden, True)
+        (settings.CASES / f"{name}.json").write_text(json.dumps(case))
+    (settings.CASES / "jobs.json").write_text("{}")
+    hide.mark(settings.CASES, hidden, True)
 
     seen = ask("/" + case_id)[1].decode()
     assert (
@@ -1294,13 +1312,13 @@ def test_a_shared_case_shows_itself_in_the_preview(ask, case):
     assert seen[seen.index("<link") :] == page[page.index("<link") :]  # only the preview differs
 
     case["cities"][0]["id"] = "nowhere"
-    (server.CASES / f"{case_id}.json").write_text(json.dumps(case))
+    (settings.CASES / f"{case_id}.json").write_text(json.dumps(case))
     seen = ask("/" + case_id)[1].decode()
     assert "Clock" in seen
     assert "/assets/share.jpg" in seen
 
     assert "The Case of the Silent Nightingale" in ask("/lisbon")[1].decode()
-    (server.CASES / f"{case_id}.json").write_text("{damaged")
+    (settings.CASES / f"{case_id}.json").write_text("{damaged")
     assert ask("/" + case_id)[1].decode() == page
     for path in ("jobs", hidden, gone, f"draft-{gone}", "1" * 300):
         assert ask("/" + path)[:2] == ask("/nowhere")[:2]  # nobody learns that a case existed
@@ -1326,7 +1344,7 @@ def test_whats_new_has_its_own_title_and_description(ask):
 def test_the_sitemap_names_every_page(ask):
     status, body, headers = ask("/sitemap.txt")
     assert (status, headers["Content-Type"]) == (200, "text/plain; charset=utf-8")
-    assert sorted(body.decode().split()) == sorted(server.SITE + page for page in server.PAGES)
+    assert sorted(body.decode().split()) == sorted(pages.SITE + page for page in pages.PAGES)
     assert b"\nSitemap: https://onthefly.cc/sitemap.txt\n" in ask("/robots.txt")[1]
 
 
@@ -1335,7 +1353,7 @@ BROWSER = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
 
 def put_case(case, **more):
     case_id = str(uuid.uuid4())
-    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id, **more}))
+    (settings.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id, **more}))
     return case_id
 
 
@@ -1353,9 +1371,9 @@ def test_a_browser_at_a_wrong_address_gets_a_page_that_leads_back(ask, path):
 
 
 def test_a_failure_shows_a_page_without_details(ask, monkeypatch, capsys):
-    monkeypatch.setattr(server, "hidden", lambda _: 1 / 0)
+    monkeypatch.setattr(cases, "hidden", lambda _: 1 / 0)
     path = f"/{uuid.uuid4()}"
-    (server.CASES / f"{path[1:]}.json").write_text("{}")
+    (settings.CASES / f"{path[1:]}.json").write_text("{}")
     status, body, _ = ask(path, headers=BROWSER)
     assert (status, "ZeroDivision" in body.decode()) == (500, False)
     assert '<a class="cta" href="">Try again</a>' in body.decode()
@@ -1364,7 +1382,7 @@ def test_a_failure_shows_a_page_without_details(ask, monkeypatch, capsys):
 
 
 def test_an_error_without_its_page_is_still_an_answer(ask, monkeypatch, tmp_path):
-    monkeypatch.setattr(server, "HERE", tmp_path)
+    monkeypatch.setattr(settings, "HERE", tmp_path)
     status, body, _ = ask("/nowhere", headers=BROWSER)
     assert (status, json.loads(body)) == (404, {"error": "Not found"})
 
@@ -1387,7 +1405,7 @@ def test_everything_else_gets_its_errors_as_json(ask, path, method, headers):
 
 def test_hidden_and_unknown_cases_look_the_same(ask, case):
     shown, gone = put_case(case), put_case(case)
-    hide.mark(server.CASES, gone, True)
+    hide.mark(settings.CASES, gone, True)
     assert ask("/" + shown)[0] == 200
 
     def seen(case_id):
@@ -1484,7 +1502,7 @@ def test_bots_find_their_rules(ask):
 @pytest.mark.parametrize("path", ["/", "/game.js", "/api/cases", "/api/case/{id}"])
 def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
     case_id = str(uuid.uuid4())
-    (server.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
+    (settings.CASES / f"{case_id}.json").write_text(json.dumps({**case, "id": case_id}))
     path = path.format(id=case_id)
     _, plain, headers = ask(path)
     assert (headers["Content-Encoding"], headers["Vary"]) == (None, "Accept-Encoding")
@@ -1502,7 +1520,7 @@ def test_pictures_are_not_compressed_again(ask):
 
 
 def test_a_card_without_a_small_picture_shows_the_full_one(ask, monkeypatch, tmp_path):
-    monkeypatch.setattr(server, "HERE", tmp_path)
+    monkeypatch.setattr(settings, "HERE", tmp_path)
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets/city-hobart.jpg").write_bytes(b"full")
     assert ask("/assets/card-hobart.jpg")[:2] == (200, b"full")
@@ -1519,7 +1537,7 @@ def test_an_empty_reply_stays_empty_for_browsers_that_ask_for_gzip(ask):
 def test_the_painter_is_told_which_place_it_is(case, monkeypatch):
     ran = []
     monkeypatch.setattr(
-        server.subprocess,
+        subprocess,
         "run",
         lambda args, **_: ran.append(args) or subprocess.CompletedProcess(args, 0),
     )
@@ -1527,7 +1545,7 @@ def test_the_painter_is_told_which_place_it_is(case, monkeypatch):
         id="oberbaum", name="Oberbaum Bridge", country="Berlin", scene="Two towers."
     )
     case["cities"][1].pop("scene", None)
-    server.paint(case, {})
+    pictures.paint(case, {})
     scenes = ran[0][2:]
     assert scenes[0] == "city-oberbaum=Oberbaum Bridge, Berlin. Two towers."
     assert len(scenes) == len(case["cities"])
@@ -1540,7 +1558,7 @@ def test_an_older_picture_gets_a_card_and_a_failed_card_loses_nothing(tmp_path, 
     """ffmpeg is a stand-in, and the picture exists already, so nothing is paid for."""
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets/city-lima.jpg").write_bytes(b"full")
-    shutil.copy(server.HERE / "make_art.py", tmp_path)
+    shutil.copy(settings.HERE / "make_art.py", tmp_path)
     ffmpeg = tmp_path / "ffmpeg"
     ffmpeg.write_text(
         '#!/bin/sh\nfor last; do :; done\necho small > "$last"\n'
@@ -1561,37 +1579,37 @@ def test_an_older_picture_gets_a_card_and_a_failed_card_loses_nothing(tmp_path, 
 
 
 def test_every_case_in_the_repo_has_a_small_card_picture():
-    files = [server.HERE / "case.js", server.HERE / "case-2.js"]
-    for file in [*files, *(server.HERE / "cases").glob("*.json")]:
-        card = server.HERE / f"assets/card-{check_case.load(file)['cities'][0]['id']}.jpg"
+    files = [settings.HERE / "case.js", settings.HERE / "case-2.js"]
+    for file in [*files, *(settings.HERE / "cases").glob("*.json")]:
+        card = settings.HERE / f"assets/card-{check_case.load(file)['cities'][0]['id']}.jpg"
         assert card.stat().st_size < 80_000
 
 
 @pytest.mark.parametrize("who", ["public", "link"])
 def test_a_hidden_case_is_gone_until_it_is_shown_again(ask, case, who):
     case_id = str(uuid.uuid4())
-    file = server.CASES / f"{case_id}.json"
+    file = settings.CASES / f"{case_id}.json"
     file.write_text(json.dumps({**case, "id": case_id, "made": 1, "order": {**ORDER, "who": who}}))
-    old = server.CASES / "1798369919698.json"  # the first cases have a number as id
+    old = settings.CASES / "1798369919698.json"  # the first cases have a number as id
     old.write_text(json.dumps({**case, "id": 1798369919698}))
 
     def seen():
         listed = {str(c["id"]) for c in json.loads(ask("/api/cases")[1])}
         return listed, ask(f"/api/case/{case_id}")[0], ask(f"/api/job/{case_id}")[0]
 
-    server.jobs[case_id] = {"id": case_id, "status": "done", "title": case["title"], **ORDER}
+    book.jobs[case_id] = {"id": case_id, "status": "done", "title": case["title"], **ORDER}
     everything = ({old.stem, case_id} if who == "public" else {old.stem}, 200, 200)
     assert seen() == everything
-    assert not (server.CASES / "cases.db").exists()  # looking must not create it
+    assert not (settings.CASES / "cases.db").exists()  # looking must not create it
 
     for one in (case_id, old.stem, case_id):  # hiding twice is fine
-        hide.main([one], server.CASES)
+        hide.main([one], settings.CASES)
     assert seen() == (set(), 404, 404)
     assert file.is_file()
-    assert len(server.saved_cases()) == 2  # nod still sees them, so they are not written again
+    assert len(cases.saved_cases()) == 2  # nod still sees them, so they are not written again
 
     for one in (case_id, old.stem):
-        hide.main(["--show", one], server.CASES)
+        hide.main(["--show", one], settings.CASES)
     assert seen() == everything
 
 
@@ -1599,7 +1617,7 @@ def saved(case, name="", **more):
     """A private case as the server saves one."""
     case_id = str(uuid.uuid4())
     c = {**case, "id": case_id, "made": 1, "order": {**ORDER, "who": "link"}, **more}
-    file = server.CASES / f"{name}{case_id}.json"
+    file = settings.CASES / f"{name}{case_id}.json"
     file.write_text(json.dumps(c, ensure_ascii=False))
     return case_id, file
 
@@ -1614,13 +1632,13 @@ def test_a_private_case_is_listed_once_published_and_no_longer_after_undo(ask, c
 
     assert listed() == []
     for _ in range(2):  # twice is fine
-        publish.main([case_id], server.CASES)
+        publish.main([case_id], settings.CASES)
         assert listed() == [case_id]
     assert json.loads(file.read_text()) == {**before, "order": {**ORDER, "who": "public"}}
-    publish.main(["--undo", case_id], server.CASES)
+    publish.main(["--undo", case_id], settings.CASES)
     assert listed() == []
     assert json.loads(file.read_text()) == before
-    assert [f.name for f in server.CASES.iterdir()] == [file.name]  # nothing left behind
+    assert [f.name for f in settings.CASES.iterdir()] == [file.name]  # nothing left behind
 
 
 def test_the_order_of_plays_names_only_public_cases_and_no_numbers(ask, case):
@@ -1631,34 +1649,34 @@ def test_the_order_of_plays_names_only_public_cases_and_no_numbers(ask, case):
 
     def start(case_id, times):
         for _ in range(times):
-            records.play(server.CASES, case_id, "started")
+            records.play(settings.CASES, case_id, "started")
 
     assert order() == []
-    assert not (server.CASES / "attempts.db").exists()  # looking must not create it
+    assert not (settings.CASES / "attempts.db").exists()  # looking must not create it
 
     public = {**ORDER, "who": "public"}
     old, new, hidden, unplayed = (saved(case, made=at, order=public)[0] for at in (1, 2, 3, 4))
     private, gone = saved(case)[0], str(uuid.uuid4())
-    hide.main([hidden], server.CASES)
+    hide.main([hidden], settings.CASES)
     for case_id, times in ((private, 9), (hidden, 8), (gone, 7)):
         start(case_id, times)
     assert order() == []
     for case_id, times in ((old, 2), (new, 2), ("london", 2), ("lisbon", 3)):
         start(case_id, times)
-    records.play(server.CASES, unplayed, "opened")  # looking at a case is no play
+    records.play(settings.CASES, unplayed, "opened")  # looking at a case is no play
     assert order() == ["lisbon", new, old, "london"]  # as many plays: the newest first
 
-    (server.CASES / "attempts.db").write_bytes(b"damaged" * 1000)
+    (settings.CASES / "attempts.db").write_bytes(b"damaged" * 1000)
     assert order() == []
 
 
 def test_what_cannot_be_published_stays_as_it_was(case):
     draft, _ = saved(case, "draft-")
     hidden, _ = saved(case)
-    hide.main([hidden], server.CASES)
-    old = server.CASES / "1798369919698.json"
+    hide.main([hidden], settings.CASES)
+    old = settings.CASES / "1798369919698.json"
     old.write_text(json.dumps({**case, "id": 1798369919698}))
-    before = {f: f.read_bytes() for f in server.CASES.glob("*.json")}
+    before = {f: f.read_bytes() for f in settings.CASES.glob("*.json")}
     for args, why in (
         ([], "No such case"),
         (["nope"], "No such case"),
@@ -1669,8 +1687,8 @@ def test_what_cannot_be_published_stays_as_it_was(case):
         ([old.stem], "always public"),
     ):
         with pytest.raises(SystemExit, match=why):
-            publish.main(args, server.CASES)
-    assert {f: f.read_bytes() for f in server.CASES.glob("*.json")} == before
+            publish.main(args, settings.CASES)
+    assert {f: f.read_bytes() for f in settings.CASES.glob("*.json")} == before
 
 
 def test_a_failed_save_leaves_the_case_whole(case, monkeypatch):
@@ -1678,23 +1696,23 @@ def test_a_failed_save_leaves_the_case_whole(case, monkeypatch):
     before = file.read_bytes()
     monkeypatch.setattr(Path, "replace", lambda *_: (_ for _ in ()).throw(OSError("full")))
     with pytest.raises(OSError, match="full"):
-        publish.main([case_id], server.CASES)
+        publish.main([case_id], settings.CASES)
     assert file.read_bytes() == before
 
 
 @pytest.mark.parametrize("args", [["nope"], ["--hide", "1"], ["--show"], ["1", "1"]])
 def test_a_mistyped_hide_command_changes_nothing(case, args):
-    (server.CASES / "1.json").write_text(json.dumps({**case, "id": 1}))
+    (settings.CASES / "1.json").write_text(json.dumps({**case, "id": 1}))
     with pytest.raises(SystemExit):
-        hide.main(args, server.CASES)
-    assert hide.hidden(server.CASES) == set()
+        hide.main(args, settings.CASES)
+    assert hide.hidden(settings.CASES) == set()
 
 
 def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, case):
     ids = {who: str(uuid.uuid4()) for who in ("public", "link", "deleted")}
     for who, one in ids.items():
         c = {**case, "id": one, "title": f"The {who} case", "order": {**ORDER, "who": who}}
-        (server.CASES / f"{one}.json").write_text(json.dumps(c))
+        (settings.CASES / f"{one}.json").write_text(json.dumps(c))
 
     def play(one, what):
         assert ask("/api/play", {"case": one, "what": what}, {"X-New-Case": "1"})[:2] == (204, b"")
@@ -1704,14 +1722,14 @@ def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, 
     for one in (ids["link"], ids["deleted"], "lisbon"):
         play(one, "started")
     play(ids["link"], "timeout")
-    (server.CASES / f"{ids['deleted']}.json").unlink()
+    (settings.CASES / f"{ids['deleted']}.json").unlink()
 
-    with records.opened(server.CASES) as db:
+    with records.opened(settings.CASES) as db:
         rows = db.execute("SELECT * FROM plays").fetchall()
         day = db.execute("SELECT DATE('now')").fetchone()[0]
     assert (ids["public"], day, "started", 2) in rows
     assert len(rows) == len(records.PLAYS) + 4
-    said = "\n".join(records.report(server.CASES))
+    said = "\n".join(records.report(settings.CASES))
     words, *lines = said.splitlines()[-4:]
     public, private, lisbon = (
         next(line for line in lines if line.endswith(name))
@@ -1730,15 +1748,15 @@ def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, 
 
 
 def test_the_two_built_in_cases_have_the_names_the_report_gives_them():
-    built_in = [check_case.load(server.HERE / file) for file in ("case.js", "case-2.js")]
+    built_in = [check_case.load(settings.HERE / file) for file in ("case.js", "case-2.js")]
     assert {c["cities"][0]["id"]: c["title"] for c in built_in} == records.BUILT_IN
 
 
 def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
     case_id, gone = str(uuid.uuid4()), str(uuid.uuid4())
     for one in (case_id, gone, f"draft-{case_id}"):
-        (server.CASES / f"{one}.json").write_text(json.dumps({**case, "id": one}))
-    hide.main([gone], server.CASES)
+        (settings.CASES / f"{one}.json").write_text(json.dumps({**case, "id": one}))
+    hide.main([gone], settings.CASES)
     good = {"case": case_id, "what": "won"}
     assert ask("/api/play", good)[0] == 403
     assert ask("/api/play", {**good, "what": "opened"})[0] == 403
@@ -1759,16 +1777,16 @@ def test_only_the_game_can_count_and_only_real_cases_and_words(ask, case):
         b"x" * 2000,
     ):
         assert ask("/api/play", bad, {"X-New-Case": "1"})[0] == 400
-    assert not (server.CASES / "attempts.db").exists()
+    assert not (settings.CASES / "attempts.db").exists()
 
 
 def moments(sql="SELECT * FROM moments"):
-    with records.opened(server.CASES) as db:
+    with records.opened(settings.CASES) as db:
         return db.execute(sql).fetchall()
 
 
 def test_an_opening_and_a_start_save_the_minute_and_nothing_about_who(ask):
-    with sqlite3.connect(server.CASES / "attempts.db") as db:  # from before there were times
+    with sqlite3.connect(settings.CASES / "attempts.db") as db:  # from before there were times
         db.execute(
             "CREATE TABLE plays (case_id TEXT, day TEXT, what TEXT, times INTEGER, PRIMARY KEY (case_id, day, what))"
         )
@@ -1805,7 +1823,7 @@ def test_a_burst_of_openings_cannot_fill_the_disk(ask, monkeypatch):
 
 
 def test_a_broken_record_does_not_stop_a_play(ask):
-    (server.CASES / "attempts.db").write_text("not a database" * 100)
+    (settings.CASES / "attempts.db").write_text("not a database" * 100)
     sent = {"case": "london", "what": "started"}
     assert ask("/api/play", sent, {"X-New-Case": "1"})[0] == 204
 
@@ -1819,7 +1837,7 @@ START = {"X-New-Case": "1"}
 
 def test_starting_a_case(ask, monkeypatch):
     started = []
-    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: started.append(args))
     assert ask("/api/new", ORDER)[0] == 403  # another website cannot send the header
     for bad in (b"", b"{", b"[]", b"null", b'"x"', b"x" * 2000):
         assert ask("/api/new", bad, START)[0] == 400
@@ -1839,15 +1857,15 @@ def test_starting_a_case(ask, monkeypatch):
     assert status == 202
     assert json.loads(body)["status"] == "queued"
     assert "extra" not in json.loads(body)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert started == [(json.loads(body)["id"], ORDER)]
 
 
 def test_an_order_from_a_page_without_who_is_playing_counts_as_no_choice(ask, monkeypatch):
     started = []
-    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: started.append(args))
     status, body, _ = ask("/api/new", OLD_ORDER, START)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert status == 202
     assert started == [(json.loads(body)["id"], ORDER)]
 
@@ -1855,18 +1873,18 @@ def test_an_order_from_a_page_without_who_is_playing_counts_as_no_choice(ask, mo
 @pytest.mark.parametrize("status", ["queued", "running", "failed"])
 def test_a_saved_order_from_before_who_is_playing_goes_on(monkeypatch, status):
     started = []
-    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: started.append(args))
     case_id = str(uuid.uuid4())
     job = {"id": case_id, "status": status, "says": "", **OLD_ORDER}
-    (server.CASES / "queue").write_text(json.dumps({case_id: job}))
+    (settings.CASES / "queue").write_text(json.dumps({case_id: job}))
     restart(monkeypatch)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert started == ([] if status == "failed" else [(case_id, ORDER)])
-    assert server.job_of(case_id)["players"] == "any"  # "Try again" sends it back
+    assert book.job_of(case_id)["players"] == "any"  # "Try again" sends it back
 
 
 def test_the_records_keep_who_plays_also_beside_older_orders():
-    with sqlite3.connect(server.CASES / "attempts.db") as db:  # as it is on the server today
+    with sqlite3.connect(settings.CASES / "attempts.db") as db:  # as it is on the server today
         db.execute(
             "CREATE TABLE attempts (id TEXT PRIMARY KEY, started TEXT DEFAULT CURRENT_TIMESTAMP, "
             "ended TEXT, result TEXT, place TEXT, loot TEXT, subject TEXT, mood TEXT, who TEXT)"
@@ -1874,21 +1892,21 @@ def test_the_records_keep_who_plays_also_beside_older_orders():
         db.execute(
             "INSERT INTO attempts (id, place, subject, mood) VALUES ('old', 'berlin', 'any', 'dry')"
         )
-    records.begin(server.CASES, "new", {**ORDER, "players": "family"})
-    with records.opened(server.CASES) as db:
+    records.begin(settings.CASES, "new", {**ORDER, "players": "family"})
+    with records.opened(settings.CASES) as db:
         rows = db.execute("SELECT id, place, players FROM attempts").fetchall()
     assert rows == [("old", "berlin", None), ("new", "world", "family")]
-    assert "2 attempts" in "\n".join(records.report(server.CASES))
+    assert "2 attempts" in "\n".join(records.report(settings.CASES))
 
 
 def test_every_order_is_private_even_when_it_asks_to_be_public(ask, case, monkeypatch):
-    monkeypatch.setattr(server, "nod_login", dict)
-    monkeypatch.setattr(server, "ask_nod", lambda *_: case)
-    monkeypatch.setattr(server, "solve", answers)
-    monkeypatch.setattr(server, "paint", lambda *_: None)
+    monkeypatch.setattr(talk, "nod_login", dict)
+    monkeypatch.setattr(talk, "ask_nod", lambda *_: case)
+    monkeypatch.setattr(solving, "solve", answers)
+    monkeypatch.setattr(pictures, "paint", lambda *_: None)
     case_id = json.loads(ask("/api/new", {**ORDER, "who": "public"}, START)[1])["id"]
     deadline = time.time() + 10
-    while server.jobs[case_id]["status"] != "done" and time.time() < deadline:
+    while book.jobs[case_id]["status"] != "done" and time.time() < deadline:
         time.sleep(0.02)
     assert json.loads(ask(f"/api/job/{case_id}")[1])["title"] == case["title"]
 
@@ -1901,42 +1919,42 @@ def test_every_order_is_private_even_when_it_asks_to_be_public(ask, case, monkey
         assert secret not in listed
     for guess in (str(uuid.uuid4()), "../case", f"{case_id}.json", "1798369295620"):
         assert ask(f"/api/case/{guess}")[0] == 404
-    server.jobs.clear()  # the queue file forgets old cases, but not the person who ordered one
+    book.jobs.clear()  # the queue file forgets old cases, but not the person who ordered one
     old = json.loads(ask(f"/api/job/{case_id}")[1])
     assert (old["status"], old["title"]) == ("done", case["title"])
-    server.jobs[case_id] = {"id": case_id, "status": "done"}
-    (server.CASES / f"{case_id}.json").unlink()  # deleted by hand
+    book.jobs[case_id] = {"id": case_id, "status": "done"}
+    (settings.CASES / f"{case_id}.json").unlink()  # deleted by hand
     assert ask(f"/api/job/{case_id}")[0] == 404
 
 
 @pytest.mark.parametrize("status", ["queued", "running"])
 def test_a_public_order_from_an_older_version_is_finished_as_a_private_one(monkeypatch, status):
     started = []
-    monkeypatch.setattr(server, "make_case", lambda *args: started.append(args))
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: started.append(args))
     case_id = str(uuid.uuid4())
     job = {"id": case_id, "status": status, "says": "", **ORDER, "who": "public"}
-    (server.CASES / "queue").write_text(json.dumps({case_id: job}))
+    (settings.CASES / "queue").write_text(json.dumps({case_id: job}))
     restart(monkeypatch)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert started == [(case_id, {**ORDER, "who": "link"})]
 
 
 def test_a_restart_does_not_undo_a_publish(case):
     case_id, file = saved(case)
-    publish.main([case_id], server.CASES)
+    publish.main([case_id], settings.CASES)
     published = file.read_bytes()
-    server.make_case(case_id, server.order_of(ORDER))
-    assert server.jobs[case_id]["status"] == "done"
+    pipeline.make_case(case_id, menu.order_of(ORDER))
+    assert book.jobs[case_id]["status"] == "done"
     assert file.read_bytes() == published
 
 
 def test_a_draft_that_passed_is_finished_after_a_restart(case, monkeypatch):
-    monkeypatch.setattr(server, "paint", lambda *_: None)
+    monkeypatch.setattr(pictures, "paint", lambda *_: None)
     case_id, draft = saved(case, "draft-")
-    server.make_case(case_id, server.order_of(ORDER))
-    (done,) = server.saved_cases()
+    pipeline.make_case(case_id, menu.order_of(ORDER))
+    (done,) = cases.saved_cases()
     assert done["id"] == case_id
-    assert not server.listed(done)
+    assert not cases.listed(done)
     assert not draft.exists()
 
 
@@ -1962,7 +1980,7 @@ ITEM = {
 )
 def test_the_person_who_ordered_hears_only_what_nod_does_and_thinks(tool, doing):
     item = {**ITEM, "tool": tool}
-    assert list(server.overheard(item)) == [
+    assert list(live_view.overheard(item)) == [
         ("doing", doing),
         ("thinking", "I'm stuck on the Porto leg"),
     ]
@@ -1972,7 +1990,7 @@ def test_nods_words_never_hold_the_key_to_another_case():
     other = str(uuid.uuid4())
     step = f"I see case-{other}.json and {other[:-1].upper()} next to mine"
     for tool in (f"Reading case-{other}.json", f"Reading {other}.example.com"):
-        said = list(server.overheard({**ITEM, "tool": tool, "step": step}))
+        said = list(live_view.overheard({**ITEM, "tool": tool, "step": step}))
         assert said == [
             ("doing", "Using its tools"),
             ("thinking", "I see a case file and a case file next to mine"),
@@ -1981,7 +1999,7 @@ def test_nods_words_never_hold_the_key_to_another_case():
 
 def test_nods_events_are_followed_for_this_case_only(monkeypatch):
     monkeypatch.undo()  # the real follow_nod, with a fake connection
-    monkeypatch.setattr(server, "told", {})
+    monkeypatch.setattr(live_view, "told", {})
     finished = threading.Event()
     old = {**ITEM, "title": "Write case-other.json", "step": "Something else"}
 
@@ -1991,10 +2009,10 @@ def test_nods_events_are_followed_for_this_case_only(monkeypatch):
 
     lines = [{"type": "refresh"}, {"type": "activity", "items": [old, ITEM, ITEM]}]
     events = Events([b": keepalive", *(b"data: " + json.dumps(line).encode() for line in lines)])
-    monkeypatch.setattr(server.urllib.request, "urlopen", lambda *_, **__: events)
-    server.follow_nod({}, "secret", finished)
-    assert list(server.told) == ["secret"]
-    assert server.told["secret"] == [
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_, **__: events)
+    live_view.follow_nod({}, "secret", finished)
+    assert list(live_view.told) == ["secret"]
+    assert live_view.told["secret"] == [
         {"doing": "Reading en.wikipedia.org"},
         {"thinking": "I'm stuck on the Porto leg"},
     ]
@@ -2003,17 +2021,17 @@ def test_nods_events_are_followed_for_this_case_only(monkeypatch):
 def test_the_timeline_shows_where_the_time_went(case):
     ids = [str(uuid.uuid4()) for _ in range(2)]
     for case_id in ids:
-        records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
-    server.writing.case = ids[0]
-    server.at("research")
-    server.tell(ids[0], "doing", "Searching the web")
-    server.tell(
+        records.begin(settings.CASES, case_id, {**ORDER, "who": "link"})
+    journal.writing.case = ids[0]
+    progress.at("research")
+    live_view.tell(ids[0], "doing", "Searching the web")
+    live_view.tell(
         ids[0], "doing", "Searching the web"
     )  # nod repeats itself, and only a change counts
-    server.tell(ids[0], "doing", "Reading en.wikipedia.org")
-    server.tell(ids[0], "thinking", "The thief is Mara")
-    server.at("check")
-    with records.opened(server.CASES) as db:
+    live_view.tell(ids[0], "doing", "Reading en.wikipedia.org")
+    live_view.tell(ids[0], "thinking", "The thief is Mara")
+    progress.at("check")
+    with records.opened(settings.CASES) as db:
         saved = db.execute("SELECT kind, what FROM steps ORDER BY rowid").fetchall()
         db.execute("UPDATE steps SET at = DATETIME(at, '-5 minutes') WHERE what = 'research'")
     assert saved == [
@@ -2023,9 +2041,9 @@ def test_the_timeline_shows_where_the_time_went(case):
         ("stage", "check"),
         ("doing", "Pen down while its case is tested"),
     ]
-    (server.CASES / f"{ids[0]}.json").write_text(json.dumps(case))
-    records.end(server.CASES, ids[0], "done")
-    said = "\n".join(records.report(server.CASES))
+    (settings.CASES / f"{ids[0]}.json").write_text(json.dumps(case))
+    records.end(settings.CASES, ids[0], "done")
+    said = "\n".join(records.report(settings.CASES))
     label = f"{case['cities'][0]['id']}-{ids[0][:8]}"
     assert f"{label}  research 5.0, check 0.0  (1 searches, 1 pages)" in said
     assert "not finished" not in said.split("Where the time went")[1]
@@ -2036,29 +2054,29 @@ def test_the_timeline_shows_where_the_time_went(case):
 def test_the_timeline_forgets_old_attempts_and_never_stops_a_case(monkeypatch):
     monkeypatch.setattr(records, "KEEP", 1)
     for case_id in ("old", "new"):
-        records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
-        records.step(server.CASES, case_id, "stage", "research")
-    records.begin(server.CASES, "newest", {**ORDER, "who": "link"})
-    with records.opened(server.CASES) as db:
+        records.begin(settings.CASES, case_id, {**ORDER, "who": "link"})
+        records.step(settings.CASES, case_id, "stage", "research")
+    records.begin(settings.CASES, "newest", {**ORDER, "who": "link"})
+    with records.opened(settings.CASES) as db:
         assert db.execute("SELECT * FROM steps").fetchall() == []
-    monkeypatch.setattr(server, "CASES", server.CASES / "missing")
-    server.tell("newest", "doing", "Thinking")
-    assert server.told["newest"] == [{"doing": "Thinking"}]
+    monkeypatch.setattr(settings, "CASES", settings.CASES / "missing")
+    live_view.tell("newest", "doing", "Thinking")
+    assert live_view.told["newest"] == [{"doing": "Thinking"}]
 
 
 def test_live_lines_are_streamed_from_the_first_and_end_with_the_case(ask):
     case_id = str(uuid.uuid4())
     live = f"/api/live/{case_id}"
     assert ask(live)[0] == 204  # nobody ordered it
-    server.change(case_id, status="running", **ORDER)
-    server.tell(99, "doing", "Reading for another case")
-    server.tell(case_id, "doing", "Thinking")
+    book.change(case_id, status="running", **ORDER)
+    live_view.tell(99, "doing", "Reading for another case")
+    live_view.tell(case_id, "doing", "Thinking")
     got = []
     viewer = threading.Thread(target=lambda: got.append(ask(live)))
     viewer.start()
     time.sleep(0.2)
-    server.change(case_id, status="done")
-    server.tell(case_id, "thinking", "Nearly there")
+    book.change(case_id, status="done")
+    live_view.tell(case_id, "thinking", "Nearly there")
     viewer.join(5)
     status, body, headers = got[0]
     assert (status, headers["Content-Type"]) == (200, "text/event-stream")
@@ -2067,8 +2085,8 @@ def test_live_lines_are_streamed_from_the_first_and_end_with_the_case(ask):
 
 def test_cases_are_listed_oldest_first_with_old_and_new_ids(ask):
     for c in ({"id": "b", "made": 30}, {"id": 10}, {"id": "a", "made": 20}):
-        (server.CASES / f"{c['id']}.json").write_text(json.dumps(c))
-    (server.CASES / "draft-c.json").write_text("half a ca")
+        (settings.CASES / f"{c['id']}.json").write_text(json.dumps(c))
+    (settings.CASES / "draft-c.json").write_text("half a ca")
     assert [c["id"] for c in json.loads(ask("/api/cases")[1])] == [10, "a", "b"]
 
 
@@ -2082,7 +2100,7 @@ def balance(monkeypatch, left, key_limit):
             return {"data": {"total_credits": 250, "total_usage": 250 - left}}, {}
         return {"data": {"limit_remaining": key_limit}}, {}
 
-    monkeypatch.setattr(server, "call", reply)
+    monkeypatch.setattr(outside, "call", reply)
     return asked
 
 
@@ -2091,7 +2109,7 @@ def balance(monkeypatch, left, key_limit):
     [(0.49, 45, True), (20, 0.49, True), (0.51, 45, False), (20, None, False)],
 )
 def test_no_case_starts_without_credit(ask, monkeypatch, left, key_limit, out):
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: None)
     asked = balance(monkeypatch, left, key_limit)
     assert json.loads(ask("/api/credit")[1]) == {"outOfCredit": out}
     status, body, _ = ask("/api/new", ORDER, START)
@@ -2101,19 +2119,19 @@ def test_no_case_starts_without_credit(ask, monkeypatch, left, key_limit, out):
 
 def test_an_order_waits_for_a_credit_check_that_is_still_running(monkeypatch):
     asked = balance(monkeypatch, 0.22, 45)
-    reply, asking = server.call, threading.Event()
+    reply, asking = outside.call, threading.Event()
 
     def slow(url, **more):
         asking.set()
         time.sleep(0.2)
         return reply(url, **more)
 
-    monkeypatch.setattr(server, "call", slow)
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
-    visitor = threading.Thread(target=server.out_of_credit)
+    monkeypatch.setattr(outside, "call", slow)
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: None)
+    visitor = threading.Thread(target=ai.out_of_credit)
     visitor.start()
     assert asking.wait(5)
-    assert server.start_case(ORDER)[0] == 503
+    assert desk.start_case(ORDER)[0] == 503
     visitor.join()
     assert len(asked) == 2  # both used the same answer
 
@@ -2126,34 +2144,34 @@ def test_the_front_page_never_waits_for_openrouter(ask, monkeypatch):
 
 def test_a_top_up_reopens_orders_and_an_unreadable_balance_never_closes_them(monkeypatch):
     balance(monkeypatch, 0.22, 45)
-    assert server.out_of_credit()
+    assert ai.out_of_credit()
     balance(monkeypatch, 20, 45)
-    assert server.out_of_credit()  # still the answer from a moment ago
-    assert not server.out_of_credit(max_age=0)
+    assert ai.out_of_credit()  # still the answer from a moment ago
+    assert not ai.out_of_credit(max_age=0)
     balance(monkeypatch, 0.22, 45)
-    assert server.out_of_credit(max_age=0)
-    monkeypatch.setattr(server, "call", lambda *_, **__: ({"error": "no"}, {}))
-    assert not server.out_of_credit(max_age=0)
+    assert ai.out_of_credit(max_age=0)
+    monkeypatch.setattr(outside, "call", lambda *_, **__: ({"error": "no"}, {}))
+    assert not ai.out_of_credit(max_age=0)
 
 
 def test_a_case_that_fails_for_lack_of_credit_says_so(monkeypatch):
     balance(monkeypatch, 20, 45)
-    assert not server.out_of_credit()  # there was enough when the case started
+    assert not ai.out_of_credit()  # there was enough when the case started
     balance(monkeypatch, 0.22, 45)
     write(monkeypatch, [])
-    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "credit")
-    assert server.jobs[99]["says"] in LINES["dry"]["credit"]
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "credit")
+    assert book.jobs[99]["says"] in LINES["dry"]["credit"]
 
 
 def test_three_cases_are_written_at_once_and_the_rest_wait_their_turn(ask, monkeypatch):
-    server.jobs.clear()
+    book.jobs.clear()
     order_of_work, go_on = [], threading.Semaphore(0)
 
     def slow(case_id, _order):
-        server.change(case_id, status="running")
+        book.change(case_id, status="running")
         order_of_work.append(case_id)
         go_on.acquire(timeout=5)
-        server.change(case_id, status="done")
+        book.change(case_id, status="done")
 
     def until(count):
         deadline = time.time() + 5
@@ -2162,8 +2180,8 @@ def test_three_cases_are_written_at_once_and_the_rest_wait_their_turn(ask, monke
         time.sleep(0.05)  # long enough for one too many to start
         assert len(order_of_work) == count
 
-    monkeypatch.setattr(server, "make_case", slow)
-    ids = [server.start_case(ORDER)[1]["id"] for _ in range(5)]
+    monkeypatch.setattr(pipeline, "make_case", slow)
+    ids = [desk.start_case(ORDER)[1]["id"] for _ in range(5)]
     until(3)
     assert json.loads(ask("/api/job")[1]) == {
         "status": "running",
@@ -2177,7 +2195,7 @@ def test_three_cases_are_written_at_once_and_the_rest_wait_their_turn(ask, monke
     assert order_of_work[3] == ids[3]
     assert json.loads(ask(f"/api/job/{ids[4]}")[1])["ahead"] == 0
     go_on.release(9)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert json.loads(ask("/api/job")[1])["status"] == "idle"
     assert ask(f"/api/job/{uuid.uuid4()}")[0] == 404
 
@@ -2196,17 +2214,17 @@ def test_a_case_waits_only_for_its_own_task_and_briefs_go_in_one_at_a_time(monke
         turns = [{"source": "user", "status": "running"}] if talking else []
         return {"turns": [*turns, {"source": "task", "status": "running"}], "tasks": tasks}, {}
 
-    monkeypatch.setattr(server, "call", nod)
+    monkeypatch.setattr(outside, "call", nod)
     rest = time.sleep
-    monkeypatch.setattr(server.time, "sleep", lambda _: rest(0.01))
-    monkeypatch.setattr(server, "read_case", lambda file, _since: file)
+    monkeypatch.setattr(time, "sleep", lambda _: rest(0.01))
+    monkeypatch.setattr(talk, "read_case", lambda file, _since: file)
     with ThreadPoolExecutor(3) as pool:
         files = [f"case-{n}.json" for n in range(3)]
-        assert list(pool.map(lambda f: server.ask_nod({}, f, f), files, timeout=10)) == files
+        assert list(pool.map(lambda f: talk.ask_nod({}, f, f), files, timeout=10)) == files
     assert max(most_at_once) == 1
     tasks.append({"status": "working", "title": "case-9.json"})
     ended = threading.Event()
-    late = threading.Thread(target=lambda: (server.ask_nod({}, "x", "case-9.json"), ended.set()))
+    late = threading.Thread(target=lambda: (talk.ask_nod({}, "x", "case-9.json"), ended.set()))
     late.start()
     assert not ended.wait(0.4)  # its own task is still at work
     next(task for task in tasks if task["title"] == "case-9.json")["status"] = "done"
@@ -2215,11 +2233,11 @@ def test_a_case_waits_only_for_its_own_task_and_briefs_go_in_one_at_a_time(monke
 
 def test_the_sprite_stays_awake_until_the_last_case_is_finished(case, monkeypatch):
     calls = []
-    monkeypatch.setattr(server, "keep_awake", lambda *args: calls.append(args[0]))
-    server.change("another", status="running", **ORDER)
+    monkeypatch.setattr(outside, "keep_awake", lambda *args: calls.append(args[0]))
+    book.change("another", status="running", **ORDER)
     write(monkeypatch, [case])
     assert "--release" not in calls
-    server.change("another", status="done")
+    book.change("another", status="done")
     write(monkeypatch, [case])
     assert calls[-1] == "--release"
 
@@ -2227,16 +2245,15 @@ def test_the_sprite_stays_awake_until_the_last_case_is_finished(case, monkeypatc
 def test_a_case_that_waited_until_the_credit_ran_out_never_reaches_nod(monkeypatch):
     balance(monkeypatch, 0.22, 45)
     assert write(monkeypatch, []) == []
-    assert (server.jobs[99]["status"], server.jobs[99]["reason"]) == ("failed", "credit")
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "credit")
 
 
 def test_many_clicks_at_once_never_overfill_the_queue(monkeypatch):
-    server.jobs.clear()
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
+    book.jobs.clear()
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: None)
     codes = []
     clicks = [
-        threading.Thread(target=lambda: codes.append(server.start_case(ORDER)[0]))
-        for _ in range(20)
+        threading.Thread(target=lambda: codes.append(desk.start_case(ORDER)[0])) for _ in range(20)
     ]
     for click in clicks:
         click.start()
@@ -2261,7 +2278,7 @@ def clock(monkeypatch):
     now = SimpleNamespace(time=late.timestamp())
     monkeypatch.setattr(limits, "SECRET", "the secret")
     monkeypatch.setattr(limits, "clock", lambda: now.time)
-    monkeypatch.setattr(server, "make_case", lambda case_id, _: server.change(case_id, status="x"))
+    monkeypatch.setattr(pipeline, "make_case", lambda case_id, _: book.change(case_id, status="x"))
     return now
 
 
@@ -2284,13 +2301,13 @@ def test_a_sixth_order_on_one_day_is_refused_and_another_visitor_can_still_order
 def test_a_refused_order_does_not_count(ask, monkeypatch):
     for _ in range(6):
         assert ask("/api/new", {"place": "moon"}, through_the_worker())[0] == 400
-    for name, value, code in (
-        ("MAX_WAITING", -server.AT_ONCE, 409),
-        ("out_of_credit", lambda: True, 503),
-        ("PER_DAY", 0, 429),
+    for module, name, value, code in (
+        (book, "MAX_WAITING", -book.AT_ONCE, 409),
+        (ai, "out_of_credit", lambda: True, 503),
+        (book, "PER_DAY", 0, 429),
     ):
         with monkeypatch.context() as now:
-            now.setattr(server, name, value)
+            now.setattr(module, name, value)
             for _ in range(6):
                 status, body, headers = ask("/api/new", ORDER, through_the_worker())
                 assert status == code
@@ -2389,7 +2406,7 @@ def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeyp
     for _ in range(6):
         ask("/api/new", ORDER, through_the_worker())
     ask("/api/play", {"case": "london", "what": "opened"}, through_the_worker())
-    monkeypatch.setattr(server, "summary", lambda: 1 / 0)
+    monkeypatch.setattr(book, "summary", lambda: 1 / 0)
     assert ask("/api/job", headers=through_the_worker())[0] == 500
     codes = [code for _, seen in limits.windows.values() for code in seen]
     assert codes
@@ -2438,34 +2455,34 @@ def test_the_memory_has_an_end_and_a_flood_locks_nobody_out(monkeypatch):
 
 def restart(monkeypatch):
     """Forgets everything in memory, as a new process would, and takes up the saved queue."""
-    monkeypatch.setattr(server, "jobs", {})
-    monkeypatch.setattr(server, "writers", ThreadPoolExecutor(server.AT_ONCE))
-    server.carry_on()
+    monkeypatch.setattr(book, "jobs", {})
+    monkeypatch.setattr(desk, "writers", ThreadPoolExecutor(book.AT_ONCE))
+    desk.carry_on()
 
 
 def test_a_restart_keeps_every_case_its_order_and_its_choices(monkeypatch):
-    server.jobs.clear()
-    server.change("old", id="old", status="done", title="Finished", **ORDER)
-    (server.CASES / "old.json").touch()
+    book.jobs.clear()
+    book.change("old", id="old", status="done", title="Finished", **ORDER)
+    (settings.CASES / "old.json").touch()
     for name, status in (("a", "running"), ("b", "running"), ("c", "queued"), ("d", "queued")):
-        server.change(name, id=name, status=status, **{**ORDER, "mood": "noir"})
+        book.change(name, id=name, status=status, **{**ORDER, "mood": "noir"})
     taken = []
-    monkeypatch.setattr(server, "make_case", lambda *args: taken.append(args))
-    monkeypatch.setattr(server, "AT_ONCE", 1)  # one at a time, to see the order
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: taken.append(args))
+    monkeypatch.setattr(book, "AT_ONCE", 1)  # one at a time, to see the order
     restart(monkeypatch)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert taken == [(name, {**ORDER, "mood": "noir"}) for name in "abcd"]
-    assert server.jobs["old"]["title"] == "Finished"
+    assert book.jobs["old"]["title"] == "Finished"
 
 
 @pytest.mark.parametrize(
     "text", ["", "half a que", "[]", '{"a": {"status": "running"}}', '{"a": 1}']
 )
 def test_a_damaged_queue_does_not_stop_the_game(monkeypatch, text):
-    (server.CASES / "queue").write_text(text)
-    monkeypatch.setattr(server, "make_case", lambda *_: pytest.fail("started a case"))
+    (settings.CASES / "queue").write_text(text)
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: pytest.fail("started a case"))
     restart(monkeypatch)
-    assert server.jobs == {}
+    assert book.jobs == {}
 
 
 @pytest.mark.parametrize(
@@ -2473,7 +2490,7 @@ def test_a_damaged_queue_does_not_stop_the_game(monkeypatch, text):
     [("research", True, 0), ("research", False, 1), ("check", False, 0), ("repair", False, 0)],
 )
 def test_nod_is_never_asked_twice_for_the_same_case(case, monkeypatch, step, nod_has_it, briefs):
-    server.change(99, step=step)
+    book.change(99, step=step)
     sent = []
 
     def nod(_url, body=None, *_args, **_kwargs):
@@ -2482,58 +2499,58 @@ def test_nod_is_never_asked_twice_for_the_same_case(case, monkeypatch, step, nod
         messages = [{"text": "save it as case-99.json"}] if nod_has_it else []
         return {"turns": [], "tasks": [], "messages": messages}, {}
 
-    monkeypatch.setattr(server, "nod_login", dict)
-    monkeypatch.setattr(server, "call", nod)
-    monkeypatch.setattr(server.time, "sleep", lambda _: None)
-    monkeypatch.setattr(server, "read_case", lambda *_: case)
-    monkeypatch.setattr(server, "solve", answers)
-    monkeypatch.setattr(server, "paint", lambda *_: None)
-    monkeypatch.setattr(server, "out_of_credit", lambda **_: False)
-    server.make_case(99, ORDER)
+    monkeypatch.setattr(talk, "nod_login", dict)
+    monkeypatch.setattr(outside, "call", nod)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    monkeypatch.setattr(talk, "read_case", lambda *_: case)
+    monkeypatch.setattr(solving, "solve", answers)
+    monkeypatch.setattr(pictures, "paint", lambda *_: None)
+    monkeypatch.setattr(ai, "out_of_credit", lambda **_: False)
+    pipeline.make_case(99, ORDER)
     assert len(sent) == briefs
-    assert server.jobs[99]["status"] == "done"
+    assert book.jobs[99]["status"] == "done"
 
 
 def test_the_31st_order_of_a_day_is_refused_also_after_a_restart(ask, monkeypatch):
-    server.jobs.clear()
+    book.jobs.clear()
     monkeypatch.setattr(
-        server, "make_case", lambda case_id, _: server.change(case_id, status="done")
+        pipeline, "make_case", lambda case_id, _: book.change(case_id, status="done")
     )
-    monkeypatch.setattr(server, "out_of_credit", lambda: False)
-    monkeypatch.setattr(server, "MAX_WAITING", 100)
-    assert [server.start_case(ORDER)[0] for _ in range(30)] == [202] * 30
-    server.writers.shutdown()
+    monkeypatch.setattr(ai, "out_of_credit", lambda: False)
+    monkeypatch.setattr(book, "MAX_WAITING", 100)
+    assert [desk.start_case(ORDER)[0] for _ in range(30)] == [202] * 30
+    desk.writers.shutdown()
     restart(monkeypatch)
-    code, answer = server.start_case(ORDER)
+    code, answer = desk.start_case(ORDER)
     assert code == 429
     assert 0 < answer["again"] / 1000 - time.time() <= 24 * 3600
     assert json.loads(ask("/api/job")[1])["again"] == answer["again"]
-    assert len(server.jobs) == 30
-    for job in server.jobs.values():
+    assert len(book.jobs) == 30
+    for job in book.jobs.values():
         job["day"] = "2026-01-01"
-    assert server.start_case(ORDER)[0] == 202
+    assert desk.start_case(ORDER)[0] == 202
 
 
 def test_every_attempt_is_recorded_with_its_problems():
     for case_id, who in (("one", "public"), ("secret-of-one-player", "link")):
-        records.begin(server.CASES, case_id, {**ORDER, "who": who})
+        records.begin(settings.CASES, case_id, {**ORDER, "who": who})
     records.unfair_draft(
-        server.CASES,
+        settings.CASES,
         "one",
         ["Kochi: Accra is a decoy, but a solver says it fits both place clues."],
     )
     records.unfair_draft(
-        server.CASES,
+        settings.CASES,
         "one",
         [
             "Lima: Quito is a decoy, but a solver says it fits both place clues.",
             "five suspects: 4 found",
         ],
     )
-    server.writing.case = "one"
-    server.jobs["one"] = dict(ORDER)
-    server.fail("unfair")
-    said = "\n".join(records.report(server.CASES))
+    journal.writing.case = "one"
+    book.jobs["one"] = dict(ORDER)
+    progress.fail("unfair")
+    said = "\n".join(records.report(settings.CASES))
     assert "2 attempts" in said
     assert "   1  unfair" in said
     assert "   1  not finished" in said
@@ -2544,24 +2561,24 @@ def test_every_attempt_is_recorded_with_its_problems():
 
 
 def finished(case_id, *problems):
-    records.begin(server.CASES, case_id, {**ORDER, "who": "link"})
-    records.unfair_draft(server.CASES, case_id, problems)
-    records.end(server.CASES, case_id, "unfair")
+    records.begin(settings.CASES, case_id, {**ORDER, "who": "link"})
+    records.unfair_draft(settings.CASES, case_id, problems)
+    records.end(settings.CASES, case_id, "unfair")
 
 
 def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
-    brief = functools.partial(server.write_brief, "case-1.json", ORDER, [GOOD], PLAN)
+    brief = functools.partial(briefing.write_brief, "case-1.json", ORDER, [GOOD], PLAN)
     both = "Lima: Quito is a decoy, but a solver says it fits both place clues."
     vague = (
         'Lima: Quito is the right flight, but a solver says it does not fit this clue: "Secret."'
     )
     finished("one", both, vague, vague)
-    records.begin(server.CASES, "unfinished", {**ORDER, "who": "link"})
-    records.unfair_draft(server.CASES, "unfinished", [both])
+    records.begin(settings.CASES, "unfinished", {**ORDER, "who": "link"})
+    records.unfair_draft(settings.CASES, "unfinished", [both])
     assert "RECENT CASES" not in brief()  # once is no pattern
     finished("two", both, "something new: nobody has advice for this")
     finished("three", both, vague)
-    assert records.lessons(server.CASES) == [
+    assert records.lessons(settings.CASES) == [
         records.ADVICE["solver: fits both place clues"],
         records.ADVICE["solver: does not fit this clue"],
     ]
@@ -2570,18 +2587,18 @@ def test_nod_is_told_what_keeps_going_wrong_but_never_in_the_words_of_a_case():
     assert "Secret" not in brief()
     for number in range(20):  # it has learned
         finished(f"later {number}")
-    assert records.lessons(server.CASES) == []
+    assert records.lessons(settings.CASES) == []
 
 
 def test_an_outage_is_no_lesson_for_nod(case):
-    silent = server.judge(copy.deepcopy(case), None)
+    silent = solving.judge(copy.deepcopy(case), None)
     for number in range(3):
         finished(f"silent {number}", *silent)
         finished(f"down {number}", "stopped: URLError('refused')")
-    assert records.lessons(server.CASES) == []
+    assert records.lessons(settings.CASES) == []
     for number in range(3):
         finished(f"unsaved {number}", "stopped without a file: NotSaved('case-1.json')")
-    assert records.lessons(server.CASES) == [records.ADVICE["stopped without a file"]]
+    assert records.lessons(settings.CASES) == [records.ADVICE["stopped without a file"]]
 
 
 def test_advice_belongs_to_a_problem_that_exists():
@@ -2591,7 +2608,7 @@ def test_advice_belongs_to_a_problem_that_exists():
 
 
 def test_the_brief_asks_for_wrong_routes_that_fit_one_clue_and_miss_the_other_in_the_world():
-    brief = server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    brief = briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN)
     rule = brief.split("Check the grid")[1].split("Whatever only locals")[0]
     assert "fits neither clue is as wrong as one that fits both" in rule
     assert "true in the world" in rule
@@ -2599,23 +2616,23 @@ def test_the_brief_asks_for_wrong_routes_that_fit_one_clue_and_miss_the_other_in
 
 
 def test_a_broken_record_does_not_stop_a_brief():
-    (server.CASES / "attempts.db").write_text("not a database" * 100)
-    assert "RECENT CASES" not in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    (settings.CASES / "attempts.db").write_text("not a database" * 100)
+    assert "RECENT CASES" not in briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN)
 
 
 def test_a_worldwide_case_stays_worldwide(monkeypatch):
-    monkeypatch.setattr(server, "solve", lambda _: None)
-    monkeypatch.setattr(server, "judge", lambda *_: [])
-    monkeypatch.setattr(server, "at", lambda _: None)
+    monkeypatch.setattr(solving, "solve", lambda _: None)
+    monkeypatch.setattr(solving, "judge", lambda *_: [])
+    monkeypatch.setattr(progress, "at", lambda _: None)
     at_home = copy.deepcopy(GOOD)
     for city in at_home["cities"]:
         city["country"] = "Berlin"
-    assert any("around the world" in p for p in server.problems_with(copy.deepcopy(at_home), {}))
-    berlin = server.PLACES["berlin"]
-    assert not any("around the world" in p for p in server.problems_with(at_home, berlin))
-    assert "at least four countries" in server.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    assert any("around the world" in p for p in checks.problems_with(copy.deepcopy(at_home), {}))
+    berlin = menu.PLACES["berlin"]
+    assert not any("around the world" in p for p in checks.problems_with(at_home, berlin))
+    assert "at least four countries" in briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN)
     in_berlin = {**ORDER, "place": "berlin"}
-    assert "at least four countries" not in server.write_brief("1", in_berlin, [GOOD], PLAN)
+    assert "at least four countries" not in briefing.write_brief("1", in_berlin, [GOOD], PLAN)
 
 
 CONTINENTS = ("africa", "asia", "europe", "north-america", "oceania", "south-america")
@@ -2623,13 +2640,13 @@ IN_EUROPE = ["Portugal", "Spain", "France", "Italy", "Malta"]
 
 
 def test_the_places_are_the_ones_the_page_offers():
-    assert set(server.PLACES) == {"world", "mumbai", "berlin", *CONTINENTS}
+    assert set(menu.PLACES) == {"world", "mumbai", "berlin", *CONTINENTS}
 
 
 @pytest.fixture
 def european(case, monkeypatch):
     """A pretend European chase: only the countries count."""
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
     for city, country in zip(case["cities"], IN_EUROPE, strict=True):
         city["country"] = country
     for f in wrong_routes(case):
@@ -2647,44 +2664,44 @@ def wrong_routes(c):
 
 
 def test_a_chase_on_one_continent_passes(european):
-    assert server.problems_with(european, server.PLACES["europe"]) == []
+    assert checks.problems_with(european, menu.PLACES["europe"]) == []
 
 
 @pytest.mark.parametrize("country", ["Egypt", "europe", None, ["Spain"]])
 def test_a_wrong_route_off_the_continent_goes_back_to_nod(european, country):
     route = wrong_routes(european)[2]
     route["country"] = country
-    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    (problem,) = checks.problems_with(european, menu.PLACES["europe"])
     assert route["name"] in problem
     assert "inside Europe" in problem
     assert "Portugal" in problem  # the list, so that nod can choose from it
-    assert server.rewrite(european, [problem])[0] is None  # no new words can put it right
+    assert repairing.rewrite(european, [problem])[0] is None  # no new words can put it right
     assert records.kind(problem) == "The player asked for a chase inside Europe"
 
 
 def test_another_name_of_a_country_costs_no_repair(european):
     european["cities"][1]["country"] = "The Netherlands"
     wrong_routes(european)[0]["country"] = "Czech Republic"
-    assert server.problems_with(european, server.PLACES["europe"]) == []
+    assert checks.problems_with(european, menu.PLACES["europe"]) == []
     assert european["cities"][1]["country"] == "The Netherlands"  # no clue may say this name
     ivory = {"cities": [{"id": "man", "country": "Côte d\u2019Ivoire", "flights": []}]}
-    assert server.off_the_continent(ivory, server.PLACES["africa"]) == []
-    listed = {name for one in CONTINENTS for name in server.PLACES[one]["countries"]}
-    assert set(server.SPELLED.values()) <= listed
-    assert not set(server.SPELLED) & listed
+    assert continents.off_the_continent(ivory, menu.PLACES["africa"]) == []
+    listed = {name for one in CONTINENTS for name in menu.PLACES[one]["countries"]}
+    assert set(continents.SPELLED.values()) <= listed
+    assert not set(continents.SPELLED) & listed
 
 
 def test_nod_is_never_pushed_to_write_a_wrong_country(european):
     wrong_routes(european)[0]["country"] = "Kosovo"
-    (problem,) = server.problems_with(european, server.PLACES["europe"])
-    brief = server.write_brief("1", {**ORDER, "place": "europe"}, [GOOD], PLAN)
-    assert server.REAL_COUNTRY in problem
-    assert server.REAL_COUNTRY in brief
+    (problem,) = checks.problems_with(european, menu.PLACES["europe"])
+    brief = briefing.write_brief("1", {**ORDER, "place": "europe"}, [GOOD], PLAN)
+    assert menu.REAL_COUNTRY in problem
+    assert menu.REAL_COUNTRY in brief
 
 
 def test_a_stop_off_the_continent_is_named_once(european):
     european["cities"][1]["country"] = "Mexico"
-    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    (problem,) = checks.problems_with(european, menu.PLACES["europe"])
     assert problem.count(european["cities"][1]["name"]) == 1
     assert "(Mexico)" in problem
 
@@ -2692,15 +2709,15 @@ def test_a_stop_off_the_continent_is_named_once(european):
 def test_a_continent_is_more_than_one_or_two_countries(european):
     for city in european["cities"]:
         city["country"] = "Spain"
-    (problem,) = server.problems_with(european, server.PLACES["europe"])
+    (problem,) = checks.problems_with(european, menu.PLACES["europe"])
     assert "at least 3 countries" in problem
 
 
 @pytest.mark.parametrize("name", CONTINENTS)
 def test_the_brief_of_a_continent_lists_its_countries(name):
-    countries = server.PLACES[name]["countries"]
+    countries = menu.PLACES[name]["countries"]
     assert len(set(countries)) == len(countries) >= 10
-    brief = server.write_brief("1", {**ORDER, "place": name}, [GOOD], PLAN)
+    brief = briefing.write_brief("1", {**ORDER, "place": name}, [GOOD], PLAN)
     assert ", ".join(countries) in brief
     assert "around the world" not in brief
     # nod fills in this shape, and forgets what is not in it
@@ -2715,45 +2732,45 @@ def test_the_short_flights_of_a_small_continent_become_fair_ones(case, asking, h
             w["hours"] = asking
         for f in city["flights"]:
             f["hours"] = hours
-    server.balance_hours(case)
+    flight_hours.balance_hours(case)
     check_case.time_balance_every_witness_asked(case)
 
 
 def test_a_broken_database_does_not_stop_a_case(case, monkeypatch):
-    (server.CASES / "attempts.db").write_text("not a database" * 100)
-    monkeypatch.setattr(server, "make_case", lambda *_: None)
-    monkeypatch.setattr(server, "out_of_credit", lambda: False)
-    assert server.start_case(ORDER)[0] == 202
-    server.finish(case)
-    assert server.jobs[99]["status"] == "done"
+    (settings.CASES / "attempts.db").write_text("not a database" * 100)
+    monkeypatch.setattr(pipeline, "make_case", lambda *_: None)
+    monkeypatch.setattr(ai, "out_of_credit", lambda: False)
+    assert desk.start_case(ORDER)[0] == 202
+    progress.finish(case)
+    assert book.jobs[99]["status"] == "done"
 
 
 def test_a_problem_that_cannot_be_saved_does_not_stop_a_case():
-    server.record(records.unfair_draft, "one", ["\ud800: half a character, as nod may write it"])
+    journal.record(records.unfair_draft, "one", ["\ud800: half a character, as nod may write it"])
 
 
 def test_one_bad_entry_does_not_cost_the_others(monkeypatch):
     good = {"status": "queued", **ORDER}
     bad = [{**good, "mood": "gone"}, {**good, "status": "odd"}, {**good, "place": []}, dict(ORDER)]
     queue = {"good": good, **{str(n): job for n, job in enumerate(bad)}}
-    (server.CASES / "queue").write_text(json.dumps(queue))
+    (settings.CASES / "queue").write_text(json.dumps(queue))
     taken = []
-    monkeypatch.setattr(server, "make_case", lambda *args: taken.append(args))
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: taken.append(args))
     restart(monkeypatch)
-    server.writers.shutdown()
+    desk.writers.shutdown()
     assert taken == [("good", ORDER)]
-    assert list(server.jobs) == ["good"]
+    assert list(book.jobs) == ["good"]
 
 
 def test_a_second_copy_leaves_the_queue_alone(monkeypatch):
-    monkeypatch.setattr(server, "second_copy", False)
-    server.change(99, status="running")
-    saved = (server.CASES / "queue").read_text()
-    assert server.only_copy()
-    first = server.locks[-1]
-    assert not server.only_copy()
-    server.change(99, status="failed")
-    assert (server.CASES / "queue").read_text() == saved
+    monkeypatch.setattr(book, "second_copy", False)
+    book.change(99, status="running")
+    saved = (settings.CASES / "queue").read_text()
+    assert book.only_copy()
+    first = book.locks[-1]
+    assert not book.only_copy()
+    book.change(99, status="failed")
+    assert (settings.CASES / "queue").read_text() == saved
     first.close()
 
 
@@ -2761,18 +2778,18 @@ def test_a_restart_while_painting_never_judges_the_case_again(case, monkeypatch)
     def stopped(*_):
         raise SystemExit  # not an Exception, so the case is left as it was, as in a real stop
 
-    paint = server.paint
-    monkeypatch.setattr(server, "nod_login", dict)
-    monkeypatch.setattr(server, "ask_nod", lambda *_: case)
-    monkeypatch.setattr(server, "solve", answers)
-    monkeypatch.setattr(server, "paint", stopped)
+    paint = pictures.paint
+    monkeypatch.setattr(talk, "nod_login", dict)
+    monkeypatch.setattr(talk, "ask_nod", lambda *_: case)
+    monkeypatch.setattr(solving, "solve", answers)
+    monkeypatch.setattr(pictures, "paint", stopped)
     with pytest.raises(SystemExit):
-        server.make_case(99, ORDER)
-    assert server.jobs[99]["step"] == "paint"
-    monkeypatch.setattr(server, "paint", paint)
+        pipeline.make_case(99, ORDER)
+    assert book.jobs[99]["step"] == "paint"
+    monkeypatch.setattr(pictures, "paint", paint)
     assert write(monkeypatch, [], solver=lambda _: pytest.fail("judged again")) == []
-    assert server.jobs[99]["status"] == "done"
-    assert [c["id"] for c in server.saved_cases()] == [99]
+    assert book.jobs[99]["status"] == "done"
+    assert [c["id"] for c in cases.saved_cases()] == [99]
 
 
 def test_a_brief_waits_for_a_chat_that_was_busy_before_the_restart(monkeypatch):
@@ -2784,23 +2801,23 @@ def test_a_brief_waits_for_a_chat_that_was_busy_before_the_restart(monkeypatch):
         turns = [{"source": "user", "status": "running"}] if busy else []
         return {"turns": turns, "tasks": []}, {}
 
-    monkeypatch.setattr(server, "call", nod)
-    monkeypatch.setattr(server.time, "sleep", lambda _: None)
-    monkeypatch.setattr(server, "read_case", lambda *_: "a case")
-    server.ask_nod({}, "the brief", "case-1.json")
+    monkeypatch.setattr(outside, "call", nod)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    monkeypatch.setattr(talk, "read_case", lambda *_: "a case")
+    talk.ask_nod({}, "the brief", "case-1.json")
     assert events[:4] == ["looked"] * 3 + ["sent"]
 
 
 def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(case, monkeypatch):
-    (server.CASES / "99.json").write_text(json.dumps(case))
-    server.change(99, step="paint")
+    (settings.CASES / "99.json").write_text(json.dumps(case))
+    book.change(99, step="paint")
     assert write(monkeypatch, []) == []
-    assert (server.jobs[99]["status"], server.jobs[99]["title"]) == ("done", case["title"])
+    assert (book.jobs[99]["status"], book.jobs[99]["title"]) == ("done", case["title"])
 
 
 def test_the_page_offers_exactly_what_the_server_accepts():
-    page = Path(server.HERE, "story.html").read_text()
-    for name, accepted in server.CHOICES.items():
+    page = Path(settings.HERE, "story.html").read_text()
+    for name, accepted in menu.CHOICES.items():
         choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu
         offered = re.findall(rf'{choice} value="([^"]+)"', page)
         assert sorted(offered) == sorted(accepted)

@@ -7,7 +7,9 @@ import urllib.error
 import check_case
 import pytest
 import repairs
-import server
+from check_case import NO_ANSWER
+from onthefly.shared import ai, journal
+from onthefly.writing import checks, repairing
 
 EXAMPLES = json.loads(repairs.EXAMPLES.read_text(encoding="utf-8"))
 BY_ID = {example["id"]: example for example in EXAMPLES}
@@ -59,7 +61,7 @@ def models(monkeypatch):
             raise said[which]
         return said[which], said["cost"]
 
-    monkeypatch.setattr(server, "chat", chat)
+    monkeypatch.setattr(ai, "chat", chat)
     return said
 
 
@@ -89,14 +91,14 @@ def test_each_example_is_broken_in_the_way_it_says_and_a_small_repair_may_fix_it
         "names the place": "names Santo Domingo",
     }[example["broken"]]
     assert any(words in p for p in problems)
-    assert all(p.kind != server.NO_ANSWER for p in problems)
+    assert all(p.kind != NO_ANSWER for p in problems)
     if "fits" in example:
         assert check_case.failures(c) == []  # only the solver could notice
         names = {f["name"] for f in c["cities"][example["leg"] - 1]["flights"]}
         assert names == example["fits"].keys()
     if example["broken"] == "fits nothing":
-        assert server.forgivable(problems)
-    wanted = server.blamed(c, problems)
+        assert checks.forgivable(problems)
+    wanted = repairing.blamed(c, problems)
     assert wanted
     assert {name.split(".")[0] for name in wanted} == {str(example["leg"])}
 
@@ -180,9 +182,9 @@ def test_the_command_says_the_cost_first_and_runs_only_with_a_limit(
         repairs.main(["--limit", "0"])
     monkeypatch.setattr(repairs, "EXAMPLES", tmp_path / "one.json")
     repairs.EXAMPLES.write_text(json.dumps([ACCRA]), encoding="utf-8")
-    kept = server.chat, server.record, server.log
+    kept = ai.chat, journal.record, journal.log
     repairs.main(["--limit", "1"])
-    assert (server.chat, server.record, server.log) == kept
+    assert (ai.chat, journal.record, journal.log) == kept
     [file] = tmp_path.glob("*-repairs.json")
     saved = json.loads(file.read_text(encoding="utf-8"))
     assert saved["commit"]

@@ -5,10 +5,14 @@ import json
 
 import check_case
 import pytest
-import server
 import twists
 from cast import PEOPLE
 from check_case import TRAITS, TWISTS
+from onthefly.catalogue import cases
+from onthefly.fairness import solving
+from onthefly.orders import book
+from onthefly.shared import settings
+from onthefly.writing import briefing, checks, planning
 from test_server import GOOD, ORDER, answers, fresh, write  # noqa: F401 (fresh keeps tests offline)
 
 FIRST_FIVE = ["ines", "bruno", "odette", "casper", "mina"]  # in every case before there was a cast
@@ -40,12 +44,12 @@ def draft(plan):
 def checked(plan, change=lambda _: None):
     c = draft(plan)
     change(c)
-    return c, server.problems_with(c, {}, plan)
+    return c, checks.problems_with(c, {}, plan)
 
 
 @pytest.fixture(autouse=True)
 def solved(monkeypatch):
-    monkeypatch.setattr(server, "solve", answers)
+    monkeypatch.setattr(solving, "solve", answers)
 
 
 @pytest.mark.parametrize("twist", TWISTS)
@@ -268,7 +272,7 @@ def test_what_nod_says_about_twists_does_not_count():
 
     c = copy.deepcopy(GOOD)
     own(c)
-    assert server.problems_with(c, {}) == []  # ordered before there were twists
+    assert checks.problems_with(c, {}) == []  # ordered before there were twists
     assert "twist" not in c
     c, problems = checked(LIAR, own)
     assert problems == []
@@ -301,39 +305,39 @@ def test_there_is_time_to_ask_everyone_on_the_right_route():
 def test_the_note_keeps_quiet_about_the_liar():
     c, _ = checked(LIAR)
     for note in ("I grew fond of the red scarf.", "Somebody in there lied to me."):
-        assert server.clean_note({**c, "note": note}) is None
-    assert server.clean_note({**c, "note": "I read about trams."})
+        assert briefing.clean_note({**c, "note": note}) is None
+    assert briefing.clean_note({**c, "note": "I read about trams."})
 
 
 # ---------- From order to saved case ----------
 
 
 def test_the_plan_survives_a_repair_and_a_restart_and_is_never_served(monkeypatch):
-    monkeypatch.setattr(server, "new_plan", lambda *_: LIAR)
+    monkeypatch.setattr(planning, "new_plan", lambda *_: LIAR)
     (brief,) = write(monkeypatch, [draft(LIAR)])
     assert "THE THIEF IS: ines" in brief
     assert "City 3: the person clue is about accessory and says `red scarf`. This witness" in brief
     assert brief.count("wrong on purpose") == 1
-    (c,) = server.saved_cases()
+    (c,) = cases.saved_cases()
     assert (c["twist"], check_case.failures(c)) == ("liar", [])
-    assert "plan" not in server.job_of(99)
+    assert "plan" not in book.job_of(99)
 
     # nod had the brief, the game was restarted, and the first draft needs a repair.
-    (server.CASES / "99.json").unlink()
-    monkeypatch.setattr(server, "new_plan", lambda *_: pytest.fail("a second plan"))
-    server.change(99, status="running", step="check")
+    (settings.CASES / "99.json").unlink()
+    monkeypatch.setattr(planning, "new_plan", lambda *_: pytest.fail("a second plan"))
+    book.change(99, status="running", step="check")
     monkeypatch.setattr(
-        server, "jobs", {99: json.loads((server.CASES / "queue").read_text())["99"]}
+        book, "jobs", {99: json.loads((settings.CASES / "queue").read_text())["99"]}
     )
     sent = write(monkeypatch, [{**draft(LIAR), "title": ""}, draft(LIAR)])
     assert "title: text missing" in sent[1]
-    assert [w["lie"] for w in check_case.liars(server.saved_cases()[0])] == ["red scarf"]
+    assert [w["lie"] for w in check_case.liars(cases.saved_cases()[0])] == ["red scarf"]
 
 
 def test_a_case_nod_got_before_there_were_twists_is_finished_without_one(monkeypatch):
-    server.change(99, step="check")
-    monkeypatch.setattr(server, "new_plan", lambda *_: pytest.fail("nod does not know this plan"))
+    book.change(99, step="check")
+    monkeypatch.setattr(planning, "new_plan", lambda *_: pytest.fail("nod does not know this plan"))
     assert write(monkeypatch, [copy.deepcopy(GOOD)]) == [""]
-    assert "twist" not in server.saved_cases()[0]
-    assert server.jobs[99]["status"] == "done"
-    assert ORDER["place"] == server.jobs[99]["place"]
+    assert "twist" not in cases.saved_cases()[0]
+    assert book.jobs[99]["status"] == "done"
+    assert ORDER["place"] == book.jobs[99]["place"]

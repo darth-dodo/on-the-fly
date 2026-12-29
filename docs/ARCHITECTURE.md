@@ -71,7 +71,7 @@ flowchart TB
     class nodserver,others docker
 ```
 
-- **The server** (`game/server.py`) serves the pages and the API and runs the pipeline. It uses only Python's standard library, so there is nothing to install or update. The cases and the queue are plain files.
+- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. It uses only Python's standard library, so there is nothing to install or update. The cases and the queue are plain files.
 - **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
   - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
   - It adds two headers for the [limits](#limits-for-each-visitor): the visitor's address and a secret. What a visitor sends under these names is dropped.
@@ -87,6 +87,22 @@ flowchart TB
 - **The shared folder** comes from `scripts/nod-sprite.compose.yaml`. It puts nod's workspace at a path on the Sprite that `server.py` can read.
 
 nod never runs game code, and the server never runs anything nod wrote.
+
+### The domains of the server
+
+`game/onthefly/` has one package for each part of the game. Each may use itself and the ones above it in this table, never one below. `tests/test_layers.py` fails otherwise.
+
+| Package | Is about |
+|---|---|
+| `shared` | Settings, the log, files, calls to other services. Nothing about the game |
+| `orders` | What a player can choose (`menu`), and every order with its place in the line (`book`) |
+| `catalogue` | The finished cases: public, private, hidden, playable |
+| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent |
+| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order) |
+| `desk` | Takes an order and hands it to a writer, also after a restart |
+| `web` | Pages, addresses, headers and the API |
+
+The files directly in `game/` stay as they were. The owner's scripts and the bridge on the Sprite use some of them with the system's Python, so those never need a package.
 
 ## 2. Ordering a case
 
@@ -198,7 +214,7 @@ A failed job gives one of three reasons: `unfair` (there were still problems aft
 | `cases/draft-<id>.json` exists | It passed every check, so it goes straight to painting |
 | `cases/<id>.json` exists | It is finished, so the job is marked done |
 
-### Threads and locks in server.py
+### Threads and locks in the server
 
 Many things happen at once in one Python process: one thread for each web request, three writer threads (the `writers` pool), and one listener (`follow_nod`) for each case being written. The locks keep them from tripping over each other.
 
@@ -339,7 +355,7 @@ OpenRouter can pass every AI call on to [Langfuse](https://openrouter.ai/docs/gu
 - **In the label:** a hash of the case id, who asked (`nod`, `solver` or `small repair`), the release, the fingerprint of `brief.md`, and `production` or `local`. Never the id, because it opens a private case.
 - **Privacy mode must be on** for Langfuse at OpenRouter, under Settings, Observability. Without it the text of each call goes along, and nod's brief names the file of the case. The privacy page promises that no text is sent, and the code cannot check it.
 - **The release is the one that sent the brief.** After a deploy in the middle of a case, the solver may already be newer.
-- **Pass or fail is not in Langfuse.** `python3 records.py` shows it for each version of the brief. The words of the solver and of the small repair are in `server.py`, so for them compare releases.
+- **Pass or fail is not in Langfuse.** `python3 records.py` shows it for each version of the brief. The words of the solver and of the small repair are in `onthefly/fairness/solving.py` and `onthefly/writing/repairing.py`, so for them compare releases.
 
 The daily limit uses neither file. `full_until` counts the orders in the saved queue, so it holds without a database.
 
@@ -355,7 +371,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The order of the tiles** comes from `ORDERS` in `game.js`. Cases that are equal come newest first, by `made`, and the two built-in ones have no date, so they count as the oldest. "A bit of everywhere" takes the place of a case from `whereOf`, so a case without an order counts as worldwide, and the places come in the order of `PLACES`. "Easiest first" puts cases in which a witness lies last. The page does not say why, because that would spoil them. "Most played" needs `/api/most-played`, which the page asks for once the list is drawn. Without an answer, or offline, the choice is not there.
 - **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The server gives this page a title and a description of its own (`whats_new`).
 - **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
-- **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `server.py`: 404 for a wrong address, 429 for too many requests, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
+- **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `onthefly/web/pages.py`: 404 for a wrong address, 429 for too many requests, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
 - **Bots.** `robots.txt` asks bots that train AI to stay away, and every bot to leave `/api/` alone. Others are welcome: `llms.txt` tells assistants what the game is, and `sitemap.txt` lists the pages, but no cases. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
@@ -617,20 +633,21 @@ What the sections above do not name. Files without a folder are in `game/`.
 
 | Question | Open |
 |---|---|
-| What can a player choose? | `server.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
+| What can a player choose? | `onthefly/orders/menu.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
 | What is nod told? | `brief.md`, filled in by `write_brief`. Themes are in `themes/` |
-| What are the steps of writing a case? | `server.py`: `make_case`, then `problems_with` |
-| How do we talk to nod? | `server.py`: `nod_login`, `ask_nod`, `read_case` |
-| Who chooses the suspects, the twist and the clues about the thief? | `server.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
-| What makes a case unfair? | `check_case.py`: `RULES`. `server.py`: `solve` and `judge` |
-| How is a draft repaired? | `server.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
-| Where do travel times come from? | `server.py`: `balance_hours` |
-| How do the queue and restarts work? | `server.py`: `start_case`, `change`, `carry_on` |
-| How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `server.py`: `deleted` |
-| Where do live updates come from? | `server.py`: `follow_nod`, `overheard`, `Handler.live`. `story.js`: `listen`, `watch` |
+| What are the steps of writing a case? | `onthefly/writing/`: `make_case` in `pipeline.py`, then `problems_with` in `checks.py` |
+| How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
+| Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
+| What makes a case unfair? | `check_case.py`: `RULES`. `onthefly/fairness/solving.py`: `solve` and `judge` |
+| Who writes the line on nod's poster? | `onthefly/writing/quip.py`: `quip_for` |
+| How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
+| Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
+| How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
+| How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
+| Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/old_server.py`: `Handler.live`. `story.js`: `listen`, `watch` |
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take` |
-| Which addresses does the server answer? | `server.py`: `Handler.read` and `Handler.start` |
+| Which addresses does the server answer? | `onthefly/web/old_server.py`: `Handler.read` and `Handler.start` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
-| How are pictures made? | `server.py`: `paint`. `make_art.py`: `generate`. The posters to take home are `drawPoster` in `game.js` |
+| How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The posters to take home are `drawPoster` in `game.js` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |
 | Is a behaviour tested? | `tests/behaviour/*.feature`, in plain sentences. Then `tests/`, where the test names read as sentences |

@@ -20,9 +20,12 @@ import check_case
 import clean
 import pytest
 import records
-import server
+from onthefly import desk
+from onthefly.orders import book
+from onthefly.shared import settings
+from onthefly.web import old_server
 
-GOOD = check_case.load(server.HERE / "case-2.js")
+GOOD = check_case.load(settings.HERE / "case-2.js")
 ORDER = {
     "place": "world",
     "loot": "any",
@@ -46,7 +49,7 @@ def home(tmp_path, monkeypatch):
     for folder in (game, repo, tmp_path / "previous/game"):
         folder.mkdir(parents=True)
         for name in ("case.js", "case-2.js"):
-            shutil.copy(server.HERE / name, folder)
+            shutil.copy(settings.HERE / name, folder)
         (folder / "commit.txt").write_text("abc")
     (game / "error.html").write_text('<img src="/assets/city-wrong.jpg">')
     (tmp_path / "previous/game/old.js").write_text('"city-rollback"')
@@ -198,12 +201,12 @@ def test_a_trial_in_use_or_a_link_is_not_an_old_trial(home):
 @pytest.fixture
 def ask(home, monkeypatch):
     """The real server on this folder."""
-    (home.game / "index.html").write_text((server.HERE / "index.html").read_text())
-    monkeypatch.setattr(server, "HERE", home.game)
-    monkeypatch.setattr(server, "CASES", home.cases)
-    monkeypatch.setattr(server, "jobs", {})
-    monkeypatch.setattr(server, "writers", ThreadPoolExecutor(1))
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    (home.game / "index.html").write_text((settings.HERE / "index.html").read_text())
+    monkeypatch.setattr(settings, "HERE", home.game)
+    monkeypatch.setattr(settings, "CASES", home.cases)
+    monkeypatch.setattr(book, "jobs", {})
+    monkeypatch.setattr(desk, "writers", ThreadPoolExecutor(1))
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), old_server.Handler)
     threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
 
     def send(path):
@@ -223,7 +226,7 @@ def test_a_deleted_case_is_gone_everywhere_and_stays_gone(home, ask, who):
     case_id, folder = add(home, "Gone", ["ghent", "krakow"], order={**ORDER, "who": who})
     file = home.cases / f"{case_id}.json"
     whole = file.read_bytes()
-    server.change(case_id, id=case_id, status="done", title="Gone", day="2026-01-01", **ORDER)
+    book.change(case_id, id=case_id, status="done", title="Gone", day="2026-01-01", **ORDER)
     addresses = [
         f"/api/case/{case_id}",
         f"/api/job/{case_id}",
@@ -246,12 +249,12 @@ def test_a_deleted_case_is_gone_everywhere_and_stays_gone(home, ask, who):
         assert "Gone" not in ask("/api/cases")[1]
 
     gone()
-    server.change("other", id="other", status="failed", **ORDER)  # the server saves its queue again
-    server.jobs.clear()
-    server.carry_on()  # a restart
+    book.change("other", id="other", status="failed", **ORDER)  # the server saves its queue again
+    book.jobs.clear()
+    desk.carry_on()  # a restart
     gone()
-    assert list(server.jobs) == ["other"]
-    server.change("other", status="failed")
+    assert list(book.jobs) == ["other"]
+    book.change("other", status="failed")
     assert "Gone" not in (home.cases / "queue").read_text()
     if who == "public":  # a deploy copies the repo over the live folder
         shutil.copytree(home.repo, home.game, dirs_exist_ok=True)
@@ -261,10 +264,10 @@ def test_a_deleted_case_is_gone_everywhere_and_stays_gone(home, ask, who):
 
 def test_a_deleted_order_of_today_still_counts_for_the_limit_of_the_day(ask):
     today = f"{datetime.now(UTC):%F}"
-    server.change("x", id="x", status="done", day=today, **ORDER)
-    server.jobs.clear()
-    server.carry_on()
-    assert list(server.jobs) == ["x"]
+    book.change("x", id="x", status="done", day=today, **ORDER)
+    book.jobs.clear()
+    desk.carry_on()
+    assert list(book.jobs) == ["x"]
     assert ask("/api/job/x")[0] == 404
 
 
@@ -533,7 +536,7 @@ def test_a_failure_never_prints_a_file_name(tmp_path):
     """The name of a case's file is its key."""
     game = tmp_path / "on-the-fly/game"
     shutil.copytree(
-        server.HERE, game, ignore=shutil.ignore_patterns("assets", "cases", "__pycache__")
+        settings.HERE, game, ignore=shutil.ignore_patterns("assets", "cases", "__pycache__")
     )
     (game / "cases").mkdir()
     case_id = str(uuid.uuid4())

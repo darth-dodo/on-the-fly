@@ -5,8 +5,9 @@ import re
 import tomllib
 from pathlib import Path
 
-import server
+import check_case
 from cast import CAST
+from onthefly.shared import settings
 
 ROOT = Path(__file__).parent.parent
 CODE = (ROOT / "game/game.js").read_text(encoding="utf-8")
@@ -37,8 +38,8 @@ def test_the_lines_are_few_and_short():
 
 
 def test_no_line_gives_a_case_away():
-    files = [server.HERE / "case.js", server.HERE / "case-2.js", *server.CASES.glob("*.json")]
-    cases = [c for c in map(server.load, files) if "cities" in c]
+    files = [settings.HERE / "case.js", settings.HERE / "case-2.js", *settings.CASES.glob("*.json")]
+    cases = [c for c in map(check_case.load, files) if "cities" in c]
     assert len(cases) > 2
     secret = {one["name"] for one in CAST}
     for c in cases:

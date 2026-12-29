@@ -23,6 +23,12 @@ ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 ANY_ID = re.compile(rf"{ID}|\d{{13}}")  # the oldest cases are numbered by the time they were made
 
 
+def finished(case_id):
+    """The case with this id, or None. The id becomes a file name, so whoever asks has checked it."""
+    file = settings.CASES / f"{case_id}.json"
+    return load(file) if file.is_file() else None
+
+
 def saved_cases():
     """Every finished case, private ones included, oldest first."""
     made = [load(f) for f in settings.CASES.glob("*.json") if not f.name.startswith("draft-")]

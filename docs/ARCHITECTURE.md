@@ -71,7 +71,7 @@ flowchart TB
     class nodserver,others docker
 ```
 
-- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. Its packages are [installed by each deploy](#7-a-deploy), but nothing uses them yet. The cases and the queue are plain files.
+- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. It runs on FastAPI and Uvicorn, whose packages each deploy [installs](#7-a-deploy). [ADR 0018](adr/0018-fastapi-with-threads.md) says why. The cases and the queue are plain files.
 - **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
   - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
   - It adds two headers for the [limits](#limits-for-each-visitor): the visitor's address and a secret. What a visitor sends under these names is dropped.
@@ -216,7 +216,12 @@ A failed job gives one of three reasons: `unfair` (there were still problems aft
 
 ### Threads and locks in the server
 
-Many things happen at once in one Python process: one thread for each web request, three writer threads (the `writers` pool), and one listener (`follow_nod`) for each case being written. The locks keep them from tripping over each other.
+Many things happen at once in one Python process. There is only one, because the queue and the live lines are in its memory. The locks keep its threads from tripping over each other.
+
+- **Pages and most of the API** are plain functions, which FastAPI runs in a pool of 40 threads.
+- **An order and the check of the AI credit** can wait 6 seconds for OpenRouter. They have 5 places of their own (`asking`), so they never take the threads of the pages.
+- **A live view** holds no thread. It sleeps and looks for new lines twice a second.
+- **Three writer threads** (the `writers` pool) and one listener (`follow_nod`) for each case being written have nothing to do with the web part.
 
 | Lock | Guards | Without it |
 |---|---|---|
@@ -225,7 +230,7 @@ Many things happen at once in one Python process: one thread for each web reques
 | `painting` | `make_art.py`, one case at a time | Two runs could each miss the other's spending |
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
 | `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
-| `seats` | At most 50 live viewers, since each holds a thread | Viewers could use up the server |
+| `seats` | At most 50 live viewers, since each keeps a connection open | Viewers could use up the server |
 | File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
 | File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
 
@@ -572,7 +577,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
+| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
@@ -626,14 +631,16 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 
 | Command | What it measures | Cost |
 |---|---|---|
-| `python3 evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
+| `uv run evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
+| `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents, estimated and not measured yet |
 
-- **When:** before and after a change to the small repair, the solver, the clue rules or one of their models. Compare the two results.
-- **What runs** is the game's own code: `rewrite`, the rules, `solve` and `judge`. There are two differences to a real order: each example gets one repair, and the solver sees only the leg that was broken.
+- **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
+- **What runs** is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
+- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web, lessons from earlier orders or repairs. So it compares two briefs and does not say how many orders will pass. It has not been proved yet that it does: it should find the brief of #211 worse than the one before.
 - **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
-- **Money.** Without `--limit` nothing is called, and the examples and the price are shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
-- **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. The examples are only from public cases, so it holds nothing private, but it does give away stops.
-- **The examples** in `evals/repairs.json` were broken by hand. A test proves that each one is broken as it says.
+- **Money.** Without `--limit` nothing is called, and the price is shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
+- **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. It holds nothing private, but the one of the repairs gives away stops of public cases.
+- **The examples** in `evals/repairs.json` were broken by hand. A test proves that each one is broken as it says. `evals/brief.json` names 20 pairs of cities.
 
 ## Where to look
 
@@ -642,7 +649,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Question | Open |
 |---|---|
 | What can a player choose? | `onthefly/orders/menu.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
-| What is nod told? | `brief.md`, filled in by `write_brief`. Themes are in `themes/` |
+| What is nod told? | `brief.md`, filled in by `write_brief`. How well its clue rules work: `evals/brief.py`. Themes are in `themes/` |
 | What are the steps of writing a case? | `onthefly/writing/`: `make_case` in `pipeline.py`, then `problems_with` in `checks.py` |
 | How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
@@ -652,9 +659,9 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
-| Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/old_server.py`: `Handler.live`. `story.js`: `listen`, `watch` |
+| Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/routes/orders.py`: `live`, `news`. `story.js`: `listen`, `watch` |
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take` |
-| Which addresses does the server answer? | `onthefly/web/old_server.py`: `Handler.read` and `Handler.start` |
+| Which addresses does the server answer? | `onthefly/web/routes/`. What is around every answer: `onthefly/web/answers.py` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
 | How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The posters to take home are `drawPoster` in `game.js` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |

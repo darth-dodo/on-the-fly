@@ -5,8 +5,9 @@ The code is in the folder onthefly, one package for each domain.
 
 import os
 import sys
-from http.server import ThreadingHTTPServer
 from pathlib import Path
+
+WEB_PART = os.environ.get("WEB_PART", "fastapi")  # or "old", until that one is removed
 
 
 def use_its_packages():
@@ -29,19 +30,14 @@ def use_its_packages():
 if __name__ == "__main__":
     use_its_packages()
 
-from onthefly import desk  # noqa: E402
-from onthefly.orders import book  # noqa: E402
 from onthefly.shared import settings  # noqa: E402
-from onthefly.web.old_server import Handler  # noqa: E402
 
 if __name__ == "__main__":
     settings.CASES.mkdir(exist_ok=True)
-    port = int(os.environ.get("PORT", "8080"))
+    host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8080"))
     print(f"On the Fly: http://localhost:{port}", flush=True)
-    web = ThreadingHTTPServer((os.environ.get("HOST", "127.0.0.1"), port), Handler)
-    if book.only_copy():
-        desk.carry_on()
-    try:
-        web.serve_forever()
-    except KeyboardInterrupt:
-        os._exit(0)  # without waiting for the writers: the queue is saved
+    if WEB_PART == "fastapi":
+        from onthefly.web.app import serve
+    else:
+        from onthefly.web.old_server import serve
+    serve(host, port)

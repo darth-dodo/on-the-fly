@@ -57,6 +57,7 @@ echo "{sysconfig.get_path("purelib")}" > "$(echo "$UV_PROJECT_ENVIRONMENT"/lib/p
 def swap(game, old, new):
     """Replaces a text that stands once in the server's code, whichever file that is."""
     files = [game / "server.py", *(game / "onthefly").rglob("*.py")]
+    files = [file for file in files if file.name != "old_server.py"]  # the site does not use it
     [file] = [file for file in files if old in file.read_text()]
     text = file.read_text()
     assert text.count(old) == 1
@@ -315,8 +316,12 @@ def test_a_public_site_that_only_half_works_is_rolled_back(sprite, fault):
     sprite.commit(
         broken={
             "wrong commit": (
-                '"commit": settings.COMMIT',
-                '"commit": settings.COMMIT if "x-public" not in self.headers else "0"',
+                'def health():\n    return answers.Json({"status": "ok", "commit": settings.COMMIT})',
+                (
+                    "def health(request: Request):\n"
+                    '    commit = settings.COMMIT if "x-public" not in request.headers else "0"\n'
+                    '    return answers.Json({"status": "ok", "commit": commit})'
+                ),
             ),
             "missing script": (
                 "name = pages.PAGES.get(url) or",

@@ -1,0 +1,27 @@
+# Experiments with nod's brief
+
+One row for each change that was tried, also the ones that lost. The rules for a trial are in [the plan](../openspec/changes/nod-flywheel/design.md), and `python3 game/records.py` on the Sprite prints the verdict.
+
+## Trials on real orders
+
+| # | Date | Change | Number it should lower | Before | After | Verdict | Pull request |
+|---|---|---|---|---|---|---|---|
+| 1 | Starts with the merge | nod fills in a grid for each leg before it writes: which clue each route fits, and why the other one is wrong there in real life | Wrong routes that fit no clue, per first draft | About 5 of 8 | | Open | [#277](https://github.com/darth-dodo/on-the-fly/pull/277) |
+
+**The rule for trial 1, written before it starts:** keep the change if, with 20 readable first drafts for each brief, the number is lower by more than 2 standard errors and at most 2 fewer orders passed. Otherwise drop it. It ends itself when 6 of its first 8 orders fail.
+
+A person also reads the stories of trial 1 that pass, for wrong routes that fit both clues in real life ([#210](https://github.com/darth-dodo/on-the-fly/issues/210)). The three that passed on the morning of 29 December 2026 all had one ([#276](https://github.com/darth-dodo/on-the-fly/pull/276)), and no check of ours notices it.
+
+## Runs of the cheap test
+
+`evals/brief.py` writes 20 single legs without research. 29 December 2026, one run each, 71 cents together:
+
+| Brief | Wrong routes that fit no clue | Fair or easy legs | Fits both in real life |
+|---|---|---|---|
+| Before #211 (`d237547`) | 17 of 36 | 6 of 20 | 2 of 18 |
+| #211 (`be6f3b4`) | 14 of 38 | 5 of 20 | 1 of 19 |
+| `7db39a0` | 7 of 40 | 5 of 20 | 2 of 20 |
+| `7db39a0` with advice | 10 of 30 | 4 of 15 | 1 of 14 |
+
+- **It cannot decide alone.** After #211 went live, 2 of 8 orders passed, and 7 of 8 before it ([#242](https://github.com/darth-dodo/on-the-fly/issues/242)). This test does not find #211 worse. So it is no filter: real orders decide.
+- **Whether the advice helps is open.** Its run ended after 15 legs, because the computer slept. On those 15, wrong routes that fit no clue were 10 of 30 with the advice and 5 of 30 without it.

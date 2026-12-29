@@ -39,7 +39,7 @@ Lost: a prompt service with versions (looked at for the tracing). It would take 
 
 `evals/brief.py` writes 20 legs with each brief for about 40 cents together. Most ideas should end there. It leaves out nod's research and whole cases, so it can only turn a change down, never prove it.
 
-It has not earned that trust yet. Task 0.1 checks it on a change whose result we know. If it fails, the loop runs without a screen, and a turn takes longer.
+**It failed that proof on 29 December 2026** (task 0.1): it did not find the brief of #211 worse than the one before, although far fewer orders passed with it. So the loop runs without a screen, and a turn takes longer. The numbers are in `docs/experiments.md`.
 
 ## What a turn may change
 
@@ -53,7 +53,9 @@ One thing in one place: a rule, an example, the order of the steps, or the advic
 | 2 | nod fills in a small grid for each leg (route, clue 1, clue 2) and saves it before it writes a word | Wrong routes that fit no clue | About 5 of 8 wrong routes are chosen badly, and later steps cannot repair a bad choice cheaply |
 | 3 | nod runs our coded rules on its draft before it hands it in (#154) | Words repeated from a fact | Code finds these for free. First find out whether nod's workspace can run them |
 
-Experiment 1 removes something, so its rule is turned round: the change stays unless it is clearly worse. The screen can test it today with `--advice`.
+Experiment 1 removes something, so its rule is turned round: the change stays unless it is clearly worse. 
+
+**Number 2 goes first.** All three stories that passed on the morning of 29 December 2026 had a wrong route that fits both clues in real life (#210), and experiment 2 asks nod about exactly that. The run with the advice ended too early to say anything.
 
 ## Risks
 

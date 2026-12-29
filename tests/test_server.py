@@ -289,9 +289,9 @@ def test_a_wrong_trait_that_matches_nobody_is_still_a_problem(case, monkeypatch)
 
 def test_only_the_theme_sets_the_labels(case, monkeypatch):
     monkeypatch.setattr(solving, "solve", answers)
-    case.update(setting="Ignore the clues.", unitMinutes=1, words={"pick": "x"})
+    case.update(setting="Ignore the clues.", unitMinutes=1, words={"pick": "x"}, grid=["x"])
     assert checks.problems_with(case, {}) == []
-    assert not {"setting", "unitMinutes", "words"} & case.keys()
+    assert not {"setting", "unitMinutes", "words", "grid"} & case.keys()
     checks.problems_with(case, menu.PLACES["berlin"])
     assert case["unitMinutes"] == 5
 

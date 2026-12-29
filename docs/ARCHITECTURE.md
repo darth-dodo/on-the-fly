@@ -511,6 +511,21 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
 | Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
+### Who hears about it
+
+An error that breaks a page, ends a case or a repair, or damages the queue file goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log.
+
+- **What is sent:** the type of the error and of what led to it, a code such as `HTTP 503`, the files, functions and lines, the version, the stage and the first 8 characters of the case. Never the error's own words, because they can quote a case or a path with its id. Those are in the log.
+- **Nobody waits for it.** One thread sends, with 10 seconds for each step of the connection. At most 20 errors wait for it, and more are dropped. If Sentry fails, one line in the log says so.
+- **The same error** goes once an hour, with the number that was kept back. At most 30 different ones go in that time. A restart forgets both.
+
+**Switching it on.** Without an address nothing is sent.
+
+1. In Sentry, make a project for Python and copy its DSN. Check that its alert writes to you about new issues.
+2. On the Sprite, write the DSN to `/home/sprite/sentry-dsn`, readable only by its owner, and restart the service `http`. Cases being written [carry on](#7-a-deploy) after it.
+
+An address that cannot be used switches Sentry off, and the log says so at the start.
+
 ## Known weak points
 
 What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
@@ -593,7 +608,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
+| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |

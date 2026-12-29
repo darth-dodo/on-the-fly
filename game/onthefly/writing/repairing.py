@@ -8,7 +8,7 @@ import traceback
 import records
 from check_case import NO_ANSWER, TRAITS, failures, in_words, legs, place, telling
 
-from onthefly.shared import ai, journal, settings
+from onthefly.shared import ai, journal, sentry, settings
 from onthefly.writing import checks, progress, talk, trial
 
 REPAIRS = 2  # chances to fix an unfair draft before the case is thrown away
@@ -253,6 +253,7 @@ def repaired(c, file, session, theme, plan):
             if not kept:
                 raise
             traceback.print_exc()
+            sentry.report(error)
             journal.log("the repair failed, so an earlier draft is used:", repr(error))
             return kept
     if problems:

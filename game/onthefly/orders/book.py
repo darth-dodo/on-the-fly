@@ -11,7 +11,7 @@ from pydantic import ConfigDict, ValidationError
 from voice import remark
 
 from onthefly.orders import menu
-from onthefly.shared import files, journal, settings
+from onthefly.shared import files, journal, sentry, settings
 
 AT_ONCE = 3
 MAX_WAITING = 10  # every order costs money, so the queue has an end
@@ -37,6 +37,7 @@ def change(case_id, **more):
             files.save(settings.CASES / "queue", json.dumps(dict(list(jobs.items())[-200:])))
         except OSError as error:
             journal.log("queue not saved:", repr(error))
+            sentry.report(error)
 
 
 def locked(file):

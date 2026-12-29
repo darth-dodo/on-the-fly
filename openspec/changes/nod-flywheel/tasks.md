@@ -4,7 +4,7 @@ Each group is one issue and one pull request. After each the site works and can 
 
 ## 0. Before the loop
 
-- [ ] 0.1 Run `evals/brief.py` on the briefs of `d237547`, `be6f3b4` (#211) and today, about 60 cents. Check: #211 has more wrong routes that fit no clue than the one before. If not, write that into `design.md` and leave the screen out
+- [x] 0.1 Run `evals/brief.py` on the briefs of `d237547`, `be6f3b4` (#211) and today, about 60 cents. Check: #211 has more wrong routes that fit no clue than the one before. If not, write that into `design.md` and leave the screen out. Result: it has not, so the screen is out
 - [ ] 0.2 Run it with and without `--advice`, about 40 cents. Check: both results are in `evals/results/`, and the first row is in `docs/experiments.md`
 
 ## 1. The trial

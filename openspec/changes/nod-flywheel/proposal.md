@@ -1,6 +1,6 @@
 # A loop that makes nod's cases better
 
-**Status: group 1 is built (#266).** Nothing is on trial until a `game/brief-next.md` is merged.
+**Status: group 1 is built (#266).** The first trial starts when its `game/brief-next.md` is merged (#271).
 
 ## Why
 

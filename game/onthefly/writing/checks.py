@@ -38,7 +38,8 @@ def problems_with(c, theme, plan=None):
     """Everything that makes a draft unfair, as sentences nod can act on."""
     try:
         # Only the theme may set these. Without a theme, whatever nod wrote there is dropped.
-        for key in ("unitMinutes", "setting", "words"):
+        # The grid is nod's own working: it gives the right routes away, so it may never reach a player.
+        for key in ("unitMinutes", "setting", "words", "grid"):
             c.pop(key, None)
         c.update(theme.get("set", {}))
         tidy(c)

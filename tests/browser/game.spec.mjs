@@ -306,10 +306,10 @@ test("the privacy page names everything the browser keeps", () => {
   for (const word of Object.values(words)) expect(text).toContain(word);
 });
 
-test("the offline game holds the portrait of every suspect, and none of the large sheets", () => {
+test("the offline game holds the portrait of every suspect, and none of the faces", () => {
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(20);
-  expect(packed).not.toMatch(/"sheet-[a-z]+": "data:/);
+  expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -2100,7 +2100,7 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
   await expect(heading1(page)).toBeFocused();
   await expect(page.getByRole("term")).toHaveText(["Hair", "Hobby", "Food", "Accessory", "Home"]);
   await expect(page.getByRole("definition")).toHaveText(["black", "knitting", "pastries", "round glasses", "Berlin"]);
-  for (const alt of ["A portrait with black hair and round glasses", /^Kojo Reinke from the front/]) {
+  for (const alt of ["A portrait with black hair and round glasses", "Kojo Reinke three times: smiling, surprised and annoyed"]) {
     const image = page.getByRole("img", { name: alt });
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
@@ -2206,7 +2206,7 @@ test("the page of a suspect says so when the server has no mysteries, and works 
   await expect(page.locator(".people li")).toHaveCount(20);
 });
 
-test("the offline game has the suspects, without the sheets", async ({ page }) => {
+test("the offline game has the suspects, without the faces", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: "Meet the suspects" }).click();

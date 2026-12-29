@@ -6,7 +6,7 @@
 - **An address is one word, `/ines`.** The page finds its pictures and scripts by relative paths, and the links inside the game expect one word, as in `/lisbon`. Lost: `/suspects/ines`, which needs every path changed for nothing a player notices. A test checks that no suspect shares a word with a page or a built-in case. All other cases have a number or a long random id.
 - **The mysteries on a suspect's page are the ones "All mysteries" shows in this browser**, in one order for everyone: by title. So a private case never appears to anybody else. The list says "A suspect in", and the page takes nothing from the field `thief`.
 - **Is naming the five a spoiler? No.** The suspect file shows all five from the first stop. How often somebody was the thief would be one, so no number is shown. In the 12 public cases of nod on 29 December, one suspect was the thief four times.
-- **The sheets become 1200 px wide copies in `game/assets/`.** The originals are about 250 KB each, five MB in all, and the site does not serve `characters/`. A page loads one sheet, and the list loads only portraits, the later ones while scrolling. The offline file leaves the sheets out.
+- **The site shows only the three faces of each sheet (#281).** The front, side and back help to draw a suspect the same way again, but give a player nothing. `characters/faces.py` cuts the faces out into `game/assets/`. A page loads one such picture, and the list loads only portraits, the later ones while scrolling. The offline file leaves the faces out.
 - **"They", and descriptions without a gender**, as decided in #268. The pictures are described by hair and accessory, which are also what a player needs.
 
 ## Posters
@@ -23,4 +23,4 @@
 
 - **More to look at, less to play.** So neither page is in the header or on the home page, and each leads to a case.
 - **A page that gives a thief away.** One test swaps the thief in a case and expects exactly the same pages.
-- **Two pictures of one person that differ.** Portrait and sheet stand side by side for the first time. Each pair is looked at before the pull request, and one that differs too much shows only the portrait.
+- **Two pictures of one person that differ.** Portrait and faces stand side by side for the first time. Each pair is looked at before the pull request, and one that differs too much shows only the portrait.

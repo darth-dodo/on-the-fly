@@ -642,8 +642,8 @@
           el("h1", {}, one.name),
           el("p", {}, one.blurb),
           el("dl", {}, Object.entries(traits).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
-      // The offline file leaves the large sheets out
-      served && picture("sheet-" + one.id, one.name + " from the front, the side and the back, and with three faces: smiling, surprised and annoyed", "sheet"),
+      // The offline file leaves the faces out
+      served && picture("faces-" + one.id, one.name + " three times: smiling, surprised and annoyed", "faces"),
       el("h2", {}, "A suspect in"),
       cases.length > 0 && el("ul", { class: "tiles" }, cases.map((c) => tileOf(c, "h3"))),
       served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),

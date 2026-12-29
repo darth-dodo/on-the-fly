@@ -10,7 +10,7 @@ Both are already made and paid for. Pages for them give a player something to lo
 
 ## What Changes
 
-- **The suspects** (`/suspects`): all 20, by name. Each has a page of its own, such as `/ines`, with the portrait, the character sheet, four traits, a home, one line about them and the mysteries where they are a suspect.
+- **The suspects** (`/suspects`): all 20, by name. Each has a page of its own, such as `/ines`, with the portrait, three expressions, four traits, a home, one line about them and the mysteries where they are a suspect.
 - **The posters** (`/posters`): one row for each mystery. The poster of its first place is there for everyone. The others appear once this browser has reached those places in a finished chase, and nod's line comes with them.
 - "All mysteries" gets one quiet line with a link to each. The ending links to the gallery. A chase has no link to either.
 
@@ -40,7 +40,7 @@ None. No capability is archived in `openspec/specs/` yet.
 
 - `game/game.js`, `game/index.html`: three screens and their style.
 - `game/onthefly/web/`: the new addresses, titles and link previews, and the suspects as data in the page.
-- `game/assets/`: 20 smaller copies of the character sheets, made from `characters/`.
+- `game/assets/`: the three faces of each suspect, cut out of the sheets in `characters/`.
 - `scripts/bundle.py`, `game/sitemap.txt`, `game/llms.txt`.
 - The privacy text, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`.
 - No new dependency, no AI cost, and no change to the case files, nod's brief or the checks.

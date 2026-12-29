@@ -13,6 +13,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
@@ -146,6 +147,23 @@ def limits_on(game, nod):
 def two_cases(game, example):
     game.put(f"{PRIVATE}.json", finished_case(example, PRIVATE, "link"))
     game.put(f"{PUBLIC}.json", finished_case(example, PUBLIC, "public"))
+
+
+@given("all stories of the repo are on the site", target_fixture="stories")
+def every_story(game):
+    """Only what git knows, because a game that was played here may have made more."""
+    repo = Path(__file__).resolve().parents[2]
+    git = ["git", "ls-files", "game/cases/*.json"]
+    names = subprocess.run(git, cwd=repo, capture_output=True, text=True, check=True).stdout.split()
+    stories = {}
+    for name in names:
+        text = (repo / name).read_text(encoding="utf-8")
+        game.put(Path(name).name, text)
+        stories[Path(name).stem] = json.loads(text)
+    assert (
+        len(stories) >= 12
+    )  # those of December 2026, so that this never passes on an empty folder
+    return stories
 
 
 @given("a fair case is waiting for its pictures")
@@ -586,6 +604,40 @@ def told_why(nod, example):
 def both_playable(game):
     assert can_be_played(game, PRIVATE)
     assert can_be_played(game, PUBLIC)
+
+
+@then("each story comes back word for word")
+def same_words(game, stories):
+    """The page finds the oldest ones, which have a number for a name, only on the list."""
+    on_the_list = {str(one["id"]): one for one in game.read("/api/cases")}
+    for case_id, story in stories.items():
+        found = on_the_list[case_id] if case_id.isdigit() else game.read(f"/api/case/{case_id}")
+        assert found == story, case_id
+
+
+@then("the list holds all of them, oldest first")
+def all_listed(game, stories):
+    in_order = sorted(stories.values(), key=lambda one: one.get("made") or one["id"])
+    assert game.read("/api/cases") == in_order
+
+
+@then("the page of each story shows its title")
+def own_page(game, stories):
+    for case_id, story in stories.items():
+        page = game.ask(f"/{case_id}", None, BROWSER)
+        assert page.code == 200, case_id
+        assert html.escape(story["title"]) in page.text, case_id
+
+
+@then("each poster of their stops is handed out")
+def posters(game, stories):
+    stops = {city["id"] for story in stories.values() for city in story["cities"]}
+    painted = [one for one in stops if (game.folder / f"game/assets/city-{one}.jpg").is_file()]
+    assert painted
+    for stop in painted:
+        poster = game.raw(f"/assets/city-{stop}.jpg")
+        assert (poster.code, poster.headers["Content-Type"]) == (200, "image/jpeg"), stop
+        assert poster.body == (game.folder / f"game/assets/city-{stop}.jpg").read_bytes(), stop
 
 
 @given("only the public case is on the list")

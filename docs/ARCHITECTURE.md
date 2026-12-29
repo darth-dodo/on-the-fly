@@ -618,7 +618,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 | `make browser` | Plays whole cases in Chromium and WebKit, on the server and in the offline file, and orders pretend cases. Fails on any console error, failed request or request to another site |
 | `make secrets` | Searches the branch and its history for keys. Needs Docker |
 
-GitHub runs all three on every pull request, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+GitHub runs all three on every pull request, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 

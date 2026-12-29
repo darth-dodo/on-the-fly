@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test as base } from "@playwright/test";
 import worker from "../../cloudflare/worker.mjs";
@@ -51,31 +52,19 @@ test("a shared link has a title, a text and a picture", async ({ page }) => {
 
 const casesAreHere = (page) => expect.poll(() => page.evaluate(() => globalThis.CASES.length)).toBeGreaterThan(2); // two are built in
 
-async function playToTheEnd(page) {
-  await page.getByRole("link", { name: "All mysteries" }).click();
-  await page.getByRole("link", { name: TITLE }).click();
-  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
-  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
-  await page.getByRole("button", { name: "Take the case" }).click();
+const travelTo = async (page, name) => {
+  await page.locator(".board li button", { hasText: name }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+};
 
+/** From the first stop to the arrest without a wrong turn, with a question in every place. */
+async function followTheThief(page, { cities, suspects, thief }) {
   const place = (name) => page.locator("[data-screen=city] h1", { hasText: name });
-  const travel = async (name) => {
-    await page.locator(".board li button", { hasText: name }).click();
-    await page.getByRole("button", { name: "Skip" }).click();
-  };
-
-  // One wrong turn, then the right route, with a question in every place.
-  const wrong = cities[0].flights.find((flight) => flight.to !== cities[1].id);
-  await travel(wrong.name);
-  await expect(page.getByText(wrong.wrongLine)).toBeVisible();
-  await page.getByRole("button", { name: "Pick up the trail" }).click();
-  await expect(page.locator(".board li button", { hasText: wrong.name })).toBeDisabled();
-
   for (const [index, city] of cities.entries()) {
     await expect(place(city.name)).toBeVisible();
     await page.locator(".witness button").first().click();
     await expect(page.locator(".asked blockquote")).toHaveText(city.witnesses[0].says);
-    if (index < cities.length - 1) await travel(cities[index + 1].name);
+    if (index < cities.length - 1) await travelTo(page, cities[index + 1].name);
   }
 
   await page.getByRole("button", { name: "Make the arrest" }).click();
@@ -83,7 +72,29 @@ async function playToTheEnd(page) {
   await page.getByRole("radio", { name }).check();
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Arrest " + name }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Case closed" })).toBeVisible();
+  // A case with a liar may ask first who it was. By keyboard, because a click so soon counts as a double tap.
+  const ending = page.getByRole("heading", { level: 1, name: "Case closed" });
+  const unsure = page.getByRole("button", { name: "I can't tell" });
+  await expect(ending.or(unsure)).toBeVisible();
+  if (await unsure.isVisible()) await unsure.press("Enter");
+  await expect(ending).toBeVisible();
+}
+
+async function playToTheEnd(page) {
+  await page.getByRole("link", { name: "All mysteries" }).click();
+  await page.getByRole("link", { name: TITLE }).click();
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+
+  // One wrong turn, then the right route.
+  const wrong = cities[0].flights.find((flight) => flight.to !== cities[1].id);
+  await travelTo(page, wrong.name);
+  await expect(page.getByText(wrong.wrongLine)).toBeVisible();
+  await page.getByRole("button", { name: "Pick up the trail" }).click();
+  await expect(page.locator(".board li button", { hasText: wrong.name })).toBeDisabled();
+
+  await followTheThief(page, { cities, suspects, thief });
   await expect(page.locator(".trail li")).toHaveCount(cities.length + 1);
 }
 
@@ -102,6 +113,18 @@ test("a built-in case can be played from start to finish", async ({ page, counte
   expect(asked.api).toBeLessThan(12);
   for (const one of counted) expect(one).toEqual({ case: "london", what: one.what }); // nothing that links them
 });
+
+// Every story of the repo, so a change of the server or the page cannot break an older one unseen.
+for (const file of execFileSync("git", ["ls-files", "game/cases/*.json"], { encoding: "utf8" }).trim().split("\n")) {
+  const story = JSON.parse(readFileSync(file, "utf8"));
+  test(`the older story "${story.title}" can be played from start to finish`, async ({ page }) => {
+    await page.goto("/" + story.id);
+    await expect(page.getByRole("heading", { level: 1, name: story.title })).toBeVisible();
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await followTheThief(page, story);
+    await expect(page.locator(".trail li")).toHaveCount(story.cities.length);
+  });
+}
 
 test("each word is counted once for a chase, however often it is clicked or drawn, and again for a new one", async ({ page, counted }) => {
   await page.goto("/");

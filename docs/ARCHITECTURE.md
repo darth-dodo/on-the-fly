@@ -316,6 +316,7 @@ classDiagram
         reason? : when failed
         plan? : suspects, thief, twist, clues
         day : when it was ordered, for the daily limit
+        brief? : its file, if a new one is on trial
     }
     Case "1" *-- "5" Suspect : suspects
     Case "1" *-- "5" City : cities
@@ -407,7 +408,7 @@ The browser receives the whole case, including the answer. That is accepted: the
 Merging to `main` deploys. GitHub runs the checks again, apart from the search for secrets, and only if the `CI Success` job passes does `scripts/deploy.sh` run:
 
 1. **Newer version live?** Then stop. Two merges close together can finish in the wrong order.
-2. **Copy** `game`, `scripts` and `themes` of the commit to `incoming/` on the Sprite. If the connection drops, try again, three times in all.
+2. **Copy** `game`, `scripts`, `themes`, `pyproject.toml` and `uv.lock` of the commit to `incoming/` on the Sprite. If the connection drops, try again, three times in all.
 3. **Try it** on a spare port, 8092. If `/health` or `/story` does not answer, stop: nothing has changed yet.
 4. **Install it.** Keep the old code in `previous/`, copy the new files over and restart the service. If the live port does not answer with the new commit, `previous/` goes back.
 5. **Check it from outside** with `check_site.sh`: the commit, the pages, their scripts and the case list. If that fails for a minute, `previous/` goes back.
@@ -482,7 +483,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 5 a case. A place that has a picture keeps it |
 
 - **What is measured.** The `calls` table has nod's part of each case, and `steps` has each small repair. `records.py` prints both, how much came from the cache and how many calls were long. The solver and the pictures are only in the server's log. More is in [a report](reports/2026-12-cheaper-cases.md).
-- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 8 of 16 orders gave a playable case, up to 28 December 2026. That is a small sample.
+- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 26 of 48 orders gave a playable case, up to 29 December 2026.
 
 These limits hold the spending back:
 
@@ -500,7 +501,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 |---|---|
 | nod is down, or takes over 15 minutes for one answer | That case fails with `error`. Finished cases still play |
 | nod saves JSON with the wrong shape | It counts as a problem and uses up a repair |
-| nod saves a file that is not JSON at all | The case fails with `error`, without a repair |
+| nod saves no file, or one that is not JSON at all | It is asked again, at most twice. Then the case fails with `error` |
 | A repair fails in any of these ways, but an earlier draft would be let through | That draft is used |
 | Solver is down, twice in a row | If a rule also failed, the draft goes to repair. Otherwise the case fails: an unsolved case is never published |
 | Painting fails | The case is finished with plain panels |
@@ -665,11 +666,11 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | Command | What it measures | Cost |
 |---|---|---|
 | `uv run evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
-| `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents, estimated and not measured yet |
+| `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
-- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web or repairs, and without the advice on common mistakes unless you add `--advice`. A run with it and one without show whether the advice helps. So it compares two briefs and does not say how many orders will pass. It has not been proved yet that it does: it should find the brief of #211 worse than the one before.
+- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web or repairs, and without the advice on common mistakes unless you add `--advice`. A run with it and one without show whether the advice helps. So it compares two briefs and does not say how many orders will pass. It is only a hint: on 29 December 2026 it did not find the brief of #211 worse than the one before, although fewer real orders passed with it. The numbers are in [the log](experiments.md).
 - **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
 - **Money.** Without `--limit` nothing is called, and the price is shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
 - **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. It holds nothing private, but the one of the repairs gives away stops of public cases.

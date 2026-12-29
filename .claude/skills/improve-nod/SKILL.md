@@ -46,7 +46,7 @@ Only when no trial runs. Take the most common mistake in the first drafts of the
 - Add a row to the log before the trial starts: the change, the one number it should lower, today's value, and the rule for the verdict.
 - `uv run pytest -q tests/test_server.py -k "brief or trial"` checks that the code still finds everything it looks for in the brief.
 
-`evals/brief.py` can look at an idea on 20 single legs. It costs about 15 cents a run, so ask first. It is a hint, not a filter: it did not find the brief of #211 worse, and real orders did.
+`evals/brief.py` can look at an idea on 20 single legs. It costs about 20 cents a run, so ask first. It is a hint, not a filter: it did not find the brief of #211 worse, and real orders did.
 
 ## 4. Report
 

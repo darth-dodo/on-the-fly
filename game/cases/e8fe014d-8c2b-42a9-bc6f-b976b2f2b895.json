@@ -1,0 +1,405 @@
+{
+  "title": "The Tallowwood Charango Trail",
+  "stolen": "The Tallowwood Charango of Sucre Hill, an invented ten-string charango with a tallow-varnished body.",
+  "briefing": "The Tallowwood Charango has gone missing from the bureau's display case. Follow the trail through five South American cities, one clue at a time.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "bruno",
+  "cities": [
+    {
+      "id": "ouropreto",
+      "name": "Ouro Preto",
+      "country": "Brazil",
+      "arrival": "Ouro Preto is a hillside town of old gold-mining houses and steep, winding streets.",
+      "scene": "Steep cobbled streets lined with baroque churches and painted colonial houses on a green hillside.",
+      "witnesses": [
+        {
+          "role": "Hotel clerk",
+          "hours": 2,
+          "says": "They asked whether people at the next stop once dug fortunes out of the ground. I said not in my garden.",
+          "kind": "place"
+        },
+        {
+          "role": "Postcard seller",
+          "hours": 3,
+          "says": "They asked whether the next stop's old streets were protected by some official listing.",
+          "kind": "place"
+        },
+        {
+          "role": "Guesthouse owner",
+          "hours": 3,
+          "says": "Quite pleased with their red scarf, they paid in cash and asked nothing else.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "potosi",
+          "name": "Potosí",
+          "country": "Bolivia",
+          "hours": 11,
+          "facts": [
+            "Grew rich from silver mined on Cerro Rico.",
+            "Colonial centre and Cerro Rico: a UNESCO World Heritage Site.",
+            "Pays in Bolivian bolivianos."
+          ]
+        },
+        {
+          "to": "oruro",
+          "name": "Oruro",
+          "country": "Bolivia",
+          "hours": 16,
+          "facts": [
+            "Boomed on tin and silver mining, then busted.",
+            "Not a UNESCO World Heritage city, though famous for carnival.",
+            "Prices are quoted in Bolivian bolivianos."
+          ],
+          "wrongLine": "The mining clue fits Oruro, but its old streets are not on the World Heritage list, so the listing clue misses."
+        },
+        {
+          "to": "lima",
+          "name": "Lima",
+          "country": "Peru",
+          "hours": 18,
+          "facts": [
+            "Grew as a viceroyal capital on a desert coast.",
+            "Its historic centre is a UNESCO World Heritage Site.",
+            "Uses the Peruvian sol as its currency."
+          ],
+          "wrongLine": "The heritage clue fits Lima, but it did not grow on a mining boom, so the first clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Potosí grew rich from silver mined on Cerro Rico.",
+          "url": "https://en.wikipedia.org/wiki/Potos%C3%AD"
+        },
+        {
+          "fact": "Potosí's colonial centre and Cerro Rico form a UNESCO World Heritage Site.",
+          "url": "https://en.wikipedia.org/wiki/Potos%C3%AD"
+        }
+      ]
+    },
+    {
+      "id": "potosi",
+      "name": "Potosí",
+      "country": "Bolivia",
+      "arrival": "Potosí is a high Andean town built around a mountain that once fed the Spanish silver trade.",
+      "scene": "A high Andean town with colonial churches below a steep brown mountain.",
+      "witnesses": [
+        {
+          "role": "Bus driver",
+          "hours": 2,
+          "says": "They packed a thick jumper, sure the next stop would be cold and breathless.",
+          "kind": "place"
+        },
+        {
+          "role": "Market seller",
+          "hours": 3,
+          "says": "They hoped to sketch a main square laid out by order of a king across the ocean. I only speak haggling.",
+          "kind": "place"
+        },
+        {
+          "role": "Café owner",
+          "hours": 2,
+          "says": "They ordered a box of pastries for the coach and offered me one, which I appreciated.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "quito",
+          "name": "Quito",
+          "country": "Ecuador",
+          "hours": 8,
+          "facts": [
+            "Sits 2,850 metres up, among the highest capitals.",
+            "Founded by Spanish colonists in 1534.",
+            "Has a metro line."
+          ]
+        },
+        {
+          "to": "elalto",
+          "name": "El Alto",
+          "country": "Bolivia",
+          "hours": 10,
+          "facts": [
+            "Stands about 4,150 metres up, beside La Paz.",
+            "Grew after 1903 around a railway and an airfield.",
+            "Cable cars link it to its neighbour."
+          ],
+          "wrongLine": "The cold clue fits El Alto's thin air, but it only grew in the twentieth century, so no king ever laid out its main square."
+        },
+        {
+          "to": "cartagena",
+          "name": "Cartagena",
+          "country": "Colombia",
+          "hours": 18,
+          "facts": [
+            "Sits on the Caribbean coast by the sea.",
+            "Founded by Spanish colonists in 1533.",
+            "Its old walls are a UNESCO World Heritage Site."
+          ],
+          "wrongLine": "The king's square fits Cartagena, but it is a warm city by the sea, so the cold clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Quito's elevation of 2,850 metres makes it among the highest national capitals.",
+          "url": "https://en.wikipedia.org/wiki/Quito"
+        },
+        {
+          "fact": "The Spanish conquest and official founding of Quito is dated to 1534.",
+          "url": "https://en.wikipedia.org/wiki/Quito"
+        }
+      ]
+    },
+    {
+      "id": "quito",
+      "name": "Quito",
+      "country": "Ecuador",
+      "arrival": "Quito is an Andean capital, sitting high above the valley floor among old colonial streets.",
+      "scene": "A colonial old town on a mountain plain, with a bell-towered basilica above the plaza.",
+      "witnesses": [
+        {
+          "role": "Hostel receptionist",
+          "hours": 2,
+          "says": "They asked if folks from tulip country first set up their next stop, defences and all. I only defend the room keys.",
+          "kind": "place"
+        },
+        {
+          "role": "Breakfast cook",
+          "hours": 3,
+          "says": "They asked whether ocean waves roll right up to the edge of their next stop. I said I do eggs, not tides.",
+          "kind": "place"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "Black hair, neatly brushed, and they waved off my offer of a lift, cheerfully.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "georgetown",
+          "name": "Georgetown",
+          "country": "Guyana",
+          "hours": 9,
+          "facts": [
+            "Began as a Dutch guard post in 1748.",
+            "Sits on the Atlantic coast, at a river mouth.",
+            "Known for British and Dutch colonial architecture."
+          ]
+        },
+        {
+          "to": "paramaribo",
+          "name": "Paramaribo",
+          "country": "Suriname",
+          "hours": 12,
+          "facts": [
+            "Built by Dutch colonists, with Fort Zeelandia.",
+            "Sits on the banks of the Suriname River.",
+            "Its historic inner city is a UNESCO site."
+          ],
+          "wrongLine": "The Dutch clue fits Paramaribo, but it lies on a river about 15 kilometres inland, so the ocean clue misses."
+        },
+        {
+          "to": "salvador",
+          "name": "Salvador",
+          "country": "Brazil",
+          "hours": 16,
+          "facts": [
+            "Founded in 1549 under Portuguese rule.",
+            "On a peninsula between a bay and the Atlantic.",
+            "Its Pelourinho district is famous for colonial architecture."
+          ],
+          "wrongLine": "The coast clue fits Salvador, but it was founded under Portuguese rule, so the Dutch clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Georgetown began as a Dutch guard post built in 1748.",
+          "url": "https://en.wikipedia.org/wiki/Georgetown,_Guyana"
+        },
+        {
+          "fact": "Georgetown is on Guyana's Atlantic coast, at the mouth of the Demerara River.",
+          "url": "https://en.wikipedia.org/wiki/Georgetown,_Guyana"
+        }
+      ]
+    },
+    {
+      "id": "georgetown",
+      "name": "Georgetown",
+      "country": "Guyana",
+      "arrival": "Georgetown is a flat coastal capital, shaped by Dutch and British colonial years.",
+      "scene": "A low wooden waterfront city with a white timber cathedral beside a tree-lined avenue.",
+      "witnesses": [
+        {
+          "role": "Harbour guard",
+          "hours": 2,
+          "says": "They wanted to watch a river roll past at the next stop. Cheaper than the cinema, they said.",
+          "kind": "place"
+        },
+        {
+          "role": "Librarian",
+          "hours": 3,
+          "says": "They asked for books on whether the next stop started out under the crown that paid for Columbus. Those books are now overdue.",
+          "kind": "place"
+        },
+        {
+          "role": "Barber",
+          "hours": 2,
+          "says": "Silver hair, they said, nothing to fuss about. I offered a comb and was refused.",
+          "kind": "person",
+          "trait": "hair",
+          "lie": "silver"
+        }
+      ],
+      "flights": [
+        {
+          "to": "montevideo",
+          "name": "Montevideo",
+          "country": "Uruguay",
+          "hours": 11,
+          "facts": [
+            "On the northeastern bank of the Río de la Plata.",
+            "Founded in 1726 by Spain, after a Portuguese garrison.",
+            "Its long seafront promenade is called the Rambla."
+          ]
+        },
+        {
+          "to": "colonia",
+          "name": "Colonia del Sacramento",
+          "country": "Uruguay",
+          "hours": 16,
+          "facts": [
+            "On the Río de la Plata, facing Buenos Aires.",
+            "Founded by the Portuguese in 1680.",
+            "Has a free trade zone."
+          ],
+          "wrongLine": "The river clue fits Colonia, but Portugal founded it, and it was Spain that paid for Columbus."
+        },
+        {
+          "to": "sucre",
+          "name": "Sucre",
+          "country": "Bolivia",
+          "hours": 18,
+          "facts": [
+            "Lies inland, about 2,800 metres up.",
+            "Founded by the Spanish in 1538.",
+            "Called the White City for its painted houses."
+          ],
+          "wrongLine": "The Spanish clue fits Sucre, but it lies high in the mountains with no great river to watch, so the river clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Montevideo sits on the northeastern bank of the Río de la Plata.",
+          "url": "https://en.wikipedia.org/wiki/Montevideo"
+        },
+        {
+          "fact": "Montevideo was founded in December 1726 by Spain, after a Portuguese garrison.",
+          "url": "https://en.wikipedia.org/wiki/Montevideo"
+        }
+      ]
+    },
+    {
+      "id": "montevideo",
+      "name": "Montevideo",
+      "country": "Uruguay",
+      "arrival": "Montevideo is a seaside capital on a wide estuary, with a long promenade and an old town.",
+      "scene": "A long seafront promenade beside a wide estuary, with old stone buildings and a harbour behind.",
+      "witnesses": [
+        {
+          "role": "Ferry ticket seller",
+          "hours": 2,
+          "says": "They said they'd be near the harbour wall, watching the boats until sunset.",
+          "kind": "place"
+        },
+        {
+          "role": "Park keeper",
+          "hours": 3,
+          "says": "They were last seen sitting by the fountain, with a sensible hat and no hurry.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum guard",
+          "hours": 2,
+          "says": "Neat black hair, and they asked whether the museum café stayed open late.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You found the thief in a quiet courtyard, looking for a calm place to tune the Tallowwood Charango. It is back in its display case.",
+  "lose": "The trail went cold on the last stretch, and the charango stayed out of sight. The bureau will need a warmer lead next time.",
+  "wrongWarrant": "You arrested the wrong person at the last stop. They were patient, the charango was not in their bag, and the case is now closed.",
+  "note": null,
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Charming, patient, and usually covered in crumbs."
+    }
+  ],
+  "id": "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895",
+  "made": 1798539419520,
+  "order": {
+    "place": "south-america",
+    "loot": "instrument",
+    "subject": "history",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "Tallow varnish smells like candles, so I keep wishing my tea happy birthday."
+}

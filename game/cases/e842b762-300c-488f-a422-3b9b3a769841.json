@@ -1,0 +1,421 @@
+{
+  "title": "The Tern-Light Tideline",
+  "stolen": "The Tern-Light Tideline, an invented oil painting of a reef at dusk",
+  "briefing": "An oil painting, The Tern-Light Tideline, vanished from a small gallery in Darwin overnight. The trail runs across Oceania, and it is faint but patient.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "linh",
+  "cities": [
+    {
+      "id": "darwin",
+      "name": "Darwin",
+      "country": "Australia",
+      "arrival": "The harbour looks calm, and the heat has already made its decision.",
+      "scene": "Darwin's harbour waterfront at dusk, with palm trees and a low bluff above the water.",
+      "witnesses": [
+        {
+          "role": "Bakery counter clerk",
+          "hours": 2,
+          "says": "They bought pastries and paid in small change, without comment.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Ferry operator",
+          "hours": 3,
+          "says": "They asked whether fishermen in the next city could walk straight from their front door to the water, then looked very satisfied.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel desk clerk",
+          "hours": 2,
+          "says": "They left the umbrella here and asked after sunscreen for the next stop.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "portmoresby",
+          "name": "Port Moresby",
+          "country": "Papua New Guinea",
+          "hours": 10,
+          "facts": [
+            "Lies on the shores of the Coral Sea.",
+            "Dry season covers about six months a year.",
+            "Sits on the Papuan Peninsula of New Guinea."
+          ]
+        },
+        {
+          "to": "lae",
+          "name": "Lae",
+          "country": "Papua New Guinea",
+          "hours": 16,
+          "facts": [
+            "Lies on the northern coast of Huon Gulf.",
+            "Rain falls in every month, about 4,500 mm a year.",
+            "Garden City, and the country's largest cargo port."
+          ],
+          "wrongLine": "The coast clue fits Lae, but it rains there in every month, so the sunscreen clue misses."
+        },
+        {
+          "to": "alicesprings",
+          "name": "Alice Springs",
+          "country": "Australia",
+          "hours": 14,
+          "facts": [
+            "Lies inland, about 1,200 km from the ocean.",
+            "Arid, a desert setting with a dry climate.",
+            "Sits in Central Australia, the Red Centre."
+          ],
+          "wrongLine": "The sunscreen clue fits Alice Springs, but it lies about 1,200 kilometres from the sea, so the coast clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Port Moresby lies on the shores of the Coral Sea.",
+          "url": "https://en.wikipedia.org/wiki/Port_Moresby"
+        },
+        {
+          "fact": "Port Moresby's dry season covers about six months a year.",
+          "url": "https://en.wikipedia.org/wiki/Port_Moresby"
+        },
+        {
+          "fact": "Lae lies on the northern coast of Huon Gulf.",
+          "url": "https://en.wikipedia.org/wiki/Lae"
+        },
+        {
+          "fact": "Lae has no month with under 200 mm of rain.",
+          "url": "https://en.wikipedia.org/wiki/Lae"
+        }
+      ]
+    },
+    {
+      "id": "portmoresby",
+      "name": "Port Moresby",
+      "country": "Papua New Guinea",
+      "arrival": "The city stands on the south-western coast of the Papuan Peninsula.",
+      "scene": "Port Moresby's waterfront with the harbour and green hills rising behind the city.",
+      "witnesses": [
+        {
+          "role": "Barber",
+          "hours": 2,
+          "says": "They asked me to leave their blond hair long.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Cafe waiter",
+          "hours": 3,
+          "says": "They wanted a table where the current could be heard over the traffic.",
+          "kind": "place"
+        },
+        {
+          "role": "Shop assistant",
+          "hours": 2,
+          "says": "They packed sandals only and asked after a hat that survives a daily soaking.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "honiara",
+          "name": "Honiara",
+          "country": "Solomon Islands",
+          "hours": 10,
+          "facts": [
+            "A river, the Matanikau, flows through the town.",
+            "Tropical rainforest climate, with about 2,000 mm rain a year.",
+            "Its main wharf is at Point Cruz."
+          ]
+        },
+        {
+          "to": "townsville",
+          "name": "Townsville",
+          "country": "Australia",
+          "hours": 16,
+          "facts": [
+            "The Ross River flows through the city.",
+            "Rainfall about 1,136 mm at central Townsville.",
+            "Magnetic Island lies 8 km offshore to the north."
+          ],
+          "wrongLine": "The river clue fits Townsville, but it is a fairly dry city for the tropics, so the daily soaking misses."
+        },
+        {
+          "to": "southtarawa",
+          "name": "South Tarawa",
+          "country": "Kiribati",
+          "hours": 18,
+          "facts": [
+            "A large lagoon, 500 square kilometres, lies inside the reef.",
+            "Tropical rainforest climate under the Köppen system.",
+            "Only Buota is joined to South Tarawa by road."
+          ],
+          "wrongLine": "The soaking clue fits South Tarawa, but it is a strip of coral islets with a lagoon and no river, so the river clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "A river, the Matanikau, flows through Honiara.",
+          "url": "https://en.wikipedia.org/wiki/Honiara"
+        },
+        {
+          "fact": "Honiara has a tropical rainforest climate, with about 2,000 mm of rain a year.",
+          "url": "https://en.wikipedia.org/wiki/Honiara"
+        }
+      ]
+    },
+    {
+      "id": "honiara",
+      "name": "Honiara",
+      "country": "Solomon Islands",
+      "arrival": "The town revolves around the Kukum Highway, which runs out to the airport.",
+      "scene": "Honiara's seafront and main road at midday, with a few palms and parked trucks.",
+      "witnesses": [
+        {
+          "role": "Hairdresser",
+          "hours": 2,
+          "says": "They asked for a trim of their blond hair and nothing more.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Bridge painter",
+          "hours": 3,
+          "says": "They asked whether the next city has a stream winding past its houses, with a bridge or two.",
+          "kind": "place"
+        },
+        {
+          "role": "Guest house owner",
+          "hours": 2,
+          "says": "They wanted to watch the big ships come in before breakfast.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "apia",
+          "name": "Apia",
+          "country": "Samoa",
+          "hours": 9,
+          "facts": [
+            "Sits at the mouth of the Vaisigano River.",
+            "Sits on a natural harbour on the coast.",
+            "Mount Vaea rises 472 metres to its south."
+          ]
+        },
+        {
+          "to": "canberra",
+          "name": "Canberra",
+          "country": "Australia",
+          "hours": 20,
+          "facts": [
+            "The Molonglo River flows through the city, dammed into a lake.",
+            "Lies about 150 km inland from the east coast.",
+            "Australia's largest inland city, in the Capital Territory."
+          ],
+          "wrongLine": "The river clue fits Canberra, but it lies about 150 kilometres inland, so no big ships come in."
+        },
+        {
+          "to": "nukualofa",
+          "name": "Nukuʻalofa",
+          "country": "Tonga",
+          "hours": 16,
+          "facts": [
+            "Has no river; its harbour is deep-water.",
+            "Its deep-water harbour decided where the capital sits.",
+            "Buses leave from the central bus station on Vuna Road."
+          ],
+          "wrongLine": "The ships clue fits Nukuʻalofa, but it has no river, so the stream and its bridges miss."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Apia sits at the mouth of the Vaisigano River.",
+          "url": "https://en.wikipedia.org/wiki/Apia"
+        },
+        {
+          "fact": "Apia sits on a natural harbour on the coast.",
+          "url": "https://en.wikipedia.org/wiki/Apia"
+        }
+      ]
+    },
+    {
+      "id": "apia",
+      "name": "Apia",
+      "country": "Samoa",
+      "arrival": "Apia is a small harbour town between two rivers, with a mountain behind it.",
+      "scene": "Apia's harbour front with a river mouth and a green mountain rising behind the town.",
+      "witnesses": [
+        {
+          "role": "Hotel waiter",
+          "hours": 2,
+          "says": "They wore a bow tie to dinner, which the staff noticed.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 3,
+          "says": "They packed no hiking boots, having heard the next stop was flat.",
+          "kind": "place"
+        },
+        {
+          "role": "Market seller",
+          "hours": 2,
+          "says": "They asked whether the next stop ever takes a break from showers.",
+          "kind": "place"
+        }
+      ],
+      "flights": [
+        {
+          "to": "funafuti",
+          "name": "Funafuti",
+          "country": "Tuvalu",
+          "hours": 5,
+          "facts": [
+            "Much of it lies under one metre above sea level.",
+            "No dry season: rain falls in every month.",
+            "Its 33 islets total only 2.4 square kilometres."
+          ]
+        },
+        {
+          "to": "nadi",
+          "name": "Nadi",
+          "country": "Fiji",
+          "hours": 14,
+          "facts": [
+            "Its town centre was prone to flooding.",
+            "A short dry season in July and August.",
+            "A lengthy wet season covers the other months."
+          ],
+          "wrongLine": "Nadi is low enough to flood, so the flat clue fits, but it has a dry season, so the showers do take a break."
+        },
+        {
+          "to": "suva",
+          "name": "Suva",
+          "country": "Fiji",
+          "hours": 16,
+          "facts": [
+            "Sits on a hilly peninsula on Viti Levu.",
+            "No true dry season, rain falls all year.",
+            "Its coast is lined with mangroves, beach 40 km away."
+          ],
+          "wrongLine": "The showers clue fits Suva, but it is built on a hilly peninsula, so the flat clue misses."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Much of Funafuti lies under one metre above sea level.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        },
+        {
+          "fact": "Funafuti has no dry season; no month gets under 200 mm of rain.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        }
+      ]
+    },
+    {
+      "id": "funafuti",
+      "name": "Funafuti",
+      "country": "Tuvalu",
+      "arrival": "Funafuti is a ring of 33 islets around one atoll.",
+      "scene": "A low sandy islet on a coral atoll, with a short airstrip and blue water on both sides.",
+      "witnesses": [
+        {
+          "role": "Harbour office clerk",
+          "hours": 2,
+          "says": "They wore a bow tie to the office and asked for directions.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Guest house owner",
+          "hours": 3,
+          "says": "They asked whether the island could be walked end to end before lunch.",
+          "kind": "place"
+        },
+        {
+          "role": "Fisherman",
+          "hours": 3,
+          "says": "They asked whether the land had grown or shrunk since the last map was printed.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Funafuti's 33 islets total only 2.4 square kilometres.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        },
+        {
+          "fact": "Funafuti has adaptation projects against sea-level rise.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        }
+      ]
+    }
+  ],
+  "win": "You caught the thief at the last stop, and the painting is back on the wall where it belongs.",
+  "lose": "The trail went cold at the last stop, and the painting left the Pacific for good.",
+  "wrongWarrant": "You arrested the person at the last stop, who had nothing to do with the painting. The real thief is still out there, and the trail has gone quiet.",
+  "note": "I lost a long afternoon to a dam that turned out to be a footnote. Most maps of this region are mostly blue, which I found restful.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    }
+  ],
+  "id": "e842b762-300c-488f-a422-3b9b3a769841",
+  "made": 1798539622963,
+  "order": {
+    "place": "oceania",
+    "loot": "painting",
+    "subject": "any",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I zoomed in and found one tiny crab. It's my supervisor now."
+}

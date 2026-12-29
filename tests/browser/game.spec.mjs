@@ -2122,7 +2122,7 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
 
 test("a suspect in no public mystery says so, and private cases stay out", async ({ page }) => {
   await page.route("**/api/cases", async (route) => {
-    const made = await (await route.fetch()).json();
+    const made = (await (await route.fetch()).json()).filter((one) => !one.suspects.some(({ id }) => id === "perin")); // a new case in the repo may have this suspect
     const secret = { ...made[0], id: "00000000-0000-4000-8000-000000000001", title: "A private matter", order: { who: "link" } };
     secret.suspects = [{ ...made[0].suspects[0], id: "perin" }, ...made[0].suspects.slice(1)];
     await route.fulfill({ json: [...made, secret] });

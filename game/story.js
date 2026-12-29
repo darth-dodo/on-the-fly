@@ -40,17 +40,21 @@
     $("usual").hidden = true;
     $("finished").hidden = false;
   }
-  function closeUntil(again, reason = "nod has reached its limit of new cases for today.") {
+  function until(again, reason = "nod has reached its limit of new cases for today.") {
     const time = new Date(again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    close(`${reason} New ones are possible from ${time}.`);
+    return `${reason} New ones are possible from ${time}.`;
   }
 
   // The case this page follows. Its address brings people back to it.
   let following = new URLSearchParams(location.search).get("case");
   // The cases this browser ordered. game.js reads this list too.
   const ordered = () => JSON.parse(localStorage.getItem("ordered") || "{}");
+  const isListed = (id) => {
+    try { return Object.values(ordered()).includes(id); } catch { return false; } // storage blocked
+  };
   const busy = (job) => job.status === "running" || job.status === "queued";
 
+  let failed; // the case on this page, if it could not be written, and whether this browser lists it
   let doing = ""; // what nod is doing, from the live stream
 
   function stages(job) {
@@ -90,7 +94,8 @@
     $("stages").hidden = !waiting;
     $("stages").replaceChildren(...stages(job));
     $("stage").textContent = waiting && $("stages").querySelector(".now")?.textContent || "";
-    $("take").hidden = waiting;
+    $("take").hidden = waiting || !done && !noCredit;
+    $("again").hidden = waiting || done || noCredit;
     $("copy").hidden = !done;
     $("other").hidden = noCredit; // the main button says the same
     $("note").textContent = job.status === "queued"
@@ -106,11 +111,12 @@
       $("other").href = "story";
       show("how-solve", "50%", "Five suspects stand in silhouette behind a lit window, with a red bag on the ground outside");
     } else if (!waiting) {
-      const { players, place, loot, subject, mood } = job;
+      const { id, players, place, loot, subject, mood } = job;
+      failed = { id, listed: isListed(id), choices: { players, place, loot, subject, mood } };
       $("result").textContent = noCredit ? NO_CREDIT
         : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
-      $("take").textContent = noCredit ? "Play a finished case" : "Try again";
-      $("take").href = noCredit ? "mysteries" : "story?" + new URLSearchParams({ players, place, loot, subject, mood });
+      $("take").textContent = "Play a finished case"; // only without credit
+      $("take").href = "mysteries";
       $("other").textContent = "Play a finished case";
       show("city-wrong", "62%", "A lone red suitcase on a baggage belt in an empty airport");
     }
@@ -177,35 +183,60 @@
     seen();
   }
 
+  /** Orders a case and remembers it. It takes the place of `old`, a failed one, once the server has accepted it. */
+  async function request(choices, old) {
+    const job = await api("new", {
+      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
+      body: JSON.stringify(choices),
+    });
+    following = job.id;
+    history.replaceState(null, "", "story?case=" + job.id); // the only key to the case, so it comes first
+    try {
+      const ids = Object.values(ordered());
+      if (ids.includes(old)) ids[ids.indexOf(old)] = job.id; else ids.push(job.id);
+      localStorage.setItem("following", job.id);
+      localStorage.setItem("waiting-" + job.id, "1"); // game.js says when it is finished
+      localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(ids.map((id) => [id, id]))));
+    } catch { /* storage blocked: the address still brings people back */ }
+    return job;
+  }
+
+  const refusal = (error) => error.again ? until(error.again, error.message)
+    : error.outOfCredit ? NO_CREDIT
+    : "gone" in error ? error.message // the server said no
+    : "The connection dropped, so nod may already be writing your case. Sending again could order a second one.";
+
   async function order(choices) {
     allow(false); // at once, so a double click orders one case
     $("problem").textContent = "";
     $("sending").textContent = "Sending your order.";
     try {
-      const job = await api("new", {
-        method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
-        body: JSON.stringify(choices),
-      });
-      following = job.id;
-      history.replaceState(null, "", "story?case=" + job.id); // the only key to the case, so it comes first
-      try {
-        localStorage.setItem("following", job.id);
-        localStorage.setItem("waiting-" + job.id, "1"); // game.js says when it is finished
-        localStorage.setItem("ordered", JSON.stringify({ ...ordered(), [job.id]: job.id }));
-      } catch { /* storage blocked: the address still brings people back */ }
-      draw(job);
+      draw(await request(choices));
       watch();
     } catch (error) {
       if (error.outOfCredit || error.again) {
-        if (error.again) closeUntil(error.again, error.message); else close(NO_CREDIT);
+        close(refusal(error));
         return $("finished").focus();
       }
-      $("problem").textContent = "gone" in error ? error.message // the server said no
-        : "The connection dropped, so nod may already be writing your case. Sending again could order a second one.";
+      $("problem").textContent = refusal(error);
       allow(true);
       send.focus();
     } finally { $("sending").textContent = ""; }
   }
+
+  async function orderAgain() {
+    if (failed.listed && !isListed(failed.id)) return location.replace("mysteries"); // another tab did it already
+    $("trouble").textContent = "Sending your order.";
+    await request(failed.choices, failed.id);
+    location.reload(); // the address is the new case now
+  }
+  let sending; // a double click orders one case
+  $("again").addEventListener("click", () => {
+    sending ||= orderAgain().catch((error) => {
+      $("trouble").textContent = refusal(error);
+      sending = null;
+    });
+  });
 
   const pick = (name) => form.elements[name][Math.floor(Math.random() * form.elements[name].length)].value;
   // The second half of a double click on a link to this page must not order anything.
@@ -220,11 +251,6 @@
     order(sent);
   });
 
-  // "Try again" brings the choices of the failed case along.
-  const choices = new URLSearchParams(location.search);
-  for (const input of form.querySelectorAll("input")) if (choices.get(input.name) === input.value) input.checked = true;
-  for (const option of $("place").options) if (choices.get("place") === option.value) option.selected = true;
-  more.open = ["place", "loot", "subject", "mood"].some((name) => choices.has(name)); // nothing it sends is hidden
   if (following) return void watch();
   let last;
   try { last = localStorage.getItem("following"); } catch { /* storage blocked */ }
@@ -235,7 +261,7 @@
   api("job").then(async ({ again }) => {
     const { outOfCredit } = await api("credit").catch(() => ({})); // the server checks again on every order
     if (outOfCredit) close(NO_CREDIT);
-    else if (again) closeUntil(again);
+    else if (again) close(until(again));
     else allow(true);
   }, () => close("nod can't be reached right now."));
 })();

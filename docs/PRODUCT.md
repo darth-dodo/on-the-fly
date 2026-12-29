@@ -111,7 +111,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 2. **Wait in the queue** if three cases are already being written. The page says how many are ahead of yours.
 3. **Follow the work.** The page shows four stages: research, check, solve and paint. If a picture fails, the case still plays without it. The page also shows what nod is doing, and a remark that changes every 20 seconds. We wrote the remarks. nod's real thoughts spoil the case, so they stay closed until you open them.
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
-5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" brings your choices back and does not order by itself.
+5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 
 The story page says that it usually takes four to six minutes. Ten attempts up to 28 December 2026 took four to nine, waiting included.[^record]
 

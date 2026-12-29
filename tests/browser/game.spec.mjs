@@ -501,7 +501,11 @@ async function takePoster(page, name) {
     const pen = canvas.getContext("2d");
     pen.drawImage(image, 0, 0);
     const paper = [...pen.getImageData(1190, 840, 1, 1).data];
-    return { size: [canvas.width, canvas.height], paper };
+    // How much of the picture has another colour than its corner: an empty block has none
+    const { data } = pen.getImageData(50, 50, 1100, 960);
+    let drawnOn = 0;
+    for (let i = 0; i < data.length; i += 4) if (Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) > 90) drawnOn += 1;
+    return { size: [canvas.width, canvas.height], paper, drawnOn: drawnOn / (data.length / 4) };
   }, "data:image/jpeg;base64," + readFileSync(path).toString("base64"));
   return { file: download.suggestedFilename(), ...drawn };
 }
@@ -510,9 +514,10 @@ async function expectPosters(page, names, line = /./) {
   await expect(page.locator(".posters button")).toHaveText([...names.map((name) => "Download the poster of " + name), /^Download the poster with nod's line: .{20,}/]);
   await expect(page.locator(".posters button").last()).toContainText(line);
   for (const name of [...names, "Says nod"]) {
-    const { file, size, paper } = await takePoster(page, name);
+    const { file, size, paper, drawnOn } = await takePoster(page, name);
     expect(file).toBe("on-the-fly-" + name.toLowerCase().replaceAll(" ", "-") + ".jpg");
     expect(size).toEqual([1200, 1500]);
+    expect(drawnOn).toBeGreaterThan(0.05);
     [246, 234, 208].forEach((value, i) => expect(Math.abs(paper[i] - value)).toBeLessThan(4)); // the cream paper
   }
 }

@@ -77,6 +77,8 @@ def make_case(case_id, order):
                 return progress.fail("unfair")
             journal.record(records.step, case_id, "repair", LET_THROUGH)
         c.update(id=case_id, made=int(time.time() * 1000), note=briefing.clean_note(c), order=order)
+        files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
+        # Saved before and after this call: a restart during it costs only the line
         c["quip"] = quip.quip_for(c, order, known)
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         hang_pictures(c, theme, accepted, ready)

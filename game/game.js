@@ -1046,11 +1046,52 @@
 
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name);
 
-  /** Draws a travel poster: the picture on cream paper with the name of the place under it. Gives the file. */
-  async function drawPoster(canvas, city, title) {
+  // For a case without a line of its own
+  const QUIPS = [
+    "I have forty tabs open. This is what I'm like.",
+    "I needed one fact. I have eleven, and a new hobby.",
+    "My tea has gone cold so often it now considers itself soup.",
+    "I booked one day off and spent it here, admiring my calendar.",
+    "I suggested stick figures. There was a vote."
+  ];
+  const caseNumber = () => [...keyOf(C)].reduce((sum, letter) => sum + letter.codePointAt(0), 0); // the same on every visit
+  const quip = () => C.quip || QUIPS[caseNumber() % QUIPS.length];
+
+  /** Loads a city's picture. Gives what draws the middle of it, as large as the frame needs. */
+  async function cityPicture(city) {
     const img = picture("city-" + city.id, "").firstChild;
     img.loading = "eager"; // a lazy picture outside the page would never load
     await img.decode();
+    return (pen, side, width, height) => {
+      const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight), w = width / scale, h = height / scale;
+      pen.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, side, side, width, height);
+    };
+  }
+
+  /** nod's line in the largest letters that fit, on a colour that belongs to the case. */
+  function quipPicture(pen, side, width, height) {
+    const [ground, ink] = [["mustard", "navy"], ["teal", "cream"], ["brick", "cream"], ["navy", "cream"]][caseNumber() % 4];
+    pen.fillStyle = css(ground);
+    pen.fillRect(side, side, width, height);
+    pen.fillStyle = css(ink);
+    const room = 72, words = ("\u201C" + quip().replaceAll("'", "\u2019") + "\u201D").split(" ");
+    let size = 190, lines;
+    do {
+      size -= 6;
+      pen.font = "700 " + size + "px " + css("poster");
+      lines = [""];
+      for (const word of words) {
+        const longer = (lines.at(-1) + " " + word).trim();
+        if (pen.measureText(longer).width > width - 2 * room && lines.at(-1)) lines.push(word); else lines[lines.length - 1] = longer;
+      }
+    } while (size > 40 && (lines.length * size * 1.14 > height - 2 * room || lines.some((line) => pen.measureText(line).width > width - 2 * room)));
+    const top = side + (height - lines.length * size * 1.14) / 2 + size * 0.9;
+    lines.forEach((line, i) => { pen.fillText(line, side + room, top + i * size * 1.14); });
+  }
+
+  /** Draws a travel poster: a picture on cream paper with a name under it. Gives the file. */
+  async function drawPoster(canvas, name, title, loading) {
+    const paint = await loading;
     const pen = canvas.getContext("2d");
     const side = 36, width = canvas.width - 2 * side, height = 1000, foot = canvas.height - 50;
     const poster = "700 ?px " + css("poster"), type = "700 ?px " + css("type");
@@ -1061,13 +1102,11 @@
     };
     pen.fillStyle = css("cream");
     pen.fillRect(0, 0, canvas.width, canvas.height);
-    // The middle of the picture, as large as the frame needs
-    const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight), w = width / scale, h = height / scale;
-    pen.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, side, side, width, height);
+    paint(pen, side, width, height);
     pen.strokeStyle = pen.fillStyle = css("navy");
     pen.lineWidth = 5; // an edge, because some skies have the colour of the paper
     pen.strokeRect(side + 2.5, side + 2.5, width - 5, height - 5);
-    const { lines, size, spacing } = lettering(city.name.toUpperCase(), width, measure(poster));
+    const { lines, size, spacing } = lettering(name.toUpperCase(), width, measure(poster));
     const capital = size * 0.76, below = size * spacing; // capitals are about three quarters of their size high
     let y = 1222 + (capital - below * (lines.length - 1)) / 2;
     for (const line of lines) { write(poster, line, size, y); y += below; }
@@ -1076,18 +1115,21 @@
     write(type, title, Math.min(38, 100 * (left - 40) / measure(type)(title)), foot);
     write(poster, site, 32, foot, left);
     const blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", 0.92); });
-    return new File([blob], "on-the-fly-" + city.name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("-") + ".jpg", { type: blob.type });
+    return new File([blob], "on-the-fly-" + name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("-") + ".jpg", { type: blob.type });
   }
 
-  /** One button for each stop reached. It works once its file is ready: Safari opens the share menu only straight from a tap. */
+  /** One button for each stop reached, and one for nod's line. It works once its file is ready: Safari opens the share menu only straight from a tap. */
   function posterRow() {
     const title = C.title;
-    const row = el("section", {}, el("h2", {}, "Your posters"), el("ul", { class: "posters" }, reached(C, state).map((city) => {
+    const row = el("section", {}, el("h2", {}, "Your posters"), el("ul", { class: "posters" }, [
+      ...reached(C, state).map((city) => [city.name, "the poster of " + city.name, cityPicture(city)]),
+      ["Says nod", "the poster with nod's line: " + quip(), quipPicture]
+    ].map(([name, what, loading]) => {
       const canvas = el("canvas", { width: 1200, height: 1500 });
       const label = el("span", {}, "Download");
-      const button = el("button", { disabled: true }, canvas, label, el("span", { class: "sr" }, " the poster of " + city.name));
+      const button = el("button", { disabled: true }, canvas, label, el("span", { class: "sr" }, " " + what));
       const item = el("li", {}, button);
-      drawPoster(canvas, city, title).then((file) => {
+      drawPoster(canvas, name, title, loading).then((file) => {
         // A laptop can have a share menu too, but often one that cannot save the file.
         const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] });
         if (menu) label.textContent = "Share";

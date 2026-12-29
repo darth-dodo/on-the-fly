@@ -86,7 +86,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into, also for a private case.
-- "Your posters" offers a poster of each place you reached, to download or to share from a phone. Your browser draws it, so nothing is sent anywhere.
+- "Your posters" offers a poster of each place you reached, to download or to share from a phone. The last one carries a funny line from nod, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 

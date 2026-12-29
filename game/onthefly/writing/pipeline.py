@@ -19,6 +19,7 @@ from onthefly.writing import (
     pictures,
     planning,
     progress,
+    quip,
     repairing,
     talk,
 )
@@ -76,6 +77,7 @@ def make_case(case_id, order):
                 return progress.fail("unfair")
             journal.record(records.step, case_id, "repair", LET_THROUGH)
         c.update(id=case_id, made=int(time.time() * 1000), note=briefing.clean_note(c), order=order)
+        c["quip"] = quip.quip_for(c, order, known)
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         hang_pictures(c, theme, accepted, ready)
     except Exception as error:

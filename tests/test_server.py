@@ -45,13 +45,15 @@ from onthefly.writing import (
     pipeline,
     planning,
     progress,
+    quip,
     repairing,
     talk,
 )
 from test_check_case import one_way, ranks
 from voice import HOLD, LINES, remark
 
-KEEP_AWAKE = outside.keep_awake  # the fixture below replaces it
+KEEP_AWAKE = outside.keep_awake  # the fixture below replaces both
+QUIP_FOR = quip.quip_for
 GOOD = check_case.load(settings.HERE / "case-2.js")
 ORDER = {
     "place": "world",
@@ -92,6 +94,7 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "NOD_DATA", tmp_path)
     monkeypatch.setattr(flight_hours, "TRIES", 30_000)
     monkeypatch.setattr(outside, "keep_awake", lambda *_: None)
+    monkeypatch.setattr(quip, "quip_for", lambda *_: "I have tabs.")
     monkeypatch.setattr(live_view, "follow_nod", lambda *_: None)
     monkeypatch.setattr(planning, "new_plan", lambda *_: PLAN)
     monkeypatch.setattr(live_view, "told", {})
@@ -313,11 +316,48 @@ def test_the_signed_note_is_dropped_when_it_gives_something_away(case):
         assert briefing.clean_note({**case, "note": note}) is None, note
 
 
-def test_the_notes_of_the_cases_in_the_repo_keep_to_the_same_rule():
-    for path in (settings.HERE / "cases").glob("*.json"):
-        case = json.loads(path.read_text(encoding="utf-8"))
+def test_the_notes_and_lines_of_the_cases_in_the_repo_keep_to_the_same_rule():
+    lines = []
+    for path in (*(settings.HERE / "cases").glob("*.json"), *settings.HERE.glob("case*.js")):
+        case = check_case.load(path)
         if case.get("note"):
             assert briefing.clean_note(case) == case["note"], path.name
+        assert briefing.clean_note({**case, "note": case["quip"]}) == case["quip"], path.name
+        lines.append(case["quip"])
+    assert len(set(lines)) == len(lines)
+
+
+def test_nods_line_is_fresh_and_gives_nothing_away(case, monkeypatch):
+    asked = []
+
+    def says(*lines):
+        def chat(_model, _effort, prompt, **_label):
+            asked.append(prompt)
+            return "Here: " + json.dumps(lines), 0.005
+
+        monkeypatch.setattr(ai, "chat", chat)
+        return QUIP_FOR(case, ORDER, [{"quip": "I have tabs."}, {"title": "Older"}])
+
+    guilty = check_case.thief(case)
+    assert says(
+        "I have tabs.", f"I like {guilty['food']}.", 7, "word " * 19, "My tea is soup."
+    ) == ("My tea is soup.")
+    assert "I have tabs." in asked[0]
+    for secret in (guilty["name"], *(city["name"] for city in case["cities"])):
+        assert secret not in asked[0]
+    assert says("I have tabs.") is None
+
+
+def test_a_case_does_without_nods_line_when_the_call_fails(case, monkeypatch):
+    for answer in ("no list", '{"a": 1}', "[1, "):
+        monkeypatch.setattr(ai, "chat", lambda *_, answer=answer, **__: (answer, 0))
+        assert QUIP_FOR(case, ORDER, []) is None
+
+    def down(*_, **__):
+        raise OSError("down")
+
+    monkeypatch.setattr(ai, "chat", down)
+    assert QUIP_FOR(case, ORDER, []) is None
 
 
 # ---------- Reading what nod saved ----------
@@ -436,6 +476,7 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
         ORDER,
         "I read about trams for an hour.",
     )
+    assert saved["quip"] == "I have tabs."
 
 
 def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):

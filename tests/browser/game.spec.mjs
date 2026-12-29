@@ -247,7 +247,7 @@ test("the offline game can be played from start to finish", async ({ page, count
   expect(counted).toEqual([]); // nobody to tell
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0); // a file has no address to share
-  await expectPosters(page, ["London", "Budapest", "Istanbul", "Nairobi", "Kyoto"]);
+  await expectPostcards(page, ["London", "Budapest", "Istanbul", "Nairobi", "Kyoto"]);
 });
 
 test("the privacy page opens from every footer", async ({ page }, { project }) => {
@@ -533,9 +533,9 @@ test("how it works has its own page, and the home page does not load its picture
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });
 
-/** Presses a poster's button with the keyboard, and gives the file's name, its size, and a pixel of the paper beside the picture. */
-async function takePoster(page, name) {
-  const button = page.getByRole("button", { name: name === "Says nod" ? "Download the poster with nod's line" : "Download the poster of " + name });
+/** Presses a postcard's button with the keyboard, and gives the file's name, its size, and a pixel of the paper beside the picture. */
+async function takePostcard(page, name) {
+  const button = page.getByRole("button", { name: name === "Says nod" ? "Download the postcard with nod's line" : "Download the postcard from " + name });
   await expect(button).toBeEnabled();
   const [download] = await Promise.all([page.waitForEvent("download"), button.press("Enter")]);
   const path = await download.path();
@@ -559,11 +559,11 @@ async function takePoster(page, name) {
   return { file: download.suggestedFilename(), ...drawn };
 }
 
-async function expectPosters(page, names, line = /./) {
-  await expect(page.locator(".posters button")).toHaveText([...names.map((name) => "Download the poster of " + name), /^Download the poster with nod's line: .{20,}/]);
-  await expect(page.locator(".posters button").last()).toContainText(line);
+async function expectPostcards(page, names, line = /./) {
+  await expect(page.locator(".postcards button")).toHaveText([...names.map((name) => "Download the postcard from " + name), /^Download the postcard with nod's line: .{20,}/]);
+  await expect(page.locator(".postcards button").last()).toContainText(line);
   for (const name of [...names, "Says nod"]) {
-    const { file, size, paper, drawnOn } = await takePoster(page, name);
+    const { file, size, paper, drawnOn } = await takePostcard(page, name);
     expect(file).toBe("on-the-fly-" + name.toLowerCase().replaceAll(" ", "-") + ".jpg");
     expect(size).toEqual([1200, 1500]);
     expect(drawnOn).toBeGreaterThan(0.05);
@@ -571,20 +571,20 @@ async function expectPosters(page, names, line = /./) {
   }
 }
 
-test("after an ending the posters of all stops can be downloaded", async ({ page }) => {
+test("after an ending the postcards of all stops can be downloaded", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
-  await expectPosters(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
-  for (const [width, columns] of [[1280, 3], [390, 2]]) { // six posters, so no gap in either
+  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
+  for (const [width, columns] of [[1280, 3], [390, 2]]) { // six postcards, so no gap in either
     await page.setViewportSize({ width, height: 844 });
-    const lefts = await page.locator(".posters li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
+    const lefts = await page.locator(".postcards li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
     expect(lefts).toHaveLength(6);
     expect(new Set(lefts).size).toBe(columns);
   }
 });
 
-test("out of time, only the stops reached have a poster, and one without a picture has none", async ({ page }) => {
+test("out of time, only the stops reached have a postcard, and one without a picture has none", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/assets/city-budapest.jpg", (route) => route.fulfill({ contentType: "image/jpeg", body: "" }));
   await page.goto("/london");
@@ -599,8 +599,8 @@ test("out of time, only the stops reached have a poster, and one without a pictu
   await page.getByRole("button", { name: "Take the case" }).click();
   for (const name of cities.slice(1, 4)) await page.locator(".board li button", { hasText: name }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeVisible();
-  await expectPosters(page, [cities[0], cities[2]]);
-  const row = await page.locator("section", { has: page.locator(".posters") }).innerHTML();
+  await expectPostcards(page, [cities[0], cities[2]]);
+  const row = await page.locator("section", { has: page.locator(".postcards") }).innerHTML();
   for (const name of cities.slice(3)) expect(row).not.toContain(name);
 });
 
@@ -624,9 +624,9 @@ test("giving up asks once, and a wrong tap changes nothing", async ({ page, coun
   const question = page.getByRole("dialog", { name: "Give up the chase?" });
   for (const leave of [() => keep.click(), () => page.keyboard.press("Enter"), () => page.keyboard.press("Escape")]) {
     await giveUp(page).click();
-    await expect(question).toContainText("The thief gets away. The posters of the places you reached stay yours.");
+    await expect(question).toContainText("The thief gets away. The postcards from the places you reached stay yours.");
     await expect(keep).toBeFocused();
-    await expect(keep).toHaveAccessibleDescription(/thief gets away.*posters.*stay yours/);
+    await expect(keep).toHaveAccessibleDescription(/thief gets away.*postcards.*stay yours/);
     await expect(question.getByRole("button")).toHaveText(["Keep chasing", "Give up the chase"]);
     for (const button of await question.getByRole("button").all()) expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
@@ -673,7 +673,7 @@ test("a chase given up at the third stop shows what was earned and nothing else"
   await expect(page.locator(".facts a")).toHaveCount(cities[0].learned.length + cities[1].learned.length);
   for (const { fact } of cities.slice(0, 2).flatMap((city) => city.learned)) await expect(page.locator(".facts")).toContainText(fact);
   await expect(page.locator(".rank, .lie, .portrait")).toHaveCount(0);
-  await expectPosters(page, cities.slice(0, 3).map((city) => city.name));
+  await expectPostcards(page, cities.slice(0, 3).map((city) => city.name));
   await page.evaluate(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data.text; }; });
   await page.getByRole("button", { name: "Share", exact: true }).press("Enter");
   const all = await page.evaluate(() => { // hidden parts and the addresses of pictures too
@@ -705,7 +705,7 @@ test("a chase can be given up at the first and the last stop, and a best rank st
     await giveUp(page).click();
     await reallyGiveUp(page).press("Enter");
     await expect(trailCold(page)).toBeFocused();
-    await expect(page.locator(".posters li")).toHaveCount(stops + 1); // and nod's
+    await expect(page.locator(".postcards li")).toHaveCount(stops + 1); // and nod's
     await expect(page.getByText("Solve a leg of the chase to unlock the facts behind its clues.")).toHaveCount(stops === 1 ? 1 : 0);
     await expect(page.locator(".ending .buttons button")).toHaveText(["Play again", "Next case", "Share"]);
     await expect(page.locator(".ending .primary")).toHaveText("Play again");
@@ -728,7 +728,7 @@ test("a double tap on the answer stays on the ending, and the keyboard works at 
     const { x, y, width, height } = await reallyGiveUp(page).boundingBox();
     await page.mouse.dblclick(x + width / 2, y + height / 2); // the second one hits what is under the finger by then
     await expect(trailCold(page)).toBeVisible();
-    await expect(page.locator(".posters li")).toHaveCount(stops + 1); // and nod's
+    await expect(page.locator(".postcards li")).toHaveCount(stops + 1); // and nod's
     await page.waitForTimeout(500);
     await again.click();
   }
@@ -765,11 +765,11 @@ test("a chase can be given up in the offline game", async ({ page, counted }) =>
   await giveUp(page).click();
   await reallyGiveUp(page).press("Enter");
   await expect(trailCold(page)).toBeVisible();
-  await expectPosters(page, ["London"]);
+  await expectPostcards(page, ["London"]);
   expect(counted).toEqual([]);
 });
 
-test("a phone shares the poster as a file, and a cancelled share does nothing", async ({ page }) => {
+test("a phone shares the postcard as a file, and a cancelled share does nothing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     const { navigator, matchMedia } = globalThis;
@@ -784,7 +784,7 @@ test("a phone shares the poster as a file, and a cancelled share does nothing", 
   page.on("download", () => downloads++);
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale");
-  const button = page.getByRole("button", { name: "Share the poster of Quebec City" });
+  const button = page.getByRole("button", { name: "Share the postcard from Quebec City" });
   await page.evaluate(() => { globalThis.refusal = "AbortError"; });
   await button.click();
   await expect.poll(() => page.evaluate(() => globalThis.sent)).toEqual(["on-the-fly-quebec-city.jpg", "image/jpeg", true]);
@@ -2341,20 +2341,20 @@ const rowOf = (page, title) => page.locator(".gallery").filter({ has: page.getBy
 const keep = (page, kept) => page.evaluate((all) => { for (const [key, value] of Object.entries(all)) globalThis.localStorage.setItem(key, value); }, kept);
 const allCases = (page) => page.evaluate(() => globalThis.CASES);
 
-test("a new visitor sees the first poster of each mystery, and nothing about the other places", async ({ page }) => {
+test("a new visitor sees the first postcard of each mystery, and nothing about the other places", async ({ page }) => {
   await page.goto("/mysteries");
   const requests = [];
   page.on("request", (request) => requests.push(request.url()));
-  await page.getByRole("link", { name: "See the posters" }).click();
-  await expect(page).toHaveURL("/posters");
-  await expect(page).toHaveTitle("The posters | On the Fly");
+  await page.getByRole("link", { name: "See the postcards" }).click();
+  await expect(page).toHaveURL("/postcards");
+  await expect(page).toHaveTitle("The postcards | On the Fly");
   await expect(heading1(page)).toBeFocused();
   const cases = await allCases(page);
   await expect(page.locator(".gallery")).toHaveCount(cases.length);
   await expect(page.locator(".gallery li")).toHaveCount(cases.length);
   for (const one of cases) {
     const row = rowOf(page, one.title);
-    await expect(row).toContainText("1 of 5 posters");
+    await expect(row).toContainText("1 of 5 postcards");
     await expect(row.getByRole("link", { name: new RegExp("^Play ?: " + one.title) })).toBeVisible();
     await row.scrollIntoViewIfNeeded();
     const html = await row.evaluate((node) => node.outerHTML);
@@ -2380,30 +2380,30 @@ test("the gallery keeps what a chase earned, and a shorter one takes nothing awa
     await giveUp(page).click();
     await reallyGiveUp(page).press("Enter");
     await expect(trailCold(page)).toBeVisible();
-    await page.getByRole("link", { name: "All your posters" }).press("Enter");
-    await expect(heading1(page)).toHaveText("The posters");
-    await expect(row).toContainText("3 of 5 posters");
+    await page.getByRole("link", { name: "All your postcards" }).press("Enter");
+    await expect(heading1(page)).toHaveText("The postcards");
+    await expect(row).toContainText("3 of 5 postcards");
     await expect(row.locator("li")).toHaveCount(4); // and nod's
     await expect(page.locator(".gallery h2").first()).toHaveText(TITLE); // the started ones come first
     for (const name of cities.slice(3)) await expect(row).not.toContainText(name);
     await page.reload();
-    await expect(row).toContainText("3 of 5 posters");
+    await expect(row).toContainText("3 of 5 postcards");
     await page.goto("/london");
   }
   // A chase that was left adds nothing
   await page.goto("/lisbon");
   await page.getByRole("button", { name: "Take the case" }).click();
-  await page.goto("/posters");
-  await expect(rowOf(page, "The Case of the Silent Nightingale")).toContainText("1 of 5 posters");
+  await page.goto("/postcards");
+  await expect(rowOf(page, "The Case of the Silent Nightingale")).toContainText("1 of 5 postcards");
   await expect(rowOf(page, "The Case of the Silent Nightingale").locator("li")).toHaveCount(1);
 });
 
-test("a case solved before there was a gallery shows all its posters, and each opens to download", async ({ page }) => {
+test("a case solved before there was a gallery shows all its postcards, and each opens to download", async ({ page }) => {
   await page.goto("/how");
   await keep(page, { ranks: '{"london":1}', posters: "{broken" });
-  await page.goto("/posters");
+  await page.goto("/postcards");
   const row = rowOf(page, TITLE);
-  await expect(row).toContainText("5 of 5 posters");
+  await expect(row).toContainText("5 of 5 postcards");
   await expect(row.locator("li")).toHaveCount(6);
   for (const at of [4, 5]) {
     const small = row.getByRole("button").nth(at);
@@ -2419,9 +2419,23 @@ test("a case solved before there was a gallery shows all its posters, and each o
   }
 });
 
-test("a poster without its picture is left out of the gallery", async ({ page }) => {
+test("old links to the posters open the postcards, with the ones earned before", async ({ page }) => {
+  await page.goto("/");
+  await keep(page, { posters: '{"london":3}' }); // the postcards were called posters when these were earned
+  for (const link of ["/posters", "/#posters"]) {
+    await page.goto("about:blank");
+    await page.goto(link);
+    await expect(page).toHaveURL("/postcards");
+    await expect(heading1(page)).toHaveText("The postcards");
+    await expect(rowOf(page, TITLE)).toContainText("3 of 5 postcards");
+  }
+  await page.goto(new URL("../../on-the-fly.html#posters", import.meta.url).href);
+  await expect(heading1(page)).toHaveText("The postcards");
+});
+
+test("a postcard without its picture is left out of the gallery", async ({ page }) => {
   await page.route(/assets\/card-lisbon/, (route) => route.fulfill({ contentType: "image/jpeg", body: "" }));
-  await page.goto("/posters");
+  await page.goto("/postcards");
   const row = rowOf(page, "The Case of the Silent Nightingale");
   await row.scrollIntoViewIfNeeded();
   await expect(row.locator("li")).toHaveCount(0);
@@ -2434,8 +2448,8 @@ test("the gallery works with a blocked storage and in the offline game", async (
   await page.getByRole("button", { name: "Take the case" }).click();
   await giveUp(page).click();
   await reallyGiveUp(page).press("Enter");
-  await page.getByRole("link", { name: "All your posters" }).press("Enter");
-  await expect(rowOf(page, TITLE)).toContainText("1 of 5 posters");
+  await page.getByRole("link", { name: "All your postcards" }).press("Enter");
+  await expect(rowOf(page, TITLE)).toContainText("1 of 5 postcards");
   await expect(rowOf(page, TITLE).locator("li")).toHaveCount(2); // nod's shows that the chase was kept, until the page is closed
 });
 
@@ -2444,7 +2458,7 @@ test("the gallery fits a small phone and a laptop, in light and dark", async ({ 
   await keep(page, { ranks: '{"london":1}', posters: '{"lisbon":3}' });
   for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/posters");
+    await page.goto("/postcards");
     await expect(page.locator(".gallery").nth(3)).toBeVisible();
     await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
     expect(await page.evaluate(() => globalThis.document.querySelector("#app").scrollWidth)).toBeLessThanOrEqual(width);
@@ -2456,32 +2470,32 @@ test("the gallery fits a small phone and a laptop, in light and dark", async ({ 
     await expect(dialog.getByRole("button", { name: /^Download/ })).toBeEnabled();
     expect(await dialog.evaluate((node) => node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth)).toBe(true);
     if (process.env.SHOTS) {
-      await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-poster-${mode}-${width}.png` });
+      await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-postcard-${mode}-${width}.png` });
       await page.keyboard.press("Escape");
       for (const image of await page.locator("main img").all()) await image.scrollIntoViewIfNeeded();
       await page.waitForLoadState("networkidle");
-      await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-posters-${mode}-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-postcards-${mode}-${width}.png`, fullPage: true });
     }
   }
 });
 
-test("a private case played from somebody's link keeps its posters in this browser, and only there", async ({ page }) => {
+test("a private case played from somebody's link keeps its postcards in this browser, and only there", async ({ page }) => {
   const id = "00000000-0000-4000-8000-000000000002";
   await page.route("**/api/case/" + id, async (route) => {
     const [made] = await (await page.request.get("/api/cases")).json();
     await route.fulfill({ json: { ...made, id, title: "A friend's mystery", order: { who: "link" } } });
   });
-  await page.goto("/posters");
+  await page.goto("/postcards");
   await expect(page.locator(".gallery").nth(3)).toBeVisible();
   await expect(rowOf(page, "A friend's mystery")).toHaveCount(0);
   await keep(page, { posters: JSON.stringify({ [id]: 2 }) });
   await page.reload();
-  await expect(rowOf(page, "A friend's mystery")).toContainText("2 of 5 posters");
+  await expect(rowOf(page, "A friend's mystery")).toContainText("2 of 5 postcards");
 });
 
-test("without the server the gallery says that posters may be missing", async ({ page }) => {
+test("without the server the gallery says that postcards may be missing", async ({ page }) => {
   await page.route("**/api/cases", (route) => route.fulfill({ body: "not json" }));
-  await page.goto("/posters");
+  await page.goto("/postcards");
   await expect(page.getByText("our server does not answer")).toBeVisible();
   await expect(page.locator(".gallery")).toHaveCount(2); // the built-in ones
   await page.unroute("**/api/cases");
@@ -2490,7 +2504,7 @@ test("without the server the gallery says that posters may be missing", async ({
   await expect(page.getByText("our server does not answer")).toBeHidden();
 });
 
-test("a full storage does not hide a poster that was just earned", async ({ page }) => {
+test("a full storage does not hide a postcard that was just earned", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/how");
   await keep(page, { posters: '{"london":1}' });
@@ -2501,11 +2515,11 @@ test("a full storage does not hide a poster that was just earned", async ({ page
   await page.locator(".board li button", { hasText: cities[1].name }).click();
   await giveUp(page).click();
   await reallyGiveUp(page).press("Enter");
-  await page.getByRole("link", { name: "All your posters" }).press("Enter");
-  await expect(rowOf(page, TITLE)).toContainText("2 of 5 posters");
+  await page.getByRole("link", { name: "All your postcards" }).press("Enter");
+  await expect(rowOf(page, TITLE)).toContainText("2 of 5 postcards");
 });
 
-test("the gallery is the same whoever the thief is, and Back closes an open poster", async ({ page }) => {
+test("the gallery is the same whoever the thief is, and Back closes an open postcard", async ({ page }) => {
   let thief = 0;
   await page.route("**/api/cases", async (route) => {
     const made = await (await route.fetch()).json();
@@ -2515,13 +2529,13 @@ test("the gallery is the same whoever the thief is, and Back closes an open post
   await keep(page, { ranks: JSON.stringify({ [HARMONIUM]: 2 }) });
   const seen = [];
   for (thief of [0, 1]) {
-    await page.goto("/posters");
-    await expect(rowOf(page, "The Lamplight Harmonium")).toContainText("5 of 5 posters");
+    await page.goto("/postcards");
+    await expect(rowOf(page, "The Lamplight Harmonium")).toContainText("5 of 5 postcards");
     seen.push(await main(page).innerHTML());
   }
   expect(seen[0]).toBe(seen[1]);
   await page.goto("/mysteries");
-  await page.getByRole("link", { name: "See the posters" }).click();
+  await page.getByRole("link", { name: "See the postcards" }).click();
   await page.locator(".gallery button").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.goBack();

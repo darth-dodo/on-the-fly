@@ -2,57 +2,61 @@
 
 ## Purpose
 
-The posters a player earned stay with them, and the ones they have not earned give no route away.
+The postcards a player earned stay with them, and the ones they have not earned give no route away.
 
 ## ADDED Requirements
 
 ### Requirement: One gallery for all mysteries
 
-The site SHALL show at `/posters` a row for each mystery of "All mysteries", with the poster of its first place for everyone.
+The site SHALL show at `/postcards` a row for each mystery of "All mysteries", with the postcard of its first place for everyone.
 
 #### Scenario: A first visit
 - **WHEN** a visitor who has never played opens the gallery
-- **THEN** each mystery shows the poster of its first place, the line "1 of 5 posters" and a link to play it
+- **THEN** each mystery shows the postcard of its first place, the line "1 of 5 postcards" and a link to play it
 
-### Requirement: Posters are earned by playing
+#### Scenario: A link from when they were called posters
+- **WHEN** somebody opens `/posters`
+- **THEN** the gallery opens at `/postcards`
 
-The gallery SHALL show the posters of the places reached, and nod's line, once a chase has ended in this browser, whatever the ending was.
+### Requirement: Postcards are earned by playing
+
+The gallery SHALL show the postcards of the places reached, and nod's line, once a chase has ended in this browser, whatever the ending was.
 
 #### Scenario: Given up at the third stop
 - **WHEN** a player gives up at the third stop and opens the gallery
-- **THEN** that mystery shows three posters and nod's line, and says "3 of 5 posters"
+- **THEN** that mystery shows three postcards and nod's line, and says "3 of 5 postcards"
 
 #### Scenario: A shorter chase later
-- **WHEN** a player who has all five posters of a mystery plays it again and gives up at the first stop
+- **WHEN** a player who has all five postcards of a mystery plays it again and gives up at the first stop
 - **THEN** all five stay
 
 #### Scenario: Solved before the gallery existed
-- **WHEN** the browser has a rank for a mystery and nothing saved about its posters
+- **WHEN** the browser has a rank for a mystery and nothing saved about its postcards
 - **THEN** the gallery shows all five
 
 #### Scenario: Leaving a chase
 - **WHEN** a player closes the page in the middle of a chase
-- **THEN** that chase adds no poster
+- **THEN** that chase adds no postcard
 
 ### Requirement: The gallery gives nothing away
 
 The gallery SHALL NOT name or picture a place that this browser has not reached, except the first of each mystery, and SHALL NOT name a thief.
 
-#### Scenario: Missing posters
-- **WHEN** a mystery has posters that were not earned
+#### Scenario: Missing postcards
+- **WHEN** a mystery has postcards that were not earned
 - **THEN** only their number is shown, and no text, picture, file name or description on the page tells a place
 
-### Requirement: A poster can be taken home from the gallery
+### Requirement: A postcard can be taken home from the gallery
 
-The gallery SHALL offer to download or share each poster it shows, as the same file the ending gives.
+The gallery SHALL offer to download or share each postcard it shows, as the same file the ending gives.
 
-#### Scenario: One poster
-- **WHEN** a player opens a poster in the gallery and chooses "Download" or "Share"
-- **THEN** they get the same poster as on the ending
+#### Scenario: One postcard
+- **WHEN** a player opens a postcard in the gallery and chooses "Download" or "Share"
+- **THEN** they get the same postcard as on the ending
 
 #### Scenario: A picture that cannot be loaded
-- **WHEN** the picture of a poster is missing
-- **THEN** that poster is left out and the rest of the gallery works
+- **WHEN** the picture of a postcard is missing
+- **THEN** that postcard is left out and the rest of the gallery works
 
 ### Requirement: The gallery stays in the browser
 
@@ -71,5 +75,5 @@ The game SHALL keep the reached places only in this browser, SHALL send nothing 
 The game SHALL link to the gallery from "All mysteries" and from the ending, and SHALL NOT link to it during a chase.
 
 #### Scenario: After an ending
-- **WHEN** an ending shows "Your posters"
+- **WHEN** an ending shows "Your postcards"
 - **THEN** a link below them leads to the gallery

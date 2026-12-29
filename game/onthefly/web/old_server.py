@@ -134,8 +134,9 @@ class Handler(BaseHTTPRequestHandler):
         old = re.search(r"[?&]case=([a-z0-9-]+)(?:&|$)", self.path) if url == "/" else None
         if old and cases.playable(old[1]):
             url = "/" + old[1]
-        # /lisbon/ and /Lisbon. Only to a page that exists, so never to another website.
+        # /lisbon/, /Lisbon and pages that moved. Only to a page that exists, so never to another website.
         page = "/" + url.strip("/").lower()
+        page = pages.MOVED.get(page, page)
         if url != page and (page in pages.PAGES or cases.playable(page[1:])):
             return self.reply(301, b"", pages.TYPES[".html"], page + self.path[len(url) :])
         if cases.playable(url[1:]):

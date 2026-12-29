@@ -79,8 +79,8 @@ h1:focus { outline: none; box-shadow: none; }
 /* One misplaced tap must not end a chase. */
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=posters]) #dark { display: none; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=posters], [data-screen=title], [data-screen=end]) .foot { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) #dark { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=title], [data-screen=end]) .foot { display: none; }
 :is([data-screen=title], [data-screen=end]) .foot { color: var(--cream); }
 
 /* An ordered case is ready, or has failed */
@@ -93,9 +93,9 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 #news :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; box-shadow: none; }
 
 /* Home page, list of mysteries and how it works, light or dark */
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=posters]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=posters]) .top { color: inherit; }
-:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=posters]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) { background: var(--ground); color: var(--ink); --line: var(--ink); }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) .top { color: inherit; }
+:is([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards]) :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; box-shadow: none; }
 [data-screen=mysteries] #all { visibility: hidden; }
 .page { max-width: 1180px; margin: auto; padding: 44px 24px 72px; }
 :is(.page, .pitch) :is(h1, h2, h3) { font-family: var(--poster); font-weight: 800; line-height: 1.14; letter-spacing: 0; text-transform: none; }
@@ -353,14 +353,14 @@ h1 + .solved { margin-bottom: 32px; }
 .lie blockquote { margin: 0; font-family: var(--type); }
 .lie s { text-decoration-color: var(--brick); text-decoration-thickness: 1px; }
 .ending h2 { margin: 26px 0 10px; border-top: 2px solid var(--navy); padding-top: 14px; }
-.posters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (min-width: 600px) { .posters { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* six after a full chase, so no gap */
-.posters button { width: 100%; padding: 0; font: 700 1rem/44px var(--poster); }
-.posters button:hover:enabled { background: var(--mustard); }
-.posters button:disabled { opacity: 0.45; cursor: progress; }
-.posters canvas { display: block; width: 100%; }
-.posters + p { margin-top: 10px; }
-.posters + p a { display: inline-block; padding: 10px 0; color: inherit; }
+.postcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (min-width: 600px) { .postcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* six after a full chase, so no gap */
+.postcards button { width: 100%; padding: 0; font: 700 1rem/44px var(--poster); }
+.postcards button:hover:enabled { background: var(--mustard); }
+.postcards button:disabled { opacity: 0.45; cursor: progress; }
+.postcards canvas { display: block; width: 100%; }
+.postcards + p { margin-top: 10px; }
+.postcards + p a { display: inline-block; padding: 10px 0; color: inherit; }
 .large { margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
 .large canvas { width: auto; max-width: 100%; max-height: calc(100vh - 230px); margin: auto; }
 .facts li { padding: 8px 0; border-bottom: 1px solid #b9cbd0; }

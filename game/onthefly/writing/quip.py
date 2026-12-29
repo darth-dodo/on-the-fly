@@ -1,4 +1,4 @@
-"""The funny line on nod's own poster at the end of a case."""
+"""The funny line on nod's own postcard at the end of a case."""
 
 import json
 
@@ -8,13 +8,13 @@ from onthefly.writing import briefing, talk
 
 
 def quip_for(c, order, known):
-    """One line for nod's own poster at the end, or None. The page then has a line of its own, so this never stops a case.
+    """One line for nod's own postcard at the end, or None. The page then has a line of its own, so this never stops a case.
 
     The writer gets nothing that gives the case away, and the lines of the latest cases, so the jokes stay fresh."""
     used = [k["quip"] for k in known if k.get("quip")][-40:]
     prompt = (
         "nod is an AI and the overworked researcher of a small detective bureau. It writes the cases and never leaves its desk. "
-        "The player has just finished a case and takes home travel posters of the stops. One more poster carries nothing but "
+        "The player has just finished a case and takes home postcards from the stops. One more postcard carries nothing but "
         "one line that nod says. Write that line so that a tired adult laughs and shows it to a friend.\n"
         "- One or two short sentences, 14 words at most, first person, complete without knowing the case.\n"
         "- One concrete, surprising detail. The joke is on nod: its desk, tea, tabs, deadlines, pride, or this odd stolen object. "

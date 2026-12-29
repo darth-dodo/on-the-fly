@@ -32,8 +32,9 @@ def page_or_file(request: Request):
     old = re.search(r"(?:^|&)case=([a-z0-9-]+)(?:&|$)", query) if url == "/" else None
     if old and cases.playable(old[1]):
         url = "/" + old[1]
-    # /lisbon/ and /Lisbon. Only to a page that exists, so never to another website.
+    # /lisbon/, /Lisbon and pages that moved. Only to a page that exists, so never to another website.
     page = "/" + url.strip("/").lower()
+    page = pages.MOVED.get(page, page)
     if url != page and (page in pages.PAGES or cases.playable(page[1:])):
         return Response(
             status_code=301,

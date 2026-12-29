@@ -1,6 +1,6 @@
 # Suspects and posters to explore
 
-Issues: #272 (suspects) and #273 (posters)
+Issues: #272 (suspects) and #273 (posters). Since #298 the posters are called postcards, and `/posters` leads to `/postcards`.
 
 ## Why
 
@@ -30,7 +30,7 @@ Left out: new drawings, life stories, a page for nod, ordering a case with a cho
 ### New Capabilities
 
 - `suspect-pages`: who the suspects are, where they can be met, and what the pages never say.
-- `poster-gallery`: which posters a player sees, how they are earned and kept, and what stays secret.
+- `postcard-gallery`: which postcards a player sees, how they are earned and kept, and what stays secret.
 
 ### Modified Capabilities
 

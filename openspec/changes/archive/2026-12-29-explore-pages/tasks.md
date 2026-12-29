@@ -25,4 +25,4 @@ Two issues and two pull requests. After each, the site works and can go back by 
 
 ## 3. After both
 
-- [ ] 3.1 `openspec archive explore-pages`, in the next pull request that touches the game. Check: `openspec validate --all --strict`
+- [x] 3.1 `openspec archive explore-pages`, in the next pull request that touches the game (#298, which also changed "poster" to "postcard" in the spec). Check: `openspec validate --all --strict`

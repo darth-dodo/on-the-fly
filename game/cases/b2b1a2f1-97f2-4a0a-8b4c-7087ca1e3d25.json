@@ -1,0 +1,404 @@
+{
+  "title": "The Glasswind Serpentine Affair",
+  "stolen": "The Glasswind Serpentine of Halden Street, an invented brass and glass serpent-shaped instrument",
+  "briefing": "A brass and glass serpent-shaped instrument has gone missing from a Mexico City hall. The trail runs north, south and back again, and nobody seems keen to explain it.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "haroon",
+  "cities": [
+    {
+      "id": "mexicocity",
+      "name": "Mexico City",
+      "country": "Mexico",
+      "arrival": "Grey rain sits over the valley, and the buses are full of sighs.",
+      "scene": "The white marble Palacio de Bellas Artes on a busy avenue at dusk.",
+      "witnesses": [
+        {
+          "role": "Bus driver",
+          "hours": 3,
+          "says": "They wanted to walk beside running water in the middle of town, but had no interest in boats.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel receptionist",
+          "hours": 2,
+          "says": "They packed warm socks and asked for a place where the air is thin.",
+          "kind": "place"
+        },
+        {
+          "role": "Pharmacist",
+          "hours": 4,
+          "says": "Neat silver hair, paid in cash, and asked for a receipt.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "denver",
+          "name": "Denver",
+          "country": "United States",
+          "hours": 6,
+          "facts": [
+            "Lies in the South Platte River valley.",
+            "Official elevation: 1,609 metres above sea level.",
+            "Known as the Mile High City."
+          ]
+        },
+        {
+          "to": "neworleans",
+          "name": "New Orleans",
+          "country": "United States",
+          "hours": 10,
+          "facts": [
+            "Sits on the Mississippi River.",
+            "Low-lying, and prone to flooding.",
+            "Known as the Crescent City."
+          ],
+          "wrongLine": "The water clue fits this city, but it sits low, so the thin air clue fails."
+        },
+        {
+          "to": "zacatecas",
+          "name": "Zacatecas",
+          "country": "Mexico",
+          "hours": 16,
+          "facts": [
+            "Lies in the Sierra Madre mountains.",
+            "Capital sits at 2,496 metres above sea level.",
+            "Its state covers much of the Sierra Madre."
+          ],
+          "wrongLine": "The thin air clue fits this city, but it sits high in dry mountains with no river to walk beside, so the water clue fails."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Denver lies in the South Platte River valley.",
+          "url": "https://en.wikipedia.org/wiki/Denver"
+        },
+        {
+          "fact": "Denver's official elevation is 1,609 metres above sea level.",
+          "url": "https://en.wikipedia.org/wiki/Denver"
+        }
+      ]
+    },
+    {
+      "id": "denver",
+      "name": "Denver",
+      "country": "United States",
+      "arrival": "Dry sunshine and thin air greet you at the edge of the plains.",
+      "scene": "The gold-domed Colorado State Capitol with the Rocky Mountains behind it.",
+      "witnesses": [
+        {
+          "role": "Cab driver",
+          "hours": 3,
+          "says": "They wanted a town where getting from one half to the other means taking a bridge. Romantic, or just bad for errands.",
+          "kind": "place"
+        },
+        {
+          "role": "Café owner",
+          "hours": 2,
+          "says": "They asked if a stroll there means puffing uphill in thinnish air. I said pack spare lungs.",
+          "kind": "place"
+        },
+        {
+          "role": "Newsagent",
+          "hours": 4,
+          "says": "Wore a red scarf in June and tipped in small coins.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "tegucigalpa",
+          "name": "Tegucigalpa",
+          "country": "Honduras",
+          "hours": 9,
+          "facts": [
+            "Split by the Choluteca River.",
+            "Lies between 975 and 1,463 metres up.",
+            "Ringed by mountains in a valley."
+          ]
+        },
+        {
+          "to": "monterrey",
+          "name": "Monterrey",
+          "country": "Mexico",
+          "hours": 16,
+          "facts": [
+            "Bisected by the Santa Catarina River, usually dry.",
+            "Sits 540 metres above sea level.",
+            "Bordered by the Cerro de la Loma Larga."
+          ],
+          "wrongLine": "The cut-in-two clue fits this city, but at 540 metres it misses the streets that climb."
+        },
+        {
+          "to": "guatemalacity",
+          "name": "Guatemala City",
+          "country": "Guatemala",
+          "hours": 14,
+          "facts": [
+            "Lies in a mountain valley, south-central Guatemala.",
+            "Sits high above the Pacific lowlands.",
+            "Volcanoes shield it from the Pacific coast."
+          ],
+          "wrongLine": "The climbing streets clue fits this city, but no river cuts it in two, so the bridge clue fails."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Tegucigalpa is split by the Choluteca River.",
+          "url": "https://en.wikipedia.org/wiki/Tegucigalpa"
+        },
+        {
+          "fact": "Tegucigalpa lies between 975 and 1,463 metres up.",
+          "url": "https://en.wikipedia.org/wiki/Tegucigalpa"
+        }
+      ]
+    },
+    {
+      "id": "tegucigalpa",
+      "name": "Tegucigalpa",
+      "country": "Honduras",
+      "arrival": "Hills and haze, and a capital that is not quite sure where it ends.",
+      "scene": "The hillside capital with its bridges over the river valley below.",
+      "witnesses": [
+        {
+          "role": "Ferry clerk",
+          "hours": 3,
+          "says": "They wanted a town where ships can nap, tucked safely away from the rough waves outside. Frankly, I envied the ships.",
+          "kind": "place"
+        },
+        {
+          "role": "Bakery assistant",
+          "hours": 2,
+          "says": "They wanted a town so old that early residents could have gossiped about Columbus as fairly recent news. I sold them bread anyway.",
+          "kind": "place"
+        },
+        {
+          "role": "Waiter",
+          "hours": 4,
+          "says": "Ate pastries at the bus stop and asked for the bill twice.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "havana",
+          "name": "Havana",
+          "country": "Cuba",
+          "hours": 8,
+          "facts": [
+            "Sits on a bay, reached through a narrow inlet.",
+            "Settled by Spain at its current site in 1519.",
+            "Nicknamed the City of Columns."
+          ]
+        },
+        {
+          "to": "kingston",
+          "name": "Kingston",
+          "country": "Jamaica",
+          "hours": 18,
+          "facts": [
+            "Faces a natural harbour, protected by a spit.",
+            "Laid out in 1692 for survivors of an earthquake.",
+            "Surrounded by the Blue Mountains."
+          ],
+          "wrongLine": "The calm water clue fits this city, but it dates from 1692, two centuries after Columbus, so the age clue fails."
+        },
+        {
+          "to": "puebla",
+          "name": "Puebla",
+          "country": "Mexico",
+          "hours": 14,
+          "facts": [
+            "Lies in the Atoyac river basin.",
+            "A planned city from Spain's viceregal era.",
+            "Its official foundation date is 1531."
+          ],
+          "wrongLine": "The founding clue fits this city, but it has no bay, so the calm water clue fails."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Havana sits on a bay entered through a narrow inlet.",
+          "url": "https://en.wikipedia.org/wiki/Havana"
+        },
+        {
+          "fact": "Havana was settled at its current site in 1519.",
+          "url": "https://en.wikipedia.org/wiki/Havana"
+        }
+      ]
+    },
+    {
+      "id": "havana",
+      "name": "Havana",
+      "country": "Cuba",
+      "arrival": "Salt air and peeling balconies, and the harbour traffic never stops.",
+      "scene": "The seafront fortress of El Morro guarding the harbour entrance at dusk.",
+      "witnesses": [
+        {
+          "role": "Ferry clerk",
+          "hours": 3,
+          "says": "They asked for a town where ships turn up fresh from crossing an ocean. I suggested they practise waving.",
+          "kind": "place"
+        },
+        {
+          "role": "Museum guard",
+          "hours": 2,
+          "says": "They wanted ground well clear of the tides, somewhere to look down from. I said that town can oblige. My chair cannot.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel porter",
+          "hours": 4,
+          "says": "Spent the afternoon at the opera and kept the programme.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "halifax",
+          "name": "Halifax",
+          "country": "Canada",
+          "hours": 9,
+          "facts": [
+            "Lies around a deep harbour on the Atlantic.",
+            "A fortress on a hill overlooks its downtown.",
+            "Capital of the province of Nova Scotia."
+          ]
+        },
+        {
+          "to": "miami",
+          "name": "Miami",
+          "country": "United States",
+          "hours": 16,
+          "facts": [
+            "Faces the Atlantic, with a busy cruise port.",
+            "Averages about 1.8 metres above sea level.",
+            "Nicknamed the Magic City."
+          ],
+          "wrongLine": "The open ocean clue fits this city, but it is flat and barely above the sea, so the high ground clue fails."
+        },
+        {
+          "to": "sanjose",
+          "name": "San José",
+          "country": "Costa Rica",
+          "hours": 20,
+          "facts": [
+            "Sits in Costa Rica's Central Valley, inland.",
+            "Lies inland, in the central highlands.",
+            "Capital of Costa Rica."
+          ],
+          "wrongLine": "The hill clue fits this city, but it has no harbour, so the open ocean clue fails."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Halifax lies around a natural harbour.",
+          "url": "https://en.wikipedia.org/wiki/Halifax,_Nova_Scotia"
+        },
+        {
+          "fact": "A fortress on Citadel Hill overlooks downtown Halifax.",
+          "url": "https://en.wikipedia.org/wiki/Halifax,_Nova_Scotia"
+        }
+      ]
+    },
+    {
+      "id": "halifax",
+      "name": "Halifax",
+      "country": "Canada",
+      "arrival": "Cold wind off the water, and everyone is wearing the same grey coat.",
+      "scene": "The waterfront of the harbour with ferries and old warehouses along the piers.",
+      "witnesses": [
+        {
+          "role": "Harbour café owner",
+          "hours": 3,
+          "says": "Neat silver hair, and they wanted a window seat to watch the ferries.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "Asked me to drive them past the old fort, twice, slowly.",
+          "kind": "place"
+        },
+        {
+          "role": "Bookseller",
+          "hours": 2,
+          "says": "Bought a map of the coast and a very small umbrella.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch the thief on the last pier, just as the ferry pulls out. The serpent is back in its case, and nobody has offered to play it.",
+  "lose": "The trail goes cold on the last pier. The serpent is gone, and so is your chance to ask about it.",
+  "wrongWarrant": "You arrest the wrong person on the pier. The bureau sighs, the file closes, and the game is over.",
+  "note": null,
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Charming, patient, and usually covered in crumbs."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    }
+  ],
+  "id": "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25",
+  "made": 1798534723708,
+  "order": {
+    "place": "north-america",
+    "loot": "instrument",
+    "subject": "science",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I tried playing the serpent for morale. Morale has requested a transfer."
+}

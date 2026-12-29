@@ -1,0 +1,405 @@
+{
+  "title": "The Saffron Pearl of Kettle Lane",
+  "stolen": "The Saffron Pearl of Kettle Lane",
+  "briefing": "The Saffron Pearl of Kettle Lane has gone missing from a Kathmandu hotel safe. You have five stops, 128 hours and one thin trail to follow.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "jagoda",
+  "cities": [
+    {
+      "id": "kathmandu",
+      "name": "Kathmandu",
+      "country": "Nepal",
+      "arrival": "A city of old temples and wood smoke, where the tea is always cold.",
+      "scene": "Kathmandu's Durbar Square at dusk, with old pagoda temples and carved wooden balconies.",
+      "witnesses": [
+        {
+          "role": "Hotel clerk",
+          "hours": 2,
+          "says": "They wanted to know if ducks could paddle downstream right through the next town. I said I only handle bookings.",
+          "kind": "place"
+        },
+        {
+          "role": "Tea seller",
+          "hours": 3,
+          "says": "They bought a warm jumper and said the next stop is a long way uphill. My knees sympathised.",
+          "kind": "place"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "They bought a skein of wool and said they would be knitting all the way.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "leh",
+          "name": "Leh",
+          "country": "India",
+          "hours": 6,
+          "facts": [
+            "Sits on the bank of the Indus River.",
+            "Lies at 3,524 metres above sea level.",
+            "Linked to Srinagar by National Highway 1."
+          ]
+        },
+        {
+          "to": "dhaka",
+          "name": "Dhaka",
+          "country": "Bangladesh",
+          "hours": 20,
+          "facts": [
+            "Built over a network of rivers.",
+            "Flat land close to sea level.",
+            "Its port was a major trading hub."
+          ],
+          "wrongLine": "Dhaka fits the river clue but sits close to sea level, so it fails the high one."
+        },
+        {
+          "to": "shimla",
+          "name": "Shimla",
+          "country": "India",
+          "hours": 18,
+          "facts": [
+            "No water bodies near the city centre.",
+            "Stands at 2,206 metres above sea level.",
+            "Auckland Tunnel was built in 1905."
+          ],
+          "wrongLine": "Shimla fits the high clue, but the closest river is about 21 kilometres away, so it fails the river one."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Leh sits on the bank of the Indus River.",
+          "url": "https://en.wikipedia.org/wiki/Leh"
+        },
+        {
+          "fact": "Leh stands at 3,524 metres above sea level.",
+          "url": "https://en.wikipedia.org/wiki/Leh"
+        }
+      ]
+    },
+    {
+      "id": "leh",
+      "name": "Leh",
+      "country": "India",
+      "arrival": "A cold high town where the wind never really stops.",
+      "scene": "Leh's hilltop palace looms above flat-roofed houses and a dry valley.",
+      "witnesses": [
+        {
+          "role": "Bus driver",
+          "hours": 2,
+          "says": "They asked for a town where a dropped twig would drift away downstream. Apparently that counts as entertainment.",
+          "kind": "place"
+        },
+        {
+          "role": "Shop assistant",
+          "hours": 3,
+          "says": "They bought thick socks and said they'd be sleeping well up in the hills. Their old pair agreed to retire.",
+          "kind": "place"
+        },
+        {
+          "role": "Ticket seller",
+          "hours": 2,
+          "says": "They wanted a new pair of green gloves for the bus, paid cash and said thanks.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "thimphu",
+          "name": "Thimphu",
+          "country": "Bhutan",
+          "hours": 5,
+          "facts": [
+            "Sits on the west bank of the Wang Chhu.",
+            "Ranges from 2,248 to 2,648 metres above sea level.",
+            "Fifth highest capital in the world."
+          ]
+        },
+        {
+          "to": "bangkok",
+          "name": "Bangkok",
+          "country": "Thailand",
+          "hours": 18,
+          "facts": [
+            "Sits on the Chao Phraya River delta.",
+            "Averages 1.5 metres above sea level.",
+            "Population of 9.1 million in 2024."
+          ],
+          "wrongLine": "Bangkok fits the river clue but is low and flat, so it fails the high one."
+        },
+        {
+          "to": "darjeeling",
+          "name": "Darjeeling",
+          "country": "India",
+          "hours": 16,
+          "facts": [
+            "Strung along a ridge, high above the valleys.",
+            "Stands at 2,045 metres above sea level.",
+            "Its narrow mountain railway opened in 1881."
+          ],
+          "wrongLine": "Darjeeling fits the high clue, but it sits on a ridge with no river running through it, so it fails the river one."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Thimphu sits on the west bank of the Wang Chhu valley.",
+          "url": "https://en.wikipedia.org/wiki/Thimphu"
+        },
+        {
+          "fact": "Thimphu ranges from 2,248 to 2,648 metres above sea level.",
+          "url": "https://en.wikipedia.org/wiki/Thimphu"
+        }
+      ]
+    },
+    {
+      "id": "thimphu",
+      "name": "Thimphu",
+      "country": "Bhutan",
+      "arrival": "A capital in a green valley, where the buildings keep to old rules.",
+      "scene": "Tashichho Dzong's white walls and gold roofs stand beside a river valley.",
+      "witnesses": [
+        {
+          "role": "Hotel porter",
+          "hours": 2,
+          "says": "They asked if a paper boat launched at the next stop would drift off downstream. Then they borrowed my newspaper.",
+          "kind": "place"
+        },
+        {
+          "role": "Waiter",
+          "hours": 3,
+          "says": "They wanted a warm hat and said the next stop is up in thin air as well. I suggested an umbrella too.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel cook",
+          "hours": 2,
+          "says": "They ordered pastries at the hotel and said they were for the journey.",
+          "kind": "person",
+          "trait": "food",
+          "lie": "pastries"
+        }
+      ],
+      "flights": [
+        {
+          "to": "xining",
+          "name": "Xining",
+          "country": "China",
+          "hours": 8,
+          "facts": [
+            "Lies on the Huangshui River.",
+            "Average altitude of about 2,200 metres.",
+            "Political center of Qinghai Province."
+          ]
+        },
+        {
+          "to": "hanoi",
+          "name": "Hanoi",
+          "country": "Vietnam",
+          "hours": 20,
+          "facts": [
+            "Built in a curve of the Red River.",
+            "Low, flat land close to sea level.",
+            "Capital of Vietnam since 1976."
+          ],
+          "wrongLine": "Hanoi fits the river clue but is low, so it fails the high one."
+        },
+        {
+          "to": "ooty",
+          "name": "Ooty",
+          "country": "India",
+          "hours": 18,
+          "facts": [
+            "Grew up around an artificial lake.",
+            "Stands at 2,240 metres above sea level.",
+            "Known as the Queen of Hill Stations."
+          ],
+          "wrongLine": "Ooty fits the high clue, but it has an artificial lake and no river, so it fails the river one."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Xining lies on the Huangshui River.",
+          "url": "https://en.wikipedia.org/wiki/Xining"
+        },
+        {
+          "fact": "Xining has an average altitude of about 2,200 metres.",
+          "url": "https://en.wikipedia.org/wiki/Xining"
+        }
+      ]
+    },
+    {
+      "id": "xining",
+      "name": "Xining",
+      "country": "China",
+      "arrival": "A mountain city of shops and wide avenues on the edge of a plateau.",
+      "scene": "Xining's hillside town of tower blocks and a river valley in the mountains.",
+      "witnesses": [
+        {
+          "role": "Market vendor",
+          "hours": 2,
+          "says": "They planned an evening stroll beside broad moving water, without leaving the city. I said wear good shoes.",
+          "kind": "place"
+        },
+        {
+          "role": "Cashier",
+          "hours": 3,
+          "says": "They said breathing there would make them slow and sleepy.",
+          "kind": "place"
+        },
+        {
+          "role": "Bookshop owner",
+          "hours": 2,
+          "says": "They asked where to buy wool, saying knitting kept them calm.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "lhasa",
+          "name": "Lhasa",
+          "country": "China",
+          "hours": 5,
+          "facts": [
+            "Lies on the Lhasa River.",
+            "Stands at 3,650 metres above sea level.",
+            "Central district covers 525 square kilometres."
+          ]
+        },
+        {
+          "to": "kolkata",
+          "name": "Kolkata",
+          "country": "India",
+          "hours": 18,
+          "facts": [
+            "Lies on the eastern bank of the Hooghly River.",
+            "Low city near sea level, once marshy.",
+            "Kolkata Port Trust manages the river port."
+          ],
+          "wrongLine": "Kolkata fits the river clue but sits low, so it fails the high one."
+        },
+        {
+          "to": "namche",
+          "name": "Namche Bazaar",
+          "country": "Nepal",
+          "hours": 20,
+          "facts": [
+            "Its houses climb the sides of a steep hill.",
+            "Stands at 3,440 metres above sea level.",
+            "Known as a gateway to the high Himalaya."
+          ],
+          "wrongLine": "Namche Bazaar fits the high clue, but it is a small town on a steep slope with no broad river, so it fails the river one."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lhasa lies on the Lhasa River, a tributary of the Yarlung Zangbo.",
+          "url": "https://en.wikipedia.org/wiki/Lhasa"
+        },
+        {
+          "fact": "Lhasa's air holds 68 percent of the oxygen at sea level.",
+          "url": "https://en.wikipedia.org/wiki/Lhasa"
+        }
+      ]
+    },
+    {
+      "id": "lhasa",
+      "name": "Lhasa",
+      "country": "China",
+      "arrival": "A city of white palaces and gold rooftops, quiet in the evenings.",
+      "scene": "The Potala Palace rises white and red on its hill above the city.",
+      "witnesses": [
+        {
+          "role": "Tea house owner",
+          "hours": 2,
+          "says": "Green gloves on the counter, and they asked for the tea to be hot.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Desk clerk",
+          "hours": 3,
+          "says": "Rooms here face the old hill palace, which they asked about twice.",
+          "kind": "place"
+        },
+        {
+          "role": "Bus conductor",
+          "hours": 2,
+          "says": "The bus fare went up again this week, which I took personally.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You found the thief and recovered the Saffron Pearl of Kettle Lane. The bureau calls it a clean finish, and you call it Tuesday.",
+  "lose": "The trail went cold in the mountains, and the pearl was never seen again.",
+  "wrongWarrant": "You arrested the wrong person at the last stop. The pearl is still out there, and the case is closed.",
+  "note": "The bus timetables in these mountains are more of a suggestion, and I enjoyed trying to decode them.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    }
+  ],
+  "id": "aaae5e5d-236a-4625-b6a5-28aa205d3190",
+  "made": 1798534522745,
+  "order": {
+    "place": "asia",
+    "loot": "jewel",
+    "subject": "history",
+    "mood": "noir",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I bought a trench coat for the mood. My chair looks incredible."
+}

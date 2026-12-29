@@ -1433,7 +1433,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents Europe North America Oceania South America", "Cities Berlin Mumbai"]);
+    "All places", "Worldwide", "Continents Asia Europe North America Oceania South America", "Cities Berlin Mumbai"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
@@ -1493,7 +1493,7 @@ test("all mysteries can be sorted, together with search and filters, and the ord
   await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]); // the plays are not known yet
   await expect(sort).toHaveValue("everywhere");
   const [world, mumbai, ...berlin] = honest;
-  const fresh = [world, liars[1], mumbai, ...berlin, ...oldest, liars[0]]; // the Sextant is the one from Europe, and the solved one is last
+  const fresh = [world, mumbai, berlin[0], liars[1], berlin[1], ...oldest, liars[0]]; // first the newest of each place, and a newer case than the Sextant is the one from Europe. The solved one is last
   expect(await order()).toEqual(fresh);
   answer();
   await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Most played", "Easiest first"]);

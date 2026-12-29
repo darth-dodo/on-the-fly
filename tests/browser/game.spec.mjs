@@ -282,7 +282,7 @@ test("the page with what is new opens from every footer, and lists the newest re
   }
   await expect(page).toHaveTitle("What's new | On the Fly");
   await expect(page.getByRole("heading", { level: 2 }).last()).toHaveText("The First Case");
-  await expect(page.locator("main p").last()).toHaveText("Version 0.1.0, 27 December 2026");
+  await expect(page.locator("main section").last()).toContainText("Case 0.1.0, closed");
   for (const [mode, width] of [["light", 1280], ["dark", 390]]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
@@ -290,6 +290,33 @@ test("the page with what is new opens from every footer, and lists the newest re
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-whats-new-${mode}-${width}.png`, fullPage: true });
   }
   expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/whats-new">');
+});
+
+test("a suspect stands beside each release, and does not like to be tapped", async ({ page }) => {
+  await page.goto("/whats-new");
+  const releases = page.locator("main section");
+  await expect(page.locator(".bystander")).toHaveCount(await releases.count());
+  const first = releases.last(); // the oldest release keeps the first suspect
+  const suspect = first.getByRole("button");
+  const excuse = first.getByRole("status");
+  await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
+  await expect(excuse).toBeEmpty();
+  await suspect.click();
+  await expect(suspect).toHaveAccessibleName("Ines Quill, surprised");
+  await expect(excuse).toBeEmpty();
+  await suspect.press("Enter");
+  await expect(suspect).toHaveAccessibleName("Ines Quill, annoyed");
+  await expect(excuse).toHaveText("\u201cI was nowhere near version 0.1.0.\u201d");
+  await expect.poll(() => suspect.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  const [frame, face] = [await suspect.boundingBox(), await suspect.locator("img").boundingBox()];
+  expect(face.x + face.width).toBeCloseTo(frame.x + frame.width, 0); // the last of the three faces shows
+  await suspect.press("Space");
+  await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
+  await expect(excuse).toBeEmpty();
+
+  await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
+  await expect(releases.last()).toContainText("Case 0.1.0, closed");
+  await expect(page.locator(".bystander")).toHaveCount(0);
 });
 
 test("the privacy page names everything the browser keeps", () => {
@@ -2212,7 +2239,7 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
 
 test("a suspect in no public mystery says so, and private cases stay out", async ({ page }) => {
   await page.route("**/api/cases", async (route) => {
-    const made = await (await route.fetch()).json();
+    const made = (await (await route.fetch()).json()).filter((one) => !one.suspects.some(({ id }) => id === "perin")); // a new case in the repo may have this suspect
     const secret = { ...made[0], id: "00000000-0000-4000-8000-000000000001", title: "A private matter", order: { who: "link" } };
     secret.suspects = [{ ...made[0].suspects[0], id: "perin" }, ...made[0].suspects.slice(1)];
     await route.fulfill({ json: [...made, secret] });

@@ -6,7 +6,7 @@ One row for each change that was tried, also the ones that lost. The rules for a
 
 | # | Date | Change | Number it should lower | Before | After | Verdict | Pull request |
 |---|---|---|---|---|---|---|---|
-| 1 | Starts with the merge | nod fills in a grid for each leg before it writes: which clue each route fits, and why the other one is wrong there in real life | Wrong routes that fit no clue, per first draft | About 5 of 8 | | Open | [#277](https://github.com/darth-dodo/on-the-fly/pull/277) |
+| 1 | Since 29 December 2026, 09:37 UTC | nod fills in a grid for each leg before it writes: which clue each route fits, and why the other one is wrong there in real life | Wrong routes that fit no clue, per first draft | About 5 of 8 | | Open | [#277](https://github.com/darth-dodo/on-the-fly/pull/277) |
 
 **The rule for trial 1, written before it starts:** keep the change if, with 20 readable first drafts for each brief, the number is lower by more than 2 standard errors and at most 2 fewer orders passed. Otherwise drop it. It ends itself when 6 of its first 8 orders fail.
 
@@ -25,3 +25,18 @@ A person also reads the stories of trial 1 that pass, for wrong routes that fit 
 
 - **It cannot decide alone.** After #211 went live, 2 of 8 orders passed, and 7 of 8 before it ([#242](https://github.com/darth-dodo/on-the-fly/issues/242)). This test does not find #211 worse. So it is no filter: real orders decide.
 - **Whether the advice helps is open.** Its run ended after 15 legs, because the computer slept. On those 15, wrong routes that fit no clue were 10 of 30 with the advice and 5 of 30 without it.
+
+## Can AI find wrong routes that fit in real life?
+
+29 December 2026, one run, 4 cents. We gave `openai/gpt-6-luna` 56 wrong routes from 7 stories that a person had judged first. Two ways to ask: the question that the cheap test uses today (`clashes`), and a sceptic that must name a real fact for each clue before it judges.
+
+| | Today's question | The sceptic |
+|---|---|---|
+| Found, of 6 that fit both clues | 1 | 4 |
+| Named, of 5 where the person was unsure | 0 | 2 |
+| Named, of 45 that the person called wrong | 2 | 5 |
+
+- **The last column of the table above is too low.** Today's question misses most of these routes.
+- **The sceptic cannot refuse stories yet.** 5 false alarms in 7 stories would stop good ones. In 3 of the 5, its own fact speaks against the clue. The other 2 can be argued, so the person may have been too strict there.
+- **The sample is small:** one run, 6 real cases, and one judge who could also be wrong.
+- **Next:** a second look at only the routes that the sceptic names, tried on new stories, because these ones shaped the idea.

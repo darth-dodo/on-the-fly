@@ -8,6 +8,7 @@ import signal
 import socket
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 import urllib.request
@@ -42,6 +43,15 @@ cd "$SPRITE_HOME/on-the-fly/prototype"
 HOST=127.0.0.1 PORT=$LIVE_PORT nohup python3 server.py >/dev/null 2>&1 &
 echo $! > "$SPRITE_HOME/pid"
 """
+# Like the real one: a folder with a Python of its own that finds the packages. UV says what goes wrong.
+UV = f"""#!/bin/sh
+echo "$*" >> "$SPRITE_HOME/installs"
+[ "$UV" != "no connection" ] || exit 1
+while [ "$1" != --python ]; do shift; done
+"$2" -m venv --without-pip "$UV_PROJECT_ENVIRONMENT"
+[ "$UV" != "cut off" ] || exec kill -9 $PPID
+echo "{sysconfig.get_path("purelib")}" > "$(echo "$UV_PROJECT_ENVIRONMENT"/lib/python*/site-packages)/found.pth"
+"""
 
 
 def swap(game, old, new):
@@ -67,6 +77,7 @@ class Sprite:
         for name, text in {
             "flyctl": FLYCTL,
             "sprite-env": SPRITE_ENV,
+            "uv": UV,
             "sleep": "#!/bin/sh\nexec /bin/sleep 0.1\n",
         }.items():
             (tools / name).write_text(text)
@@ -76,9 +87,11 @@ class Sprite:
                 ROOT / folder,
                 self.repo / folder,
                 ignore=shutil.ignore_patterns(
-                    "__pycache__", ".art", "commit.txt", "queue*", "*.db*"
+                    "__pycache__", ".art", "commit.txt", "venv.txt", "queue*", "*.db*"
                 ),
             )
+        for name in ("pyproject.toml", "uv.lock"):
+            shutil.copy(ROOT / name, self.repo)
         port = free_port()
         self.site = f"http://localhost:{port}"
         self.env = {
@@ -149,6 +162,26 @@ class Sprite:
             timeout=120,
             check=False,
         )
+
+    def new_lock(self, text):
+        with (self.repo / "uv.lock").open("a") as lock:
+            lock.write(f"# {text}\n")
+        return self.commit()
+
+    def packages(self):
+        """The folders with packages, and the one that the live version runs with."""
+        pid = (self.home / "pid").read_text().strip()
+        python = subprocess.run(
+            ["ps", "-ww", "-o", "command=", "-p", pid], capture_output=True, text=True, check=True
+        )
+        named = self.live / "game/venv.txt"
+        live = Path(named.read_text().strip()) if named.is_file() else None
+        assert python.stdout.split()[0] == (f"{live}/bin/python" if live else "python3")
+        return {folder.name for folder in (self.home / "venvs").glob("*")}, live and live.name
+
+    def installs(self):
+        file = self.home / "installs"
+        return len(file.read_text().splitlines()) if file.is_file() else 0
 
     def restarts(self):
         return (self.home / "restarts").read_text().count("restart")
@@ -420,3 +453,56 @@ def test_an_older_version_never_replaces_a_newer_one(sprite):
     assert done.returncode == 0
     assert "already live" in done.stdout
     assert sprite.version() == second
+
+
+def test_packages_are_installed_once_for_each_lock_file_and_old_ones_go(sprite):
+    used = []
+    for lock in ("a", "a", "b", "c"):
+        if lock not in used:
+            sprite.new_lock(lock)
+        else:
+            sprite.commit()
+        done = sprite.deploy()
+        assert done.returncode == 0, done.stdout + done.stderr
+        folders, live = sprite.packages()
+        used += [lock] if lock not in used else []
+        assert live in folders
+        assert (len(folders), sprite.installs()) == (min(len(used), 2), len(used))
+        assert sprite.version()  # the process that the service started, now with another Python
+    command = (sprite.home / "installs").read_text().splitlines()[0]
+    assert {"--frozen", "--no-dev", "--no-build"} <= set(command.split())
+
+
+def test_packages_that_cannot_be_installed_change_nothing(sprite):
+    sprite.commit()
+    done = sprite.deploy(UV="no connection")
+    assert "The packages could not be installed. Nothing was changed." in done.stdout
+    assert (sprite.version(), sprite.restarts()) == (sprite.first, 1)
+    assert sprite.saved()
+
+
+def test_an_install_that_was_cut_off_is_made_again(sprite):
+    second = sprite.commit()
+    assert sprite.deploy(UV="cut off").returncode != 0
+    [half] = (sprite.home / "venvs").iterdir()
+    assert not (half / "complete").exists()
+    assert sprite.version() == sprite.first
+    assert sprite.deploy().returncode == 0
+    assert (half / "complete").exists()
+    assert sprite.version() == second
+
+
+def test_going_back_needs_no_connection_and_brings_the_old_packages(sprite):
+    second = sprite.new_lock("a")
+    assert sprite.deploy().returncode == 0
+    _, before = sprite.packages()
+    port = sprite.env["LIVE_PORT"]
+    fails_live = (
+        f"import base64\nimport os as o\nif o.environ['PORT'] == '{port}': raise SystemExit\n"
+    )
+    swap(sprite.repo / "game", "import base64\n", fails_live)
+    sprite.new_lock("b")
+    done = sprite.deploy()
+    assert "The previous version is live again" in done.stdout
+    assert (sprite.version(), sprite.packages()[1]) == (second, before)
+    assert sprite.installs() == 2  # one for each version, none to go back

@@ -71,7 +71,7 @@ flowchart TB
     class nodserver,others docker
 ```
 
-- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. It uses only Python's standard library, so there is nothing to install or update. The cases and the queue are plain files.
+- **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. Its packages are [installed by each deploy](#7-a-deploy), but nothing uses them yet. The cases and the queue are plain files.
 - **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
   - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
   - It adds two headers for the [limits](#limits-for-each-visitor): the visitor's address and a secret. What a visitor sends under these names is dropped.
@@ -389,6 +389,13 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 3. **Try it** on a spare port, 8092. If `/health` or `/story` does not answer, stop: nothing has changed yet.
 4. **Install it.** Keep the old code in `previous/`, copy the new files over and restart the service. If the live port does not answer with the new commit, `previous/` goes back.
 5. **Check it from outside** with `check_site.sh`: the commit, the pages, their scripts and the case list. If that fails for a minute, `previous/` goes back.
+
+**The packages.** Before anything is tried, `install_release.sh` installs exactly the files in `uv.lock` into a folder of their own, `/home/sprite/venvs/<Python>-<hash of the lock file>`, and writes its path to `game/venv.txt`. `server.py` starts again with the Python in that folder, as the same process, so the service's start command stays `python3 server.py`.
+
+- An install that fails changes nothing. A folder without the file `complete` was cut off and is made again.
+- Versions with the same lock file share a folder, so most deploys install nothing. After a good deploy only the folders of the live and the previous version stay.
+- Going back brings the old `venv.txt` and with it the old packages, without a connection.
+- `make audit` looks for known weaknesses, in CI and once a day. It does not hold up a deploy. Dependabot suggests updates once a month.
 
 **Why stories survive.** nod is not part of the deploy, so it keeps writing. A deploy adds files and never deletes any: the queue, the cases, both databases and the pictures stay, and the restarted game picks them up as in section 3. A file deleted in the repo stays on the Sprite, too.
 

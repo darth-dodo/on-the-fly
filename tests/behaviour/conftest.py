@@ -164,7 +164,9 @@ def openrouter(example):
 def game(tmp_path, nod, openrouter):
     folder = tmp_path / "copy"
     # Without the cases, databases and settings of a game that was played here.
-    leave = shutil.ignore_patterns("cases", ".art", ".env*", "commit.txt", "__pycache__")
+    leave = shutil.ignore_patterns(
+        "cases", ".art", ".env*", "commit.txt", "venv.txt", "__pycache__"
+    )
     for name in ("game", "themes"):
         shutil.copytree(REPO / name, folder / name, ignore=leave)
     env = {

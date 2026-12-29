@@ -16,6 +16,26 @@ healthy() { # port, commit, tries
   return 1
 }
 
+install_packages() { # one folder for each lock file and Python, so going back finds its own packages again
+  python=$(command -v python3)
+  packages=$PWD/venvs/$("$python" -c 'import platform; print(platform.python_version())')-$(sha256sum < incoming/uv.lock | cut -c1-16)
+  if [ ! -f "$packages/complete" ]; then # nothing, or an install that was cut off
+    rm -rf "$packages"
+    # Exactly the files in the lock file, and never a package that would run its own code to install itself.
+    (cd incoming && PATH="$PATH:$HOME/.local/bin" UV_PROJECT_ENVIRONMENT="$packages" UV_PYTHON_DOWNLOADS=never \
+      uv sync --quiet --frozen --no-dev --no-build --python "$python") || return 1
+    "$packages/bin/python" -c 'import fastapi, uvicorn' || return 1
+    touch "$packages/complete"
+  fi
+  echo "$packages" > incoming/game/venv.txt # server.py switches to it
+}
+
+remove_old_packages() { # all but those of the live and the previous version
+  for folder in venvs/*/; do
+    cat on-the-fly/game/venv.txt previous/game/venv.txt 2> /dev/null | grep -qxF "$PWD/${folder%/}" || rm -rf "$folder"
+  done
+}
+
 put() { # folder
   gateway=same
   cmp -s "$1/scripts/nod_gateway.py" on-the-fly/scripts/nod_gateway.py || gateway=new
@@ -42,6 +62,8 @@ fi
 commit=$1
 echo "$commit" > incoming/game/commit.txt
 
+install_packages || { echo "The packages could not be installed. Nothing was changed."; exit 1; }
+
 echo "Trying $commit on a spare port"
 (cd incoming/game && HOST=127.0.0.1 PORT=$spare exec python3 server.py) &
 trial=$!
@@ -60,6 +82,7 @@ rm -rf previous && mkdir previous
 tar -C on-the-fly --exclude=./prototype --exclude=./game/cases --exclude=./game/assets --exclude=./game/.art -c . | tar -C previous -x
 if put incoming && healthy "$live" "$commit" 30; then
   echo "Installed: $commit"
+  remove_old_packages
 else
   echo "Unhealthy, going back to the previous version"
   go_back || true

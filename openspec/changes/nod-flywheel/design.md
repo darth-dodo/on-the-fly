@@ -17,9 +17,9 @@ Written into the log before the trial starts, with the one number it should lowe
 
 - **Keep:** at least 20 readable first drafts for each brief, the number is lower by more than twice the standard error of the difference, and the new brief passed at most 2 fewer orders for every 20.
 - **Drop:** the same number of drafts and not kept. "No clear difference" is a drop too, or the brief only ever grows.
-- **Ended early:** at most 2 of the first 8 finished orders passed. A brief as good as today's (55%) meets that by bad luck about 9 times in 100. That price is small: the change can be tried again.
+- **Ended early:** 6 of the first 8 finished orders failed. A brief as good as today's (55%) meets that by bad luck about 9 times in 100. That price is small: the change can be tried again, with one character changed, because a trial is known by the fingerprints of its two briefs.
 
-Orders that end for lack of money or through an outage count for neither.
+Orders that end for lack of money or through an outage count for neither. An order without a file, with a broken one, or not done in 15 minutes counts as failed, because a brief can cause that. A slow provider can too, but it hits both briefs alike.
 
 ## Turns, not chance
 
@@ -29,7 +29,7 @@ The choice is saved with the job, like the plan. After a restart an order keeps 
 
 ## One file decides whether a trial runs
 
-`game/brief-next.md` exists: a trial runs. It is deleted: no trial. No setting, no table, and going back is reverting one pull request. Records already know each brief by its fingerprint. A trial that ended early is seen from the records at each order, so nobody has to be awake for it.
+`game/brief-next.md` exists: a trial runs. It is deleted: no trial. No setting, and going back is reverting one pull request. A deploy copies files and deletes none, so the install script removes this one when the new version does not have it. Records already know each brief by its fingerprint. A trial that ended early is seen from the records at each order, so nobody has to be awake for it.
 
 If the records cannot be read, every order gets `brief.md`: a trial may never stop a case.
 
@@ -43,7 +43,7 @@ It has not earned that trust yet. Task 0.1 checks it on a change whose result we
 
 ## What a turn may change
 
-One thing in one place: a rule, an example, the order of the steps, or the advice. Never the 14 rules, the solver, the number of repairs or what is forgiven. Making the checks softer would raise the pass rate at once and the cases would be worse, so the loop must not be able to do it.
+One thing in one place: a rule, an example, the order of the steps, or the advice (a brief without `{{LESSONS}}` gets none). The small repair finds its rules in the brief by exact words, and a test checks that a new brief still has them. Never the 14 rules, the solver, the number of repairs or what is forgiven. Making the checks softer would raise the pass rate at once and the cases would be worse, so the loop must not be able to do it.
 
 ## First experiments
 

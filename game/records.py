@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import statistics
 from collections import Counter
 from contextlib import closing, contextmanager, suppress
 from itertools import chain
@@ -31,10 +32,10 @@ CREATE TABLE IF NOT EXISTS plays (
 CREATE TABLE IF NOT EXISTS moments (case_id TEXT, what TEXT, at TEXT);
 CREATE INDEX IF NOT EXISTS moments_of_case ON moments (case_id, at);
 """
-# For a database from before "Who is playing?", the version of the brief and the advice. Its older orders keep them empty.
+# For a database from before "Who is playing?", the version of the brief, the advice and the trials. Its older orders keep them empty.
 ADDED = tuple(
     f"ALTER TABLE attempts ADD COLUMN {name} TEXT"
-    for name in ("players", "release", "brief", "advice")
+    for name in ("players", "release", "brief", "advice", "trial")
 )
 # In case.js and case-2.js, so they have no file here.
 BUILT_IN = {
@@ -111,15 +112,26 @@ def begin(cases, case_id, order):
         )
 
 
+def fingerprint(brief):
+    return hashlib.sha256(brief).hexdigest()[:8]
+
+
 def written_with(cases, case_id, release, brief, warned=()):
     """Which version of the game sent nod its brief, a fingerprint of brief.md, and the kinds of problems it was
-    warned about, so pass rates can be compared and we see whether a warning helps.
+    warned about, so pass rates can be compared and we see whether a warning helps. An order leaves its trial
+    if a deploy changed the brief before nod got it.
 
     The solver's and the small repair's words are in onthefly, so for them the release counts."""
     with opened(cases) as db:
         db.execute(
-            "UPDATE attempts SET release = ?, brief = ?, advice = ? WHERE id = ?",
-            (release, hashlib.sha256(brief).hexdigest()[:8], json.dumps(list(warned)), case_id),
+            "UPDATE attempts SET release = :release, brief = :brief, advice = :advice, "
+            "trial = CASE WHEN INSTR(trial, :brief) THEN trial END WHERE id = :id",
+            {
+                "release": release,
+                "brief": fingerprint(brief),
+                "advice": json.dumps(list(warned)),
+                "id": case_id,
+            },
         )
 
 
@@ -298,10 +310,15 @@ def lessons(cases, attempts=20, most=3):
     return [name for name, count in counts.most_common(most) if count > 1]
 
 
+# How nod itself can fail, not a service that is down
 NO_FILE = "stopped without a file"
+BROKEN_FILE = "stopped with a broken file"
+TOO_SLOW = "stopped after 15 minutes"
 # With one of these the first draft was not read to the end, so a mistake that is missing may still be in it.
 UNREAD = {
     NO_FILE,
+    BROKEN_FILE,
+    TOO_SLOW,
     "solver: gave no answer",
     "The case does not have the JSON shape in the brief",
     "The case needs five cities, with three flights from each of the first four.",
@@ -403,7 +420,11 @@ def by_brief(cases):
     with opened(cases) as db:
         rows = db.execute(
             "SELECT brief, MIN(started), GROUP_CONCAT(DISTINCT COALESCE(release, 'local')), "
-            "COUNT(*) FILTER (WHERE result = 'done'), COUNT(*) FROM attempts "
+            "COUNT(*) FILTER (WHERE result = 'done'), COUNT(*), "
+            "AVG((JULIANDAY(ended) - JULIANDAY(started)) * 1440), "
+            # Only the latest orders keep their calls, so the price counts only the stories of those
+            "(SELECT SUM(cost) FROM calls JOIN attempts AS a ON a.id = attempt WHERE a.brief = attempts.brief AND a.ended IS NOT NULL), "
+            "COUNT(*) FILTER (WHERE result = 'done' AND id IN (SELECT attempt FROM calls)) FROM attempts "
             "WHERE brief IS NOT NULL AND ended IS NOT NULL GROUP BY brief ORDER BY MIN(started)"
         ).fetchall()
         briefs = dict(db.execute("SELECT id, brief FROM attempts"))
@@ -414,12 +435,125 @@ def by_brief(cases):
     if rows:
         yield "\nPassed, by version of the brief: first order (UTC), passed, releases"
         yield "Then for each first draft: wrong routes that fit no clue, and other problems. Fewer is better"
-        for brief, since, releases, passed, ended in rows:
+        for brief, since, releases, passed, ended, minutes, cost, priced in rows:
             yield f"{brief}  {since}  {passed} of {ended}  {releases}"
+            story = f"${cost / priced:.2f} for nod" if priced and cost else "no price"
+            yield f"      {10 * passed / ended:.1f} stories for every 10 orders, {minutes:.0f} minutes an order, {story} a story"
             if drafts := first.get(brief):
                 kinds = Counter(chain(*drafts))
-                idle = kinds.pop("solver: fits neither place clue", 0)
+                idle = kinds.pop(IDLE, 0)
                 yield f"      {idle / len(drafts):.1f} and {kinds.total() / len(drafts):.1f}, from {len(drafts)} first drafts"
+
+
+FIRST, ENOUGH = 8, 2  # a trial ends when at most 2 of its first 8 finished orders pass
+EACH = 20  # readable first drafts for each brief before there is a verdict
+IDLE = "solver: fits neither place clue"
+
+
+def take_turn(cases, case_id, current, new):
+    """Whether this order gets the new brief: the one with fewer orders so far, and the current one when both have the same."""
+    trial = f"{current}>{new}"
+    with opened(cases, wait=1) as db:
+        if ended_early(finished(db, trial)[new]):
+            return False
+        orders = dict(
+            db.execute(
+                "SELECT brief, COUNT(*) FROM attempts WHERE trial = ? GROUP BY brief", (trial,)
+            )
+        )
+        its_turn = orders.get(new, 0) < orders.get(current, 0)
+        db.execute(
+            "UPDATE attempts SET trial = ?, brief = ? WHERE id = ?",
+            (trial, new if its_turn else current, case_id),
+        )
+    return its_turn
+
+
+def finished(db, trial):
+    """For each of the two briefs its finished orders, the first to end first: id, passed, place.
+
+    An outage or missing credit says nothing about a brief. No file, a broken one or no end in 15 minutes does."""
+    db.create_function("kind", 1, kind)
+    orders: dict[str, list] = {brief: [] for brief in trial.split(">")}
+    for case_id, brief, passed, place in db.execute(
+        "SELECT id, brief, result = 'done', place FROM attempts WHERE trial = ? AND (result IN ('done', 'unfair') "
+        "OR result = 'error' AND EXISTS (SELECT 1 FROM problems WHERE attempt = attempts.id AND kind(problem) IN (?, ?, ?))) "
+        "ORDER BY ended, attempts.rowid",
+        (trial, NO_FILE, BROKEN_FILE, TOO_SLOW),
+    ):
+        orders[brief].append((case_id, passed, place))
+    return orders
+
+
+def ended_early(orders):
+    """Certain as soon as too many have failed, so it does not wait for the eighth."""
+    return sum(not passed for _, passed, _ in orders[:FIRST]) >= FIRST - ENOUGH
+
+
+def verdict(old, new, behind):
+    """`old` and `new` are the numbers of each first draft, `behind` how many fewer of 20 orders passed with the new brief."""
+    missing = max(EACH - len(old), EACH - len(new))
+    if missing > 0:
+        return f"{missing} first drafts missing"
+    less = statistics.mean(old) - statistics.mean(new)
+    unsure = 2 * (statistics.variance(old) / len(old) + statistics.variance(new) / len(new)) ** 0.5
+    if behind > 2:
+        return "drop: fewer stories"
+    if less > unsure:
+        return "keep: clearly fewer"
+    if -less > unsure:
+        return "drop: clearly more"
+    return "no clear difference: drop, unless the change only took something out"
+
+
+def by_trial(cases):
+    """The two briefs of each trial beside each other. Totals and places only."""
+    with opened(cases) as db:
+        trials = [
+            trial
+            for (trial,) in db.execute(
+                "SELECT trial FROM attempts WHERE trial IS NOT NULL GROUP BY trial ORDER BY MIN(started)"
+            )
+        ]
+        drafts = {
+            attempt: Counter(kinds)
+            for attempt, kinds in first_drafts(db).items()
+            if UNREAD.isdisjoint(kinds)
+        }
+        found = {trial: finished(db, trial) for trial in trials}
+    for trial, orders in found.items():
+        current, new = trial.split(">")
+        yield f"\nTrial of the brief {new} against {current}"
+        read = {}
+        for brief in (current, new):
+            ended = orders[brief]
+            read[brief] = [drafts[case_id] for case_id, *_ in ended if case_id in drafts]
+            places = Counter(place for *_, place in ended).most_common()
+            yield (
+                f"{brief}  {sum(passed for _, passed, _ in ended)} of {len(ended)} passed, {len(read[brief])} first drafts"
+                f"  ({', '.join(f'{place} {n}' for place, n in places)})"
+            )
+        if ended_early(orders[new]):
+            yield f"Ended early: at most {ENOUGH} of the first {FIRST} orders with {new} can pass. All orders get {current}"
+            continue
+        rate = {
+            brief: sum(passed for _, passed, _ in ended) / len(ended) if ended else 0
+            for brief, ended in orders.items()
+        }
+        behind = round(20 * (rate[current] - rate[new]), 6)
+        yield "For each first draft, then the verdict. Only the number that was named before the trial decides"
+        for name in (
+            "all problems",
+            *sorted({kind for draft in chain(*read.values()) for kind in draft}),
+        ):
+            old, now = (
+                [draft.total() if name == "all problems" else draft[name] for draft in read[brief]]
+                for brief in (current, new)
+            )
+            averages = " ".join(
+                f"{statistics.mean(one):5.1f}" if one else "    -" for one in (old, now)
+            )
+            yield f"{averages}  {name}: {verdict(old, now, behind)}"
 
 
 def by_warning(cases):
@@ -472,6 +606,7 @@ def report(cases):
                 ]
             )
     yield from by_brief(cases)
+    yield from by_trial(cases)
     yield from by_warning(cases)
     yield from timeline(cases)
     yield from plays(cases)

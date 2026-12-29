@@ -50,6 +50,7 @@ from onthefly.writing import (
     quip,
     repairing,
     talk,
+    trial,
 )
 from test_check_case import one_way, ranks
 from voice import HOLD, LINES, remark
@@ -1260,6 +1261,7 @@ def test_public_paths(ask, path):
         "/server.py",
         "/voice.py",
         "/brief.md",
+        "/brief-next.md",
         "/hide.py",
         "/publish.py",
         "/records.py",
@@ -2758,6 +2760,222 @@ def test_a_draft_that_is_not_read_to_the_end_is_known_as_such(case):
     assert kinds < records.UNREAD
     silent = {records.kind(problem) for problem in solving.judge(copy.deepcopy(case), None)}
     assert silent < records.UNREAD
+
+
+@pytest.fixture
+def new_brief(monkeypatch, tmp_path):
+    """A trial is on. The game's folder is a copy with both briefs, and the new one starts with a word of its own."""
+    home = tmp_path / "home"
+    home.mkdir()
+    for name in ("case.js", "case-2.js", "brief.md"):
+        shutil.copy(settings.HERE / name, home)
+    monkeypatch.setattr(settings, "HERE", home)
+    file = home / trial.NEXT
+    # Also a rule that the small repair takes from the brief
+    text = (
+        (home / "brief.md").read_text().replace("Whatever only locals", "NEW: Whatever only locals")
+    )
+    file.write_text("NEW\n" + text.replace("It leads to the fact", "It leads to the fact, NEW,"))
+    return file
+
+
+def prints():
+    return [
+        records.fingerprint((settings.HERE / name).read_bytes())
+        for name in ("brief.md", trial.NEXT)
+    ]
+
+
+def in_trial(case_id, brief, result="done", problems=()):
+    """A finished order of the trial, whose first draft had these problems."""
+    records.begin(settings.CASES, case_id, ORDER)
+    if problems:
+        records.unfair_draft(settings.CASES, case_id, problems)
+    records.end(settings.CASES, case_id, result)
+    with records.opened(settings.CASES) as db:
+        db.execute(
+            "UPDATE attempts SET trial = ?, brief = ? WHERE id = ?",
+            (">".join(prints()), brief, case_id),
+        )
+
+
+def ordered(case_id):
+    records.begin(settings.CASES, case_id, ORDER)
+    book.jobs[case_id] = {"id": case_id, "status": "running", **ORDER}
+    journal.writing.case = case_id
+    return trial.choose(case_id).name
+
+
+def test_orders_take_turns_between_two_briefs(new_brief):
+    assert [ordered(n) for n in range(4)] == ["brief.md", "brief-next.md"] * 2
+    assert "brief" not in book.job_of(1)  # nobody outside needs to know
+    new_brief.unlink()  # a deploy ended the trial, also for an order that is being written
+    assert trial.file().name == "brief.md"
+    assert ordered(5) == "brief.md"
+    assert "brief" not in book.jobs[5]
+
+
+@pytest.mark.usefixtures("new_brief")
+def test_an_order_keeps_its_brief_from_the_first_word_to_the_small_repair(case, monkeypatch):
+    in_trial("before", prints()[0])
+    records.begin(settings.CASES, 99, ORDER)
+    [sent] = write(monkeypatch, [case])
+    assert sent.startswith("NEW")
+    assert trial.choose(99).name == "brief-next.md"  # after a restart
+    assert "It leads to the fact, NEW," in repairing.repair_prompt(case, ["x"], ["1.1"])
+    with records.opened(settings.CASES) as db:
+        assert db.execute("SELECT brief FROM attempts WHERE id = 99").fetchone() == (prints()[1],)
+
+
+@pytest.mark.usefixtures("new_brief")
+def test_without_records_every_order_gets_the_current_brief():
+    (settings.CASES / "attempts.db").write_text("not a database" * 100)
+    book.jobs[99].pop("brief", None)
+    assert trial.choose(99).name == "brief.md"
+
+
+def test_a_brief_without_a_place_for_advice_is_not_recorded_as_a_warning(
+    case, new_brief, monkeypatch
+):
+    for name in ("one", "two"):
+        finished(name, VAGUE)
+    in_trial("before", prints()[0])
+    new_brief.write_text(new_brief.read_text().replace("{{LESSONS}}", ""))
+    in_trial("before too", prints()[0])
+    records.begin(settings.CASES, 99, ORDER)
+    [sent] = write(monkeypatch, [case])
+    assert sent.startswith("NEW")
+    assert "RECENT CASES" not in sent
+    with records.opened(settings.CASES) as db:
+        assert db.execute("SELECT advice FROM attempts WHERE id = 99").fetchone() == ("[]",)
+
+
+@pytest.mark.usefixtures("new_brief")
+@pytest.mark.parametrize(("failed", "goes_on"), [(5, True), (6, False)])
+def test_a_bad_trial_ends_itself(failed, goes_on):
+    current, new = prints()
+    for n in range(8):
+        in_trial(f"new {n}", new, "unfair" if n < failed else "done")
+        in_trial(f"old {n}", current)
+    for n in range(4):  # these say nothing about the brief
+        in_trial(f"down {n}", new, "error", ["stopped: URLError('refused')"])
+        in_trial(f"broke {n}", new, "credit")
+        in_trial(f"old too {n}", current)
+        in_trial(f"old as well {n}", current)
+    in_trial("one more", current)
+    assert ordered("next") == ("brief-next.md" if goes_on else "brief.md")
+    said = "\n".join(records.by_trial(settings.CASES))
+    assert ("Ended early" in said) is not goes_on
+    assert f"{8 - failed} of 8 passed" in said
+
+
+@pytest.mark.usefixtures("new_brief")
+def test_what_nod_itself_does_wrong_counts_against_a_brief():
+    current, new = prints()
+    for n in range(6):
+        why = (records.NO_FILE, records.BROKEN_FILE, records.TOO_SLOW)[n % 3]
+        in_trial(f"new {n}", new, "error", [f"{why}: NotSaved('x')"])
+        in_trial(f"old {n}", current)
+    in_trial("one more", current)
+    assert ordered("next") == "brief.md"
+
+
+@pytest.mark.parametrize(
+    ("error", "kind"),
+    [
+        (talk.NotSaved("x"), records.NO_FILE),
+        (talk.BrokenFile("bad", "{", 1), records.BROKEN_FILE),
+        (talk.TooSlow("x"), records.TOO_SLOW),
+        (json.JSONDecodeError("a web page of a service that is down", "<", 0), "stopped"),
+        (urllib.error.URLError("refused"), "stopped"),
+    ],
+)
+def test_the_records_tell_nods_failures_from_an_outage(monkeypatch, error, kind):
+    def fails():
+        raise error
+        yield
+
+    records.begin(settings.CASES, 99, ORDER)
+    write(monkeypatch, fails())
+    with records.opened(settings.CASES) as db:
+        [(problem,)] = db.execute("SELECT problem FROM problems").fetchall()
+    assert records.kind(problem) == kind
+
+
+def test_an_order_leaves_the_trial_when_a_deploy_changes_the_brief_first(new_brief):
+    in_trial("before", prints()[0])
+    assert ordered(99) == "brief-next.md"
+    changed = new_brief.read_bytes() + b"Another trial."
+    records.written_with(settings.CASES, 99, "abc1234", changed)
+    records.end(settings.CASES, 99, "done")
+    said = "\n".join(records.report(settings.CASES))
+    assert f"{prints()[1]}  0 of 0 passed" in said
+    assert "20 first drafts missing" in said  # nothing yet for the new brief
+    assert f"{records.fingerprint(changed)}  " in said
+
+
+@pytest.mark.usefixtures("new_brief")
+@pytest.mark.parametrize(
+    ("new_drafts", "passed", "said"),
+    [
+        ([1, 3] * 10, 20, "keep: clearly fewer"),
+        ([1, 3] * 10, 18, "keep: clearly fewer"),
+        ([1, 3] * 10, 15, "drop: fewer stories"),
+        ([4, 6] * 10, 20, "no clear difference"),
+        ([7, 9] * 10, 20, "drop: clearly more"),
+        ([1, 3] * 6, 12, "8 first drafts missing"),
+    ],
+)
+def test_the_records_give_the_verdict_on_a_trial(new_drafts, passed, said):
+    current, new = prints()
+    for n in range(20):
+        in_trial(f"old {n}", current, problems=[IDLE] * (4 if n % 2 else 6))
+    for n, idle in enumerate(new_drafts):
+        in_trial(f"new {n}", new, "done" if n < passed else "unfair", [IDLE] * idle)
+    text = "\n".join(records.report(settings.CASES))
+    [line] = [line for line in text.splitlines() if f"  {records.IDLE}: " in line]
+    assert line.split(": ", 2)[2].startswith(said)
+    assert f"{passed} of {len(new_drafts)} passed" in text
+    assert "(world 20)" in text
+    assert "Quito" not in text
+
+
+def test_failed_orders_are_part_of_the_price_of_a_story():
+    for n in range(4):
+        records.begin(settings.CASES, n, ORDER)
+        records.written_with(settings.CASES, n, "abc1234", b"1")
+        records.end(settings.CASES, n, "done" if n < 2 else "unfair")
+        with records.opened(settings.CASES) as db:
+            db.execute("INSERT INTO calls (attempt, cost) VALUES (?, 0.3)", (n,))
+            db.execute("UPDATE attempts SET started = DATETIME(ended, '-9 minutes')")
+    # Its calls are gone, like those of all but the latest orders, so it is no part of the price
+    records.begin(settings.CASES, "old", ORDER)
+    records.written_with(settings.CASES, "old", "abc1234", b"2")
+    records.end(settings.CASES, "old", "done")
+    with records.opened(settings.CASES) as db:
+        db.execute(
+            "UPDATE attempts SET brief = (SELECT brief FROM attempts WHERE id = 0), result = 'done'"
+        )
+        db.execute("UPDATE attempts SET result = 'unfair' WHERE id IN (2, 3)")
+    said = "\n".join(records.by_brief(settings.CASES))
+    assert "$0.60 for nod a story" in said
+    with records.opened(settings.CASES) as db:
+        db.execute("DELETE FROM attempts WHERE id = 'old'")
+    said = "\n".join(records.by_brief(settings.CASES))
+    assert "5.0 stories for every 10 orders, 9 minutes an order, $0.60 for nod a story" in said
+
+
+@pytest.mark.parametrize("name", ["brief.md", trial.NEXT])
+def test_a_brief_has_everything_the_code_looks_for(case, name):
+    """The small repair cuts its rules out of the brief by exact words, so a new brief must keep them."""
+    file = settings.HERE / name
+    if not file.is_file():
+        pytest.skip("no trial is on")
+    book.jobs[99]["brief"] = name
+    journal.writing.case = 99
+    assert trial.file() == file
+    assert "{{" not in briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    assert "- It leads to the fact" in repairing.repair_prompt(case, ["x"], ["1.1"])
 
 
 def test_an_order_saves_which_advice_it_was_sent(case, monkeypatch):

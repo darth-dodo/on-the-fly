@@ -9,11 +9,11 @@ Each group is one issue and one pull request. After each the site works and can 
 
 ## 1. The trial
 
-- [ ] 1.1 An order gets one of two briefs and keeps it, also in the small repair and after a restart. Check: tests for each scenario of "Orders take turns" and "never stops or softens a case"
-- [ ] 1.2 A bad trial ends itself. Check: tests with 2 and 3 of 8, and with an outage between them
-- [ ] 1.3 The verdict and the throughput in `records.py`. Check: a test for each scenario, with numbers worked out by hand
-- [ ] 1.4 A deploy with and without `brief-next.md`, also going back. Check: the deploy tests
-- [ ] 1.5 `docs/ARCHITECTURE.md` says how a trial runs, and `docs/PRODUCT.md` that some orders test a new brief. Check: the review reads each sentence against the code
+- [x] 1.1 An order gets one of two briefs and keeps it, also in the small repair and after a restart. Check: tests for each scenario of "Orders take turns" and "never stops or softens a case"
+- [x] 1.2 A bad trial ends itself. Check: tests with 2 and 3 of 8, and with an outage between them
+- [x] 1.3 The verdict and the throughput in `records.py`. Check: a test for each scenario, with numbers worked out by hand
+- [x] 1.4 A deploy with and without `brief-next.md`, also going back. Check: the deploy tests
+- [x] 1.5 `docs/ARCHITECTURE.md` says how a trial runs, and `docs/PRODUCT.md` that some orders test a new brief. Check: the review reads each sentence against the code
 
 ## 2. The turn
 

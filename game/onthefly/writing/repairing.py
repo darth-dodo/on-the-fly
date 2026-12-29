@@ -9,7 +9,7 @@ import records
 from check_case import NO_ANSWER, TRAITS, failures, in_words, legs, place, telling
 
 from onthefly.shared import ai, journal, settings
-from onthefly.writing import checks, progress, talk
+from onthefly.writing import checks, progress, talk, trial
 
 REPAIRS = 2  # chances to fix an unfair draft before the case is thrown away
 
@@ -90,7 +90,7 @@ def repair_prompt(c, problems, wanted):
                 "taken words": sorted({w for w in re.findall(r"[^\W_]+", words) if telling(w)}),
             }
         )
-    brief = (settings.HERE / "brief.md").read_text(encoding="utf-8")
+    brief = trial.file().read_text(encoding="utf-8")
     rules = "".join(
         "- " + brief[brief.index(start) : brief.index(end)]
         for start, end in (

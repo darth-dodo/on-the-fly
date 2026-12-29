@@ -176,6 +176,7 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 - **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
 - **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
 - **Many attempts fail.** 8 of 16 orders gave a playable case, up to 28 December 2026.[^passed] That is a small sample, from before the last changes to the repairs.
+- **Some orders try new instructions for nod.** From time to time every second order gets a new version of its instructions, to see whether the drafts get better. The checks are the same, but such an order may fail more often.
 - **Fair is not the same as good.** The checks catch unfair cases. They do not catch flat or clumsy ones, an untrue fact, or a wrong route that would fit in real life and not only on the board.
 - **The answer is in the page.** Someone who reads the data in the browser's tools can find it. That is accepted.
 

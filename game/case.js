@@ -373,7 +373,7 @@ globalThis.CASE = {
       "learned": []
     }
   ],
-  "win": "Ines Quill puts down a pickle, looks at the warrant and tips over her king. The Rosetta Stone goes home, with excess baggage to pay.",
+  "win": "Ines Quill puts down a pickle, looks at the warrant and tips over the king. The Rosetta Stone goes home, with excess baggage to pay.",
   "lose": "Sunday, 17:00. The trail has gone cold, and somewhere a thief is using the Rosetta Stone as a coffee table.",
   "wrongWarrant": "The name on the warrant is not the name of the person in front of you. By the time the paperwork is sorted out, the real thief has gone."
 };

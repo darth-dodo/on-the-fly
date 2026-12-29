@@ -136,6 +136,29 @@ def test_texts_do_not_name_the_thief(case, key):
     assert any("mentions the thief" in line for line in check_case.failures(case))
 
 
+@pytest.mark.parametrize("key", ["win", "lose", "wrongWarrant"])
+def test_an_ending_assumes_no_gender(case, key):
+    case[key] = "You arrest the wrong man, and he complains."
+    assert any(f"{key}: 'man' assumes a gender" in line for line in check_case.failures(case))
+    case[key] = "You arrest the wrong person, and they complain to the manager."
+    assert check_case.failures(case) == []
+
+
+def test_a_line_about_a_suspect_assumes_no_gender(case):
+    case["suspects"][0]["blurb"] = "Never takes Her gloves off."
+    assert any("'Her' assumes a gender" in line for line in check_case.failures(case))
+
+
+def test_no_suspect_and_no_ending_of_a_public_case_assumes_a_gender():
+    files = [GAME / "case.js", GAME / "case-2.js", *(GAME / "cases").glob("*.json")]
+    for c in map(check_case.load, files):
+        for said in [c["win"], c["lose"], c["wrongWarrant"], *(s["blurb"] for s in c["suspects"])]:
+            assert not check_case.GENDER.search(said), f"{c['title']}: {said}"
+    assert not [
+        s["blurb"] for s in check_case.PEOPLE.values() if check_case.GENDER.search(s["blurb"])
+    ]
+
+
 @pytest.mark.parametrize(
     "bad",
     [{}, {"cities": None}, {"cities": [1, 2]}, {**GOOD, "cities": []}, {**GOOD, "suspects": "x"}],

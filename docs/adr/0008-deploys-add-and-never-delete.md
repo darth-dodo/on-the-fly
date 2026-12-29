@@ -6,4 +6,6 @@ That saved cases and pictures are never removed has been the rule since the firs
 
 **Consequences:** a file deleted in the repo stays on the Sprite until somebody removes it there. **Never revert [#46](https://github.com/darth-dodo/on-the-fly/pull/46)**, which renamed `prototype/` to `game/`: the older deploy script does not know the link left behind, and going back could overwrite the queue and the hidden list with older copies. Fix forward instead.
 
+**One exception since 29 December 2026:** `game/brief-next.md` goes when the new version does not have it. The file means that a new brief is on trial, so a leftover would keep the trial running. It is in the repo, so nothing is lost.
+
 Written on 28 December 2026 from [#3](https://github.com/darth-dodo/on-the-fly/issues/3), [#46](https://github.com/darth-dodo/on-the-fly/issues/46), [#123](https://github.com/darth-dodo/on-the-fly/issues/123).

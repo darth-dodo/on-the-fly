@@ -22,6 +22,7 @@ from onthefly.writing import (
     quip,
     repairing,
     talk,
+    trial,
 )
 
 
@@ -65,11 +66,12 @@ def make_case(case_id, order):
         ).start()
         brief = ""
         if not sent:
-            warned = journal.record(records.lessons) or []
+            used = trial.choose(case_id).read_bytes()
+            # A brief may leave the advice out, to try whether it helps
+            warned = (b"{{LESSONS}}" in used and journal.record(records.lessons)) or []
             brief = briefing.write_brief(file, order, known, plan, warned)
-            template = (settings.HERE / "brief.md").read_bytes()
             release = settings.COMMIT and settings.COMMIT[:7]
-            journal.record(records.written_with, case_id, release, template, warned)
+            journal.record(records.written_with, case_id, release, used, warned)
         c = talk.ask_nod(session, brief, file, sent)
         progress.at("check")
         c, problems = repairing.repaired(c, file, session, theme, plan)
@@ -85,8 +87,13 @@ def make_case(case_id, order):
         hang_pictures(c, theme, accepted, ready)
     except Exception as error:
         traceback.print_exc()
-        # Only a missing file is nod's own doing, so only that becomes a lesson.
-        kind = "stopped without a file" if isinstance(error, talk.NotSaved) else "stopped"
+        # What is nod's own doing gets a name, because it counts against a brief on trial.
+        kinds = {
+            talk.NotSaved: records.NO_FILE,
+            talk.BrokenFile: records.BROKEN_FILE,
+            talk.TooSlow: records.TOO_SLOW,
+        }
+        kind = kinds.get(type(error), "stopped")
         journal.record(records.unfair_draft, case_id, [f"{kind}: {error!r}"[:300]])
         progress.fail("credit" if ai.out_of_credit(max_age=0) else "error")
     finally:

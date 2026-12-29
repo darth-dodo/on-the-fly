@@ -26,6 +26,10 @@ While a trial runs, a new order SHALL get the brief that had fewer orders in thi
 - **WHEN** a draft written with the new brief needs a small repair
 - **THEN** the repair gets its rules from the new brief too
 
+#### Scenario: Another brief before nod got the first
+- **WHEN** a deploy changes the new brief while an order still waits for nod's ear
+- **THEN** the order gets the changed brief and counts for no trial that it was not part of
+
 ### Requirement: A trial never stops or softens a case
 
 The rules, the solver and the repairs SHALL be the same for both briefs. If the records cannot be read, orders SHALL get the current brief.
@@ -40,11 +44,15 @@ The rules, the solver and the repairs SHALL be the same for both briefs. If the 
 
 ### Requirement: A bad trial ends itself
 
-When at most 2 of the first 8 finished orders with the new brief passed, every later order SHALL get the current brief. Orders that ended for lack of money or through an outage SHALL NOT count.
+As soon as at most 2 of the first 8 finished orders with the new brief can still pass, every later order SHALL get the current brief. Orders that ended for lack of money or through an outage SHALL NOT count.
 
 #### Scenario: Two of eight
-- **WHEN** 2 of the first 8 finished orders with the new brief passed
+- **WHEN** the sixth of the first 8 finished orders with the new brief has failed
 - **THEN** the next order gets the current brief, and the records say that the trial ended early
+
+#### Scenario: nod itself fails
+- **WHEN** orders with the new brief end without a file, with one that cannot be read, or after 15 minutes
+- **THEN** each counts as failed
 
 #### Scenario: An outage
 - **WHEN** three orders with the new brief end because a service is down
@@ -52,7 +60,7 @@ When at most 2 of the first 8 finished orders with the new brief passed, every l
 
 ### Requirement: The records give the verdict
 
-`records.py` SHALL show for a trial: the orders, readable first drafts and passes of each brief, the average of the number under test, and one of `keep`, `drop`, `ended early` or how many first drafts are missing.
+`records.py` SHALL show for a trial: the orders, readable first drafts and passes of each brief, and their places. For all problems together and for each kind it SHALL show both averages and `keep`, `drop`, no clear difference, or how many first drafts are missing. Only the number named in the log before the trial decides.
 
 #### Scenario: Clearly better
 - **WHEN** each brief has 20 readable first drafts, the number is lower by more than twice the standard error, and the passes are at most 2 behind
@@ -60,7 +68,7 @@ When at most 2 of the first 8 finished orders with the new brief passed, every l
 
 #### Scenario: No clear difference
 - **WHEN** each brief has 20 readable first drafts and the number is about the same
-- **THEN** the verdict is `drop`
+- **THEN** it says that there is no clear difference: `drop`, unless the change only took something out
 
 #### Scenario: Better drafts, fewer stories
 - **WHEN** the number is clearly lower and the new brief passed 5 fewer orders of 20
@@ -69,6 +77,18 @@ When at most 2 of the first 8 finished orders with the new brief passed, every l
 #### Scenario: Too early
 - **WHEN** the new brief has 12 readable first drafts
 - **THEN** there is no verdict, and it says that 8 are missing
+
+### Requirement: A deploy ends a trial
+
+A deploy without a second brief SHALL remove the one on the server, although a deploy deletes nothing else there. An order that still has it goes on, and its small repair SHALL use the current brief.
+
+#### Scenario: The file is gone
+- **WHEN** a version without the second brief goes live
+- **THEN** every new order gets the current brief
+
+#### Scenario: Going back
+- **WHEN** that version is taken back
+- **THEN** the trial goes on
 
 ### Requirement: Throughput is shown for each brief
 

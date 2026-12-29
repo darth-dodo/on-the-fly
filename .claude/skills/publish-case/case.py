@@ -113,7 +113,7 @@ def collect(c, folder, site):
     (folder / "case.json").write_text(json.dumps({**c, "site": site}))
     print(f"# {c['title']}\ntwist: {c.get('twist')}, thief: {c['thief']}")
     stops += [f"rule: {one}" for one in check_case.failures(c)]
-    for key in ("briefing", "win", "lose", "wrongWarrant", "note"):
+    for key in ("briefing", "win", "lose", "wrongWarrant", "note", "quip"):
         print(f"{key}: {c.get(key)}")
     pages = {}
     for n, city in enumerate(c["cities"], 1):

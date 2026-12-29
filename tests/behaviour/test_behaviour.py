@@ -1,8 +1,12 @@
 """What the sentences in the .feature files mean. Nothing here may import the game or read its memory."""
 
+import contextlib
+import gzip
 import html
 import json
 import re
+import socket
+import statistics
 import subprocess
 import sys
 import time
@@ -18,6 +22,8 @@ scenarios(".")
 CHOICES = {"place": "world", "loot": "any", "subject": "any", "mood": "dry"}
 FROM_THE_GAME = {"X-New-Case": "1"}
 BROWSER = {"Accept": "text/html"}
+PACKED = {**BROWSER, "Accept-Encoding": "gzip"}
+AT_ONCE = 3  # seconds. A server that is held up needs at least 6
 PRIVATE, PUBLIC, OTHER, UNKNOWN = (str(uuid.UUID(int=n, version=4)) for n in range(1, 5))
 REFUSED = {
     "that is not on the list": 400,
@@ -37,6 +43,16 @@ def orders():
 
 def order(game, orders, headers=FROM_THE_GAME, **choices):
     orders.append(game.ask("/api/new", {**CHOICES, **choices}, headers))
+
+
+@pytest.fixture
+def connections():
+    """Everything that this scenario left open."""
+    held = []
+    yield held
+    for one in held:
+        with contextlib.suppress(OSError):
+            one.close()
 
 
 def id_of(answer):
@@ -69,6 +85,11 @@ def can_be_played(game, case_id):
 @given("nod takes a long time for each case")
 def slow_nod(nod):
     nod.slow = True
+
+
+@given("the AI service takes calls but never answers")
+def stuck_ai(openrouter):
+    openrouter.stuck = True
 
 
 @given("nod cannot be reached")
@@ -235,7 +256,195 @@ def wrong_address(game):
     return game.ask("/lisbn", None, BROWSER)
 
 
+@when(parsers.parse('somebody opens "{path}"'), target_fixture="page")
+def opened(game, path):
+    return game.raw(path, headers=BROWSER)
+
+
+@when(
+    "somebody sends a broken order, a list, a much too long order and an order without its length",
+    target_fixture="answers",
+)
+def no_orders(game):
+    long = json.dumps({**CHOICES, "note": "please" * 200})
+    unknown_length = iter([json.dumps({**CHOICES, "note": "please"}).encode()])
+    return [
+        game.raw("/api/new", method="POST", headers=FROM_THE_GAME, body=body)
+        for body in ("{please", '["please"]', long, unknown_length)
+    ]
+
+
+@when(
+    parsers.re(r"(?P<count>\d+) (person watches|people watch) nod at work"),
+    target_fixture="viewers",
+)
+def viewers(game, orders, connections, count):
+    being_written(game, orders)
+    watching = [game.open(f"/api/live/{id_of(orders[0])}") for _ in range(int(count))]
+    connections += [web for web, _ in watching]
+    assert {reply.status for _, reply in watching} == {200}
+    return watching
+
+
+@when("one of the viewers leaves")
+def viewer_leaves(viewers):
+    web, reply = viewers.pop()
+    reply.close()  # it holds the connection too
+    web.close()
+
+
+@when(parsers.parse("{count:d} browsers ask whether there is credit left"))
+def ask_for_credit(game, connections, count):
+    game.start()
+    for _ in range(count):
+        web = socket.create_connection(("127.0.0.1", int(game.port)))
+        web.sendall(b"GET /api/credit HTTP/1.1\r\nHost: game\r\n\r\n")
+        connections.append(web)
+
+
+@when(parsers.parse("{count:d} connections are opened that never ask for anything"))
+def silent(game, connections, count):
+    game.start()
+    for _ in range(count):
+        connections.append(socket.create_connection(("127.0.0.1", int(game.port))))
+
+
+@when("the server is asked to stop", target_fixture="stopping")
+def asked_to_stop(game):
+    return game.ask_to_stop()
+
+
 # ---------- What must be true then ----------
+
+
+@then(parsers.parse("the server is gone within {seconds:d} seconds"))
+def gone(stopping, seconds):
+    assert stopping < seconds
+
+
+@then("the front page is there at once")
+def at_once(game):
+    asked = time.monotonic()
+    assert game.raw("/", headers=BROWSER).code == 200
+    assert time.monotonic() - asked < AT_ONCE
+
+
+@then("the next person cannot watch")
+def no_seat(game, orders):
+    assert game.raw(f"/api/live/{id_of(orders[0])}").code == 204
+
+
+@then("the next person can watch after a while")
+def seat(game, orders, connections):
+    def watching():
+        web, reply = game.open(f"/api/live/{id_of(orders[0])}")
+        connections.append(web)
+        return reply.status == 200
+
+    game.wait_for(watching, "a free place")
+
+
+@then("the live view ends")
+def view_ends(viewers):
+    for _, reply in viewers:
+        while reply.readline():  # the end of the stream, or a timeout
+            pass
+
+
+@then("there is nothing to watch for either of them")
+def nothing_to_watch(game):
+    for case_id in (PRIVATE, PUBLIC, UNKNOWN):
+        reply = game.raw(f"/api/live/{case_id}", headers=PACKED)
+        assert (reply.code, reply.body, reply.headers["Content-Encoding"]) == (204, b"", None)
+
+
+@then("the state of the case does not name the thief, the suspects or the plan")
+def no_solution(game, orders, nod):
+    thief = next(iter(nod.drafts.values()))["thief"]
+    state = game.ask(f"/api/job/{id_of(orders[0])}").text
+    assert json.loads(state)["status"] == "running"
+    assert not [
+        word for word in (thief, "thief", "suspects", "plan", "clues") if f'"{word}"' in state
+    ]
+
+
+@then("an address with the id of a case tells them so, although that case does not exist")
+def not_indexed(game):
+    for path in (f"/{UNKNOWN}", f"/api/job/{UNKNOWN}", f"/api/case/{UNKNOWN}"):
+        reply = game.raw(path)
+        assert (reply.code, reply.headers["X-Robots-Tag"]) == (404, "noindex")
+    assert game.raw("/lisbn").headers["X-Robots-Tag"] is None
+
+
+@then(parsers.parse("these addresses do not exist: {paths}"))
+def no_such_address(game, paths):
+    for path in paths.split(", "):
+        for headers in ({}, BROWSER):
+            reply = game.raw(path, headers=headers)
+            assert (reply.code, reply.headers["Location"]) == (404, None), path
+
+
+@then(parsers.parse('they are led to "{path}"'))
+def led_to(page, path):
+    assert (page.code, page.headers["Location"]) == (301, path)
+
+
+@then('"/", "/health" and "/lisbon" answer it like a visitor, without a body')
+def only_the_head(game):
+    names = ("Content-Type", "Content-Length", "Cache-Control", "Content-Security-Policy")
+    for path in ("/", "/health", "/lisbon"):
+        visitor, check = game.raw(path), game.raw(path, method="HEAD")
+        assert (check.code, check.body) == (200, b"")
+        assert [check.headers[name] for name in names] == [visitor.headers[name] for name in names]
+
+
+@then(
+    "a page, a script, a picture, the API, a redirect, a wrong address and a refused order carry them"
+)
+def security_headers(game):
+    replies = [
+        game.raw(path, headers=BROWSER)
+        for path in ("/", "/game.js", "/assets/city-lisbon.jpg", "/api/job", "/Lisbon", "/lisbn")
+    ]
+    replies.append(game.raw("/api/new", method="POST", body="{}"))
+    assert [reply.code for reply in replies] == [200, 200, 200, 200, 301, 404, 403]
+    for reply in replies:
+        assert reply.headers["X-Content-Type-Options"] == "nosniff"
+        assert reply.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+        assert "default-src 'none'" in reply.headers["Content-Security-Policy"]
+
+
+@then(
+    "a page is never kept, a script is checked again each time, and a picture may be kept for a day"
+)
+def kept(game):
+    for path, rule in {
+        "/": "no-store",
+        "/lisbn": "no-store",
+        "/game.js": "no-cache",
+        "/api/job": "no-cache",
+        "/assets/city-lisbon.jpg": "public, max-age=86400",
+    }.items():
+        assert game.raw(path, headers=BROWSER).headers["Cache-Control"] == rule, path
+
+
+@then("a page, a script and the API are packed, but a picture is not")
+def packed(game):
+    for path in ("/", "/game.js", "/api/job"):
+        reply = game.raw(path, headers=PACKED)
+        assert (reply.headers["Content-Encoding"], reply.headers["Vary"]) == (
+            "gzip",
+            "Accept-Encoding",
+        )
+        assert gzip.decompress(reply.body) == game.raw(path).body
+    assert game.raw("/assets/city-lisbon.jpg", headers=PACKED).headers["Content-Encoding"] is None
+
+
+@then("all of them are refused, and nothing they sent is repeated")
+def refused_in_our_words(answers):
+    for answer in answers:
+        assert (answer.code, b"please" in answer.body) == (400, False)
+        assert json.loads(answer.body)["error"] == "Choose one answer from each list."
 
 
 @then("the order is accepted")
@@ -427,3 +636,18 @@ def wrong_turn(page):
 @then("it has a button to the home page")
 def way_back(page):
     assert re.search(r'<a class="cta" href="/">', page.text)
+
+
+@then("twenty answers over one connection come without a pause")
+def no_pause(game):
+    web, reply = game.open("/health")
+    with contextlib.closing(web):
+        reply.read()
+        times = []
+        for _ in range(20):
+            asked = time.monotonic()
+            web.request("GET", "/health")
+            web.getresponse().read()
+            times.append(time.monotonic() - asked)
+    # Linux holds back the second part of an answer for 40 ms unless told not to.
+    assert statistics.median(times) < 0.02

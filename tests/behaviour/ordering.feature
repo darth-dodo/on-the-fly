@@ -17,3 +17,8 @@ Feature: Ordering a case
     When another website sends an order through a player's browser
     Then the order is refused, because it does not come from the game
     And nothing is being written
+
+  Scenario: Something that is no order is refused in our own words
+    When somebody sends a broken order, a list, a much too long order and an order without its length
+    Then all of them are refused, and nothing they sent is repeated
+    And nothing is being written

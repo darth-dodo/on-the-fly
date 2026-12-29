@@ -148,9 +148,13 @@ class OpenRouter(StandIn):
         self.credit = 10.0
         self.second_ai = "agrees"  # or "doubts", or "is down"
         self.paintings_refused = 0
+        self.stuck = False  # takes the call and never answers
         super().__init__()
 
     def get(self, request):
+        if self.stuck:
+            self.closed.wait()
+            return
         if request.path == "/credits":
             return request.reply({"data": {"total_credits": self.credit, "total_usage": 0}})
         request.reply({"data": {"limit_remaining": None}})

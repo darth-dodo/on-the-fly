@@ -22,3 +22,14 @@ Feature: A restart in the middle
     And the 5th player has 1 case ahead of theirs
     When nod finishes one of the three cases
     Then the 4th player's case is written next
+
+  Scenario: A new version does not wait for viewers
+    Given nod takes a long time for each case
+    And a player has ordered a case
+    When 1 person watches nod at work
+    And the server is asked to stop
+    Then the server is gone within 5 seconds
+    When nod finishes writing
+    And the server starts again
+    Then the case is finished after a while
+    And nod was asked to write it only once

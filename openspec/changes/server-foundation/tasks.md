@@ -1,16 +1,16 @@
 # Tasks
 
-Not scheduled. Nothing starts before the owner has chosen a date.
+Started on 28 December 2026, as a stack of pull requests that the owner merges one by one.
 
 Each group is its own issue and one or more pull requests to `main`, so each goes live by itself. The scenarios of #145 and the browser tests may not change in groups 1 to 5. `make check` and `make browser` pass at the end of every group.
 
 ## 0. Before the start
 
-- [ ] 0.1 #137 (guidebook), #139 (play counts) and #143 (small repairs) are merged and live. Check: a new case went from order to ending with all of them
-- [ ] 0.2 The scenarios of #145 are merged and run in CI, and the start command is one setting. Check: they pass on today's server
-- [ ] 0.3 Compare them with `specs/` here. Check: every scenario of `public-web` and `case-writing` has a test from the outside, or a line saying which existing test covers it. Missing ones are added against today's server first
+- [x] 0.1 #137 (guidebook), #139 (play counts) and #143 (small repairs) are merged and live. Check: a new case went from order to ending with all of them
+- [x] 0.2 The scenarios of #145 are merged and run in CI, and the start command is one setting. Check: they pass on today's server
+- [x] 0.3 Compare them with `specs/` here. Check: every scenario of `public-web` and `case-writing` has a test from the outside, or a line saying which existing test covers it. Missing ones are added against today's server first
 - [ ] 0.4 Then say everything once: the scenarios of #145 stay, because they run. Delete `specs/public-web` and `specs/case-writing` from this change, and keep `specs/package-deploys` and `specs/ai-answers` until their tests exist. Check: the change is still valid
-- [ ] 0.5 The owner has answered the open questions in `design.md`
+- [x] 0.5 The owner has answered: start now, as a stack of pull requests that are merged one by one, with domains instead of flat modules, and packages are welcome. SQLModel stays out, as advised
 
 ## 1. Small modules, without packages
 

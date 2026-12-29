@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from stand_ins import Nod, OpenRouter
+from stand_ins import Nod, OpenRouter, Sentry
 
 REPO = Path(__file__).resolve().parents[2]
 START_SERVER = os.environ.get("START_SERVER", shlex.join([sys.executable, "game/server.py"]))
@@ -156,6 +156,13 @@ def nod(tmp_path, example):
 @pytest.fixture
 def openrouter(example):
     made = OpenRouter(example)
+    yield made
+    made.close()
+
+
+@pytest.fixture
+def sentry():
+    made = Sentry()
     yield made
     made.close()
 

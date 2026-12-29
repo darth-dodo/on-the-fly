@@ -126,7 +126,8 @@ def collect(c, folder, site):
             print(f"- {w['role']} ({w['kind']}{lie}): {w['says']}")
         for flight in city["flights"]:
             right = flight.get("wrongLine") or "the right one"
-            print(f"- route to {flight['name']} ({flight.get('hint')}): {right}")
+            facts = "; ".join(flight.get("facts") or [flight.get("hint") or "no facts"])
+            print(f"- route to {flight['name']} ({facts}): {right}")
         for fact in city["learned"]:
             url = fact["url"]
             if url not in pages:

@@ -1,6 +1,6 @@
 # Clues rest on facts the player can see
 
-**Status:** accepted, not live yet. In review as [#137](https://github.com/darth-dodo/on-the-fly/pull/137), and the rule about wrong routes as [#143](https://github.com/darth-dodo/on-the-fly/pull/143).
+**Status:** accepted, live since 28 December 2026 ([#137](https://github.com/darth-dodo/on-the-fly/pull/137), and the rule about wrong routes [#143](https://github.com/darth-dodo/on-the-fly/pull/143)).
 
 Clues could need local knowledge, such as which line stops where. With this change every route shows two or three short facts, and each clue leads to one of them by reasoning. The solver may use only what is on the screen and must quote the fact.
 

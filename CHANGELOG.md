@@ -7,6 +7,54 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.10.0] The Rogues' Gallery - 2026-12-29
+
+Meet the suspects: every one of the 20 now has a page. A gallery fills up with the posters of the places you reach, five new mysteries cross five continents, and nod adds a line of its own to the posters.
+
+### Added
+- The Tallowwood Charango Trail, a chase through South America, from Ouro Preto to Montevideo (#284)
+- The Tern-Light Tideline, a chase through Oceania, from Darwin to Funafuti (#284)
+- The Cloudberry Harp of Stern Lane, a chase through Europe, from Glasgow to Thessaloniki (#276)
+- The Saffron Pearl of Kettle Lane, a chase through Asia, from Kathmandu to Lhasa (#276)
+- The Glasswind Serpentine Affair, a chase through North America, from Mexico City to Halifax (#276)
+- A gallery of posters, which fills up with the places you reach. Every mystery starts with one (#279)
+- A page with all 20 suspects, and one for each with a portrait, three expressions and the mysteries they are in (#275, #283)
+- One more poster at the end of a chase, with a funny line from nod. Each new case gets a line of its own (#260)
+
+### Changed
+- "What's new" is a log of closed cases, without dates. A suspect stands beside each release (#289)
+- The posters are larger on a laptop, in rows of three (#260)
+
+### Fixed
+- After a restart, one damaged entry in the queue no longer stops the other cases (#255)
+- "Try again" orders a case that could not be written again with one tap, and the new order replaces the failed one (#290)
+- The endings and the lines about the suspects no longer assume that somebody is a man or a woman, and nod can no longer write that (#268)
+- A double tap on "Give up the chase" no longer skips the ending on a slow device (#275)
+- A quotation mark in the wrong place no longer throws a whole order away. nod is asked to save its file again (#258)
+- nod can no longer name the routes of a new case after airports (#293)
+
+### Internal
+- The behaviour scenarios also cover addresses, headers, compression, broken orders, 50 viewers, a stuck AI service, a restart while somebody watches and answers without a pause (#246)
+- The server's code is split by domain in `game/onthefly/`, and `server.py` only starts it. Nothing behaves differently (#247)
+- A deploy installs the game's packages before it switches, and going back brings back the old ones (#248)
+- A second web part on FastAPI passes the same scenarios, unit and browser tests as the old one (#253)
+- The server runs on FastAPI (#254)
+- Orders, plays and saved orders are checked by Pydantic models (#255)
+- A short report on the move to FastAPI, in docs/reports (#263)
+- Every older story is read and played to the end on each pull request (#265)
+- The documents describe the server on FastAPI (#267)
+- Each order saves which mistakes nod was warned about, and the records show whether it still made them (#264)
+- The eval of nod's brief can add that advice, to test whether it helps (#264)
+- A plan for a loop that improves nod's brief, one measured change at a time (#264)
+- A new brief for nod can be tried on every second order, and the records say whether to keep it (#268)
+- The first trial of a new brief: nod plans which clue each route fits before it writes (#277)
+- A log of every experiment with nod's brief, in docs/experiments.md (#277)
+- The improve-nod skill runs one turn of the loop that makes nod better (#280)
+- A proposal to let code choose the routes of a story from checked facts (#280)
+- A plan for pages about the suspects and a gallery of posters (#274)
+- An eval compares two versions of nod's brief on single legs (#251)
+- Errors that break a page or a case can go to Sentry, without their words, the whole id of the case or anything about a visitor (#300)
+
 ## [0.9.0] The Usual Questions - 2026-12-28
 
 Ordering a case is down to one simple question: who is playing? Three new mysteries take the chase through South America, Oceania and North America, and the list of mysteries now starts with a bit of everywhere.
@@ -267,7 +315,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.6.0...v0.7.0

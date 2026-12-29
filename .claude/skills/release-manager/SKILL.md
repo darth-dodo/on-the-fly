@@ -17,7 +17,6 @@ Before every commit, push, pull request, tag or release, run `TZ=Europe/Berlin d
 
 ## 2. Pick the version
 
-- No tag yet: tag the version already in `pyproject.toml`, and go to step 4.
 - Any `feat:` or breaking change since the last tag: raise the middle number. Otherwise raise the last one.
 - 1.0.0 only when Abhishek says so.
 

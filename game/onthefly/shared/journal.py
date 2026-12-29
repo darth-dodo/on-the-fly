@@ -5,7 +5,8 @@ from datetime import UTC, datetime
 
 from onthefly.shared import settings
 
-writing = threading.local()  # .case is the id of the case this thread is writing
+# .case is the id of the case this thread is writing, .stage how far it is
+writing = threading.local()
 
 
 def log(*parts):

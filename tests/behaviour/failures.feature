@@ -14,6 +14,22 @@ Feature: When something fails
     Then the case fails, because something went wrong
     But both older cases can be played
 
+  Scenario: The owner hears about a case that failed, but not which case it was
+    Given the owner has switched on Sentry
+    And nod cannot be reached
+    When a player orders a case
+    Then the case fails, because something went wrong
+    And Sentry is told the cause, the version and the stage
+    But neither the address of the case nor the folders of the server
+
+  Scenario: A Sentry that never answers holds up neither a case nor a page
+    Given the owner has switched on Sentry
+    And Sentry takes calls but never answers
+    And nod cannot be reached
+    When a player orders a case
+    Then the case fails, because something went wrong
+    And the front page is there at once
+
   Scenario: A case without its pictures can still be played
     Given a fair case is waiting for its pictures
     And the painter does not answer

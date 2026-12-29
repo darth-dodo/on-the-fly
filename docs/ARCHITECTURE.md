@@ -233,6 +233,7 @@ Many things happen at once in one Python process. There is only one, because the
 - **An order and the check of the AI credit** can wait 6 seconds for OpenRouter. They have 5 places of their own (`asking`), so they never take the threads of the pages.
 - **A live view** holds no thread. It sleeps and looks for new lines twice a second.
 - **Three writer threads** (the `writers` pool) and one listener (`follow_nod`) for each case being written have nothing to do with the web part.
+- **One thread sends errors to Sentry**, if that is switched on. It starts with the first error, and nobody waits for it.
 
 | Lock | Guards | Without it |
 |---|---|---|
@@ -242,6 +243,7 @@ Many things happen at once in one Python process. There is only one, because the
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
 | `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
 | `seats` | At most 50 live viewers, since each keeps a connection open | Viewers could use up the server |
+| `lock` in `sentry.py` | Which errors went to Sentry, and the thread that sends them | The same error could go twice, or two threads could send |
 | File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
 | File `cases/queue.lock` | One game per queue (`only_copy`) | Two copies would write the same cases |
 
@@ -314,6 +316,7 @@ classDiagram
         reason? : when failed
         plan? : suspects, thief, twist, clues
         day : when it was ordered, for the daily limit
+        brief? : its file, if a new one is on trial
     }
     Case "1" *-- "5" Suspect : suspects
     Case "1" *-- "5" City : cities
@@ -405,7 +408,7 @@ The browser receives the whole case, including the answer. That is accepted: the
 Merging to `main` deploys. GitHub runs the checks again, apart from the search for secrets, and only if the `CI Success` job passes does `scripts/deploy.sh` run:
 
 1. **Newer version live?** Then stop. Two merges close together can finish in the wrong order.
-2. **Copy** `game`, `scripts` and `themes` of the commit to `incoming/` on the Sprite. If the connection drops, try again, three times in all.
+2. **Copy** `game`, `scripts`, `themes`, `pyproject.toml` and `uv.lock` of the commit to `incoming/` on the Sprite. If the connection drops, try again, three times in all.
 3. **Try it** on a spare port, 8092. If `/health` or `/story` does not answer, stop: nothing has changed yet.
 4. **Install it.** Keep the old code in `previous/`, copy the new files over and restart the service. If the live port does not answer with the new commit, `previous/` goes back.
 5. **Check it from outside** with `check_site.sh`: the commit, the pages, their scripts and the case list. If that fails for a minute, `previous/` goes back.
@@ -480,7 +483,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 5 a case. A place that has a picture keeps it |
 
 - **What is measured.** The `calls` table has nod's part of each case, and `steps` has each small repair. `records.py` prints both, how much came from the cache and how many calls were long. The solver and the pictures are only in the server's log. More is in [a report](reports/2026-12-cheaper-cases.md).
-- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 8 of 16 orders gave a playable case, up to 28 December 2026. That is a small sample.
+- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 26 of 48 orders gave a playable case, up to 29 December 2026.
 
 These limits hold the spending back:
 
@@ -498,7 +501,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 |---|---|
 | nod is down, or takes over 15 minutes for one answer | That case fails with `error`. Finished cases still play |
 | nod saves JSON with the wrong shape | It counts as a problem and uses up a repair |
-| nod saves a file that is not JSON at all | The case fails with `error`, without a repair |
+| nod saves no file, or one that is not JSON at all | It is asked again, at most twice. Then the case fails with `error` |
 | A repair fails in any of these ways, but an earlier draft would be let through | That draft is used |
 | Solver is down, twice in a row | If a rule also failed, the draft goes to repair. Otherwise the case fails: an unsolved case is never published |
 | Painting fails | The case is finished with plain panels |
@@ -510,6 +513,21 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
 | Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
+
+### Who hears about it
+
+An error that breaks a page, ends a case or a repair, or comes from a damaged queue file or an order in it goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log, and so do broken pages with `WEB_PART=old`.
+
+- **What is sent:** the type of the error and of what led to it, a code such as `HTTP 503`, the files, functions and lines, the version, the stage and the first 8 characters of the case. Never the error's own words, because they can quote a case or a path with its id. Those are in the log.
+- **Nobody waits for it.** One thread sends, with 10 seconds for each step of the connection. At most 20 errors wait for it, and more are dropped. If Sentry fails or sends us to another address, one line in the log says so.
+- **The same error** goes once an hour, with the number that was kept back. If it did not arrive, it may go again after 5 minutes, but only when it happens again. At most 30 different ones go in an hour. A restart forgets all of this.
+
+**Switching it on.** Without an address nothing is sent.
+
+1. In Sentry, make a project for Python and copy its DSN. Check that its alert writes to you about new issues.
+2. On the Sprite, write the DSN to `/home/sprite/sentry-dsn`, readable only by its owner, and restart the service `http`. Cases being written [carry on](#7-a-deploy) after it.
+
+An address that is not written like a DSN switches Sentry off, and the log says so at the start. If it only leads nowhere, the log says so with each error that could not be sent.
 
 ## Known weak points
 
@@ -593,7 +611,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor) |
+| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
@@ -648,11 +666,11 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | Command | What it measures | Cost |
 |---|---|---|
 | `uv run evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
-| `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents, estimated and not measured yet |
+| `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
-- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web or repairs, and without the advice on common mistakes unless you add `--advice`. A run with it and one without show whether the advice helps. So it compares two briefs and does not say how many orders will pass. It has not been proved yet that it does: it should find the brief of #211 worse than the one before.
+- **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web or repairs, and without the advice on common mistakes unless you add `--advice`. A run with it and one without show whether the advice helps. So it compares two briefs and does not say how many orders will pass. It is only a hint: on 29 December 2026 it did not find the brief of #211 worse than the one before, although fewer real orders passed with it. The numbers are in [the log](experiments.md).
 - **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
 - **Money.** Without `--limit` nothing is called, and the price is shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
 - **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. It holds nothing private, but the one of the repairs gives away stops of public cases.

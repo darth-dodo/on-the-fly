@@ -20,7 +20,8 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull 
 - [0012](0012-race-the-buyer.md) A race against the buyer instead of a shorter deadline
 - [0013](0013-own-domain-through-a-worker.md) Our own domain goes through a small Cloudflare Worker
 - [0014](0014-browsers-never-keep-a-page.md) Browsers never store a page, and scripts carry their version
-- [0015](0015-facts-on-the-board.md) Clues rest on facts the player can see (**not live yet**)
+- [0015](0015-facts-on-the-board.md) Clues rest on facts the player can see
 - [0016](0016-small-model-with-a-cache.md) nod keeps its small model, and our bridge turns on the cache
 - [0017](0017-trace-without-text.md) AI calls are traced in Langfuse without their text, and prompts stay in the repo
 - [0018](0018-fastapi-with-threads.md) The server runs on FastAPI, in one process, and cases are written in threads
+- [0019](0019-errors-without-their-words.md) Errors go to Sentry without their words, and without a package

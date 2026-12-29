@@ -11,7 +11,7 @@ from records import LET_THROUGH
 
 from onthefly.catalogue import cases
 from onthefly.orders import book, menu
-from onthefly.shared import ai, files, journal, outside, settings
+from onthefly.shared import ai, files, journal, outside, sentry, settings
 from onthefly.writing import (
     briefing,
     checks,
@@ -28,9 +28,8 @@ from onthefly.writing import (
 
 def make_case(case_id, order):
     journal.writing.case = case_id
-    step = book.jobs.get(case_id, {}).get(
-        "step"
-    )  # only a case from before a restart has one already
+    # Only a case from before a restart has a step already. The thread may still hold that of another case.
+    step = journal.writing.stage = book.jobs.get(case_id, {}).get("step")
     book.change(case_id, id=case_id, **order)
     file = f"case-{case_id}.json"
     finished = threading.Event()
@@ -86,21 +85,26 @@ def make_case(case_id, order):
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         hang_pictures(c, theme, accepted, ready)
     except Exception as error:
-        traceback.print_exc()
-        # What is nod's own doing gets a name, because it counts against a brief on trial.
-        kinds = {
-            talk.NotSaved: records.NO_FILE,
-            talk.BrokenFile: records.BROKEN_FILE,
-            talk.TooSlow: records.TOO_SLOW,
-        }
-        kind = kinds.get(type(error), "stopped")
-        journal.record(records.unfair_draft, case_id, [f"{kind}: {error!r}"[:300]])
-        progress.fail("credit" if ai.out_of_credit(max_age=0) else "error")
+        stopped(case_id, error)
     finally:
         finished.set()
         with book.starting:  # the Sprite must stay awake for the others
             if not book.with_status("running", "queued"):
                 outside.keep_awake("--release")
+
+
+def stopped(case_id, error):
+    traceback.print_exc()
+    sentry.report(error)
+    # What is nod's own doing gets a name, because it counts against a brief on trial.
+    kinds = {
+        talk.NotSaved: records.NO_FILE,
+        talk.BrokenFile: records.BROKEN_FILE,
+        talk.TooSlow: records.TOO_SLOW,
+    }
+    kind = kinds.get(type(error), "stopped")
+    journal.record(records.unfair_draft, case_id, [f"{kind}: {error!r}"[:300]])
+    progress.fail("credit" if ai.out_of_credit(max_age=0) else "error")
 
 
 def hang_pictures(c, theme, accepted, ready):

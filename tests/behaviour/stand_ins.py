@@ -21,8 +21,8 @@ class Answers(BaseHTTPRequestHandler):
         self.server.owner.get(self)
 
     def do_POST(self):
-        size = int(self.headers["Content-Length"])
-        self.server.owner.post(self, json.loads(self.rfile.read(size)))
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        self.server.owner.post(self, self.server.owner.understood(body))
 
     def reply(self, body, code=200, cookie=None):
         body = json.dumps(body).encode()
@@ -42,6 +42,9 @@ class StandIn:
         self.address = f"http://127.0.0.1:{self.web.server_port}"
         self.closed = threading.Event()
         threading.Thread(target=self.web.serve_forever, args=(0.05,), daemon=True).start()
+
+    def understood(self, body):
+        return json.loads(body)
 
     def close(self):
         self.closed.set()
@@ -137,6 +140,25 @@ class Nod(StandIn):
             self.messages.append(text)
             if not self.slow:
                 self.save(file)
+        request.reply({})
+
+
+class Sentry(StandIn):
+    """Keeps what it is told."""
+
+    def __init__(self):
+        self.told = []
+        self.stuck = False  # takes the call and never answers
+        super().__init__()
+
+    def understood(self, body):
+        return body.decode()
+
+    def post(self, request, body):
+        self.told.append(body)
+        if self.stuck:
+            self.closed.wait()
+            return
         request.reply({})
 
 

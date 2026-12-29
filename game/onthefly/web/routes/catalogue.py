@@ -3,6 +3,7 @@
 import records
 from fastapi import APIRouter, HTTPException, Response
 from hide import hidden
+from pydantic import ValidationError
 
 from onthefly.catalogue import cases
 from onthefly.shared import journal, settings
@@ -32,7 +33,9 @@ def case(case_id: CaseId):  # knowing the id is what lets you in
 
 @router.post("/play")
 def play(sent: Sent):
-    if not isinstance(sent, dict) or not cases.known_play(sent.get("case"), sent.get("what")):
-        raise HTTPException(400, "No such case or word.")
-    journal.record(records.play, sent["case"], sent["what"])
+    try:
+        told = cases.Play.model_validate(sent)
+    except ValidationError:
+        raise HTTPException(400, "No such case or word.") from None
+    journal.record(records.play, told.case, told.what)
     return Response(status_code=204)

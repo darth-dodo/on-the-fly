@@ -13,6 +13,7 @@ import limits
 import records
 from check_case import load
 from hide import hidden
+from pydantic import ValidationError
 
 from onthefly import desk
 from onthefly.catalogue import cases
@@ -207,9 +208,11 @@ class Handler(BaseHTTPRequestHandler):
             code, body = desk.start_case(sent, limits.address_in(self.headers))
             wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
             return self.reply(code, body, wait=wait)
-        if not isinstance(sent, dict) or not cases.known_play(sent.get("case"), sent.get("what")):
+        try:
+            told = cases.Play.model_validate(sent)
+        except ValidationError:
             return self.reply(400, {"error": "No such case or word."})
-        journal.record(records.play, sent["case"], sent["what"])
+        journal.record(records.play, told.case, told.what)
         self.reply(204, b"")
 
 

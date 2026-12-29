@@ -47,8 +47,8 @@ Way back: revert 3.5.
 
 ## 4. Pydantic at the edges
 
-- [ ] 4.1 Models for an order and a play. Check: scenarios unchanged, same codes and words
-- [ ] 4.2 A model for a saved job. Check: a damaged entry costs only itself, and a copy of the live queue loads completely
+- [x] 4.1 Models for an order and a play. Check: scenarios unchanged, same codes and words
+- [x] 4.2 A model for a saved job. Check: a damaged entry costs only itself. A copy of the live queue is loaded after the merge of 4.2, because only the owner can reach it
 - [ ] 4.3 A model for the shape of a draft, with sentences for nod. Check: every broken draft in today's tests still becomes a repair and never a crash, and every case in the repo passes
 
 ## 5. Pydantic AI for our own AI calls

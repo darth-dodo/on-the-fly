@@ -33,3 +33,11 @@ Feature: A restart in the middle
     And the server starts again
     Then the case is finished after a while
     And nod was asked to write it only once
+
+  Scenario: One damaged order costs no other player their case
+    Given nod takes a long time for each case
+    And 5 players have ordered a case
+    When the server stops
+    And the first order in the saved queue is damaged
+    And the server starts again
+    Then 3 cases are being written and 1 is waiting

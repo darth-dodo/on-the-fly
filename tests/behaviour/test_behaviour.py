@@ -234,6 +234,14 @@ def server_stops(game):
     game.stop()
 
 
+@when("the first order in the saved queue is damaged")
+def damaged(game, orders):
+    queue = game.folder / "game/cases/queue"
+    saved = json.loads(queue.read_text())
+    saved[id_of(orders[0])]["since"] = "yesterday"
+    queue.write_text(json.dumps(saved))
+
+
 @when("the server starts")
 @when("the server starts again")
 def server_starts(game):
@@ -489,13 +497,13 @@ def told_when(orders):
     assert 0 < json.loads(refused[0].text)["again"] / 1000 - time.time() <= 24 * 60 * 60 + 1
 
 
-@then(parsers.parse("{writing:d} cases are being written and {waiting:d} are waiting"))
+@then(parsers.re(r"(?P<writing>\d+) cases are being written and (?P<waiting>\d+) (is|are) waiting"))
 def busy(game, writing, waiting):
     def now():
         state = game.read("/api/job")
         return state["writing"], state["waiting"]
 
-    game.wait_for(lambda: now() == (writing, waiting), f"{writing} being written")
+    game.wait_for(lambda: now() == (int(writing), int(waiting)), f"{writing} being written")
 
 
 @then("the case is being written")

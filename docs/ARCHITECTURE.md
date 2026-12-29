@@ -548,6 +548,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - *Liar:* no suspect fits every clue, and only the thief fits all but one. So there is one possible thief and one possible liar. The false value belongs to another suspect.
 - With a late answer or a liar, a clue about the thief mentions one trait only, and the other witnesses mention none. In a classic, no witness mentions a trait the thief does not have.
 - The briefing and the two losing endings never name the thief or their traits. No text says who lies or tells the truth (`LIE_WORDS`), and none repeats the lie.
+- Nobody's gender is assumed (`GENDER`): not in a clue about the thief, not in the three endings and not in the line about a suspect. The player can arrest any of the five, and reads the same ending for all of them.
 
 **Time**
 

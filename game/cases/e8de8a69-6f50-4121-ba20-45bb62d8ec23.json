@@ -15,7 +15,7 @@
       "hobby": "chess",
       "food": "pickles",
       "accessory": "green gloves",
-      "blurb": "Ines plays chess in the park and never removes her gloves."
+      "blurb": "Ines plays chess in the park and never removes those gloves."
     },
     {
       "id": "bruno",
@@ -42,7 +42,7 @@
       "hobby": "sailing",
       "food": "chillies",
       "accessory": "red scarf",
-      "blurb": "Casper talks about wind as if it owes him money."
+      "blurb": "Casper talks about wind as if it owes everyone money."
     },
     {
       "id": "mina",
@@ -394,7 +394,7 @@
   ],
   "win": "You find The Velvet Metronome in a locked case with a note apologising for the tempo.",
   "lose": "The Velvet Metronome is gone, and the bureau has started a new investigation into the investigation.",
-  "wrongWarrant": "You arrest a man who only wanted to borrow a metronome for a dinner party. He is embarrassed and his lawyer is worse.",
+  "wrongWarrant": "You arrest someone who only wanted to borrow a metronome for a dinner party. They are embarrassed, and their lawyer is worse.",
   "note": null,
   "id": "e8de8a69-6f50-4121-ba20-45bb62d8ec23",
   "made": 1798385616139,

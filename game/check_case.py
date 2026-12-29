@@ -29,6 +29,9 @@ LIE_WORDS = [
 ABOUT_LIES = re.compile(rf"\b({'|'.join(LIE_WORDS)})\b", re.I)
 
 
+# The suspects have no gender: a clue must not give one away, and an ending is the same for whoever was arrested.
+GENDER = re.compile(r"\b(he|she|him|her|his|hers|himself|herself|man|woman|lady|gentleman)\b", re.I)
+
 FITS_NOTHING = "a wrong route fits neither clue"
 NO_ANSWER = "the solver's own mistake"
 
@@ -223,6 +226,14 @@ def fixed_values_and_texts(c):
     need(sentences(c["briefing"]) in (2, 3), "briefing: 2 or 3 sentences")
     for key in ("win", "lose", "wrongWarrant"):
         need(sentences(c[key]) in (1, 2, 3), f"{key}: too long")
+    for where, said in [
+        *((key, c[key]) for key in ("win", "lose", "wrongWarrant")),
+        *((f"{s['id']} blurb", s["blurb"]) for s in c["suspects"]),
+    ]:
+        found = GENDER.search(said)
+        need(
+            not found, f"{where}: {found and found[0]!r} assumes a gender, so write person or they"
+        )
     need(c.get("twist") in (None, *TWISTS), "unknown twist")
     if c.get("twist"):
         for key in ("briefing", "win", "lose", "wrongWarrant"):
@@ -416,7 +427,7 @@ def person_clues_agree_with_the_gang_table(c):
                 also = hints(c, rest, allowed)
                 need(not also, f"{where}: mentions {also}")
             need(
-                not re.search(r"\b(he|she|him|her|his|hers|man|woman|lady|gentleman)\b", said),
+                not GENDER.search(said),
                 f"{where}: gender is not a contract clue",
             )
         for text in (city["arrival"], *(f"{w['role']}: {w['says']}" for w in city["witnesses"])):

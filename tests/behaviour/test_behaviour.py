@@ -166,6 +166,12 @@ def ordered_today(game, count):
     game.put("queue", json.dumps({case_id: {"id": case_id, **old} for case_id in ids}))
 
 
+@given("the computer has a folder that is only in memory")
+def folder_in_memory():
+    if not Path("/dev/shm").is_mount():  # noqa: S108
+        pytest.skip("only Linux has one")
+
+
 @given("the server knows visitors apart")
 def limits_on(game, nod):
     game.env["WORKER_SECRET"] = "the secret"  # noqa: S105

@@ -74,6 +74,11 @@ class Game:
                 os.killpg(self.process.pid, signal.SIGKILL)
             self.process.wait()
 
+    def forget(self):
+        """Its counts of the orders are outside the folder, in the computer's memory."""
+        for file in Path("/dev/shm").glob(f"*{str(self.folder.resolve()).replace('/', '-')}*"):  # noqa: S108
+            file.unlink()
+
     def ask_to_stop(self):
         """As a new version does. Returns how many seconds it took."""
         asked = time.monotonic()
@@ -188,4 +193,5 @@ def game(tmp_path, nod, openrouter):
     made = Game(folder, env)
     yield made
     made.stop()
+    made.forget()
     shutil.rmtree(folder / "game/assets")  # 13 MB. The rest helps to find out why a scenario failed

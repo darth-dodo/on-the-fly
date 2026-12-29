@@ -458,7 +458,8 @@ One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and
 
 - **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
 - **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.
-- **Nothing is kept about the visitor.** The counts are in memory, under a hash of the address with a random key that is new each day. At most 10,000 visitors are counted for each kind, and the oldest goes first. A restart, so also a deploy, starts all counts from zero. The 30 orders for the whole site are counted from the saved queue and survive it.
+- **Nothing is kept about the visitor.** The counts are in memory, under a hash of the address with a random key that is new each day. At most 10,000 visitors are counted for each kind, and the oldest goes first. A restart, so also a deploy, starts the counts of the minute from zero. The 30 orders for the whole site are counted from the saved queue and survive it.
+- **The five orders survive a deploy too.** They and the key of the day are in one small file in `/dev/shm`, a folder of Linux that is only in memory, readable only by its owner. Before each write the server checks that the folder really is in memory. If it is not, it logs `order counts not kept` and counts as before. The first request after midnight UTC removes the file of the day before. When the whole Sprite stops, [its memory is gone](https://docs.fly.io/sprites/concepts/lifecycle), and with it these counts.
 - **Minutes are clock minutes**, so somebody can use the limits of two minutes within a few seconds.
 
 **Switching it on.** Without `WORKER_SECRET` on the server nothing is limited. The server gets it last: with the secret there and not in the Worker, all players would share one count.
@@ -694,7 +695,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
 | Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/routes/orders.py`: `live`, `news`. `story.js`: `listen`, `watch` |
-| How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take` |
+| How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take`, and `keep_orders` for what survives a deploy |
 | Which addresses does the server answer? | `onthefly/web/routes/`. What is around every answer: `onthefly/web/answers.py` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
 | How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The postcards to take home are `drawPostcard` in `game.js` |

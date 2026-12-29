@@ -89,7 +89,7 @@ def case():
 
 
 @pytest.fixture(autouse=True)
-def fresh(monkeypatch, tmp_path):
+def fresh(monkeypatch, tmp_path, tmp_path_factory):
     """No test may touch the real cases, the real job or the network."""
     monkeypatch.setattr(settings, "CASES", tmp_path)
     monkeypatch.setattr(book, "jobs", {99: {"id": 99, "status": "running", **ORDER}})
@@ -105,6 +105,8 @@ def fresh(monkeypatch, tmp_path):
     monkeypatch.setattr(ai, "credit", {"checked": 0, "out": False})
     monkeypatch.setattr(limits, "SECRET", "")
     monkeypatch.setattr(limits, "windows", {})
+    monkeypatch.setattr(limits, "ORDERS", tmp_path_factory.mktemp("memory") / "orders")
+    monkeypatch.setattr(limits, "only_in_memory", lambda _: True)
     monkeypatch.setattr(sentry, "TARGET", None)
 
     def offline(*_args, **_kwargs):
@@ -2507,6 +2509,84 @@ def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeyp
         assert code not in files
         assert code.hex().encode() not in everything.replace(repr(limits.windows).encode(), b"")
         assert repr(code) not in printed.out + printed.err
+
+
+def new_process(monkeypatch):
+    monkeypatch.setattr(limits, "windows", {})
+    monkeypatch.setattr(limits, "key", b"")
+
+
+def orders_of(ask, count, address=ADDRESS):
+    return [ask("/api/new", ORDER, through_the_worker(address))[0] for _ in range(count)]
+
+
+def test_a_restart_gives_no_new_orders_until_midnight(ask, clock, monkeypatch):
+    assert orders_of(ask, 3) == [202] * 3
+    new_process(monkeypatch)
+    assert orders_of(ask, 3) == [202, 202, 429]
+    new_process(monkeypatch)
+    assert orders_of(ask, 1) == [429]
+    assert orders_of(ask, 1, "203.0.113.8") == [202]
+    clock.time += 100  # midnight UTC
+    new_process(monkeypatch)
+    assert ask("/", headers=through_the_worker())[0] == 200
+    assert not limits.ORDERS.exists()  # any request of a new day removes the counts of the last one
+    assert orders_of(ask, 1) == [202]
+
+
+@pytest.mark.usefixtures("clock")
+def test_the_kept_counts_hold_no_address_and_are_for_the_owner_only(ask):
+    orders_of(ask, 1)
+    assert ADDRESS not in limits.ORDERS.read_text()
+    assert limits.ORDERS.stat().st_mode & 0o777 == 0o600
+    assert list(limits.ORDERS.parent.iterdir()) == [limits.ORDERS]
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "",
+        "[]",
+        "{",
+        '{"window": 1}',
+        "null",
+        '{"window": NOW, "key": "", "counts": {}}',
+        '{"window": NOW, "key": "zz", "counts": {}}',
+        '{"window": NOW, "key": "KEY", "counts": {"00": "5"}}',
+    ],
+)
+def test_damaged_counts_start_from_zero(ask, clock, monkeypatch, damage):
+    today = str(int(clock.time // limits.DAY))
+    limits.ORDERS.write_text(damage.replace("NOW", today).replace("KEY", "00" * 32))
+    assert orders_of(ask, 6) == [202] * 5 + [429]
+    new_process(monkeypatch)
+    assert orders_of(ask, 1) == [429]
+
+
+@pytest.mark.usefixtures("clock")
+def test_counts_never_go_to_a_disk(ask, monkeypatch, capfd):
+    monkeypatch.setattr(limits, "only_in_memory", lambda _: False)
+    assert orders_of(ask, 6) == [202] * 5 + [429]  # they still count, until a restart
+    assert not limits.ORDERS.exists()
+    assert "order counts not kept" in capfd.readouterr().out
+
+
+@pytest.mark.usefixtures("clock")
+def test_an_order_is_accepted_when_its_count_cannot_be_kept(ask, monkeypatch, tmp_path):
+    monkeypatch.setattr(limits, "ORDERS", tmp_path / "missing" / "orders")
+    assert orders_of(ask, 6) == [202] * 5 + [429]
+
+
+def test_a_folder_on_a_disk_is_told_from_one_in_memory(tmp_path, monkeypatch):
+    monkeypatch.undo()
+    mounts = tmp_path / "mounts"
+    mounts.write_text(
+        "/dev/vda / ext4 rw 0 0\ntmpfs /memory tmpfs rw 0 0\n/dev/vdb /data ext4 rw 0 0\n"
+    )
+    assert limits.only_in_memory(Path("/memory"), mounts)
+    assert not limits.only_in_memory(Path("/data"), mounts)
+    assert not limits.only_in_memory(Path("/dev"), mounts)
+    assert not limits.only_in_memory(Path("/memory"), tmp_path / "none")  # as on a Mac
 
 
 def test_the_secret_comes_from_a_file_without_its_line_break(tmp_path, monkeypatch):

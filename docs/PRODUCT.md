@@ -161,7 +161,7 @@ These are aims that we give to nod or follow ourselves. Code cannot check all of
 
 ## What is recorded
 
-The game's server saves nothing that identifies a visitor. To limit how often one connection can ask, it counts in memory, under a code made from the address with a key that changes every day.
+The game's server saves nothing that identifies a visitor. To limit how often one connection can ask, it counts in memory, under a code made from the address with a key that changes every day. The count of the orders outlives a new version of the game, but never goes to a disk.
 
 | Where | What |
 |---|---|

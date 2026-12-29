@@ -35,9 +35,9 @@ If the records cannot be read, every order gets `brief.md`: a trial may never st
 
 Lost: a prompt service with versions (looked at for the tracing). It would take the brief out of the repo and out of review, and the small repair cuts its rules out of that file.
 
-## The screen comes first
+## The screen is out
 
-`evals/brief.py` writes 20 legs with each brief for about 40 cents together. Most ideas should end there. It leaves out nod's research and whole cases, so it can only turn a change down, never prove it.
+The plan was that most ideas end at a cheap test: `evals/brief.py` writes 20 legs with each brief for about 30 cents together. It leaves out nod's research and whole cases, so it can only turn a change down, never prove it.
 
 **It failed that proof on 29 December 2026** (task 0.1): it did not find the brief of #211 worse than the one before, although far fewer orders passed with it. So the loop runs without a screen, and a turn takes longer. The numbers are in `docs/experiments.md`.
 

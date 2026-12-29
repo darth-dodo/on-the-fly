@@ -757,7 +757,9 @@
       yours.hidden = !mine.length;
       if (rows.size === old.size && [...rows].every(([id, one]) => one === old.get(id))) return;
       list.replaceChildren(...[...rows.values()].map((one) => one.item));
-      if (row) (was.isConnected ? was : rows.get(row)?.item.querySelector("a"))?.focus({ preventScroll: true });
+      // The keyboard stays on its row, or on the one that took its place.
+      const next = rows.get(row) || [...rows.values()][[...old.keys()].indexOf(row)];
+      if (row) (was.isConnected ? was : next?.item.querySelector("a, button"))?.focus({ preventScroll: true });
     };
     draw();
     const tiles = chosen.map((one) => ({ one, ...whereOf(one), item: tileOf(one) }));
@@ -818,19 +820,59 @@
     const place = PLACES[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
     const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, ": " + name));
+    const line = el("p");
     const [status, ...actions] = {
       queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
       running: () => ["Being written", link("story?case=" + job.id, "Watch")],
       done: () => ["Ready, " + place, link(addressOf(job.id), "Play"),
         el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, ": " + name))],
-      failed: () => ["Could not be written", link(orderAgain(job), "Try again", () => setWaiting(job.id, false))],
+      failed: () => ["Could not be written", el("button", { type: "button", onclick: () => tryAgain(job, line) }, "Try again", el("span", { class: "sr" }, ": " + name))],
       unknown: () => ["No answer from the server. Trying again"],
     }[job.status]();
-    return el("li", { "data-id": job.id }, el("div", {}, el("h3", {}, name), el("p", {}, status)), el("span", {}, actions));
+    line.textContent = status;
+    return el("li", { "data-id": job.id }, el("div", {}, el("h3", {}, name), line), el("span", {}, actions));
   }
 
-  /** The story page with the same choices. It ignores any that are not on its lists. */
-  const orderAgain = ({ players, place, loot, subject, mood }) => "story?" + new URLSearchParams({ players, place, loot, subject, mood });
+  const sending = new Set(); // failed cases being ordered again, because a double tap must not pay for two
+  /**
+   * Orders a failed case again with the same choices. Only when the server has accepted it does the new one take its place.
+   * `line` says how it goes. With `watch`, the page where nod writes opens, unless the player has moved on.
+   */
+  async function tryAgain(job, line, watch) {
+    if (sending.has(job.id)) return;
+    if (!orderedIds().includes(job.id)) return void refresh(); // another tab did it already
+    const say = (text) => { if (line.isConnected) live.textContent = line.textContent = text; };
+    const { players, place, loot, subject, mood } = job;
+    sending.add(job.id);
+    say("Sending your order.");
+    let answer;
+    try {
+      const response = await fetch("api/new", {
+        method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
+        body: JSON.stringify({ players, place, loot, subject, mood }),
+      });
+      answer = await response.json();
+    } catch {
+      return say("The connection dropped, so nod may already be writing your case. Trying again could order a second one.");
+    } finally { sending.delete(job.id); }
+    if (!answer.id) {
+      const from = answer.again && new Date(answer.again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return say(answer.error + (from ? ` New ones are possible from ${from}.` : ""));
+    }
+    try {
+      const ids = orderedIds().map((id) => id === job.id ? answer.id : id);
+      localStorage.setItem("following", answer.id);
+      localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(ids.map((id) => [id, id]))));
+    } catch { /* storage full: this page still shows it */ }
+    setWaiting(job.id, false);
+    setWaiting(answer.id, true);
+    if (watch && line.isConnected) return void location.assign("story?case=" + answer.id);
+    say("Ordered again.");
+    await asking; // it may still bring the old list
+    mine = mine.map((one) => one.id === job.id ? answer : one);
+    redraw?.();
+    tell();
+  }
 
   /** Remembers that this browser saw a case being written, until its end has been opened or closed. story.js does too. */
   function setWaiting(id, waiting) {
@@ -858,10 +900,11 @@
     onBar = job?.id;
     const top = app.getBoundingClientRect().top;
     news.hidden = !job;
+    const line = job && el("p", {}, text(job));
     news.replaceChildren(...(job ? [el("div", {},
-      el("p", {}, text(job)),
+      line,
       el("span", {}, job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
-        : el("a", { href: orderAgain(job), onclick: () => setWaiting(job.id, false) }, "Try again"),
+        : el("button", { type: "button", class: "main", onclick: () => tryAgain(job, line, true) }, "Try again"),
       el("button", { type: "button", onclick: () => {
         setWaiting(job.id, false);
         tell();
@@ -1447,14 +1490,17 @@
     } catch { return known || { id, status: "unknown" }; }
   }
 
-  /** story.js keeps the list. "following" is the last case ordered, which used to be left out of it. */
+  /** The cases this browser ordered, oldest first. "following" is the last one, which used to be left out of the list. */
+  function orderedIds() {
+    try {
+      const ids = [...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}")), localStorage.getItem("following")];
+      return [...new Set(ids.filter(isId))];
+    } catch { return []; } // storage blocked
+  }
+
   let asking;
   function loadMine() {
-    let ids = [];
-    try {
-      ids = [...Object.values(JSON.parse(localStorage.getItem("ordered") || "{}")), localStorage.getItem("following")];
-    } catch { /* storage blocked */ }
-    asking ||= Promise.all([...new Set(ids.filter(isId))].map(askAbout)).then((jobs) => {
+    asking ||= Promise.all(orderedIds().map(askAbout)).then((jobs) => {
       mine = jobs.filter((job) => job.status).reverse();
       asking = null;
     });

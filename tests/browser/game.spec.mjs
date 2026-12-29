@@ -710,6 +710,25 @@ test("a double tap on the answer stays on the ending, and the keyboard works at 
   await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
 });
 
+test("a double tap stays on the ending also when the browser is busy drawing it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/london");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await giveUp(page).click();
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { // the ending is there, and the browser needs a while before it can show it
+    new globalThis.MutationObserver((_, watch) => {
+      watch.disconnect();
+      for (const end = globalThis.performance.now() + 900; globalThis.performance.now() < end;);
+    }).observe(globalThis.document.getElementById("app"), { childList: true });
+  });
+  const { x, y, width, height } = await reallyGiveUp(page).boundingBox();
+  await page.mouse.dblclick(x + width / 2, y + height / 2);
+  await page.waitForTimeout(300);
+  await expect(trailCold(page)).toBeVisible();
+});
+
 test("a chase can be given up in the offline game", async ({ page, counted }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href + "#london");

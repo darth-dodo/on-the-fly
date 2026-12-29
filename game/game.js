@@ -1017,7 +1017,7 @@
   function settle(node) {
     const drawn = performance.now();
     node.addEventListener("click", (event) => {
-      if (!event.detail || performance.now() - drawn >= 500) return;
+      if (!event.detail || event.timeStamp - drawn >= 500) return; // when it was tapped, not when a busy browser gets to it
       event.preventDefault();
       event.stopImmediatePropagation();
     }, true);

@@ -30,7 +30,7 @@ def quip_for(c, order, known):
         + '\nWrite five that differ from each other, the funniest first. Reply with JSON only: ["..."]'
     )
     try:
-        text, cost = ai.chat(settings.REPAIRER, "low", prompt, task="quip")
+        text, cost = ai.chat(settings.REPAIRER, "low", prompt, task="quip", timeout=30)
         journal.log("quip cost", cost)
         for line in json.loads(talk.without_dashes(text[text.index("[") : text.rindex("]") + 1])):
             # The rules for the note fit here too: nothing about the puzzle, no name that gives it away.

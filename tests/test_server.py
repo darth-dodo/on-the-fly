@@ -479,6 +479,18 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
     assert saved["quip"] == "I have tabs."
 
 
+def test_an_accepted_case_is_safe_before_the_call_for_nods_line(case, monkeypatch):
+    kept = []
+
+    def slow(*_):
+        kept.extend(settings.CASES.glob("draft-*.json"))
+        return "I have tabs."
+
+    monkeypatch.setattr(quip, "quip_for", slow)
+    write(monkeypatch, [case])
+    assert len(kept) == 1
+
+
 def test_an_unfair_draft_gets_two_repairs(case, monkeypatch):
     drafts = [{**copy.deepcopy(case), key: ""} for key in ("title", "win")]
     sent = write(monkeypatch, [*drafts, case])

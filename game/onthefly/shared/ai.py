@@ -9,7 +9,7 @@ import records
 from onthefly.shared import journal, outside, settings
 
 
-def chat(model, effort, *turns, task="other"):
+def chat(model, effort, *turns, task="other", timeout=300):
     """Asks a model at OpenRouter. `turns` are our question, and maybe its answer and our next one. Returns text and dollars."""
     key = os.environ.get("OPENROUTER_API_KEY")
     case_id = getattr(journal.writing, "case", None)
@@ -26,7 +26,7 @@ def chat(model, effort, *turns, task="other"):
             "trace": journal.record(records.trace, [case_id], task) or {},
         },
         {"Authorization": "Bearer " + key} if key else {},
-        300,
+        timeout,
     )
     return reply["choices"][0]["message"]["content"] or "", (reply.get("usage") or {}).get("cost")
 

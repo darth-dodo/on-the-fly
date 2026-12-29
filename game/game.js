@@ -446,9 +446,22 @@
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
+  const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
+  const EXCUSES = [
+    "I was nowhere near VERSION.",
+    "It was like that when I got here.",
+    "I only came in to ask the time.",
+    "That is not my suitcase.",
+    "I have never even met a VERSION.",
+    "Ask anybody. I was at the opera.",
+    "I would like a word with whoever drew this.",
+    "I have a receipt for all of it.",
+    "I was asleep for most of VERSION.",
+    "Please stop tapping. I bruise easily."
+  ];
   const WHATS_NEW = [
     {
-      "version": "0.9.0", "name": "The Usual Questions", "date": "2026-12-28",
+      "version": "0.9.0", "name": "The Usual Questions",
       "lines": [
         "Ordering a case now takes one question: who is playing? nod would have preferred forty.",
         "Three new mysteries: South America, Oceania and North America. The thieves have been collecting air miles.",
@@ -457,7 +470,7 @@
       ]
     },
     {
-      "version": "0.8.0", "name": "The One That Got Away", "date": "2026-12-28",
+      "version": "0.8.0", "name": "The One That Got Away",
       "lines": [
         "You can give up a chase and keep the posters. The thief sends regards.",
         "Only the clues tell you the right route now. The guidebook and the clock no longer let it slip.",
@@ -466,7 +479,7 @@
       ]
     },
     {
-      "version": "0.7.0", "name": "The Paper Trail", "date": "2026-12-28",
+      "version": "0.7.0", "name": "The Paper Trail",
       "lines": [
         "Every route now has a guidebook. It is enough to solve every clue, even if you have never been there.",
         "A new case can stay on one continent. There are six to choose from. The penguins were not asked.",
@@ -475,7 +488,7 @@
       ]
     },
     {
-      "version": "0.6.0", "name": "The Calling Card", "date": "2026-12-28",
+      "version": "0.6.0", "name": "The Calling Card",
       "lines": [
         "The game has its own address, onthefly.cc. The old one still works.",
         "Take the posters home. After an ending, there is one for each place you reached.",
@@ -484,7 +497,7 @@
       ]
     },
     {
-      "version": "0.5.0", "name": "The Getaway", "date": "2026-12-28",
+      "version": "0.5.0", "name": "The Getaway",
       "lines": [
         "The thief now meets a buyer at a fixed time. Get there first and you catch both.",
         "Come late and you can still catch the thief. The buyer does not wait.",
@@ -493,7 +506,7 @@
       ]
     },
     {
-      "version": "0.4.0", "name": "The Red-Eye", "date": "2026-12-28",
+      "version": "0.4.0", "name": "The Red-Eye",
       "lines": [
         "If a case has a liar, you can say who it was when you make the arrest. The ending crosses out the lie.",
         "Every solved case earns a rank, up to chief inspector. Your browser remembers your best one.",
@@ -501,7 +514,7 @@
       ]
     },
     {
-      "version": "0.3.0", "name": "The Usual Suspects", "date": "2026-12-27",
+      "version": "0.3.0", "name": "The Usual Suspects",
       "lines": [
         "Every new case has a twist: a witness who lies, an answer that comes late, or no trick at all. We say which.",
         "15 new suspects make it 20. Each new case has five of them, and all five look guilty.",
@@ -509,7 +522,7 @@
       ]
     },
     {
-      "version": "0.2.0", "name": "The Private Eye", "date": "2026-12-27",
+      "version": "0.2.0", "name": "The Private Eye",
       "lines": [
         "Every case you order is now private. Only people with its link can play it.",
         "A bar tells you when your case is ready, or could not be written. It never interrupts a chase.",
@@ -518,7 +531,7 @@
       ]
     },
     {
-      "version": "0.1.0", "name": "The First Case", "date": "2026-12-27",
+      "version": "0.1.0", "name": "The First Case",
       "lines": [
         "The chase begins: question witnesses, choose where to go next, and name one of five suspects in time.",
         "Order a case of your own. You choose the place and what the clues are about, and nod writes it.",
@@ -529,13 +542,32 @@
 
   function whatsNewScreen() {
     document.title = "What's new | On the Fly";
-    const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, date, lines }) => [
-        el("h2", {}, name),
-        el("p", {}, "Version " + version + ", ", el("time", { datetime: date }, day(date))),
-        el("ul", {}, lines.map((line) => el("li", {}, line)))])));
+      WHATS_NEW.map(({ version, name, lines }, at) => {
+        const excuse = el("p", { class: "excuse", role: "status" });
+        return el("section", {},
+          el("h2", {}, name),
+          el("p", {}, "Case " + version + ", closed"),
+          served && bystander(WHATS_NEW.length - 1 - at, version, excuse), // counted from the first release, so everyone keeps their place
+          excuse,
+          el("ul", {}, lines.map((line) => el("li", {}, line))));
+      })));
+  }
+
+  /** A suspect who happens to stand next to a release. Nothing on the page says that they can be tapped. */
+  function bystander(number, version, excuse) {
+    const one = people[number % people.length];
+    const button = el("button", { type: "button", class: "bystander", onclick: () => look((face + 1) % FACES.length) }, picture("faces-" + one.id, ""));
+    let face;
+    function look(next) {
+      face = next;
+      button.style.setProperty("--face", face);
+      button.setAttribute("aria-label", one.name + ", " + FACES[face]);
+      excuse.textContent = face === FACES.length - 1 ? "\u201c" + EXCUSES[number % EXCUSES.length].replace("VERSION", "version " + version) + "\u201d" : "";
+    }
+    look(0);
+    return button;
   }
 
   function step(file, alt, heading, text) {

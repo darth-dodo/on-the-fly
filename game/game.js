@@ -1421,7 +1421,7 @@
             el("p", {}, "A great detective can work sitting down. nod reads up on five real places, sets every clue and gives each witness something to say.",
               C.quip && " Its postcard belongs to this case alone."),
             C.note && el("blockquote", {}, el("p", {}, C.note)),
-            el("p", {}, askNod({}, "Have nod write one for you"))),
+            online && el("p", {}, askNod({}, "Have nod write one for you"))),
           signed),
         el("details", {}, el("summary", {}, "How the case was built"),
           el("h2", {}, "Your route"),

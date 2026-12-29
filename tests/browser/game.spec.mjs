@@ -2507,6 +2507,7 @@ test("the gallery fits a small phone and a laptop, in light and dark", async ({ 
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: /^Download/ })).toBeEnabled();
     expect(await dialog.evaluate((node) => node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await dialog.locator("canvas").evaluate((card) => card.clientWidth)).toBeGreaterThan(Math.min(280, width * 0.75)); // large, on a phone too
     if (process.env.SHOTS) {
       await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-postcard-${mode}-${width}.png` });
       await page.keyboard.press("Escape");

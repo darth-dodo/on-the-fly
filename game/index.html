@@ -215,6 +215,7 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .verdict p + p { margin-top: 10px; }
 .rank b { display: block; font: 700 24px/1.3 var(--poster); }
 .ending .buttons { margin-top: 24px; align-items: center; gap: 6px 28px; }
+.ending .buttons .cta { min-height: 56px; }
 .ending button:not(.cta, .postcards button) { min-height: 48px; padding: 8px 0; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; text-decoration: underline; }
 .ending .lie blockquote { max-width: 32em; margin: 8px 0; font: 18px/1.45 var(--type); }
 .lie s { text-decoration-thickness: 1px; }
@@ -377,7 +378,7 @@ h1 + .solved { margin-bottom: 32px; }
 .witness q { font-family: var(--type); }
 .single .witnesses { margin: 14px 0; }
 .single .witness { border: 2px solid var(--navy); box-shadow: none; }
-.large { margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
+.postcards.large { margin-top: 14px; grid-template-columns: minmax(0, 1fr); }
 .large canvas { width: auto; max-width: 100%; max-height: calc(100vh - 230px); margin: auto; }
 
 /* Travel */

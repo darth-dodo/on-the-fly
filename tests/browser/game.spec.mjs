@@ -2373,6 +2373,47 @@ test("all 20 suspects can be met from All mysteries, and each leads to a mystery
   expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
 });
 
+test("a suspect answers when the portrait is tapped", async ({ page }) => {
+  await page.goto("/ines");
+  const portrait = main(page).getByRole("button");
+  const other = portrait.locator(".other");
+  await expect(portrait).toHaveAccessibleName("A portrait with silver hair and green gloves Question Ines");
+  await expect(other).toBeHidden();
+  await portrait.locator("img").first().click();
+  await expect(portrait).toContainText("\u201cMe?\u201d");
+  await expect(page.locator("#live")).toHaveText("Ines Quill, surprised: \u201cMe?\u201d");
+  await expect.poll(() => other.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  await portrait.press("Enter");
+  await expect(portrait).toContainText("\u201cIt was like that when I got here.\u201d");
+  const [frame, face] = [await other.boundingBox(), await other.locator("img").boundingBox()];
+  expect(face.x + face.width).toBeCloseTo(frame.x + frame.width, 0); // the last of the three faces shows
+  await portrait.press("Space");
+  await expect(portrait).toContainText("Question Ines");
+  await expect(other).toBeHidden();
+});
+
+test("the arrested can be met on the result page, and the result stays", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no flights to skip
+  for (const [width, right] of [[390, false], [1280, true]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/lisbon");
+    await arrest(page, "The Case of the Silent Nightingale", right);
+    const result = await heading1(page).textContent();
+    const portrait = page.locator(".arrested");
+    await portrait.locator("img").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("term")).toHaveText(["Hair", "Hobby", "Food", "Accessory", "Home"]);
+    const name = await dialog.getByRole("heading").textContent();
+    await expect(portrait).toHaveAccessibleName(`Portrait of ${name} About ${name.split(" ")[0]}`);
+    await expect.poll(() => dialog.getByRole("img", { name: name + " three times" }).evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+    await expect(dialog).not.toContainText(/thief|guilty|culprit/i);
+    expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(portrait).toBeFocused();
+    await expect(heading1(page)).toHaveText(result);
+  }
+});
+
 test("a suspect in no public mystery says so, and private cases stay out", async ({ page }) => {
   await page.route("**/api/cases", async (route) => {
     const made = (await (await route.fetch()).json()).filter((one) => !one.suspects.some(({ id }) => id === "perin")); // a new case in the repo may have this suspect

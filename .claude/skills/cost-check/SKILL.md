@@ -11,6 +11,8 @@ Run from the repo root, with a `fly` login. It takes a few seconds, changes noth
 python3 .claude/skills/cost-check/cost_check.py
 ```
 
+Add `--no-page` to print only the numbers.
+
 The page is one file in a temporary folder, made new each time and thrown away by the system. It loads nothing and nothing is uploaded: it shows the balance of the account, so keep it out of the repo, issues and pull requests, because they are public. Its look comes from `story-stats`.
 
 ## Report, in this order

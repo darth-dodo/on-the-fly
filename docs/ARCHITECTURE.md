@@ -658,7 +658,7 @@ GitHub runs all three on every pull request, and keeps the screenshots and trace
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 
-`make test` fails when the Python tests run less than 88% of `game/` and `scripts/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
+`make test` fails when the Python tests run less than 88% of `game/`, `scripts/` and `bureau/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
 
 ## Evals
 
@@ -698,6 +698,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take`, and `keep_orders` for what survives a deploy |
 | Which addresses does the server answer? | `onthefly/web/routes/`. What is around every answer: `onthefly/web/answers.py` |
 | How does the game know which page to draw? | `game.js`: `page`, `route`, `go` |
+| What tells the owner each morning how the game is doing? | `bureau/README.md`: three scripts for bots on the owner's Mac, outside the Sprite. They only read |
 | How are pictures made? | `onthefly/writing/pictures.py`: `paint`. `make_art.py`: `generate`. The postcards to take home are `drawPostcard` in `game.js` |
 | How does a chase work? | `game.js`: the rules at the top, the screens below |
 | Is a behaviour tested? | `tests/behaviour/*.feature`, in plain sentences. Then `tests/`, where the test names read as sentences |

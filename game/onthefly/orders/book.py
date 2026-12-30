@@ -72,7 +72,7 @@ class Job(menu.Order):
     model_config = ConfigDict(extra="allow", allow_inf_nan=False)
 
     status: Literal["queued", "running", "done", "failed"]
-    since: int | float | None = None  # kept as it is, because it chooses nod's line
+    since: int | float | None = None  # kept as it is, because it chooses wink's line
     day: str | None = None
     step: str | None = None
     plan: dict | None = None

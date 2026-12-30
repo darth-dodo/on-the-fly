@@ -1,6 +1,6 @@
 # Characters
 
-nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of nod for its notes in a first chase, `game/assets/nod-<pose>.jpg`:
+wink and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of wink for its notes in a first chase, `game/assets/wink-<pose>.jpg`:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
@@ -11,8 +11,8 @@ uv run --with pillow --with numpy python characters/faces.py
 Always start from the sheet. Words alone give a different face every time.
 
 ```sh
-python3 characters/draw.py waving.png "nod waves goodbye to a red train at sunset" nod
-python3 characters/draw.py chase.png "Omkar runs past nod in a station hall" nod omkar
+python3 characters/draw.py waving.png "wink waves goodbye to a red train at sunset" wink
+python3 characters/draw.py chase.png "Omkar runs past wink in a station hall" wink omkar
 ```
 
 One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Every checkout counts for itself, so draw in one place, and one picture at a time. Look at the result next to the sheet before you use it.
@@ -24,16 +24,16 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 - No words, logos or flags in a picture, and nobody who resembles a real person.
 - Never show a suspect as the thief of a case that people can still play.
 
-## nod
+## wink
 
-<img src="nod.jpg" width="640" alt="nod from the front, the side and the back, and in six poses">
+<img src="wink.jpg" width="640" alt="wink from the front, the side and the back, and in six poses">
 
-- **Who:** the android detective writer. Always "nod", in small letters, and "it".
+- **Who:** the detective of the game and nod's cousin, an android. Always "wink", in small letters, and "it". nod is the AI agent that writes the cases. It is a tool, so it has no picture.
 - **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Dark hair combed back, with one loose strand.
 - **Always wears:** a pale trench coat with the collar up, a navy shirt, a thin brick red tie, navy trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
 - **Poses:** typing, thinking, reading, on the phone, tired, waving.
-- **The drawing:** `nod.svg` is the original, and `nod.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.
+- **The drawing:** `wink.svg` is the original, and `wink.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.
 
 ## The suspects
 

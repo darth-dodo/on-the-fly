@@ -1,1 +1,1 @@
-Changed: nod has a new look: an android detective in a pale trench coat, with dark hair and a kind face
+Added: meet wink, nod's cousin and the detective of the game, an android in a trench coat who shows new players around. nod still writes the cases

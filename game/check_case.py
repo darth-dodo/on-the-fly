@@ -486,7 +486,9 @@ def time_balance_every_witness_asked(c):
 def https_source_for_every_city_with_place_clues(c):
     for i, city in enumerate(c["cities"]):
         need(isinstance(city["learned"], list), f"{city['id']}: learned missing")
-        need(i == 4 or city["learned"], f"{city['id']}: no source")
+        # The clues here are about the next stop, and an invented one has no page.
+        made_up = i < 4 and c["cities"][i + 1]["country"] == c.get("invented")
+        need(i == 4 or made_up or city["learned"], f"{city['id']}: no source")
         for fact in city["learned"]:
             text(fact["fact"], f"{city['id']} fact")
             url = urlsplit(fact["url"])

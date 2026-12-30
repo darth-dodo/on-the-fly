@@ -151,6 +151,53 @@ LINES = {
         "error": ["The line went dead. Try again in a while."],
         "credit": ["My credit's gone. The finished cases are in the drawer. Take one."],
     },
+    "space": {
+        "queued": [
+            "Three bounties ahead of yours. The band hasn't even tuned up.",
+            "You're in orbit. I'll call you down when there's a landing spot.",
+            "The ship needs fuel, I need lunch, and your case needs a minute.",
+            "I'd hurry, but the last time I hurried I had to pay for the door.",
+            "Your bounty is pinned to the board. The pin was expensive.",
+            "Somewhere a saxophone is waiting too. It's better at it.",
+        ],
+        "research": [
+            "Five places on one small planet. I've parked badly.",
+            "I'm reading about Earth. Nice place. Terrible parking.",
+            "The reward covers the fuel. It doesn't cover the reading.",
+            "I crossed half a galaxy to end up in a footnote.",
+            "The fridge is empty, the tabs are full.",
+            "No gravity up here, so the notes are everywhere.",
+        ],
+        "check": ["The checkers have it. They weigh every word, even in zero gravity."],
+        "solve": [
+            "Another AI is after your bounty. It doesn't get the name.",
+            "It's flying on instruments. I drew the instruments.",
+            "It's gone quiet out there. Space does that.",
+            "If it gets lost, my map was wrong. I'll blame the stars.",
+            "I bet a noodle soup on it. I can't afford the noodle soup.",
+            "It asked for a hint. I played it eight bars of bass.",
+        ],
+        "repair": [
+            "A clue came loose on landing. I have tape.",
+            "I hit it with a wrench. Now I'm trying words.",
+            "The solo was too long. I'm cutting it.",
+            "One warning light. There's always one warning light.",
+            "I've taken it apart. There's a piece left over.",
+            "Second take. The band is very patient.",
+        ],
+        "paint": [
+            "It flies. Now somebody has to paint it.",
+            "They want blue skies. I'm used to black ones.",
+            "The painter asked what Earth looks like. From which side?",
+            "I offered to paint flames on it. They said no to flames.",
+            "The paint floats off if you don't hold it down.",
+            "Last chorus. Somebody dim the lights.",
+        ],
+        "done": ["Your bounty is ready, space detective. I know the name. It'll cost you."],
+        "unfair": ["Three drafts, all unfair. I let them drift out of the airlock."],
+        "error": ["We've lost contact with the ship. Try again in a while."],
+        "credit": ["Out of credit, out of fuel. The finished cases still fly. Take one."],
+    },
 }
 
 

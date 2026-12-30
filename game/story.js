@@ -248,6 +248,31 @@
     });
   });
 
+  // A mood and a place that are on no list: three presses on "Noir" in a row bring them out. Until then chance cannot pick them either.
+  let presses = 0;
+  let typed = false; // the space bar makes a click too, but not in every browser when the answer is already chosen
+  const press = ({ target }) => {
+    if (target.name !== "mood") return; // a press on the words comes back as one on their button
+    presses = target.value === "noir" ? presses + 1 : 0;
+    if (presses < 3 || $("space")) return;
+    const label = document.createElement("label");
+    label.innerHTML = '<input type="radio" name="mood" value="space" id="space">Space';
+    $("moods").append(label);
+    $("space").checked = true;
+    const beyond = document.createElement("optgroup");
+    beyond.label = "Far out";
+    beyond.innerHTML = '<option value="space">Earth and space</option>';
+    $("place").append(beyond);
+    $("place").value = "space";
+    $("found").textContent = "You found the fourth mood: a bounty hunt across Earth and deep space. The stops out there are made up. See you, space detective.";
+  };
+  $("moods").addEventListener("click", (event) => { if (!typed) press(event); });
+  $("moods").addEventListener("keyup", (event) => {
+    if (event.key !== " ") return;
+    typed = true;
+    setTimeout(() => { typed = false; press(event); }); // after the browser has chosen "Noir", or it would take the choice back
+  });
+
   const pick = (name) => form.elements[name][Math.floor(Math.random() * form.elements[name].length)].value;
   // The second half of a double click on a link to this page must not order anything.
   send.addEventListener("click", (event) => { if (event.detail > 1) event.preventDefault(); });

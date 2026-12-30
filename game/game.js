@@ -695,7 +695,7 @@
     const { name, country } = one.cities[0];
     if (unit(one) !== 60) return { group: "Cities", place: country.split(",")[0], line: "One day in " + country }; // "Mumbai, 1973" is Mumbai too
     const across = PLACES[one.order?.place];
-    return { group: across ? "Continents" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across : "around the world") + ", from " + name };
+    return { group: across && !one.invented ? "Continents" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across : "around the world") + ", from " + name };
   }
 
   const ANY = { typed: "", place: "", unsolved: false };
@@ -961,7 +961,7 @@
   // The names in the menu of story.html. "All mysteries" starts with one case from each, in this order
   const PLACES = {
     africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
-    mumbai: "Mumbai", berlin: "Berlin",
+    mumbai: "Mumbai", berlin: "Berlin", space: "Earth and space", // the last one is hidden there, see story.js
   };
 
   function yourCase(job) {
@@ -1705,6 +1705,7 @@
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
+        C.order?.mood === "space" && el("p", { class: "signoff" }, "See you, space detective."),
         liar && el("div", { class: "lie" },
           el("p", {}, el("b", {}, liarVerdict(C, state))),
           el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
@@ -1716,7 +1717,7 @@
           picture("how-write", "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night under a map of the world"),
           el("div", {},
             el("h2", {}, "Meet Flynn, the detective at the desk"),
-            el("p", {}, "Flynn wears the coat and shows you around. Our new cases are written with nod, an AI agent by n8n, which reads up on five real places and gives each witness something to say. Thank you, nod.",
+            el("p", {}, "Flynn wears the coat and shows you around. Our new cases are written with nod, an AI agent by n8n, which reads up on " + (C.invented ? "three real places, makes up two in deep space" : "five real places") + " and gives each witness something to say. Thank you, nod.",
               C.quip && " The postcard with Flynn's line belongs to this case alone."),
             C.note && el("blockquote", {}, el("p", {}, C.note)),
             online && el("p", {}, askNod({}, "Have nod write one for you"))),
@@ -1731,7 +1732,8 @@
               el("a", { href: f.url, target: "_blank", rel: "noopener" },
                 "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
                 el("span", { class: "sr" }, " (opens in a new tab)")))))
-            : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."))));
+            : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
+          C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."))));
   }
 
   // Light or dark. index.html sets the first one before anything is drawn.

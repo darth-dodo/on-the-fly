@@ -321,9 +321,9 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
 
 test("the privacy page names everything the browser keeps", () => {
   const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
-  const code = ["game.js", "story.js", "score.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
+  const code = ["game.js", "story.js", "score.js", "settings.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
-    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on",
+    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
   };
@@ -603,7 +603,9 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
     await expect(facts).toBeVisible();
     await expect(page.getByRole("heading", { name: "Your route" })).toBeVisible();
     for (const mode of ["light", "dark"]) {
-      if (await page.evaluate(() => globalThis.document.documentElement.dataset.mode) !== mode) await page.locator("#dark").click();
+      await page.getByRole("button", { name: "Settings" }).click();
+      await page.getByRole("checkbox", { name: "Dark mode" }).setChecked(mode === "dark");
+      await page.getByRole("button", { name: "Done" }).click();
       expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     }
   });
@@ -1911,30 +1913,35 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   const paper = () => page.evaluate(() => globalThis.getComputedStyle(globalThis.document.body).backgroundColor);
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  const button = page.getByRole("button", { name: "Dark mode" });
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+  const dark = page.getByRole("checkbox", { name: "Dark mode" });
+  const settings = async (is, change) => {
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(dark).toBeChecked({ checked: is });
+    if (change) await dark.click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeFocused();
+  };
   expect(await paper()).toBe("rgb(18, 60, 64)");
   await expect(page.locator(".hero .on.night")).toBeVisible();
   await expect(page.locator(".hero .on.sunset")).toBeHidden();
-  await button.click();
+  await settings(true, true);
   expect(await paper()).toBe("rgb(246, 234, 208)");
   await expect(page.locator(".hero .on.sunset")).toBeVisible();
   await page.reload();
-  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await settings(false);
   expect(await paper()).toBe("rgb(246, 234, 208)");
 
   // The story page shares the choice, both ways.
   await page.getByRole("link", { name: "Have nod write yours" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Have nod write a case" })).toBeVisible();
-  await expect(button).toHaveAttribute("aria-pressed", "false");
   expect(await paper()).toBe("rgb(246, 234, 208)");
-  await button.click();
+  await settings(false, true);
   expect(await paper()).toBe("rgb(18, 60, 64)");
   await page.goto("/");
   expect(await paper()).toBe("rgb(18, 60, 64)");
   await page.evaluate(() => localStorage.removeItem("mode"));
   await page.goto("/story");
-  await expect(button).toHaveAttribute("aria-pressed", "true"); // the device again
+  await settings(true); // the device again
 });
 
 const flynnSays = (page) => page.getByRole("region", { name: "Flynn shows you around" });
@@ -2224,7 +2231,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 1280], ["light", 390], ["
     await page.setViewportSize({ width, height: 844 });
     let shot = 0;
     const reads = async (where) => {
-      await expect(page.getByRole("button", { name: "Dark mode" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
       await page.mouse.move(0, 0);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-${mode}-${width}-${String(shot++).padStart(2, "0")}-${where}.png`, fullPage: true });
       await expect(page.locator("body")).toHaveCSS("background-color", mode === "dark" ? "rgb(18, 60, 64)" : "rgb(246, 234, 208)");
@@ -2267,7 +2274,7 @@ for (const width of [320, 390, 1280]) {
     let shot = 0;
     const fits = async (where) => {
       await expect(button).toHaveAttribute("aria-pressed", "true");
-      const { x, width: size } = await page.locator("#dark, #easy").filter({ visible: true }).last().boundingBox();
+      const { x, width: size } = await page.locator("#settings, #easy").filter({ visible: true }).last().boundingBox();
       expect(x + size, "the header fits").toBeLessThanOrEqual(width);
       const tops = await page.locator(".icon").filter({ visible: true }).evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
       expect(new Set(tops).size, "the buttons stand in one row").toBe(1);
@@ -2783,6 +2790,64 @@ test("the music plays on when nod is asked to write a case, and on the way back"
   await expect(page).toHaveURL("/");
   await page.locator(".pitch h1").click();
   await expect(sound).toHaveText("Sound: on");
+});
+
+// SHOTS=folder also saves pictures.
+for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false], ["light", 320, true]]) {
+  test(`a soundtrack can be chosen, also during a chase, ${mode}, ${width} px wide`, async ({ page }, info) => {
+    const loaded = [];
+    page.on("response", (answer) => answer.url().endsWith(".mp3") && loaded.push([new URL(answer.url()).pathname, answer.status()]));
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: mode });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/" + SEXTANT);
+    if (easy) await page.getByRole("button", { name: "Easier to read" }).click();
+    await page.getByRole("button", { name: "Take the case" }).click();
+    const panel = page.getByRole("dialog", { name: "Settings" });
+    const playing = panel.getByRole("checkbox", { name: "Play music" });
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(panel.getByRole("radio")).toHaveCount(5);
+    await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
+    await expect(playing).not.toBeChecked();
+    expect(loaded).toEqual([]);
+
+    await panel.getByText("Synth noir").click();
+    await expect(playing).toBeChecked();
+    await expect.poll(() => loaded.toSorted()).toEqual([["/assets/music-noir-hurry.mp3", 200], ["/assets/music-noir.mp3", 200]]);
+    await page.mouse.move(0, 0);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-settings-${mode}-${width}.png` });
+    expect(await hardToRead(page)).toEqual([]);
+    expect(await cutText(page)).toEqual([]);
+    expect(await panel.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    for (const word of [panel.getByRole("heading"), panel.getByRole("button")]) expect((await word.boundingBox()).height, "one line").toBeLessThan(48);
+
+    await playing.click();
+    await expect(playing).not.toBeChecked();
+    await panel.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeFocused();
+    await expect(page.locator("#sound")).toHaveText("Sound: off");
+
+    await page.goto("/story"); // it has the same panel and remembers the choice
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(panel.getByRole("radio", { name: "Synth noir" })).toBeChecked();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-settings-story-${mode}-${width}.png` });
+    expect(await cutText(page)).toEqual([]);
+  });
+}
+
+test("a soundtrack that does not load leaves the trio playing, and the panel says so", async ({ page }) => {
+  await page.route("**/*.mp3", (route) => route.fulfill({ status: 200, body: "not music" }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("radio", { name: "Midnight trumpet" }).check();
+  await expect(page.getByRole("dialog").getByRole("status")).toContainText("the jazz trio plays");
+  await expect(page.getByRole("checkbox", { name: "Play music" })).toBeChecked();
+});
+
+test("the offline game has the panel, but only the trio", async ({ page }) => {
+  await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  await expect(page.getByRole("radio")).toHaveCount(0);
 });
 
 const main = (page) => page.locator("main");

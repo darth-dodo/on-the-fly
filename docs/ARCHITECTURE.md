@@ -401,8 +401,10 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **The postcards** are drawn in the browser (`drawPostcard`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
-- **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `tour` (which of nod's three notes were shown), `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
-- **The music** (`score.js`) is made in the browser: a trio of bass, vibraphone and brushes, 16 bars long. No sound file is loaded. The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
+- **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the chosen soundtrack), `tour` (which of nod's three notes were shown), `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
+- **The music** (`score.js`) has five tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other four are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them, without any recordings. They are loaded only when one is chosen and the music is on, two files and at most 1.5 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
+- **The settings panel** (`settings.js`) is the same on the game's pages and the story page: music on or off, the track, and dark mode.
+- **Where the music starts again.** The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
 
 The browser receives the whole case, including the answer. That is accepted: there are no scores on the server to protect.
 
@@ -457,7 +459,7 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 | Pages, scripts and pictures | 600 a minute |
 | `/health` | None |
 
-One visit with a whole game takes 67 pages, scripts and pictures, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. So one address has room for about nine whole games a minute. A school or an office behind one address can reach the limits.
+One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a soundtrack from files, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. So one address has room for about nine whole games a minute. A school or an office behind one address can reach the limits.
 
 - **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
 - **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.

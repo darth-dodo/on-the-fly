@@ -16,6 +16,7 @@ TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".jpg": "image/jpeg",
+    ".mp3": "audio/mpeg",
     ".txt": "text/plain; charset=utf-8",
 }
 
@@ -46,7 +47,7 @@ OWN_WORDS = {
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
 }
 PUBLIC = re.compile(
-    r"(?:index|story)\.html|(?:game|score|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.jpg|(?:robots|llms|sitemap)\.txt"
+    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3)|(?:robots|llms|sitemap)\.txt"
 )
 # The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
 WRONG_ADDRESS = {

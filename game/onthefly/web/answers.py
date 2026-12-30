@@ -16,7 +16,11 @@ from onthefly.web import pages
 
 HTML = pages.TYPES[".html"]
 # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
-KEEP = {"image/jpeg": "public, max-age=86400", HTML: "no-store"}
+KEEP = {
+    "image/jpeg": "public, max-age=86400",
+    "audio/mpeg": "public, max-age=86400",
+    HTML: "no-store",
+}
 
 
 class Json(Response):

@@ -1363,7 +1363,9 @@ def asking(port):
         "/game.js",
         "/score.js",
         "/case.js",
+        "/settings.js",
         "/assets/how-write.jpg",
+        "/assets/music-noir.mp3",
         "/api/cases",
         "/api/job",
         "/health",
@@ -1421,6 +1423,7 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         *((path, "no-store") for path in ("/", "/story", "/lisbon", "/?case=lisbon", "/lisbn")),
         *((path, "no-cache") for path in ("/game.js", "/api/cases")),
         ("/assets/share.jpg", "public, max-age=86400"),
+        ("/assets/music-noir.mp3", "public, max-age=86400"),
     ],
 )
 def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(ask, path, keep):
@@ -1720,11 +1723,12 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
     assert gzip.decompress(packed) == plain
 
 
-def test_pictures_are_not_compressed_again(ask):
-    assert (
-        ask("/assets/how-write.jpg", headers={"Accept-Encoding": "gzip"})[2]["Content-Encoding"]
-        is None
-    )
+@pytest.mark.parametrize(
+    ("name", "kind"), [("how-write.jpg", "image/jpeg"), ("music-noir.mp3", "audio/mpeg")]
+)
+def test_pictures_and_music_are_not_compressed_again(ask, name, kind):
+    headers = ask("/assets/" + name, headers={"Accept-Encoding": "gzip"})[2]
+    assert (headers["Content-Type"], headers["Content-Encoding"]) == (kind, None)
 
 
 def test_a_card_without_a_small_picture_shows_the_full_one(ask, monkeypatch, tmp_path):

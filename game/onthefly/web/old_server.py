@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind)
-        if kind != "image/jpeg" and body:  # pictures are compressed already
+        if kind not in ("image/jpeg", "audio/mpeg") and body:  # these are compressed already
             self.send_header("Vary", "Accept-Encoding")
             if "gzip" in self.headers.get("Accept-Encoding", ""):
                 body = gzip.compress(body, 6)
@@ -63,7 +63,8 @@ class Handler(BaseHTTPRequestHandler):
         if wait:
             self.send_header("Retry-After", str(wait))
         # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
-        keep = {"image/jpeg": "public, max-age=86400", pages.TYPES[".html"]: "no-store"}
+        keep = dict.fromkeys(("image/jpeg", "audio/mpeg"), "public, max-age=86400")
+        keep[pages.TYPES[".html"]] = "no-store"
         self.send_header("Cache-Control", keep.get(kind, "no-cache"))
         for name, value in pages.HEADERS.items():
             self.send_header(name, value)

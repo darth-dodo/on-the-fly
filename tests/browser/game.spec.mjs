@@ -2017,6 +2017,24 @@ for (const [width, scheme, easy] of [[390, "light"], [320, "dark", "on"], [1280,
   });
 }
 
+for (const width of [390, 1280]) {
+  test(`a call to the bureau closes the open note, which would dim the answer, ${width} px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 844 });
+    await takeTheCase(page);
+    await askWho(page, "Knows the way");
+    await expect(flynnSays(page)).toContainText("a clue about the route");
+    await page.getByRole("button", { name: "Stuck? Phone the bureau" }).press("Enter");
+    const answer = page.locator(".bureau");
+    await expect(answer).toBeFocused();
+    await expect(answer).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".nod-note, .lit")).toHaveCount(0);
+    expect(await page.evaluate(() => globalThis.document.documentElement.style.scrollPaddingBottom)).toBe("");
+    await askWho(page, "Saw the thief");
+    await expect(flynnSays(page)).toContainText("Flynn, 3 of 3"); // the tour goes on
+  });
+}
+
 test("a chase inside one city speaks of places, and the oldest cases of no facts", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await takeTheCase(page, "/9314053b-211d-4f26-899f-dc2f4efa663a"); // Berlin

@@ -2049,19 +2049,17 @@ test("nod's note stays after a look at the suspects, and the Tab key never leads
     await expect(page.locator("#open-files")).toBeFocused();
     await expect(nodSays(page)).toContainText("nod, 1 of 3");
     await page.getByRole("heading", { level: 1 }).focus();
-    const hidden = [];
-    for (let press = 0; press < 10; press++) {
+    for (let press = 1; press <= 10; press++) {
       await page.keyboard.press("Tab");
-      const name = await page.evaluate(() => {
+      // Safari's engine scrolls to a focused button only a moment later, so this asks until it has.
+      await expect.poll(() => page.evaluate(() => {
         const { document } = globalThis;
         const one = document.activeElement, note = document.querySelector(".nod-note");
         const [box, cover] = [one, note].map((node) => node.getBoundingClientRect());
         const free = note.contains(one) || box.right <= cover.left || box.left >= cover.right || box.bottom <= cover.top || box.top >= cover.bottom;
-        return free ? null : one.textContent;
-      });
-      if (name) hidden.push(name);
+        return free ? "" : one.textContent;
+      }), `hidden behind the note at ${width} by ${height}, after Tab ${press}`).toBe("");
     }
-    expect(hidden, `${width} by ${height}`).toEqual([]);
   }
 });
 

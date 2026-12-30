@@ -248,13 +248,26 @@
   const CASES = globalThis.CASES || [globalThis.CASE];
   // The cities on the home page: the case's id, or its first stop when it has none. London is left out: nod did not write it.
   // `at` is the part of the picture that stays in view when the sides are cut off.
+  // `sunset` and `night` are the two pictures at 20 by 20 pixels, as WebP in base64. They show until the real ones are here.
   const HERO = [
-    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%" },
-    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%" },
-    { id: "1798369295620", name: "Seville", art: "seville", at: "50%" },
-    { id: "9314053b-211d-4f26-899f-dc2f4efa663a", name: "Berlin", art: "berlin", at: "50%" },
-    { id: "1798374116488", name: "Hobart", art: "hobart", at: "60%" },
-    { id: "e8de8a69-6f50-4121-ba20-45bb62d8ec23", name: "Kraków", art: "krakow", at: "35%" },
+    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%",
+      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADQBQCdASoUABQAPp1GnUslo6KhqAgAsBOJagCdMoS1AaA6oAKGkYk2+mshpjLOktriwvgNnbaAAPzXx6rp3y4aHrR9d5PHGfiGcN1aMf7LmV+hZ907ZpWItUjvjbi5B2riwML5OMPC2f+dQD6rgSNpMYNxe5r0RHlxXRAaFd9RzV7lVgCjdYnwajuOZfNvZxxTXlD/bi47s5E+yDLwlpVviMJOAAAA",
+      night: "UklGRpgAAABXRUJQVlA4IIwAAABQBQCdASoUABQAPp1AmEglpCIhMBgMALATiWMAnTKEdUATAkF0O3dCy6j7x6ZWxX2L1gAA/nkiqHVDQ2N/EZN/v/TMluR1UtDdbSWAdPrRVQQ4rQJSHR2gvONZj4V7Z07UZgBh3Tx2/EbagMhsIdUfepiTdzI/gDOrUWw0S1rJEICJgMSmgJ6ltk4AAA==" },
+    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%",
+      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoUABQAPp1Em0qlo6IhqAqosBOJagCdMoRwMIHz6DAbcsA4zHFdswjpwVdE68E95lXZkAD+4as0bAzozND1zYKtTxRz9Dvqh5xCCxLgDVf4rW1++8gUSgL3JRvd51Q6Dm+p8oJvNKxuOQUNyqc/4nHjo5ZPljDnutsZPr65l1aCKEflVq6RnnM8LEISmwK14rhl5BXUbAw3QBEAJVDB6wAA",
+      night: "UklGRpoAAABXRUJQVlA4II4AAAAwBgCdASoUABQAPp08nEgloyMhMBgMALATiWIAnTKEcDDTtgGSAAKHZz+F2XgVwBMCqNRqhvUSun5AAP7usWMe9J3lTa0K5eCnywkR3yL0DFz4S0TUQkLdRCYd8KJyhIMKttqxNkVdjFJI0bnJjFisIsPjcHbFRmbtfWEWYRE0r9lrAqw3wJVDoEP24YAA" },
+    { id: "1798369295620", name: "Seville", art: "seville", at: "50%",
+      sunset: "UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASoUABQAPpE6mkglo6KhMAwAsBIJbACdMtVBCLb2zMaQN8579XQlKu09qbamRuQHv4AA/vTrUV02lmbaITMuvXwrUKIRkWzVELSwP/hElXRHZYaMG/PsYZpQ9GvrYbKiGCw6d13Ovdm8VINHqIuX3g0wGuPyRbfryCJKeUWcKV4SaUWjQOmvYJD3tMy35+E7H7961dAp/Ky/y1zgphAAAA==",
+      night: "UklGRrwAAABXRUJQVlA4ILAAAACQBQCdASoUABQAPp1Cn0mlo6MhKAqosBOJZgCdMoR1Z9ABqhLDmY2qU/UJvsPEAzSp5KxLAAD+8a8eSr84SAqo1YiHC/UoFLlO5L6dAuxIBVcfxaUlRPRE+QMyIKJFP6yYu8S7SIiDCxYY/+y/AASrtf1gbrSL2vRBuVmDl8eTUs1oFbIlGbShhxYmAiDS5xcdvocswDhYGuP7UyKhY3G+MB3uJubnprBeHFdxeaQAAA==" },
+    { id: "9314053b-211d-4f26-899f-dc2f4efa663a", name: "Berlin", art: "berlin", at: "50%",
+      sunset: "UklGRsYAAABXRUJQVlA4ILoAAABwBgCdASoUABQAPp1Em0qlo6IhqAqosBOJbACdMoR/gPh0O+l1AACzZTzHdAt+HaI0sakazH+8YbqjKgAA/soKkHz4ucjthExD8TRXImFfUXKnu09drTnDXfMXSOzNee9coTv5ZRZ0Gm7lVlfDd9NOM94rrPdHSzAwVb7G8XgXzJIRhG2/NBCxPuGrbgDp9BZTAo1kPYRIrOVhi6D32iAhJ9RLi2GG5zgdqtPZ9Nqj+LTRX4PHxaMgAAA=",
+      night: "UklGRoIAAABXRUJQVlA4IHYAAAAwBQCdASoUABQAPok4lUglI6IhN+gAoBEJZgCdMoSAIHgE6AHOuwq8xHecG0Hy27mAAAD+8VKb6Tat6hjS/ckWAH477fjScPjbGLcUNJoheSt590TnM0jEobs3vIDSSmXNAiLstsHeCJndNym2jZzQApk8oAAA" },
+    { id: "1798374116488", name: "Hobart", art: "hobart", at: "60%",
+      sunset: "UklGRrQAAABXRUJQVlA4IKgAAAAwBgCdASoUABQAPp0+nEmloyKhMBgIALATiWoAnTKEf4egb3e2AA6pDBlBWZU1PgxipUSL44Ohki/gAP0BawTE8K4AlN7ABEKeXP1+owpbOCZU4jFS9d9z72vmzuU/FBegOa5LjXeOKaif/Zdsw7edCJmBLfmzP9sjqsv3COCODYFZ8wgIDHWCldXGJayNVdQKzl04i59L+6QVsBzQV/8OJ/XxKss3QAA=",
+      night: "UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASoUABQAPp0+mUgloyKhMAgAsBOJagCxHoR1QCWMShoNJubBffR0MrsZJ3qU6AD+9Xv289BizbBicHPnUfaZORvjOvpoxrE/XdmRlT9MF6krwUwQH3BCm1Y9lunoXfXVqXODHdmzLvjLuN9T58xk7qgbH3wNBUxlJ2UZlI7ekOz8iqZLiKibMe+/Uus7hHRMAjSqEHJ9AAA=" },
+    { id: "e8de8a69-6f50-4121-ba20-45bb62d8ec23", name: "Kraków", art: "krakow", at: "35%",
+      sunset: "UklGRrQAAABXRUJQVlA4IKgAAABwBQCdASoUABQAPp1EmUolo6IhqA1QsBOJZgCdMoR092AB2SFGXGg/fEhEGO7fQS75vzgAAP7006+Tr42Lbg3Ds04xkgN8f6VrrxS9/3y/THCoZjl79bx7gnt4lY0cV/omowj2Tce60fOlSJfXYkkuk6nDYUqFNzf5xSp8miDWKe/R3S1jkcQ7Rnuwz1wroxKEUQg2BxyW5Qsx90V6bDfRDxQc5eQAAAA=",
+      night: "UklGRq4AAABXRUJQVlA4IKIAAACQBQCdASoUABQAPp1CmkklpCKhMBgIALATiWQAnTKEeY9/gdWxY8idnawfHXPwNlWq277igAD+9obRgD+TJw/oa0PfOyBrXKFuMysorZ0qh31e7uW5T43jaN+hzwE7KlUyYwOIVJtRhbdxZtMjLA8eZqnGBPWa6ozciO3jmIsIH7s9PLRS0hCyi2H0rexKdxQZsvjfHapOZxIJDAwAJR3AAAA=" },
   ];
   // On the site a page has an address of its own, such as /lisbon. A file on disk only has the part after #.
   const served = location.protocol.startsWith("http");
@@ -350,6 +363,7 @@
     const views = cities.map((city) => ["sunset", "night"].map((sky) => {
       const view = picture(sky + "-" + city.art, "", sky);
       view.style.setProperty("--at", city.at);
+      view.style.setProperty("--small", 'url("data:image/webp;base64,' + city[sky] + '")');
       return view;
     }));
     let at = -1;
@@ -708,7 +722,7 @@
       return el("section", { class: "gallery" },
         el("h2", {}, one.title),
         el("p", {}, Math.max(got, 1) + " of " + all + " postcards. ",
-          el("a", { href: addressOf(keyOf(one)) }, got === all ? "Play again" : "Play", el("span", { class: "sr" }, ": " + one.title))),
+          el("a", { href: addressOf(keyOf(one)) }, got === all ? "Play again" : "Play", el("span", { class: "sr" }, " " + one.title))),
         el("ul", {}, one.cities.slice(0, Math.max(got, 1)).map((city) => {
           const view = picture("card-" + city.id, "");
           const item = el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, cityPostcard(city)) }, view, city.name));
@@ -832,14 +846,14 @@
   function yourCase(job) {
     const place = PLACES[job.place] || "Worldwide";
     const name = job.title || "A new case, " + place;
-    const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, ": " + name));
+    const link = (href, text, onclick) => el("a", { href, onclick }, text, el("span", { class: "sr" }, " " + name));
     const line = el("p");
     const [status, ...actions] = {
       queued: () => [job.ahead ? job.ahead + " ahead of yours" : "Next in the queue", link("story?case=" + job.id, "Watch")],
       running: () => ["Being written", link("story?case=" + job.id, "Watch")],
       done: () => ["Ready, " + place, link(addressOf(job.id), "Play"),
-        el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, ": " + name))],
-      failed: () => ["Could not be written", el("button", { type: "button", onclick: () => tryAgain(job, line) }, "Try again", el("span", { class: "sr" }, ": " + name))],
+        el("button", { type: "button", onclick: (event) => copy(event.currentTarget, linkTo(job.id)) }, "Copy link", el("span", { class: "sr" }, " " + name))],
+      failed: () => ["Could not be written", el("button", { type: "button", onclick: () => tryAgain(job, line) }, "Try again", el("span", { class: "sr" }, " " + name))],
       unknown: () => ["No answer from the server. Trying again"],
     }[job.status]();
     line.textContent = status;

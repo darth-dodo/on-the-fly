@@ -427,6 +427,8 @@ test("your own cases are listed for you, whatever their state, and for nobody el
   down = "";
   await page.clock.runFor(6000);
   await expect(rows).toHaveText([/2 ahead of yours.*Watch/, /Being written.*Watch/, /A private case.*Ready, South America.*Play.*Copy link/, /Could not be written.*Try again/]);
+  await expect(rows.nth(2).getByRole("link", { name: "Play A private case", exact: true })).toBeVisible();
+  await expect(rows.nth(2).getByRole("button", { name: "Copy link A private case", exact: true })).toBeVisible();
   await expect(page.locator(".tiles").getByText("A private case")).toHaveCount(0);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 
@@ -1358,6 +1360,27 @@ test("the home page shows one city after another, and the button plays the one o
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Glass Astrolabe");
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
+});
+
+test("while a city picture loads, the home page shows it blurred", async ({ page }) => {
+  let arrive;
+  const arrived = new Promise((ready) => { arrive = ready; });
+  await page.route(/(sunset|night)-/, async (route) => { await arrived; await route.fallback(); });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const view = page.locator(".hero .on.sunset");
+  await expect(view).toBeVisible();
+  expect(await view.locator("img").evaluate((img) => img.naturalWidth)).toBe(0); // still on its way
+  const all = await page.locator(".city .picture").evaluateAll((views) => Promise.all(views.map(async (one) => {
+    const small = globalThis.document.createElement("img");
+    small.src = globalThis.getComputedStyle(one).backgroundImage.match(/^url\("(data:[^"]+)"\)$/)?.[1];
+    await small.decode();
+    return small.naturalWidth + " " + small.src;
+  })));
+  expect(all).toHaveLength(12);
+  expect(new Set(all).size).toBe(12); // each has its own
+  expect(all.filter((one) => !one.startsWith("20 "))).toEqual([]);
+  arrive();
+  await expect.poll(() => view.locator("img").evaluate((img) => img.naturalWidth)).toBeGreaterThan(20);
 });
 
 test("the home page has one main button and a quieter one, and nothing moves when the server answers", async ({ page }) => {
@@ -2489,7 +2512,7 @@ test("a new visitor sees the first postcard of each mystery, and nothing about t
   for (const one of cases) {
     const row = rowOf(page, one.title);
     await expect(row).toContainText("1 of 5 postcards");
-    await expect(row.getByRole("link", { name: new RegExp("^Play ?: " + one.title) })).toBeVisible();
+    await expect(row.getByRole("link", { name: new RegExp("^Play " + one.title) })).toBeVisible();
     await row.scrollIntoViewIfNeeded();
     const html = await row.evaluate((node) => node.outerHTML);
     for (const { id, name } of one.cities.slice(1)) {
@@ -2538,6 +2561,7 @@ test("a case solved before there was a gallery shows all its postcards, and each
   await page.goto("/postcards");
   const row = rowOf(page, TITLE);
   await expect(row).toContainText("5 of 5 postcards");
+  await expect(row.getByRole("link", { name: "Play again " + TITLE, exact: true })).toBeVisible(); // a screen reader reads no stray sign
   await expect(row.locator("li")).toHaveCount(6);
   for (const at of [4, 5]) {
     const small = row.getByRole("button").nth(at);

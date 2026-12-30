@@ -19,16 +19,7 @@
     return body;
   }
 
-  // Light or dark, shared with the home page. story.html sets the first one before anything is drawn.
   const look = document.documentElement.dataset;
-  const showMode = () => $("dark").setAttribute("aria-pressed", String(look.mode === "dark"));
-  $("dark").addEventListener("click", () => {
-    look.mode = look.mode === "dark" ? "light" : "dark";
-    try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
-    showMode();
-  });
-  showMode();
-
   // Easier to read: a plain font and more space. The page sets it before anything is drawn.
   const easy = $("easy");
   const showEasy = () => easy.setAttribute("aria-pressed", String("easy" in look));

@@ -484,7 +484,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 30 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which of Flynn's notes for new players you have seen, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -1674,17 +1674,7 @@
             : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."))));
   }
 
-  // Light or dark. index.html sets the first one before anything is drawn.
   const look = document.documentElement.dataset;
-  const dark = document.getElementById("dark");
-  const showMode = () => dark.setAttribute("aria-pressed", String(look.mode === "dark"));
-  dark.addEventListener("click", () => {
-    look.mode = look.mode === "dark" ? "light" : "dark";
-    try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
-    showMode();
-  });
-  showMode();
-
   // Easier to read: a plain font and more space. The page sets it before anything is drawn.
   const easy = document.getElementById("easy");
   const showEasy = () => easy.setAttribute("aria-pressed", String("easy" in look));

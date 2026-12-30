@@ -6,13 +6,13 @@ import vm from "node:vm";
 const code = readFileSync(new URL("../game/score.js", import.meta.url), "utf8");
 
 // A page with a clock that only moves when a test says so.
-function page({ saved = {}, storage, allowed = true, random, from = "" } = {}) {
-  const contexts = [], starts = [], timers = new Map();
+function page({ saved = {}, storage, allowed = true, random, from = "", answer = async () => ({ ok: true, arrayBuffer: async () => "sound" }) } = {}) {
+  const contexts = [], starts = [], files = [], asked = [], timers = new Map();
   let id = 0;
-  const param = () => ({ value: 0, peak: 0, setValueAtTime() {}, linearRampToValueAtTime(to) { this.peak = to; }, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const param = () => ({ value: 0, peak: 0, setValueAtTime() {}, linearRampToValueAtTime(to) { this.peak = to; }, exponentialRampToValueAtTime() {}, setTargetAtTime(to, at) { (this.targets ||= []).push([to, at]); } });
   const node = () => ({ gain: param(), frequency: param(), threshold: param(), ratio: param(), knee: param(), pan: param(),
-    connect(to) { this.to = to; }, disconnect() {}, stop() {},
-    start(at) { if (at !== undefined) starts.push({ at, level: this.to.gain.peak, midi: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)) }); } });
+    connect(to) { this.to = to; }, disconnect() {}, stop() { this.stopped = true; },
+    start(at, offset) { if (this.loop) files.push(Object.assign(this, { at, offset })); else if (at !== undefined) starts.push({ at, level: this.to.gain.peak, midi: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)) }); } });
   class AudioContext {
     state = "suspended"; currentTime = 0; sampleRate = 100;
     constructor() {
@@ -20,6 +20,7 @@ function page({ saved = {}, storage, allowed = true, random, from = "" } = {}) {
       for (const kind of ["Gain", "Oscillator", "BufferSource", "BiquadFilter", "DynamicsCompressor", "Convolver", "StereoPanner"]) this["create" + kind] = node;
     }
     createBuffer(_channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+    async decodeAudioData(data) { return data; }
     resume() { if (allowed) this.become("running"); }
     suspend() { this.become("suspended"); }
     become(state) { this.state = state; this.onstatechange?.(); }
@@ -30,11 +31,11 @@ function page({ saved = {}, storage, allowed = true, random, from = "" } = {}) {
   const add = (run) => { timers.set(++id, run); return id; };
   const drop = (key) => timers.delete(key);
   const localStorage = storage || { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; } };
-  const context = vm.createContext({ AudioContext, document, localStorage, location: { origin: "https://game.test" }, setInterval: add, setTimeout: add, clearInterval: drop, clearTimeout: drop });
+  const context = vm.createContext({ AudioContext, document, localStorage, location: { origin: "https://game.test" }, AbortSignal, fetch: (path) => { asked.push(path); return answer(path); }, setInterval: add, setTimeout: add, clearInterval: drop, clearTimeout: drop });
   if (random !== undefined) vm.runInContext(`Math.random = () => ${random}`, context);
   vm.runInContext(code, context);
   return {
-    contexts, starts, timers, saved, button, document, Score: context.Score,
+    contexts, starts, files, asked, timers, saved, button, document, Score: context.Score,
     allow() { allowed = true; },
     press() { button.on.click(); },
     tick(seconds = 0) {
@@ -213,4 +214,86 @@ test("a hidden tab goes quiet and comes back", () => {
   p.document.on.visibilitychange();
   assert.equal(p.button.textContent, "Sound: on");
   assert.ok(p.notes(4) > 0);
+});
+
+const loading = () => new Promise((done) => { setTimeout(done, 5); });
+const chosen = async (options) => {
+  const p = page(options);
+  p.Score.choose("noir");
+  await loading();
+  return p;
+};
+
+test("a chosen track turns the music on, loops without its edges, and is remembered", async () => {
+  const p = await chosen();
+  assert.equal(p.button.textContent, "Sound: on");
+  assert.deepEqual(p.asked, ["assets/music-noir.mp3", "assets/music-noir-hurry.mp3"]);
+  assert.equal(p.files.length, 2);
+  for (const file of p.files) assert.deepEqual([file.at, file.offset, file.loopStart, file.loopEnd], [p.files[0].at, 0.5, 0.5, 0.5 + p.Score.tracks.noir.seconds]);
+  assert.equal(p.notes(5), 0); // the trio is silent
+  assert.deepEqual([p.saved.track, p.saved.sound], ["noir", "on"]);
+
+  const next = page({ saved: p.saved, from: "https://game.test/" });
+  await loading();
+  assert.equal(next.files.length, 2);
+  assert.equal(page({ saved: { track: "constructor" } }).Score.track, "trio");
+});
+
+test("no file is loaded for the trio, or before the music is on", async () => {
+  const p = page({ saved: { track: "noir" } });
+  p.Score.scene("city", "playing", false);
+  await loading();
+  assert.deepEqual(p.asked, []);
+  p.Score.choose("trio");
+  await loading();
+  assert.deepEqual(p.asked, []);
+  assert.ok(p.notes(5) > 0);
+});
+
+test("the second layer of a track comes in as time runs out, and an ending has a pause of its own", async () => {
+  const p = await chosen();
+  const [tune, hurry] = p.files.map((file) => file.to.gain);
+  const now = (gain) => gain.targets.at(-1)[0];
+  assert.equal(now(hurry), 0);
+  p.Score.scene("city", "playing", false);
+  const chase = now(hurry);
+  p.Score.scene("city", "playing", true);
+  assert.ok(now(hurry) > chase && chase > 0);
+  p.starts.length = 0;
+  p.Score.scene("end", "won", false);
+  assert.ok(p.starts.length >= 6); // the flourish of the trio
+  const [[quiet, from], [back, to]] = tune.targets.slice(-2);
+  assert.ok(quiet === 0 && back > 0 && to - from > 3);
+  assert.equal(now(hurry), 0);
+});
+
+test("a track that cannot be loaded leaves the trio playing, and can be tried again", async () => {
+  let ok = false;
+  const p = await chosen({ answer: async () => ({ ok, arrayBuffer: async () => "sound" }) });
+  assert.equal(p.Score.failed, true);
+  assert.equal(p.files.length, 0);
+  assert.ok(p.notes(5) > 0);
+  ok = true;
+  p.Score.choose("noir");
+  await loading();
+  assert.equal(p.Score.failed, false);
+  assert.equal(p.files.length, 2);
+  assert.equal(p.notes(5), 0);
+});
+
+test("only the last choice plays, and nothing after the music is turned off", async () => {
+  const p = page();
+  p.Score.choose("noir");
+  p.Score.choose("space");
+  await loading();
+  assert.equal(p.files.length, 2);
+  assert.equal(p.files[0].loopEnd, 0.5 + p.Score.tracks.space.seconds);
+  p.Score.choose("trio");
+  assert.ok(p.files.every((file) => file.stopped));
+
+  const off = page();
+  off.Score.choose("noir");
+  off.press();
+  await loading();
+  assert.equal(off.files.length, 0);
 });

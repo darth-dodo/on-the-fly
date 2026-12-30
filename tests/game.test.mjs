@@ -266,6 +266,17 @@ for (const c of everyCase) {
     assert.equal(G.canArrest(c, play(2)), true); // late, and still in the game
   });
 
+  test("the guide after a loss explains both wrong routes of each solved leg, and names no later stop and not the thief: " + c.title, () => {
+    const { name } = c.suspects.find((one) => one.id === c.thief);
+    c.cities.forEach((_, city) => {
+      const legs = G.solvedLegs(c, { city });
+      assert.equal(legs.length, city);
+      for (const leg of legs) assert.deepEqual([leg.clues.length, leg.wrong.length], [2, 2]);
+      const shown = JSON.stringify(legs.map((leg) => [leg.from, leg.to, leg.clues.map((w) => w.says), leg.wrong.map((f) => [f.name, f.wrongLine])])).toLowerCase();
+      for (const secret of [name, ...c.cities.slice(city + 1).map((one) => one.name)]) assert.ok(!shown.includes(secret.toLowerCase()), secret);
+    });
+  });
+
   test("the facts of the solved legs name no later stop and not the thief: " + c.title, () => {
     const { name } = c.suspects.find((one) => one.id === c.thief);
     c.cities.forEach((_, city) => {
@@ -286,6 +297,29 @@ test("the ending explains who lied, and keeps the thief secret after a wrong arr
   assert.doesNotMatch(wrong, /X|silver/);
   for (const status of ["timeout", "gaveUp"]) assert.equal(G.liarText(liar, status), "");
   assert.equal(G.liarText(C, "won"), "");
+});
+
+test("after a wrong arrest only the player's own true clues speak against the arrested", () => {
+  const suspects = [{ id: "x", hair: "silver", food: "pickles" }, { id: "y", hair: "black", food: "pickles" }];
+  const says = (trait, more) => ({ role: trait, hours: 2, says: trait, kind: "person", trait, ...more });
+  const c = { ...C, suspects, cities: [{ ...C.cities[0], witnesses: [says("hair"), says("food"), says("hair", { lie: "red" })] }] };
+  const named = (asked, warrant = "y") => G.against(c, { asked, warrant }).map((w) => w.city + " " + w.file).join();
+  assert.equal(named(["a:0", "a:1", "a:2"]), "A black hair"); // the food fits, and the lie is no proof
+  assert.equal(named(["a:1", "a:2"]), "");
+  assert.equal(named(["a:0"], "x"), "");
+});
+
+test("the time of a lost chase adds up, also when the deadline cuts off a trip or a question", () => {
+  const spent = (c, ...steps) => {
+    const s = steps.reduce((now, step) => typeof step === "number" ? G.ask(c, now, step) : G.fly(c, now, step), G.newGame(c));
+    const { questions, wrong, right, cut } = G.timeSpent(c, s);
+    assert.equal(questions + wrong + right + cut, s.hours);
+    return [questions, wrong, right, cut].join();
+  };
+  assert.equal(spent(C, 0, "n", "b", 1), "5,20,10,0");
+  assert.equal(spent({ ...C, hoursAllowed: 35 }, 0, "n", "b", "c"), "2,20,10,3");
+  assert.equal(spent({ ...C, hoursAllowed: 11 }, "b", 2), "1,0,10,0");
+  assert.equal(spent({ ...C, hoursAllowed: 15 }, "n"), "0,0,0,15"); // never says that it was the wrong way
 });
 
 test("the postcards kept for a case are never more than it has, and broken data counts as none", () => {

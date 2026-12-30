@@ -220,6 +220,35 @@
       : "What they said about the thief's " + trait + " was false. Nobody fits every clue, and only one suspect fits all the others.");
   }
 
+  /** What the player heard that speaks against the arrested. Only their own clues, and never the lie, so it gives nothing new away. */
+  function against(c, s) {
+    const [arrested, thief] = [s.warrant, c.thief].map((id) => c.suspects.find((p) => p.id === id));
+    return heard(c, s).filter((w) => !w.lie && arrested[w.trait] !== thief[w.trait])
+      .map((w) => ({ ...w, file: arrested[w.trait] + (w.trait === "hair" ? " hair" : "") }));
+  }
+
+  /** Where the time of a chase went. `cut` is a trip that the deadline ended, right or wrong: the game does not say which. */
+  function timeSpent(c, s) {
+    const total = (keys, list) => keys.reduce((sum, key) => {
+      const [id, what] = key.split(":");
+      return sum + list(c.cities.find((city) => city.id === id), what).hours;
+    }, 0);
+    const wrong = total(s.tried, (city, to) => city.flights.find((f) => f.to === to));
+    const right = c.cities.slice(0, s.city).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
+    const asked = total(s.asked, (city, index) => city.witnesses[index]);
+    const questions = Math.min(asked, s.hours - wrong - right); // the deadline can end a question too
+    return { questions, wrong, right, cut: s.hours - wrong - right - questions };
+  }
+
+  /** The legs the player solved, with both clues about the place and why each other route was wrong. The rest stays a secret. */
+  function solvedLegs(c, s) {
+    return c.cities.slice(0, s.city).map((city, i) => ({
+      from: city.name, to: c.cities[i + 1].name,
+      clues: city.witnesses.filter((w) => w.kind === "place"),
+      wrong: city.flights.filter((f) => f.to !== c.cities[i + 1].id && f.wrongLine),
+    }));
+  }
+
   /** How many places of a case were reached in a finished chase, from what the browser kept. A solved case counts as all of them. */
   function placesReached(c, kept, solved) {
     const all = c.cities.length;
@@ -234,7 +263,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, RANKS, rank, rankHint, finds, placesReached,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached,
   };
 
   if (typeof document === "undefined") return;
@@ -1424,6 +1453,46 @@
     setTimeout(() => URL.revokeObjectURL(href), 60_000); // Safari reads it after the click
   }
 
+  /** After a loss: what did not fit, where the time went and how the solved legs worked. Nothing the player has not earned. */
+  function guide() {
+    if (state.status === "won") return null;
+    const parts = [];
+    if (state.status === "wrongWarrant") {
+      const { name } = suspect(state.warrant);
+      const clues = against(C, state);
+      const saw = C.cities.flatMap((city) => city.witnesses).filter((w) => w.kind === "person").length;
+      parts.push(...clues.length
+        ? [el("p", {}, "What you heard does not fit " + name + ":"),
+          el("ul", { class: "misfits" }, clues.map((w) => el("li", {},
+            el("small", {}, w.role + ", " + w.city),
+            el("blockquote", {}, w.says),
+            el("p", {}, name.split(" ")[0] + "'s file says ", el("b", {}, w.file), "."))))]
+        : [el("p", {}, (heard(C, state).some((w) => w.lie) ? "Apart from the lie, nothing" : "Nothing") + " you heard rules out " + name + ". You asked " + heard(C, state).length + " of the " + saw +
+          " witnesses who saw the thief. The others can tell you more.")]);
+    }
+    if (state.status === "timeout") {
+      const { questions, wrong, right, cut } = timeSpent(C, state);
+      parts.push(
+        el("p", {}, "This is where your time went:"),
+        el("ul", { class: "spent" }, [["Questions", questions], ["Wrong turns, there and back", wrong], ["The right way", right], ["The last trip, cut short", cut]]
+          .filter(([, hours]) => hours).map(([what, hours]) => el("li", {}, what + " ", el("b", {}, hoursText(hours))))),
+        el("p", {}, wrong
+          ? "The right route fits both clues about the place. Hold each route's facts against both before you leave."
+          : "You need not ask everyone. Once you know where to go, or who it was, skip the rest."));
+    }
+    const legs = solvedLegs(C, state);
+    if (legs.length) {
+      parts.push(el("details", {}, el("summary", {}, "How the clues worked"),
+        legs.map((leg) => [
+          el("h3", {}, leg.from + " to " + leg.to),
+          leg.clues.map((w) => el("blockquote", {}, w.says)),
+          el("ul", { class: "reasons" }, leg.wrong.map((f) => el("li", {}, el("b", {}, f.name + ". "), f.wrongLine))),
+        ]),
+        legs.length < C.cities.length - 1 && el("p", {}, "The rest of the route stays a secret, so that you can play again.")));
+    }
+    return parts.length > 0 && el("section", { class: "guide" }, el("h2", {}, "Where the trail went cold"), parts);
+  }
+
   function endScreen(lastNote) {
     count(state.status);
     keepPlaces(C, reached(C, state).length);
@@ -1471,6 +1540,7 @@
           el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
           el("p", {}, liar)),
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
+        guide(),
         postcardRow(),
         el("section", { class: "byline" },
           picture("how-write", "nod, a mustard yellow robot, types at a desk at night under a map of the world"),

@@ -41,7 +41,9 @@ def strip(sheet):
 if __name__ == "__main__":
     nod = Image.open(FOLDER / "nod.jpg").convert("RGB")
     for pose, left in POSES.items():
-        nod.crop((left, 800, left + 288, 1250)).save(FOLDER.parent / f"game/assets/nod-{pose}.jpg", quality=82)
+        nod.crop((left, 800, left + 288, 1250)).save(
+            FOLDER.parent / f"game/assets/nod-{pose}.jpg", quality=82
+        )
     for path in sorted(FOLDER.glob("*.jpg")):
         if "nod" not in path.stem:
             to = FOLDER.parent / "game/assets" / f"faces-{path.stem}.jpg"

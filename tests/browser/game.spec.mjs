@@ -1937,7 +1937,6 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   await expect(button).toHaveAttribute("aria-pressed", "true"); // the device again
 });
 
-// Text outside the window, or cut by a frame around it.
 const nodSays = (page) => page.getByRole("region", { name: "nod shows you around" });
 const takeTheCase = async (page, path = "/london") => {
   await page.goto(path);
@@ -1957,7 +1956,7 @@ test("on a phone, one clue is enough to be led to the routes, where the clue sta
   await expect(page.locator(".asked")).toHaveCount(1);
   await expect(onward).toBeHidden(); // that says nothing about the route
   await askWho(page, "Knows the way");
-  await expect(page.getByText("Got a clue? Compare it with the three cities.")).toBeVisible();
+  await expect(page.getByText("Got a clue? Compare it with the cities below.")).toBeVisible();
   const clue = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities[0].witnesses.find((one) => one.kind !== "person").says, TITLE);
   await expect(page.locator(".recap p")).toHaveText([clue]);
   await expect(onward).toBeInViewport({ ratio: 1 });
@@ -1980,7 +1979,7 @@ test("a chase inside one city speaks of places, and the oldest cases of no facts
   await expect(page.locator(".board")).toContainText("then tap a place. Times are one way. A wrong turn costs the trip back too.");
   await askWho(page, "Knows the way");
   await expect(nodSays(page).getByRole("button", { name: "Show me the places" })).toBeVisible();
-  await expect(page.locator(".steer")).toHaveText("Got a clue? Compare it with the three places.");
+  await expect(page.locator(".steer")).toHaveText("Got a clue? Compare it with the places below.");
   await page.goto("/london");
   await page.getByRole("button", { name: "Take the case" }).waitFor();
   await page.evaluate((title) => { for (const { flights } of globalThis.CASES.find((one) => one.title === title).cities) for (const flight of flights) delete flight.facts; }, TITLE);
@@ -1988,16 +1987,16 @@ test("a chase inside one city speaks of places, and the oldest cases of no facts
   await expect(page.locator(".board")).toContainText("Tap the city that fits the clues.");
 });
 
-for (const [width, height, easy] of [[390, 844], [320, 640, "on"], [1280, 800]]) {
-  test(`in a first chase nod explains each step once, ${width} px wide`, async ({ page }, info) => {
+for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [1280, 800]]) {
+  test(`in a first chase nod explains each step once, ${width} by ${height} px`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: easy ? "dark" : "light" });
     await page.setViewportSize({ width, height });
     if (easy) await page.addInitScript(() => localStorage.setItem("easy", "on"));
     const note = nodSays(page);
     const reads = async (where) => {
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-tour-${width}-${where}.png` });
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-tour-${width}-${height}-${where}.png` });
       await expect(note).toBeInViewport({ ratio: 1 });
-      if (!easy) expect(await note.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
+      if (width > 340) expect(await note.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
       expect(await cutText(page), where).toEqual([]);
       expect(await hardToRead(page), where).toEqual([]);
       const [{ y, height: tall }, top] = [await page.locator(".lit").last().boundingBox(), (await note.boundingBox()).y];
@@ -2036,6 +2035,33 @@ for (const [width, height, easy] of [[390, 844], [320, 640, "on"], [1280, 800]])
   });
 }
 
+test("nod's note stays after a look at the suspects, and the Tab key never leads behind it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [[390, 844], [900, 700], [640, 400]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/london");
+    await page.evaluate(() => localStorage.clear());
+    await takeTheCase(page);
+    await page.getByRole("button", { name: "Suspect files" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(nodSays(page)).toContainText("nod, 1 of 3");
+    await page.getByRole("heading", { level: 1 }).focus();
+    const hidden = [];
+    for (let press = 0; press < 10; press++) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => {
+        const { document } = globalThis;
+        const one = document.activeElement, note = document.querySelector(".nod-note");
+        const [box, cover] = [one, note].map((node) => node.getBoundingClientRect());
+        const free = note.contains(one) || box.right <= cover.left || box.left >= cover.right || box.bottom <= cover.top || box.top >= cover.bottom;
+        return free ? null : one.textContent;
+      });
+      if (name) hidden.push(name);
+    }
+    expect(hidden, `${width} by ${height}`).toEqual([]);
+  }
+});
+
 test("the tour can be skipped by keyboard, never blocks the game, and leaves out who has played before", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -2071,6 +2097,7 @@ test("with a blocked storage nod's notes come once for each time the page is loa
   await expect(nodSays(page)).toHaveCount(0);
 });
 
+// Text outside the window, or cut by a frame around it.
 const cutText = (page) => page.evaluate(() => {
   const { document, innerWidth, getComputedStyle } = globalThis;
   const cut = [];

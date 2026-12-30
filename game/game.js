@@ -343,7 +343,7 @@
   // nod's three notes in a first chase. Each is shown once in this browser, and to nobody who has finished a chase before.
   const NOTES = {
     ask: { art: "nod-wave", text: () => "These people saw something. Start with one who knows the way. Every question costs time.", button: () => "Got it" },
-    go: { art: "nod-read", text: () => "That was a clue about the route. Compare it with the facts of each " + placeWord() + ", then tap the one that fits.", button: () => "Show me the " + placesWord() },
+    go: { art: "nod-read", text: () => "That was a clue about the route. " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."), button: () => "Show me the " + placesWord() },
     files: { art: "nod-think", text: () => "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.", button: () => "Show me the suspects" },
   };
   let noted = [];
@@ -393,6 +393,7 @@
     document.body.dataset.screen = name;
     live.textContent = "";
     app.replaceChildren(...nodes);
+    document.documentElement.style.scrollPaddingBottom = ""; // nod's note may have set it
     window.scrollTo(0, 0);
     const heading = app.querySelector("h1");
     heading.tabIndex = -1;
@@ -1141,9 +1142,9 @@
       flight.facts && el("ul", { class: "guide", "aria-label": "About " + flight.name }, flight.facts.map((fact) => el("li", {}, fact))));
   }
 
-  /** What to do with the routes. The oldest cases have no facts to compare. */
-  function howToGo(city) {
-    return (city.flights.some((flight) => flight.facts) ? "Match the clues to the facts, then tap a " + placeWord() + ". " : "Tap the " + placeWord() + " that fits the clues. ") +
+  const hasFacts = () => C.cities[state.city].flights.some((flight) => flight.facts); // the oldest cases have none to compare
+  function howToGo() {
+    return (hasFacts() ? "Match the clues to the facts, then tap a " + placeWord() + ". " : "Tap the " + placeWord() + " that fits the clues. ") +
       (C.words?.oneWay || "Times are one way. A wrong turn costs the flight back too.");
   }
 
@@ -1161,15 +1162,17 @@
     return kind && !notesShown().includes(kind) ? kind : null;
   }
 
-  function nodNote(kind, index) {
+  let openNote; // the one on the screen, drawn again after a look at the suspects
+  function nodNote({ kind, index, number = notesShown().length + 1 }) {
     const { art, text, button } = NOTES[kind];
-    const number = notesShown().length + 1;
+    openNote = { kind, index, number };
     keepNotes(kind);
     const lit = index === undefined ? app.querySelector(".witnesses").parentElement : document.getElementById("witness-" + index);
     const close = () => {
+      openNote = null;
       note.remove();
       lit.classList.remove("lit");
-      desk.style.paddingBottom = "";
+      desk.style.paddingBottom = root.style.scrollPaddingBottom = "";
       watchRoutes();
       (index === undefined ? app.querySelector(".witness button") : lit).focus({ preventScroll: true });
     };
@@ -1184,8 +1187,9 @@
           number < Object.keys(NOTES).length && el("button", { class: "skip", onclick: () => { keepNotes(...Object.keys(NOTES)); close(); } }, "Skip the tour"))));
     lit.classList.add("lit");
     app.querySelector(".witnesses").after(note);
-    const desk = app.querySelector(".desk");
-    desk.style.paddingBottom = note.offsetHeight + 40 + "px"; // so that the end of the page can be scrolled out from behind it
+    const desk = app.querySelector(".desk"), root = document.documentElement;
+    // So that the end of the page can be scrolled out from behind it, and the Tab key never leads behind it.
+    desk.style.paddingBottom = root.style.scrollPaddingBottom = note.offsetHeight + 40 + "px";
     return text();
   }
 
@@ -1210,7 +1214,7 @@
     window.scrollBy(0, Math.max(0, Math.min(bottom + 14 - cover.getBoundingClientRect().top, top - 110))); // 110 for the clock
   }
 
-  function cityScreen(asked) {
+  function cityScreen(asked, again) {
     const city = C.cities[state.city];
     const chosen = suspect(state.warrant);
     const last = canArrest(C, state);
@@ -1228,7 +1232,7 @@
         el("div", { class: "actions" },
           el("section", {},
             el("h2", {}, "Witnesses"),
-            state.city === 0 && el("p", { class: "steer" }, clues.length ? "Got a clue? Compare it with the three " + placesWord() + "." : "Start with someone who knows the way."),
+            state.city === 0 && el("p", { class: "steer" }, clues.length ? "Got a clue? Compare it with the " + placesWord() + " below." : "Start with someone who knows the way."),
             el("ul", { class: "witnesses" }, city.witnesses.map(witnessCard))),
           last
             ? el("section", { class: "board" },
@@ -1240,7 +1244,7 @@
                 chosen ? "Arrest " + chosen.name : "Make the arrest"))
             : el("section", { class: "board" },
               el("h2", { id: "next", tabindex: "-1" }, "Where did the thief go next?"),
-              el("p", {}, howToGo(city)),
+              el("p", {}, howToGo()),
               clues.length > 0 && el("div", { class: "recap" }, // only on a phone: elsewhere the witnesses are in view
                 el("h3", {}, "Your clues"),
                 clues.map((one) => el("p", {}, one.says))),
@@ -1258,7 +1262,8 @@
         el("button", { class: "give-up", id: "give-up", onclick: askGiveUp }, "Give up the chase")),
       clues.length > 0 && el("div", { class: "onward" }, el("button", { class: "primary", onclick: toRoutes }, "Choose the next " + placeWord() + " \u2193")));
     const kind = noteNow(asked);
-    const hint = kind && nodNote(kind, asked);
+    openNote = null;
+    const hint = again ? nodNote(again) : kind && nodNote({ kind, index: asked });
     watchRoutes();
     if (kind === "ask") {
       uncover(app.querySelector(".witnesses"));
@@ -1360,7 +1365,7 @@
         noteList()));
     files.onclose = () => {
       const scroll = window.scrollY;
-      cityScreen();
+      cityScreen(undefined, openNote);
       window.scrollTo(0, scroll);
       document.getElementById(returnTo).focus({ preventScroll: true });
     };

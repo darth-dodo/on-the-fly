@@ -100,7 +100,7 @@ summary::-webkit-details-marker { display: none; }
 /* Nothing above "Choose more" moves when it opens, and the picture keeps its size */
 @media (min-width: 861px) { #order .scene { min-height: 620px; grid-template-rows: 0 auto; } #order .head { align-self: start; } #order img { height: 620px; } }
 @media (max-width: 860px) {
-  .top { gap: 0; padding-right: 14px; }
+  .top { gap: 0; padding-right: 4px; } /* the last icon has 10 px of its own */
   .top a { padding: 10px 4px; }
   .top .brand { font-size: 20px; line-height: 1.5; }
   .scene { display: block; }
@@ -111,6 +111,7 @@ summary::-webkit-details-marker { display: none; }
 /* Easier to read: one plain font from the device, more space, no capitals and no italics. See docs/DESIGN.md */
 [data-easy] body, [data-easy] body * { font-family: Verdana, "DejaVu Sans", sans-serif !important; font-style: normal !important; text-transform: none !important; letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; }
 /* A narrow header has no room for the link beside three buttons */
+@media (max-width: 480px) { .top a:not(.brand) { white-space: normal; } } /* fonts differ: rather two lines than a header that is too wide */
 @media (max-width: 380px) { [data-easy] .top .brand { font-size: 17px; } [data-easy] body select { letter-spacing: 0 !important; word-spacing: 0 !important; } .top { flex-wrap: wrap; } .top a:not(.brand) { order: 1; flex-basis: 100%; padding-left: 0; } }
 @media (max-width: 520px) { [data-easy] .top { flex-wrap: wrap; } [data-easy] .top a:not(.brand) { order: 1; flex-basis: 100%; padding-left: 0; } }
 </style>

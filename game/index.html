@@ -401,7 +401,7 @@ h1 small { white-space: nowrap; }
 @media (max-width: 860px) {
   html { scroll-padding-top: 100px; }
   .clock { grid-template-columns: 1fr auto; padding: 8px 14px; }
-  .top { gap: 0; padding-right: 14px; }
+  .top { gap: 0; padding-right: 4px; } /* the last icon has 10 px of its own */
   .top a { padding: 10px 4px; }
   .top .brand { font-size: 20px; line-height: 1.5; }
   .now { font-size: 1.15rem; }
@@ -445,6 +445,7 @@ h1 small { white-space: nowrap; }
 [data-easy] .meet { display: flex; flex-wrap: wrap; gap: 0 24px; }
 [data-easy] .meet a { margin: 0; }
 /* A narrow header has no room for the link beside three buttons */
+@media (max-width: 480px) { .top a:not(.brand) { white-space: normal; } } /* fonts differ: rather two lines than a header that is too wide */
 @media (max-width: 380px) { [data-easy] .top .brand { font-size: 17px; } [data-easy] body select { letter-spacing: 0 !important; word-spacing: 0 !important; } .top { flex-wrap: wrap; } .top a:not(.brand) { order: 1; flex-basis: 100%; padding-left: 0; } [data-screen=mysteries] #all { display: none; } }
 @media (max-width: 520px) { [data-easy] .top { flex-wrap: wrap; } [data-easy] .top a:not(.brand) { order: 1; flex-basis: 100%; padding-left: 0; } [data-easy] [data-screen=mysteries] #all { display: none; } }
 </style>

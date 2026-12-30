@@ -72,7 +72,8 @@ def problems_with(c, theme, plan=None):
 
 
 def verdict(c, theme, strayed=()):
-    """What the rules and the solver say about a draft that is ready to play. Changes nothing in it."""
+    """What the rules and the solver say about a draft that is ready to play. Changes nothing a player sees:
+    the solver only notes which fact each clue rests on."""
     failed = [*strayed, *failures(c)]
     if "countries" in theme:
         failed += continents.off_the_continent(c, theme)

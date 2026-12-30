@@ -26,13 +26,25 @@
           "role": "Museum guide",
           "hours": 3,
           "says": "They wanted a seat where the nation's government once sat, before it packed up for good.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tarawa"
+            ]
+          }
         },
         {
           "role": "Crane operator",
           "hours": 2,
           "says": "They asked for a harbour where small homegrown vessels do the everyday hauling. My crane and I felt unwanted.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "auckland"
+            ]
+          }
         }
       ],
       "flights": [
@@ -113,13 +125,25 @@
           "role": "Hotel receptionist",
           "hours": 3,
           "says": "They wanted a waterside town that once took its orders from Berlin, then went hunting for leftover sausage recipes.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "honiara"
+            ]
+          }
         },
         {
           "role": "Fish seller",
           "hours": 2,
           "says": "They wanted to dip their toes in fresh water heading for the salt, without ever leaving town.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "majuro"
+            ]
+          }
         }
       ],
       "flights": [
@@ -201,7 +225,14 @@
           "role": "Taxi driver",
           "hours": 3,
           "says": "They wanted the town where a local monarch personally handed the country its founding rulebook. They called that very attentive service.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "funafuti",
+              "palau"
+            ]
+          }
         },
         {
           "role": "Hotel receptionist",
@@ -280,13 +311,25 @@
           "role": "Gardener",
           "hours": 2,
           "says": "They sat on my wall revising London's road rules, and said the correct side would be the same over there. My tomatoes were not consulted.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "portvila"
+            ]
+          }
         },
         {
           "role": "Librarian",
           "hours": 3,
           "says": "They read a phrasebook aloud. Half the words had left Shakespeare long ago, emigrated and started a very cheerful family.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "suva"
+            ]
+          }
         },
         {
           "role": "Florist",

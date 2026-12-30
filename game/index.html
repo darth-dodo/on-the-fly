@@ -346,6 +346,22 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .recap, .onward { display: none; } /* only on a phone */
 #next:focus { outline: none; }
 
+/* The call to the bureau, between the clues and the routes */
+.board .call {
+  width: 100%; min-height: 60px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  text-align: left; background: transparent; color: var(--cream); border: 2px dashed var(--mustard);
+}
+.board .call:hover { background: #0b1326; }
+.call b { display: block; color: var(--mustard); font-family: var(--poster); }
+.call small { display: block; font-size: 1rem; line-height: 1.25; }
+.bureau { display: grid; grid-template-columns: 84px minmax(0, 1fr); margin-bottom: 14px; background: var(--card); color: var(--navy); border-left: 5px solid var(--mustard); }
+.bureau:focus { outline: none; }
+.bureau .picture { aspect-ratio: auto; height: 100%; margin: 0; background: #41807b; }
+.bureau > div:last-child { padding: 10px 12px; }
+.bureau h3 { font: 700 1rem var(--poster); }
+.board .bureau p { margin: 2px 0 0; }
+.board .guide .pointed { margin-block: 6px; color: var(--navy); background: var(--mustard); box-shadow: 0 0 0 4px var(--mustard); font-weight: 700; }
+
 /* Flynn's notes in a first chase. The shadow dims the rest except the clock, but everything can still be pressed. */
 .lit { position: relative; z-index: 1; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
 .witness.lit { background: var(--panel); }
@@ -456,6 +472,8 @@ h1 small { white-space: nowrap; }
   .nod-note { left: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); }
   [data-easy] .nod-note { grid-template-columns: minmax(0, 1fr); } /* the words need the room */
   [data-easy] .nod-note .picture { display: none; }
+  [data-easy] .bureau { grid-template-columns: minmax(0, 1fr); }
+  [data-easy] .bureau .picture { display: none; }
   .board .recap { display: block; margin-bottom: 14px; padding: 8px 12px 10px; background: var(--card); color: var(--navy); border-left: 5px solid var(--mustard); }
   .recap h3 { font: 700 1rem var(--poster); }
   .recap p { margin: 4px 0 0; font: 1rem/1.35 var(--type); }

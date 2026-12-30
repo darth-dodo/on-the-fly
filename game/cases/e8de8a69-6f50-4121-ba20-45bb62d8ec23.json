@@ -66,13 +66,25 @@
           "role": "Hall doorman",
           "hours": 2,
           "says": "They turned down my beer. Said that at the next stop they would get something better, in a smaller glass, with a year on the label.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "halifax"
+            ]
+          }
         },
         {
           "role": "Coffee seller",
           "hours": 3,
           "says": "They wanted a hat that stays on in a sea wind. I sell coffee, so I sold them coffee.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "mainz"
+            ]
+          }
         },
         {
           "role": "Concert usher",
@@ -142,13 +154,25 @@
           "role": "Ticket inspector",
           "hours": 3,
           "says": "They asked for a city where rails run down the middle of the street and a bell tells you to move. I said people here ignore the bell.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tromso"
+            ]
+          }
         },
         {
           "role": "Bakery clerk",
           "hours": 2,
           "says": "They bought two buns and a torch. Said that in December it is dark there before the children come home from school.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "melbourne"
+            ]
+          }
         },
         {
           "role": "Hotel porter",
@@ -214,13 +238,25 @@
           "role": "Ferry clerk",
           "hours": 3,
           "says": "They asked if one can walk home from there when the money runs out. I said yes, if one can hold one's breath.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "punta-arenas"
+            ]
+          }
         },
         {
           "role": "Harbour cafe owner",
           "hours": 2,
           "says": "They said that in the early days nobody went there by choice. You needed a judge.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "puerto-williams"
+            ]
+          }
         },
         {
           "role": "Opera fan",
@@ -294,13 +330,25 @@
           "role": "Hostel receptionist",
           "hours": 2,
           "says": "They wanted wax for a board and a bed where you can hear the waves. I had a bed where you can hear the plumbing.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cairo"
+            ]
+          }
         },
         {
           "role": "Museum volunteer",
           "hours": 3,
           "says": "They left me their umbrella. Said that the next city would only laugh at it.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "valparaiso"
+            ]
+          }
         },
         {
           "role": "Ferry worker",

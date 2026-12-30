@@ -18,13 +18,25 @@
           "role": "Bus driver",
           "hours": 3,
           "says": "They wanted to walk beside running water in the middle of town, but had no interest in boats.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "zacatecas"
+            ]
+          }
         },
         {
           "role": "Hotel receptionist",
           "hours": 2,
           "says": "They packed warm socks and asked for a place where the air is thin.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "neworleans"
+            ]
+          }
         },
         {
           "role": "Pharmacist",
@@ -93,13 +105,25 @@
           "role": "Cab driver",
           "hours": 3,
           "says": "They wanted a town where getting from one half to the other means taking a bridge. Romantic, or just bad for errands.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "guatemalacity"
+            ]
+          }
         },
         {
           "role": "Café owner",
           "hours": 2,
           "says": "They asked if a stroll there means puffing uphill in thinnish air. I said pack spare lungs.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "monterrey"
+            ]
+          }
         },
         {
           "role": "Newsagent",
@@ -168,7 +192,13 @@
           "role": "Ferry clerk",
           "hours": 3,
           "says": "They wanted a town where ships can nap, tucked safely away from the rough waves outside. Frankly, I envied the ships.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "puebla"
+            ]
+          }
         },
         {
           "role": "Bakery assistant",
@@ -243,13 +273,25 @@
           "role": "Ferry clerk",
           "hours": 3,
           "says": "They asked for a town where ships turn up fresh from crossing an ocean. I suggested they practise waving.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sanjose"
+            ]
+          }
         },
         {
           "role": "Museum guard",
           "hours": 2,
           "says": "They wanted ground well clear of the tides, somewhere to look down from. I said that town can oblige. My chair cannot.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "miami"
+            ]
+          }
         },
         {
           "role": "Hotel porter",

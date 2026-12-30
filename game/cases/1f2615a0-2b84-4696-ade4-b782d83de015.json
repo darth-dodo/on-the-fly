@@ -19,13 +19,25 @@
           "role": "Hotel porter",
           "hours": 3,
           "says": "They packed a sunhat and asked which hotel had a view of the waves.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "oaxaca"
+            ]
+          }
         },
         {
           "role": "Bookshop owner",
           "hours": 2,
           "says": "They wanted an old town that had never changed its address. Moving house, they said, is how one loses teaspoons.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "panamacity"
+            ]
+          }
         },
         {
           "role": "Bakery clerk",
@@ -106,13 +118,25 @@
           "role": "Travel agent",
           "hours": 3,
           "says": "They hoped to drive there. I explained, kindly, that there is sea on every side, and that this is why I have a job.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "belizecity"
+            ]
+          }
         },
         {
           "role": "Market stallholder",
           "hours": 2,
           "says": "They wanted a port whose founders had spoken the language of Shakespeare. I sell mangoes, so I just nodded.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "havana"
+            ]
+          }
         },
         {
           "role": "Hat seller",
@@ -197,13 +221,25 @@
           "role": "Tour boat driver",
           "hours": 3,
           "says": "They wanted a town with an international certificate for its tunes. I whistled one of mine. They were very polite about it.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sanjosecostarica"
+            ]
+          }
         },
         {
           "role": "Newspaper seller",
           "hours": 2,
           "says": "They wanted a nation that ran its own affairs before anyone owned a light bulb. Then they asked to borrow my torch.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kingstonjamaica"
+            ]
+          }
         },
         {
           "role": "Bus conductor",
@@ -292,13 +328,25 @@
           "role": "Taxi driver",
           "hours": 3,
           "says": "They wanted somewhere to row all afternoon and never meet a tide. The sea, they felt, fidgets.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "meridamexico"
+            ]
+          }
         },
         {
           "role": "Hotel receptionist",
           "hours": 2,
           "says": "They once posted a birthday card to this town, and it went to Europe. Same name on the envelope, wrong side of the ocean.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "managuanicaragua"
+            ]
+          }
         },
         {
           "role": "Pharmacist",

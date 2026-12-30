@@ -12,6 +12,7 @@
       hours: 0,
       status: "playing", // playing | won | wrongWarrant | timeout | gaveUp
       warrant: null,
+      call: null, // the one call to the bureau: { city, witness, hours }, both as numbers
       accused: null, // the witness named as the liar, like in `asked`
       asked: [], // "cityId:witnessIndex"
       tried: [], // "cityId:flightTo", decoys only
@@ -89,6 +90,28 @@
     };
   }
 
+  const CALL = 2; // hours, or steps of a chase inside one city: as long as the quickest witness
+
+  /** The witness whose clue the bureau can help with now, or -1. Only one the player has heard, and only if its fact rules out a route still open. */
+  function helpable(c, s) {
+    if (s.status !== "playing" || s.call) return -1;
+    return c.cities[s.city].witnesses.findIndex((w, index) => wasAsked(c, s, index) && w.points?.out.some((to) => !wasTried(c, s, to)));
+  }
+
+  function phone(c, s) {
+    const witness = helpable(c, s);
+    if (witness < 0) return s;
+    const next = spend(c, s, CALL);
+    return { ...next, call: { city: s.city, witness, hours: next.hours - s.hours } };
+  }
+
+  /** What the bureau said at this stop: the witness, and which fact to compare, counted as the board shows them. */
+  function tipHere(c, s) {
+    if (s.call?.city !== s.city) return null;
+    const { role, points } = c.cities[s.city].witnesses[s.call.witness];
+    return { role, line: factLines(c, s).indexOf(points.fact) };
+  }
+
   function fly(c, s, to) {
     const city = c.cities[s.city];
     const flight = city.flights.find((f) => f.to === to);
@@ -109,11 +132,16 @@
     return flight.to === c.cities[s.city + 1].id ? flight.hours : Math.ceil(flight.hours / 2);
   }
 
+  // The order of the facts at this stop, the same for all three routes.
+  function factLines(c, s) {
+    const first = [...c.cities[s.city].id].reduce((sum, letter) => sum + letter.charCodeAt(), s.city);
+    return [0, 1, 2].map((n) => (first + n) % 3);
+  }
+
   // The routes and facts as shown. In a case file the right route often comes first, and the fact without a clue last.
   function board(c, s) {
     const city = c.cities[s.city];
-    const first = [...city.id].reduce((sum, letter) => sum + letter.charCodeAt(), s.city);
-    const lines = [0, 1, 2].map((n) => (first + n) % 3); // the same for all three routes
+    const lines = factLines(c, s);
     return [...city.flights].sort((a, b) => a.name.localeCompare(b.name))
       .map((f) => ({ ...f, facts: f.facts && lines.flatMap((n) => f.facts[n] ?? []) }));
   }
@@ -236,8 +264,9 @@
     const wrong = total(s.tried, (city, to) => city.flights.find((f) => f.to === to));
     const right = c.cities.slice(0, s.city).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
     const asked = total(s.asked, (city, index) => city.witnesses[index]);
-    const questions = Math.min(asked, s.hours - wrong - right); // the deadline can end a question too
-    return { questions, wrong, right, cut: s.hours - wrong - right - questions };
+    const call = s.call?.hours ?? 0;
+    const questions = Math.min(asked, s.hours - wrong - right - call); // the deadline can end a question too
+    return { questions, call, wrong, right, cut: s.hours - wrong - right - call - questions };
   }
 
   /** The legs the player solved, with both clues about the place and why each other route was wrong. The rest stays a secret. */
@@ -263,7 +292,7 @@
   }
 
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached,
   };
 
   if (typeof document === "undefined") return;
@@ -392,7 +421,7 @@
     redraw = null;
     document.body.dataset.screen = name;
     live.textContent = "";
-    app.replaceChildren(...nodes);
+    app.replaceChildren(...nodes.filter(Boolean)); // a part that is left out would be written as "false"
     document.documentElement.style.scrollPaddingBottom = ""; // nod's note may have set it
     window.scrollTo(0, 0);
     const heading = app.querySelector("h1");
@@ -1135,17 +1164,47 @@
   function flightRow(flight) {
     const tried = wasTried(C, state, flight.to);
     const hours = oneWayHours(C, state, flight);
+    const line = tipHere(C, state)?.line;
     return el("li", {},
       el("button", { ...costPreview(hours), disabled: tried, onclick: () => onFly(flight) },
         el("b", {}, flight.name, flight.hint && el("small", {}, flight.hint)), // older cases have a hint or nothing
         tried ? el("span", { class: "cost" }, "Ruled out") : costLabel(hours)),
-      flight.facts && el("ul", { class: "guide", "aria-label": "About " + flight.name }, flight.facts.map((fact) => el("li", {}, fact))));
+      flight.facts && el("ul", { class: "guide", "aria-label": "About " + flight.name }, flight.facts.map((fact, n) => el("li", { class: n === line && "pointed" }, fact))));
   }
 
   const hasFacts = () => C.cities[state.city].flights.some((flight) => flight.facts); // the oldest cases have none to compare
   function howToGo() {
     return (hasFacts() ? "Match the clues to the facts, then tap a " + placeWord() + ". " : "Tap the " + placeWord() + " that fits the clues. ") +
       (C.words?.oneWay || "Times are one way. A wrong turn costs the flight back too.");
+  }
+
+  /** One call to Flynn in each chase, for a player who has a clue and does not see what it means. */
+  function bureau() {
+    const tip = tipHere(C, state);
+    if (tip) {
+      return el("div", { class: "bureau", id: "bureau", tabindex: "-1" },
+        picture("flynn-phone", ""),
+        el("div", {}, el("h3", {}, "Flynn, on the phone"), el("p", {}, tipText(tip))));
+    }
+    return helpable(C, state) >= 0 && el("button", { class: "call", ...costPreview(CALL), onclick: onPhone },
+      el("span", {}, el("b", {}, "Stuck? Phone the bureau"), el("small", {}, "Flynn points at one fact. One call per chase.")),
+      costLabel(CALL));
+  }
+
+  // "At least", because an easy leg can have two routes that do not fit.
+  const tipText = ({ role, line }) => "Start with the " + (/\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase()) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
+
+  function onPhone() {
+    state = phone(C, state);
+    if (state.status === "timeout") return endScreen();
+    const scroll = window.scrollY;
+    cityScreen(undefined, openNote);
+    window.scrollTo(0, scroll);
+    const answer = document.getElementById("bureau");
+    answer.focus({ preventScroll: true });
+    watchRoutes(); // the page has moved
+    uncover(answer);
+    setTimeout(() => { live.textContent = "Flynn says: " + tipText(tipHere(C, state)) + " It is " + clockText(C, state.hours) + ". " + buyerText(); }, 100);
   }
 
   /** From the clue to the routes, by the button at the bottom of a phone or by nod's note. */
@@ -1248,6 +1307,7 @@
               clues.length > 0 && el("div", { class: "recap" }, // only on a phone: elsewhere the witnesses are in view
                 el("h3", {}, "Your clues"),
                 clues.map((one) => el("p", {}, one.says))),
+              bureau(),
               el("ul", {}, board(C, state).map(flightRow)))),
         el("section", { class: "notebook" },
           el("div", { class: "warrant" },
@@ -1581,10 +1641,10 @@
           " witnesses who saw the thief. The others can tell you more.")]);
     }
     if (state.status === "timeout") {
-      const { questions, wrong, right, cut } = timeSpent(C, state);
+      const { questions, call, wrong, right, cut } = timeSpent(C, state);
       parts.push(
         el("p", {}, "This is where your time went:"),
-        el("ul", { class: "spent" }, [["Questions", questions], ["Wrong turns, there and back", wrong], ["The right way", right], ["The last trip, cut short", cut]]
+        el("ul", { class: "spent" }, [["Questions", questions], ["The call to the bureau", call], ["Wrong turns, there and back", wrong], ["The right way", right], ["The last trip, cut short", cut]]
           .filter(([, hours]) => hours).map(([what, hours]) => el("li", {}, what + " ", el("b", {}, hoursText(hours))))),
         el("p", {}, wrong
           ? "The right route fits both clues about the place. Hold each route's facts against both before you leave."

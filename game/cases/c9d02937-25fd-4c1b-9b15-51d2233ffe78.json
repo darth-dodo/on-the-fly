@@ -19,13 +19,25 @@
           "role": "Tuk-tuk driver",
           "hours": 2,
           "says": "They asked what a fishmonger does in a nation with no beach of its own. Sells river fish, I suppose. My seats agreed.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "puducherry"
+            ]
+          }
         },
         {
           "role": "Hotel clerk",
           "hours": 3,
           "says": "They wanted a crisp baguette for breakfast. People from Paris once came to govern the place, they said, and forgot to take the recipe home.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "thimphu"
+            ]
+          }
         },
         {
           "role": "Tea stall owner",
@@ -102,13 +114,25 @@
           "role": "Guesthouse owner",
           "hours": 2,
           "says": "They planned to sell soup to ministers. I said try the city where the government sits. They said that was the idea.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hochiminhcity"
+            ]
+          }
         },
         {
           "role": "Night market seller",
           "hours": 3,
           "says": "They practised reading a noodle list aloud. Same ABC as at home, they said, but with hats, hooks and dots all over it.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "phnompenh"
+            ]
+          }
         },
         {
           "role": "Boat driver",
@@ -181,13 +205,25 @@
           "role": "Breakfast cook",
           "hours": 2,
           "says": "They wanted to sleep on land with water all around it. I offered my kitchen floor. They wanted something bigger.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kualalumpur"
+            ]
+          }
         },
         {
           "role": "Coffee seller",
           "hours": 3,
           "says": "They rode my scooter on the left all morning, for practice. We lost the milk and two regulars.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "cebucity"
+            ]
+          }
         },
         {
           "role": "Shoe repairman",
@@ -260,13 +296,25 @@
           "role": "Trishaw driver",
           "hours": 2,
           "says": "They asked if a lunch box stays warm at nearly 300 kilometres an hour. I pedal, so I could not say.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hue"
+            ]
+          }
         },
         {
           "role": "Ticket seller",
           "hours": 3,
           "says": "They bowed and called me Your Majesty. Practice, they said, for a palace whose owners moved out long ago.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "fukuoka"
+            ]
+          }
         },
         {
           "role": "Cinema cashier",

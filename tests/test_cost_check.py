@@ -236,13 +236,14 @@ def test_empty_tables_and_nothing_at_all(tmp_path):
         assert "AI cost per playable story  not known" in text
 
 
-def test_a_failing_source_never_prints_its_error(tmp_path):
+@pytest.mark.parametrize(("options", "pages"), [([], 1), (["--no-page"], 0)])
+def test_a_failing_source_never_prints_its_error(tmp_path, options, pages):
     """A pretend fly that fails with a secret, and a browser that does nothing."""
     fly = tmp_path / "fly"
     fly.write_text(f"#!/bin/sh\necho {KEY} sk-or-secret\necho {KEY} sk-or-secret >&2\nexit 1\n")
     fly.chmod(0o755)
     done = subprocess.run(
-        [sys.executable, str(SKILL / "cost_check.py")],
+        [sys.executable, str(SKILL / "cost_check.py"), *options],
         capture_output=True,
         text=True,
         check=False,
@@ -253,9 +254,10 @@ def test_a_failing_source_never_prints_its_error(tmp_path):
         "Could not be read: the records (SystemExit), OpenRouter (CalledProcessError)"
         in done.stdout
     )
-    (page,) = tmp_path.glob("cost-check-*/cost-check.html")
+    made = [page.read_text() for page in tmp_path.glob("cost-check-*/cost-check.html")]
+    assert len(made) == pages
     for secret in SECRETS:
-        assert secret not in done.stdout + done.stderr + page.read_text()
+        assert secret not in done.stdout + done.stderr + "".join(made)
 
 
 @pytest.mark.parametrize("script", ["cost-check/on_sprite.py", "story-stats/stats.py"])

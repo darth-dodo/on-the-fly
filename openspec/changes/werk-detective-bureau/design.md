@@ -8,17 +8,19 @@ Poirot needs `fly sprites exec`, which can do anything on the live server. So no
 
 | Script | Does | Used by |
 |---|---|---|
-| `bureau/numbers.sh` | `records.py` on the Sprite, `cost-check` without its page, one run of `check_site.sh`, and the last result of `live.sh` | Poirot |
-| `bureau/live.sh` | Compares `main` with the live version, then runs `check_site.sh` | Marple |
-| `bureau/post.sh` | Sends the file `message.txt` from the bot's own folder to Slack | Maigret, Marple |
+| `bureau/morning.py` | `records.py` on the Sprite, `cost-check` without its page, one run of `check_site.sh`, and the last result of `deploys.py` | Poirot |
+| `bureau/deploys.py` | Compares `main` with the live version, then runs `check_site.sh` | Marple |
+| `bureau/post.py` | Sends the file `message.txt` from the bot's own folder to Slack | Maigret, Marple |
 
-`numbers.sh` keeps the totals of the last report in a small file outside the repo and prints the difference, because `records.py` only knows totals of all time. It leaves out the block "The last ten" and calls the briefs of a trial "old" and "new". So the bots never see part of a case id.
+`morning.py` keeps the totals of the last report in a small file outside the repo and prints the difference, because `records.py` only knows totals of all time. The state of a day is kept once, so a second run compares with the same report. It uses only three named parts of the output, because "The last ten", the timeline and the plays show the start of ids, places or titles, and it calls the briefs of a trial "old" and "new". So the bots never see part of a case id.
+
+They are Python, not shell, because that makes them easy to test, and the repo has it already.
 
 Werk has [rules for one exact command](https://github.com/n8n-io/werk/blob/main/packages/protocol/src/permissions.ts), and such a rule can also let it run outside Werk's sandbox, which `fly` may need. A command that merely starts the same way is not covered.
 
 Lost: the skills as they are, with a rule for `fly sprites exec *`. One wrong or manipulated answer could then change the live game.
 
-The scripts run from a clone that only the bureau uses. Otherwise a half-finished branch in the owner's working folder would change what the bots run. The rules name the scripts by their full path, because Werk compares only the text of a command: `sh bureau/post.sh` would allow any file of that name in any folder. The clone is not one of the bots' folders, so they cannot change it, and the owner updates it by hand. Lost: updating it by itself, because newly merged code would then run on the Mac and the Sprite with nobody looking.
+The scripts run from a clone that only the bureau uses. Otherwise a half-finished branch in the owner's working folder would change what the bots run. The rules name the scripts by their full path, because Werk compares only the text of a command: `python3 bureau/post.py` would allow any file of that name in any folder. The clone is not one of the bots' folders, so they cannot change it, and the owner updates it by hand. Lost: updating it by itself, because newly merged code would then run on the Mac and the Sprite with nobody looking.
 
 ## The rest of each bot is shut
 
@@ -45,7 +47,7 @@ Two locks, not one: the access itself can only read, and each connector is set t
 
 - **Only when there is something to explain.** Marple opens them after a failed check, Poirot when a number stands out. On a quiet day nobody does.
 - **A likely cause, called likely.** The message names the connector it comes from, or says that no cause was found.
-- **What they can see.** Sentry and Langfuse get no text of a case ([0019](../../../docs/adr/0019-errors-without-their-words.md), [0017](../../../docs/adr/0017-trace-without-text.md)). Cloudflare can show addresses of pages with the id of a private case, and addresses of visitors. `post.sh` refuses the ids, and the bots are told to give totals only.
+- **What they can see.** Sentry and Langfuse get no text of a case ([0019](../../../docs/adr/0019-errors-without-their-words.md), [0017](../../../docs/adr/0017-trace-without-text.md)). Cloudflare can show addresses of pages with the id of a private case, and addresses of visitors. `post.py` refuses the ids, and the bots are told to give totals only.
 - **Cloudflare may drop out.** Its server has a few tools for its whole API, so Werk may count reading as a change. Group 1 tests it. An exact rule for that tool is allowed only together with the token that can only read.
 - **Sentry is quiet until it is switched on** with the address of a project on the Sprite.
 
@@ -55,25 +57,25 @@ Lost: connectors that may also change things, such as closing an error or starti
 
 ## A webhook, not Werk's Slack connection
 
-`post.sh` sends to a Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/). A webhook belongs to one channel and cannot read anything. Its address is a secret. It is kept in the Mac's keychain, never in the repo, and the script never prints it.
+`post.py` sends to a Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/). A webhook belongs to one channel and cannot read anything. Its address is a secret. It is kept in the Mac's keychain, never in the repo, and the script never prints it.
 
 Lost: Werk's own Slack connection. It signs in as the owner, so a bot could read and write wherever the owner can. Slack also does not normally notify people about messages sent in their own name.
 
 ## What the script checks before it posts
 
-`post.sh` refuses a message that is longer than 1,500 characters, contains the id of a case or its first 8 characters, or contains a link to a page of a case. It cannot tell 8 such characters from other codes, so it refuses all of them, and commits are written with 7. The bots are also told to leave out titles, places and clues of private stories. No script can recognise a title, so that part depends on the bot, and the channel stays private.
+`post.py` refuses a message that is longer than 1,500 characters, has more than ten lines, contains the id of a case or its first 8 characters, or contains a link to a page that could be a case. A message that was sent is deleted, so none goes twice. It cannot tell 8 such characters from other codes, so it refuses all of them, and commits are written with 7. The bots are also told to leave out titles, places and clues of private stories. No script can recognise a title, so that part depends on the bot, and the channel stays private.
 
 Poirot does not use `failed-orders`, because its output quotes clues of private stories. `records.py` already names the kinds of problems and the results. For one failed order, the owner asks a normal thread.
 
 ## Marple looks at GitHub first
 
-Werk's [triggers](https://github.com/n8n-io/werk/blob/main/packages/protocol/src/host-api/triggers.ts) see commits on the Mac, not merges on GitHub. So Marple wakes every six hours, at 01:30, 07:30, 13:30 and 19:30, and `live.sh` asks GitHub for the newest commit on `main`:
+Werk's [triggers](https://github.com/n8n-io/werk/blob/main/packages/protocol/src/host-api/triggers.ts) see commits on the Mac, not merges on GitHub. So Marple wakes every six hours, at 01:30, 07:30, 13:30 and 19:30, and `deploys.py` asks GitHub for the newest commit on `main`:
 
 1. Same commit as the last good check: stop, without touching the site. The Sprite can keep sleeping.
 2. Younger than 45 minutes: stop, because the checks and the deploy may still run.
 3. Otherwise the live commit must be the same, and `check_site.sh` must pass for onthefly.cc.
 
-The last good commit and the last alert are kept in a small file outside the repo. The same problem is reported once, and once more when it is solved.
+The last good commit and the last alert are kept in a small file outside the repo. The same problem is reported once, and once more when it is solved. It counts as reported only when `post.py` has sent a message that names its commit, so an alert is not lost when Slack does not answer.
 
 Werk has no [rhythm of six hours](https://github.com/n8n-io/werk/blob/main/packages/protocol/src/host-api/schedule.ts), so Marple gets four daily routines. The one at 07:30 gives the briefing at 07:45 a fresh result.
 
@@ -93,7 +95,7 @@ Lost: Maigret asking the others and waiting ten minutes. A bot in Werk does not 
 
 One bot with three routines would be simpler and would do for this wave. The owner chose a bureau, and waves 2 and 3 add seven bots that report to Maigret, so the hand-over is tried now while a mistake costs only a bad message.
 
-If the hand-over is unreliable in group 1, Maigret runs `numbers.sh` itself, and Poirot follows with wave 2. The Slack message is the same.
+If the hand-over is unreliable in group 1, Maigret runs `morning.py` itself, and Poirot follows with wave 2. The Slack message is the same.
 
 Also lost: a plain timer on the Mac without AI. It could send the numbers, but not say which of them matters today.
 

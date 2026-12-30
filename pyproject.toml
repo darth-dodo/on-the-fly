@@ -52,7 +52,7 @@ ignore = [
 exclude = ["game/make_art.py", "scripts/bundle.py"]
 
 [tool.mypy]
-files = ["game", "scripts", "evals"]
+files = ["game", "scripts", "evals", "bureau"]
 python_version = "3.12"
 check_untyped_defs = true # the code has few type hints, so look inside every function anyway
 warn_redundant_casts = true
@@ -69,7 +69,7 @@ skips = ["B310"] # the addresses that are opened come from settings, never from 
 
 [tool.coverage.run]
 branch = true
-source = ["game", "scripts"]
+source = ["game", "scripts", "bureau"]
 
 [tool.coverage.report]
 fail_under = 88 # for everything together. The behaviour scenarios run the server on its own and do not count
@@ -78,4 +78,4 @@ skip_covered = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["game", "scripts", "evals"]
+pythonpath = ["game", "scripts", "evals", "bureau"]

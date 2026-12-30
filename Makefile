@@ -39,7 +39,7 @@ lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run shellcheck scripts/*.sh run-*.sh
-	uv run bandit -q -c pyproject.toml -r game scripts evals -ll
+	uv run bandit -q -c pyproject.toml -r game scripts evals bureau -ll
 	uv run mypy
 	uv run actionlint
 	uv run zizmor --offline --quiet .github/workflows

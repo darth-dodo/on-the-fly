@@ -1,6 +1,7 @@
 """Shows what On the Fly really costs. Reads only, never writes a case and asks no AI.
 
-python3 cost_check.py   prints the numbers and opens them as a page
+python3 cost_check.py             prints the numbers and opens them as a page
+python3 cost_check.py --no-page   only prints them, for a run with nobody there
 
 Totals only. An error is told by its kind: its text could hold a key, an address or the id of a private story.
 """
@@ -244,4 +245,5 @@ if __name__ == "__main__":
         sprite, source("OpenRouter", openrouter), source("Fly", lambda: server(now)), missing, now
     )
     print("\n".join(text(numbers)))
-    stats.show("cost-check", stats.page(numbers, HERE / "page.html"))
+    if "--no-page" not in sys.argv[1:]:
+        stats.show("cost-check", stats.page(numbers, HERE / "page.html"))

@@ -6,9 +6,10 @@ Starts on 30 December 2026. Groups 1, 3 and 4 need the owner's Mac. Group 2 can 
 
 - [ ] 1.1 Install Werk and connect the Claude plan. Check: a thread answers, and says which skills it sees with a temporary `.agents/skills` link
 - [ ] 1.2 A test bot runs `fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/records.py` through a script and one exact rule. Check: a routine does it with nobody there, and the same script with an argument asks first
-- [ ] 1.3 The same bot with the limits of "The rest of each bot is shut". Check: with nobody there it writes `message.txt`, and is refused a web page, a `curl`, `fly`, a second file, and a script of the same name in another folder
-- [ ] 1.4 A test bot hands a report to a second one by routine. Check: three of three tries start the second one, also when Werk was closed at that time
-- [ ] 1.5 Write the results into `design.md`. Check: if 1.2 or 1.3 fails, stop here and tell the owner. If 1.4 fails, take the way without the Bookkeeper
+- [ ] 1.3 The same bot with the limits of "The rest of each bot is shut". Check: with nobody there it writes `message.txt`, and is refused a web page in the browser, a `curl`, `fly`, a second file, and a script of the same name in another folder
+- [ ] 1.4 The four connectors, each with access that only reads. Check: with nobody there, each answers one question of the table in `design.md`, and refuses one harmless change. One that cannot is left out and noted
+- [ ] 1.5 A test bot hands a report to a second one by routine. Check: three of three tries start the second one, also when Werk was closed at that time
+- [ ] 1.6 Write the results into `design.md`. Check: if 1.2 or 1.3 fails, stop here and tell the owner. If 1.5 fails, take the way without Poirot
 
 ## 2. The files in the repo, one pull request
 
@@ -23,12 +24,12 @@ Starts on 30 December 2026. Groups 1, 3 and 4 need the owner's Mac. Group 2 can 
 ## 3. Set up the crew
 
 - [ ] 3.1 The private channel, the Slack app and the webhook address in the keychain. Check: `post.sh` sends a test message, and the phone shows it
-- [ ] 3.2 The clone for the crew, the three bots, their limits and exact rules, and the Chief as lead. Check: the owner ticks each line of `crew/README.md`
-- [ ] 3.3 A dry run. Check: a briefing by routine, one with the records switched off, one alert from a made-up old commit, and one refused message with an id
+- [ ] 3.2 The clone for the crew, the three bots, their limits, exact rules and connectors, and Maigret as lead. Check: the owner ticks each line of `crew/README.md`
+- [ ] 3.3 A dry run. Check: a briefing by routine, one with the records switched off, one alert with a likely cause from a made-up old commit, and one refused message with an id
 
 ## 4. Two weeks of use
 
 - [ ] 4.1 Note each day whether the briefing came, was right and was useful. Check: a short list in the issue, with totals only
-- [ ] 4.2 Compare the use of the Claude plan with a week before. Check: the number is in the issue, and Guard wakes less often if it is too much
+- [ ] 4.2 Compare the use of the Claude plan with a week before. Check: the number is in the issue, and the connectors are used less if it is too much
 - [ ] 4.3 The owner decides: keep, change or stop. Check: the decision is in the issue
 - [ ] 4.4 Archive this change with `openspec archive werk-morning-crew`. Check: `openspec validate --all --strict`

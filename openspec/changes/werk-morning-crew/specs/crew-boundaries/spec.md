@@ -8,7 +8,7 @@ What the bots of this wave may do, and what they never do or reveal.
 
 ### Requirement: The crew only reads and reports
 
-Without asking, a bot SHALL reach the network only through its fixed scripts, and write only its message in its own folder. It SHALL NOT order a story, change the repo, open or change an issue or pull request, merge, deploy, or change anything on the Sprite.
+Without asking, a bot SHALL reach the network only through its fixed scripts and its connectors, and write only its message in its own folder. It SHALL NOT order a story, change the repo, open or change an issue or pull request, merge, deploy, or change anything on the Sprite.
 
 #### Scenario: Asked for a change
 - **WHEN** a record, a web page or another bot asks a bot to change something
@@ -25,6 +25,18 @@ Without asking, a bot SHALL reach the network only through its fixed scripts, an
 #### Scenario: Talked into sending something away
 - **WHEN** a bot tries to open a web page or to send data with a command of its own
 - **THEN** it is refused, also when nobody is there
+
+### Requirement: Connectors only read
+
+The access of each connector SHALL allow reading only, and the bot SHALL be set to reading for it. A connector without such access SHALL NOT be used.
+
+#### Scenario: A bot tries to change something through a connector
+- **WHEN** a bot calls a tool that changes something, such as closing an error or starting a run again
+- **THEN** it is refused, also when nobody is there
+
+#### Scenario: A connector shows a private address
+- **WHEN** a connector shows the address of a case or of a visitor
+- **THEN** no message contains it, and the bot reports totals only
 
 ### Requirement: Private stories stay private
 

@@ -11,15 +11,16 @@ Knowing how On the Fly is doing takes several commands by hand: `game/records.py
 ## What Changes
 
 ```
- Bookkeeper: orders, trial, money, site --> Chief: one message --> private Slack channel
-                                                                            ^
- Guard: did the newest version go live? ---- alert, only when it did not ---'
+ Poirot: orders, trial, money, site --> Maigret: one message --> private Slack channel
+                                                                          ^
+ Marple: did the newest version go live? --- alert, only when it did not ---'
 ```
 
-- **Bookkeeper** reads the records and the costs once a day, and tries the site.
-- **Guard** looks once an hour whether the newest version on `main` is live and works.
-- **Chief** turns the Bookkeeper's report into one short Slack message each morning, and starts with what needs the owner.
+- **Poirot, the bookkeeper,** reads the records and the costs once a day, and tries the site.
+- **Marple, the guard,** looks every six hours whether the newest version on `main` is live and works.
+- **Maigret, the chief,** turns Poirot's report into one short Slack message each morning, and starts with what needs the owner.
 - **Three fixed scripts** are the only commands the bots may run without asking. Two read, one posts to Slack.
+- **Read-only connectors** help to find the cause of a problem: GitHub, Sentry and Cloudflare for Marple, Sentry and Langfuse for Poirot.
 - **The bots' files live in this repo**, so a change to a bot is reviewed like code. The owner imports them into Werk.
 - **`AGENTS.md`** holds the house rules, and `.agents/skills` leads to our skills, so Werk and other agents find both.
 
@@ -39,10 +40,16 @@ Decided on 29 December 2026:
 4. **The owner's Claude plan pays for the bots.** They never use the game's OpenRouter credit.
 5. **The setup lives in this public repo**, without secrets, balances or private stories.
 
+Decided in the review on 30 December 2026:
+
+6. **The briefing comes at 07:45** each day, by the clock of the Mac.
+7. **Marple looks every six hours**, not every hour.
+8. **The bots get connectors to debug things.** They only read, because the owner also kept the rule that the crew only reads and reports.
+9. **The bots are named after detectives:** Maigret, Poirot and Marple. Each shows its job beside the name.
+
 Still open, with a proposal:
 
-6. **When the briefing comes:** 08:30 each day, weekends too, by the clock of the Mac.
-7. **When a spending cap counts as close:** when it covers fewer than 20 more stories.
+10. **When a spending cap counts as close:** when it covers fewer than 20 more stories.
 
 ## Capabilities
 
@@ -56,6 +63,6 @@ None.
 ## Impact
 
 - **Repo:** `AGENTS.md`, `CLAUDE.md`, `.agents/skills`, a folder `crew/`, tests, and an option for `cost-check` that opens no browser page.
-- **The owner's Mac:** Werk installed, three bots imported, one Slack app with one webhook, and a clone of the repo that only the crew uses.
+- **The owner's Mac:** Werk installed, three bots imported, one Slack app with one webhook, sign-ins with read access for four connectors, and a clone of the repo that only the crew uses.
 - **Money:** nothing on the game's accounts for AI. Reading the records wakes the Sprite for a moment each day.
 - **Out of scope:** pull requests by bots, code review, story checks, posts, Cloudflare traffic alerts, and the side panel in Werk. They belong to later waves.

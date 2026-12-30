@@ -1,0 +1,428 @@
+{
+  "title": "The Sealed Tamarind Broth",
+  "quip": "I read one soup recipe and deduced the whole kitchen. Even the ladle.",
+  "stolen": "The Sealed Tamarind Broth Recipe of Tuk Lane",
+  "briefing": "A handwritten broth recipe, sealed in wax, has gone missing from a Kandy kitchen. The thief has left a trail of small meals behind, and you are the only one still following it. Ask the right questions at every stop, and do not trust a tidy story.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "lourdes",
+  "cities": [
+    {
+      "id": "kandy",
+      "name": "Kandy",
+      "country": "Sri Lanka",
+      "arrival": "Kandy is a hill city, the old capital of the Sinhalese kings.",
+      "scene": "The Temple of the Tooth beside the still lake, with hills rising behind it.",
+      "witnesses": [
+        {
+          "role": "Tuk-tuk driver",
+          "hours": 2,
+          "says": "They asked what a fishmonger does in a nation with no beach of its own. Sells river fish, I suppose. My seats agreed.",
+          "kind": "place"
+        },
+        {
+          "role": "Hotel clerk",
+          "hours": 3,
+          "says": "They wanted a crisp baguette for breakfast. People from Paris once came to govern the place, they said, and forgot to take the recipe home.",
+          "kind": "place"
+        },
+        {
+          "role": "Tea stall owner",
+          "hours": 4,
+          "says": "Had red hair, tipped in small coins, and asked the way twice.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "luangprabang",
+          "name": "Luang Prabang",
+          "country": "Laos",
+          "hours": 9,
+          "facts": [
+            "Its country is landlocked",
+            "Under French rule until 1953",
+            "Home to fewer than 100,000 people"
+          ]
+        },
+        {
+          "to": "thimphu",
+          "name": "Thimphu",
+          "country": "Bhutan",
+          "hours": 14,
+          "facts": [
+            "Its country is landlocked",
+            "Never under foreign rule",
+            "Home to more than 100,000 people"
+          ],
+          "wrongLine": "No beach for miles, so the fishmonger fits. But nobody from Paris ever governed Thimphu, and breakfast here is red rice."
+        },
+        {
+          "to": "puducherry",
+          "name": "Puducherry",
+          "country": "India",
+          "hours": 16,
+          "facts": [
+            "On the Bay of Bengal",
+            "Under French rule until 1954",
+            "Home to more than 100,000 people"
+          ],
+          "wrongLine": "The baguettes are excellent, and Paris did govern here. But the sea is at the end of the street, and so is the fishmonger."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Laos is the only landlocked country in Southeast Asia.",
+          "url": "https://en.wikipedia.org/wiki/Laos"
+        },
+        {
+          "fact": "Laos was a French protectorate from 1893 and became independent in 1953.",
+          "url": "https://en.wikipedia.org/wiki/Laos"
+        },
+        {
+          "fact": "Bhutan is landlocked too, but it was never colonised.",
+          "url": "https://en.wikipedia.org/wiki/Bhutan"
+        },
+        {
+          "fact": "Puducherry, on the coast of India, was French until 1954.",
+          "url": "https://en.wikipedia.org/wiki/Puducherry"
+        }
+      ]
+    },
+    {
+      "id": "luangprabang",
+      "name": "Luang Prabang",
+      "country": "Laos",
+      "arrival": "Luang Prabang is a Laos town of temples and old colonial villas.",
+      "scene": "Monks walking a temple-lined street at dawn, with Phou Si hill rising above the town.",
+      "witnesses": [
+        {
+          "role": "Guesthouse owner",
+          "hours": 2,
+          "says": "They planned to sell soup to ministers. I said try the city where the government sits. They said that was the idea.",
+          "kind": "place"
+        },
+        {
+          "role": "Night market seller",
+          "hours": 3,
+          "says": "They practised reading a noodle list aloud. Same ABC as at home, they said, but with hats, hooks and dots all over it.",
+          "kind": "place"
+        },
+        {
+          "role": "Boat driver",
+          "hours": 4,
+          "says": "Ate popcorn on the boat all morning, then asked for another bag.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "hanoi",
+          "name": "Hanoi",
+          "country": "Vietnam",
+          "hours": 6,
+          "facts": [
+            "The capital of its country",
+            "Its language uses Latin letters with many accents",
+            "Winters can be chilly"
+          ]
+        },
+        {
+          "to": "phnompenh",
+          "name": "Phnom Penh",
+          "country": "Cambodia",
+          "hours": 16,
+          "facts": [
+            "The capital of its country",
+            "Its language has a script of its own",
+            "Hot all year"
+          ],
+          "wrongLine": "There are ministers here, and they like soup. But the noodle list is in Khmer script, and your ABC is no help at all."
+        },
+        {
+          "to": "hochiminhcity",
+          "name": "Ho Chi Minh City",
+          "country": "Vietnam",
+          "hours": 10,
+          "facts": [
+            "The largest city of its country, not the capital",
+            "Its language uses Latin letters with many accents",
+            "Hot all year"
+          ],
+          "wrongLine": "Hats, hooks and dots on every noodle list, so that fits. But the ministers sit far away in the north, and your soup is getting cold."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Hanoi is the capital of Vietnam.",
+          "url": "https://en.wikipedia.org/wiki/Hanoi"
+        },
+        {
+          "fact": "Vietnamese is written in Latin letters, with extra marks for its vowels and tones.",
+          "url": "https://en.wikipedia.org/wiki/Vietnamese_alphabet"
+        },
+        {
+          "fact": "Khmer, the language of Cambodia, has a script of its own.",
+          "url": "https://en.wikipedia.org/wiki/Khmer_script"
+        }
+      ]
+    },
+    {
+      "id": "hanoi",
+      "name": "Hanoi",
+      "country": "Vietnam",
+      "arrival": "Hanoi is Vietnam's capital, with a lake at its heart.",
+      "scene": "Hoan Kiem Lake with the narrow streets of the old quarter behind it.",
+      "witnesses": [
+        {
+          "role": "Breakfast cook",
+          "hours": 2,
+          "says": "They wanted to sleep on land with water all around it. I offered my kitchen floor. They wanted something bigger.",
+          "kind": "place"
+        },
+        {
+          "role": "Coffee seller",
+          "hours": 3,
+          "says": "They rode my scooter on the left all morning, for practice. We lost the milk and two regulars.",
+          "kind": "place"
+        },
+        {
+          "role": "Shoe repairman",
+          "hours": 4,
+          "says": "Wore a bow tie to every noodle stall, which was a mistake, they said.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "penang",
+          "name": "Penang",
+          "country": "Malaysia",
+          "hours": 6,
+          "facts": [
+            "Its old town is on an island",
+            "Traffic keeps to the same side as in Britain",
+            "Its old town is a World Heritage Site"
+          ]
+        },
+        {
+          "to": "cebucity",
+          "name": "Cebu City",
+          "country": "Philippines",
+          "hours": 16,
+          "facts": [
+            "On a long, narrow island",
+            "Traffic keeps to the same side as in America",
+            "No World Heritage Site in the city"
+          ],
+          "wrongLine": "Water all around, so you would sleep well here. But everybody drives on the right, and your practice nearly ends in a fruit stall."
+        },
+        {
+          "to": "kualalumpur",
+          "name": "Kuala Lumpur",
+          "country": "Malaysia",
+          "hours": 18,
+          "facts": [
+            "On the mainland, where two rivers meet",
+            "Traffic keeps to the same side as in Britain",
+            "No World Heritage Site in the city"
+          ],
+          "wrongLine": "Everybody keeps left here, so the scooter fits. But this is the mainland, and the only water all around you is the rain."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "George Town, the capital of Penang, is on Penang Island.",
+          "url": "https://en.wikipedia.org/wiki/George_Town,_Penang"
+        },
+        {
+          "fact": "People drive on the left in Malaysia, and on the right in Vietnam and the Philippines.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Kuala Lumpur grew up where the rivers Gombak and Klang meet.",
+          "url": "https://en.wikipedia.org/wiki/Kuala_Lumpur"
+        }
+      ]
+    },
+    {
+      "id": "penang",
+      "name": "Penang",
+      "country": "Malaysia",
+      "arrival": "Penang is an island state known for its busy street food scene.",
+      "scene": "Colonial shophouses lining a street in George Town, on Penang Island.",
+      "witnesses": [
+        {
+          "role": "Trishaw driver",
+          "hours": 2,
+          "says": "They asked if a lunch box stays warm at nearly 300 kilometres an hour. I pedal, so I could not say.",
+          "kind": "place"
+        },
+        {
+          "role": "Ticket seller",
+          "hours": 3,
+          "says": "They bowed and called me Your Majesty. Practice, they said, for a palace whose owners moved out long ago.",
+          "kind": "place"
+        },
+        {
+          "role": "Cinema cashier",
+          "hours": 4,
+          "says": "Still eating popcorn from the cinema bag, and asked about the next train.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "kyoto",
+          "name": "Kyoto",
+          "country": "Japan",
+          "hours": 9,
+          "facts": [
+            "High-speed trains stop here",
+            "Emperors lived here until 1869",
+            "Mountains on three sides, and no beach"
+          ]
+        },
+        {
+          "to": "hue",
+          "name": "Hue",
+          "country": "Vietnam",
+          "hours": 14,
+          "facts": [
+            "Only slow trains stop here",
+            "Emperors lived here until 1945",
+            "Beaches are a short ride away"
+          ],
+          "wrongLine": "The palace is here, and its emperors are long gone, so the bow fits. But the train is in no hurry, and your lunch went cold two stations ago."
+        },
+        {
+          "to": "fukuoka",
+          "name": "Fukuoka",
+          "country": "Japan",
+          "hours": 16,
+          "facts": [
+            "High-speed trains stop here",
+            "Grew rich as a port for merchants",
+            "Beaches are a short ride away"
+          ],
+          "wrongLine": "Your lunch box arrives warm, at nearly 300 kilometres an hour. But this was a city of merchants, and there is no throne to bow to."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The imperial court moved from Kyoto to Tokyo in 1869.",
+          "url": "https://en.wikipedia.org/wiki/Kyoto"
+        },
+        {
+          "fact": "Kyoto is a stop on the Tokaido Shinkansen, whose trains run at up to 285 kilometres an hour.",
+          "url": "https://en.wikipedia.org/wiki/Tokaido_Shinkansen"
+        },
+        {
+          "fact": "Hue was the capital of Vietnam's last emperors, until 1945.",
+          "url": "https://en.wikipedia.org/wiki/Hu%E1%BA%BF"
+        }
+      ]
+    },
+    {
+      "id": "kyoto",
+      "name": "Kyoto",
+      "country": "Japan",
+      "arrival": "Kyoto is an old imperial city full of temples and wooden townhouses.",
+      "scene": "Kinkaku-ji, the golden pavilion, reflected in its pond among pine trees.",
+      "witnesses": [
+        {
+          "role": "Hostel receptionist",
+          "hours": 2,
+          "says": "They asked which bench gives the best view of the pond, then sat down nearby.",
+          "kind": "place"
+        },
+        {
+          "role": "Tea shop owner",
+          "hours": 3,
+          "says": "They asked where the good tea is, and I pointed at the nearest bench.",
+          "kind": "place"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 4,
+          "says": "Had red hair and a small suitcase. Asked if the last train had gone.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Kinkaku-ji, the Temple of the Golden Pavilion, is a Zen Buddhist temple in Kyoto.",
+          "url": "https://en.wikipedia.org/wiki/Kinkaku-ji"
+        }
+      ]
+    }
+  ],
+  "win": "You reached Kyoto and found the recipe, still sealed in wax, in a bag under a bench.",
+  "lose": "The trail went cold, and the recipe was lost to the rest of the world.",
+  "wrongWarrant": "The warrant named the wrong cook, and the bureau is not pleased.",
+  "note": null,
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    }
+  ],
+  "id": "c9d02937-25fd-4c1b-9b15-51d2233ffe78",
+  "made": 1798472662773,
+  "order": {
+    "place": "asia",
+    "loot": "recipe",
+    "subject": "food",
+    "mood": "dry",
+    "who": "public"
+  }
+}

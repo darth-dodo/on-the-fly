@@ -142,15 +142,15 @@
           "wrongLine": "Hands are shaken for cameras here every day, so that fits. But Vienna says Guten Tag, and your bonjour is wasted."
         },
         {
-          "to": "lausanne",
-          "name": "Lausanne",
+          "to": "rennes",
+          "name": "Rennes",
           "hours": 12,
           "facts": [
             "French is the everyday language",
-            "Steep streets climb from the lake to a cathedral",
-            "A metro line crosses the city"
+            "Half-timbered houses fill its old centre",
+            "A metro crosses the city"
           ],
-          "wrongLine": "Your bonjour works in Lausanne. But people here climb steep streets for a living, and nobody shakes hands over a small flag."
+          "wrongLine": "Your bonjour works in Rennes. But the cameras here are for the half-timbered houses, and nobody shakes hands over a small flag."
         }
       ],
       "learned": [
@@ -167,8 +167,8 @@
           "url": "https://en.wikipedia.org/wiki/United_Nations_Office_at_Vienna"
         },
         {
-          "fact": "Lausanne is the capital of the French-speaking canton of Vaud.",
-          "url": "https://en.wikipedia.org/wiki/Lausanne"
+          "fact": "Rennes is the capital of Brittany, in the west of France, and has a metro of its own.",
+          "url": "https://en.wikipedia.org/wiki/Rennes"
         }
       ]
     },

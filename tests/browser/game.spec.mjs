@@ -608,6 +608,72 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
   });
 }
 
+const guideOf = (page) => page.locator(".guide");
+
+test("after a wrong arrest the guide shows which clue did not fit, and never the thief", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const guilty = suspects.find((one) => one.id === thief);
+  const clue = cities[0].witnesses.find((w) => w.kind === "person");
+  const other = suspects.find((one) => one[clue.trait] !== guilty[clue.trait]);
+  for (const asks of [true, false]) {
+    await page.getByRole("button", { name: "Take the case" }).click();
+    if (asks) await page.locator(".witness button", { hasText: clue.role }).click();
+    for (const { name } of cities.slice(1)) await page.locator(".board li button", { hasText: name }).click();
+    await page.getByRole("button", { name: "Make the arrest" }).click();
+    await page.getByRole("radio", { name: other.name }).check();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Arrest " + other.name }).click();
+    await expect(guideOf(page).locator(".misfits li")).toHaveCount(asks ? 1 : 0);
+    await expect(guideOf(page)).toContainText(asks ? clue.says : "You asked 0 of the 5 witnesses who saw the thief.");
+    await expect(guideOf(page)).not.toContainText(guilty.name);
+    await page.getByRole("button", { name: "Play again" }).click();
+  }
+});
+
+test("out of time, the guide shows where the time went and explains only the solved legs", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const { cities, wrong, right } = await page.evaluate((title) => {
+    const one = globalThis.CASES.find((other) => other.title === title);
+    const [first] = one.cities;
+    const away = first.flights.find((flight) => flight.wrongLine);
+    const on = first.flights.find((flight) => !flight.wrongLine);
+    one.hoursAllowed = away.hours + on.hours + 1; // over on the way to the third stop
+    return { cities: one.cities, wrong: away, right: on };
+  }, TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.locator(".board li button", { hasText: wrong.name }).click();
+  await page.getByRole("button", { name: "Pick up the trail" }).click();
+  for (const { name } of cities.slice(1, 3)) await page.locator(".board li button", { hasText: name }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeVisible();
+  await expect(guideOf(page).locator(".spent li")).toHaveText([`Wrong turns, there and back ${wrong.hours} hours`, `The right way ${right.hours} hours`, "The last trip, cut short 1 hour"]);
+  await expect(guideOf(page).getByText(wrong.wrongLine)).toBeHidden();
+  await page.locator("summary", { hasText: "How the clues worked" }).press("Enter");
+  await expect(guideOf(page).getByText(wrong.wrongLine)).toBeVisible();
+  await expect(guideOf(page).locator("h3")).toHaveText([`${cities[0].name} to ${cities[1].name}`]);
+  for (const { name } of cities.slice(2)) await expect(guideOf(page)).not.toContainText(name);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("after a win, or when nothing was solved, there is no guide", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await arrest(page, TITLE);
+  await expect(guideOf(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.getByRole("button", { name: "Give up the chase" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Give up the chase" }).press("Enter"); // a quick second click counts as a double tap
+  await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
+  await expect(guideOf(page)).toHaveCount(0);
+});
+
 test("after an ending the postcards of all stops can be downloaded", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");

@@ -345,8 +345,8 @@ body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-s
 .recap, .onward { display: none; } /* only on a phone */
 #next:focus { outline: none; }
 
-/* nod's notes in a first chase. The shadow dims the rest, but everything can still be pressed. */
-.lit { position: relative; z-index: 4; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
+/* nod's notes in a first chase. The shadow dims the rest except the clock, but everything can still be pressed. */
+.lit { position: relative; z-index: 1; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
 .witness.lit { background: var(--panel); }
 .nod-note {
   position: fixed; z-index: 5; left: 24px; bottom: 24px; width: min(460px, calc(100% - 24px)); max-height: 60vh; overflow: auto;

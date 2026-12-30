@@ -2045,6 +2045,8 @@ test("the tour can be skipped by keyboard, never blocks the game, and leaves out
   await page.getByRole("button", { name: "Give up the chase" }).click(); // the last thing on the page is not hidden behind the note
   await page.getByRole("button", { name: "Keep chasing" }).click();
   await expect(nodSays(page)).toBeVisible();
+  await page.locator(".lit").evaluate((lit) => globalThis.scrollBy(0, lit.getBoundingClientRect().top - 40));
+  expect(await page.evaluate(() => globalThis.document.elementFromPoint(195, 60).closest(".clock") !== null), "the clock stays on top").toBe(true);
   await nodSays(page).getByRole("button", { name: "Skip the tour" }).press("Enter");
   await expect(page.locator(".asked")).toBeFocused();
   await expect(page.locator(".lit")).toHaveCount(0);

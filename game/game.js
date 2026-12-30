@@ -463,6 +463,7 @@
     "I was asleep for most of VERSION.",
     "Please stop tapping. I bruise easily."
   ];
+  const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
       "version": "0.10.0", "name": "The Rogues' Gallery",
@@ -676,20 +677,53 @@
         el("a", { href: addressOf(one.id) }, picture("thief-" + one.id, ""), el("h2", {}, one.name)))))));
   }
 
+  const traitsOf = (one) => el("dl", {}, Object.entries({ Hair: one.hair, Hobby: one.hobby, Food: one.food, Accessory: one.accessory, Home: PLACES[one.home] || "Anywhere in the world" })
+    .map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)]));
+  const portraitOf = (one) => picture("thief-" + one.id, "A portrait with " + one.hair + " hair and " + one.accessory, "portrait");
+  const facesOf = (one) => picture("faces-" + one.id, one.name + " three times: smiling, surprised and annoyed", "faces");
+
+  /** The portrait on the page of a suspect. Each tap asks once more, and the face changes with the answer. */
+  function questioned(one) {
+    const answers = ["Question " + one.name.split(" ")[0], "\u201cMe?\u201d", "\u201c" + ANSWERS[people.indexOf(one) % ANSWERS.length] + "\u201d"];
+    const says = el("span", {}, answers[0]);
+    const other = picture("faces-" + one.id, "", "other"); // lies over the portrait, which stays until this one has loaded
+    other.hidden = true;
+    let face = 0;
+    return el("button", { type: "button", class: "questioned", onclick: () => {
+      face = (face + 1) % FACES.length;
+      other.hidden = !face;
+      other.style.setProperty("--face", face);
+      says.textContent = answers[face];
+      live.textContent = one.name + ", " + FACES[face] + (face ? ": " + answers[face] : "");
+    } }, portraitOf(one), other, says);
+  }
+
+  /** Who the arrested is, over the result, so that nobody loses the result by looking. Like the pages, it says nothing about the case. */
+  function openPerson(from, one) {
+    const known = people.find(({ id }) => id === one.id); // an old case can have somebody else
+    files.setAttribute("aria-label", "About " + one.name);
+    files.replaceChildren(el("form", { method: "dialog", class: "question about" },
+      el("div", { class: "files-head" }, el("h2", {}, one.name), el("button", { class: "primary" }, "Close")),
+      served && known ? facesOf(one) : portraitOf(one),
+      el("p", {}, one.blurb),
+      traitsOf({ home: known?.home, ...one })));
+    files.onclose = () => from.focus({ preventScroll: true }); // Safari does not do it after a click
+    files.showModal();
+  }
+
   function suspectScreen(one) {
     document.title = one.name + " | On the Fly";
     const cases = publicCases().filter((c) => c.suspects.some((p) => p.id === one.id)).sort((a, b) => a.title.localeCompare(b.title));
     best = { ...best, ...saved() };
-    const traits = { Hair: one.hair, Hobby: one.hobby, Food: one.food, Accessory: one.accessory, Home: PLACES[one.home] || "Anywhere in the world" };
     show("suspects", el("main", { class: "page" },
       el("div", { class: "person" },
-        picture("thief-" + one.id, "A portrait with " + one.hair + " hair and " + one.accessory, "portrait"),
+        served ? questioned(one) : portraitOf(one),
         el("div", {},
           el("h1", {}, one.name),
           el("p", {}, one.blurb),
-          el("dl", {}, Object.entries(traits).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
+          traitsOf(one))),
       // The offline file leaves the faces out
-      served && picture("faces-" + one.id, one.name + " three times: smiling, surprised and annoyed", "faces"),
+      served && facesOf(one),
       el("h2", {}, "A suspect in"),
       cases.length > 0 && el("ul", { class: "tiles" }, cases.map((c) => tileOf(c, "h3"))),
       served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
@@ -1397,7 +1431,8 @@
     show("end",
       el("main", { class: "page ending" },
         el("div", { class: "verdict" },
-          person && picture("thief-" + person.id, "Portrait of " + person.name, "portrait"),
+          person && el("button", { class: "arrested portrait", "aria-haspopup": "dialog", onclick: (event) => openPerson(event.currentTarget, person) },
+            picture("thief-" + person.id, "Portrait of " + person.name), el("span", {}, "About " + person.name.split(" ")[0])),
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),

@@ -595,7 +595,7 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
     await expect(page.getByRole("button", { name: "Next case" })).toBeInViewport({ ratio: 1 });
     if (right && !hours) await expect(page.locator(".rank")).toBeInViewport({ ratio: 1 });
 
-    await expect(page.getByRole("img", { name: /^nod, a mustard yellow robot/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /^nod, a mustard yellow android/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /postcard with nod's line/ })).toBeVisible();
     const facts = page.getByRole("heading", { name: "What the clues were built on" });
     await expect(facts).toBeHidden();

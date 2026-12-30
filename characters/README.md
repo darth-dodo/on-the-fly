@@ -17,10 +17,6 @@ python3 characters/draw.py chase.png "Omkar runs past nod in a station hall" nod
 
 One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Every checkout counts for itself, so draw in one place, and one picture at a time. Look at the result next to the sheet before you use it.
 
-**Example:** the picture below was drawn from nod's sheet.
-
-<img src="example-nod.jpg" width="480" alt="nod waves goodbye on a railway platform at sunset">
-
 ## Rules
 
 - Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green.
@@ -32,9 +28,12 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 
 <img src="nod.jpg" width="640" alt="nod from the front, the side and the back, and in six poses">
 
-- **Who:** the robot detective writer. Always "nod", in small letters, and "it".
-- **Looks:** a round mustard head, two navy oval eyes, thin eyebrows, a dark navy neck, a round belly and short legs. No ears, nose, hair or clothes.
-- **Poses:** typing, thinking, reading, celebrating, tired, waving.
+- **Who:** the android detective writer. Always "nod", in small letters, and "it".
+- **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Dark hair combed back, with one loose strand.
+- **Always wears:** a pale trench coat with the collar up, a navy shirt, a thin brick red tie, navy trousers and brick red shoes.
+- **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
+- **Poses:** typing, thinking, reading, on the phone, tired, waving.
+- **The drawing:** `nod.svg` is the original, and `nod.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.
 
 ## The suspects
 

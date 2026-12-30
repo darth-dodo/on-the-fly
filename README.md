@@ -46,7 +46,7 @@ Or [have nod write yours](https://onthefly.cc/story): say who is playing and sen
 
 <table>
   <tr>
-    <td width="33%"><img src="game/assets/how-write.jpg" alt="A small robot types at a desk at night"></td>
+    <td width="33%"><img src="game/assets/how-write.jpg" alt="An android in a trench coat types at a desk at night"></td>
     <td width="33%"><img src="game/assets/how-test.jpg" alt="Another robot follows footprints with a lantern"></td>
     <td width="33%"><img src="game/assets/how-solve.jpg" alt="Five dark figures behind glass, and a red bag on the floor"></td>
   </tr>

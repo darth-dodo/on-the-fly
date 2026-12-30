@@ -10,7 +10,7 @@ from PIL import Image
 
 FOLDER = Path(__file__).parent
 SIZE = 400  # of one face
-POSES = {"wave": 1624, "read": 718, "think": 436}  # where each begins on nod's sheet, from the left
+POSES = {"wave": 1639, "read": 670, "think": 347}  # where each begins on nod's sheet, from the left
 
 
 def runs(filled, gap):
@@ -41,7 +41,7 @@ def strip(sheet):
 if __name__ == "__main__":
     nod = Image.open(FOLDER / "nod.jpg").convert("RGB")
     for pose, left in POSES.items():
-        nod.crop((left, 800, left + 288, 1250)).save(
+        nod.crop((left, 806, left + 288, 1256)).save(
             FOLDER.parent / f"game/assets/nod-{pose}.jpg", quality=82
         )
     for path in sorted(FOLDER.glob("*.jpg")):

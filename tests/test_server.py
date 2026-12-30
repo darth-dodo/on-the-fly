@@ -3396,9 +3396,8 @@ def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(ca
 
 def test_the_page_offers_exactly_what_the_server_accepts():
     page = Path(settings.HERE, "story.html").read_text()
-    hidden = Path(
-        settings.HERE, "story.js"
-    ).read_text()  # adds the mood that the page keeps quiet about
+    # The script adds the mood that the page keeps quiet about.
+    hidden = Path(settings.HERE, "story.js").read_text()
     assert "space" not in re.findall(r'name="mood" value="([^"]+)"', page)
     for name, accepted in menu.CHOICES.items():
         choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu

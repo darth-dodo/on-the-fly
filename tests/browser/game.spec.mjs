@@ -1980,6 +1980,50 @@ test("on a phone, one clue is enough to be led to the routes, where the clue sta
   await expect(page.locator(".recap")).toBeHidden();
 });
 
+for (const [width, scheme, easy] of [[390, "light"], [320, "dark", "on"], [1280, "dark"]]) {
+  test(`one call to the bureau marks the fact to compare, ${width} px, ${scheme}`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: scheme });
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((on) => {
+      localStorage.setItem("tour", JSON.stringify(["ask", "go", "files"]));
+      if (on) localStorage.setItem("easy", on);
+    }, easy);
+    const call = page.getByRole("button", { name: "Stuck? Phone the bureau" });
+    const looksRight = async (where) => {
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-bureau-${width}-${where}.png` });
+      expect(await cutText(page), where).toEqual([]);
+      expect(await hardToRead(page), where).toEqual([]);
+    };
+    await takeTheCase(page);
+    await askWho(page, "Saw the thief");
+    await expect(call).toHaveCount(0); // there is nothing to help with yet
+    // A part of the page that is left out leaves no word behind, such as "false".
+    expect(await page.locator("#app").evaluate((app) => [...app.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data))).toEqual([]);
+    await askWho(page, "Knows the way");
+    await expect(call).toContainText("2 hours");
+    await call.scrollIntoViewIfNeeded();
+    await looksRight("before");
+
+    const time = await page.locator(".left strong").textContent();
+    await call.press("Enter");
+    const answer = page.locator(".bureau");
+    await expect(answer).toBeFocused();
+    await expect(answer).toBeInViewport({ ratio: 1 });
+    await expect(answer).toContainText("Start with the museum guide. Compare only the second fact of each city.");
+    await expect(page.locator("#live")).toContainText("Flynn says: Start with");
+    expect(parseInt(time) - parseInt(await page.locator(".left strong").textContent())).toBe(2);
+    await expect(page.locator(".pointed")).toHaveText([/united in 1873/, /united in 1784/, /Viking/]);
+    await looksRight("after");
+
+    await askWho(page, "Knows the way");
+    await expect(answer).toBeVisible(); // it stays for as long as the player is here
+    await expect(call).toHaveCount(0);
+    await page.locator(".board li button", { hasText: "Budapest" }).click();
+    await askWho(page, "Knows the way");
+    await expect(page.locator(".bureau, .pointed, .call")).toHaveCount(0); // one call in each chase
+  });
+}
+
 test("a chase inside one city speaks of places, and the oldest cases of no facts", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await takeTheCase(page, "/9314053b-211d-4f26-899f-dc2f4efa663a"); // Berlin

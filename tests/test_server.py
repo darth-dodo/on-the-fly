@@ -182,6 +182,36 @@ def test_judge_passes_a_fair_case_and_catches_unfair_or_missing_answers(case):
         assert len(solving.judge(case, nonsense)) >= 4
 
 
+def test_a_fair_case_notes_which_fact_each_clue_rests_on(case, monkeypatch):
+    said = answers(case)
+    for leg, (city, following) in zip(said, check_case.legs(case), strict=True):
+        first, second = [f for f in city["flights"] if f["to"] != following["id"]]
+        leg["fits"][first["name"]] = [first["facts"][0], None]
+        leg["fits"][second["name"]] = [None, second["facts"][1]]
+    monkeypatch.setattr(solving, "solve", lambda _: said)
+    clues = check_case.place(case["cities"][0])
+    clues[0]["points"] = {"fact": 2, "out": ["made up by nod"]}
+    assert solving.objections(case) == []
+    assert [w["points"]["fact"] for w in clues] == [0, 1]
+    for city, following in check_case.legs(case):
+        wrong = {f["to"] for f in city["flights"]} - {following["id"]}
+        assert {to for w in check_case.place(city) for to in w["points"]["out"]} == wrong
+
+    case["cities"][0]["witnesses"].append({**clues[0], "role": "a third who knows the way"})
+    assert solving.objections(case) == []  # the rules object to it, and the notes do not stop them
+    case["cities"][0]["witnesses"].pop()
+
+    # Havana now answers the first clue in another line than the right route, so comparing one line would mislead.
+    said[0]["fits"]["Havana"] = [facts(case, 0, "Havana")[1], None]
+    assert solving.objections(case) == []
+    assert "points" not in clues[0]
+    assert "havana" in clues[1]["points"]["out"]
+
+    said[0]["fits"]["Mexico City"][1] = None  # unfair, so the old notes go too
+    assert solving.objections(case)
+    assert not any("points" in w for w in clues)
+
+
 @pytest.mark.parametrize(
     ("name", "said", "problem"),
     [

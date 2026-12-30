@@ -293,6 +293,7 @@ classDiagram
         kind : place or person
         trait? : person clues only
         lie? : false value, the liar only
+        points? : clues about a place only
     }
     class Flight {
         to : city id
@@ -332,6 +333,7 @@ classDiagram
 - **Decoys.** Their `hours` cover the trip there and back. The page shows half, or the right route would stand out.
 - **Set by the server:** `id`, `made`, `order`, `twist`, `lie`, the suspects, the thief, the `trait` of each planned clue, the `hours` of the routes and the `name` of the right one. Whatever nod writes there is replaced or dropped. A wrong thief is also a problem that needs a repair.
 - **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
+- **`points`** is for the call to the bureau: `fact`, the line of the routes' facts that this clue rests on, counted from 0, and `out`, the routes which that fact rules out. In a new case `point` in `solving.py` takes it from the quotes of the solver, each time a draft is judged, so it costs no call and fits the final words. It is missing when the routes answer the clue in different lines, because comparing one line would then mislead. In the cases in the repo from before January 2027, a person chose it. A case without any never shows the call.
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
 - **`quip`** is the line on Flynn's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.

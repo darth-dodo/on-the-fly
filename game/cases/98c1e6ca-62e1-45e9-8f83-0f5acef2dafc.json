@@ -26,13 +26,25 @@
           "role": "Tram driver",
           "hours": 3,
           "says": "They hoped to wave at boats from there. I drive a tram, so I promised nothing.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "frankfurtertor"
+            ]
+          }
         },
         {
           "role": "Dog walker",
           "hours": 4,
           "says": "They wanted a tall pair of something, one left and one right, like bookends.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "mueggelsee"
+            ]
+          }
         }
       ],
       "flights": [
@@ -103,13 +115,25 @@
           "role": "Ticket seller",
           "hours": 3,
           "says": "They said the whole planet has promised to look after the place. I said, start with my window.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "isleofyouth"
+            ]
+          }
         },
         {
           "role": "Café owner",
           "hours": 4,
           "says": "They asked if they could walk there without a bridge. Only with wet socks, I said.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "whitecity"
+            ]
+          }
         }
       ],
       "flights": [
@@ -179,13 +203,25 @@
           "role": "Postcard seller",
           "hours": 3,
           "says": "They wanted to sit in the dark and hear a hundred violins at once. I offered to hum.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hamburgerbahnhof"
+            ]
+          }
         },
         {
           "role": "Tour guide",
           "hours": 4,
           "says": "They wanted walls worth staring at, and asked if one may touch the frames. Never, I said.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "stateopera"
+            ]
+          }
         }
       ],
       "flights": [
@@ -259,13 +295,25 @@
           "role": "Bench neighbour",
           "hours": 3,
           "says": "They talked of wolves, grandmothers and a frog with a crown. I have heard worse on this bench.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "teufelsberg"
+            ]
+          }
         },
         {
           "role": "Taxi driver",
           "hours": 4,
           "says": "They said the slope they wanted to climb used to be kitchens and chimneys. Cheerful company.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "grimmzentrum"
+            ]
+          }
         }
       ],
       "flights": [

@@ -66,13 +66,25 @@ globalThis.CASE = {
           "role": "money changer",
           "hours": 3,
           "says": "They warned me that price tags there look American, until you ask what you are paying in. Then they checked my sums twice. Trusting sort.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "addisababa"
+            ]
+          }
         },
         {
           "role": "pharmacist",
           "hours": 3,
           "says": "They wanted altitude sickness tablets. Said their next city sits more than two kilometres up.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "havana"
+            ]
+          }
         },
         {
           "role": "barber",
@@ -153,13 +165,25 @@ globalThis.CASE = {
           "role": "evening class teacher",
           "hours": 3,
           "says": "They wanted to learn only bonjour, merci and how to order lunch there without pointing. I managed two out of three.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cartagena"
+            ]
+          }
         },
         {
           "role": "shoe repairer",
           "hours": 3,
           "says": "They asked for sturdy soles. Planned to walk the old city walls, which still ring the old town.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "montreal"
+            ]
+          }
         },
         {
           "role": "salsa stall owner",
@@ -240,13 +264,25 @@ globalThis.CASE = {
           "role": "bank teller",
           "hours": 3,
           "says": "They took out a pile of small notes and practised looking hurt at my first offer. For bargaining, they said. I do not set the exchange rate.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "toulouse"
+            ]
+          }
         },
         {
           "role": "paint shop clerk",
           "hours": 3,
           "says": "They wanted a coat to vanish against old red walls. Their next stop is nicknamed after that reddish colour.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "dubai"
+            ]
+          }
         },
         {
           "role": "tailor",
@@ -323,13 +359,25 @@ globalThis.CASE = {
           "role": "driving instructor",
           "hours": 3,
           "says": "They practised keeping to the left. In my car. On our roads. I have aged.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "athens"
+            ]
+          }
         },
         {
           "role": "swimwear seller",
           "hours": 3,
           "says": "They bought trunks and said the water there would be like a bath. Optimists buy the best trunks.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "edinburgh"
+            ]
+          }
         },
         {
           "role": "hat seller",

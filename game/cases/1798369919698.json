@@ -66,13 +66,25 @@
           "role": "Fish-crate loader",
           "hours": 4,
           "says": "They bought an empty crate off me, to fill with oranges and guavas at their next stop. I said wash it first. They said what for.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "rajabaitower"
+            ]
+          }
         },
         {
           "role": "Port Trust clerk",
           "hours": 4,
           "says": "They sold me their wristwatch. Said that at their next stop they would only have to look up.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bhuleshwar"
+            ]
+          }
         },
         {
           "role": "Tea-stall owner",
@@ -142,13 +154,25 @@
           "role": "Porter",
           "hours": 4,
           "says": "They promised me a ticket hall older than my grandmother. I offered to carry the crate for that. They hugged it like a cousin.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "churchgate"
+            ]
+          }
         },
         {
           "role": "Newspaper seller",
           "hours": 4,
           "says": "They said they could not miss their station even if they fell asleep, because the tracks run out there.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "byculla"
+            ]
+          }
         },
         {
           "role": "Fruit seller",
@@ -218,13 +242,25 @@
           "role": "Peanut seller",
           "hours": 4,
           "says": "They bought a paper cone of peanuts to eat while the sun went down over the sea. I said buy two, the sun is slow.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lalbaug"
+            ]
+          }
         },
         {
           "role": "Ticket inspector",
           "hours": 4,
           "says": "They said that once a year you cannot move there for drums, dancing and statues, but in December you can actually find somewhere to stand.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "hajiali"
+            ]
+          }
         },
         {
           "role": "Chai vendor",
@@ -294,13 +330,25 @@
           "role": "Balloon seller",
           "hours": 4,
           "says": "They asked if the interval was long enough for two samosas. I said that depends on the film.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "gateway"
+            ]
+          }
         },
         {
           "role": "Paan seller",
           "hours": 4,
           "says": "They were pleased that it was so close to the harbour. They had been carrying that crate all day.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "liberty"
+            ]
+          }
         },
         {
           "role": "Bus conductor",

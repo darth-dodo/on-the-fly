@@ -101,6 +101,40 @@ def judge(c, answers):
     return problems
 
 
+def point(c, answers):
+    """Notes with each clue about a place which fact it rests on and which routes that fact rules out, for the call to the bureau.
+
+    `answers` have been judged, so each quote is a fact of its route. Only when the routes answer the clue
+    in the same line, because the game tells the player to compare that line. Otherwise there is no note, and no call."""
+    for i, (city, following) in enumerate(legs(c)):
+        for n, clue in enumerate(place(city)[:2]):  # a draft that breaks the rules may have more
+            lines, out = set(), []
+            for f in city["flights"]:
+                if quote := answers[i]["fits"][f["name"]][n]:
+                    lines.add([plain(fact) for fact in f["facts"]].index(plain(str(quote))))
+                elif f["to"] != following["id"]:
+                    out.append(f["to"])
+            if len(lines) == 1 and out:
+                clue["points"] = {"fact": lines.pop(), "out": out}
+
+
+def judged(c):
+    """One round: the solver's answers, what is wrong with them, and the notes for the bureau if they can be used."""
+    for city in c["cities"]:
+        for w in city["witnesses"]:
+            w.pop("points", None)  # from an earlier draft, or made up by nod
+    answers = solve(c)
+    problems = judge(c, answers)
+    # A fact that is missing for the right route would send the player the wrong way. Such a case never passes anyway.
+    if answers and only_easy(problems):
+        point(c, answers)
+    return problems
+
+
+def only_easy(problems):
+    return all(p.kind == FITS_NOTHING for p in problems)
+
+
 def solve(c):
     puzzle = [
         {
@@ -146,9 +180,9 @@ def solve(c):
 def objections(c):
     """The solver's problems with the case. When it slips itself (an inexact quote, a cut answer, a timeout), it is asked once more."""
     try:
-        problems = judge(c, solve(c))
+        problems = judged(c)
         if all(p.kind != NO_ANSWER for p in problems):
             return problems
     except Exception as error:
         journal.log("solver:", repr(error))
-    return judge(c, solve(c))
+    return judged(c)

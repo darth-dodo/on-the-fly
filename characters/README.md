@@ -1,6 +1,6 @@
 # Characters
 
-nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the faces again and look at them:
+nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of nod for its notes in a first chase, `game/assets/nod-<pose>.jpg`:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py

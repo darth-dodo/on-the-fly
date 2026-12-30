@@ -111,6 +111,8 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
    Who is playing only changes the tone, the briefing and the ending. For a family, nod is asked to keep everything suitable for children. No code checks that.
 
+   There is one more mood, and the page does not say so. Three presses on "Noir" in a row bring out "Space": a bounty hunt told by a broke detective from the stars. It is a wink at space westerns, with nothing taken from any of them. Only the tone changes: the places are real and on Earth, and the case passes the same checks. When it is over, however it went, the game says "See you, space detective." The page forgets the find when it is loaded again, and chance never picks this mood.
+
    There is no free text, because a stranger could use it to give nod other instructions.
 2. **Wait in the queue** if three cases are already being written. The page says how many are ahead of yours.
 3. **Follow the work.** The page shows four stages: research, check, solve and paint. If a picture fails, the case still plays without it. The page also shows what nod is doing, and a remark that changes every 20 seconds. We wrote the remarks. nod's real thoughts spoil the case, so they stay closed until you open them.

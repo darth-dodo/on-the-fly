@@ -2492,6 +2492,75 @@ test("the game works when the browser blocks storage", async ({ page }) => {
   await expect(play(page)).toBeVisible();
 });
 
+// The hidden mood. SHOTS=folder also saves pictures.
+const shoot = async (page, info, name) => {
+  if (!process.env.SHOTS || info.project.name !== "chromium") return;
+  for (const [width, height] of [[390, 844], [1280, 900]]) {
+    await page.setViewportSize({ width, height });
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
+    await page.locator(name === "found" ? "#moods" : ".signoff").evaluate((one) => one.scrollIntoView({ block: "center" }));
+    await page.screenshot({ path: `${process.env.SHOTS}/space-${name}-${width}.png` });
+  }
+};
+
+for (const way of ["mouse", "keyboard"]) {
+  test(`three presses on Noir in a row bring out the hidden mood, with the ${way}`, async ({ page }, info) => {
+    const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+    await page.goto("/story");
+    await expect(send(page)).toBeEnabled();
+    await page.getByText("Choose more").click();
+    const noir = page.getByRole("radio", { name: "Noir" });
+    const press = async () => {
+      if (way === "mouse") return page.getByText("Noir", { exact: true }).click();
+      await noir.focus();
+      await page.keyboard.press("Space");
+    };
+    const space = page.getByRole("radio", { name: "Space" });
+    await press();
+    await press();
+    await page.getByRole("radio", { name: "Cosy" }).check(); // starts the count again
+    await press();
+    await press();
+    await expect(space).toHaveCount(0);
+    await press();
+    await expect(space).toBeChecked();
+    await expect(page.locator("#found")).toContainText("See you, space detective.");
+    for (let n = 0; n < 3; n++) await press();
+    await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back
+    await expect(noir).toBeChecked();
+    await space.check();
+    await shoot(page, info, "found");
+    await send(page).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
+    expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "space" }]);
+  });
+}
+
+for (const mood of ["space", "noir"]) {
+  test(`a chase in the mood ${mood} ends ${mood === "space" ? "with" : "without"} the farewell, also when it is lost`, async ({ page }, info) => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const [sample] = await (await page.request.get("/api/cases")).json();
+    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, order: { who: "link", mood } } }));
+    await page.goto("/?case=" + id);
+    for (const guilty of [true, false]) {
+      await page.getByRole("button", { name: "Take the case" }).click();
+      for (const next of sample.cities.slice(1)) {
+        await page.locator(".board li button", { hasText: next.name }).click();
+        await page.getByRole("button", { name: "Skip" }).click();
+      }
+      const { name } = sample.suspects.find((one) => (one.id === sample.thief) === guilty);
+      await page.getByRole("button", { name: "Make the arrest" }).click();
+      await page.getByRole("radio", { name }).check();
+      await page.getByRole("button", { name: "Done" }).click();
+      await page.getByRole("button", { name: "Arrest " + name }).click();
+      await expect(page.getByRole("heading", { level: 1, name: guilty ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
+      await expect(page.getByText("See you, space detective.")).toHaveCount(mood === "space" ? 1 : 0);
+      if (guilty && mood === "space") await shoot(page, info, "ending");
+      await page.getByRole("button", { name: "Play again" }).click();
+    }
+  });
+}
+
 // A twist is shown before the chase, and the liar only after it. SHOTS=folder also saves pictures.
 for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "until the very last stop"], ["classic", "every witness tells the truth"], [undefined, ""]]) {
   test(`a case with ${twist ? "the twist " + twist : "no twist"} says so, and only a liar is explained at the end`, async ({ page }, info) => {

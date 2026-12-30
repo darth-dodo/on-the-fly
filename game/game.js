@@ -1645,6 +1645,7 @@
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
+        C.order?.mood === "space" && el("p", { class: "signoff" }, "See you, space detective."),
         liar && el("div", { class: "lie" },
           el("p", {}, el("b", {}, liarVerdict(C, state))),
           el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),

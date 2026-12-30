@@ -1161,6 +1161,15 @@ def test_nod_hears_who_plays_and_that_it_changes_no_rule():
     assert "Nothing else is known about the players" in brief
 
 
+def test_the_hidden_mood_changes_the_tone_and_never_the_places():
+    normal = briefing.write_brief("case-1.json", ORDER, [GOOD], PLAN)
+    assert "bounty" not in normal
+    brief = briefing.write_brief("case-1.json", {**ORDER, "mood": "space"}, [GOOD], PLAN)
+    assert menu.MOODS["space"] in brief
+    assert brief.replace(menu.MOODS["space"], menu.MOODS[ORDER["mood"]]) == normal
+    assert "is real, on Earth" in brief
+
+
 def test_nod_has_a_line_for_every_moment_in_every_mood():
     moments = {
         "queued",
@@ -3357,7 +3366,11 @@ def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(ca
 
 def test_the_page_offers_exactly_what_the_server_accepts():
     page = Path(settings.HERE, "story.html").read_text()
+    hidden = Path(
+        settings.HERE, "story.js"
+    ).read_text()  # adds the mood that the page keeps quiet about
+    assert "space" not in re.findall(r'name="mood" value="([^"]+)"', page)
     for name, accepted in menu.CHOICES.items():
         choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu
-        offered = re.findall(rf'{choice} value="([^"]+)"', page)
+        offered = re.findall(rf'{choice} value="([^"]+)"', page + hidden)
         assert sorted(offered) == sorted(accepted)

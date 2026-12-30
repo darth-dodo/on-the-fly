@@ -1198,7 +1198,7 @@
     state = phone(C, state);
     if (state.status === "timeout") return endScreen();
     const scroll = window.scrollY;
-    cityScreen(undefined, openNote);
+    cityScreen(); // without the open note, which would dim the answer
     window.scrollTo(0, scroll);
     const answer = document.getElementById("bureau");
     answer.focus({ preventScroll: true });

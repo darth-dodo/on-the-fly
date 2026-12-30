@@ -28,7 +28,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 
 <img src="wink.jpg" width="640" alt="wink from the front, the side and the back, and in six poses">
 
-- **Who:** the detective of the game and nod's cousin, an android. Always "wink", in small letters, and "it". nod is the AI agent that writes the cases. It is a tool, so it has no picture.
+- **Who:** the detective of the game and nod's cousin, an android. Always "wink", in small letters, and "it". nod is the AI agent that writes the cases. We thank it by name and do not draw it.
 - **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Dark hair combed back, with one loose strand.
 - **Always wears:** a pale trench coat with the collar up, a navy shirt, a thin brick red tie, navy trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.

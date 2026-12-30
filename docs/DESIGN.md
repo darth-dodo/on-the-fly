@@ -11,7 +11,7 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 1. **One strong thing per screen.** If a page needs a second big idea, it needs a second page.
 2. **The picture tells the story.** No props drawn around it: no magnifying glass, pinboard, string or paper clips. We tried them, and they looked cheap and cluttered.
 3. **Plain words.** Say what happens. No slogans and no made-up quotes.
-4. **Flynn is the character, nod gets the thanks.** Flynn is the detective, a mustard android in a black trench coat, and our own character. It guides new players, says the funny lines and stands on the ending. nod is the AI agent that writes the cases, and the game is a wrapper around it. It is made by n8n, so it is not ours to give a face: we name it, link to it and thank it, never joke at its expense, and do not draw it. The AI that tests its cases is the teal robot with the lantern.
+4. **Flynn is the character, nod gets the thanks.** Flynn is the detective, a mustard android in a black trench coat and hat, and our own character. It guides new players, says the funny lines and stands on the ending. nod is the AI agent that writes the cases, and the game is a wrapper around it. It is made by n8n, so it is not ours to give a face: we name it, link to it and thank it, never joke at its expense, and do not draw it. The AI that tests its cases is the teal robot with the lantern.
 
 ## Colour
 

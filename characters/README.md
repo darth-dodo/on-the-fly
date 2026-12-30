@@ -19,7 +19,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 
 ## Rules
 
-- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green, and only Flynn's coat is black.
+- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green, and only Flynn's coat and hat are black.
 - Hair and accessory are clues in the game. Never change them, and change `game/cast.py` first if you must.
 - No words, logos or flags in a picture, and nobody who resembles a real person.
 - Never show a suspect as the thief of a case that people can still play.
@@ -29,11 +29,11 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 <img src="flynn.jpg" width="640" alt="Flynn from the front, the side and the back, and in six poses">
 
 - **Who:** the detective of the game, an android and our own character. Always "Flynn", and "it", because it is an android. nod is the AI agent that writes the cases. n8n makes it, so we thank it by name and do not draw it.
-- **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Dark hair combed back, with one loose strand.
-- **Always wears:** a black trench coat with grey lapels and the collar up, a mustard belt buckle, a cream shirt, a thin brick red tie, dark trousers and brick red shoes.
+- **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Short dark hair that shows under the hat.
+- **Always wears:** a black fedora with a brick red band, a black trench coat with grey lapels and the collar up, a mustard belt buckle, a cream shirt, a thin brick red tie, dark trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
 - **Poses:** typing, thinking, reading, on the phone, tired, waving.
-- **The drawing:** `flynn.svg` is the original, and `flynn.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.
+- **The drawing:** made with Muse, like the suspects. The seam was added by hand in the six poses, because the model left it out. A new sheet has 1952 x 1296 pixels. After a change, set where each pose begins in `faces.py` and cut the poses.
 
 ## The suspects
 

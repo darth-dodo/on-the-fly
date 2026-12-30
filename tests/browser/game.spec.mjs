@@ -3046,5 +3046,5 @@ test("How it works says that the cases are written with nod, links to it, and ca
   const link = first.getByRole("link", { name: "nod", exact: true });
   await expect(link).toHaveAttribute("href", "https://github.com/n8n-io/nod");
   await expect(link).toHaveCSS("display", "inline");
-  await expect(first.getByRole("img")).toHaveAccessibleName(/android in a trench coat/);
+  await expect(first.getByRole("img")).toHaveAccessibleName(/android in a black hat and trench coat/);
 });

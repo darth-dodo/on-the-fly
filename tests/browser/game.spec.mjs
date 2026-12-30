@@ -2573,10 +2573,11 @@ for (const way of ["mouse", "keyboard"]) {
     await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back
     await expect(noir).toBeChecked();
     await space.check();
+    await expect(page.getByLabel("Where?").locator("option:checked")).toHaveText("Earth and space");
     await shoot(page, info, "found");
     await send(page).click();
     await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
-    expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "space" }]);
+    expect(orders).toEqual([{ players: "any", place: "space", loot: "any", subject: "any", mood: "space" }]);
   });
 }
 
@@ -2584,7 +2585,7 @@ for (const mood of ["space", "noir"]) {
   test(`a chase in the mood ${mood} ends ${mood === "space" ? "with" : "without"} the farewell, also when it is lost`, async ({ page }, info) => {
     const id = "00000000-0000-4000-8000-000000000001";
     const [sample] = await (await page.request.get("/api/cases")).json();
-    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, order: { who: "link", mood } } }));
+    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, order: { who: "link", mood, place: mood === "space" ? "space" : "world" }, ...(mood === "space" && { invented: "Deep space" }) } }));
     await page.goto("/?case=" + id);
     for (const guilty of [true, false]) {
       await page.getByRole("button", { name: "Take the case" }).click();
@@ -2599,6 +2600,9 @@ for (const mood of ["space", "noir"]) {
       await page.getByRole("button", { name: "Arrest " + name }).click();
       await expect(page.getByRole("heading", { level: 1, name: guilty ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
       await expect(page.getByText("See you, space detective.")).toHaveCount(mood === "space" ? 1 : 0);
+      await expect(page.getByText("makes up two in deep space")).toHaveCount(mood === "space" ? 1 : 0);
+      await page.getByText("How the case was built").click();
+      await expect(page.getByText("Please do not book.")).toHaveCount(mood === "space" ? 1 : 0);
       if (guilty && mood === "space") await shoot(page, info, "ending");
       await page.getByRole("button", { name: "Play again" }).click();
     }

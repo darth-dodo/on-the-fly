@@ -6,7 +6,7 @@ import unicodedata
 from cast import CAST
 from check_case import FITS_NOTHING, NO_ANSWER, TRAITS, Problem, failures
 
-from onthefly.fairness import continents, flight_hours, solving
+from onthefly.fairness import continents, flight_hours, invented, solving
 from onthefly.shared import journal
 from onthefly.writing import planning, progress
 
@@ -54,10 +54,11 @@ def problems_with(c, theme, plan=None):
     try:
         # Only the theme may set these. Without a theme, whatever nod wrote there is dropped.
         # The grid is nod's own working: it gives the right routes away, so it may never reach a player.
-        for key in ("unitMinutes", "setting", "words", "grid"):
+        for key in ("unitMinutes", "setting", "words", "invented", "grid"):
             c.pop(key, None)
         c.update(theme.get("set", {}))
         tidy(c)
+        invented.drop_sources(c)
         strayed = planning.follow_plan(c, plan)
         flight_hours.balance_hours(c)
     except flight_hours.Unfair as problem:
@@ -77,6 +78,8 @@ def verdict(c, theme, strayed=()):
     failed = [*strayed, *failures(c)]
     if "countries" in theme:
         failed += continents.off_the_continent(c, theme)
+    if "invented" in c:
+        failed += invented.misplaced(c)
     if (
         "set" not in theme
         and len({str(city.get("country")) for city in c["cities"]}) < continents.COUNTRIES

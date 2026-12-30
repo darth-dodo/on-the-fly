@@ -1200,6 +1200,66 @@ def test_the_hidden_mood_changes_the_tone_and_never_the_places():
     assert "is real, on Earth" in brief
 
 
+@pytest.fixture
+def spacefaring(case, monkeypatch):
+    """A pretend trip into space and back: only the countries count."""
+    monkeypatch.setattr(solving, "solve", answers)
+    for city, country in zip(
+        case["cities"], ["Peru", "Norway", "Deep space", "Deep space", "Japan"], strict=True
+    ):
+        city["country"] = country
+    for i, (city, following) in enumerate(check_case.legs(case)):
+        for f in city["flights"]:
+            if f["to"] != following["id"]:
+                f["country"] = "Deep space" if i in (1, 2) else "Greece"
+    return case
+
+
+def test_a_trip_into_space_passes_and_names_no_source_for_what_is_made_up(spacefaring):
+    assert checks.problems_with(spacefaring, menu.PLACES["space"]) == []
+    assert [bool(city["learned"]) for city in spacefaring["cities"][:4]] == [
+        True,
+        False,
+        False,
+        True,
+    ]
+    assert spacefaring["invented"] == "Deep space"
+    assert check_case.failures(spacefaring) == []  # also when the file is checked by itself
+
+
+@pytest.mark.parametrize(
+    ("leg", "country", "says"),
+    [(0, "Deep space", "real cities on Earth"), (1, "Greece", "invented places"), (3, None, "")],
+)
+def test_all_options_of_a_leg_are_real_or_all_are_made_up(spacefaring, leg, country, says):
+    city, following = check_case.legs(spacefaring)[leg]
+    route = next(f for f in city["flights"] if f["to"] != following["id"])
+    route["country"] = country
+    problems = checks.problems_with(spacefaring, menu.PLACES["space"])
+    assert [says in p and route["name"] in p for p in problems] == ([True] if says else [])
+
+
+@pytest.mark.parametrize(("stop", "country"), [(0, "Deep space"), (3, "Greece")])
+def test_a_stop_is_in_space_only_where_the_plan_says_so(spacefaring, stop, country):
+    spacefaring["cities"][stop]["country"] = country
+    problems = checks.problems_with(spacefaring, menu.PLACES["space"])
+    assert any(spacefaring["cities"][stop]["name"] in p for p in problems)
+
+
+def test_the_stops_on_earth_are_in_three_countries(spacefaring):
+    spacefaring["cities"][4]["country"] = "Peru"
+    (problem,) = checks.problems_with(spacefaring, menu.PLACES["space"])
+    assert "3 different countries" in problem
+
+
+def test_only_the_theme_may_make_places_up(case, monkeypatch):
+    monkeypatch.setattr(solving, "solve", answers)
+    case["invented"] = case["cities"][1]["country"]  # nod may not excuse itself from a source
+    case["cities"][0]["learned"] = []
+    assert any("no source" in p for p in checks.problems_with(case, {}))
+    assert "invented" not in case
+
+
 def test_nod_has_a_line_for_every_moment_in_every_mood():
     moments = {
         "queued",
@@ -3199,7 +3259,7 @@ IN_EUROPE = ["Portugal", "Spain", "France", "Italy", "Malta"]
 
 
 def test_the_places_are_the_ones_the_page_offers():
-    assert set(menu.PLACES) == {"world", "mumbai", "berlin", *CONTINENTS}
+    assert set(menu.PLACES) == {"world", "mumbai", "berlin", "space", *CONTINENTS}
 
 
 @pytest.fixture
@@ -3396,9 +3456,9 @@ def test_a_case_saved_just_before_a_restart_is_finished_and_not_written_again(ca
 
 def test_the_page_offers_exactly_what_the_server_accepts():
     page = Path(settings.HERE, "story.html").read_text()
-    # The script adds the mood that the page keeps quiet about.
+    # The script adds the mood and the place that the page keeps quiet about.
     hidden = Path(settings.HERE, "story.js").read_text()
-    assert "space" not in re.findall(r'name="mood" value="([^"]+)"', page)
+    assert 'value="space"' not in page
     for name, accepted in menu.CHOICES.items():
         choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu
         offered = re.findall(rf'{choice} value="([^"]+)"', page + hidden)

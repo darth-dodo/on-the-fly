@@ -253,8 +253,6 @@ test("the offline game can be played from start to finish", async ({ page, count
 test("the privacy page opens from every footer", async ({ page }, { project }) => {
   for (const from of ["/", "/how", "/mysteries", "/story", "/lisbon"]) {
     await page.goto(from);
-    // Cream, because this page is always teal. The page loads its case first, so the color comes a moment later.
-    if (from === "/lisbon") await expect(page.locator(".foot")).toHaveCSS("color", "rgb(246, 234, 208)");
     if (from === "/lisbon" && process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-lisbon.png`, fullPage: true });
     await page.getByRole("link", { name: "Privacy" }).click();
     await expect(page).toHaveURL("/privacy");
@@ -1879,6 +1877,73 @@ const cutText = (page) => page.evaluate(() => {
   }
   return cut;
 });
+
+// Text that is too small or too faint: 14 px at least, 16 for sentences, and a contrast of 4.5, or 3 from 24 px.
+const hardToRead = (page) => page.evaluate(() => {
+  const { document, getComputedStyle } = globalThis;
+  const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const light = (colours) => { // drawn on top of each other, as the browser does it
+    for (const colour of colours) { pen.fillStyle = colour; pen.fillRect(0, 0, 1, 1); }
+    const [red, green, blue] = [...pen.getImageData(0, 0, 1, 1).data].map((one) => one / 255).map((one) => one <= 0.04045 ? one / 12.92 : ((one + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const found = new Set();
+  const texts = document.createTreeWalker(document.body, 4); // text nodes
+  while (texts.nextNode()) {
+    const words = texts.currentNode.data.trim(), node = texts.currentNode.parentElement;
+    if (!words || !node.checkVisibility() || node.closest(".sr, script, .icon")) continue;
+    const { color, fontSize } = getComputedStyle(node);
+    const size = parseFloat(fontSize);
+    if (size < (words.split(" ").length > 6 ? 16 : 14)) found.add(`${size} px: ${words.slice(0, 40)}`);
+    const grounds = [];
+    for (let one = node; one; one = one.parentElement) grounds.unshift(getComputedStyle(one).backgroundColor);
+    const [low, high] = [light(grounds), light([...grounds, color])].sort((a, b) => a - b);
+    const contrast = (high + 0.05) / (low + 0.05);
+    if (contrast < (size >= 24 ? 3 : 4.5)) found.add(`contrast ${contrast.toFixed(1)}: ${words.slice(0, 40)}`);
+  }
+  return [...found];
+});
+
+// SHOTS=folder also saves pictures.
+for (const [mode, width] of [["light", 1280], ["dark", 1280], ["light", 390], ["dark", 390]]) {
+  test(`a chase can be read in ${mode} mode, ${width} px wide`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: mode });
+    await page.setViewportSize({ width, height: 844 });
+    let shot = 0;
+    const reads = async (where) => {
+      await expect(page.getByRole("button", { name: "Dark mode" })).toBeVisible();
+      await page.mouse.move(0, 0);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-${mode}-${width}-${String(shot++).padStart(2, "0")}-${where}.png`, fullPage: true });
+      await expect(page.locator("body")).toHaveCSS("background-color", mode === "dark" ? "rgb(18, 60, 64)" : "rgb(246, 234, 208)");
+      expect(await hardToRead(page), where).toEqual([]);
+      expect(await cutText(page), where).toEqual([]);
+    };
+    await page.goto("/" + SEXTANT); // it has a liar
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    const { cities, suspects, thief } = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id), SEXTANT);
+    await reads("briefing");
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await reads("first-stop");
+    const wrong = cities[0].flights.find((flight) => flight.to !== cities[1].id);
+    await page.locator(".board li button", { hasText: wrong.name }).click();
+    await expect(page.getByRole("button", { name: "Pick up the trail" })).toBeVisible();
+    await reads("wrong-turn");
+    await page.getByRole("button", { name: "Pick up the trail" }).click();
+    for (const [i, city] of cities.entries()) {
+      if (i) await page.locator(".board li button", { hasText: city.name }).click();
+      for (const { role } of city.witnesses) await page.locator(".witness button", { hasText: role }).click();
+      await reads("stop-" + (i + 1));
+    }
+    await page.getByRole("button", { name: "Make the arrest" }).click();
+    const { name } = suspects.find((one) => one.id === thief);
+    await page.getByRole("radio", { name }).check();
+    await reads("files");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Arrest " + name }).click();
+    await expect(page.getByRole("button", { name: "I can't tell" })).toBeVisible();
+    await reads("liar");
+  });
+}
 
 // SHOTS=folder also saves pictures.
 for (const width of [320, 390, 1280]) {

@@ -38,7 +38,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. The pages have a light and a dark mode, but the cases themselves always look the same. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets faster as time runs out. It is off until you turn it on.
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets faster as time runs out. It is off until you turn it on.
 
 A wrong address or a failure leads to a page with a way back.
 

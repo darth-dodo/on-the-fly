@@ -1,6 +1,6 @@
 # Characters
 
-Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of Flynn for its notes in a first chase, `game/assets/flynn-<pose>.jpg`:
+Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts four poses of Flynn, `game/assets/flynn-<pose>.jpg`: three for its notes in a first chase, and one on the phone:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
@@ -19,7 +19,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 
 ## Rules
 
-- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green.
+- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green, and only Flynn's coat is black.
 - Hair and accessory are clues in the game. Never change them, and change `game/cast.py` first if you must.
 - No words, logos or flags in a picture, and nobody who resembles a real person.
 - Never show a suspect as the thief of a case that people can still play.
@@ -30,7 +30,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 
 - **Who:** the detective of the game, an android and our own character. Always "Flynn", and "it", because it is an android. nod is the AI agent that writes the cases. n8n makes it, so we thank it by name and do not draw it.
 - **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Dark hair combed back, with one loose strand.
-- **Always wears:** a pale trench coat with the collar up, a navy shirt, a thin brick red tie, navy trousers and brick red shoes.
+- **Always wears:** a black trench coat with grey lapels and the collar up, a mustard belt buckle, a cream shirt, a thin brick red tie, dark trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
 - **Poses:** typing, thinking, reading, on the phone, tired, waving.
 - **The drawing:** `flynn.svg` is the original, and `flynn.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.

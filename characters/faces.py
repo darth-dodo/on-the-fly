@@ -1,4 +1,4 @@
-"""Cuts the three faces out of each suspect's sheet, and three poses out of Flynn's, for the pages on the site.
+"""Cuts the three faces out of each suspect's sheet, and four poses out of Flynn's, for the pages on the site.
 
 Usage: uv run --with pillow --with numpy python characters/faces.py
 """
@@ -14,6 +14,7 @@ POSES = {
     "wave": 1639,
     "read": 670,
     "think": 347,
+    "phone": 993,
 }  # where each begins on Flynn's sheet, from the left
 
 

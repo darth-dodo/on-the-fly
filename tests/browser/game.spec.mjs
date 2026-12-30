@@ -1990,6 +1990,8 @@ for (const [width, scheme, easy] of [[390, "light"], [320, "dark", "on"], [1280,
     await takeTheCase(page);
     await askWho(page, "Saw the thief");
     await expect(call).toHaveCount(0); // there is nothing to help with yet
+    // A part of the page that is left out leaves no word behind, such as "false".
+    expect(await page.locator("#app").evaluate((app) => [...app.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data))).toEqual([]);
     await askWho(page, "Knows the way");
     await expect(call).toContainText("2 hours");
     await call.scrollIntoViewIfNeeded();

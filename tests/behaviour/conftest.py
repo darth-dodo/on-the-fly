@@ -10,6 +10,7 @@ import contextlib
 import http.client
 import json
 import os
+import random
 import shlex
 import shutil
 import signal
@@ -30,9 +31,13 @@ START_SERVER = os.environ.get("START_SERVER", shlex.join([sys.executable, "game/
 
 
 def free_port():
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
+    """Below the ports that a computer hands out by itself. The stand-ins of a suite that runs at the same time get
+    one of those, and could take ours before the game does. They would then answer in its place."""
+    while True:
+        port = random.randrange(20_000, 32_000)
+        with socket.socket() as probe, contextlib.suppress(OSError):
+            probe.bind(("127.0.0.1", port))
+            return port
 
 
 class Game:

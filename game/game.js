@@ -421,7 +421,7 @@
     redraw = null;
     document.body.dataset.screen = name;
     live.textContent = "";
-    app.replaceChildren(...nodes);
+    app.replaceChildren(...nodes.filter(Boolean)); // a part that is left out would be written as "false"
     document.documentElement.style.scrollPaddingBottom = ""; // nod's note may have set it
     window.scrollTo(0, 0);
     const heading = app.querySelector("h1");

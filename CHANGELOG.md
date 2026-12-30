@@ -7,6 +7,39 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.11.0] The Raised Eyebrow - 2026-12-30
+
+A button makes every page easier to read, and the chase follows dark mode. The suspects answer when tapped, the result page is calmer, and a new mystery crosses Africa.
+
+### Added
+- A button that makes every page easier to read, with a plain font, more space between letters and lines, and no all-capitals (#311)
+- Tap the portrait of a suspect on their page to question them. They are surprised, then annoyed (#315)
+- Tap the portrait on the result page to see who you arrested: three expressions, one line and their traits (#315)
+- The Saltmarsh Concertina of Ruby Bend, a chase through Africa, from Accra to Lusaka (#301)
+- nod has its own place on the result page, with its note and its postcard (#304)
+
+### Changed
+- The briefing and the chase follow light and dark mode, and their small text is larger (#313)
+- The result page is calmer. How it went and the next step come first, and the route and the facts open on request (#304)
+- The posters to take home are called postcards. Old links and the ones players have earned still work (#299)
+- nod's line on its postcard shows the brilliant detective it is, and no longer jokes about itself (#305)
+
+### Fixed
+- A new version of the game no longer gives everybody five new orders for the day (#282)
+- The story page says how long a case really takes, five to fifteen minutes, and no longer counts the rules wrong (#302)
+- The home page shows a blurred city while the picture loads, not an empty green block (#316)
+- Screen readers no longer read a stray colon in links such as "Play again" on the postcards page and in "Your cases" (#316)
+- The Lamplight Harmonium no longer has two chai sellers in one place, or a Sunday bookseller on a Tuesday (#314)
+- The Lamplight Harmonium no longer has two ice cream sellers (#317)
+- The Cloudberry Harp of Stern Lane no longer calls it Tuesday on an arrival, whatever the clock says (#314)
+- In new stories, the witnesses in one place always have different names, and none is tied to a day of the week (#314)
+
+### Internal
+- The documents and skills say what the code does today (#297)
+- Three new skills: check a change, find out why an order failed, and help when a deploy goes wrong (#297)
+- A plan for a Detective bureau, three n8n Werk bots that report each morning how the game is doing (#307)
+- The scripts of the Detective bureau, which will tell the owner each morning what needs attention, and `AGENTS.md` with the rules of this repo for every agent (#312)
+
 ## [0.10.0] The Rogues' Gallery - 2026-12-29
 
 Meet the suspects: every one of the 20 now has a page. A gallery fills up with the posters of the places you reach, five new mysteries cross five continents, and nod adds a line of its own to the posters.
@@ -315,7 +348,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.7.0...v0.8.0

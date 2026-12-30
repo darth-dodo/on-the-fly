@@ -480,6 +480,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.11.0", "name": "The Raised Eyebrow",
+      "lines": [
+        "An \"Aa\" button makes every page easier to read, with a plain font, more space and no shouting in capitals.",
+        "The briefing and the chase follow dark mode now, and their small text is larger. The thief preferred it tiny.",
+        "Tap a suspect's portrait to question them. The first tap surprises them. The second annoys them.",
+        "A new mystery through Africa, and a calmer result page. nod has its own place there, and is very proud of it."
+      ]
+    },
+    {
       "version": "0.10.0", "name": "The Rogues' Gallery",
       "lines": [
         "Meet all 20 suspects: smiling, surprised and annoyed. Each of them has an excellent alibi.",

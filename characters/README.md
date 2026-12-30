@@ -1,6 +1,6 @@
 # Characters
 
-wink and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of wink for its notes in a first chase, `game/assets/wink-<pose>.jpg`:
+Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of Flynn for its notes in a first chase, `game/assets/flynn-<pose>.jpg`:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
@@ -11,8 +11,8 @@ uv run --with pillow --with numpy python characters/faces.py
 Always start from the sheet. Words alone give a different face every time.
 
 ```sh
-python3 characters/draw.py waving.png "wink waves goodbye to a red train at sunset" wink
-python3 characters/draw.py chase.png "Omkar runs past wink in a station hall" wink omkar
+python3 characters/draw.py waving.png "Flynn waves goodbye to a red train at sunset" flynn
+python3 characters/draw.py chase.png "Omkar runs past Flynn in a station hall" flynn omkar
 ```
 
 One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Every checkout counts for itself, so draw in one place, and one picture at a time. Look at the result next to the sheet before you use it.
@@ -24,16 +24,16 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 - No words, logos or flags in a picture, and nobody who resembles a real person.
 - Never show a suspect as the thief of a case that people can still play.
 
-## wink
+## Flynn
 
-<img src="wink.jpg" width="640" alt="wink from the front, the side and the back, and in six poses">
+<img src="flynn.jpg" width="640" alt="Flynn from the front, the side and the back, and in six poses">
 
-- **Who:** the detective of the game and nod's cousin, an android. Always "wink", in small letters, and "it". nod is the AI agent that writes the cases. We thank it by name and do not draw it.
+- **Who:** the detective of the game, an android and our own character. Always "Flynn", and "it", because it is an android. nod is the AI agent that writes the cases. n8n makes it, so we thank it by name and do not draw it.
 - **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Dark hair combed back, with one loose strand.
 - **Always wears:** a pale trench coat with the collar up, a navy shirt, a thin brick red tie, navy trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
 - **Poses:** typing, thinking, reading, on the phone, tired, waving.
-- **The drawing:** `wink.svg` is the original, and `wink.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.
+- **The drawing:** `flynn.svg` is the original, and `flynn.jpg` is made from it. After a change, export it again at 1952 x 1296 pixels and cut the poses.
 
 ## The suspects
 

@@ -20,11 +20,11 @@ The site SHALL show at `/postcards` a row for each mystery of "All mysteries", w
 
 ### Requirement: Postcards are earned by playing
 
-The gallery SHALL show the postcards of the places reached, and wink's line, once a chase has ended in this browser, whatever the ending was.
+The gallery SHALL show the postcards of the places reached, and Flynn's line, once a chase has ended in this browser, whatever the ending was.
 
 #### Scenario: Given up at the third stop
 - **WHEN** a player gives up at the third stop and opens the gallery
-- **THEN** that mystery shows three postcards and wink's line, and says "3 of 5 postcards"
+- **THEN** that mystery shows three postcards and Flynn's line, and says "3 of 5 postcards"
 
 #### Scenario: A shorter chase later
 - **WHEN** a player who has all five postcards of a mystery plays it again and gives up at the first stop

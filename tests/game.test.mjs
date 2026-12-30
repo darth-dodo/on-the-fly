@@ -277,6 +277,24 @@ for (const c of everyCase) {
     });
   });
 
+  test("the call to the bureau points at a line of facts that rules out a wrong route, never the right one: " + c.title, () => {
+    let stops = 0;
+    c.cities.forEach((city, i) => {
+      const pointing = city.witnesses.filter((w) => w.points);
+      stops += pointing.length > 0;
+      for (const w of pointing) {
+        assert.equal(w.kind, "place");
+        const wrong = city.flights.map((f) => f.to).filter((to) => to !== c.cities[i + 1].id);
+        assert.ok(w.points.out.length && w.points.out.every((to) => wrong.includes(to)));
+        const asked = G.ask(c, { ...G.newGame(c), city: i }, city.witnesses.indexOf(w));
+        const { role, line } = G.tipHere(c, G.phone(c, asked));
+        assert.equal(role, w.role);
+        for (const shown of G.board(c, asked)) assert.equal(shown.facts[line], city.flights.find((f) => f.to === shown.to).facts[w.points.fact]);
+      }
+    });
+    assert.ok(stops >= 2);
+  });
+
   test("the facts of the solved legs name no later stop and not the thief: " + c.title, () => {
     const { name } = c.suspects.find((one) => one.id === c.thief);
     c.cities.forEach((_, city) => {
@@ -307,6 +325,34 @@ test("after a wrong arrest only the player's own true clues speak against the ar
   assert.equal(named(["a:0", "a:1", "a:2"]), "A black hair"); // the food fits, and the lie is no proof
   assert.equal(named(["a:1", "a:2"]), "");
   assert.equal(named(["a:0"], "x"), "");
+});
+
+test("the bureau helps once, with a clue the player has heard, and only while its fact rules out an open route", () => {
+  const points = (fact, ...out) => ({ kind: "place", points: { fact, out } });
+  const first = { ...C.cities[0], witnesses: [{ ...witnesses[0], ...points(0, "n") }, { ...witnesses[1], ...points(1, "m") }, witnesses[2]] };
+  const c = { ...C, cities: [first, ...C.cities.slice(1)] };
+  const after = (...steps) => steps.reduce((now, step) => typeof step === "number" ? G.ask(c, now, step) : G.fly(c, now, step), G.newGame(c));
+  assert.equal(G.helpable(c, after()), -1); // no clue yet
+  assert.equal(G.helpable(c, after(2)), -1); // a clue without a fact
+  assert.equal(G.helpable(c, after(1)), 1);
+  assert.equal(G.helpable(c, after(0, 1, "n")), 1); // the first clue has nothing left to rule out
+  assert.equal(G.helpable(c, after(0, "n")), -1);
+  assert.equal(G.phone(c, after()).hours, 0);
+
+  const before = after(0, 1);
+  const s = G.phone(c, before);
+  assert.equal(s.hours, before.hours + G.CALL);
+  assert.equal(before.call, null);
+  assert.equal(G.tipHere(c, s).role, "Witness 0");
+  assert.equal(G.phone(c, s), s); // one call in each chase
+  assert.equal(G.tipHere(c, G.fly(c, s, "b")), null); // and it is about one stop
+  assert.equal(G.phone(c, G.giveUp(before)).call, null);
+
+  const short = { ...c, hoursAllowed: before.hours + 1 };
+  const over = G.phone(short, before);
+  assert.deepEqual([over.status, over.call.hours, G.timeSpent(short, over).call, G.timeSpent(short, over).cut], ["timeout", 1, 1, 0]);
+  const spent = G.timeSpent(c, G.fly(c, G.fly(c, s, "n"), "b"));
+  assert.deepEqual([spent.questions, spent.call, spent.wrong, spent.right, spent.cut], [5, 2, 20, 10, 0]);
 });
 
 test("the time of a lost chase adds up, also when the deadline cuts off a trip or a question", () => {

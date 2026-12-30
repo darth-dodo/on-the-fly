@@ -66,13 +66,25 @@
           "role": "Currency exchange clerk",
           "hours": 4,
           "says": "My cousin moved there from Liverpool and never had to open a phrase book. Even the tax forms made sense, she says, which seems wrong.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "dakar"
+            ]
+          }
         },
         {
           "role": "Ferry ticket seller",
           "hours": 3,
           "says": "They set their watch to London on a January morning and said that they would not touch it again all year. I admire a person with a plan.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "lagos"
+            ]
+          }
         },
         {
           "role": "Bakery owner",
@@ -146,13 +158,25 @@
           "role": "Night porter",
           "hours": 3,
           "says": "They asked for a corkscrew and a map of the hills. One of those is usually enough.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "luanda"
+            ]
+          }
         },
         {
           "role": "Dockside cook",
           "hours": 4,
           "says": "They packed swimming things for a Christmas on the beach, and asked me to keep the turkey light.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bordeaux"
+            ]
+          }
         },
         {
           "role": "Chess club host",
@@ -222,13 +246,25 @@
           "role": "Hotel receptionist",
           "hours": 4,
           "says": "They asked if the whole town would be lit up for Diwali. I said I only know about our candles, and those are for power cuts.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "maputo"
+            ]
+          }
         },
         {
           "role": "Fisherman",
           "hours": 3,
           "says": "They wanted my spare nets, and asked if anybody there needs a hand on a boat. I said somebody always needs a hand on a boat.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kathmandu"
+            ]
+          }
         },
         {
           "role": "Market stall owner",
@@ -298,13 +334,25 @@
           "role": "Street vendor",
           "hours": 3,
           "says": "They bought my biggest umbrella and asked if I had a bigger one. I have a tent. They thought about it.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "muscat"
+            ]
+          }
         },
         {
           "role": "Museum guard",
           "hours": 4,
           "says": "They wanted to disappear in a crowd of strangers. Here I have met them four times since lunch, and I was not even looking.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "victoria"
+            ]
+          }
         },
         {
           "role": "Hotel porter",

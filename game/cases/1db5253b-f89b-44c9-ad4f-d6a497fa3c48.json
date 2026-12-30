@@ -26,13 +26,25 @@
           "role": "Ferry clerk",
           "hours": 3,
           "says": "They wanted a café table with water drifting by in one direction only. I pointed out that the sea does not do that.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cartagenacolombia"
+            ]
+          }
         },
         {
           "role": "Tour guide",
           "hours": 4,
           "says": "They packed one cotton shirt and sweated through it by noon. Said they would manage.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "valdivia"
+            ]
+          }
         }
       ],
       "flights": [
@@ -117,13 +129,25 @@
           "role": "Taxi driver",
           "hours": 3,
           "says": "They wanted a town with boats, and water as far as the eye could see. I said that is a lot of water.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "arequipa"
+            ]
+          }
         },
         {
           "role": "Market vendor",
           "hours": 4,
           "says": "They wanted stairs that leave you puffing, and a sky that looks thin. I sold them a fan.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bariloche"
+            ]
+          }
         }
       ],
       "flights": [
@@ -192,13 +216,25 @@
           "role": "Hotel porter",
           "hours": 3,
           "says": "They wanted a huge white crust to crunch across, somewhere near their next bed. I offered them the sugar bowl.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lapaz"
+            ]
+          }
         },
         {
           "role": "Museum guard",
           "hours": 4,
           "says": "They practised climbing one stair, then resting. Their next stop, they said, is a couple of miles up in the sky.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "sanjosedelassalinas"
+            ]
+          }
         }
       ],
       "flights": [
@@ -279,13 +315,25 @@
           "role": "Café waiter",
           "hours": 3,
           "says": "They wanted a town where you can watch surfers before breakfast. I said the only wave here is the one I give customers.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "calama"
+            ]
+          }
         },
         {
           "role": "Hotel porter",
           "hours": 2,
           "says": "They left me their umbrella for good. Where they're headed, they said, whole years go by without a use for one.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "florianopolis"
+            ]
+          }
         }
       ],
       "flights": [

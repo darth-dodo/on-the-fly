@@ -101,13 +101,25 @@
           "role": "Bus conductor",
           "hours": 3,
           "says": "Their next stop began as a small camp for distant rulers, they said.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "antananarivo"
+            ]
+          }
         },
         {
           "role": "Shoe repairer",
           "hours": 2,
           "says": "They said the streets there never once go flat, so bring good shoes.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "portharcourt"
+            ]
+          }
         }
       ],
       "flights": [
@@ -176,13 +188,25 @@
           "role": "Tour guide",
           "hours": 3,
           "says": "Their next city sits right on the sea, with salt in the air and boats in the bay.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "zomba"
+            ]
+          }
         },
         {
           "role": "Museum guard",
           "hours": 2,
           "says": "They said the place once ran the whole region, then lost its job.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "maputo"
+            ]
+          }
         }
       ],
       "flights": [

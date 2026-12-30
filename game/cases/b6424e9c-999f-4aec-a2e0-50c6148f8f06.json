@@ -19,13 +19,25 @@
           "role": "Ticket clerk",
           "hours": 2,
           "says": "They asked if the coins from Paris and Rome would do at the next stop too. I said yes, and they looked disappointed in a very organised way.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "zurich"
+            ]
+          }
         },
         {
           "role": "Map seller",
           "hours": 3,
           "says": "They circled a spot on my map where two rivers meet, then drew a small arrow at it and walked off without paying for the map.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "munich"
+            ]
+          }
         },
         {
           "role": "Canal boat guide",
@@ -103,13 +115,25 @@
           "role": "Baker at the station",
           "hours": 3,
           "says": "They practised saying bonjour the way I do. Badly. Said they would need it at the next stop as well. I sold them a bag to say it into.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "vienna"
+            ]
+          }
         },
         {
           "role": "Newspaper seller",
           "hours": 2,
           "says": "They shook my hand for a camera that was not there, with a small flag between us. Next city does that for a living, they said.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "rennes"
+            ]
+          }
         },
         {
           "role": "Kiosk attendant",
@@ -183,13 +207,25 @@
           "role": "Tram conductor",
           "hours": 2,
           "says": "They asked if my tram could go straight up a hill. Theirs can, they said, nose in the air. I took it personally.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "konstanz"
+            ]
+          }
         },
         {
           "role": "Coin counter",
           "hours": 3,
           "says": "They paid in small coins for a wooden face with a big nose, and asked if one wears it before breakfast. I said that depends on the breakfast.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "como"
+            ]
+          }
         },
         {
           "role": "Hotel porter",
@@ -263,7 +299,13 @@
           "role": "Hotel clerk",
           "hours": 3,
           "says": "They had me book a room with a window full of mountain. I said that costs extra there too, and they nodded like someone who has seen the bill.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "basel"
+            ]
+          }
         },
         {
           "role": "Shop assistant",
@@ -276,7 +318,13 @@
           "role": "Taxi driver",
           "hours": 4,
           "says": "They asked if one can walk abroad for breakfast there and be back before checkout. I said take a coat, and pay first.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "innsbruck"
+            ]
+          }
         }
       ],
       "flights": [

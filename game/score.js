@@ -1,4 +1,4 @@
-/* The optional background score, synthesised with WebAudio. Off until the player turns it on. */
+/* The optional background music. The trio is synthesised with WebAudio, the other tracks are files. Off until the player turns it on. */
 (function () {
   "use strict";
 
@@ -27,10 +27,27 @@
     9: { 2: 74, 3: 76, 5: 79 }, 11: { 5: 77, 6: 74, 7: 70 }, 14: { 3: 74, 5: 72, 6: 69 },
   };
 
+  const MUSIC = "assets/music-"; // scripts/bundle.py empties this: the offline file has only the trio
+  const EDGE = 0.5; // seconds of the loop repeated before and after it in each file, so nobody hears where an MP3 starts or ends
+  // What the panel offers. A track from files has its tune, and a second layer for when time is short, of the same length.
+  const TRACKS = {
+    trio: { name: "Jazz trio", about: "Bass, vibraphone and brushes. Faster when time is short." },
+    noir: { name: "Synth noir", about: "Neon, wet streets and a lonely synthesizer.", files: ["noir", "noir-hurry"], seconds: 71.1, level: 0.32 },
+    trumpet: { name: "Midnight trumpet", about: "Slow, dark jazz with a muted trumpet.", files: ["trumpet", "jazz-hurry"], seconds: 73.8, level: 0.36 },
+    vibes: { name: "After hours", about: "The same slow jazz, with a vibraphone.", files: ["vibes", "jazz-hurry"], seconds: 73.8, level: 0.36 },
+    space: { name: "See you, space detective", about: "Slow, smooth jazz with a saxophone, under the stars.", files: ["space", "space-hurry"], seconds: 57.6, level: 0.33 },
+  };
+  const LAYERS = { calm: [0.8, 0], chase: [1, 0.7], urgent: [1, 1.8] }; // how loud the tune and the second layer are
+
   const button = document.getElementById("sound");
   let on = false; // what the player wants. The browser may still be blocking it.
   try { on = localStorage.getItem("sound") === "on"; } catch { /* storage blocked: start with sound off */ }
   let mode = "calm";
+  let track = "trio";
+  try { track = localStorage.getItem("track"); } catch { /* storage blocked: the trio */ }
+  if (!MUSIC || !Object.hasOwn(TRACKS, track)) track = "trio";
+  let loaded = {}, failed = false; // the files of the last chosen track, and whether they could not be loaded
+  let sources = [], layers = [], loudness = 0, turn = 0;
   let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, room, left, ring, bus, timer, sleep, step, next;
 
   const playing = () => on && ctx?.state === "running";
@@ -38,6 +55,7 @@
   function label() {
     button.setAttribute("aria-pressed", String(playing()));
     button.textContent = "Sound: " + (playing() ? "on" : "off");
+    globalThis.Score?.onchange?.();
   }
 
   function gain(level, to) {
@@ -168,9 +186,57 @@
     }
   }
 
+  // ---------- The tracks from files ----------
+
+  /** The sounds of a track, or null if they cannot be had. Then the next try asks again. */
+  function load(id) {
+    if (loaded.id !== id) {
+      const sounds = Promise.all(TRACKS[id].files.map(async (name) => {
+        const answer = await fetch(MUSIC + name + ".mp3", { signal: AbortSignal.timeout(30_000) });
+        if (!answer.ok) throw new Error(name);
+        return ctx.decodeAudioData(await answer.arrayBuffer());
+      })).catch(() => {
+        if (loaded.id === id) loaded = {};
+        return null;
+      });
+      loaded = { id, sounds };
+    }
+    return loaded.sounds;
+  }
+
+  function playFiles(sounds) {
+    const at = ctx.currentTime + 0.1;
+    loudness = TRACKS[track].level;
+    layers = sounds.map(() => gain(0, bus));
+    sources = sounds.map((sound, i) => {
+      const source = ctx.createBufferSource();
+      source.buffer = sound;
+      source.loop = true;
+      source.loopStart = EDGE;
+      source.loopEnd = EDGE + TRACKS[track].seconds;
+      source.connect(layers[i]);
+      source.start(at, EDGE);
+      return source;
+    });
+    mix(ctx.currentTime, 0.01);
+  }
+
+  function mix(at, speed = 0.8) {
+    layers.forEach((layer, i) => layer.gain.setTargetAtTime(LAYERS[mode][i] * loudness, at, speed));
+  }
+
+  function silence() {
+    clearInterval(timer);
+    sources.forEach((source) => source.stop());
+    sources = [];
+    layers = [];
+  }
+
   function flourish(won) {
     const at = ctx.currentTime + 0.25; // after the notes already scheduled
     ring.gain.setTargetAtTime(0, at - 0.1, 0.04); // chords still ringing would clash with the ending
+    layers.forEach((layer) => layer.gain.setTargetAtTime(0, at - 0.1, 0.08)); // files wait as well
+    mix(at + 3);
     freshVibes();
     if (won) [62, 66, 69, 74, 78].forEach((midi, i) => vibe(midi, at + i * 0.13));
     else [65, 64, 63, 62, 56].forEach((midi, i) => vibe(midi, at + i * 0.28));
@@ -190,8 +256,19 @@
   function start() {
     if (!ctx) build();
     clearTimeout(sleep);
-    clearInterval(timer);
-    ctx.resume();
+    ctx.resume(); // now, because browsers want it during the click
+    const mine = ++turn;
+    if (track === "trio") begin();
+    else load(track).then((sounds) => { // until then, what was playing goes on
+      if (mine !== turn) return;
+      failed = !sounds;
+      begin(sounds);
+      label();
+    });
+  }
+
+  function begin(sounds) {
+    silence();
     bus?.disconnect(); // drops notes left over from before a pause
     bus = gain(0, limiter);
     bus.gain.setValueAtTime(0, ctx.currentTime);
@@ -211,28 +288,31 @@
     freshVibes();
     step = 0;
     next = ctx.currentTime + 0.1;
-    timer = setInterval(schedule, 25);
+    if (sounds) playFiles(sounds);
+    else timer = setInterval(schedule, 25);
   }
 
   function stop() {
     if (!ctx) return;
+    turn++; // a track that is still loading must not start any more
     clearInterval(timer);
     clearTimeout(sleep);
-    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
-    sleep = setTimeout(() => { bus.disconnect(); ctx.suspend(); }, 400);
+    bus?.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+    sleep = setTimeout(() => { silence(); bus?.disconnect(); ctx.suspend(); }, 400);
   }
 
-  button.addEventListener("click", () => {
-    on = !playing();
+  function setSound(to) {
+    on = to;
     try { localStorage.setItem("sound", on ? "on" : "off"); } catch { /* not remembered */ }
     if (on) start();
     else stop();
     label();
-  });
+  }
+  button.addEventListener("click", () => setSound(!playing()));
 
   // Browsers allow sound only after a click or key press, so a remembered "on" waits for the first one.
   function wake(event) {
-    if (on && !playing() && event.target !== button) start();
+    if (on && !playing() && event.target !== button && !event.target.closest?.("#panel")) start(); // the panel has a switch of its own
   }
   document.addEventListener("click", wake, true);
   document.addEventListener("keydown", wake, true);
@@ -248,10 +328,24 @@
   if (on && document.referrer.startsWith(location.origin + "/")) start();
 
   globalThis.Score = {
+    tracks: MUSIC ? TRACKS : { trio: TRACKS.trio },
+    get track() { return track; },
+    get on() { return playing(); },
+    get failed() { return failed; },
+    setSound,
+    /** Whoever chooses a track wants to hear it, so this also turns the music on. */
+    choose(id) {
+      track = id;
+      failed = false;
+      try { localStorage.setItem("track", track); } catch { /* not remembered */ }
+      setSound(true);
+    },
     // Called by the game each time it draws a screen.
     scene(name, status, urgent) {
       mode = ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "postcards", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
-      if (name === "end" && playing()) flourish(status === "won");
+      if (!playing() || !bus) return;
+      mix(ctx.currentTime);
+      if (name === "end") flourish(status === "won");
     },
   };
 })();

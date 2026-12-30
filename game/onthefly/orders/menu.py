@@ -32,7 +32,7 @@ def continent(name, countries):
 PLACES = {
     "world": {},
     **{place_id: continent(**one) for place_id, one in theme_file("continents").items()},
-    **{name: theme_file(name) for name in ("mumbai", "berlin")},
+    **{name: theme_file(name) for name in ("mumbai", "berlin", "space")},
 }
 LOOT = {
     "any": "",
@@ -53,6 +53,16 @@ MOODS = {
     "dry": "Mood: dry. Understated, deadpan witnesses.",
     "cosy": "Mood: cosy. Warm, gently funny witnesses, small comforts, nobody in real danger.",
     "noir": "Mood: noir. Short, weary, atmospheric sentences and black humour. No violence.",
+    # Hidden on the order page, like the place "space": story.js adds both after three presses on "Noir". The game says goodbye itself.
+    "space": (
+        "Mood: space bounty hunt. The detective is a broke bounty hunter from the stars, grounded on Earth, "
+        "and the thief is the bounty. Witnesses are cool, tired and funny, like people in a late bar with a jazz band. "
+        "The reward never quite covers the fuel, and the ending is a little lonely. No violence. "
+        "Only the briefing, the endings and small remarks of the witnesses have this colour. "
+        "Unless the theme of this case goes to space itself, every place, route, fact and picture is real, on Earth and of today. "
+        "A clue about a place on Earth never speaks of space, planets or spaceships, so that nobody takes the mood for a clue. "
+        "Invent everything: no name, character, ship or line from a film, a series or a game. Write no farewell, the game adds its own."
+    ),
 }
 # It only colours the tone. write_brief says so, and that nothing else is known about the players.
 PLAYERS = {

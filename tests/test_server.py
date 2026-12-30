@@ -619,6 +619,26 @@ def by_a_gardener(case):
     return bad
 
 
+@pytest.mark.parametrize(
+    ("roles", "shown"),
+    [
+        (["Chai seller", "Baker", "chai seller"], ["Chai seller", "Baker", "Second chai seller"]),
+        (["Baker"] * 3, ["Baker", "Second baker", "Third baker"]),
+        (["Sunday bookseller", "Baker", "Tailor"], ["Bookseller", "Baker", "Tailor"]),
+        (["Painter on weekends", "Baker", "Tailor"], ["Painter", "Baker", "Tailor"]),
+        (["Sunday baker", "Baker", "Sunday"], ["Baker", "Second baker", "Sunday"]),
+    ],
+)
+def test_witnesses_differ_and_are_not_tied_to_a_day(case, roles, shown):
+    """A player saw two chai sellers in one place, and a Sunday bookseller on a Tuesday."""
+    witnesses = case["cities"][3]["witnesses"]
+    for w, role in zip(witnesses, roles, strict=True):
+        w["role"] = role
+    for _ in range(2):  # a repaired draft is tidied again
+        checks.tidy(case)
+        assert [w["role"] for w in witnesses] == shown
+
+
 def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatch):
     bad = by_a_gardener(case)
     [clash] = check_case.failures(bad)

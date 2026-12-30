@@ -16,6 +16,20 @@ def plain_id(name):
     return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", name).lower()) or name
 
 
+DAY = re.compile(r"\b((on|every) )*((mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?)\b", re.I)
+
+
+def tell_apart(witnesses):
+    """A Sunday bookseller becomes a bookseller, because the clock may show another day, and a second baker is called that."""
+    taken = set()
+    for w in witnesses:
+        role = " ".join(DAY.sub("", w["role"]).split()) or w["role"]
+        role = role[0].upper() + role[1:] if role != w["role"] else role
+        names = [role, *(f"{nth} {role[:1].lower()}{role[1:]}" for nth in ("Second", "Third"))]
+        w["role"] = next(name for name in names if name.lower() not in taken)
+        taken.add(w["role"].lower())
+
+
 def tidy(c):
     """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
     flights = [f for city in c["cities"] for f in city["flights"]]
@@ -27,6 +41,7 @@ def tidy(c):
             f["to"] = plain_id(f["to"])
     field = {s[t]: t for s in CAST for t in TRAITS}
     for city in c["cities"]:
+        tell_apart(city["witnesses"])
         for w in city["witnesses"]:
             if w["kind"] == "place":
                 w.pop("trait", None)

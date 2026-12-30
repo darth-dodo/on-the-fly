@@ -2042,8 +2042,11 @@ test("nod's note stays after a look at the suspects, and the Tab key never leads
     await page.goto("/london");
     await page.evaluate(() => localStorage.clear());
     await takeTheCase(page);
+    await nodSays(page).evaluate((note) => { note.dataset.old = ""; });
     await page.getByRole("button", { name: "Suspect files" }).click();
     await page.getByRole("button", { name: "Done" }).click();
+    await expect(page.locator(".nod-note:not([data-old])")).toHaveCount(1); // the page is drawn again a moment after the dialog has closed
+    await expect(page.locator("#open-files")).toBeFocused();
     await expect(nodSays(page)).toContainText("nod, 1 of 3");
     await page.getByRole("heading", { level: 1 }).focus();
     const hidden = [];

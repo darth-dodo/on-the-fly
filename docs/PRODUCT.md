@@ -19,7 +19,7 @@ A detective game in the browser. You chase a thief through five places, question
 
 The cases are written by an AI agent, [nod](https://github.com/n8n-io/nod) from n8n. Our code and an AI model from another company check each one before it can be played. Anyone can order a new case and watch it being written. Playing uses no AI.
 
-It is for curious adults who like a light puzzle. It needs no special knowledge of geography and no instructions beyond the briefing, and you should know a few new things afterwards. A case is meant to take about ten minutes.
+It is for curious adults who like a light puzzle. It needs no special knowledge of geography and no instructions beyond the briefing and three short notes in a first chase, and you should know a few new things afterwards. A case is meant to take about ten minutes.
 
 It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should also show quickly that an agent does real work here.
 
@@ -46,12 +46,16 @@ A wrong address or a failure leads to a page with a way back.
 
 1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has.
 2. **Question witnesses.** Each place has three. At the first four, two know something about the next place and one saw the thief. The card says which. Every question costs time.
-3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back. Older cases may have only two facts for each route, or none.
+3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back. Older cases may have only two facts for each route, or none. On a phone, the clues about the place stand again right above the routes, and after the first one a button at the bottom leads there.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, when that is good advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
 6. **See how it ended.** You win, name the wrong person, run out of time or give up. The first screen says how it went, your rank and what to do next. After a loss, "Where the trail went cold" comes next: which of the clues you heard do not fit the person you named, or where your time went, and how the clues of the legs you solved worked. It never names the thief or a later stop. Below it stand a postcard from the last place you reached, and nod with its note and its own postcard. "How the case was built" opens your route and the real facts behind the clues, with sources, for the part of the route you solved.
 
 A chase can cross the world or one continent in five days, or one city in a single day. On a continent, the wrong routes stay there too, so the continent never gives the answer away.
+
+### A first chase
+
+At the first stop, one line under "Witnesses" says what to do next. In a first chase, nod also explains three things, each when it is first needed: the witnesses, the routes after the first clue about the place, and the suspects after the first clue about the thief. A note dims the rest of the page, but everything can still be pressed. "Skip the tour" ends it. Each note comes once in a browser, and not at all for somebody who has finished a chase before. nod only explains the game and knows nothing about the case.
 
 ### Time
 
@@ -165,7 +169,7 @@ The game's server saves nothing that identifies a visitor. To limit how often on
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, and sound on or off |
+| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, and which of nod's notes for new players you have seen |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |

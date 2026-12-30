@@ -324,6 +324,7 @@ test("the privacy page names everything the browser keeps", () => {
   const code = ["game.js", "story.js", "score.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on",
+    tour: "which of nod's notes for new players you have seen",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
   };
   const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
@@ -1934,6 +1935,166 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   await page.evaluate(() => localStorage.removeItem("mode"));
   await page.goto("/story");
   await expect(button).toHaveAttribute("aria-pressed", "true"); // the device again
+});
+
+const nodSays = (page) => page.getByRole("region", { name: "nod shows you around" });
+const takeTheCase = async (page, path = "/london") => {
+  await page.goto(path);
+  await page.getByRole("button", { name: "Take the case" }).click();
+};
+const askWho = (page, what) => page.locator(".witness button", { hasText: what }).first().click();
+
+test("on a phone, one clue is enough to be led to the routes, where the clue stands again", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("tour", '["ask","go","files"]'));
+  await takeTheCase(page);
+  const onward = page.getByRole("button", { name: "Choose the next city" });
+  await expect(page.getByText("Start with someone who knows the way.")).toBeVisible();
+  await expect(onward).toBeHidden();
+  await askWho(page, "Saw the thief");
+  await expect(page.locator(".asked")).toHaveCount(1);
+  await expect(onward).toBeHidden(); // that says nothing about the route
+  await askWho(page, "Knows the way");
+  await expect(page.getByText("Got a clue? Compare it with the cities below.")).toBeVisible();
+  const clue = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities[0].witnesses.find((one) => one.kind !== "person").says, TITLE);
+  await expect(page.locator(".recap p")).toHaveText([clue]);
+  await expect(onward).toBeInViewport({ ratio: 1 });
+  await onward.click();
+  await expect(page.getByRole("heading", { name: "Where did the thief go next?" })).toBeFocused();
+  await expect(page.locator(".recap")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".board li button").first()).toBeInViewport({ ratio: 1 });
+  await expect(onward).toBeHidden(); // it would cover what it leads to
+  await page.evaluate(() => globalThis.scrollTo(0, 0));
+  await expect(onward).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(onward).toBeHidden();
+  await expect(page.locator(".recap")).toBeHidden();
+});
+
+test("a chase inside one city speaks of places, and the oldest cases of no facts", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await takeTheCase(page, "/9314053b-211d-4f26-899f-dc2f4efa663a"); // Berlin
+  await expect(page.locator(".board")).toContainText("then tap a place. Times are one way. A wrong turn costs the trip back too.");
+  await askWho(page, "Knows the way");
+  await expect(nodSays(page).getByRole("button", { name: "Show me the places" })).toBeVisible();
+  await expect(page.locator(".steer")).toHaveText("Got a clue? Compare it with the places below.");
+  await page.goto("/london");
+  await page.getByRole("button", { name: "Take the case" }).waitFor();
+  await page.evaluate((title) => { for (const { flights } of globalThis.CASES.find((one) => one.title === title).cities) for (const flight of flights) delete flight.facts; }, TITLE);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect(page.locator(".board")).toContainText("Tap the city that fits the clues.");
+});
+
+for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [1280, 800]]) {
+  test(`in a first chase nod explains each step once, ${width} by ${height} px`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: easy ? "dark" : "light" });
+    await page.setViewportSize({ width, height });
+    if (easy) await page.addInitScript(() => localStorage.setItem("easy", "on"));
+    const note = nodSays(page);
+    const reads = async (where) => {
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-tour-${width}-${height}-${where}.png` });
+      await expect(note).toBeInViewport({ ratio: 1 });
+      if (width > 340) expect(await note.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
+      expect(await cutText(page), where).toEqual([]);
+      expect(await hardToRead(page), where).toEqual([]);
+      const [{ y, height: tall }, top] = [await page.locator(".lit").last().boundingBox(), (await note.boundingBox()).y];
+      if (width < 860 && where !== "ask") expect(y + tall, "the note does not cover what it is about").toBeLessThanOrEqual(top);
+    };
+    await takeTheCase(page);
+    await expect(note).toContainText("nod, 1 of 3");
+    await reads("ask");
+    await note.getByRole("button", { name: "Got it" }).click();
+    await expect(note).toHaveCount(0);
+    await expect(page.locator(".witness button").first()).toBeFocused();
+
+    await askWho(page, "Knows the way"); // the clue can be read before anything moves
+    await expect(note).toContainText("a clue about the route");
+    await expect(page.locator(".asked")).toBeFocused();
+    await expect(page.locator("#live")).toContainText("nod says: That was a clue about the route.");
+    await reads("go");
+    await note.getByRole("button", { name: "Show me the cities" }).click();
+    await expect(page.getByRole("heading", { name: "Where did the thief go next?" })).toBeInViewport({ ratio: 1 });
+
+    await askWho(page, "Saw the thief");
+    await expect(note).toContainText("nod, 3 of 3");
+    await expect(note.getByRole("button", { name: "Skip the tour" })).toHaveCount(0); // nothing is left to skip
+    await reads("files");
+    await note.getByRole("button", { name: "Show me the suspects" }).click();
+    await expect(page.getByRole("dialog", { name: "Suspect files" })).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
+    await askWho(page, "Knows the way");
+    await expect(page.locator(".asked")).toHaveCount(3);
+    await expect(note).toHaveCount(0);
+
+    await page.reload();
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await expect(page.locator(".witness button")).toHaveCount(3);
+    await expect(note).toHaveCount(0);
+  });
+}
+
+test("nod's note stays after a look at the suspects, and the Tab key never leads behind it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [[390, 844], [900, 700], [640, 400]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/london");
+    await page.evaluate(() => localStorage.clear());
+    await takeTheCase(page);
+    await page.getByRole("button", { name: "Suspect files" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(nodSays(page)).toContainText("nod, 1 of 3");
+    await page.getByRole("heading", { level: 1 }).focus();
+    const hidden = [];
+    for (let press = 0; press < 10; press++) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => {
+        const { document } = globalThis;
+        const one = document.activeElement, note = document.querySelector(".nod-note");
+        const [box, cover] = [one, note].map((node) => node.getBoundingClientRect());
+        const free = note.contains(one) || box.right <= cover.left || box.left >= cover.right || box.bottom <= cover.top || box.top >= cover.bottom;
+        return free ? null : one.textContent;
+      });
+      if (name) hidden.push(name);
+    }
+    expect(hidden, `${width} by ${height}`).toEqual([]);
+  }
+});
+
+test("the tour can be skipped by keyboard, never blocks the game, and leaves out who has played before", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await takeTheCase(page);
+  await askWho(page, "Knows the way"); // without an answer to nod
+  await expect(nodSays(page)).toContainText("a clue about the route");
+  await page.getByRole("button", { name: "Give up the chase" }).click(); // the last thing on the page is not hidden behind the note
+  await page.getByRole("button", { name: "Keep chasing" }).click();
+  await expect(nodSays(page)).toBeVisible();
+  await page.locator(".lit").evaluate((lit) => globalThis.scrollBy(0, lit.getBoundingClientRect().top - 40));
+  expect(await page.evaluate(() => globalThis.document.elementFromPoint(195, 60).closest(".clock") !== null), "the clock stays on top").toBe(true);
+  await nodSays(page).getByRole("button", { name: "Skip the tour" }).press("Enter");
+  await expect(page.locator(".asked")).toBeFocused();
+  await expect(page.locator(".lit")).toHaveCount(0);
+  await askWho(page, "Saw the thief");
+  await expect(page.locator(".asked")).toHaveCount(2);
+  await expect(nodSays(page)).toHaveCount(0);
+
+  for (const [key, value] of [["ranks", '{"somewhere":1}'], ["posters", '{"somewhere":2}']]) {
+    await page.evaluate(([name, text]) => { localStorage.clear(); localStorage.setItem(name, text); }, [key, value]);
+    await takeTheCase(page);
+    await expect(page.locator(".witness button")).toHaveCount(3);
+    await expect(nodSays(page)).toHaveCount(0);
+  }
+});
+
+test("with a blocked storage nod's notes come once for each time the page is loaded", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }));
+  await takeTheCase(page);
+  await nodSays(page).getByRole("button", { name: "Skip the tour" }).click();
+  await askWho(page, "Knows the way");
+  await expect(page.locator(".asked")).toHaveCount(1);
+  await expect(nodSays(page)).toHaveCount(0);
 });
 
 // Text outside the window, or cut by a frame around it.

@@ -340,6 +340,25 @@
     try { localStorage.setItem("posters", JSON.stringify(places)); } catch { /* not remembered */ }
   }
 
+  // nod's three notes in a first chase. Each is shown once in this browser, and to nobody who has finished a chase before.
+  const NOTES = {
+    ask: { art: "nod-wave", text: () => "These people saw something. Start with one who knows the way. Every question costs time.", button: () => "Got it" },
+    go: { art: "nod-read", text: () => "That was a clue about the route. " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."), button: () => "Show me the " + placesWord() },
+    files: { art: "nod-think", text: () => "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.", button: () => "Show me the suspects" },
+  };
+  let noted = [];
+  function notesShown() {
+    try { noted = [...new Set([...noted, ...JSON.parse(localStorage.getItem("tour") || "[]")])]; } catch { /* storage blocked: only this page remembers */ }
+    return Object.keys(best).length || Object.keys(places).length ? Object.keys(NOTES) : noted;
+  }
+  function keepNotes(...names) {
+    noted = [...new Set([...notesShown(), ...names])];
+    try { localStorage.setItem("tour", JSON.stringify(noted)); } catch { /* not remembered */ }
+  }
+  // A chase inside one city has no cities to choose from.
+  const placeWord = () => unit(C) === 60 ? "city" : "place";
+  const placesWord = () => unit(C) === 60 ? "cities" : "places";
+
   function el(tag, props, ...kids) {
     const node = document.createElement(tag);
     for (const [key, value] of Object.entries(props || {})) {
@@ -374,6 +393,7 @@
     document.body.dataset.screen = name;
     live.textContent = "";
     app.replaceChildren(...nodes);
+    document.documentElement.style.scrollPaddingBottom = ""; // nod's note may have set it
     window.scrollTo(0, 0);
     const heading = app.querySelector("h1");
     heading.tabIndex = -1;
@@ -464,7 +484,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 30 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which of nod's notes for new players you have seen, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -1122,10 +1142,83 @@
       flight.facts && el("ul", { class: "guide", "aria-label": "About " + flight.name }, flight.facts.map((fact) => el("li", {}, fact))));
   }
 
-  function cityScreen() {
+  const hasFacts = () => C.cities[state.city].flights.some((flight) => flight.facts); // the oldest cases have none to compare
+  function howToGo() {
+    return (hasFacts() ? "Match the clues to the facts, then tap a " + placeWord() + ". " : "Tap the " + placeWord() + " that fits the clues. ") +
+      (C.words?.oneWay || "Times are one way. A wrong turn costs the flight back too.");
+  }
+
+  /** From the clue to the routes, by the button at the bottom of a phone or by nod's note. */
+  function toRoutes() {
+    const heading = document.getElementById("next");
+    heading.focus({ preventScroll: true });
+    heading.closest(".board").scrollIntoView();
+  }
+
+  /** nod's note for this moment, if there is one. `index` is the witness who has just answered. */
+  function noteNow(index) {
+    if (canArrest(C, state)) return null;
+    const kind = index === undefined ? state.city === 0 && !state.notes.length && "ask" : C.cities[state.city].witnesses[index].kind === "person" ? "files" : "go";
+    return kind && !notesShown().includes(kind) ? kind : null;
+  }
+
+  let openNote; // the one on the screen, drawn again after a look at the suspects
+  function nodNote({ kind, index, number = notesShown().length + 1 }) {
+    const { art, text, button } = NOTES[kind];
+    openNote = { kind, index, number };
+    keepNotes(kind);
+    const lit = index === undefined ? app.querySelector(".witnesses").parentElement : document.getElementById("witness-" + index);
+    const close = () => {
+      openNote = null;
+      note.remove();
+      lit.classList.remove("lit");
+      desk.style.paddingBottom = root.style.scrollPaddingBottom = "";
+      watchRoutes();
+      (index === undefined ? app.querySelector(".witness button") : lit).focus({ preventScroll: true });
+    };
+    const next = { ask: close, go: () => { close(); toRoutes(); }, files: () => { close(); openFiles("open-files"); } }[kind];
+    const note = el("section", { class: "nod-note", "aria-label": "nod shows you around" },
+      picture(art, ""),
+      el("div", {},
+        el("small", {}, "nod, " + number + " of " + Object.keys(NOTES).length),
+        el("p", {}, text()),
+        el("div", { class: "ways" },
+          el("button", { class: "primary", onclick: next }, button()),
+          number < Object.keys(NOTES).length && el("button", { class: "skip", onclick: () => { keepNotes(...Object.keys(NOTES)); close(); } }, "Skip the tour"))));
+    lit.classList.add("lit");
+    app.querySelector(".witnesses").after(note);
+    const desk = app.querySelector(".desk"), root = document.documentElement;
+    // So that the end of the page can be scrolled out from behind it, and the Tab key never leads behind it.
+    desk.style.paddingBottom = root.style.scrollPaddingBottom = note.offsetHeight + 40 + "px";
+    return text();
+  }
+
+  // On a phone the routes are below the clues, so a button leads there until they are in view.
+  let watching;
+  function watchRoutes() {
+    watching?.disconnect();
+    const bar = app.querySelector(".onward");
+    if (!bar) return;
+    const routes = app.querySelector(".board");
+    const check = () => { bar.hidden = !!app.querySelector(".nod-note") || routes.getBoundingClientRect().top < innerHeight - 160; };
+    check();
+    watching = new IntersectionObserver(check, { rootMargin: "0px 0px -160px 0px" });
+    watching.observe(routes);
+  }
+
+  /** Scrolls just far enough that nod's note or the button at the bottom of a phone does not cover this. */
+  function uncover(node) {
+    const cover = app.querySelector(".nod-note, .onward:not([hidden])");
+    if (!cover || !window.matchMedia("(max-width: 860px)").matches) return;
+    const { top, bottom } = node.getBoundingClientRect();
+    window.scrollBy(0, Math.max(0, Math.min(bottom + 14 - cover.getBoundingClientRect().top, top - 110))); // 110 for the clock
+  }
+
+  function cityScreen(asked, again) {
     const city = C.cities[state.city];
     const chosen = suspect(state.warrant);
     const last = canArrest(C, state);
+    const clues = last ? [] : city.witnesses.filter((one, index) => one.kind !== "person" && wasAsked(C, state, index));
     // Fetched early, so the next pictures are there in time. A lazy picture outside the page would never load.
     if (!last) for (const one of [picture("city-" + C.cities[state.city + 1].id, ""), !calm() && view(state)].filter(Boolean)) one.firstChild.loading = "eager";
     show("city",
@@ -1139,6 +1232,7 @@
         el("div", { class: "actions" },
           el("section", {},
             el("h2", {}, "Witnesses"),
+            state.city === 0 && el("p", { class: "steer" }, clues.length ? "Got a clue? Compare it with the " + placesWord() + " below." : "Start with someone who knows the way."),
             el("ul", { class: "witnesses" }, city.witnesses.map(witnessCard))),
           last
             ? el("section", { class: "board" },
@@ -1149,8 +1243,11 @@
               el("button", { class: "primary", id: "arrest", onclick: onArrest },
                 chosen ? "Arrest " + chosen.name : "Make the arrest"))
             : el("section", { class: "board" },
-              el("h2", {}, C.words?.departures || "Departures"),
-              el("p", {}, C.words?.oneWay || "Times are one way. A wrong turn costs the flight back too."),
+              el("h2", { id: "next", tabindex: "-1" }, "Where did the thief go next?"),
+              el("p", {}, howToGo()),
+              clues.length > 0 && el("div", { class: "recap" }, // only on a phone: elsewhere the witnesses are in view
+                el("h3", {}, "Your clues"),
+                clues.map((one) => el("p", {}, one.says))),
               el("ul", {}, board(C, state).map(flightRow)))),
         el("section", { class: "notebook" },
           el("div", { class: "warrant" },
@@ -1162,7 +1259,17 @@
             el("p", { class: "tip" }, "Sure already? Skip those who saw the thief and save the hours."),
           el("h2", {}, "Notebook"),
           noteList()),
-        el("button", { class: "give-up", id: "give-up", onclick: askGiveUp }, "Give up the chase")));
+        el("button", { class: "give-up", id: "give-up", onclick: askGiveUp }, "Give up the chase")),
+      clues.length > 0 && el("div", { class: "onward" }, el("button", { class: "primary", onclick: toRoutes }, "Choose the next " + placeWord() + " \u2193")));
+    const kind = noteNow(asked);
+    openNote = null;
+    const hint = again ? nodNote(again) : kind && nodNote({ kind, index: asked });
+    watchRoutes();
+    if (kind === "ask") {
+      uncover(app.querySelector(".witnesses"));
+      setTimeout(() => { live.textContent = "nod says: " + hint; }, 100);
+    }
+    return hint;
   }
 
   function onAsk(index) {
@@ -1170,13 +1277,16 @@
     const note = state.notes[state.notes.length - 1];
     if (state.status === "timeout") return endScreen(note);
     const scroll = window.scrollY;
-    cityScreen();
+    const hint = cityScreen(index);
     window.scrollTo(0, scroll);
-    document.getElementById("witness-" + index).focus({ preventScroll: true });
+    const answer = document.getElementById("witness-" + index);
+    answer.focus({ preventScroll: true });
+    watchRoutes(); // the page has moved
+    uncover(answer);
     // Filled after the redraw so screen readers see a change.
     setTimeout(() => {
       live.textContent = "New clue. " + note.role + " says: " + note.says + " It is " +
-        clockText(C, state.hours) + ". " + buyerText();
+        clockText(C, state.hours) + ". " + buyerText() + (hint ? " nod says: " + hint : "");
     }, 100);
   }
 
@@ -1226,7 +1336,7 @@
         el("p", {}, flight.wrongLine),
         el("p", {}, "There and back cost you " + hoursText(flight.hours) + ". You are back in " + home + " on " +
           clockText(C, state.hours) + ". " + buyerText()),
-        el("button", { class: "primary", onclick: cityScreen }, "Pick up the trail in " + home)));
+        el("button", { class: "primary", onclick: () => cityScreen() }, "Pick up the trail in " + home)));
   }
 
   function openFiles(returnTo, message) {
@@ -1255,7 +1365,7 @@
         noteList()));
     files.onclose = () => {
       const scroll = window.scrollY;
-      cityScreen();
+      cityScreen(undefined, openNote);
       window.scrollTo(0, scroll);
       document.getElementById(returnTo).focus({ preventScroll: true });
     };

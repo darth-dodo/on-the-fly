@@ -2,7 +2,7 @@
 
 How On the Fly looks, and why. Read this before changing a page or making a picture.
 
-**Status:** all pages have this look, light and dark, except the briefing and the chase. Those still have the older one, on teal.
+**Status:** all pages have this look, light and dark. The briefing and the chase have its colours, but keep their older shapes: shadows, headings in capitals and brick buttons.
 
 ## The idea
 
@@ -19,15 +19,15 @@ A mystery told in travel posters. Someone in a long coat is always just leaving,
 |---|---|---|
 | Navy | `#14203a` | Text on light colours, shadows, the dark band |
 | Cream | `#f6ead0` | Light page, text on dark colours |
-| Card | `#fdf6e4` | Panels inside the game |
+| Card | `#fdf6e4` | Panels inside the game, in light mode |
 | Mustard | `#e0a432` | The main button. Never small text on teal or cream |
 | Brick | `#a13a2b` | The red bag, and buttons inside the game. Never on teal |
-| Teal | `#1d5a59` | The band in light mode, and the page of the game's own screens |
+| Teal | `#1d5a59` | The band in light mode |
 | Deep teal | `#123c40` | Dark page |
 
 ### Light and dark
 
-The home page, "All mysteries", "The suspects", "The postcards", "How it works", "Privacy", "What's new", the ending and the story page use these roles, never the colours directly.
+All pages use these roles, never the colours directly. The clock, the departures and a trip between two places are navy in both modes.
 
 | Role | Light | Dark | Contrast, light and dark |
 |---|---|---|---|
@@ -38,8 +38,10 @@ The home page, "All mysteries", "The suspects", "The postcards", "How it works",
 | the main button | mustard | mustard | |
 | its text | navy | navy | 7.3 and 7.3 |
 | `edge`, its border | navy | mustard | 13.6 and 5.5 against the page |
+| `panel`, a card inside the game | card | navy | text on it: 15.0 and 13.6 |
+| `accent`, small text on a panel | brick | mustard | 6.2 and 7.3 |
 
-- The first visit follows the device's setting. The button in the header changes it, and the choice is remembered on all of them.
+- The first visit follows the device's setting. The button in the header changes it, and the choice is remembered on all of them, also during a chase.
 - **Light is sunset, dark is night.** Each big city picture comes in both. The other pictures are the same in both modes.
 - Text needs a contrast of at least 4.5, or 3 when it is 24 px or larger.
 
@@ -53,6 +55,7 @@ The home page, "All mysteries", "The suspects", "The postcards", "How it works",
 
 - These fonts are already on the player's device. The page loads none, so letters differ a little between devices: leave room.
 - New pages use normal capitals in headings. The game's own screens still use all capitals.
+- No text is smaller than 14 px, and sentences have at least 16. Browser tests check this and the contrast on every screen of a chase.
 - Typewriter lettering means "this is evidence". Do not use it for decoration.
 
 ### Easier to read
@@ -81,7 +84,7 @@ The "Aa" button in the header works on every page, also during a chase. All text
 - **Ending:** the portrait of the arrested, what happened, the rank and one main button, all on the first screen of a phone. "Next case" is the main button after a win, "Play again" after anything else. Below it, each with a line above: the lie, one postcard, nod, and "How the case was built", which is closed at first.
 - **nod on the ending:** the picture of nod at the typewriter, one sentence about its work, its note in typewriter letters and its own postcard. The heading does not say that nod wrote this case, because that is not true for London.
 - **nod's postcard:** instead of a picture it has nod's line in large letters on mustard, teal, brick or navy, and below it "Says nod". Each case keeps its colour.
-- **Giving up:** a plain underlined "Give up the chase" in cream, last on the screen of a stop and never next to the routes, because a loud one makes people stop. It asks once, in the same dialog as the suspect files but at most 560 px wide. "Keep chasing" is the main button and comes first.
+- **Giving up:** a plain underlined "Give up the chase", last on the screen of a stop and never next to the routes, because a loud one makes people stop. It asks once, in the same dialog as the suspect files but at most 560 px wide. "Keep chasing" is the main button and comes first.
 - **Trip between two places:** one of four pictures fills the page and moves slowly for 2.6 seconds, sideways on a flight and forwards in a taxi. Day or night follows the clock of the chase. The names and the clock are on a cream card at the bottom left, or at the top on a phone. It never shows the next place, and shows no real landmark, because that would be a clue.
 - **Guidebook:** three plain facts (two in older cases) under each route on the board, always open, in a smaller size inside the route's own thin border. They are not part of the button, so a screen reader reads them as a list called "About" and the place. No icons and no headings: with three routes on a phone it must stay calm.
 - **Mystery tile:** a 3:2 picture, the title, and one line such as "Five days around the world, from Lisbon". No box around it.

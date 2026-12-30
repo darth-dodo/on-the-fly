@@ -1,4 +1,5 @@
 import copy
+import re
 from pathlib import Path
 
 import check_case
@@ -22,6 +23,19 @@ GENERATED = [f"cases/{file.name}" for file in (GAME / "cases").glob("*-*.json")]
 )
 def test_saved_cases_pass(name):
     assert check_case.failures(check_case.load(GAME / name)) == []
+
+
+@pytest.mark.parametrize("name", ["case.js", "case-2.js", *GENERATED, "cases/1798374116488.json"])
+def test_witnesses_of_the_public_cases_differ_and_suit_any_day(name):
+    """A world tour can last until Sunday, a chase inside one city ends on the Tuesday it began. "On Sundays" is fine."""
+    c = check_case.load(GAME / name)
+    one_day = c["startHour"] * 60 + c["hoursAllowed"] * c.get("unitMinutes", 60) < 24 * 60
+    days = rf"\b(mon|{'' if one_day else 'tues|'}wednes|thurs|fri|satur|sun)day\b"
+    for city in c["cities"]:
+        roles = [w["role"].lower() for w in city["witnesses"]]
+        assert len(set(roles)) == 3, roles
+        for said in [city["arrival"], *roles, *(w["says"] for w in city["witnesses"])]:
+            assert not re.search(days, said, re.I), said
 
 
 def right_flight(c, leg=0):

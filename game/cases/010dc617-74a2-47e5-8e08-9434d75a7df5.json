@@ -143,7 +143,7 @@
           "kind": "place"
         },
         {
-          "role": "Chai seller",
+          "role": "Cafe owner",
           "hours": 2,
           "says": "They ordered pickles with their tea and asked which way the station was. I pointed, and they went the other way.",
           "kind": "person",
@@ -279,7 +279,7 @@
           "kind": "place"
         },
         {
-          "role": "Sunday bookseller",
+          "role": "Ice cream seller",
           "hours": 2,
           "says": "They played chess with a pensioner for an hour and lost on purpose, which I respected.",
           "kind": "person",

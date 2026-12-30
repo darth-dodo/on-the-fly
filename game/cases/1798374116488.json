@@ -66,13 +66,25 @@
           "role": "hostel receptionist",
           "hours": 2,
           "says": "They nodded to the portrait of Charles behind my desk. Said he is in charge there too, on paper, so they would feel at home.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "catania"
+            ]
+          }
         },
         {
           "role": "gift shop owner",
           "hours": 3,
           "says": "They asked if a carved wombat would survive lava. I said that nobody had ever brought one back to complain.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "portmoresby"
+            ]
+          }
         },
         {
           "role": "bus driver",
@@ -142,13 +154,25 @@
           "role": "ferry ticket seller",
           "hours": 2,
           "says": "They bought walking boots for a small island. I said mind you do not step off the end. They said it goes up, not along.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nukualofa"
+            ]
+          }
         },
         {
           "role": "stamp dealer",
           "hours": 3,
           "says": "They collect only from countries that run their own affairs, and send nobody a bill in Europe. I put half my albums away.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "papeete"
+            ]
+          }
         },
         {
           "role": "cafe waiter",
@@ -222,13 +246,25 @@
           "role": "hotel cleaner",
           "hours": 2,
           "says": "They stood on my stepladder, hummed an anthem and bowed for a medal. Said that the next city has done this with real gold.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hanoi"
+            ]
+          }
         },
         {
           "role": "money changer",
           "hours": 3,
           "says": "They practised picking up my coins with two pencils. Said the pair they use there comes from a tree, not from a forge.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "seoul"
+            ]
+          }
         },
         {
           "role": "tour guide",
@@ -294,13 +330,25 @@
           "role": "ice cream vendor",
           "hours": 2,
           "says": "They wanted to see a throne. I offered a folding chair and a vanilla cone, which is as grand as I get.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "manila"
+            ]
+          }
         },
         {
           "role": "music shop owner",
           "hours": 3,
           "says": "They asked if one of our trains goes there. I said not unless it floats.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bangkok"
+            ]
+          }
         },
         {
           "role": "chess club organiser",

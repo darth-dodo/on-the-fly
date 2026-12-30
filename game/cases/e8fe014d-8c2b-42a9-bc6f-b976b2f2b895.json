@@ -18,13 +18,25 @@
           "role": "Hotel clerk",
           "hours": 2,
           "says": "They asked whether people at the next stop once dug fortunes out of the ground. I said not in my garden.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lima"
+            ]
+          }
         },
         {
           "role": "Postcard seller",
           "hours": 3,
           "says": "They asked whether the next stop's old streets were protected by some official listing.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "oruro"
+            ]
+          }
         },
         {
           "role": "Guesthouse owner",
@@ -93,13 +105,25 @@
           "role": "Bus driver",
           "hours": 2,
           "says": "They packed a thick jumper, sure the next stop would be cold and breathless.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cartagena"
+            ]
+          }
         },
         {
           "role": "Market seller",
           "hours": 3,
           "says": "They hoped to sketch a main square laid out by order of a king across the ocean. I only speak haggling.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "elalto"
+            ]
+          }
         },
         {
           "role": "Café owner",
@@ -168,13 +192,25 @@
           "role": "Hostel receptionist",
           "hours": 2,
           "says": "They asked if folks from tulip country first set up their next stop, defences and all. I only defend the room keys.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "salvador"
+            ]
+          }
         },
         {
           "role": "Breakfast cook",
           "hours": 3,
           "says": "They asked whether ocean waves roll right up to the edge of their next stop. I said I do eggs, not tides.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "paramaribo"
+            ]
+          }
         },
         {
           "role": "Taxi driver",
@@ -243,13 +279,25 @@
           "role": "Harbour guard",
           "hours": 2,
           "says": "They wanted to watch a river roll past at the next stop. Cheaper than the cinema, they said.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sucre"
+            ]
+          }
         },
         {
           "role": "Librarian",
           "hours": 3,
           "says": "They asked for books on whether the next stop started out under the crown that paid for Columbus. Those books are now overdue.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "colonia"
+            ]
+          }
         },
         {
           "role": "Barber",

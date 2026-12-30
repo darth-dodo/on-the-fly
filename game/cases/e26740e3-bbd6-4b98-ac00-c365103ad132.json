@@ -18,13 +18,25 @@
           "role": "Ferry clerk",
           "hours": 2,
           "says": "They wanted a town that began where two currents came together. I said that sounds damp.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bruges"
+            ]
+          }
         },
         {
           "role": "Gallery guard",
           "hours": 3,
           "says": "They have loved the early Flemish masters since school, and hoped to stand before a real one. I own a poster of a cat.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "brno"
+            ]
+          }
         },
         {
           "role": "Café owner",
@@ -101,13 +113,25 @@
           "role": "Bookshop assistant",
           "hours": 3,
           "says": "They wanted to eat lunch watching broad water flow past, without leaving town. I said bring a napkin.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "siena"
+            ]
+          }
         },
         {
           "role": "Museum attendant",
           "hours": 3,
           "says": "They wanted to pore over celebrated old artworks that tell stories in pictures, the sort visitors queue to see. I suggested television. No queue.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "ruse"
+            ]
+          }
         }
       ],
       "flights": [
@@ -176,13 +200,25 @@
           "role": "Taxi driver",
           "hours": 3,
           "says": "They asked where they could feed ducks on very wide, moving water without giving up shops and cafés.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "assisi"
+            ]
+          }
         },
         {
           "role": "Shop assistant",
           "hours": 2,
           "says": "They hoped to walk among saints made by skilled artists centuries ago. I said I only fold shirts.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "rotterdam"
+            ]
+          }
         }
       ],
       "flights": [
@@ -251,13 +287,25 @@
           "role": "Bakery worker",
           "hours": 3,
           "says": "They wanted a city on a bay, with salt air rolling off the water. I said we only have the bakery.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "padua"
+            ]
+          }
         },
         {
           "role": "Tour guide",
           "hours": 3,
           "says": "They planned a morning craning at sacred pictures on the walls of old houses of prayer.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "gdynia"
+            ]
+          }
         }
       ],
       "flights": [

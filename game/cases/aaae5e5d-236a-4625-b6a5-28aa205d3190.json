@@ -18,13 +18,25 @@
           "role": "Hotel clerk",
           "hours": 2,
           "says": "They wanted to know if ducks could paddle downstream right through the next town. I said I only handle bookings.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "shimla"
+            ]
+          }
         },
         {
           "role": "Tea seller",
           "hours": 3,
           "says": "They bought a warm jumper and said the next stop is a long way uphill. My knees sympathised.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "dhaka"
+            ]
+          }
         },
         {
           "role": "Taxi driver",
@@ -93,13 +105,25 @@
           "role": "Bus driver",
           "hours": 2,
           "says": "They asked for a town where a dropped twig would drift away downstream. Apparently that counts as entertainment.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "darjeeling"
+            ]
+          }
         },
         {
           "role": "Shop assistant",
           "hours": 3,
           "says": "They bought thick socks and said they'd be sleeping well up in the hills. Their old pair agreed to retire.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bangkok"
+            ]
+          }
         },
         {
           "role": "Ticket seller",
@@ -168,13 +192,25 @@
           "role": "Hotel porter",
           "hours": 2,
           "says": "They asked if a paper boat launched at the next stop would drift off downstream. Then they borrowed my newspaper.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "ooty"
+            ]
+          }
         },
         {
           "role": "Waiter",
           "hours": 3,
           "says": "They wanted a warm hat and said the next stop is up in thin air as well. I suggested an umbrella too.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "hanoi"
+            ]
+          }
         },
         {
           "role": "Hotel cook",
@@ -244,13 +280,25 @@
           "role": "Market vendor",
           "hours": 2,
           "says": "They planned an evening stroll beside broad moving water, without leaving the city. I said wear good shoes.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "namche"
+            ]
+          }
         },
         {
           "role": "Cashier",
           "hours": 3,
           "says": "They said breathing there would make them slow and sleepy.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kolkata"
+            ]
+          }
         },
         {
           "role": "Bookshop owner",

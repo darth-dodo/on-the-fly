@@ -65,13 +65,25 @@ globalThis.CASE = {
           "role": "Museum guide",
           "hours": 2,
           "kind": "place",
-          "says": "They asked if I knew towns that face each other across a river. Theirs did, until somebody merged the lot into one city. Imagine the committee meetings."
+          "says": "They asked if I knew towns that face each other across a river. Theirs did, until somebody merged the lot into one city. Imagine the committee meetings.",
+          "points": {
+            "fact": 0,
+            "out": [
+              "reykjavik"
+            ]
+          }
         },
         {
           "role": "Swimwear shop assistant",
           "hours": 3,
           "kind": "place",
-          "says": "One swimsuit, one woolly hat. Apparently people there sit outdoors in naturally hot water while it snows. I sold them a bigger towel."
+          "says": "One swimsuit, one woolly hat. Apparently people there sit outdoors in naturally hot water while it snows. I sold them a bigger towel.",
+          "points": {
+            "fact": 1,
+            "out": [
+              "prague"
+            ]
+          }
         },
         {
           "role": "Cloakroom attendant",
@@ -136,7 +148,13 @@ globalThis.CASE = {
           "role": "Antique map dealer",
           "hours": 3,
           "kind": "place",
-          "says": "I looked up their next stop in my grandfather's school atlas. Same dot, completely different word beside it. He would have insisted the atlas was right."
+          "says": "I looked up their next stop in my grandfather's school atlas. Same dot, completely different word beside it. He would have insisted the atlas was right.",
+          "points": {
+            "fact": 0,
+            "out": [
+              "baku"
+            ]
+          }
         },
         {
           "role": "Deli owner",
@@ -149,7 +167,13 @@ globalThis.CASE = {
           "role": "Crockery seller",
           "hours": 3,
           "kind": "place",
-          "says": "They practised drinking something scalding with no handle to hold. Said it was for their next hosts, and that refusing a second one would be rude."
+          "says": "They practised drinking something scalding with no handle to hold. Said it was for their next hosts, and that refusing a second one would be rude.",
+          "points": {
+            "fact": 1,
+            "out": [
+              "oslo"
+            ]
+          }
         }
       ],
       "flights": [
@@ -207,7 +231,13 @@ globalThis.CASE = {
           "role": "Retired train driver",
           "hours": 2,
           "kind": "place",
-          "says": "My sort of city, where they are going. First there was a hut for the people who built the line, and nothing else. Everybody else came later, by train."
+          "says": "My sort of city, where they are going. First there was a hut for the people who built the line, and nothing else. Everybody else came later, by train.",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kigali"
+            ]
+          }
         },
         {
           "role": "Cafe regular",
@@ -220,7 +250,13 @@ globalThis.CASE = {
           "role": "Alarm clock repairer",
           "hours": 2,
           "kind": "place",
-          "says": "They said sunrise there barely shifts all year, so one alarm setting does. Still took a jumper. High ground, cool evenings."
+          "says": "They said sunrise there barely shifts all year, so one alarm setting does. Still took a jumper. High ground, cool evenings.",
+          "points": {
+            "fact": 1,
+            "out": [
+              "novosibirsk"
+            ]
+          }
         }
       ],
       "flights": [
@@ -282,13 +318,25 @@ globalThis.CASE = {
           "role": "History teacher",
           "hours": 3,
           "kind": "place",
-          "says": "They are off to a former capital. The court packed up in the 1860s and the title never came back. I gave them homework."
+          "says": "They are off to a former capital. The court packed up in the 1860s and the title never came back. I gave them homework.",
+          "points": {
+            "fact": 0,
+            "out": [
+              "copenhagen"
+            ]
+          }
         },
         {
           "role": "Currency exchange clerk",
           "hours": 2,
           "kind": "place",
-          "says": "They asked for small change and got coins with a hole through the middle. They held one up and winked at me through it. Unprofessional."
+          "says": "They asked for small change and got coins with a hole through the middle. They held one up and winked at me through it. Unprofessional.",
+          "points": {
+            "fact": 1,
+            "out": [
+              "turin"
+            ]
+          }
         },
         {
           "role": "Hotel barber",

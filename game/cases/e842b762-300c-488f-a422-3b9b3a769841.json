@@ -25,13 +25,25 @@
           "role": "Ferry operator",
           "hours": 3,
           "says": "They asked whether fishermen in the next city could walk straight from their front door to the water, then looked very satisfied.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "alicesprings"
+            ]
+          }
         },
         {
           "role": "Hotel desk clerk",
           "hours": 2,
           "says": "They left the umbrella here and asked after sunscreen for the next stop.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "lae"
+            ]
+          }
         }
       ],
       "flights": [
@@ -108,13 +120,25 @@
           "role": "Cafe waiter",
           "hours": 3,
           "says": "They wanted a table where the current could be heard over the traffic.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "southtarawa"
+            ]
+          }
         },
         {
           "role": "Shop assistant",
           "hours": 2,
           "says": "They packed sandals only and asked after a hat that survives a daily soaking.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "townsville"
+            ]
+          }
         }
       ],
       "flights": [
@@ -183,13 +207,25 @@
           "role": "Bridge painter",
           "hours": 3,
           "says": "They asked whether the next city has a stream winding past its houses, with a bridge or two.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nukualofa"
+            ]
+          }
         },
         {
           "role": "Guest house owner",
           "hours": 2,
           "says": "They wanted to watch the big ships come in before breakfast.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "canberra"
+            ]
+          }
         }
       ],
       "flights": [
@@ -258,13 +294,25 @@
           "role": "Hotel porter",
           "hours": 3,
           "says": "They packed no hiking boots, having heard the next stop was flat.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "suva"
+            ]
+          }
         },
         {
           "role": "Market seller",
           "hours": 2,
           "says": "They asked whether the next stop ever takes a break from showers.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "nadi"
+            ]
+          }
         }
       ],
       "flights": [

@@ -66,13 +66,25 @@
           "role": "Bookseller",
           "hours": 3,
           "says": "They said that everybody uses a pet name for the place, as if it were a cat. In this town, that is as close as we get to affection.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hallesches-tor"
+            ]
+          }
         },
         {
           "role": "Gallery owner",
           "hours": 2,
           "says": "They brought small change for the guard who decides who comes into town. I told them that he retired some time ago, and so did his hut.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "alexanderplatz"
+            ]
+          }
         },
         {
           "role": "Café waiter",
@@ -145,13 +157,25 @@
           "role": "Bus driver",
           "hours": 3,
           "says": "They had a blanket, a ball and a plan to lie on the grass. On a Tuesday. I asked who was paying for that.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nollendorfplatz"
+            ]
+          }
         },
         {
           "role": "Cyclist",
           "hours": 2,
           "says": "They want to lie on their back and count wheels going by above them. I said most people count sheep.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "park-am-nordbahnhof"
+            ]
+          }
         }
       ],
       "flights": [
@@ -210,7 +234,13 @@
           "role": "Dog walker",
           "hours": 2,
           "says": "They asked for a hill that is younger than my mother. Dig there, they said, and you find somebody's kitchen tiles.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "grunewaldturm"
+            ]
+          }
         },
         {
           "role": "Skateboarder",
@@ -223,7 +253,13 @@
           "role": "Jogger",
           "hours": 2,
           "says": "They wanted an hour of nothing but trees, and asked if one can get lost there. I do it every week.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "humboldthain"
+            ]
+          }
         }
       ],
       "flights": [
@@ -282,13 +318,25 @@
           "role": "Tour guide",
           "hours": 2,
           "says": "They wanted a platform old enough to remember steam engines. I said the paint certainly does.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "rosa-luxemburg-platz"
+            ]
+          }
         },
         {
           "role": "Ticket seller",
           "hours": 3,
           "says": "They bought one ticket and asked if there are rails in the middle of the road, and a bell that means it. I said look left, then jump.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "zoologischer-garten"
+            ]
+          }
         },
         {
           "role": "Visitor",

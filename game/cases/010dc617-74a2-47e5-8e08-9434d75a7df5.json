@@ -66,13 +66,25 @@
           "role": "Music shop assistant",
           "hours": 3,
           "says": "They wanted something that had already belonged to somebody else. I only sell new, so I gave them a shrug and a map.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "zaveribazaar"
+            ]
+          }
         },
         {
           "role": "Tea seller",
           "hours": 2,
           "says": "They asked if two people with bags can pass each other there. I said yes, if one of them breathes in.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "florafountain"
+            ]
+          }
         },
         {
           "role": "Platform porter",
@@ -134,13 +146,25 @@
           "role": "Antique stall owner",
           "hours": 3,
           "says": "They borrowed tall rubber boots. I said the mud there dried up in my great-grandfather's day, but they had read a very old book.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bandraworlisealink"
+            ]
+          }
         },
         {
           "role": "Chai seller",
           "hours": 2,
           "says": "They said nobody goes there to stay. You only want to get to the other side. I said that is also how people treat my stall.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "mahalaxmi"
+            ]
+          }
         },
         {
           "role": "Cafe owner",
@@ -202,13 +226,25 @@
           "role": "Bus conductor",
           "hours": 3,
           "says": "They wanted to walk beside the waves all evening and come home with clean shoes. I said I know just the stop.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "versova"
+            ]
+          }
         },
         {
           "role": "Fruit seller",
           "hours": 2,
           "says": "They bought one mango and a thick pen, to have something signed if anybody came out onto a balcony. I said they never look down.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "worlisea"
+            ]
+          }
         },
         {
           "role": "Shop owner",
@@ -270,13 +306,25 @@
           "role": "Train ticket clerk",
           "hours": 2,
           "says": "They bought earplugs. Said that the pilots there come in so low, they can see what you have for breakfast. I said I only do trains, and also sleep badly.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "girgaonchowpatty"
+            ]
+          }
         },
         {
           "role": "Kite seller",
           "hours": 3,
           "says": "They bought a bucket and a spade, for professional reasons, and would not say which profession.",
-          "kind": "place"
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "vileparle"
+            ]
+          }
         },
         {
           "role": "Balloon seller",

@@ -561,9 +561,9 @@
       "version": "0.12.0", "name": "The Android in Black",
       "lines": [
         "Meet Flynn, the detective at the desk. Black coat, black hat, and an android. The seam at the neck gives it away.",
-        "On a first chase, Flynn explains witnesses, routes and suspects in three short notes. You may skip them.",
-        "Stuck? Phone the bureau once in each chase, and Flynn marks the fact to compare. The call costs you time.",
-        "Lost the thief? See which clue did not fit and where your time went. The thief has declined to comment."
+        "Flynn explains your first chase in three short notes. Stuck? Phone the bureau, once per chase. It costs you time.",
+        "Lost the thief? See which clue did not fit and where your time went. The thief has declined to comment.",
+        "nod writes in three moods. Officially. Those who like it Noir, and insist, may find otherwise."
       ]
     },
     {

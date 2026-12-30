@@ -18,19 +18,24 @@ Flynn, an android in a black coat, is the detective of the game. It shows new pl
 - In a first chase, Flynn explains the witnesses, the routes and the suspects in three short notes, which you can skip (#327)
 - Stuck on a clue? Phone the bureau once in each chase, and Flynn marks the fact to compare, for two hours of your time (#334)
 - After a lost chase, "Where the trail went cold" shows which clue did not fit, where your time went and how the clues worked (#320)
+- A fourth mood hides on the order page. Whoever likes it dark, and says so more than once, will find it (#337)
+- A settings panel with five soundtracks to choose from, from the jazz trio to synth noir (#339)
 
 ### Changed
 - nod no longer has a drawing. The ending thanks it, and How it works links to it (#332)
 - The routes ask "Where did the thief go next?" and say what to do, and on a phone a button leads to them, with your clues right above (#327)
+- Dark mode is now in the settings panel, no longer a button of its own in the header (#339)
 
 ### Fixed
 - In The Sealed Tamarind Broth and The Tidewater Sextant, no wrong route fits both clues in real life any more (#320)
 - The word "false" no longer stands at the bottom of a chase before the first clue about the route (#334)
+- In a first chase, a call to the bureau closes Flynn's open note, which dimmed the answer (#338)
 
 ### Internal
 - The browser test of nod's notes waits until the page is drawn again after the suspect files (#327)
 - The browser test of nod's notes no longer depends on a fast browser, and waits for Safari's engine to scroll (#330, #333)
 - Two test suites that run at the same time no longer take each other's port (#334)
+- The scripts that make the new soundtracks are in `music/` (#339)
 
 ## [0.11.0] The Raised Eyebrow - 2026-12-30
 

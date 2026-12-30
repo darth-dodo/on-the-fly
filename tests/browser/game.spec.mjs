@@ -1698,7 +1698,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
-  await expect(found).toHaveText(`2 of ${count} mysteries, Mumbai`);
+  await expect(found).toHaveText(`1 of ${count} mysteries, Mumbai`);
   await where.selectOption("Berlin");
   await expect(found).toHaveText(`3 of ${count} mysteries, Berlin`);
   await expect(titles).toHaveCount(3);
@@ -1745,7 +1745,7 @@ test("all mysteries can be sorted, together with search and filters, and the ord
   const { search, where, sort, all, titles } = filters(page);
   const liars = ["The Tin Cuckoo Caper", "The Tidewater Sextant"];
   const honest = ["The Velvet Metronome", "The Lamplight Harmonium", "The Pneumatic Owl Affair", "The Gramophone Lark Affair"]; // newest first
-  const oldest = ["The Ember Tortoise", "The Case of the Starlight Lamp", "The Case of the Glass Astrolabe", TITLE, "The Case of the Silent Nightingale"];
+  const oldest = ["The Ember Tortoise", "The Case of the Glass Astrolabe", TITLE, "The Case of the Silent Nightingale"];
   const order = async () => {
     const now = await titles.allTextContents();
     return now.filter((title) => [...liars, ...honest, ...oldest].includes(title)); // a new case in the repo only matters when it is the newest of its place

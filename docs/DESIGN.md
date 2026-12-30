@@ -55,6 +55,13 @@ The home page, "All mysteries", "The suspects", "The postcards", "How it works",
 - New pages use normal capitals in headings. The game's own screens still use all capitals.
 - Typewriter lettering means "this is evidence". Do not use it for decoration.
 
+### Easier to read
+
+The "Aa" button in the header works on every page, also during a chase. All text becomes Verdana, or the device's own plain font where Verdana is missing. Letters are 0.12em further apart, words 0.16em, and lines are 1.5 high. There are no all-capitals and no italics. It is off at first, the choice is remembered, and postcards to take home stay as they are.
+
+- **No OpenDyslexic:** [15 studies together](https://strathprints.strath.ac.uk/97732/1/Azzarello-etal-AD-2026-Does-font-improve-reading-in-dyslexic-children-meta-analysis.pdf) show no reliable effect of dyslexia fonts on speed or accuracy. [Wider spacing](https://pmc.ncbi.nlm.nih.gov/articles/PMC3396504) halved the errors of dyslexic children in one study.
+- A new part must also fit with it on. One browser test plays a whole chase that way at 320, 390 and 1280 px.
+
 ## Layout
 
 - Content is at most 1180 px wide, with 24 px at the sides. The big city picture runs to the edge of the window.
@@ -68,7 +75,7 @@ The home page, "All mysteries", "The suspects", "The postcards", "How it works",
 - **Quieter button:** the same size without the fill, in `ink`. Only on the home page: "Have nod write yours" under the play button. Nothing else stands beside these two.
 - **Main button that is off:** no fill, with its text and border in a softer `ink` (text contrast 6.3). The reason stands next to it.
 - **Second choice:** an underlined link.
-- **Header:** the name on the left. On the right "All mysteries", sound, and light or dark. Icons are 24 px inside a 44 px button, and each has a spoken name.
+- **Header:** the name on the left. On the right "All mysteries", sound, easier to read, and light or dark. On a narrow phone "All mysteries" moves to a line of its own. Icons are 24 px inside a 44 px button, and each has a spoken name.
 - **City picture:** changes every 4 seconds and shows the case title in the lower left corner. Pressing it shows the next city and stops the changing. Only the picture on screen and the next one are downloaded. The button always names the city on screen, and the picture waits while someone points at that button or reaches it with the keyboard.
 - **Postcard to take home:** an upright JPEG, 1200 by 1500 pixels, the same in light and dark mode. The middle of the stop's picture sits on cream paper, with a thin navy line around it. Below it stands the place in large navy capitals, on one line or two, whichever is larger. The last line, in teal, has the case title in typewriter letters on the left and "onthefly.cc" on the right. No large area stays empty. The ending shows each one as a small postcard with "Download" or "Share" under it: the last place alone, and after "Show the others" five in a row, or two on a phone.
 - **Ending:** the portrait of the arrested, what happened, the rank and one main button, all on the first screen of a phone. "Next case" is the main button after a win, "Play again" after anything else. Below it, each with a line above: the lie, one postcard, nod, and "How the case was built", which is closed at first.

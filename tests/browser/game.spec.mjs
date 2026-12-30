@@ -325,7 +325,7 @@ test("the privacy page names everything the browser keeps", () => {
   const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
   const code = ["game.js", "story.js", "score.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
-    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", sound: "whether the sound is on",
+    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
   };
   const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
@@ -1849,6 +1849,99 @@ test("light and dark follow the device until someone chooses", async ({ page }) 
   await expect(button).toHaveAttribute("aria-pressed", "true"); // the device again
 });
 
+// Text outside the window, or cut by a frame around it.
+const cutText = (page) => page.evaluate(() => {
+  const { document, innerWidth, getComputedStyle } = globalThis;
+  const cut = [];
+  if (document.documentElement.scrollWidth > innerWidth) cut.push("the page scrolls sideways");
+  const texts = document.createTreeWalker(document.body, 4); // text nodes
+  while (texts.nextNode()) {
+    const text = texts.currentNode, parent = text.parentElement;
+    if (!text.data.trim() || !parent.checkVisibility() || parent.closest(".sr, script, .icon")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const { left, right, top, bottom } = range.getBoundingClientRect();
+    let frame = parent;
+    while (frame && !["hidden", "clip"].includes(getComputedStyle(frame).overflowX)) frame = frame.parentElement;
+    const box = frame?.getBoundingClientRect() ?? { left: 0, right: innerWidth, top: -Infinity, bottom: Infinity };
+    if (left < box.left - 1 || right > box.right + 1 || top < box.top - 4 || bottom > box.bottom + 4) cut.push(text.data.trim().slice(0, 60));
+  }
+  for (const select of document.querySelectorAll("select")) {
+    if (!select.checkVisibility()) continue;
+    const { font, letterSpacing, wordSpacing, paddingLeft, paddingRight } = getComputedStyle(select);
+    const words = document.createElement("span");
+    words.textContent = select.selectedOptions[0].text;
+    Object.assign(words.style, { position: "fixed", whiteSpace: "nowrap" });
+    for (const [name, value] of Object.entries({ font, "letter-spacing": letterSpacing, "word-spacing": wordSpacing })) words.style.setProperty(name, value, "important");
+    document.body.append(words);
+    if (words.offsetWidth > select.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 1) cut.push("the menu " + words.textContent);
+    words.remove();
+  }
+  return cut;
+});
+
+// SHOTS=folder also saves pictures.
+for (const width of [320, 390, 1280]) {
+  test(`easier to read works on every page and through a chase, ${width} px wide`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: width === 390 ? "dark" : "light" });
+    await page.setViewportSize({ width, height: 844 });
+    const button = page.getByRole("button", { name: "Easier to read" });
+    let shot = 0;
+    const fits = async (where) => {
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      const { x, width: size } = await page.locator("#dark, #easy").filter({ visible: true }).last().boundingBox();
+      expect(x + size, "the header fits").toBeLessThanOrEqual(width);
+      const tops = await page.locator(".icon").filter({ visible: true }).evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
+      expect(new Set(tops).size, "the buttons stand in one row").toBe(1);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-easy-${width}-${String(shot++).padStart(2, "0")}-${where}.png`, fullPage: true });
+      expect(await cutText(page), where).toEqual([]);
+    };
+    await page.goto("/");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(await cutText(page), "off").toEqual([]); // the third button still fits
+    await button.click();
+    await page.reload();
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "postcards", "story"]) {
+      await page.goto(path === "home" ? "/" : "/" + path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
+      await fits(path);
+    }
+
+    await page.goto("/" + SEXTANT); // it has a liar
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    const { cities, suspects, thief } = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id), SEXTANT);
+    await fits("briefing");
+    await page.getByRole("button", { name: "Take the case" }).click();
+    const wrong = cities[0].flights.find((flight) => flight.to !== cities[1].id);
+    await page.locator(".board li button", { hasText: wrong.name }).click();
+    await expect(page.getByRole("button", { name: "Pick up the trail" })).toBeVisible();
+    await fits("wrong-turn");
+    await page.getByRole("button", { name: "Pick up the trail" }).click();
+    for (const [i, city] of cities.entries()) {
+      if (i) await page.locator(".board li button", { hasText: city.name }).click();
+      for (const { role } of city.witnesses) await page.locator(".witness button", { hasText: role }).click();
+      await fits("stop-" + (i + 1));
+    }
+    await page.getByRole("button", { name: "Make the arrest" }).click();
+    const { name } = suspects.find((one) => one.id === thief);
+    await page.getByRole("radio", { name }).check();
+    await fits("files");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Arrest " + name }).click();
+    const unsure = page.getByRole("button", { name: "I can't tell" });
+    await expect(unsure).toBeVisible();
+    await fits("liar");
+    await unsure.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "Case closed" })).toBeVisible();
+    await page.locator("summary", { hasText: "How the case was built" }).press("Enter");
+    await fits("ending");
+    await button.click();
+    await page.reload();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+  });
+}
+
 test("a link to a case opens it, and one to a case that is gone opens the home page", async ({ page }) => {
   await page.goto("/?case=010dc617-74a2-47e5-8e08-9434d75a7df5");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Lamplight Harmonium");
@@ -1875,6 +1968,9 @@ base("a wrong address shows a page that leads back, in light and dark, at any de
   expect(await paper()).toBe("rgb(18, 60, 64)");
   await page.getByRole("button", { name: "Dark mode" }).click();
   expect(await paper()).toBe("rgb(246, 234, 208)");
+  await page.getByRole("button", { name: "Easier to read" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
+  expect(await cutText(page)).toEqual([]);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(360);
   expect([missing, refused]).toEqual([["/a/b"], []]);
   await page.getByRole("link", { name: "Go to the home page" }).click();

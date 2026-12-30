@@ -9,5 +9,16 @@
     showMode();
   });
   showMode();
+
+  // Easier to read: a plain font and more space. The page sets it before anything is drawn.
+  const easy = document.getElementById("easy");
+  const showEasy = () => easy.setAttribute("aria-pressed", String("easy" in look));
+  easy.addEventListener("click", () => {
+    if ("easy" in look) delete look.easy; else look.easy = "";
+    try { localStorage.setItem("easy", "easy" in look ? "on" : "off"); } catch { /* not remembered */ }
+    showEasy();
+  });
+  showEasy();
+  easy.hidden = false;
   dark.hidden = false; // without this script it would do nothing
 })();

@@ -11,7 +11,7 @@ from PIL import Image
 FOLDER = Path(__file__).parent
 SIZE = 400  # of one face
 POSES = {
-    "wave": 1664,
+    "wave": 1639,
     "read": 670,
     "think": 347,
     "phone": 993,

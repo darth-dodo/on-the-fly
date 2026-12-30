@@ -33,7 +33,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 - **Always wears:** a black fedora with a brick red band, a black trench coat with grey lapels and the collar up, a mustard belt buckle, a cream shirt, a thin brick red tie, dark trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
 - **Poses:** typing, thinking, reading, on the phone, tired, waving.
-- **The drawing:** made with Muse, like the suspects. The seam was added by hand in the six poses, because the model left it out. A new sheet has 1952 x 1296 pixels. After a change, set where each pose begins in `faces.py` and cut the poses.
+- **The drawing:** made with Muse, like the suspects. The mouth of the thinking and the reading pose was added by hand, because the model left it out. A new sheet has 1952 x 1296 pixels. After a change, set where each pose begins in `faces.py` and cut the poses.
 
 ## The suspects
 

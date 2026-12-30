@@ -342,9 +342,9 @@
 
   // nod's three notes in a first chase. Each is shown once in this browser, and to nobody who has finished a chase before.
   const NOTES = {
-    ask: { art: "nod-wave", text: () => "These people saw something. Start with one who knows the way. Every question costs time.", button: () => "Got it" },
-    go: { art: "nod-read", text: () => "That was a clue about the route. " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."), button: () => "Show me the " + placesWord() },
-    files: { art: "nod-think", text: () => "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.", button: () => "Show me the suspects" },
+    ask: { art: "flynn-wave", text: () => "These people saw something. Start with one who knows the way. Every question costs time.", button: () => "Got it" },
+    go: { art: "flynn-read", text: () => "That was a clue about the route. " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."), button: () => "Show me the " + placesWord() },
+    files: { art: "flynn-think", text: () => "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.", button: () => "Show me the suspects" },
   };
   let noted = [];
   function notesShown() {
@@ -449,8 +449,8 @@
         el("div", { class: "page" },
           el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
-            step("how-write", "A small robot types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
-              "nod is an AI agent. It reads about real places on the web, then plans a chase through five of them and writes the clues."),
+            step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
+              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called Flynn."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
@@ -484,7 +484,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 30 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which of nod's notes for new players you have seen, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which of Flynn's notes for new players you have seen, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -657,8 +657,8 @@
     return button;
   }
 
-  function step(file, alt, heading, text) {
-    return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, text));
+  function step(file, alt, heading, ...text) {
+    return el("li", {}, picture(file, alt), el("h2", {}, heading), el("p", {}, ...text));
   }
 
   /** Where a mystery plays: its name in the menu, and the line on its card. */
@@ -821,7 +821,7 @@
           view.firstChild.addEventListener("error", () => item.remove());
           return item;
         }), got > 0 && el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, quipPostcard(one)) },
-          el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"), "Says nod"))));
+          el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"), "Says Flynn"))));
     };
     const absent = el("p", { hidden: !served || online }, "Some postcards may be missing here, because our server does not answer. Please try again in a moment.");
     const list = el("div");
@@ -1177,10 +1177,10 @@
       (index === undefined ? app.querySelector(".witness button") : lit).focus({ preventScroll: true });
     };
     const next = { ask: close, go: () => { close(); toRoutes(); }, files: () => { close(); openFiles("open-files"); } }[kind];
-    const note = el("section", { class: "nod-note", "aria-label": "nod shows you around" },
+    const note = el("section", { class: "nod-note", "aria-label": "Flynn shows you around" },
       picture(art, ""),
       el("div", {},
-        el("small", {}, "nod, " + number + " of " + Object.keys(NOTES).length),
+        el("small", {}, "Flynn, " + number + " of " + Object.keys(NOTES).length),
         el("p", {}, text()),
         el("div", { class: "ways" },
           el("button", { class: "primary", onclick: next }, button()),
@@ -1267,7 +1267,7 @@
     watchRoutes();
     if (kind === "ask") {
       uncover(app.querySelector(".witnesses"));
-      setTimeout(() => { live.textContent = "nod says: " + hint; }, 100);
+      setTimeout(() => { live.textContent = "Flynn says: " + hint; }, 100);
     }
     return hint;
   }
@@ -1286,7 +1286,7 @@
     // Filled after the redraw so screen readers see a change.
     setTimeout(() => {
       live.textContent = "New clue. " + note.role + " says: " + note.says + " It is " +
-        clockText(C, state.hours) + ". " + buyerText() + (hint ? " nod says: " + hint : "");
+        clockText(C, state.hours) + ". " + buyerText() + (hint ? " Flynn says: " + hint : "");
     }, 100);
   }
 
@@ -1464,7 +1464,7 @@
     };
   }
 
-  /** nod's line in the largest letters that fit, on a colour that belongs to the case. */
+  /** Flynn's line in the largest letters that fit, on a colour that belongs to the case. */
   const quipPicture = (one) => (pen, side, width, height) => {
     const [ground, ink] = quipColours(one);
     pen.fillStyle = css(ground);
@@ -1516,7 +1516,7 @@
 
   // A postcard: its name, what it is, and what loads its picture
   const cityPostcard = (city) => [city.name, "the postcard from " + city.name, () => cityPicture(city)];
-  const quipPostcard = (one) => ["Says nod", "the postcard with nod's line: " + quip(one), () => quipPicture(one)];
+  const quipPostcard = (one) => ["Says Flynn", "the postcard with Flynn's line: " + quip(one), () => quipPicture(one)];
 
   /** A button with the postcard. It works once its file is ready: Safari opens the share menu only straight from a tap. */
   function postcardItem(one, [name, what, load], failed) {
@@ -1653,11 +1653,11 @@
         guide(),
         postcardRow(),
         el("section", { class: "byline" },
-          picture("how-write", "nod, a mustard yellow robot, types at a desk at night under a map of the world"),
+          picture("how-write", "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night under a map of the world"),
           el("div", {},
-            el("h2", {}, "Meet nod, the detective at the desk"),
-            el("p", {}, "A great detective can work sitting down. nod reads up on five real places, sets every clue and gives each witness something to say.",
-              C.quip && " Its postcard belongs to this case alone."),
+            el("h2", {}, "Meet Flynn, the detective at the desk"),
+            el("p", {}, "Flynn wears the coat and shows you around. Our new cases are written with nod, an AI agent by n8n, which reads up on five real places and gives each witness something to say. Thank you, nod.",
+              C.quip && " The postcard with Flynn's line belongs to this case alone."),
             C.note && el("blockquote", {}, el("p", {}, C.note)),
             online && el("p", {}, askNod({}, "Have nod write one for you"))),
           signed),

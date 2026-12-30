@@ -1,4 +1,4 @@
-"""What nod says while it works. Our own lines, so they cost nothing, match the real stage and spoil nothing.
+"""What Flynn says while nod works. Our own lines, so they cost nothing, match the real stage and spoil nothing.
 
 They name no sight, place or clue: a player would take it for a hint.
 """

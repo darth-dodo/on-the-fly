@@ -1,4 +1,4 @@
-"""Cuts the three faces out of each suspect's sheet, and three poses out of nod's, for the pages on the site.
+"""Cuts the three faces out of each suspect's sheet, and four poses out of Flynn's, for the pages on the site.
 
 Usage: uv run --with pillow --with numpy python characters/faces.py
 """
@@ -10,7 +10,12 @@ from PIL import Image
 
 FOLDER = Path(__file__).parent
 SIZE = 400  # of one face
-POSES = {"wave": 1624, "read": 718, "think": 436}  # where each begins on nod's sheet, from the left
+POSES = {
+    "wave": 1639,
+    "read": 670,
+    "think": 347,
+    "phone": 993,
+}  # where each begins on Flynn's sheet, from the left
 
 
 def runs(filled, gap):
@@ -39,12 +44,12 @@ def strip(sheet):
 
 
 if __name__ == "__main__":
-    nod = Image.open(FOLDER / "nod.jpg").convert("RGB")
+    flynn = Image.open(FOLDER / "flynn.jpg").convert("RGB")
     for pose, left in POSES.items():
-        nod.crop((left, 800, left + 288, 1250)).save(
-            FOLDER.parent / f"game/assets/nod-{pose}.jpg", quality=82
+        flynn.crop((left, 846, left + 288, 1296)).save(
+            FOLDER.parent / f"game/assets/flynn-{pose}.jpg", quality=82
         )
     for path in sorted(FOLDER.glob("*.jpg")):
-        if "nod" not in path.stem:
+        if "flynn" not in path.stem:
             to = FOLDER.parent / "game/assets" / f"faces-{path.stem}.jpg"
             strip(Image.open(path).convert("RGB")).save(to, quality=82)

@@ -264,7 +264,7 @@ classDiagram
         thief : suspect id
         win, lose, wrongWarrant : text
         note? : text from nod, or null
-        quip? : line on nod's postcard, or null
+        quip? : line on Flynn's postcard, or null
         twist? : classic, late or liar
         made? : time in milliseconds
         unitMinutes? : number
@@ -333,7 +333,7 @@ classDiagram
 - **Set by the server:** `id`, `made`, `order`, `twist`, `lie`, the suspects, the thief, the `trait` of each planned clue, the `hours` of the routes and the `name` of the right one. Whatever nod writes there is replaced or dropped. A wrong thief is also a problem that needs a repair.
 - **Set only by a theme** (`themes/mumbai.json`, `themes/berlin.json`): `unitMinutes`, `setting` and `words`. They turn a world tour into a chase inside one city, where one unit of time is 5 minutes. `india` and `bombay-1973` are themes of earlier cases and are not offered.
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia.
-- **`quip`** is the line on nod's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
+- **`quip`** is the line on Flynn's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 
@@ -480,7 +480,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 | Writing | `anthropic/claude-haiku-5.5` | Nearly all of it. A call with 100,000 tokens or more costs five times as much per token |
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
 | Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | About 1 cent a leg. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
-| The line on nod's postcard | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
+| The line on Flynn's postcard | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 5 a case. A place that has a picture keeps it |
 
 - **What is measured.** The `calls` table has nod's part of each case, and `steps` has each small repair. `records.py` prints both, how much came from the cache and how many calls were long. The solver and the pictures are only in the server's log. More is in [a report](reports/2026-12-cheaper-cases.md).
@@ -689,7 +689,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `onthefly/fairness/solving.py`: `solve` and `judge` |
-| Who writes the line on nod's postcard? | `onthefly/writing/quip.py`: `quip_for` |
+| Who writes the line on Flynn's postcard? | `onthefly/writing/quip.py`: `quip_for` |
 | How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |

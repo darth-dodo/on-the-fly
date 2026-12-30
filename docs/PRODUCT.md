@@ -34,7 +34,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "A bit of everywhere" (the default: the newest unsolved case from each place, first worldwide, then the continents, Mumbai and Berlin, then the other unsolved ones, and solved ones last), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
 | `/suspects`, "The suspects" | All 20 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
-| `/postcards`, "The postcards" | A row for each mystery, also for the private ones you ordered or finished a chase in. The postcard of its first place is there for everyone, the others once you have reached those places in a finished chase, together with nod's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
+| `/postcards`, "The postcards" | A row for each mystery, also for the private ones you ordered or finished a chase in. The postcard of its first place is there for everyone, the others once you have reached those places in a finished chase, together with Flynn's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
@@ -169,7 +169,7 @@ The game's server saves nothing that identifies a visitor. To limit how often on
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, and which of nod's notes for new players you have seen |
+| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, and which of Flynn's notes for new players you have seen |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |

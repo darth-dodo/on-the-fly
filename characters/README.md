@@ -1,6 +1,6 @@
 # Characters
 
-nod and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts the three poses of nod for its notes in a first chase, `game/assets/nod-<pose>.jpg`:
+Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts four poses of Flynn, `game/assets/flynn-<pose>.jpg`: three for its notes in a first chase, and one on the phone:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
@@ -11,30 +11,29 @@ uv run --with pillow --with numpy python characters/faces.py
 Always start from the sheet. Words alone give a different face every time.
 
 ```sh
-python3 characters/draw.py waving.png "nod waves goodbye to a red train at sunset" nod
-python3 characters/draw.py chase.png "Omkar runs past nod in a station hall" nod omkar
+python3 characters/draw.py waving.png "Flynn waves goodbye to a red train at sunset" flynn
+python3 characters/draw.py chase.png "Omkar runs past Flynn in a station hall" flynn omkar
 ```
 
 One picture costs about one US cent and counts towards the $5 cap in `game/make_art.py`. Every checkout counts for itself, so draw in one place, and one picture at a time. Look at the result next to the sheet before you use it.
 
-**Example:** the picture below was drawn from nod's sheet.
-
-<img src="example-nod.jpg" width="480" alt="nod waves goodbye on a railway platform at sunset">
-
 ## Rules
 
-- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green.
+- Colours: navy, brick red, mustard, cream and muted teal, from `docs/DESIGN.md`. Only the gloves are bright green, and only Flynn's coat and hat are black.
 - Hair and accessory are clues in the game. Never change them, and change `game/cast.py` first if you must.
 - No words, logos or flags in a picture, and nobody who resembles a real person.
 - Never show a suspect as the thief of a case that people can still play.
 
-## nod
+## Flynn
 
-<img src="nod.jpg" width="640" alt="nod from the front, the side and the back, and in six poses">
+<img src="flynn.jpg" width="640" alt="Flynn from the front, the side and the back, and in six poses">
 
-- **Who:** the robot detective writer. Always "nod", in small letters, and "it".
-- **Looks:** a round mustard head, two navy oval eyes, thin eyebrows, a dark navy neck, a round belly and short legs. No ears, nose, hair or clothes.
-- **Poses:** typing, thinking, reading, celebrating, tired, waving.
+- **Who:** the detective of the game, an android and our own character. Always "Flynn", and "it", because it is an android. nod is the AI agent that writes the cases. n8n makes it, so we thank it by name and do not draw it.
+- **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Short dark hair that shows under the hat.
+- **Always wears:** a black fedora with a brick red band, a black trench coat with grey lapels and the collar up, a mustard belt buckle, a cream shirt, a thin brick red tie, dark trousers and brick red shoes.
+- **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
+- **Poses:** typing, thinking, reading, on the phone, tired, waving.
+- **The drawing:** made with Muse, like the suspects. The mouth of the thinking and the reading pose was added by hand, because the model left it out. A new sheet has 1952 x 1296 pixels. After a change, set where each pose begins in `faces.py` and cut the poses.
 
 ## The suspects
 

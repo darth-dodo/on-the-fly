@@ -1,7 +1,7 @@
 """Draw a new picture of our characters, with their sheets as the model, so they stay the same.
 
-python3 characters/draw.py waving.png "nod waves goodbye to a red train at sunset" nod
-python3 characters/draw.py chase.png "Omkar runs past nod in a station hall" nod omkar
+python3 characters/draw.py waving.png "Flynn waves goodbye to a red train at sunset" flynn
+python3 characters/draw.py chase.png "Omkar runs past Flynn in a station hall" flynn omkar
 One picture costs about one US cent and counts towards the cap in game/make_art.py.
 """
 

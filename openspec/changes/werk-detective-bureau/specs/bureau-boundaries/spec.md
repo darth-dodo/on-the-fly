@@ -6,7 +6,7 @@ What the bots of this wave may do, and what they never do or reveal.
 
 ## ADDED Requirements
 
-### Requirement: The crew only reads and reports
+### Requirement: The bureau only reads and reports
 
 Without asking, a bot SHALL reach the network only through its fixed scripts and its connectors, and write only its message in its own folder. It SHALL NOT order a story, change the repo, open or change an issue or pull request, merge, deploy, or change anything on the Sprite.
 
@@ -52,11 +52,11 @@ The address of the Slack webhook SHALL be stored outside the repo and SHALL NOT 
 
 #### Scenario: The address is missing
 - **WHEN** the script finds no webhook address
-- **THEN** it fails, names the step in `crew/README.md`, and sends nothing
+- **THEN** it fails, names the step in `bureau/README.md`, and sends nothing
 
-### Requirement: The owner can stop the crew at once
+### Requirement: The owner can stop the bureau at once
 
-`crew/README.md` SHALL say how to pause one bot, how to pause all of them, and how to make the webhook useless.
+`bureau/README.md` SHALL say how to pause one bot, how to pause all of them, and how to make the webhook useless.
 
 #### Scenario: The webhook leaked
 - **WHEN** the owner follows that part of the page

@@ -15,16 +15,16 @@ Starts on 30 December 2026. Groups 1, 3 and 4 need the owner's Mac. Group 2 can 
 
 - [ ] 2.1 `AGENTS.md`, `CLAUDE.md` and the link `.agents/skills`. Check: each rule stands in `guide` or `docs/` already, a test finds all skills through the link, and the deploy tests pass
 - [ ] 2.2 An option for `cost-check` that opens no page. Check: a test with the option opens nothing, and one without it still does
-- [ ] 2.3 `crew/numbers.sh`. Check: a test with a fake `fly` in which one source fails still prints the others and names the missing one, a second run prints the difference, and no output has part of a case id
-- [ ] 2.4 `crew/live.sh`. Check: a test for each scenario of "An alert only when a deploy went wrong", with a fake GitHub and a fake site
-- [ ] 2.5 `crew/post.sh`. Check: tests refuse a whole id, 8 characters of one, a link and a long text, and no output contains the webhook address
-- [ ] 2.6 The three bot files and `crew/README.md`. Check: a test reads each file, finds only fields of Werk's format and no secret or home folder, and every script it names exists
-- [ ] 2.7 A line in `changelog.d/` and the crew in `docs/ARCHITECTURE.md`. Check: `make check`, and a review by someone who did not write it
+- [ ] 2.3 `bureau/numbers.sh`. Check: a test with a fake `fly` in which one source fails still prints the others and names the missing one, a second run prints the difference, and no output has part of a case id
+- [ ] 2.4 `bureau/live.sh`. Check: a test for each scenario of "An alert only when a deploy went wrong", with a fake GitHub and a fake site
+- [ ] 2.5 `bureau/post.sh`. Check: tests refuse a whole id, 8 characters of one, a link and a long text, and no output contains the webhook address
+- [ ] 2.6 The three bot files and `bureau/README.md`. Check: a test reads each file, finds only fields of Werk's format and no secret or home folder, and every script it names exists
+- [ ] 2.7 A line in `changelog.d/` and the bureau in `docs/ARCHITECTURE.md`. Check: `make check`, and a review by someone who did not write it
 
-## 3. Set up the crew
+## 3. Set up the bureau
 
 - [ ] 3.1 The private channel, the Slack app and the webhook address in the keychain. Check: `post.sh` sends a test message, and the phone shows it
-- [ ] 3.2 The clone for the crew, the three bots, their limits, exact rules and connectors, and Maigret as lead. Check: the owner ticks each line of `crew/README.md`
+- [ ] 3.2 The clone for the bureau, the three bots, their limits, exact rules and connectors, and Maigret as lead. Check: the owner ticks each line of `bureau/README.md`
 - [ ] 3.3 A dry run. Check: a briefing by routine, one with the records switched off, one alert with a likely cause from a made-up old commit, and one refused message with an id
 
 ## 4. Two weeks of use
@@ -32,4 +32,4 @@ Starts on 30 December 2026. Groups 1, 3 and 4 need the owner's Mac. Group 2 can 
 - [ ] 4.1 Note each day whether the briefing came, was right and was useful. Check: a short list in the issue, with totals only
 - [ ] 4.2 Compare the use of the Claude plan with a week before. Check: the number is in the issue, and the connectors are used less if it is too much
 - [ ] 4.3 The owner decides: keep, change or stop. Check: the decision is in the issue
-- [ ] 4.4 Archive this change with `openspec archive werk-morning-crew`. Check: `openspec validate --all --strict`
+- [ ] 4.4 Archive this change with `openspec archive werk-detective-bureau`. Check: `openspec validate --all --strict`

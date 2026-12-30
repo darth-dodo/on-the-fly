@@ -1,4 +1,4 @@
-# Three Werk bots that say each morning what needs attention
+# The Detective bureau: three Werk bots that say each morning what needs attention
 
 **Status: proposed on 29 December 2026.** The owner wants to start on 30 December 2026, before Hack-mas closes (#118), to raise the quality and ship more features sooner.
 
@@ -34,7 +34,7 @@ Knowing how On the Fly is doing takes several commands by hand: `game/records.py
 
 Decided on 29 December 2026:
 
-1. **A crew, not one bot.** All ten bots are wanted, in waves. Each wave gets its own change.
+1. **A bureau, not one bot.** All ten bots are wanted, in waves. Each wave gets its own change.
 2. **Trust grows in steps:** report, then open pull requests, then merge docs and tests. Each step needs its own yes. This wave only reports. Wave 2 (Planner, Fixer and Reviewer) is planned as soon as group 3 works, and does not wait for the two weeks of group 4.
 3. **Messages come through Slack.**
 4. **The owner's Claude plan pays for the bots.** They never use the game's OpenRouter credit.
@@ -44,8 +44,8 @@ Decided in the review on 30 December 2026:
 
 6. **The briefing comes at 07:45** each day, by the clock of the Mac.
 7. **Marple looks every six hours**, not every hour.
-8. **The bots get connectors to debug things.** They only read, because the owner also kept the rule that the crew only reads and reports.
-9. **The bots are named after detectives:** Maigret, Poirot and Marple. Each shows its job beside the name.
+8. **The bots get connectors to debug things.** They only read, because the owner also kept the rule that the bureau only reads and reports.
+9. **The bots are named after detectives:** Maigret, Poirot and Marple. Each shows its job beside the name. Together they are the Detective bureau.
 
 Still open, with a proposal:
 
@@ -54,15 +54,15 @@ Still open, with a proposal:
 ## Capabilities
 
 ### New Capabilities
-- `crew-messages`: what the briefing and the alerts say, when they come, and what happens when a source or the Mac is not there.
-- `crew-boundaries`: what the bots may run, and what they never do or reveal.
+- `bureau-messages`: what the briefing and the alerts say, when they come, and what happens when a source or the Mac is not there.
+- `bureau-boundaries`: what the bots may run, and what they never do or reveal.
 
 ### Modified Capabilities
 None.
 
 ## Impact
 
-- **Repo:** `AGENTS.md`, `CLAUDE.md`, `.agents/skills`, a folder `crew/`, tests, and an option for `cost-check` that opens no browser page.
-- **The owner's Mac:** Werk installed, three bots imported, one Slack app with one webhook, sign-ins with read access for four connectors, and a clone of the repo that only the crew uses.
+- **Repo:** `AGENTS.md`, `CLAUDE.md`, `.agents/skills`, a folder `bureau/`, tests, and an option for `cost-check` that opens no browser page.
+- **The owner's Mac:** Werk installed, three bots imported, one Slack app with one webhook, sign-ins with read access for four connectors, and a clone of the repo that only the bureau uses.
 - **Money:** nothing on the game's accounts for AI. Reading the records wakes the Sprite for a moment each day.
 - **Out of scope:** pull requests by bots, code review, story checks, posts, Cloudflare traffic alerts, and the side panel in Werk. They belong to later waves.

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-What the crew tells the owner, when, and how it behaves when something is missing.
+What the bureau tells the owner, when, and how it behaves when something is missing.
 
 ## ADDED Requirements
 
 ### Requirement: One briefing each morning
 
-The crew SHALL send one message to the private Slack channel each day, started at 07:45 by the clock of the Mac. It SHALL have at most ten lines and start with what needs the owner, or say that nothing does.
+The bureau SHALL send one message to the private Slack channel each day, started at 07:45 by the clock of the Mac. It SHALL have at most ten lines and start with what needs the owner, or say that nothing does.
 
 #### Scenario: Something needs the owner
 - **WHEN** nod's trial has a verdict
@@ -40,7 +40,7 @@ The briefing SHALL say how many orders passed and failed since the last one, how
 
 ### Requirement: A missed briefing comes once
 
-When the Mac was off or Werk was closed at 07:45, the crew SHALL send one briefing after the next start, however many were missed.
+When the Mac was off or Werk was closed at 07:45, the bureau SHALL send one briefing after the next start, however many were missed.
 
 #### Scenario: Back after a weekend
 - **WHEN** Werk was closed from Friday evening until Monday at 10:00
@@ -48,7 +48,7 @@ When the Mac was off or Werk was closed at 07:45, the crew SHALL send one briefi
 
 ### Requirement: A problem comes with its likely cause
 
-When an alert or a briefing reports a problem, the crew SHALL look for the cause in its connectors. It SHALL call it a likely cause and name where it comes from, or say that none was found.
+When an alert or a briefing reports a problem, the bureau SHALL look for the cause in its connectors. It SHALL call it a likely cause and name where it comes from, or say that none was found.
 
 #### Scenario: The checks failed
 - **WHEN** a deploy did not go live because a step on GitHub failed
@@ -56,7 +56,7 @@ When an alert or a briefing reports a problem, the crew SHALL look for the cause
 
 #### Scenario: A connector does not answer
 - **WHEN** a connector is signed out or does not answer
-- **THEN** the message comes anyway, and says where the crew could not look
+- **THEN** the message comes anyway, and says where the bureau could not look
 
 #### Scenario: Nothing is wrong
 - **WHEN** the check passes and no number stands out
@@ -64,7 +64,7 @@ When an alert or a briefing reports a problem, the crew SHALL look for the cause
 
 ### Requirement: An alert only when a deploy went wrong
 
-The crew SHALL look every six hours, and send an alert when the newest version on `main` did not go live or the site does not work after that deploy. It SHALL report one problem once, and once more when it is solved.
+The bureau SHALL look every six hours, and send an alert when the newest version on `main` did not go live or the site does not work after that deploy. It SHALL report one problem once, and once more when it is solved.
 
 #### Scenario: A deploy failed
 - **WHEN** the newest commit on `main` is older than the grace period and the live site shows another one

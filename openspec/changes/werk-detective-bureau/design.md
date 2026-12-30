@@ -8,9 +8,9 @@ Poirot needs `fly sprites exec`, which can do anything on the live server. So no
 
 | Script | Does | Used by |
 |---|---|---|
-| `crew/numbers.sh` | `records.py` on the Sprite, `cost-check` without its page, one run of `check_site.sh`, and the last result of `live.sh` | Poirot |
-| `crew/live.sh` | Compares `main` with the live version, then runs `check_site.sh` | Marple |
-| `crew/post.sh` | Sends the file `message.txt` from the bot's own folder to Slack | Maigret, Marple |
+| `bureau/numbers.sh` | `records.py` on the Sprite, `cost-check` without its page, one run of `check_site.sh`, and the last result of `live.sh` | Poirot |
+| `bureau/live.sh` | Compares `main` with the live version, then runs `check_site.sh` | Marple |
+| `bureau/post.sh` | Sends the file `message.txt` from the bot's own folder to Slack | Maigret, Marple |
 
 `numbers.sh` keeps the totals of the last report in a small file outside the repo and prints the difference, because `records.py` only knows totals of all time. It leaves out the block "The last ten" and calls the briefs of a trial "old" and "new". So the bots never see part of a case id.
 
@@ -18,7 +18,7 @@ Werk has [rules for one exact command](https://github.com/n8n-io/werk/blob/main/
 
 Lost: the skills as they are, with a rule for `fly sprites exec *`. One wrong or manipulated answer could then change the live game.
 
-The scripts run from a clone that only the crew uses. Otherwise a half-finished branch in the owner's working folder would change what the bots run. The rules name the scripts by their full path, because Werk compares only the text of a command: `sh crew/post.sh` would allow any file of that name in any folder. The clone is not one of the bots' folders, so they cannot change it, and the owner updates it by hand. Lost: updating it by itself, because newly merged code would then run on the Mac and the Sprite with nobody looking.
+The scripts run from a clone that only the bureau uses. Otherwise a half-finished branch in the owner's working folder would change what the bots run. The rules name the scripts by their full path, because Werk compares only the text of a command: `sh bureau/post.sh` would allow any file of that name in any folder. The clone is not one of the bots' folders, so they cannot change it, and the owner updates it by hand. Lost: updating it by itself, because newly merged code would then run on the Mac and the Sprite with nobody looking.
 
 ## The rest of each bot is shut
 
@@ -91,7 +91,7 @@ Lost: Maigret asking the others and waiting ten minutes. A bot in Werk does not 
 
 ## Three bots, not one
 
-One bot with three routines would be simpler and would do for this wave. The owner chose a crew, and waves 2 and 3 add seven bots that report to Maigret, so the hand-over is tried now while a mistake costs only a bad message.
+One bot with three routines would be simpler and would do for this wave. The owner chose a bureau, and waves 2 and 3 add seven bots that report to Maigret, so the hand-over is tried now while a mistake costs only a bad message.
 
 If the hand-over is unreliable in group 1, Maigret runs `numbers.sh` itself, and Poirot follows with wave 2. The Slack message is the same.
 
@@ -99,9 +99,9 @@ Also lost: a plain timer on the Mac without AI. It could send the numbers, but n
 
 ## Bot files
 
-`crew/maigret.json`, `crew/poirot.json` and `crew/marple.json` use Werk's [format for sharing bots](https://github.com/n8n-io/werk/blob/main/packages/protocol/src/host-api/bot-share.ts). It carries the name, job, model, routines, and the connectors with how far a bot may go in each. It leaves out permissions, sign-ins, folders and who reports to whom, so `crew/README.md` lists what the owner sets by hand.
+`bureau/maigret.json`, `bureau/poirot.json` and `bureau/marple.json` use Werk's [format for sharing bots](https://github.com/n8n-io/werk/blob/main/packages/protocol/src/host-api/bot-share.ts). It carries the name, job, model, routines, and the connectors with how far a bot may go in each. It leaves out permissions, sign-ins, folders and who reports to whom, so `bureau/README.md` lists what the owner sets by hand.
 
-The files are the original. An import makes a new bot and does not update the old one, as far as the code shows. So for a change the owner edits the bot in Werk after the pull request is merged, and `crew/README.md` says so.
+The files are the original. An import makes a new bot and does not update the old one, as far as the code shows. So for a change the owner edits the bot in Werk after the pull request is merged, and `bureau/README.md` says so.
 
 Each bot gets the smallest Claude model that passes its dry run.
 

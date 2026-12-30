@@ -419,9 +419,9 @@
     const part = (heading, ...words) => [el("h2", {}, heading), el("p", {}, ...words)];
     show("privacy", el("main", { class: "page" },
       el("h1", {}, "Privacy, in plain words"),
-      el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 29 December 2026."),
+      el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 30 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, and the links to the cases you ordered. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -1446,6 +1446,16 @@
     showMode();
   });
   showMode();
+
+  // Easier to read: a plain font and more space. The page sets it before anything is drawn.
+  const easy = document.getElementById("easy");
+  const showEasy = () => easy.setAttribute("aria-pressed", String("easy" in look));
+  easy.addEventListener("click", () => {
+    if ("easy" in look) delete look.easy; else look.easy = "";
+    try { localStorage.setItem("easy", "easy" in look ? "on" : "off"); } catch { /* not remembered */ }
+    showEasy();
+  });
+  showEasy();
 
   const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.

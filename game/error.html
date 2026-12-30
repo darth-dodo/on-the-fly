@@ -8,6 +8,7 @@
 <script>
 var mode; try { mode = localStorage.getItem("mode"); } catch { /* storage blocked: follow the device */ }
 document.documentElement.dataset.mode = mode || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+try { if (localStorage.getItem("easy") === "on") document.documentElement.dataset.easy = ""; } catch { /* storage blocked: off */ }
 </script>
 <style>
 /* What the browser gets instead of a page that is missing or broken. server.py fills in the words.
@@ -31,6 +32,8 @@ a { color: inherit; }
 .top .brand { margin-right: auto; padding-left: 0; font: 700 24px/1.3 var(--poster); text-decoration: none; }
 .icon { flex: none; width: 44px; height: 44px; padding: 10px; color: inherit; background: none; border: 0; font-size: 0; cursor: pointer; }
 .icon::before { content: ""; display: block; height: 24px; background: currentColor; mask: var(--icon) center / 24px no-repeat; }
+#easy { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 17L7 5l5 12M3.8 13h6.4M21 10v7'/%3E%3Ccircle cx='17.5' cy='13.5' r='3.5'/%3E%3C/svg%3E"); }
+#easy[aria-pressed=true] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 17L7 5l5 12M3.8 13h6.4M21 10v7M2 22h20'/%3E%3Ccircle cx='17.5' cy='13.5' r='3.5'/%3E%3C/svg%3E"); }
 #dark { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/%3E%3C/svg%3E"); }
 #dark[aria-pressed=true] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5'/%3E%3C/svg%3E"); }
 .foot { max-width: 1180px; margin: auto; padding: 28px 24px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; font-size: 17px; }
@@ -48,7 +51,7 @@ a { color: inherit; }
 .picture img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 76% 50%; }
 
 @media (max-width: 860px) {
-  .top { gap: 0; padding-right: 14px; }
+  .top { gap: 0; padding-right: 4px; } /* the last icon has 10 px of its own */
   .top a { padding: 10px 4px; }
   .top .brand { font-size: 20px; line-height: 1.5; }
   .scene { display: block; min-height: 0; }
@@ -56,12 +59,19 @@ a { color: inherit; }
   .cta { width: 100%; }
   .picture { aspect-ratio: 3 / 2; }
 }
+/* Easier to read: one plain font from the device, more space, no capitals and no italics. See docs/DESIGN.md */
+[data-easy] body, [data-easy] body * { font-family: Verdana, "DejaVu Sans", sans-serif !important; font-style: normal !important; text-transform: none !important; letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; }
+/* A narrow header has no room for the link beside three buttons */
+@media (max-width: 480px) { .top a:not(.brand) { white-space: normal; } } /* fonts differ: rather two lines than a header that is too wide */
+@media (max-width: 380px) { [data-easy] .top .brand { font-size: 17px; } .top { flex-wrap: wrap; } .top a:not(.brand) { order: 1; flex-basis: 100%; padding-left: 0; } }
+@media (max-width: 520px) { [data-easy] .top { flex-wrap: wrap; } [data-easy] .top a:not(.brand) { order: 1; flex-basis: 100%; padding-left: 0; } }
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/">On the Fly</a>
   <a href="/mysteries">All mysteries</a>
+  <button id="easy" class="icon" type="button" aria-pressed="false" hidden>Easier to read</button>
   <button id="dark" class="icon" type="button" aria-pressed="false" hidden>Dark mode</button>
 </header>
 <main class="scene">

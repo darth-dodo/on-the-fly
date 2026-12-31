@@ -32,7 +32,7 @@ Show Abhishek the version, its name, its changelog lines and the entry word for 
 2. Set `version` in `pyproject.toml`, then run `uv lock`.
 3. Move each fragment's lines into their sections in `CHANGELOG.md`, with the pull request number at the end: `git log --diff-filter=A --format=%s -- <file>`. Then `git rm` the fragment.
 4. Name the section `## [X.Y.Z] The Name - YYYY-MM-DD`, leave an empty `## [Unreleased]` above it, and update the links at the bottom.
-5. Add the entry at the top of `WHATS_NEW` in `game/game.js`, with the same version and name, and no date. `tests/test_whats_new.py` fails without it.
+5. Add the entry at the top of `WHATS_NEW` in `game/game.js`, with the same version and name, and no date. If the release is about Flynn, `flynn` with a pose and a line puts it there instead of a suspect. `tests/test_whats_new.py` fails without it.
 6. `make check`, then a pull request titled `chore(release): vX.Y.Z` with that section and the entry as its body.
 7. Stop. Abhishek merges.
 

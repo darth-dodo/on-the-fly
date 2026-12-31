@@ -169,11 +169,12 @@ These are aims that we give to nod or follow ourselves. Code cannot check all of
 
 ## What is recorded
 
-The game's server saves nothing that identifies a visitor. To limit how often one connection can ask, it counts in memory, under a code made from the address with a key that changes every day. The count of the orders outlives a new version of the game, but never goes to a disk.
+The game's server saves nothing that identifies a visitor, except the devices that the owner added. To limit how often one connection can ask, it counts in memory, under a code made from the address with a key that changes every day. The count of the orders outlives a new version of the game, but never goes to a disk.
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and a pass for orders, if you opened a link with one |
+| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added |
+| The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
@@ -184,7 +185,7 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 ## Limits
 
 - **Three cases** are written at a time, and ten more can wait.
-- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A browser with a pass from the owner has only the limit of 30. An order that is refused does not count. One that fails later does.
+- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, and only the limit of 30. An order that is refused does not count. One that fails later does.
 - **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
 - **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
 - **Many attempts fail.** 26 of 48 orders gave a playable case, up to 29 December 2026.[^record]

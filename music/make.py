@@ -1,6 +1,7 @@
 """Makes the soundtracks in game/assets again. Takes about three minutes. What it needs: README.md.
 Usage: uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py [folder] [track...]
-With "flac" as the folder it makes the files that players can download, take-home-*.flac."""
+With "flac" as the folder it makes the files that players can download, take-home-*.flac.
+With "labels" it only writes the covers and the facts about each track into those files again, in seconds."""
 
 import subprocess
 import sys
@@ -14,9 +15,8 @@ import marine
 import noir
 import numpy as np
 import space
-from studio import ROUNDS, TITLES, take_home
+from studio import ASSETS, ROUNDS, TITLES, label, take_home
 
-ASSETS = Path(__file__).parents[1] / "game/assets"
 TRACKS = {
     "noir": noir.tune,
     "noir-hurry": noir.hurry,
@@ -45,6 +45,10 @@ def trio(file):
 
 
 def main(folder=ASSETS, *names):
+    if str(folder) == "labels":
+        for name in names or TITLES:
+            label(ASSETS / f"take-home-{name}.flac")
+        return
     flac = str(folder) == "flac"
     if flac:
         names = names or tuple(TITLES)

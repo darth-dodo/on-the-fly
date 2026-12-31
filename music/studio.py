@@ -2,22 +2,50 @@
 waves and noise. The recorded instruments are in samples.py. Time is in seconds, and notes are MIDI numbers."""
 
 import subprocess
+from pathlib import Path
 
 import numpy as np
 
 SR = 44100
 ROUNDS = 2  # how often a FLAC file plays its tune
 rng = np.random.default_rng(7)  # always the same dice, so the same script gives the same file
-# The FLAC files, and the title a music player shows
+ASSETS = Path(__file__).parents[1] / "game/assets"
+COVERS = Path(__file__).with_name("covers")
+# The FLAC files in the order of the page, and what a music player shows: title, genre, beats a minute and a line about it
 TITLES = {
-    "trio": "Jazz trio",
-    "noir": "Synth noir",
-    "trumpet": "Midnight trumpet",
-    "space": "See you, space detective",
-    "marine": "Marine Drive, midnight",
-    "clock": "Ticking clock",
-    "heels": "On their heels",
-    "bombay": "Bombay 1974",
+    "trio": ("Jazz trio", "Jazz", 84, "Bass, vibraphone and brushes."),
+    "noir": ("Synth noir", "Synthwave", 54, "Neon, wet streets and a lonely synthesizer."),
+    "trumpet": ("Midnight trumpet", "Jazz", 52, "Slow, dark jazz with a muted trumpet."),
+    "space": (
+        "See you, space detective",
+        "Jazz",
+        67,
+        "Slow, smooth jazz with a saxophone, under the stars.",
+    ),
+    "marine": (
+        "Marine Drive, midnight",
+        "Jazz",
+        81,
+        "Bombay noir by the sea, with a low saxophone, an electric guitar and congas.",
+    ),
+    "clock": (
+        "Ticking clock",
+        "Soundtrack",
+        132,
+        "A thriller for an orchestra: a quiet search, and then a chase.",
+    ),
+    "heels": (
+        "On their heels",
+        "Soundtrack",
+        140,
+        "A fast chase with double bass, bongos and brass.",
+    ),
+    "bombay": (
+        "Bombay 1974",
+        "Bollywood",
+        143,
+        "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.",
+    ),
 }
 # What the licences of the recordings ask for: CREDITS.md
 BAND = "Band: FluidR3 by Frank Wen, MIT licence."
@@ -235,17 +263,45 @@ def take_home(pcm, file):
     breath, start = SR // 4, SR // 500
     pcm[-breath:] *= np.cos(np.linspace(0, np.pi / 2, breath))[:, None] ** 2
     pcm[:start] *= np.linspace(0, 1, start)[:, None]
-    name = file.stem.removeprefix("take-home-")
-    words = ["-metadata", f"title={TITLES[name]}", "-metadata", "album=On the Fly"]
-    if credit := CREDITS.get(name):
-        words += ["-metadata", f"comment={credit}"]
     raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
-    flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
+    flac = ["-c:a", "flac", "-compression_level", "8", "-flags:a", "+bitexact"]
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],
         input=pcm.round().astype("<i2").tobytes(),
         check=True,
     )
+    label(file)
+
+
+def label(file):
+    """Writes the cover and the facts about a track into its FLAC file. The sound is copied as it is, bit for bit."""
+    name = file.stem.removeprefix("take-home-")
+    title, genre, tempo, about = TITLES[name]
+    facts = {
+        "title": title,
+        "artist": "On the Fly",
+        "album_artist": "On the Fly",
+        "album": "Take it home",
+        "track": list(TITLES).index(name) + 1,
+        "TRACKTOTAL": len(TITLES),
+        "date": 2026,
+        "genre": genre,
+        "BPM": tempo,
+        "CONTACT": "https://onthefly.cc/take-home",
+        "comment": " ".join(
+            filter(None, (about, CREDITS.get(name)))
+        ),  # the file calls it DESCRIPTION
+    }
+    words = [word for fact in facts.items() for word in ("-metadata", "{}={}".format(*fact))]
+    inputs = ["-i", str(file), "-i", str(COVERS / f"{name}.jpg")]
+    copy = ["-map", "0:a", "-map", "1:v", "-c", "copy", "-map_metadata", "-1"]
+    cover = ["-disposition:v", "attached_pic", "-metadata:s:v", "comment=Cover (front)"]
+    new = file.with_suffix(".new.flac")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", *inputs, *copy, *cover, *words, "-fflags", "+bitexact", str(new)],
+        check=True,
+    )  # fmt: skip
+    new.replace(file)
 
 
 def write(pcm, file, channels, rate):

@@ -3538,7 +3538,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     const coming = page.waitForEvent("download");
     await row.getByRole("link", { name: /^Download See you, space detective \(FLAC, [\d.]+ MB\)$/ }).click();
     const download = await coming;
-    expect(download.suggestedFilename()).toBe("on-the-fly-see-you-space-detective.flac");
+    expect(download.suggestedFilename().replaceAll("_", " ")).toBe("On the Fly - See you, space detective.flac"); // WebKit on Linux writes "_" for a space
     expect(readFileSync(await download.path()).subarray(0, 4).toString()).toBe("fLaC");
     await page.getByRole("link", { name: "see the postcards" }).click();
     await expect(page).toHaveURL("/postcards");

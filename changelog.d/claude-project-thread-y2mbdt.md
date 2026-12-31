@@ -1,1 +1,1 @@
-Added: two new mysteries in Mumbai: The Monsoon Barometer, about science, and The Brass Ghost of Ballard Pier, about the history of the city
+Added: four new mysteries in Mumbai: The Monsoon Barometer, about science, The Brass Ghost of Ballard Pier, about the history of the city, The Lantern Over Sion Lane, about art, and The Ninefold Tanpura Affair, about music and theatre

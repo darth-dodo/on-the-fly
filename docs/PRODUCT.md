@@ -32,6 +32,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
 | `/mysteries`, "All mysteries" | Every public case on six shelves that we fill by hand, the best first, with your best rank for each: "Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra" and "Jewels and paintings". A new public case waits on a last shelf, "Fresh from nod". "Somebody lies" marks the cases with a liar. Search by title and place, a menu of places and "Not solved yet" show one list of what fits instead. Above the shelves, the cases this browser ordered |
+| `/one-day-in-mumbai`, for example | One shelf of "All mysteries" with only its stories, for a link to it. Each shelf we fill by hand has such a page, and "Share" on it and beside its line in the list. "Share" sends a dare, the link and what the site is. The heading in the list leads there. "Fresh from nod" has none, because what stands on it changes |
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
@@ -46,7 +47,7 @@ A wrong address or a failure leads to a page with a way back.
 
 ## Playing a case
 
-1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has.
+1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has. If this browser holds an unfinished chase of the case, it says where that stopped and offers "Continue your chase" and "Start over" instead of "Take the case". This helps when a phone loads the page again. The clock stands still meanwhile. Only the last chase is kept, until it ends, another one starts or the story changes.
 2. **Question witnesses.** Each place has three. At the first four, two know something about the next place and one saw the thief. The card says which. Every question costs time.
 3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back. Older cases may have only two facts for each route, or none. On a phone, the clues about the place stand again right above the routes, and after the first one a button at the bottom leads there.
    **Stuck?** Above the routes stands "Phone the bureau", once the player has a clue it can help with. Flynn then says which clue to start with, and marks the one fact of each route to compare. At least one route does not fit it. A call costs two hours, or ten minutes inside one city, and there is one in each chase. It never names the right route, and does not lower the rank. At a few stops there is no call, because the routes do not answer the clue in the same line.
@@ -92,12 +93,13 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ### Playing again and sharing
 
-- "Next case" goes to the next public case on the same shelf that you have not solved yet, then to the next shelf. When there is none, the button leads to "All mysteries".
+- After a win, "Next case" goes to a public case you have not solved yet in which the suspect you arrested is one of the five again, and the ending says so: "Ines is a suspect in the next case too." It never says whether they did it there. The rest of the same shelf comes first, then the next shelves.
+- After anything else, or when no unsolved case has that suspect, it goes to the next unsolved case on the shelf, then to the next shelf, and the ending names nobody. When every case is solved, the button leads to "All mysteries".
 - "Give up the chase", below the notebook at every stop, ends a chase. The game asks first whether you are sure. You keep the postcards, the route and the facts you earned, and a best rank from before.
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
-- "Share" sends your result and a link to the case. It never names the thief.
+- "Share" sends your result, two sentences on what the game is and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into, also for a private case.
-- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. It shows the last place, and "Show the others" the rest. Beside the last place stands a postcard with a funny line from Flynn, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
+- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. It shows the last place, and "Show the others" the rest. Beside the last place stands a postcard with a funny line from Flynn, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere. When you share one, the link to the case goes with it, but not from an iPhone or iPad, where the picture would get lost.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 
@@ -175,7 +177,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added |
+| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |

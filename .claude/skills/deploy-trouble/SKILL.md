@@ -17,7 +17,7 @@ gh run list --workflow CI --branch main --limit 5
 gh run view <id> --log-failed
 ```
 
-If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that one works, the trouble is at Cloudflare or in the Worker, which no deploy touches.
+If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that one works, the trouble is at Cloudflare or in the Worker, which no deploy touches. The line of `check_site.sh` then has the status code. A `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused the machine that asked. Its **Security events** show why, by the `cf-ray`.
 
 ## 2. What the run says
 

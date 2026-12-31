@@ -526,3 +526,37 @@ def test_going_back_needs_no_connection_and_brings_the_old_packages(sprite):
     assert "The previous version is live again" in done.stdout
     assert (sprite.version(), sprite.packages()[1]) == (second, before)
     assert sprite.installs() == 2  # one for each version, none to go back
+
+
+class Blocks(BaseHTTPRequestHandler):
+    """Cloudflare when it takes a visitor for a bot."""
+
+    def do_GET(self):
+        self.send_response(403)
+        self.send_header("cf-mitigated", "challenge")
+        self.send_header("cf-ray", "abc-TXL")
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+def test_a_failed_check_says_what_the_site_answered():
+    def check(site):
+        return subprocess.run(
+            ["sh", ROOT / "scripts/check_site.sh", site],
+            check=False,
+            env={**os.environ, "CHECK_SECONDS": "0"},
+            capture_output=True,
+            text=True,
+        )
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Blocks) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        site = f"http://127.0.0.1:{server.server_port}"
+        done = check(site)
+        server.shutdown()
+    assert done.returncode == 1
+    assert f"{site}/health does not answer: curl 22, HTTP 403," in done.stdout
+    assert 'cf-mitigated "challenge", cf-ray "abc-TXL"' in done.stdout
+    assert "curl 7, HTTP 000" in check(f"http://127.0.0.1:{free_port()}").stdout

@@ -337,12 +337,15 @@
   const keyOf = (one) => String(one.id || one.cities[0].id);
   const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
 
-  /** The cases on their shelves, without the empty ones: { name, line, cases }. */
+  /** The address of a shelf, such as one-day-in-mumbai. The server knows them too: SHELVES in onthefly/web/pages.py. */
+  const shelfPage = (name) => name.toLowerCase().replaceAll(" ", "-");
+
+  /** The cases on their shelves, without the empty ones: { name, line, page, cases }. The last shelf has no page: what stands on it changes. */
   function shelve(cases) {
     const known = SHELVES.flatMap(([, , ids]) => ids);
     const fresh = cases.filter((one) => !known.includes(keyOf(one))).sort((a, b) => madeAt(b) - madeAt(a));
     return [
-      ...SHELVES.map(([name, line, ids]) => ({ name, line, cases: ids.flatMap((id) => cases.filter((one) => keyOf(one) === id)) })),
+      ...SHELVES.map(([name, line, ids]) => ({ name, line, page: shelfPage(name), cases: ids.flatMap((id) => cases.filter((one) => keyOf(one) === id)) })),
       { name: "Fresh from nod", line: "Newly written, and not on a shelf of their own yet.", cases: fresh },
     ].filter((shelf) => shelf.cases.length);
   }
@@ -354,8 +357,25 @@
     return [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].find((one) => !isSolved(one));
   }
 
+  /** The next case with this suspect in it, in the same order. Whether they did it there is never looked at, or the choice would tell. */
+  const familiarCase = (cases, now, isSolved, id) => nextCase(cases, now, (one) => isSolved(one) || !one.suspects.some((other) => other.id === id));
+
+  /** A short code for what a chase is about. It changes with the clues, the routes, the suspects or the times. */
+  function printOf(c) {
+    const text = JSON.stringify([c.cities, c.suspects, c.thief, c.twist, c.startDay, c.startHour, c.hoursAllowed, unit(c)]);
+    return [...text].reduce((code, letter) => (Math.imul(code, 31) + letter.codePointAt(0)) | 0, 0);
+  }
+
+  const keep = (c, s) => ({ case: keyOf(c), print: printOf(c), state: s });
+
+  /** The kept chase, if it belongs to this case, is not over and the story has not changed since. Otherwise null. */
+  function resume(c, kept) {
+    if (kept?.case !== keyOf(c) || kept.print !== printOf(c) || kept.state?.status !== "playing") return null;
+    return { ...newGame(c), ...kept.state }; // a newer version of the game may know more than the one that kept it
+  }
+
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase,
+    keep, resume, newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase,
   };
 
   if (typeof document === "undefined") return;
@@ -432,6 +452,16 @@
     if (placesReached(one, places[keyOf(one)]) >= got) return;
     places[keyOf(one)] = got;
     try { localStorage.setItem("posters", JSON.stringify(places)); } catch { /* not remembered */ }
+  }
+
+  // The last unfinished chase, because a phone loads the page again after a while in the background.
+  const keptChase = () => { try { return JSON.parse(localStorage.getItem("chase")); } catch { return null; } };
+  function keepChase() {
+    try { localStorage.setItem("chase", JSON.stringify(keep(C, state))); } catch { /* a reload starts it afresh */ }
+  }
+  function forgetChase() {
+    if (keptChase()?.case !== keyOf(C)) return; // another tab may be in the middle of another case
+    try { localStorage.removeItem("chase"); } catch { /* storage blocked */ }
   }
 
   // Flynn's five notes in a first chase. Each is shown once in this browser, and to nobody who has finished a chase before.
@@ -586,7 +616,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -632,6 +662,15 @@
   ];
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
+    {
+      "version": "0.17.0", "name": "The Unfinished Chase",
+      "lines": [
+        "If your phone reloads the page during a chase, you can continue where you were. The thief hoped otherwise.",
+        "Win a case, and the next one may bring back the suspect you just arrested. Awkward for everyone.",
+        "Each collection of mysteries has a page you can share, and a shared result dares your friends to beat you.",
+        "A second visit on the same day loads faster, and Flynn now watches from the browser tab. Very small. Very alert."
+      ]
+    },
     {
       "version": "0.16.0", "name": "उस टैक्सी का पीछा करो! (Follow That Taxi!)",
       "suspect": "bhavesh",
@@ -1114,10 +1153,12 @@
       if (row) (was.isConnected ? was : next?.item.querySelector("a, button"))?.focus({ preventScroll: true });
     };
     draw();
-    const shelves = shelve(chosen).map(({ name, line, cases }) => {
+    const shelves = shelve(chosen).map((shelf) => {
+      const { name, line, page: address, cases } = shelf;
       const tiles = cases.map((one) => ({ one, ...whereOf(one), item: tileOf(one, "h3") }));
       const row = el("ul", { class: "tiles" }, tiles.map((tile) => tile.item));
-      return { tiles, row, section: el("section", { class: "shelf" }, el("h2", {}, name), el("p", {}, line), row) };
+      return { tiles, row, section: el("section", { class: "shelf" }, el("h2", {}, address ? el("a", { href: addressOf(address) }, name) : name),
+        el("p", {}, line, address && shareShelf(shelf)), row) };
     });
     const tiles = shelves.flatMap((shelf) => shelf.tiles);
     const fitting = el("ul", { class: "tiles" });
@@ -1146,6 +1187,32 @@
     redraw = draw;
   }
 
+  /** "Share" for a shelf. The friend gets a dare and its page, and nothing about its stories. */
+  const shareShelf = ({ name, page, cases }, look = "quiet") => served && el("button", {
+    type: "button", class: look,
+    onclick: (event) => send(event.currentTarget, {
+      text: `"${name}": ${cases.length} mysteries, and every thief has a head start. Can you catch them all?`,
+      url: linkTo(page),
+    }),
+  }, "Share", el("span", { class: "sr" }, " " + name));
+
+  const shelfAt = () => SHELVES.map(([name]) => name).find((name) => shelfPage(name) === page());
+  /** One shelf on a page of its own, for a link to it. */
+  function shelfScreen(name) {
+    const shelf = shelve(publicCases()).find((one) => one.name === name);
+    if (!shelf) { mysteriesScreen(); return; } // the server did not answer, or its last story left the site
+    document.title = name + " | On the Fly";
+    best = { ...best, ...saved() };
+    const solved = shelf.cases.filter(rankOf).length;
+    show("shelf", el("main", { class: "page" },
+      el("h1", {}, name),
+      solved > 0 && el("p", { class: "solved" }, solved + " of " + shelf.cases.length + " solved"),
+      el("p", { class: "meet" }, shelf.line),
+      el("p", { class: "buttons" }, shareShelf(shelf, "")),
+      el("ul", { class: "tiles" }, shelf.cases.map((one) => tileOf(one))),
+      el("p", { class: "rest-of-them" }, el("a", { href: addressOf("mysteries") }, "See all " + publicCases().length + " mysteries"))));
+  }
+
   const linkTo = (id) => new URL(id, location.href).href;
 
   async function copy(button, text) {
@@ -1156,16 +1223,27 @@
     } catch { prompt("Copy this", text); }
   }
 
+  // What a friend who never heard of the game reads below every shared text
+  const ABOUT = "On the Fly: free detective mysteries, written by an AI agent. Question witnesses, follow the clues and name the thief.";
+
+  /** Opens the device's share menu. False when there is none or it fails, true also when the player closes it. */
+  async function shareMenu(data) {
+    if (!navigator.share) return false;
+    try { await navigator.share(data); return true; } catch (error) { return ["AbortError", "InvalidStateError"].includes(error.name); }
+  }
+
+  /** Shares a text, what the game is, and a link. Without a share menu the button copies them. */
+  async function send(button, { text, url }) {
+    const words = text + "\n\n" + ABOUT;
+    if (!await shareMenu({ text: words, url })) await copy(button, words + "\n\n" + url);
+  }
+
   /** Never names the thief: the friend still has to find out. */
-  async function share({ currentTarget }) {
+  function share({ currentTarget }) {
     const text = state.status === "won"
-      ? "I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". Rank: " + RANKS[rank(C, state)] + ". Can you?"
-      : C.title + " got away from me. Can you do better?";
-    const url = linkTo(keyOf(C));
-    if (navigator.share) {
-      try { return await navigator.share({ text, url }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
-    }
-    await copy(currentTarget, text + " " + url);
+      ? "Case closed: I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". My rank: " + RANKS[rank(C, state)] + ". Can you " + (rank(C, state) === 3 ? "match it?" : "beat it?")
+      : "The thief in " + C.title + " got away from me. Can you catch them?";
+    return send(currentTarget, { text, url: linkTo(keyOf(C)) });
   }
 
   // The names in the menu of story.html
@@ -1297,21 +1375,29 @@
   function titleScreen() {
     document.title = C.title + " | On the Fly";
     const twist = TWISTS[C.twist];
+    const kept = resume(C, keptChase());
+    const begin = () => { state = newGame(C); counted.clear(); count("started"); cityScreen(); };
+    const goOn = () => { state = kept; counted.clear(); cityScreen(); }; // it was counted when it started
     show("title",
       el("main", { class: "home" },
         el("section", { class: "poster title-poster" },
           picture("city-" + C.cities[0].id, ""),
           el("div", { class: "title-words" },
             el("h1", {}, C.title),
+            kept && el("div", { class: "kept" },
+              el("p", {}, "You are at stop " + (kept.city + 1) + " of " + C.cities.length + ", " + C.cities[kept.city].name + ". It is " + clockText(C, kept.hours) + ". " + buyerText(kept)),
+              el("div", { class: "buttons" },
+                el("button", { class: "primary", onclick: goOn }, "Continue your chase"),
+                el("button", { onclick: begin }, "Start over"))),
             el("p", { class: "stolen" }, "Stolen: " + C.stolen),
             el("p", {}, C.briefing),
             twist && el("p", {}, twist),
             el("p", { class: "deadline" },
-              "It is " + clockText(C, 0) + ". The thief meets a buyer on " + clockText(C, meeting(C)) +
+              (kept ? "" : "It is " + clockText(C, 0) + ". ") + "The thief meets a buyer on " + clockText(C, meeting(C)) +
               ". Be there by then and you catch them both. Come later and you can still catch the thief, until the trail goes cold on " +
               clockText(C, C.hoursAllowed) + "."),
-            el("div", { class: "buttons" },
-              el("button", { class: "primary", onclick: () => { state = newGame(C); counted.clear(); count("started"); cityScreen(); } }, "Take the case")))),
+            !kept && el("div", { class: "buttons" },
+              el("button", { class: "primary", onclick: begin }, "Take the case")))),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
@@ -1360,8 +1446,8 @@
         : !isLate(C, state) && state.hours + hours > meeting(C) && el("em", {}, " Misses the buyer"));
   }
 
-  const buyerText = () => isLate(C, state) ? "The buyer is gone, but you still have " + hoursText(hoursLeft(C, state)) + " to catch the thief."
-    : hoursText(meeting(C) - state.hours) + " to the buyer.";
+  const buyerText = (s = state) => isLate(C, s) ? "The buyer is gone, but you still have " + hoursText(hoursLeft(C, s)) + " to catch the thief."
+    : hoursText(meeting(C) - s.hours) + " to the buyer.";
 
   function trailList() {
     return el("ol", { class: "trail" },
@@ -1543,6 +1629,7 @@
   }
 
   function cityScreen(asked, again) {
+    keepChase();
     const city = C.cities[state.city];
     const chosen = suspect(state.warrant);
     const last = canArrest(C, state);
@@ -1658,6 +1745,7 @@
   }
 
   function wrongScreen(flight) {
+    keepChase();
     const home = C.cities[state.city].name;
     show("wrong",
       timeBar(),
@@ -1671,7 +1759,7 @@
   }
 
   function openFiles(returnTo, message) {
-    const pick = (id) => { state = setWarrant(C, state, id); };
+    const pick = (id) => { state = setWarrant(C, state, id); keepChase(); };
     const shown = notesShown();
     const note = !shown.includes("warrant") && noteCard("warrant", shown.length + 1, () => {
       note.remove();
@@ -1867,7 +1955,10 @@
     const button = el("button", { type: "button", disabled: true }, canvas, label, el("span", { class: "sr" }, " " + what));
     drawPostcard(canvas, name, one.title, load()).then((file) => {
       // A laptop can have a share menu too, but often one that cannot save the file.
-      const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] });
+      // On an iPhone some apps lose the picture when a text comes with it (WebKit bug 251500). Only WebKit has `standalone`.
+      const words = served && !("standalone" in navigator) && { text: "A postcard from " + one.title + ". Can you catch the thief?\n\n" + ABOUT, url: linkTo(keyOf(one)) };
+      const data = { files: [file], ...words };
+      const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.(data) && data;
       if (menu) label.textContent = "Share";
       button.addEventListener("click", () => takeHome(file, menu));
       button.disabled = false;
@@ -1897,10 +1988,9 @@
     return row;
   }
 
+  /** Shares the postcard with what `menu` holds, or saves it. */
   async function takeHome(file, menu) {
-    if (menu) {
-      try { return await navigator.share({ files: [file] }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
-    }
+    if (menu && await shareMenu(menu)) return;
     const href = URL.createObjectURL(file);
     el("a", { href, download: file.name }).click();
     setTimeout(() => URL.revokeObjectURL(href), 60_000); // Safari reads it after the click
@@ -1950,6 +2040,7 @@
   }
 
   function endScreen(lastNote) {
+    forgetChase();
     count(state.status);
     keepPlaces(C, reached(C, state).length);
     const [heading, text] = {
@@ -1967,7 +2058,8 @@
       count("rank" + rank(C, state));
       if (!late) count("buyer");
     }
-    const next = nextCase(publicCases(), C, rankOf);
+    const familiar = solved && familiarCase(publicCases(), C, rankOf, person.id); // after a loss it could tell who did it
+    const next = familiar || nextCase(publicCases(), C, rankOf);
     const again = el("button", { class: !solved && "cta", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "cta", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
@@ -1986,6 +2078,7 @@
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
               : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
+            familiar && el("p", {}, person.name.split(" ")[0] + " is a suspect in the next case too."),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
@@ -2053,6 +2146,7 @@
     else if (page() === "postcards") postcardsScreen();
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
+    else if (shelfAt()) shelfScreen(shelfAt());
     else if (page() !== "home" && (lost || served && !online)) lostScreen();
     else homeScreen();
   }
@@ -2078,6 +2172,9 @@
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
       show("suspects", el("main", { class: "page wait" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
+    } else if (shelfAt()) {
+      document.title = shelfAt() + " | On the Fly";
+      show("shelf", el("main", { class: "page wait" }, el("h1", {}, shelfAt()), el("p", {}, "Loading the cases...")));
     } else show("mysteries", el("main", { class: "page wait" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
@@ -2094,7 +2191,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id), ...SHELVES.map(([shelf]) => shelfPage(shelf))].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }

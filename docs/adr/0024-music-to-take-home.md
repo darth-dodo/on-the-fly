@@ -18,4 +18,4 @@ Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly
 
 **What it costs:** a player that repeats without a pause has the short breath, too, once every two rounds. And a player that does not repeat stops without an ending.
 
-**Changed again on 31 December 2026: covers and names inside the files.** The owner wanted a cover and all the facts about a track in a music player. They are in the FLAC files themselves, because a player looks nowhere else. The sound is the same, bit for bit. It cost one more version of all eight files in the repo, about 73 MB, and about 0.3 MB more to download for each.
+**Changed again on 31 December 2026: covers and names inside the files.** From [#414](https://github.com/darth-dodo/on-the-fly/issues/414). The owner wanted a cover and all the facts about a track in a music player. They are in the FLAC files themselves, because a player looks nowhere else. The sound is the same, bit for bit. It cost one more version of all eight files in the repo, about 73 MB, and about 0.3 MB more to download for each.

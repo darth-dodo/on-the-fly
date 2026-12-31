@@ -7,6 +7,33 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.13.0] Play It Again, Flynn - 2026-12-31
+
+Players can take the music home, three older mysteries have fairer routes, and an ordered story gets more chances before it is thrown away.
+
+### Added
+- A page to download the five soundtracks as FLAC files, "Take it home" (#352)
+- Flynn stands beside "The Android in Black" on the What's new page, and answers when tapped (#360)
+
+### Changed
+- When only the clues of an ordered story are unfair, they are reworded up to three more times before it is thrown away (#343)
+
+### Fixed
+- Three wrong routes that also fit both clues in real life, in The Ember Tortoise, The Velvet Metronome and The Mopane Honeycomb Hunt (#347)
+
+### Removed
+- The Case of the Starlight Lamp (#341)
+
+### Internal
+- A browser with a pass from the owner can order more than five stories a day (#351)
+- The web part from before FastAPI is gone (#256)
+- An eval of a sceptic that looks twice for wrong routes that also fit in real life. It is not good enough for the game (#344)
+- Decision records for the limits, the trials of nod's brief, Flynn and the soundtracks, and a rule for when to write one (#348)
+- The plan for puzzles built by code now also covers the clues (#345)
+- Code can choose a fair route and the fact behind each clue from a table. No story uses it yet (#346)
+- AI can write one clue at a time for a route that code has chosen, and the table has livelier questions. No story uses it yet (#353)
+- Code can check a table of places that nod fills in against the pages it names. No story uses it yet (#353)
+
 ## [0.12.0] The Android in Black - 2026-12-31
 
 <img src="game/assets/flynn-wave.jpg" width="160" alt="Flynn, a mustard yellow android in a black hat and trench coat, waves">
@@ -378,7 +405,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.9.0...v0.10.0

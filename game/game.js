@@ -1001,7 +1001,7 @@
     const byName = [...people].sort((a, b) => a.name.localeCompare(b.name));
     show("suspects", el("main", { class: "page" },
       el("h1", {}, "The suspects"),
-      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two. The one with the questions is ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
+      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two. The one with the questions is ", el("a", { href: addressOf("flynn") }, "Flynn"), ", and the one with the money is ", el("a", { href: addressOf("vesper") }, "Vesper"), "."),
       el("ul", { class: "tiles people" }, byName.map((one) => el("li", {},
         el("a", { href: addressOf(one.id) }, picture("thief-" + one.id, ""), el("h2", {}, one.name)))))));
   }
@@ -1065,52 +1065,103 @@
     ["wave", "Question Flynn"],
     ["think", "\u201cI ask the questions here.\u201d"],
     ["phone", "\u201cSorry, I have to take this.\u201d"],
+    ["frown", "\u201cVesper said what?\u201d"],
     ["tired", "\u201cNo further questions.\u201d"]
   ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
     ["type", "Typing", "Reports, with two fingers. An android could use ten."],
-    ["wave", "Waving", "In your first chase, Flynn meets you at the first stop."],
     ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
     ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
     ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
+    ["frown", "Frowning", "Vesper was faster. Flynn would rather not talk about it."],
     ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
   ];
 
-  function flynnScreen() {
-    document.title = "Flynn | On the Fly";
-    const says = el("span", {}, ANSWERED[0][1]);
-    const views = ANSWERED.map(([pose], i) => {
-      const view = picture("flynn-" + pose, i ? "" : "Flynn, a mustard yellow android in a black hat and a black trench coat, waves");
+  // The same for Vesper, with the vesper- pictures
+  const VESPER_ANSWERED = [
+    ["envelope", "Question Vesper"],
+    ["hush", "\u201cNot so loud, darling.\u201d"],
+    ["watch", "\u201cIs that the time? I have a meeting.\u201d"],
+    ["frown", "\u201cThat is a very personal question.\u201d"],
+    ["laugh", "\u201cYou thought I would confess?\u201d"],
+    ["wave", "\u201cGive my love to Flynn.\u201d"]
+  ];
+  const VESPER_DUTIES = [
+    ["hush", "Asking for silence", "You question everybody? Vesper has a word with a witness first."],
+    ["watch", "Checking the time", "You skip somebody? The meeting is suddenly earlier."],
+    ["cord", "Fixing the phone", "You take a wrong turn? The line to Flynn is dead. How strange."],
+    ["frown", "Frowning", "You found the right route at once. Vesper had other plans."],
+    ["laugh", "Caught", "It happens. Vesper is the first to applaud."],
+    ["wave", "Leaving", "You came too late. Vesper never waits, but always waves."]
+  ];
+
+  /** The page of an android of ours: a picture that answers when tapped, facts, and six poses. */
+  function androidPage({ id, name, looks, answered, line, facts, day, duties }, ...rest) {
+    document.title = name + " | On the Fly";
+    const says = el("span", {}, answered[0][1]);
+    const views = answered.map(([pose], i) => {
+      const view = picture(id + "-" + pose, i ? "" : looks);
       view.hidden = i > 0;
       return view;
     });
     let at = 0;
     const answer = () => {
-      at = (at + 1) % ANSWERED.length;
-      const [pose, words] = ANSWERED[at];
+      at = (at + 1) % answered.length;
+      const [pose, words] = answered[at];
       views.forEach((view, i) => { view.hidden = i !== at; });
       says.textContent = words;
-      live.textContent = "Flynn, " + POSES[pose] + (at ? ": " + words : "");
+      live.textContent = name + ", " + (duties.find(([one]) => one === pose)?.[1].toLowerCase() ?? POSES[pose] ?? "smiling") + (at ? ": " + words : "");
     };
-    const facts = {
-      Job: "Detective at the desk",
-      Works: "At the bureau, day and night",
-      Wears: "Black hat, black trench coat, red tie",
-      Secret: "A fine seam at the neck. Flynn is an android",
-      Alibi: "Never needed one"
-    };
-    show("flynn", el("main", { class: "page" },
+    show(id, el("main", { class: "page" },
       el("div", { class: "person" },
         el("button", { type: "button", class: "questioned", onclick: answer }, views, says),
         el("div", {},
-          el("h1", {}, "Flynn"),
-          el("p", {}, "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you."),
-          el("dl", {}, Object.entries(facts).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
-      el("h2", {}, "A day at the bureau"),
-      el("ul", { class: "tiles duties" }, DUTIES.map(([pose, name, text]) => el("li", {}, picture("flynn-" + pose, ""), el("h3", {}, name), el("p", {}, text)))),
-      el("h2", {}, "Who writes the cases?"),
-      el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."),
+          el("h1", {}, name),
+          el("p", {}, line),
+          el("dl", {}, Object.entries(facts).map(([fact, value]) => [el("dt", {}, fact), el("dd", {}, value)])))),
+      el("h2", {}, day),
+      el("ul", { class: "tiles duties" }, duties.map(([pose, title, text]) => el("li", {}, picture(id + "-" + pose, ""), el("h3", {}, title), el("p", {}, text)))),
+      ...rest,
       el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
+  }
+
+  function flynnScreen() {
+    androidPage({
+      id: "flynn", name: "Flynn", answered: ANSWERED, duties: DUTIES, day: "A day at the bureau",
+      looks: "Flynn, a mustard yellow android in a black hat and a black trench coat, waves",
+      line: "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you.",
+      facts: {
+        Job: "Detective at the desk",
+        Works: "At the bureau, day and night",
+        Wears: "Black hat, black trench coat, red tie",
+        Secret: "A fine seam at the neck. Flynn is an android",
+        Rival: el("a", { href: addressOf("vesper") }, "Vesper"),
+        Alibi: "Never needed one"
+      }
+    },
+    el("h2", {}, "Who writes the cases?"),
+    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."));
+  }
+
+  function vesperScreen() {
+    const solved = Object.keys({ ...best, ...saved() }).length > 0;
+    androidPage({
+      id: "vesper", name: "Vesper", answered: VESPER_ANSWERED, duties: VESPER_DUTIES, day: "How Vesper plays",
+      looks: "Vesper, a cream android with a navy bob, a cream streak in the hair and a navy coat, holds up an envelope",
+      line: "The buyer every thief wants to meet. Charming, amused, and usually gone when you arrive.",
+      facts: {
+        Job: "Buys what others steal",
+        Works: "In the evening, by appointment",
+        Wears: "Navy coat, mustard lining, one gold star",
+        Secret: "A fine seam at the neck. Vesper is an android too",
+        Rival: el("a", { href: addressOf("flynn") }, "Flynn"),
+        Alibi: "Several, all of them lovely"
+      }
+    },
+    el("h2", {}, "Play against Vesper"),
+    el("p", {}, "In Vesper mode, a beta, the buyer fights back. Vesper answers how you play with a move at three stops, but never changes a clue. " +
+        (solved ? "You have solved a case, so every briefing offers it." : "Solve your first case, and every briefing offers it.")),
+    el("p", {}, el("a", { href: addressOf("mysteries") }, "Choose a case")));
   }
 
   /** A row for each mystery with postcards this browser has earned. The others share one shelf, each with its first place. */
@@ -1481,7 +1532,7 @@
         Object.keys(best).length > 0 && el("section", { class: "vesper-mode" },
           picture("vesper", "Vesper, an android with a navy bob, a cream streak in the hair and a raised eyebrow, holds up an envelope"),
           el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
-          el("p", {}, "The buyer has a name: Vesper, an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
+          el("p", {}, "The buyer has a name: ", el("a", { href: addressOf("vesper") }, "Vesper"), ", an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
           el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold."),
           el("button", { onclick: beginVesper }, kept ? "Start over against Vesper" : "Play against Vesper")),
         el("section", {},
@@ -1548,7 +1599,7 @@
     const move = vesperHere(state);
     if (isLate(C, state) && !move) return { pose: "wave", effect: "Vesper did not wait for you. You can still catch the thief." };
     const won = state.vesper.find((one) => one.city === state.city - 1)?.beaten && "The right route at the first try: you win back " + hoursText(WON_BACK) + ".";
-    if (!move) return { won, pose: "envelope", effect: "The thief is here, and Vesper is on the way. There are no more moves." };
+    if (!move) return { won, pose: won ? "frown" : "envelope", effect: "The thief is here, and Vesper is on the way. There are no more moves." };
     const now = clockText(C, meeting(C, state));
     return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
       hush: () => "Vesper warned a witness, the " + inText(C.cities[state.city].witnesses[move.witness].role) + ". That question takes " + hoursText(GRIP) + " longer.",
@@ -1878,6 +1929,7 @@
         el("p", {}, flight.wrongLine),
         el("p", {}, "There and back cost you " + hoursText(flight.hours) + ". You are back in " + home + " on " +
           clockText(C, state.hours) + ". " + buyerText()),
+        state.vesper && !isLate(C, state) && el("div", { class: "vesper" }, picture("flynn-frown", ""), el("p", {}, el("b", {}, "Flynn: "), "\u201cVesper will enjoy that one. Let us not make it a habit.\u201d")),
         el("button", { class: "primary", onclick: () => cityScreen() }, "Pick up the trail in " + home)));
   }
 
@@ -2257,7 +2309,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

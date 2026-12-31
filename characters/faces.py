@@ -1,5 +1,5 @@
 """Cuts the three faces out of each suspect's sheet, six poses each out of Flynn's and Vesper's,
-and the home screen icon.
+and the home screen icon. The frown of each is a picture of its own.
 
 Usage: uv run --with pillow --with numpy python characters/faces.py
 """
@@ -69,7 +69,12 @@ if __name__ == "__main__":
         vesper.crop((left, 846, left + 300, 1296)).save(
             FOLDER.parent / f"game/assets/vesper-{pose}.jpg", quality=82
         )
+    for name, size in {"flynn": (288, 450), "vesper": (300, 450)}.items():  # drawn later, by itself
+        frown = Image.open(FOLDER / f"{name}-frown.jpg").convert("RGB")
+        frown.resize(size, Image.Resampling.LANCZOS).save(
+            FOLDER.parent / f"game/assets/{name}-frown.jpg", quality=82
+        )
     for path in sorted(FOLDER.glob("*.jpg")):
-        if path.stem not in ("flynn", "vesper"):
+        if not path.stem.startswith(("flynn", "vesper")):
             to = FOLDER.parent / "game/assets" / f"faces-{path.stem}.jpg"
             strip(Image.open(path).convert("RGB")).save(to, quality=82)

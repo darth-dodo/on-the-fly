@@ -1665,6 +1665,12 @@ def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
     assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
 
 
+def test_vesper_has_a_page_with_a_preview_of_its_own(ask):
+    page = ask("/vesper")[1].decode()
+    assert "<title>Vesper | On the Fly</title>" in page
+    assert '<meta property="og:image" content="https://onthefly.cc/assets/vesper.jpg">' in page
+
+
 def test_the_music_has_a_preview_of_its_own(ask):
     page = ask("/take-home")[1].decode()
     assert '<meta property="og:url" content="https://onthefly.cc/take-home">' in page

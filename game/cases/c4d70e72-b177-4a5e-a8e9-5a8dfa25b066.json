@@ -1,0 +1,445 @@
+{
+  "title": "The Monsoon Barometer",
+  "stolen": "The Monsoon Barometer, an invented brass instrument that has promised rain every day since it was built",
+  "briefing": "The Monsoon Barometer has vanished from a repair stall at Crawford Market. It has promised rain every day for a century, and once a year it is right. Follow the trail across Mumbai and work out where the thief goes next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "linh",
+  "cities": [
+    {
+      "id": "crawfordmarkettoday",
+      "name": "Crawford Market",
+      "country": "Mumbai",
+      "arrival": "You reach the old market hall, where the repair stall has an empty hook and a very worried owner.",
+      "scene": "The Victorian stone market building with its clock and arched gateways on a busy road.",
+      "witnesses": [
+        {
+          "role": "Bakery owner",
+          "hours": 3,
+          "says": "They bought pastries for the road, and asked whether butter keeps better in damp air. I said it has never had the chance.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Chai seller",
+          "hours": 2,
+          "says": "They wanted to meet people who are paid to make discoveries. I said I'd just discovered my milk had turned. Not impressed.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "dadarstation"
+            ]
+          }
+        },
+        {
+          "role": "Porter",
+          "hours": 4,
+          "says": "New shoes, they told me. So they wanted nowhere a wave could splash them, not even on the wildest monsoon day.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tifrcolaba"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "haffkineinstitute",
+          "name": "Haffkine Institute",
+          "country": "Mumbai",
+          "hours": 6,
+          "facts": [
+            "Inland, in the old mill district of Parel",
+            "Scientists study germs and medicines here",
+            "Began in 1899 as a laboratory against plague"
+          ]
+        },
+        {
+          "to": "dadarstation",
+          "name": "Dadar station",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "Inland, where two railway lines cross",
+            "Crowds change trains here all day",
+            "Gets its name from the area around it"
+          ],
+          "wrongLine": "Your shoes stay dry here, so that fits. But people come to change trains, and the only discovery is that yours has left."
+        },
+        {
+          "to": "tifrcolaba",
+          "name": "TIFR, Colaba",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "At the southern tip of the city, by the sea",
+            "Scientists study physics and mathematics here",
+            "Began in 1945 as a research institute"
+          ],
+          "wrongLine": "Plenty of people here are paid to make discoveries. But the institute stands by the sea, which is no place for new shoes in the monsoon."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Haffkine Institute in Parel was founded in 1899 as the Plague Research Laboratory, and still does medical research.",
+          "url": "https://en.wikipedia.org/wiki/Haffkine_Institute"
+        }
+      ]
+    },
+    {
+      "id": "haffkineinstitute",
+      "name": "Haffkine Institute",
+      "country": "Mumbai",
+      "arrival": "You walk up to the institute, where people in white coats are discussing lunch with great precision.",
+      "scene": "A low institute building with a museum wing in central Mumbai.",
+      "witnesses": [
+        {
+          "role": "Gate guard",
+          "hours": 2,
+          "says": "They wore a bow tie to a laboratory. I checked twice that it was not an experiment.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Canteen cook",
+          "hours": 3,
+          "says": "They wanted to watch tomorrow's curry arrive by the basketload, scales and all. I suggested a peg for the nose.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bandrafort"
+            ]
+          }
+        },
+        {
+          "role": "Tea vendor",
+          "hours": 4,
+          "says": "They asked for a stop where the tide comes right up and the wind smells of salt. Here it only smells of disinfectant.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kharstation"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "sassoondockstoday",
+          "name": "Sassoon Docks",
+          "country": "Mumbai",
+          "hours": 9,
+          "facts": [
+            "On the harbour, in the south of the city",
+            "Boats bring in fish before sunrise",
+            "The first wet dock in Bombay, built in 1875"
+          ]
+        },
+        {
+          "to": "bandrafort",
+          "name": "Bandra Fort",
+          "country": "Mumbai",
+          "hours": 20,
+          "facts": [
+            "On a headland above the bay",
+            "Old walls and a view, but no market",
+            "A Portuguese watchtower, built in 1640"
+          ],
+          "wrongLine": "The tide does come right up to the rocks. But there are only old walls here, and nobody's curry arrives by the basketload."
+        },
+        {
+          "to": "kharstation",
+          "name": "Khar station",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "Inland, on a suburban railway line",
+            "Fish is sold at a market close by",
+            "A suburban station, opened in 1924"
+          ],
+          "wrongLine": "There is fish for sale close by, so the curry fits. But this is a railway station inland, and no tide has ever come up to it."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sassoon Docks, on the harbour in Colaba, was built in 1875 as the first wet dock in Bombay. It has one of the largest fish markets in the city.",
+          "url": "https://en.wikipedia.org/wiki/Sassoon_Docks"
+        }
+      ]
+    },
+    {
+      "id": "sassoondockstoday",
+      "name": "Sassoon Docks",
+      "country": "Mumbai",
+      "arrival": "You step onto the quay between coils of rope, where the ice is melting faster than the arguments.",
+      "scene": "The working fishing dock and its boats on the waterfront at dawn.",
+      "witnesses": [
+        {
+          "role": "Boatman",
+          "hours": 3,
+          "says": "They said that sailing is only physics with wet trousers. I have been doing it for thirty years, and I agree about the trousers.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Pharmacist",
+          "hours": 4,
+          "says": "They bought knee cream first. Said the last part of their trip would be all climbing. My knees winced in sympathy.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "mahulcreek"
+            ]
+          }
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "They wanted to gaze at a skinny arm of the ocean that had wandered in among the land. The big open stuff wouldn't do.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "malabarhill"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "sionfort",
+          "name": "Sion Fort",
+          "country": "Mumbai",
+          "hours": 7,
+          "facts": [
+            "Stands on a hill shaped like a cone",
+            "Looks out over salt pans on a creek",
+            "Built in the 1670s to guard a border"
+          ]
+        },
+        {
+          "to": "malabarhill",
+          "name": "Malabar Hill",
+          "country": "Mumbai",
+          "hours": 12,
+          "facts": [
+            "A steep hill in the south of the city",
+            "Looks out over the Arabian Sea",
+            "Its Hanging Gardens lie on top of a reservoir"
+          ],
+          "wrongLine": "Your knees would complain here too. But from the top you see the wide Arabian Sea, and nothing skinny about it."
+        },
+        {
+          "to": "mahulcreek",
+          "name": "Mahul Creek",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "Flat mud, with no slope to walk up",
+            "Lies along a tidal creek",
+            "Flamingos come here to feed in winter"
+          ],
+          "wrongLine": "A narrow bit of sea among the land, so the view fits. But it is all flat mud, and the knee cream would stay in the tube."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sion Fort was built between 1669 and 1677 on a conical hillock. It overlooks the salt pans in Thane Creek, and it marked the border between British and Portuguese land.",
+          "url": "https://en.wikipedia.org/wiki/Sion_Fort"
+        }
+      ]
+    },
+    {
+      "id": "sionfort",
+      "name": "Sion Fort",
+      "country": "Mumbai",
+      "arrival": "You climb to the old walls, where the wind is good and the shade is all taken.",
+      "scene": "A low fort on a conical hillock above flat salt pans, seen from below.",
+      "witnesses": [
+        {
+          "role": "Kite flyer",
+          "hours": 3,
+          "says": "They read the wind better than I do. Years of sailing, they said, and then my kite was in a tree.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Bus conductor",
+          "hours": 2,
+          "says": "They said that where they were headed, the land simply gives up and the waves take over. Very poetic, for someone without a ticket.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "senapatibapatmarg"
+            ]
+          }
+        },
+        {
+          "role": "Street vendor",
+          "hours": 4,
+          "says": "They wanted a stop a cab could take them right through, end to end, meter ticking. Money to burn, clearly.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "girgaonchowpatty"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "marinedrive",
+          "name": "Marine Drive",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "On the edge of a wide bay",
+            "A curved road with six lanes",
+            "Built on ground that engineers won from the sea"
+          ]
+        },
+        {
+          "to": "girgaonchowpatty",
+          "name": "Girgaon Chowpatty",
+          "country": "Mumbai",
+          "hours": 12,
+          "facts": [
+            "On the edge of the sea",
+            "A beach, so you cross it on foot",
+            "Clay statues are carried into the water here"
+          ],
+          "wrongLine": "The waves do take over here. But it is a beach, and a cab would get about two metres before the meter filled with sand."
+        },
+        {
+          "to": "senapatibapatmarg",
+          "name": "Senapati Bapat Marg",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "Inland, beside the railway tracks",
+            "A long, busy city road",
+            "Runs past old cotton mills"
+          ],
+          "wrongLine": "A cab can take you from end to end, slowly. But this road runs inland beside the railway, and there is not a wave in sight."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Marine Drive is a six-lane road along the coast of a natural bay, and it lies on reclaimed land.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        }
+      ]
+    },
+    {
+      "id": "marinedrive",
+      "name": "Marine Drive",
+      "country": "Mumbai",
+      "arrival": "You arrive where the road bends along the bay, and half the city has come out to look at the water.",
+      "scene": "The curved seafront road at night with its lights along the bay.",
+      "witnesses": [
+        {
+          "role": "Peanut seller",
+          "hours": 3,
+          "says": "They fixed their bow tie in the window of a parked taxi. The driver gave them seven out of ten.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Photographer",
+          "hours": 2,
+          "says": "They walked into my picture three times with something brass under one arm. The last time was a minute ago.",
+          "kind": "place"
+        },
+        {
+          "role": "Dog walker",
+          "hours": 4,
+          "says": "They sat down on the sea wall just over there. My dog has been staring at them ever since, and my dog is a good judge.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch the thief at the sea wall with the Monsoon Barometer under one arm. It says rain. You both look up at a clear sky, and nobody has the heart to mention it.",
+  "lose": "The thief is gone, and so is the Monsoon Barometer. A light drizzle begins, which feels personal.",
+  "wrongWarrant": "You arrest a person who only came to look at the bay. By the time you have said sorry, the thief and the Monsoon Barometer are far away.",
+  "note": "I read about a hill, a harbour and a laboratory before lunch. The laboratory page was the only one that made me wash my hands.",
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    }
+  ],
+  "id": "c4d70e72-b177-4a5e-a8e9-5a8dfa25b066",
+  "made": 1798709872823,
+  "order": {
+    "place": "mumbai",
+    "loot": "any",
+    "subject": "science",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "It says storms ahead. So does my inbox."
+}

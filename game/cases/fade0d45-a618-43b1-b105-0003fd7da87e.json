@@ -1,0 +1,458 @@
+{
+  "title": "The Brass Ghost of Ballard Pier",
+  "stolen": "The Brass Ghost, an invented brooch in the shape of an old mail steamer",
+  "briefing": "The Brass Ghost, a brooch in the shape of an old mail steamer, left its glass case at Ballard Pier before breakfast. Nobody saw a thing, which in this city takes effort. The trail starts at the Gateway of India.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "anton",
+  "cities": [
+    {
+      "id": "gateway",
+      "name": "Gateway of India",
+      "country": "Mumbai",
+      "arrival": "You stand under the old stone arch, where the boats wait and the pigeons ask no questions.",
+      "scene": "The Gateway of India arch on the Colaba waterfront, with the harbour behind it.",
+      "witnesses": [
+        {
+          "role": "Snack seller",
+          "hours": 2,
+          "says": "They bought popcorn at nine in the morning. I have stopped asking people why.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Ferry clerk",
+          "hours": 3,
+          "says": "They wanted salt water right beside their feet, without buying a ticket for my boat. I took that personally.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bhendibazaar"
+            ]
+          }
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "My fare brought an empty bag and meant to haggle until it was full. I wished the other side luck.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bandrafort"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "sassoondockstoday",
+          "name": "Sassoon Docks",
+          "country": "Mumbai",
+          "hours": 8,
+          "facts": [
+            "On the harbour, at the edge of Colaba",
+            "One of the largest fish markets in the city",
+            "Built in 1875 as the first wet dock in Bombay"
+          ]
+        },
+        {
+          "to": "bandrafort",
+          "name": "Bandra Fort",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "On the rocks above a bay",
+            "A ruin with a view and nothing for sale",
+            "A Portuguese watchtower from 1640"
+          ],
+          "wrongLine": "The sea is right there, so your feet would be happy. But it is a ruin with nothing for sale, and the bag would stay empty."
+        },
+        {
+          "to": "bhendibazaar",
+          "name": "Bhendi Bazaar",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "Inland, in the old streets",
+            "A market for antiques and tools",
+            "Gave its name to a style of singing"
+          ],
+          "wrongLine": "You could fill any bag here, after an argument. But the market lies inland, and the only thing beside your feet is traffic."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sassoon Docks in Colaba was built in 1875 as the first wet dock in Bombay. It has one of the largest fish markets in the city.",
+          "url": "https://en.wikipedia.org/wiki/Sassoon_Docks"
+        }
+      ]
+    },
+    {
+      "id": "sassoondockstoday",
+      "name": "Sassoon Docks",
+      "country": "Mumbai",
+      "arrival": "You find the old docks at work, where the ice carts have the right of way and know it.",
+      "scene": "The fishing boats and quay of Sassoon Docks on the Colaba harbour.",
+      "witnesses": [
+        {
+          "role": "Net mender",
+          "hours": 3,
+          "says": "Red hair, wet from the spray. They asked what I was mending. I said the same hole as yesterday.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Dock clerk",
+          "hours": 2,
+          "says": "They left their watch at home on purpose. The next place would tell them, they said, if they only looked up.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "dadarmarket"
+            ]
+          }
+        },
+        {
+          "role": "Night guard",
+          "hours": 4,
+          "says": "After a night of this smell they craved a salad, and the pleasure of arguing over what it costs.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "rajabaitower"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "crawfordmarkettoday",
+          "name": "Crawford Market",
+          "country": "Mumbai",
+          "hours": 9,
+          "facts": [
+            "A Victorian hall with a clock tower",
+            "Stalls of fruit and vegetables inside",
+            "Had electric light in 1882, before the rest of India"
+          ]
+        },
+        {
+          "to": "rajabaitower",
+          "name": "Rajabai Tower",
+          "country": "Mumbai",
+          "hours": 20,
+          "facts": [
+            "A clock tower as tall as 25 floors",
+            "Part of a university, with a library",
+            "Finished in 1878, after nine years of building"
+          ],
+          "wrongLine": "You only have to look up here, so the watch can stay at home. But it belongs to a university, and nobody argues over a salad in a library."
+        },
+        {
+          "to": "dadarmarket",
+          "name": "Dadar vegetable market",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "Rows of low stalls near the railway station",
+            "Farmers' vegetables arrive here by the lorry",
+            "In a district that was planned around 1900"
+          ],
+          "wrongLine": "All the salad you could argue over. But look up here and you only see the sky, which is a poor way to tell the time."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Crawford Market was completed in 1869, and in 1882 it was the first building in India with electric light.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        },
+        {
+          "fact": "Crawford Market has one of Mumbai's famous clock towers.",
+          "url": "https://www.deccanherald.com/archives/clock-towers-still-star-attractions-2001305"
+        }
+      ]
+    },
+    {
+      "id": "crawfordmarkettoday",
+      "name": "Crawford Market",
+      "country": "Mumbai",
+      "arrival": "You walk into the old market hall, where the light comes in sideways and the mangoes have better seats than you.",
+      "scene": "The stone market hall of Crawford Market with its carved facade.",
+      "witnesses": [
+        {
+          "role": "Spice seller",
+          "hours": 2,
+          "says": "Red hair, the same shade as my best paprika. I noticed because business was slow. Business is always slow.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Stall keeper",
+          "hours": 3,
+          "says": "They wanted to queue at a ticket window while wheels clattered on steel nearby. Some people call that a holiday.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hajialidargah"
+            ]
+          }
+        },
+        {
+          "role": "Bus conductor",
+          "hours": 4,
+          "says": "They wanted somewhere the way in simply runs out. You arrive, find nothing further along, and head back the way you came.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "mahalaxmistation"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "victoriaterminustoday",
+          "name": "Chhatrapati Shivaji Maharaj Terminus",
+          "country": "Mumbai",
+          "hours": 8,
+          "facts": [
+            "A grand railway station from the 1880s",
+            "Every track stops at the platforms",
+            "Named after a king, and before that a queen"
+          ]
+        },
+        {
+          "to": "hajialidargah",
+          "name": "Haji Ali Dargah",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "A shrine on a tiny island",
+            "One path across the water, and it stops here",
+            "Named after a saint who is buried here"
+          ],
+          "wrongLine": "The path goes out to the island and no further, so that fits. But it is a shrine in the water, and no wheel has ever clattered here."
+        },
+        {
+          "to": "mahalaxmistation",
+          "name": "Mahalaxmi station",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "A railway station near the racecourse",
+            "Trains carry on in both directions",
+            "Named after a goddess with a temple close by"
+          ],
+          "wrongLine": "There is a queue, and plenty of clatter. But the trains carry on in both directions, so the way in does not run out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The station was completed in 1887 as Victoria Terminus. It is now named after Chhatrapati Shivaji Maharaj, and it is a World Heritage Site.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+        }
+      ]
+    },
+    {
+      "id": "victoriaterminustoday",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "country": "Mumbai",
+      "arrival": "You stand under the great dome, where half the city is late for something.",
+      "scene": "The ornate Gothic facade of Chhatrapati Shivaji Maharaj Terminus.",
+      "witnesses": [
+        {
+          "role": "Platform porter",
+          "hours": 3,
+          "says": "Red hair under the station lamps. They asked about the next train, then let it leave. I know the feeling.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Ticket clerk",
+          "hours": 2,
+          "says": "They packed a towel and asked how you get the grains out of a shoe. I said that in my experience you do not.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kempscorner"
+            ]
+          }
+        },
+        {
+          "role": "Tea seller",
+          "hours": 4,
+          "says": "They wanted a steep slope for a neighbour, to admire from below. Going up is for goats, they said, and for people with energy.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "juhu"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "chowpattytoday",
+          "name": "Girgaon Chowpatty",
+          "country": "Mumbai",
+          "hours": 9,
+          "facts": [
+            "A sandy beach at the end of a bay",
+            "Malabar Hill rises right beside it",
+            "A statue remembers a leader of the freedom movement"
+          ]
+        },
+        {
+          "to": "juhu",
+          "name": "Juhu",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "A long, sandy beach",
+            "Flat ground all around it",
+            "Small planes land close by"
+          ],
+          "wrongLine": "You would be shaking out that shoe for a week. But everything around this beach is flat, and there is nothing to admire from below."
+        },
+        {
+          "to": "kempscorner",
+          "name": "Kemps Corner",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "A junction with shops and a flyover",
+            "Malabar Hill rises on one side",
+            "The flyover opened here in 1965"
+          ],
+          "wrongLine": "The hill is right there to admire. But this is a road junction with shops, and the only thing in your shoe would be a parking ticket."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Girgaon Chowpatty is a public beach next to Malabar Hill.",
+          "url": "https://en.wikipedia.org/wiki/Girgaon_Chowpatty"
+        },
+        {
+          "fact": "A statue at the beach marks the place where Bal Gangadhar Tilak was cremated in 1920. It was unveiled in 1933.",
+          "url": "https://livehistoryindia.com/story/places/tilak-memorial-a-gift-from-the-people-of-bombay"
+        }
+      ]
+    },
+    {
+      "id": "chowpattytoday",
+      "name": "Girgaon Chowpatty",
+      "country": "Mumbai",
+      "arrival": "You reach the beach as the lamps come on, and the wet sand keeps every footprint for about a minute.",
+      "scene": "The curved shoreline of Girgaon Chowpatty with Malabar Hill rising behind.",
+      "witnesses": [
+        {
+          "role": "Balloon seller",
+          "hours": 2,
+          "says": "They hummed along to an opera on my radio and knew all the sad parts. In my experience they are all sad parts.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Barber",
+          "hours": 4,
+          "says": "They looked into my mirror to see who was behind them. That was five minutes ago. Now it is you.",
+          "kind": "place"
+        },
+        {
+          "role": "Waiter",
+          "hours": 3,
+          "says": "They took the table by the wall and paid before the tea came. The tea is still warm. So is the chair.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Girgaon Chowpatty is a public beach at the eastern end of the Queen's Necklace, adjoining Malabar Hill.",
+          "url": "https://en.wikipedia.org/wiki/Chowpatty"
+        }
+      ]
+    }
+  ],
+  "win": "You catch the thief where the sand ends, with the Brass Ghost pinned inside their coat. It sails back to its glass case tonight. You walk home, because the last bus did not wait.",
+  "lose": "The thief is gone, and the Brass Ghost with them. The sea keeps coming in, as if nothing had happened.",
+  "wrongWarrant": "You arrest a person who only wanted a quiet evening by the water. While you look for the right words, the thief leaves with the Brass Ghost.",
+  "note": "I spent the morning with mail steamers that stopped sailing long ago. They were still more punctual than my bus.",
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    }
+  ],
+  "id": "fade0d45-a618-43b1-b105-0003fd7da87e",
+  "made": 1798710119480,
+  "order": {
+    "place": "mumbai",
+    "loot": "jewel",
+    "subject": "history",
+    "mood": "noir",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "The ghost was easy to file. It went under B, for brooch."
+}

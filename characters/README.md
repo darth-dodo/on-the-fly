@@ -1,6 +1,6 @@
 # Characters
 
-Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts four poses of Flynn, `game/assets/flynn-<pose>.jpg`: three for its notes in a first chase, and one on the phone:
+Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts six poses of Flynn, `game/assets/flynn-<pose>.jpg`, for its page, its notes in a first chase and the phone, and `flynn-turn.jpg`, Flynn from the front, the side and the back:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py

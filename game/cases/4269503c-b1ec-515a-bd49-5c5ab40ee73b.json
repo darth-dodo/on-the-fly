@@ -1,0 +1,454 @@
+{
+  "title": "The First Whistle to Thane",
+  "stolen": "The First Whistle, an invented brass whistle that is said to have sent off the first train to Thane",
+  "briefing": "This is a special edition: the whole chase stays in Thane, the City of Lakes. The First Whistle is said to have sent off the first train here in 1853, and this morning its glass case at the station is empty. Trains still leave, but nobody feels properly told.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "perin",
+  "cities": [
+    {
+      "id": "thanestation",
+      "name": "Thane station",
+      "country": "Thane",
+      "arrival": "You step onto the platform where India's first passenger train once arrived, and get stepped on by everyone who came after it.",
+      "scene": "A busy suburban railway station with long covered platforms and a commuter train.",
+      "witnesses": [
+        {
+          "role": "Snack seller",
+          "hours": 2,
+          "says": "They bought four pastries for a very short journey. I admire a person who plans for the worst.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Newspaper seller",
+          "hours": 3,
+          "says": "They asked me if anyone can get seasick when there are no waves at all. I said I can do it on this platform.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kopineshwarmandir"
+            ]
+          }
+        },
+        {
+          "role": "Flower seller",
+          "hours": 3,
+          "says": "They took my best marigolds, and asked how hard a visitor should ring the bell. Once, I said. The gods are not deaf.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "flamingosanctuary"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "talaopali",
+          "name": "Talao Pali",
+          "country": "Thane",
+          "hours": 6,
+          "facts": [
+            "You can go out in a little boat",
+            "A Shiva temple stands on its island",
+            "Once much larger, until a road was built"
+          ]
+        },
+        {
+          "to": "kopineshwarmandir",
+          "name": "Kopineshwar Mandir",
+          "country": "Thane",
+          "hours": 10,
+          "facts": [
+            "On dry land, among market streets",
+            "A Shiva temple with a great stone bull",
+            "Once stood at the edge of a lake"
+          ],
+          "wrongLine": "Marigolds and a bell, all in order. But it stands on dry land, and the only way to get seasick here is the traffic."
+        },
+        {
+          "to": "flamingosanctuary",
+          "name": "Thane Creek Flamingo Sanctuary",
+          "country": "Thane",
+          "hours": 16,
+          "facts": [
+            "You can go out in a little boat",
+            "Mudflats and mangroves, full of birds",
+            "Protected since 2015"
+          ],
+          "wrongLine": "A calm ride is easy to find here. But it is all mud and flamingos, and no flamingo has ever hung up a bell."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The first passenger train in India ran from Bori Bunder in Bombay to Thane on 16 April 1853.",
+          "url": "https://en.wikipedia.org/wiki/Thane"
+        },
+        {
+          "fact": "Masunda Lake, also called Talao Pali, has an island with a Shiva temple. It shrank in the 1950s, when a road was built.",
+          "url": "https://en.wikipedia.org/wiki/Masunda_Lake"
+        }
+      ]
+    },
+    {
+      "id": "talaopali",
+      "name": "Talao Pali",
+      "country": "Thane",
+      "arrival": "You reach the lake in the middle of town, where couples row in circles and call it going out.",
+      "scene": "Masunda Lake in the middle of Thane, with a small temple on its island.",
+      "witnesses": [
+        {
+          "role": "Boat keeper",
+          "hours": 3,
+          "says": "Silver hair, very neat. They rowed one lap, came back and asked for a longer lake.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Schoolteacher",
+          "hours": 3,
+          "says": "They asked my class how one stops an army at the front door. The class said homework. They wanted something thicker.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "gaimukh"
+            ]
+          }
+        },
+        {
+          "role": "Corn roaster",
+          "hours": 4,
+          "says": "They said this was nice, but they would rather watch a tide come in, with a breeze and nobody rowing through it.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "thanecentraljail"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "ghodbunderfort",
+          "name": "Ghodbunder Fort",
+          "country": "Thane",
+          "hours": 14,
+          "facts": [
+            "Ramparts and ruins from Portuguese times",
+            "Looks out over the wide Ulhas creek",
+            "Named after the horses once traded here"
+          ]
+        },
+        {
+          "to": "thanecentraljail",
+          "name": "Thane Central Jail",
+          "country": "Thane",
+          "hours": 13,
+          "facts": [
+            "Old fort walls, still in use",
+            "Shut in by the town, with guards outside",
+            "Built in about 1730, a jail since 1838"
+          ],
+          "wrongLine": "No army gets past these walls, and nobody gets out either. But it is a jail in the middle of town, and the view is mostly guards."
+        },
+        {
+          "to": "gaimukh",
+          "name": "Gaimukh Chowpatty",
+          "country": "Thane",
+          "hours": 13,
+          "facts": [
+            "A new promenade with benches and lamps",
+            "Right beside the wide Ulhas creek",
+            "A second part opened in 2024"
+          ],
+          "wrongLine": "The tide comes in right on time, breeze included. But it is a new promenade, and an army would simply sit down on the benches."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Ghodbunder Fort stands on a hill just south of the Ulhas River. Its name joins the words for horses and port.",
+          "url": "https://en.wikipedia.org/wiki/Ghodbunder_Fort"
+        }
+      ]
+    },
+    {
+      "id": "ghodbunderfort",
+      "name": "Ghodbunder Fort",
+      "country": "Thane",
+      "arrival": "You climb up to the old ramparts, where the last horse trader left centuries ago and the flies never heard.",
+      "scene": "The low stone ruins of an old Portuguese fort on a green hill above a wide creek.",
+      "witnesses": [
+        {
+          "role": "Stonemason",
+          "hours": 3,
+          "says": "They ate pastries on my freshly mended wall. It has survived cannons. It was not ready for crumbs.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Coconut seller",
+          "hours": 3,
+          "says": "They were tired of being level with everyone. They wanted to see roofs, from the top side, and bought two coconuts for the climb.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "aareycolony"
+            ]
+          }
+        },
+        {
+          "role": "Watchman",
+          "hours": 3,
+          "says": "They asked me the polite thing to say to a very large cat in the dark. I said: after you.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "parsikhill"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "yeoor",
+          "name": "Yeoor Hills",
+          "country": "Thane",
+          "hours": 12,
+          "facts": [
+            "Hills that rise right behind Thane",
+            "Thick forest, where leopards live",
+            "No vehicle may drive in after eight at night"
+          ]
+        },
+        {
+          "to": "parsikhill",
+          "name": "Parsik Hill",
+          "country": "Thane",
+          "hours": 20,
+          "facts": [
+            "A hill with the city spread out below",
+            "Birds, old quarries and a mayor's house",
+            "Trains run through a tunnel under it"
+          ],
+          "wrongLine": "You could count roofs here until supper. But there are old quarries and a mayor's house on this one, and neither is a very large cat."
+        },
+        {
+          "to": "aareycolony",
+          "name": "Aarey Milk Colony",
+          "country": "Thane",
+          "hours": 22,
+          "facts": [
+            "Gentle ground with cattle sheds",
+            "Woods, where leopards live",
+            "Opened in 1949 to bring milk to the city"
+          ],
+          "wrongLine": "The very large cats are real enough. But this is cattle country with no climb worth a coconut, and the roofs are all above you."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Yeoor is a part of Thane that lies inside Sanjay Gandhi National Park. No vehicles may enter after 20:00.",
+          "url": "https://en.wikipedia.org/wiki/Yeoor"
+        }
+      ]
+    },
+    {
+      "id": "yeoor",
+      "name": "Yeoor Hills",
+      "country": "Thane",
+      "arrival": "You walk up between the trees, where every sound is a leopard until it turns out to be a goat.",
+      "scene": "Green forested hills above Thane, with a narrow path between tall trees.",
+      "witnesses": [
+        {
+          "role": "Forest guard",
+          "hours": 2,
+          "says": "Silver hair, with a leaf in it. I did not mention the leaf. They looked so dignified.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Honey seller",
+          "hours": 4,
+          "says": "They picked one flat pebble out of the path and tried their wrist. Seven bounces, they said, if nobody coughs.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tikujiniwadi"
+            ]
+          }
+        },
+        {
+          "role": "Goatherd",
+          "hours": 3,
+          "says": "They wanted to go down, but not far. Just to where you turn round, look straight up, and see my goats looking back.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kachralilake"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "upvanlake",
+          "name": "Upvan Lake",
+          "country": "Thane",
+          "hours": 6,
+          "facts": [
+            "A calm lake with steps along the shore",
+            "At the foot of the Yeoor Hills",
+            "Its water once went to a cloth mill"
+          ]
+        },
+        {
+          "to": "kachralilake",
+          "name": "Kachrali Lake",
+          "country": "Thane",
+          "hours": 12,
+          "facts": [
+            "A calm lake with a walking track",
+            "In the middle of town, with streets around it",
+            "Home to ducks and other birds"
+          ],
+          "wrongLine": "Seven bounces are possible, if the ducks agree. But you are in the middle of town, and what looks back from above is a balcony."
+        },
+        {
+          "to": "tikujiniwadi",
+          "name": "Tikuji-ni-Wadi",
+          "country": "Thane",
+          "hours": 12,
+          "facts": [
+            "A fun park with rides and slides",
+            "At the foot of the same green hills",
+            "Families come for the whole day"
+          ],
+          "wrongLine": "Turn round and the goats are right there above you. But it is a fun park, and a pebble would only bounce off the giant wheel."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Upvan Lake lies at the foothills of Yeoor. It once gave Thane its drinking water, and later served a textile factory.",
+          "url": "https://en.wikipedia.org/wiki/Upvan_Lake"
+        }
+      ]
+    },
+    {
+      "id": "upvanlake",
+      "name": "Upvan Lake",
+      "country": "Thane",
+      "arrival": "You come down to the last lake of the day, where the hills lie upside down in the water and look better that way.",
+      "scene": "A calm lake at the foot of forested hills at sunset, with steps along the shore.",
+      "witnesses": [
+        {
+          "role": "Tea seller",
+          "hours": 3,
+          "says": "They talked about sailing for an hour and corrected how I tie my apron. It has not come loose since. I am furious.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Balloon seller",
+          "hours": 3,
+          "says": "They sat down on the steps and polished something small and shiny. I heard one short toot. Three people boarded a bus.",
+          "kind": "place"
+        },
+        {
+          "role": "Evening walker",
+          "hours": 2,
+          "says": "I walk round this lake every evening, and they were on every lap. On the last one they had moved behind a tree.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Upvan Lake hosts the Sanskruti Arts Festival. More than 50,000 people came in 2015.",
+          "url": "https://en.wikipedia.org/wiki/Upvan_Lake"
+        }
+      ]
+    }
+  ],
+  "win": "You catch the thief at the edge of the lake, with the First Whistle halfway to their lips. By morning it is back at Thane station. The 9:14 leaves on time, which nobody can explain.",
+  "lose": "The thief is gone, and the First Whistle with them. Far away, something goes toot. A train you were not on leaves without you.",
+  "wrongWarrant": "You arrest a person who was only whistling to a duck. The duck is a witness, and it is not on your side. The thief is gone, and so is the First Whistle.",
+  "note": "I have now read about 33 lakes in one town. I only used two. The other 31 have not written back.",
+  "unitMinutes": 5,
+  "setting": "Thane, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    }
+  ],
+  "id": "4269503c-b1ec-515a-bd49-5c5ab40ee73b",
+  "made": 1798713300000,
+  "order": {
+    "place": "thane",
+    "loot": "whistle",
+    "subject": "history",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I filed the whistle under evidence. It keeps interrupting."
+}

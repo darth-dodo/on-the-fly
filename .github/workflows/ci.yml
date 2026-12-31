@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  UV_PYTHON: "3.14" # the version on the Sprite
+
 # A new push to a pull request stops its older run. On main every run has its own group, so none is stopped.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}
@@ -36,15 +39,9 @@ jobs:
         if: github.event_name == 'pull_request' # after a merge it could only hold up the deploy
 
   test:
-    name: Tests (Python ${{ matrix.python }})
+    name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.12", "3.14"] # the oldest that works, and the one on the Sprite
-    env:
-      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

@@ -1,0 +1,450 @@
+{
+  "title": "The Lantern Over Sion Lane",
+  "stolen": "The Lantern Over Sion Lane, an invented painting so small that visitors ask where the rest of it is",
+  "briefing": "The Lantern Over Sion Lane, a very small painting, has vanished from a studio in Kala Ghoda. The painter only noticed because the wall looked tidier. Follow the trail across Mumbai and work out where the thief goes next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "omkar",
+  "cities": [
+    {
+      "id": "kalaghoda",
+      "name": "Kala Ghoda",
+      "country": "Mumbai",
+      "arrival": "You arrive among the galleries, where everybody speaks softly and one small nail in one wall is empty.",
+      "scene": "A busy old street of gallery frontages and tall shade trees in a quiet arts quarter.",
+      "witnesses": [
+        {
+          "role": "Gallery attendant",
+          "hours": 3,
+          "says": "They were planning a still life. First the shopping, then the painting, they said, and then lunch.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "csmt"
+            ]
+          }
+        },
+        {
+          "role": "Gallery owner",
+          "hours": 2,
+          "says": "Black hair, and a very calm way of standing in front of a painting. I nearly offered them a chair.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Frame maker",
+          "hours": 2,
+          "says": "They told me the best art at the next place hangs outside in the rain, and has never once been taken in.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "dadarmarket"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "crawfordmarkettoday",
+          "name": "Crawford Market",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "Fruit and vegetables in an old hall",
+            "Traders carved in stone above the entrances",
+            "Opened in 1869"
+          ]
+        },
+        {
+          "to": "dadarmarket",
+          "name": "Dadar vegetable market",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "Vegetables by the sack, near the railway",
+            "Plain stalls with nothing carved on them",
+            "In a district laid out around 1900"
+          ],
+          "wrongLine": "You could buy a whole still life here. But the stalls are plain, and there is no art outside to get wet."
+        },
+        {
+          "to": "csmt",
+          "name": "Chhatrapati Shivaji Maharaj Terminus",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "A railway station, always in a hurry",
+            "Animals and leaves carved all over the stone",
+            "Opened in 1888"
+          ],
+          "wrongLine": "The art hangs outside in the rain here too, and some of it has claws. But it is a railway station, and lunch would be a sandwich, not a still life."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Crawford Market sells fruit and vegetables. Lockwood Kipling, the father of the writer, carved panels of people at work for it.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        }
+      ]
+    },
+    {
+      "id": "crawfordmarkettoday",
+      "name": "Crawford Market",
+      "country": "Mumbai",
+      "arrival": "You walk in under the old stone arches, where the fruit is stacked with more care than most sculptures.",
+      "scene": "The Victorian stone market hall with its clock tower on a busy road.",
+      "witnesses": [
+        {
+          "role": "Bakery owner",
+          "hours": 2,
+          "says": "They shared a bag of pastries with my cat. The cat has asked when they are coming back.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Fruit seller",
+          "hours": 3,
+          "says": "They wanted a frame with somebody else's dust on it. New dust, they said, has no character.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "khotachiwadi"
+            ]
+          }
+        },
+        {
+          "role": "Porter",
+          "hours": 2,
+          "says": "They left their widest canvas with me. It would never get round the corners there, they said.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "florafountain"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "chorbazaar",
+          "name": "Chor Bazaar",
+          "country": "Mumbai",
+          "hours": 6,
+          "facts": [
+            "Old lamps, clocks and film posters for sale",
+            "Tight lanes between small shops",
+            "Its name means market of thieves"
+          ]
+        },
+        {
+          "to": "florafountain",
+          "name": "Flora Fountain",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "Used books for sale on the pavement",
+            "Broad streets meet at a fountain",
+            "Named after a Roman goddess"
+          ],
+          "wrongLine": "Everything here has had an owner before you, so the dust is right. But the streets are broad, and any canvas would sail through."
+        },
+        {
+          "to": "khotachiwadi",
+          "name": "Khotachiwadi",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "Wooden houses with porches, and nothing for sale",
+            "Tight lanes between small gardens",
+            "Named after a man who owned the land"
+          ],
+          "wrongLine": "No wide canvas would get round these corners. But people live in these old wooden houses, and they would like to keep their dust."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Chor Bazaar is one of the largest flea markets in India. Its shops sell antiques, and old film posters too.",
+          "url": "https://en.wikipedia.org/wiki/Chor_Bazaar,_Mumbai"
+        }
+      ]
+    },
+    {
+      "id": "chorbazaar",
+      "name": "Chor Bazaar",
+      "country": "Mumbai",
+      "arrival": "You squeeze between lamps, clocks and a rocking horse that has clearly heard everything.",
+      "scene": "A narrow, crowded market lane lined with antique shops and hanging lamps in the old part of the city.",
+      "witnesses": [
+        {
+          "role": "Clock mender",
+          "hours": 2,
+          "says": "They wanted to draw homes with round corners and stripes, like a row of old radios with people inside.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "worlifort"
+            ]
+          }
+        },
+        {
+          "role": "Poster dealer",
+          "hours": 3,
+          "says": "They bought clips to hold their paper down. It gets salty and wild there, they said, even on a nice day.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "fivegardens"
+            ]
+          }
+        },
+        {
+          "role": "Lamp seller",
+          "hours": 2,
+          "says": "They tied their bow tie in one of my mirrors. It is a hundred years old, and it was very encouraging.",
+          "kind": "person",
+          "trait": "accessory"
+        }
+      ],
+      "flights": [
+        {
+          "to": "marinedrive",
+          "name": "Marine Drive",
+          "country": "Mumbai",
+          "hours": 9,
+          "facts": [
+            "Art Deco houses in a long curve",
+            "Beside a wide bay",
+            "Its lamps at night look like a necklace"
+          ]
+        },
+        {
+          "to": "fivegardens",
+          "name": "Five Gardens",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "Art Deco houses around small parks",
+            "Inland, among quiet streets",
+            "Families come here for a morning walk"
+          ],
+          "wrongLine": "The old radios are here, with people inside. But this is a quiet place inland, and the paper would stay where you put it."
+        },
+        {
+          "to": "worlifort",
+          "name": "Worli Fort",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "Bare stone walls from about 1675",
+            "On a point above the sea",
+            "A fishing village lies around it"
+          ],
+          "wrongLine": "Salty and wild, so you would need those clips. But there are only bare stone walls to draw, and not one round corner."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Marine Drive follows the coast of a natural bay, and many of its buildings are in the Art Deco style.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        }
+      ]
+    },
+    {
+      "id": "marinedrive",
+      "name": "Marine Drive",
+      "country": "Mumbai",
+      "arrival": "You come out where the road bends along the bay, and the breeze turns the pages of your notebook for you.",
+      "scene": "The curved seafront road with its lights along the bay.",
+      "witnesses": [
+        {
+          "role": "Balloon seller",
+          "hours": 2,
+          "says": "They asked if paint dries on the way across, or if they should hold it up in the wind until the other side.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "csmvs"
+            ]
+          }
+        },
+        {
+          "role": "Jogger",
+          "hours": 3,
+          "says": "They said a king once came for a visit, and the city got him something far too big to pack.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "ferrywharf"
+            ]
+          }
+        },
+        {
+          "role": "Tea seller",
+          "hours": 2,
+          "says": "They ordered tea with two pastries and gave me one. I have been in a good mood ever since.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "gateway",
+          "name": "Gateway of India",
+          "country": "Mumbai",
+          "hours": 9,
+          "facts": [
+            "Boats leave here for an island with caves",
+            "Put up to honour a royal guest of 1911",
+            "An arch of yellow stone"
+          ]
+        },
+        {
+          "to": "csmvs",
+          "name": "CSMVS museum",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "Halls of old sculptures and tiny portraits",
+            "Started to honour a royal guest of 1905",
+            "A white dome above a garden"
+          ],
+          "wrongLine": "A royal guest, and a present that would never fit in a trunk. But it is a museum with a garden, and there is no other side to sail to."
+        },
+        {
+          "to": "ferrywharf",
+          "name": "Ferry Wharf",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "Boats leave here for villages down the coast",
+            "Put up for trade, without any ceremony",
+            "Low sheds full of nets and ice"
+          ],
+          "wrongLine": "The paint would have time to dry on these boats. But the wharf was put up for trade, and no king was ever given a shed full of ice."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Gateway of India remembers the visit of King George V in 1911. Boats leave from its jetties for the Elephanta Caves.",
+          "url": "https://en.wikipedia.org/wiki/Gateway_of_India"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "name": "Gateway of India",
+      "country": "Mumbai",
+      "arrival": "You reach the great arch by the water, only a short walk from where you started this morning.",
+      "scene": "The Gateway of India arch on the Colaba waterfront, with the harbour behind it.",
+      "witnesses": [
+        {
+          "role": "Photographer",
+          "hours": 3,
+          "says": "They asked me to take their picture with a very small parcel. It is still warm from the printer. The picture, not the parcel.",
+          "kind": "place"
+        },
+        {
+          "role": "Boat clerk",
+          "hours": 2,
+          "says": "They bought a ticket for the next boat and are waiting in the shade of the arch. I would walk, not run. It is a hot day.",
+          "kind": "place"
+        },
+        {
+          "role": "Snack seller",
+          "hours": 2,
+          "says": "They hummed an opera to the pigeons. The pigeons stayed for all of it, which is more than I can say for my cousin.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Haji Ali Dargah is a shrine on a tidal islet.",
+          "url": "https://en.wikipedia.org/wiki/Haji_Ali_Dargah"
+        }
+      ]
+    }
+  ],
+  "win": "You catch the thief under the great arch, holding the little painting up to the light. By evening it hangs in the studio again, and the painter makes tea for everybody, you first.",
+  "lose": "The last boat is gone, and so is the thief with the little painting. The painter says kindly that the wall needed a rest.",
+  "wrongWarrant": "You arrest a person who was only sketching the pigeons. They forgive you and give you the drawing. The little painting is still out there somewhere.",
+  "note": "I looked at carved stone, old posters and round balconies all morning. Then I looked at my own office, and I have bought a plant.",
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Charming, patient, and usually covered in crumbs."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    }
+  ],
+  "id": "24358577-a8ce-4de6-9980-c898c9a1debb",
+  "made": 1798712287335,
+  "order": {
+    "place": "mumbai",
+    "loot": "painting",
+    "subject": "art",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "The painting is so small that I filed it under stamps."
+}

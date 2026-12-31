@@ -78,6 +78,7 @@ flowchart TB
   - A visit over `http` is sent to `https`.
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - When the Sprite cannot be reached, or something in front of it answers 502, 503, 504 or 520 to 530, a browser gets the Worker's own page (`cloudflare/page.mjs`).
+  - **The pictures, the music and the fonts of the repo** do not reach it. Cloudflare sends them itself, from the copy that the last deploy of the Worker uploaded ([ADR 0027](adr/0027-pictures-from-cloudflare.md)). `cloudflare/_headers` has their headers. A picture that is not in that copy, such as one of a private case, comes from the Sprite like everything else.
   - It stores nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
 - **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.
@@ -405,7 +406,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **What's new.** The entries are `WHATS_NEW` in `game.js`, so the offline file has them too, without the suspects beside them (`bystander`), because it leaves the faces out. An entry with `flynn`, a pose and a line, has Flynn there instead of a suspect, and one with `suspect`, an id, has that suspect instead of the next in line. They are written by hand for players, and `tests/test_whats_new.py` fails when the version in `pyproject.toml` has none. The news bar (`tell`) names the newest entry until the player closes it or opens the page (`newRelease`, `knowsRelease`). A first visit is not told, and the offline file never is. A browser from before `release` was kept counts as known when it kept anything else. The server gives this page a title and a description of its own (`own_words`), and the pages of the suspects too.
 - **The postcards.** An ending keeps the number of places reached under `posters` (their first name) in the browser, one number for each case, and the higher one wins. A case with a rank counts as complete, so no older player lost any. The gallery loads the pictures while scrolling, small ones where there are any (`card-`), and draws the postcard itself only when one is opened (`postcardItem`). A private case played from a link is asked for by its id, because no list has it.
 - **The suspects** come from `cast.py`. The server writes them into `index.html` as data (`html_file`), and `bundle.py` into the offline file, so their pages work without another request. Their pages list the public cases by title and never read who the thief is: a browser test swaps the thief and expects the same pages. `assets/faces-<id>.jpg` holds the three faces from the sheet in `characters/`, cut out by `characters/faces.py`. The offline file leaves them out. Flynn is not in `cast.py`, because it is no suspect: its page is `flynnScreen` in `game.js`.
-- **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
+- **Script versions.** Pages name their scripts with the version, such as `game.js?v=d18c938`, so a browser that kept an old script never runs it with a new page. A browser keeps a script for a day, but only under the version that is live (`page_or_file`). Under any other address it asks again each time. Browsers may not store a page at all (`no-store`): a phone that reopens a tab would show the old page with new scripts.
 - **Wrong addresses and failures.** A browser that asks for a page gets `error.html`, with words from `onthefly/web/pages.py`: 404 for a wrong address, 429 for too many requests, 500 for a failure. Scripts, pictures and the API get JSON. A hidden, a deleted and an unknown case look the same. `/lisbon/` and `/Lisbon` lead to `/lisbon`.
 - **Bots.** `robots.txt` asks bots that train AI to stay away, and every bot to leave `/api/` alone. Others are welcome: `llms.txt` tells assistants what the game is, and `sitemap.txt` lists the pages, but no cases. This is a request, not a lock: real blocking is a switch in the Cloudflare dashboard. Every address with a case id also gets `X-Robots-Tag: noindex`, whether or not the case exists.
 - **Two cases are part of the page** (`case.js`, `case-2.js`). The rest come from `/api/cases`. If the server cannot be reached, the two still work.
@@ -413,8 +414,8 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **The postcards** are drawn in the browser (`drawPostcard`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
 - **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the chosen soundtrack), `tour` (which of Flynn's five notes were shown), `release` (the newest release the player was told about), `ordered`, `following`, `waiting-<id>` and `device` (the secret of one of the owner's devices). Without storage the game still works, but forgets.
-- **The music** (`score.js`) has six tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other five are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them. Four are worked out from sine waves and noise. "Marine Drive, midnight" is played with free recordings of single notes, listed in [`music/CREDITS.md`](../music/CREDITS.md). They are loaded only when one is chosen and the music is on, two files and at most 1.5 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
-- **The music to take home** (`takeHomeScreen` in `game.js`) is six FLAC files, `assets/take-home-*.flac`, about 53 MB together. "Play" there plays the game's own track, so nobody loads a large file to listen. [ADR 0024](adr/0024-music-to-take-home.md) says why the files are on our server and why they are no loops. The offline file has neither the page nor the files.
+- **The music** (`score.js`) has eight tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other seven are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them. Three are worked out from sine waves and noise. "Marine Drive, midnight", "Ticking clock", "On their heels" and "Bombay 1974" are played with free recordings of single notes, listed in [`music/CREDITS.md`](../music/CREDITS.md). They are loaded only when one is chosen and the music is on, two files and at most 1.5 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
+- **The music to take home** (`takeHomeScreen` in `game.js`) is eight FLAC files, `assets/take-home-*.flac`, about 71 MB together. Each plays its tune twice and is an exact loop. "Play" there plays the game's own track, so nobody loads a large file to listen. [ADR 0024](adr/0024-music-to-take-home.md) says why the files are on our server and how they loop in players that pause. The offline file has neither the page nor the files.
 - **The settings panel** (`settings.js`) is the same on the game's pages and the story page: music on or off, the track, and dark mode.
 - **Where the music starts again.** The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
 
@@ -442,7 +443,9 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story. The bridge loads `records.py` when it notes its first call, so a change to that file alone reaches it only after `sprite-env services restart nod-gateway`.
 
-**The Worker is not part of a deploy.** After a change in `cloudflare/`, run `npx wrangler deploy` in that folder.
+**The Worker is not part of a deploy.** After a change in `cloudflare/`, use the skill `deploy-worker`. It runs `npx wrangler deploy` in that folder, with checks before and after.
+
+**Do the same after a change in `game/assets/`**, once the merge is live. A new picture works without it, only slower. A changed or removed one stays as it was on `onthefly.cc` until then, and up to a day longer in a browser that has it.
 
 **The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
 
@@ -471,7 +474,7 @@ To go back to an older version, revert the newer commit. The deploy needs one re
 | Pages, scripts and pictures | 600 a minute |
 | `/health` | None |
 
-One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a soundtrack from files, 1 API call and 10 counted words. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. So one address has room for about nine whole games a minute. A school or an office behind one address can reach the limits.
+One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a soundtrack from files, 1 API call and 10 counted words. Pictures and music that Cloudflare sends itself never reach the server, so they do not count. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. So one address has room for about nine whole games a minute. A school or an office behind one address can reach the limits.
 
 - **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
 - **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.
@@ -569,7 +572,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
 - **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
-- **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
+- **A restart of the whole Sprite can lose its services.** On 31 December 2026 the Sprite stopped at its monthly spend limit and started again in the middle of a deploy. The saved cases and nod came back by themselves, the game and the bridge did not: `http` had no start command left, and `nod-gateway` was gone. Why is not known. [How to register them again](#if-the-services-are-gone). Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
 - **Visitors who do not come through the Worker share one count.** Somebody who floods the Sprite's own address shuts out everybody else there, the check of a deploy included. A deploy during such a flood goes back to the previous version. Players at `onthefly.cc` keep their own counts.
 - **Many addresses get around the limits for a visitor.** The 30 orders a day still hold.
 - **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured, and neither has the server since it runs on FastAPI. On a Mac it needed about 30 MB more than before.
@@ -652,7 +655,7 @@ On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPE
 
 nod reads `LLM_MODEL` only as its first choice. A model chosen in its app takes priority.
 
-**Set by hand, outside this repo.** The code cannot prove these. They were noted on 27 December 2026: a Sprite with 8 CPUs and 8 GB of memory, $50 a month on the OpenRouter key, $5 a month for Fly, a connector that works only for Sprites whose names start with `on-the-fly`, ffmpeg installed for the pictures, and nod using the bridge as an OpenAI compatible service.
+**Set by hand, outside this repo.** The code cannot prove these. They were noted on 27 December 2026: a Sprite with 8 CPUs and 8 GB of memory, $50 a month on the OpenRouter key, $5 a month for Fly ($50 since 31 December 2026), a connector that works only for Sprites whose names start with `on-the-fly`, ffmpeg installed for the pictures, and nod using the bridge as an OpenAI compatible service.
 
 ## Running it
 
@@ -675,6 +678,23 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **What it costs:** the `cost-check` skill shows what a playable story costs, how full each limit is and what the records cannot explain of OpenRouter's bill. Totals only.
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.
 - **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
+
+### If the services are gone
+
+The site answers 502, and `sprite-env services list` on the Sprite shows no `nod-gateway`, or `http` without a process. A 503 with "Sprite is unavailable" is something else: the Sprite is stopped, for example at its [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits). Raise the limit first, then open the site to start it.
+
+Register both from your own computer, the bridge first. `<connector>` is the gateway URL that `fly sprites connectors list -s on-the-fly` shows for OpenRouter, without `/v1`. It stays out of this repo.
+
+```sh
+fly sprites services register -s on-the-fly nod-gateway --restart always \
+  -e CONNECTOR_URL="<connector>" -- python3 /home/sprite/on-the-fly/scripts/nod_gateway.py
+fly sprites services register -s on-the-fly http --port 8080 --protocol http --restart always \
+  --needs nod-gateway --cwd /home/sprite/on-the-fly/prototype \
+  -e HOST=0.0.0.0 -e PORT=8080 -e NOD_DATA_ROOT=/home/sprite/nod-data \
+  -e OPENROUTER_BASE_URL="<connector>/v1" -e OPENROUTER_API_KEY= -- python3 server.py
+```
+
+These are the commands that worked on 31 December 2026, with `fly` 0.5.43. This starts the version that is in `on-the-fly/`, and touches no saved case. Never restore a checkpoint of the Sprite for this: it puts old data over newer stories and orders.
 
 ## Tests
 

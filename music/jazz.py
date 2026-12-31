@@ -1,4 +1,4 @@
-"""Slow, dark jazz: a 16 bar tune in D minor (A A B A), once with a muted trumpet and once with a vibraphone."""
+"""Slow, dark jazz: a 16 bar tune in D minor (A A B A), with a muted trumpet."""
 
 import numpy as np
 from studio import (
@@ -197,11 +197,10 @@ def band_alone():
     return M
 
 
-def answers(M, with_vibes):
+def answers(M):
     for i, beat, ms in ANSWERS:
         for j, m in enumerate(ms):
-            x = vibe(m, 4.5, 0.11, 3.6) if with_vibes else 0.09 * piano(m, 2.5, 0.7)
-            M.add(x, (i * 4 + beat + 0.5 * j) * B + 0.02, 0.35 if with_vibes else -0.3, 0.6, 0.1)
+            M.add(vibe(m, 4.5, 0.11, 3.6), (i * 4 + beat + 0.5 * j) * B + 0.02, 0.35, 0.6, 0.1)
 
 
 def trumpet_tune(file):
@@ -215,25 +214,7 @@ def trumpet_tune(file):
             0.42,
             0.06,
         )
-    answers(M, True)
-    finish(M, file, room, 0.42, B)
-
-
-def vibes_tune(file):
-    M = band_alone()
-    room = hall(2.6, 0.75)
-    for bar, beat, line in TUNE:
-        at = (bar * 4 + beat) * B + 0.025
-        for m, b in line:
-            M.add(
-                vibe(m, 3.6, 0.17 if b >= 1 else 0.125, 3.6),
-                at + strings.uniform(0, 0.015),
-                0.15,
-                0.5,
-                0.06,
-            )
-            at += b * B
-    answers(M, False)
+    answers(M)
     finish(M, file, room, 0.42, B)
 
 

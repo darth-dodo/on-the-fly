@@ -594,7 +594,7 @@
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
-        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc, and ",
+        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music and the fonts, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
@@ -632,6 +632,16 @@
   ];
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
+    {
+      "version": "0.16.0", "name": "उस टैक्सी का पीछा करो! (Follow That Taxi!)",
+      "suspect": "bhavesh",
+      "lines": [
+        "Three fast soundtracks for a chase: a ticking orchestra, a small band in a hurry, and an old Hindi film.",
+        "Each one gets more nervous when your time runs short. It is not judging you. It is only counting.",
+        "Music to take home now loops. Put it on repeat, and the end meets the start again, like most suspects.",
+        "After hours has left the band. It was Midnight trumpet in a different coat, and we have witnesses."
+      ]
+    },
     {
       "version": "0.15.0", "name": "The Queen's Necklace",
       "suspect": "revathi",
@@ -769,6 +779,11 @@
     }
   ];
 
+  /** Hindi in a text gets its language, so that a screen reader says it right. */
+  function marked(text) {
+    return text.split(/([\u0900-\u097f][\u0900-\u097f !]*)/).map((part) => /^[\u0900-\u097f]/.test(part) ? el("span", { lang: "hi" }, part) : part);
+  }
+
   function whatsNewScreen() {
     document.title = "What's new | On the Fly";
     if (served) knowsRelease();
@@ -777,7 +792,7 @@
       WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         return el("section", {},
-          el("h2", {}, name),
+          el("h2", {}, marked(name)),
           el("p", {}, "Case " + version + ", closed"),
           served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
@@ -1045,7 +1060,7 @@
 
   // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.1, noir: 8.9, trumpet: 11.6, vibes: 9.5, space: 6.6, marine: 12.5 };
+  const MEGABYTES = { trio: 4.0, noir: 8.6, trumpet: 11.4, space: 6.4, marine: 12.1, clock: 7.5, heels: 9.8, bombay: 10.8 };
 
   function takeHomeScreen() {
     document.title = "Take it home | On the Fly";
@@ -1059,11 +1074,11 @@
     });
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "Take it home"),
-      el("p", { class: "meet" }, "The music of the game, free to keep. \u201cPlay\u201d also makes a track your soundtrack in the game."),
+      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
       el("ul", { class: "tracks" }, rows.map(({ item }) => item)),
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "\u201cMarine Drive, midnight\u201d is our own tune, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
+      el("p", { class: "credits" }, "The last four are our own tunes, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));
@@ -1264,7 +1279,7 @@
     onBar = job?.id;
     const top = app.getBoundingClientRect().top;
     news.hidden = !job;
-    const line = job && el("p", {}, text(job));
+    const line = job && el("p", {}, marked(text(job)));
     news.replaceChildren(...(job ? [el("div", {},
       line,
       el("span", {}, job.release ? el("a", { href: addressOf("whats-new") }, "See what's new")

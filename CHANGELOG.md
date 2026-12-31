@@ -7,6 +7,24 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.16.0] उस टैक्सी का पीछा करो! (Follow That Taxi!) - 2026-12-31
+
+<img src="game/assets/thief-bhavesh.jpg" width="160" alt="Bhavesh Kapasi, one of the suspects">
+
+Three fast soundtracks for a chase, and music to take home that loops.
+
+### Added
+- Three fast soundtracks for a chase. "Ticking clock" is a thriller for an orchestra, "On their heels" is for a small band, and "Bombay 1974" sounds like an old Hindi film. You can download them, too (#386)
+
+### Changed
+- The music to take home loops. Put a file on repeat, and its end fits its start (#386)
+
+### Removed
+- The soundtrack "After hours". It was "Midnight trumpet" with another instrument (#386)
+
+### Internal
+- The documents say how to start the game's services again when the server has lost them (#389)
+
 ## [0.15.0] The Queen's Necklace - 2026-12-31
 
 <img src="game/assets/thief-revathi.jpg" width="160" alt="Revathi Natarajan, one of the suspects">
@@ -459,7 +477,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.12.0...v0.13.0

@@ -175,7 +175,7 @@ def band_of(program, notes, secs, drums=False):
         play = ["fluidsynth", "-ni", "-q", "-R", "0", "-C", "0", "-g", "0.8", "-r", str(SR)]
         subprocess.run([*play, "-F", wav, FONT, mid], check=True, capture_output=True)
         x = decode(["-i", wav], 2)[:, : int(secs * SR)]
-    # Below 20 Hz the font has a constant offset. It would sound as silence that never ends after the last chord.
+    # Below 20 Hz the font has a constant offset, which would click where a file ends.
     return np.stack([filt(side, 20, 20000) for side in x]) * env(x.shape[1], 0.001, 0.5)
 
 

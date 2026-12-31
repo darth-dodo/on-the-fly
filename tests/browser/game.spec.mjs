@@ -315,6 +315,9 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   const necklace = releases.filter({ has: page.getByRole("heading", { name: "The Queen's Necklace" }) }); // here the suspect was chosen
   await expect(necklace.getByRole("button")).toHaveAccessibleName("Revathi Natarajan, smiling");
 
+  const taxi = releases.filter({ has: page.getByRole("heading", { name: "Follow That Taxi!" }) }); // half of its name is Hindi
+  await expect(taxi.locator("h2 [lang=hi]")).toHaveText("\u0909\u0938 \u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u093e \u092a\u0940\u091b\u093e \u0915\u0930\u094b!");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();
@@ -3215,7 +3218,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.getByRole("radio")).toHaveCount(6);
+    await expect(panel.getByRole("radio")).toHaveCount(8);
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
@@ -3259,7 +3262,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(6);
+    await expect(page.locator(".tracks li")).toHaveCount(8);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
     await page.getByRole("button", { name: "Play Jazz trio" }).click();

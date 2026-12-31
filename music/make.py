@@ -1,41 +1,59 @@
-"""Makes the soundtracks in game/assets again. Takes about two minutes, and needs ffmpeg.
+"""Makes the soundtracks in game/assets again. Takes about three minutes. What it needs: README.md.
 Usage: uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py [folder] [track...]
 With "flac" as the folder it makes the files that players can download, take-home-*.flac."""
 
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
+import bollywood
+import chase
 import jazz
 import marine
 import noir
+import numpy as np
 import space
-from studio import TITLES, Loop
+from studio import ROUNDS, TITLES, take_home
 
 ASSETS = Path(__file__).parents[1] / "game/assets"
 TRACKS = {
     "noir": noir.tune,
     "noir-hurry": noir.hurry,
     "trumpet": jazz.trumpet_tune,
-    "vibes": jazz.vibes_tune,
     "jazz-hurry": jazz.hurry,
     "space": space.tune,
     "space-hurry": space.hurry,
     "marine": marine.tune,
     "marine-hurry": marine.hurry,
+    "clock": chase.clock,
+    "clock-hurry": chase.clock_hurry,
+    "heels": chase.heels,
+    "heels-hurry": chase.heels_hurry,
+    "bombay": bollywood.tune,
+    "bombay-hurry": bollywood.hurry,
 }
-ROUNDS = 2  # how often a FLAC file plays its tune before it ends
+
+
+def trio(file):
+    """The browser makes this one, so it is recorded there: as many rounds as the file has, and each is a bit different."""
+    with tempfile.TemporaryDirectory() as folder:
+        pcm = Path(folder) / "trio.pcm"
+        script = Path(__file__).with_name("trio.mjs")
+        subprocess.run(["node", str(script), str(pcm), str(ROUNDS)], check=True)
+        take_home(np.fromfile(pcm, "<i2").reshape(-1, 2), file)
 
 
 def main(folder=ASSETS, *names):
     flac = str(folder) == "flac"
     if flac:
-        names = names or tuple(name for name in TITLES if name in TRACKS)
-        Loop.rounds = ROUNDS
+        names = names or tuple(TITLES)
     if len(names) == 1:
-        take_home = ASSETS / f"take-home-{names[0]}.flac"
-        file = take_home if flac else Path(folder) / f"music-{names[0]}.mp3"
-        TRACKS[names[0]](file)
+        name = names[0]
+        if flac:
+            (trio if name == "trio" else TRACKS[name])(ASSETS / f"take-home-{name}.flac")
+        else:
+            TRACKS[name](Path(folder) / f"music-{name}.mp3")
         return
     # Each in a process of its own: they run at the same time, and each starts with fresh dice.
     runs = [

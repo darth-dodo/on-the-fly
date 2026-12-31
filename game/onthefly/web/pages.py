@@ -52,7 +52,7 @@ OWN_WORDS = {
     "/suspects": ("The suspects", "Meet the 22 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
         "Take it home",
-        "The six soundtracks of On the Fly to download, free and in CD quality.",
+        "The eight soundtracks of On the Fly to download, free and in CD quality.",
     ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
@@ -87,13 +87,18 @@ OUR_FAULT = {
 }
 
 
+def version():
+    """What the address of a script ends with. Empty without a deploy, where a script can change at any time."""
+    return f"v={settings.COMMIT[:7]}" if settings.COMMIT else ""
+
+
 def html_file(name):
     """A page whose scripts carry the version, because a browser may keep an old script for hours.
     index.html also gets the suspects, so their pages need no second answer."""
     page = (settings.HERE / name).read_text(encoding="utf-8")
     page = page.replace('id="people">[]<', f'id="people">{json.dumps(CAST)}<')
-    version = f"?v={settings.COMMIT[:7]}" if settings.COMMIT else ""
-    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
+    query = f"?{version()}" if version() else ""
+    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{query}"', page)
 
 
 def error_page(code):

@@ -1,6 +1,6 @@
 """Writes the two place clues of a leg that code has chosen, and writes only a clue that fails again.
 
-No story uses this yet: it is step 3 of openspec/changes/code-builds-the-puzzle. `evals/clues.py` tries it out."""
+`engine.py` uses it for whole stories, and `evals/clues.py` tries it out alone."""
 
 import copy
 import json
@@ -42,8 +42,9 @@ def prompt(c, i, n, before, used=()):
         "3. Never use a word from `taken words` or another form of it, nor in the role.\n"
         "4. The role is who the witness is, in 5 words at most, and suits the line.\n"
         "5. Never compare with the place where the witness stands, as in `the same money as here`: nobody is told what is true there.\n"
+        "6. If a number is a taken word, never build it from other words, as in `a thousand thousand`. Show what it means for the thief.\n"
         + (
-            "6. `already used` lists clues about the same question from other stories, and a player may have read them. Find "
+            "7. `already used` lists clues about the same question from other stories, and a player may have read them. Find "
             "another idea: a witness with another kind of job, another object and another joke.\n"
             if used
             else ""

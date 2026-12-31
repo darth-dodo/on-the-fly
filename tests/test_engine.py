@@ -301,3 +301,23 @@ def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_pa
     monkeypatch.setattr(orders.time, "sleep", lambda _: None)
     report = orders.run_all(orders.EXAMPLES[:3], 0.5, tmp_path)
     assert [row["result"] for row in report["examples"]] == ["not run"] * 3
+
+
+def test_a_witness_of_nod_never_has_the_job_of_one_of_ours(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    draft = story(plan, route["case"])
+    models.story = story(plan, route["case"])
+    draft["stops"][1]["person"]["role"] = (
+        "A " + place(route["case"]["cities"][1])[0]["role"].lower()
+    )
+    models.asked.clear()
+    c, problems = engine.finished(draft, json.loads(json.dumps(route)), ORDER, "The task.", [])
+    assert not problems
+    assert tasks(models).count("story") == 1
+    assert not [w for city in c["cities"] for w in city["witnesses"] if "Second" in w["role"]]
+
+
+def test_a_second_witness_is_named_without_an_article():
+    pair = [{"role": "A patient dance teacher"}, {"role": "a patient dance teacher"}]
+    checks.tell_apart(pair)
+    assert [w["role"] for w in pair] == ["A patient dance teacher", "Second patient dance teacher"]

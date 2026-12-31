@@ -26,7 +26,7 @@ RULES
 2. Each person clue is under 30 words and contains its value from the list above word for word, for example "pickles", "red scarf" or "silver hair". It mentions no other hair, hobby, food or accessory of any suspect. If a value is not the thief's own, write that witness as calmly as the others.
 3. A person clue says nothing about where the thief is going, and names no city or country. Refer to the thief as "they".
 4. The two witnesses in `last` say in under 30 words that the thief is close by. They mention no hair, hobby, food or accessory of any suspect.
-5. A role is who the witness is, in 5 words at most, and different for each witness at a stop. These are taken: {{ROLES}}.
+5. A role is who the witness is, in 5 words at most. Two other witnesses already stand at each stop: {{ROLES}}. Yours has another job in another kind of shop or place, never one of these, and does not talk about what these two sell or do.
 6. Nobody in the case, and no text in the file, may say or hint that somebody lies, is mistaken or tells the truth, so never use these words: {{LIES}}.
 7. Witnesses are ordinary people with some personality and dry humour. No jokes at a culture's expense. Match this tone, but do not reuse the line:
    "Lovely silver hair. I offered a trim and they fled, which I try not to take personally."

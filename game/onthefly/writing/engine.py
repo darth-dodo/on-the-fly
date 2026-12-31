@@ -311,6 +311,25 @@ def told(c, draft):
     return c
 
 
+def twins(c, draft):
+    """The witnesses of nod with the job of one of ours at the same stop. No rule forbids it, but it reads like a slip."""
+    stops = draft.get("stops") if isinstance(draft, dict) else None
+    people = (
+        [s.get("person") for s in stops if isinstance(s, dict)] if isinstance(stops, list) else []
+    )
+    roles = [words(p.get("role")) if isinstance(p, dict) else "" for p in people]
+
+    def bare(role):
+        return re.sub(r"^(an?|the) ", "", role.lower())
+
+    return [
+        f'The person witness of stop {n + 1} is again a "{role}", and that witness already stands there. Give this one another '
+        "job, and let the line suit it."
+        for n, role in enumerate(roles[:4])
+        if role and bare(role) in {bare(w["role"]) for w in place(c["cities"][n])}
+    ]
+
+
 def mend(draft, brief, problems):
     """One small call that corrects nod's story, or writes it when nod saved nothing. Returns the new draft."""
     task = (
@@ -408,6 +427,11 @@ def finished(draft, saved, order, brief, known):
     theme = menu.PLACES[order["place"]]
     route = opened(saved, order, known)
     c, problems = route.case, []
+    if same := twins(route.case, draft):
+        try:
+            draft = mend(draft, brief, same)
+        except Exception as error:  # then the game calls that witness the second one
+            journal.log("small story call:", repr(error))
     for n in range(1, ROUNDS + 1):
         c = told(route.case, draft)
         # The rules cost nothing, so the solver sees only what has passed them.

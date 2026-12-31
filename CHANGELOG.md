@@ -7,6 +7,26 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.14.0] The Chief's Badge - 2026-12-31
+
+Flynn has a page, players hear about a new release, and the owner's devices get the Chief's badge.
+
+### Added
+- The Chief's badge. The owner can give it to single devices, each with a link that works once, and they order more than five stories a day (#358)
+- A page about Flynn, the detective of the game, who turns around when questioned (#362)
+- A returning player is told once about each new release, with a link to What's new (#367)
+
+### Changed
+- The news that an ordered case is ready stays in view while you scroll (#367)
+- The line about nod at the bottom of every page is gone. "How it works" says who nod is (#365)
+
+### Fixed
+- The wrong turns of The Mopane Honeycomb Hunt talk about the places again, instead of clues and facts (#371)
+- The briefing of The Velvet Metronome says five days, and the one of The Pneumatic Owl Affair no longer warns of a witness who tells the truth (#371)
+
+### Internal
+- The tests on GitHub run on one Python version, 3.14, the one on the server, and no longer on 3.12 too (#369)
+
 ## [0.13.0] Play It Again, Flynn - 2026-12-31
 
 Players can take the music home, three older mysteries have fairer routes, and an ordered story gets more chances before it is thrown away.
@@ -405,7 +425,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.10.0...v0.11.0

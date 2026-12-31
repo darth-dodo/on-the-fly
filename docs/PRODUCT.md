@@ -19,7 +19,7 @@ A detective game in the browser. You chase a thief through five places, question
 
 The cases are written by an AI agent, [nod](https://github.com/n8n-io/nod) from n8n. Our code and an AI model from another company check each one before it can be played. Anyone can order a new case and watch it being written. Playing uses no AI.
 
-It is for curious adults who like a light puzzle. It needs no special knowledge of geography and no instructions beyond the briefing and three short notes in a first chase, and you should know a few new things afterwards. A case is meant to take about ten minutes.
+It is for curious adults who like a light puzzle. It needs no special knowledge of geography and no instructions beyond the briefing and five short notes in a first chase, and you should know a few new things afterwards. A case is meant to take about ten minutes.
 
 It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should also show quickly that an agent does real work here.
 
@@ -58,7 +58,7 @@ A chase can cross the world or one continent in five days, or one city in a sing
 
 ### A first chase
 
-At the first stop, one line under "Witnesses" says what to do next. In a first chase, nod also explains three things, each when it is first needed: the witnesses, the routes after the first clue about the place, and the suspects after the first clue about the thief. A note dims the rest of the page, but everything can still be pressed. "Skip the tour" ends it. Each note comes once in a browser, and not at all for somebody who has finished a chase before. nod only explains the game and knows nothing about the case.
+At the first stop, one line under "Witnesses" says what to do next. In a first chase, Flynn also explains five things, each when it is first needed: the witnesses, the routes after the first clue about the place, the suspects after the first clue about the thief, the warrant inside the suspect files, and the clock on the way back from them. Whoever does not open the files hears about the clock at the second stop. The clock is the time in the story: it moves only with a question, a trip or a call to the bureau, so a player can think as long as they like. A note dims the rest of the page, but everything can still be pressed. "Skip the tour" ends it. Each note comes once in a browser, and not at all for somebody who has finished a chase before. "Help" at the top of every stop shows all of them again, one after the other, to everybody and at no cost. Flynn only explains the game and knows nothing about the case.
 
 ### Time
 

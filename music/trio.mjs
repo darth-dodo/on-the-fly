@@ -1,4 +1,4 @@
-// Records the jazz trio, which the browser makes, as raw sound for take-home-trio.flac: the calm tune a few times,
+// Records the jazz trio, which the browser makes, as raw sound for take-home-trio.mp3: the calm tune a few times,
 // cut exactly where it would start again. It runs game/score.js as it is, with time ahead and dice that repeat.
 // make.py runs it: node music/trio.mjs trio.pcm 2
 import { chromium } from "@playwright/test";

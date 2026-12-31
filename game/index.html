@@ -235,16 +235,18 @@ section:has(> [hidden]) .bystander { width: 64px; }
 :is(.tracks, .tracks + p) a { display: inline-block; padding: 10px 0; color: inherit; font-size: 18px; }
 @media (max-width: 860px) { .tracks li { grid-template-columns: minmax(0, 1fr); } }
 .gallery { margin-top: 44px; }
+.gallery > div { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
 .gallery h2 { font-size: clamp(23px, 2.6vw, 30px); }
-.gallery ul { margin-top: 10px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
-.gallery button { width: 100%; height: 100%; padding: 8px 8px 6px; display: flex; flex-direction: column; gap: 6px; color: var(--navy); background: var(--cream); border-color: var(--edge); font: 700 16px/1.2 var(--poster); text-align: left; }
-.gallery button:hover { background: var(--mustard); }
-.gallery .picture, .quip { width: 100%; aspect-ratio: 1; }
-.unplayed { margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 40px 24px; }
-.unplayed .gallery { margin: 0; display: flex; flex-direction: column; }
-.unplayed h2 { font-size: 19px; }
-.unplayed ul { margin-top: auto; grid-template-columns: minmax(0, 1fr); }
-.quip { padding: 10px; display: flex; align-items: center; font: 700 13px/1.2 var(--poster); }
+.gallery ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 18px; }
+.gallery button { width: 100%; padding: 0; color: inherit; background: none; border: 0; font: 700 17px/1.25 var(--poster); text-align: left; }
+.gallery button:hover { text-decoration: underline; }
+.gallery button:hover > :first-child { outline: 3px solid var(--line); }
+.gallery :is(.picture, .quip) { width: 100%; margin-bottom: 8px; aspect-ratio: 1; }
+.gallery li a { display: block; min-height: 44px; padding: 4px 0; color: inherit; font-size: 16px; line-height: 1.3; }
+.gallery + .to-collect { margin-top: 56px; padding-top: 36px; border-top: 2px solid var(--line); }
+[data-screen=postcards] #app { overflow-x: clip; } /* where a scrollbar takes room, the shelf would be a little too wide */
+:root:not([data-easy]) .to-collect ul { position: relative; margin: 0 calc((100% - 100vw) / 2) 0 -4px; padding: 4px 24px 12px 4px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; }
+.quip { padding: 10px; display: flex; align-items: center; font: 700 14px/1.2 var(--poster); }
 .people { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 24px; }
 .people .picture { aspect-ratio: 1; }
 .people h2 { font-size: 20px; }
@@ -576,8 +578,8 @@ h1 small { white-space: nowrap; }
   .files-head { top: -12px; margin: -12px -12px 0; padding: 10px 12px; }
   .person { grid-template-columns: minmax(0, 1fr); }
   [data-screen=flynn] .questioned .picture { aspect-ratio: 1; } /* down to the belt, so the name is on the first screen */
-  :is(.people, .duties, .unplayed, .gallery ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .unplayed .gallery ul { grid-template-columns: minmax(0, 1fr); }
+  :is(.people, .duties, .gallery ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root:not([data-easy]) .to-collect ul { grid-auto-columns: 138px; gap: 14px; }
   fieldset { grid-template-columns: minmax(0, 1fr); }
   .suspect { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; }
   .suspect .picture { grid-row: 1 / span 3; align-self: start; }

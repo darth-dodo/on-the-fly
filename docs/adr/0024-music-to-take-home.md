@@ -17,3 +17,7 @@ Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly
 **Changed on 31 December 2026: each file is a loop again.** The owner wanted the downloads to loop perfectly, and a last chord makes a repeat sound like a restart. A bare loop had failed before, because players such as Spotify pause for a moment when they repeat a file. So now each file is exactly two rounds long, without a last chord, and the music takes a breath in the last quarter of a second. The pause falls into that silence, right before the first beat. The join between the two rounds has no breath and no pause.
 
 **What it costs:** a player that repeats without a pause has the short breath, too, once every two rounds. And a player that does not repeat stops without an ending.
+
+**Changed again on 31 December 2026: MP3 instead of FLAC, with covers and names inside.** From [#414](https://github.com/darth-dodo/on-the-fly/issues/414). The owner wanted a cover and all the facts about a track in a music player, and could not import the FLAC files in Spotify. The MP3 files worked. Both kinds side by side lost, because a player should not have to choose. The files are 38 MB together instead of 71.
+
+**What it costs:** an MP3 leaves out a part of the sound, though hardly anybody hears it at 320 kbit/s. A player that ignores what the file says about its length adds up to 0.05 seconds of silence at the repeat, inside the short breath.

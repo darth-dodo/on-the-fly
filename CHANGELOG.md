@@ -7,6 +7,22 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.19.0] Wish You Were Here - 2026-12-31
+
+<img src="game/assets/thief-fenella.jpg" width="160" alt="Fenella Moss, one of the suspects">
+
+Covers for the music, and a calmer page for the postcards.
+
+### Added
+- The music to take home has a cover for each track, and its name, genre and credits, for your music player (#415)
+
+### Changed
+- A track you download is an MP3 instead of a FLAC file, which is about half the size, and has a proper name, such as "On the Fly - Bombay 1974.mp3" (#415)
+- The postcards page is calmer. Yours come first, and the mysteries you have not played share one shelf below them (#410)
+
+### Internal
+- The report on faster loading has the numbers of the live site after 0.18.0 (#419)
+
 ## [0.18.0] Ten Seconds to Midnight - 2026-12-31
 
 <img src="game/assets/thief-nabil.jpg" width="160" alt="Nabil Fanous, one of the suspects">
@@ -534,7 +550,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.15.0...v0.16.0

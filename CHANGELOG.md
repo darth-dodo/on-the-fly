@@ -7,7 +7,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.18.0] The Vanishing Seconds - 2026-12-31
+## [0.18.0] Ten Seconds to Midnight - 2026-12-31
 
 <img src="game/assets/thief-nabil.jpg" width="160" alt="Nabil Fanous, one of the suspects">
 

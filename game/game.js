@@ -663,7 +663,7 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
-      "version": "0.18.0", "name": "The Vanishing Seconds",
+      "version": "0.18.0", "name": "Ten Seconds to Midnight",
       "lines": [
         "Pictures are about half the size, so the game opens faster, most of all on a phone. The thief asked us not to.",
         "A link to a case shows its first picture sooner. If our server is still waking up, the page waits for it.",

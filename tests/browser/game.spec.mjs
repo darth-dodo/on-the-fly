@@ -342,6 +342,10 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   const taxi = releases.filter({ has: page.getByRole("heading", { name: "Follow That Taxi!" }) }); // half of its name is Hindi
   await expect(taxi.locator("h2 [lang=hi]")).toHaveText("\u0909\u0938 \u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u093e \u092a\u0940\u091b\u093e \u0915\u0930\u094b!");
 
+  const withLove = releases.filter({ has: page.getByRole("heading", { name: "From Vesper, with Love" }) });
+  await withLove.getByRole("button", { name: "Vesper, with an envelope" }).click();
+  await expect(withLove.getByRole("status")).toHaveText("\u201cFor you, darling. Do take your time opening it.\u201d");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();

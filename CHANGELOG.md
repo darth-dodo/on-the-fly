@@ -7,6 +7,24 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.20.0] From Vesper, with Love - 2026-12-31
+
+<img src="game/assets/vesper.jpg" width="320" alt="Vesper, an android with a navy bob and a cream streak in the hair, holds up an envelope">
+
+The buyer has a name, a face and plans of their own. And there is one mystery a day for everyone.
+
+### Added
+- Vesper mode, in beta. After your first solved case you can play any case against Vesper, the buyer, who answers how you play with a move at three stops (#417)
+- Vesper has a face: an android with a cream streak in the hair, in six poses (#417)
+- A daily mystery, the same for everyone, with a result to share that gives nothing away (#418)
+
+### Changed
+- Haroon Attarwala stands beside Wish You Were Here on the What's new page (#422)
+
+### Internal
+- Vesper mode is offered on today's daily mystery only after the first finished chase, which is the one that counts (#422)
+- Our own code can build the route and its clues from a table of checked places, to have fewer ordered mysteries thrown away. It is switched off until its test is done (#421)
+
 ## [0.19.0] Wish You Were Here - 2026-12-31
 
 <img src="game/assets/thief-haroon.jpg" width="160" alt="Haroon Attarwala, one of the suspects">
@@ -550,7 +568,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.16.0...v0.17.0

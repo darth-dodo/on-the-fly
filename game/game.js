@@ -782,7 +782,7 @@
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
-  // A release that is about Flynn can have "flynn": a pose, and what it says when tapped. Then no suspect stands there.
+  // A release that is about Flynn or Vesper can have "flynn" or "vesper": a pose, and what it says when tapped. Then no suspect stands there.
   // "suspect", an id from cast.py, picks who stands there. Without either it is whoever is next.
   const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
   const EXCUSES = [
@@ -799,6 +799,15 @@
   ];
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
+    {
+      "version": "0.20.0", "name": "From Vesper, with Love",
+      "vesper": { "pose": "envelope", "says": "For you, darling. Do take your time opening it." },
+      "lines": [
+        "Solve a case, and you can play against Vesper, the buyer. Charming, and always a step ahead. Still in beta.",
+        "Vesper warns a witness, hurries the meeting or cuts your line to Flynn. It depends on how you play. Nothing personal.",
+        "A daily mystery: one case a day, the same for everyone. Share how it went without giving the thief away."
+      ]
+    },
     {
       "version": "0.19.0", "name": "Wish You Were Here", "suspect": "haroon",
       "lines": [
@@ -982,7 +991,7 @@
     if (served) knowsRelease();
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
+      WHATS_NEW.map(({ version, name, lines, flynn, vesper, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         const list = el("ul", { id: "release-" + version, hidden: at > 0 }, lines.map((line) => el("li", {}, line))); // only the newest is open at first
         const toggle = el("button", { type: "button", "aria-expanded": String(!at), "aria-controls": list.id,
@@ -990,7 +999,7 @@
         return el("section", {},
           el("h2", {}, toggle),
           el("p", {}, "Case " + version + ", closed"),
-          served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
+          served && (flynn ? androidBeside("flynn", flynn, excuse) : vesper ? androidBeside("vesper", vesper, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
           list);
       })));
@@ -1014,10 +1023,10 @@
 
   const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone", tired: "tired" }; // the flynn- pictures
 
-  /** Flynn next to a release. Like the suspects, but it has no excuse to make: one tap and it talks, the next and it stops. */
-  function flynnBeside({ pose, says }, excuse) {
-    return el("button", { type: "button", class: "bystander flynn", "aria-label": "Flynn, " + POSES[pose],
-      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture("flynn-" + pose, ""));
+  /** Flynn or Vesper next to a release. Like the suspects, but without an excuse to make: one tap and it talks, the next and it stops. */
+  function androidBeside(who, { pose, says }, excuse) {
+    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with an " + pose,
+      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture(who + "-" + pose, ""));
   }
 
   function step(file, alt, heading, ...text) {

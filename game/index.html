@@ -165,8 +165,8 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .bystander { grid-area: 1 / 2 / span 2; align-self: start; width: 104px; min-height: 0; padding: 0; border: 0; background: none; }
 .bystander .picture { aspect-ratio: 1; }
 section:has(> [hidden]) .bystander { width: 64px; }
-.bystander:not(.flynn) img { width: 300%; max-width: none; transform: translateX(calc(var(--face) * -100% / 3)); }
-.flynn img { object-position: top; } /* the head, from an upright picture */
+.bystander:not(.android) img { width: 300%; max-width: none; transform: translateX(calc(var(--face) * -100% / 3)); }
+.android img { object-position: top; } /* the head, from an upright picture */
 [data-screen=whats-new] section:has(> [hidden]) { margin-bottom: 24px; }
 [data-screen=whats-new] .page ul { margin-top: 8px; padding-left: 24px; list-style: disc; }
 [data-screen=whats-new] .page li { margin-bottom: 6px; }

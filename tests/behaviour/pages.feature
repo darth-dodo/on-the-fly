@@ -24,7 +24,7 @@ Feature: Pages and links
     Then a page, a script, a picture, the API, a redirect, a wrong address and a refused order carry them
 
   Scenario: Browsers never mix two versions
-    Then a page is never kept, a script is checked again each time, and a picture may be kept for a day
+    Then a page is never kept, a script without its version is checked again each time, and a picture may be kept for a day
 
   Scenario: Text is packed for browsers that can unpack it
     Then a page, a script and the API are packed, but a picture is not

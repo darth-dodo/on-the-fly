@@ -20,9 +20,9 @@
 
 ## 4. The tables
 
-- [ ] 4.1 Does nod on our server have `delegate`, and what does a helper get to see?
-- [ ] 4.2 Code opens the page of an answer and looks for its quote. Check: tests
-- [ ] 4.3 After a yes for the cost: 10 tables by nod, half with helpers. Check: how many give four legs, quotes that hold, cost, minutes
+- [ ] 4.1 Does nod on our server have `delegate`, and what does a helper get to see? Its documentation says a helper gets a title and an instruction, six tool steps and 45 seconds. Which version runs on our server is not checked yet
+- [x] 4.2 Code opens the page of an answer and looks for its quote, `writing/tables.py`. Only pages of the English Wikipedia, because nod chooses the address. A full list proves that a place has no trams. Check: tests with invented pages. No real page has been opened yet
+- [ ] 4.3 After a yes for the cost: 4 tables by nod, half with helpers, with a limit of $1.50 (`uv run evals/tables.py --limit 1.50`). Then up to 10 if they look good. Check: how many give four legs, quotes that hold, cost, minutes
 
 ## 5. On real orders
 

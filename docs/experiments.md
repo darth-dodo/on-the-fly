@@ -132,3 +132,10 @@ One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `ev
 - **The clues about money stay alike:** all 4 say that euros from elsewhere are fine at the next stop.
 - **Both unfair legs had passed the first look of the solver** and failed the last one. Their clues need a second step: the colours of a flag, or whether Berlin and Paris have the same time.
 - **Still open:** a person has to judge the fun, and nod's own tables come next.
+
+### Next: can nod fill in the table?
+
+Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks a nod on our own computer for four tables, two of Europe and two of Asia, each once with helpers. nod answers 13 questions for 15 places, each with a quote. Code opens the page and keeps an answer only if the quote is there. If no four fair legs are found, nod is asked once more.
+
+- **The questions are enough.** With the answers of the table made by hand to 12 of these 13 questions, `choose` finds a puzzle in 20 of 20 tries. So a table that fails will fail because of its answers.
+- **The rule, set before the run:** code finds four legs in at least 3 of the 4 tables, and a table costs at most 45 cents. nod's whole draft costs 29 cents today, and a story whose draft fails is lost. Otherwise we look at what was missing before we pay for more.

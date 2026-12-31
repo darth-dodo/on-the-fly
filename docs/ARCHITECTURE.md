@@ -241,7 +241,7 @@ Many things happen at once in one Python process. There is only one, because the
 | `saving` | Changes to `jobs` and the queue file | Two threads could write the file at once |
 | `painting` | `make_art.py`, one case at a time | Two runs could each miss the other's spending |
 | `checking` | The remembered credit answer | Orders could slip past a check that is still running |
-| `news` | The live lines in `told`. It also wakes the viewers | Viewers would miss lines |
+| `telling` | The live lines in `told` | Two lines at once could both count as new |
 | `seats` | At most 50 live viewers, since each keeps a connection open | Viewers could use up the server |
 | `lock` in `sentry.py` | Which errors went to Sentry, and the thread that sends them | The same error could go twice, or two threads could send |
 | File `chat.lock` in nod's data folder | One message to nod at a time (`nods_ear`) | nod's chat would merge two briefs into one |
@@ -522,7 +522,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 
 ### Who hears about it
 
-An error that breaks a page, ends a case or a repair, or comes from a damaged queue file or an order in it goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log, and so do broken pages with `WEB_PART=old`.
+An error that breaks a page, ends a case or a repair, or comes from a damaged queue file or an order in it goes to the log, and to Sentry if that is switched on (`onthefly/shared/sentry.py`, [why like this](adr/0019-errors-without-their-words.md)). Problems the game gets over by itself stay in the log.
 
 - **What is sent:** the type of the error and of what led to it, a code such as `HTTP 503`, the files, functions and lines, the version, the stage and the first 8 characters of the case. Never the error's own words, because they can quote a case or a path with its id. Those are in the log.
 - **Nobody waits for it.** One thread sends, with 10 seconds for each step of the connection. At most 20 errors wait for it, and more are dropped. If Sentry fails or sends us to another address, one line in the log says so.
@@ -617,7 +617,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `WEB_PART` (`fastapi`, or `old` for the server before it, until that is removed), `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
@@ -671,7 +671,7 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 
 | Command | What it measures | Cost |
 |---|---|---|
-| `uv run evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
+| `uv run evals/repairs.py --limit 0.60` | Of 16 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 32 cents, estimated and not measured yet |
 | `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.

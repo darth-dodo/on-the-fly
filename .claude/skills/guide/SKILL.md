@@ -87,7 +87,7 @@ What the files do not tell you at first sight:
 
 GitHub runs all of these, in both browsers, and looks for keys and passwords.
 
-A check is red? Run that part alone: `make lint`, `make test-python`, `make test-deploy`, `make test-behaviour`, `make test-behaviour-old` or `make test-js`. Read the first error, or ask for its text. `gh issue list --search "test"` shows known weak spots, and a busy computer can be one. Fix the cause, never skip the test. `make test-deploy` only practises a deploy in a temporary folder.
+A check is red? Run that part alone: `make lint`, `make test-python`, `make test-deploy`, `make test-behaviour` or `make test-js`. Read the first error, or ask for its text. `gh issue list --search "test"` shows known weak spots, and a busy computer can be one. Fix the cause, never skip the test. `make test-deploy` only practises a deploy in a temporary folder.
 
 ## Closed doors
 

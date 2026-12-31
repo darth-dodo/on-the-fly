@@ -68,7 +68,7 @@ Way back: revert the small repair (5.4) or the solver (5.6), each alone. After 5
 
 ## 6. Finish
 
-- [ ] 6.1 Remove the old web part and the choice between both. Check: scenarios and browser tests pass, and going back one version is tested
+- [x] 6.1 Remove the old web part and the choice between both. Check: scenarios and browser tests pass, and going back one version is tested
 - [x] 6.2 A decision record that replaces 0001, with what lost. Update `docs/ARCHITECTURE.md`, `docs/PRODUCT.md` if needed, and the README. Check: no document still says that the game needs no packages
 - [ ] 6.3 `openspec archive server-foundation`. Check: `openspec validate --all --strict`
 - [ ] 6.4 A release with a name, chosen by the owner

@@ -15,15 +15,13 @@ together() {
 
 make node_modules/.package-lock.json || exit 1 # or two parts would install the tools at the same time
 first="lint test-python test-deploy test-js"
-then="test-behaviour test-behaviour-old"
 part browser # alone, because on a busy computer a test can miss its moment
 # shellcheck disable=SC2086 # a list of words
 together $first
-# shellcheck disable=SC2086
-together $then
+part test-behaviour
 
 failed=0
-for name in browser $first $then; do
+for name in browser $first test-behaviour; do
   code=$(cat "$logs/$name.code" 2> /dev/null || echo none) # no code: the part was stopped
   echo "$name: exit code $code"
   [ "$code" = 0 ] || failed=1

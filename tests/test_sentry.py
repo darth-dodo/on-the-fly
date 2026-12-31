@@ -12,13 +12,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 
 import pytest
+import serving
 from onthefly import desk
 from onthefly.orders import book
 from onthefly.shared import journal, outside, sentry, settings
 from onthefly.web import pages
 from onthefly.web.routes import orders
 from onthefly.writing import checks, pipeline, progress, repairing, talk
-from test_server import asking, fastapi_running
+from test_server import asking
 
 CASE = "0a1b2c3d-1111-4222-8333-444455556666"
 SECRET = "The thief is Ines, says the witness"  # noqa: S105, what an error's own words could quote
@@ -156,7 +157,7 @@ def test_a_case_taken_up_after_a_restart_knows_its_stage(receiver, monkeypatch):
 def test_a_page_that_breaks_is_sent_without_its_visitor(receiver, monkeypatch):
     monkeypatch.setattr(book, "summary", broken)
     visitor = {"X-Visitor-Address": "203.0.113.7", "User-Agent": "Netscape", "Cookie": "a=biscuit"}
-    with fastapi_running() as port:
+    with serving.running() as port:
         assert asking(port)(f"/api/job?case={CASE}", headers=visitor)[0] == 500
     [event] = events(receiver)
     assert event["exception"]["values"][-1]["type"] == "ValueError"
@@ -173,7 +174,7 @@ def test_a_live_view_that_breaks_in_the_middle_is_sent_once(receiver, monkeypatc
 
     monkeypatch.setattr(orders, "news", news)
     book.jobs[CASE] = {**ORDER, "status": "running"}
-    with fastapi_running() as port, pytest.raises(http.client.IncompleteRead):
+    with serving.running() as port, pytest.raises(http.client.IncompleteRead):
         asking(port)(f"/api/live/{CASE}")
     [event] = events(receiver)
     assert event["exception"]["values"][-1]["type"] == "ValueError"
@@ -185,7 +186,7 @@ def test_an_error_page_that_is_missing_is_sent(receiver, monkeypatch):
         raise FileNotFoundError(2, "No such file", "/home/someone/error.html")
 
     monkeypatch.setattr(pages, "error_page", gone)
-    with fastapi_running() as port:
+    with serving.running() as port:
         assert asking(port)("/nowhere", headers={"Accept": "text/html"})[0] == 404
     [event] = events(receiver)
     assert event["exception"]["values"][0]["value"] == "ENOENT"

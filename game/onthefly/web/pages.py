@@ -9,7 +9,6 @@ import re
 from cast import CAST, PEOPLE
 from check_case import load
 
-from onthefly.catalogue import cases
 from onthefly.shared import settings
 
 TYPES = {
@@ -21,7 +20,6 @@ TYPES = {
 }
 
 
-ONE_CASE = re.compile(rf"/api/(case|job|live)/({cases.ID})")
 PAGES = {
     "/": "index.html",
     "/how": "index.html",

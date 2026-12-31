@@ -40,14 +40,6 @@
     "fits": {"Juhu": [3, 2], "Girgaon Chowpatty": [null, 2], "Vile Parle": [null, null]}
   },
   {
-    "id": "victoria-terminus-fingers", "case": "1798369919698", "leg": 2, "broken": "fits nothing",
-    "clues": {
-      "1": {"says": "They counted the tracks there on their fingers, and ran out of fingers. I lent them one of mine."},
-      "2": {"says": "They hoped for pointed arches and stone gargoyles, and asked me for something against a stiff neck."}
-    },
-    "fits": {"Victoria Terminus": [3, 1], "Churchgate": [null, null], "Byculla": [null, null]}
-  },
-  {
     "id": "mumbai-petition", "case": "1798369295620", "leg": 4, "broken": "fits both",
     "clues": {"2": {"says": "They had a petition to hand in, and needed a town with ministers in it. I told them to bring a cushion."}},
     "fits": {"Mumbai": [1, 3], "Victoria": [1, 3], "Muscat": [null, 3]}

@@ -19,9 +19,7 @@ import urllib.robotparser
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
-from http.server import ThreadingHTTPServer
 from itertools import combinations
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,14 +30,14 @@ import limits
 import publish
 import pytest
 import records
-import uvicorn
+import serving
 from cast import CAST
 from onthefly import desk
 from onthefly.catalogue import cases
 from onthefly.fairness import continents, flight_hours, solving
 from onthefly.orders import book, menu
 from onthefly.shared import ai, journal, outside, sentry, settings
-from onthefly.web import app, old_server, pages
+from onthefly.web import app, pages
 from onthefly.writing import (
     briefing,
     checks,
@@ -1313,29 +1311,9 @@ def test_nods_line_moves_on_by_itself_and_survives_a_restart(monkeypatch):
 # ---------- The web ----------
 
 
-@contextmanager
-def old_server_running():
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), old_server.Handler)
-    threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
-    yield httpd.server_port
-    httpd.shutdown()
-    httpd.server_close()
-
-
-@contextmanager
-def fastapi_running():
-    server = uvicorn.Server(app.configured())
-    with socket.create_server(("127.0.0.1", 0)) as web:
-        running = threading.Thread(target=server.run, args=([web],), daemon=True)
-        running.start()
-        yield web.getsockname()[1]
-        server.should_exit = True
-        running.join(5)
-
-
-@pytest.fixture(params=[old_server_running, fastapi_running], ids=["old", "fastapi"])
-def ask(request):
-    with request.param() as port:
+@pytest.fixture
+def ask():
+    with serving.running() as port:
         yield asking(port)
 
 

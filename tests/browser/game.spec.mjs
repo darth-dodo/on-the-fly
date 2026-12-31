@@ -4139,6 +4139,20 @@ test("How it works says that the cases are written with nod, links to it, and ca
   await expect(first.getByRole("img")).toHaveAccessibleName(/android in a black hat and trench coat/);
 });
 
+test("no link has the blue or the purple of the browser", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":1}'));
+  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
+    await page.goto(path);
+    await expect(heading1(page)).toBeVisible();
+    expect(await page.locator("a").count(), path).toBeGreaterThan(0);
+    // The page cannot see the colour of a visited link, but a colour of our own also counts for those.
+    expect(await page.locator("a").evaluateAll((links) => links.filter((a) => getComputedStyle(a).color === "rgb(0, 0, 238)").map((a) => a.textContent)), path).toEqual([]);
+  }
+  await page.goto("/lisbon");
+  await expect(page.locator(".vesper-mode a")).toHaveText("Vesper");
+});
+
 test("Vesper mode opens after a solved case, and Vesper answers how it is played", async ({ page, counted }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/london");

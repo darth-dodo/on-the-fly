@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 from cast import CAST
-from check_case import FITS_NOTHING, NO_ANSWER, TRAITS, Problem, failures
+from check_case import FITS_NOTHING, NO_ANSWER, TRAITS, Problem, failures, legs
 
 from onthefly.fairness import continents, flight_hours, invented, solving
 from onthefly.shared import journal
@@ -30,6 +30,16 @@ def tell_apart(witnesses):
         taken.add(w["role"].lower())
 
 
+def lead_elsewhere(city, following):
+    """nod sometimes marks all three routes as the way to the next stop, but names them properly. Then the names decide.
+    Only the `to` changes, so every rule and the solver still judge the wrong routes."""
+    named = [plain_id(f["name"]) == plain_id(following["name"]) for f in city["flights"]]
+    if named.count(True) == 1:  # otherwise nobody knows which one is right
+        for f, right in zip(city["flights"], named, strict=True):
+            if not right and f["to"] == following["id"]:
+                f["to"] = plain_id(f["name"])
+
+
 def tidy(c):
     """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
     flights = [f for city in c["cities"] for f in city["flights"]]
@@ -39,6 +49,8 @@ def tidy(c):
             city["id"] = plain_id(city["id"])
         for f in flights:
             f["to"] = plain_id(f["to"])
+    for city, following in legs(c):
+        lead_elsewhere(city, following)
     field = {s[t]: t for s in CAST for t in TRAITS}
     for city in c["cities"]:
         tell_apart(city["witnesses"])

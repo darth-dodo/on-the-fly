@@ -1,4 +1,4 @@
-"""Cuts the three faces out of each suspect's sheet, and six poses out of Flynn's, for the pages on the site.
+"""Cuts the three faces out of each suspect's sheet, and six poses and the home screen icon out of Flynn's.
 
 Usage: uv run --with pillow --with numpy python characters/faces.py
 """
@@ -18,6 +18,7 @@ POSES = {
     "think": 347,
     "phone": 993,
 }  # where each begins on Flynn's sheet, from the left
+HOME_ICON = (361, 42, 511, 192)  # the face of the front pose on Flynn's sheet
 
 
 def runs(filled, gap):
@@ -51,6 +52,9 @@ if __name__ == "__main__":
         flynn.crop((left, 846, left + 288, 1296)).save(
             FOLDER.parent / f"game/assets/flynn-{pose}.jpg", quality=82
         )
+    flynn.crop(HOME_ICON).resize((180, 180), Image.Resampling.LANCZOS).save(
+        FOLDER.parent / "game/assets/home-icon.jpg", quality=92
+    )
     for path in sorted(FOLDER.glob("*.jpg")):
         if "flynn" not in path.stem:
             to = FOLDER.parent / "game/assets" / f"faces-{path.stem}.jpg"

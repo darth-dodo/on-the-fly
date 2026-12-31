@@ -33,7 +33,7 @@ const STOPS = ["stop2", "stop3", "stop4", "stop5"];
 const expectWords = (counted, words) => expect.poll(() => counted.map((one) => one.what).sort()).toEqual([...words].sort());
 
 test("a shared link has a title, a text and a picture", async ({ page }) => {
-  for (const path of ["/", "/story"]) {
+  for (const path of ["/", "/story", "/flynn", "/take-home"]) {
     await page.goto(path);
     const meta = (name) => page.locator(`meta[property="${name}"]`).getAttribute("content");
     expect(await meta("og:title")).toBeTruthy();
@@ -51,6 +51,9 @@ test("a shared link has a title, a text and a picture", async ({ page }) => {
 });
 
 const casesAreHere = (page) => expect.poll(() => page.evaluate(() => globalThis.CASES.length)).toBeGreaterThan(2); // two are built in
+
+/** Starts a chase of a case, also when the browser still holds an unfinished one. */
+const freshStart = (page) => page.getByRole("button", { name: /^(Take the case|Start over)$/ });
 
 const travelTo = async (page, name) => {
   await page.locator(".board li button", { hasText: name }).click();
@@ -135,7 +138,7 @@ test("each word is counted once for a chase, however often it is clicked or draw
     await page.locator(".board li button", { hasText: name }).click();
     await page.getByRole("button", { name: "Skip" }).evaluate((button) => { button.click(); button.click(); });
   };
-  const take = page.getByRole("button", { name: "Take the case" });
+  const take = freshStart(page);
   await take.click();
   await travel(cities[1].name);
   await page.locator(".witness button").first().click(); // draws the stop again
@@ -172,7 +175,7 @@ test("a case page is counted once for each time it is loaded, whatever the playe
   await page.goForward(); // to the privacy page
   await expect(page).toHaveURL("/privacy");
   await page.goBack();
-  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(freshStart(page)).toBeVisible();
   await expectWords(counted, ["opened", "started"]);
   await page.reload();
   await expectWords(counted, ["opened", "started", "opened"]);
@@ -341,6 +344,7 @@ test("the privacy page names everything the browser keeps", () => {
   const words = { // key: what the page calls it
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
+    chase: "your last unfinished chase",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
   };
@@ -488,6 +492,41 @@ async function arrest(page, title, rightOne = true) {
   await page.getByRole("button", { name: "Arrest " + name }).click();
   return suspects.find((one) => one.id === thief).name;
 }
+
+test("after a win, the next case has the arrested suspect in it again, and the ending says so without a hint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
+  // The next one on the shelf goes without the thief of this case. A later one has them, as a suspect who did not do it.
+  const { caught, left, back } = await page.evaluate(() => {
+    const { CASES, Game } = globalThis;
+    const [now, neighbour, familiar] = Game.shelve(CASES).flatMap((shelf) => shelf.cases);
+    const thief = now.suspects.find((one) => one.id === now.thief);
+    const others = now.suspects.filter((one) => one !== thief);
+    CASES.splice(0, CASES.length, now, neighbour, familiar);
+    neighbour.suspects = others;
+    familiar.suspects = [...others.slice(1), thief];
+    familiar.thief = others[1].id;
+    return { caught: thief.name.split(" ")[0], left: neighbour.title, back: familiar.title };
+  });
+  const line = page.getByText("is a suspect in the next case too.");
+  const heading = page.getByRole("heading", { level: 1 });
+  await arrest(page, TITLE, false);
+  await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
+  await expect(line).toHaveCount(0); // it could tell who did it, or point at the wrong one again
+  await page.getByRole("button", { name: "Play again" }).click();
+  await arrest(page, TITLE);
+  await expect(line).toHaveText(caught + " is a suspect in the next case too.");
+  await page.getByRole("button", { name: "Next case" }).click();
+  await expect(heading).toHaveText(back);
+  await arrest(page, back);
+  await expect(line).toBeVisible(); // the thief of this one is on the shelf's next case
+  await page.getByRole("button", { name: "Next case" }).click();
+  await expect(heading).toHaveText(left);
+  await arrest(page, left);
+  await expect(page.getByRole("button", { name: "All mysteries" })).toBeVisible();
+  await expect(line).toHaveCount(0); // nothing is left to play
+});
 
 test("the ending leads to the next case, and leaves out private and solved ones", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // no flights to skip
@@ -1060,6 +1099,71 @@ for (const [what, broken] of [["blocked", null], ["damaged", "not json"], ["odd"
   });
 }
 
+const goOn = (page) => page.getByRole("button", { name: "Continue your chase" });
+const chaseKept = (page) => page.evaluate(() => globalThis.localStorage.getItem("chase"));
+
+test("a chase goes on after a reload, with its clock, clues and warrant", async ({ page, counted }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(goOn(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  const { cities, suspects } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  await page.locator(".board li button", { hasText: cities[1].name }).click();
+  await page.locator(".witness button").first().click();
+  await expect(page.locator(".asked blockquote")).toHaveText(cities[1].witnesses[0].says);
+  await page.getByRole("button", { name: "Suspect files" }).click();
+  await page.getByRole("radio", { name: suspects[1].name }).check();
+  const clock = await page.locator(".clock .now").textContent();
+
+  await page.reload(); // with the suspect files open: the name counts from the moment it is picked
+  await expect(page.locator(".kept")).toContainText(`You are at stop 2 of 5, ${cities[1].name}. It is ${clock}.`);
+  await expect(page.locator(".deadline")).not.toContainText("It is");
+  await goOn(page).click();
+  await expect(page.locator(".clock .now")).toHaveText(clock);
+  await expect(page.locator("h1")).toContainText(cities[1].name);
+  await expect(page.locator(".asked blockquote")).toHaveText(cities[1].witnesses[0].says);
+  await expect(page.locator(".warrant b")).toHaveText(suspects[1].name);
+  await page.locator(".board li button", { hasText: cities[2].name }).click();
+  await expectWords(counted, ["opened", "opened", "started", "stop2", "stop3"]); // one chase
+
+  // Giving up ends it for good.
+  await page.getByRole("button", { name: "Give up the chase" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Give up the chase" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
+  expect(await chaseKept(page)).toBeNull();
+  await page.getByRole("button", { name: "Play again" }).press("Enter"); // a click so soon counts as a double tap
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+});
+
+test("a kept chase can be started over, and a new one elsewhere takes its place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.locator(".witness button").first().click();
+  await page.reload();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.locator(".asked")).toHaveCount(0);
+
+  await page.goto("/lisbon"); // looking at another case changes nothing
+  await expect(goOn(page)).toHaveCount(0);
+  await page.goto("/london");
+  await expect(goOn(page)).toBeVisible();
+  await page.goto("/lisbon");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.goto("/london");
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(goOn(page)).toHaveCount(0);
+});
+
+for (const odd of ["not json", "null", "[]", '{"case":"london","state":{}}']) {
+  test(`a case starts afresh when the kept chase is ${odd}`, async ({ page }) => {
+    await page.addInitScript((text) => globalThis.localStorage.setItem("chase", text), odd);
+    await page.goto("/london");
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await expect(page.locator(".trail-strip")).toContainText("Stop 1 of 5");
+  });
+}
+
 test("a result can be shared without naming the thief", async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
@@ -1094,13 +1198,13 @@ test("at a stop, the time bar and the first witness fit, and the next picture is
   for (const [width, height] of [[390, 844], [600, 900], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/?case=" + HARMONIUM);
-    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    await expect(freshStart(page)).toBeVisible();
     const next = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id).cities[1].id, HARMONIUM);
     if (width === 390) {
       const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.jpg`));
-      await page.getByRole("button", { name: "Take the case" }).click();
+      await freshStart(page).click();
       await fetched;
-    } else await page.getByRole("button", { name: "Take the case" }).click();
+    } else await freshStart(page).click();
     await expect(page.locator(".witness").first()).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
     // Each label is on one line, and either fits its part or is cut off completely.
@@ -1126,7 +1230,7 @@ test("every route shows its guidebook, on a phone, on a laptop and offline, and 
       await page.getByRole("link", { name: TITLE }).click();
     }
     const routes = await page.evaluate((title) => globalThis.Game.board(globalThis.CASES.find((one) => one.title === title), { city: 0 }), TITLE);
-    await page.getByRole("button", { name: "Take the case" }).click();
+    await freshStart(page).click();
     await expect(page.locator(".board li button b")).toHaveText(routes.map(({ name }) => name));
     for (const { name, facts } of routes) {
       await expect(page.getByRole("list", { name: "About " + name }).getByRole("listitem")).toHaveText(facts);
@@ -1135,14 +1239,14 @@ test("every route shows its guidebook, on a phone, on a laptop and offline, and 
   }
 
   await page.goto("/london");
-  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(freshStart(page)).toBeVisible();
   const [, right] = await page.evaluate((title) => {
     const { cities } = globalThis.CASES.find((one) => one.title === title);
     for (const flight of cities.flatMap((city) => city.flights)) delete flight.facts;
     cities[0].flights[0].hint = "Known for its bridges";
     return cities.map((city) => city.name);
   }, TITLE);
-  await page.getByRole("button", { name: "Take the case" }).click();
+  await freshStart(page).click();
   await expect(page.locator(".board")).toContainText("Known for its bridges");
   await expect(page.locator(".board .guide")).toHaveCount(0);
   await page.locator(".board li button", { hasText: right }).click();
@@ -2031,6 +2135,53 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await expect(shelfOf(page, "One day in Berlin")).toHaveCount(3); // back in their places
 });
 
+test("a shelf has a page of its own, with only its mysteries and a way to all of them", async ({ page }) => {
+  await page.goto("/mysteries");
+  await page.getByRole("link", { name: "One day in Berlin", exact: true }).click();
+  await expect(page).toHaveURL("/one-day-in-berlin");
+  const berlin = async () => {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("One day in Berlin");
+    await expect(page).toHaveTitle("One day in Berlin | On the Fly");
+    await expect(page.locator(".tiles h2")).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
+  };
+  await berlin();
+  await page.reload(); // as somebody who got the link
+  await berlin();
+  await page.getByRole("link", { name: /^See all \d+ mysteries$/ }).click();
+  await expect(page).toHaveURL("/mysteries");
+  await page.goBack();
+  await berlin();
+});
+
+test("a shelf can be shared from the list and from its page, with its link and what the site is", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
+  for (const from of ["/mysteries", "/one-day-in-mumbai"]) {
+    await page.goto(from);
+    await page.getByRole("button", { name: "Share One day in Mumbai" }).click();
+    const { text, url } = await page.evaluate(() => globalThis.sent);
+    expect(new URL(url).pathname).toBe("/one-day-in-mumbai");
+    expect(text).toContain('"One day in Mumbai": 7 mysteries');
+    expect(text).toContain("written by an AI agent");
+  }
+});
+
+test("without a share menu the link of a shelf is copied, and the button says so", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis.navigator, "share", { value: undefined });
+    Object.defineProperty(globalThis.navigator, "clipboard", { value: { writeText: async (text) => { globalThis.copied = text; } } });
+  });
+  await page.goto("/start-here");
+  await page.getByRole("button", { name: "Share Start here" }).click();
+  await expect(page.getByRole("button", { name: "Link copied Start here" })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.copied)).toMatch(/\/start-here$/);
+});
+
+test("the page of a shelf without its mysteries shows all that are there", async ({ page }) => {
+  await page.route("**/api/cases", (route) => route.fulfill({ json: [] }));
+  await page.goto("/one-day-in-berlin");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
+});
+
 test("a mystery says that somebody lies exactly when a witness does", async ({ page }) => {
   await page.goto("/mysteries");
   await expect(page.locator(".shelf")).not.toHaveCount(0);
@@ -2048,6 +2199,7 @@ test("a new public mystery waits on the last shelf", async ({ page }) => {
   });
   await page.goto("/mysteries");
   await expect(page.locator(".shelf h2").last()).toHaveText("Fresh from nod");
+  await expect(page.getByRole("button", { name: "Share Fresh from nod" })).toHaveCount(0); // what stands on it changes
   await expect(shelfOf(page, "Fresh from nod")).toHaveText(["newer", "older"]);
 });
 
@@ -2342,7 +2494,7 @@ for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [
     await expect(note).toHaveCount(0);
 
     await page.reload();
-    await page.getByRole("button", { name: "Take the case" }).click();
+    await freshStart(page).click();
     await expect(page.locator(".witness button")).toHaveCount(3);
     await expect(note).toHaveCount(0);
   });
@@ -2882,7 +3034,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
         return { flights: found.cities[0].flights, next: found.cities[1].id };
       }, [id, startHour]);
       await page.goto("/#" + id); // the same page, so the change above stays
-      await page.getByRole("button", { name: "Take the case" }).click();
+      await freshStart(page).click();
       await page.locator(".board li button", { hasText: flights.find((one) => (one.to === next) === right).name }).click();
       await expect.poll(() => shown.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
       if (process.env.SHOTS && info.project.name === "chromium") {

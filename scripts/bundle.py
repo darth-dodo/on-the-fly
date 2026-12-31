@@ -4,7 +4,7 @@ sys.path.insert(0,'game')
 from cast import CAST
 P=pathlib.Path('game'); h=(P/'index.html').read_text(); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
 made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('draft-') for c in [json.loads(f.read_text())] if c.get('order',{}).get('who')!='link']
-imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith(('card-','share','faces-'))} # the offline file leaves the faces out
+imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith(('card-','share','faces-','home-icon'))} # the offline file leaves the faces out
 old='src: "assets/" + file + ".jpg"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file.replace("card-", "city-")]') # one size is enough offline
 g=g.replace('"assets/take-home-"','""') # the offline file has no music to take home
@@ -16,6 +16,7 @@ h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(
 assert h.count('id="people">[]<')==1; h=h.replace('id="people">[]<','id="people">'+json.dumps(CAST)+'<')
 for page,link in (('./','#home'),('mysteries','#mysteries'),('how','#how'),('privacy','#privacy'),('whats-new','#whats-new')): assert h.count(f'href="{page}"')==1,page; h=h.replace(f'href="{page}"',f'href="{link}"') # no server
 h=re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n','',h) # a file on disk has no link preview
+h=re.sub(r'<link rel="apple-touch-icon"[^>]*>\n','',h) # and no place on a home screen
 h=re.sub(r'url\("/(assets/font-[a-z-]+\.woff2)"\)',lambda m:'url("data:font/woff2;base64,'+base64.b64encode((P/m[1]).read_bytes()).decode()+'")',h)
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'
 pathlib.Path('on-the-fly.html').write_text(h)

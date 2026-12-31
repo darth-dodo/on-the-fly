@@ -1,6 +1,6 @@
 # Our code builds the route of an ordered case, and nod writes the story around it
 
-nod used to choose the five stops, the wrong routes and the clues at once, and a clue that missed its stop sank most of the stories that were thrown away: 9 of 20 orders became a story in the day before 31 December 2026, 18:00 in Berlin. Now code takes the route and the fact behind each clue from a table of places, a model words one clue at a time, and nod researches the stops and writes the story. In the test before the switch, 20 of 20 orders became a story, for about 13 cents each ([the test](../experiments.md#do-whole-stories-survive-when-code-builds-the-route)).
+nod used to choose the five stops, the wrong routes and the clues at once, and a clue that missed its stop sank most of the stories that were thrown away: 9 of 20 orders became a story in the day before 31 December 2026, 18:00 in Berlin. Now code takes the route and the fact behind each clue from a table of places, a model words one clue at a time, and nod researches the stops and writes the story. In the tests before the switch, 25 of 25 orders became a story, for about 13 cents each ([the test](../experiments.md#do-whole-stories-survive-when-code-builds-the-route)).
 
 This goes one step further than [ADR 0004](0004-code-plans-the-thief.md), where code already chose the thief and the clues about people.
 

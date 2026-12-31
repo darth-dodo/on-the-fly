@@ -163,4 +163,4 @@ Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks 
 | The same jokes, above all paying with exact change | 10 of 18 | The brief shows the lines of the last four stories and forbids exact change |
 | A clue that needs knowledge from outside, such as the height of the Eiffel Tower | 3 or 4 | Nothing yet |
 
-Afterwards code chose 1,152 more routes with the smaller table. None broke a rule. **Not measured:** whether the corrections change how many stories pass.
+Afterwards code chose 1,152 more routes with the smaller table. None broke a rule. **Five more orders on the corrected version** (`d717322`) all became a story, for $0.62, in 1.6 to 2.9 minutes each. None had a wrong population, a "he" or "she" for the thief, a doubled job, a borrowed title or exact change. One clue again needed knowledge from outside (the birthstone of July), and two stories that were written at the same moment shared a joke. Five are too few to say that these mistakes are gone, so the first live orders are read too.

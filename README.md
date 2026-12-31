@@ -133,6 +133,6 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 
 ## Credits
 
-Inspired by the mysteries of Dan Brown and Agatha Christie, by *Where in the World Is Carmen Sandiego?* and by the board game *Scotland Yard*. On the Fly is an independent project, not connected to any of them. Its characters, cases and pictures were made for this game.
+Inspired by the mysteries of Dan Brown and Agatha Christie, by the city by city *Noir* books of Akashic Books, by *Where in the World Is Carmen Sandiego?* and by the board game *Scotland Yard*. On the Fly is an independent project, not connected to any of them. Its characters, cases and pictures were made for this game.
 
 Cases are researched and written by [nod](https://github.com/n8n-io/nod), made by [n8n](https://n8n.io). The game runs on [Fly.io Sprites](https://fly.io/sprites).

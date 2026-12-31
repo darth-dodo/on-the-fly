@@ -502,7 +502,7 @@
             el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))),
       el("section", { class: "page credit" },
         el("h2", {}, "What inspired us"),
-        el("p", {}, "Our game owes its idea to the mysteries of Dan Brown and Agatha Christie, to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and to the board game ", el("cite", {}, "Scotland Yard"),
+        el("p", {}, "Our game owes its idea to the mysteries of Dan Brown and Agatha Christie, to the city by city ", el("cite", {}, "Noir"), " books of Akashic Books, to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and to the board game ", el("cite", {}, "Scotland Yard"),
           ". It is an independent project, not connected to any of them. The characters, cases and pictures were made for this game."))));
   }
 

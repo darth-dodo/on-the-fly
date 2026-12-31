@@ -805,7 +805,8 @@
       "lines": [
         "Solve a case, and you can play against Vesper, the buyer. Charming, and always a step ahead. Still in beta.",
         "Vesper warns a witness, hurries the meeting or cuts your line to Flynn. It depends on how you play. Nothing personal.",
-        "A daily mystery: one case a day, the same for everyone. Share how it went without giving the thief away."
+        "A daily mystery: one case a day, the same for everyone. Share how it went without giving the thief away.",
+        "Vesper brought two tracks of music, and the soundtrack now has covers and is sorted by mood. Vesper insisted."
       ]
     },
     {

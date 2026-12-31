@@ -18,12 +18,15 @@ The buyer has a name, a face and plans of their own. And there is one mystery a 
 - Vesper has a face: an android with a cream streak in the hair, in seven poses, and Flynn can frown too (#417)
 - Vesper has a page, like Flynn, and answers questions there, more or less (#417)
 - A daily mystery, the same for everyone, with a result to share that gives nothing away (#418)
+- Two soundtracks for Vesper, "Vesper dreams" and "Nothing personal", to play in a chase and to download (#424)
 
 ### Changed
 - Haroon Attarwala stands beside Wish You Were Here on the What's new page (#422)
+- "Take it home" is now called "The soundtrack". It shows the covers and sorts the tracks by mood, in groups that fold (#424)
 
 ### Fixed
 - When nod marks a wrong route of an ordered mystery as the way to the next stop, our code puts that right (#422)
+- Links have the colour of the text around them, so the link to Vesper on the briefing can be read (#424)
 
 ### Internal
 - Vesper mode is offered on today's daily mystery only after the first finished chase, which is the one that counts (#422)

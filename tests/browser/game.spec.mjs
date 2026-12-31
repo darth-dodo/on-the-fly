@@ -4115,6 +4115,8 @@ test("Vesper mode opens after a solved case, and Vesper answers how it is played
 
   await go(1); // nobody asked, so the meeting comes earlier
   await expect(note).toContainText("The meeting is 2 hours earlier.");
+  await expect(note.locator("img")).toHaveAttribute("src", /vesper-watch/);
+  await expect.poll(() => note.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator("#live")).toContainText("A note from Vesper: You travel light.");
   await expect(page.locator(".clock .left")).toContainText("to Vesper");
   for (let n = 0; n < 3; n++) await page.locator(".witness button").first().click();
@@ -4134,6 +4136,10 @@ test("Vesper mode opens after a solved case, and Vesper answers how it is played
   await page.getByRole("radio", { name: suspects.find((one) => one.id === thief).name }).check();
   await page.getByRole("button", { name: "Done" }).click();
   await page.locator("#arrest").click();
-  await expect(page.getByText(/^Vesper made \d moves?, and you beat \d\.$/)).toBeVisible();
+  await expect(note).toHaveText(/^Vesper made \d moves?, and you beat \d\. “.+”$/);
+  for (const width of [320, 390, 1280]) { // the portrait of the arrested may not squeeze it
+    await page.setViewportSize({ width, height: 800 });
+    expect((await note.boundingBox()).width).toBeGreaterThan(250);
+  }
   await expect.poll(() => counted.map((one) => one.what)).toContain("vesper");
 });

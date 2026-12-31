@@ -1605,8 +1605,9 @@
               el("button", { class: "primary", onclick: begin }, "Take the case")))),
         // For players who have solved a case, so a first chase has one way to begin. Not before the daily mystery has counted: it is the same for everyone.
         Object.keys(best).length > 0 && !isOpen && el("section", { class: "vesper-mode" },
+          picture("vesper", "Vesper, an android with a navy bob, a cream streak in the hair and a raised eyebrow, holds up an envelope"),
           el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
-          el("p", {}, "The buyer has a name, Vesper, and does not want to be caught. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
+          el("p", {}, "The buyer has a name: Vesper, an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
           el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold."),
           el("button", { onclick: beginVesper }, kept ? "Start over against Vesper" : "Play against Vesper")),
         el("section", {},
@@ -1671,11 +1672,11 @@
   function vesperNews() {
     if (!state.vesper || state.city === 0) return null;
     const move = vesperHere(state);
-    if (isLate(C, state) && !move) return { effect: "Vesper did not wait for you. You can still catch the thief." };
+    if (isLate(C, state) && !move) return { pose: "wave", effect: "Vesper did not wait for you. You can still catch the thief." };
     const won = state.vesper.find((one) => one.city === state.city - 1)?.beaten && "The right route at the first try: you win back " + hoursText(WON_BACK) + ".";
-    if (!move) return { won, effect: "The thief is here, and Vesper is on the way. There are no more moves." };
+    if (!move) return { won, pose: "envelope", effect: "The thief is here, and Vesper is on the way. There are no more moves." };
     const now = clockText(C, meeting(C, state));
-    return { won, says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
+    return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
       hush: () => "Vesper warned a witness, the " + inText(C.cities[state.city].witnesses[move.witness].role) + ". That question takes " + hoursText(GRIP) + " longer.",
       rush: () => "The meeting is " + hoursText(GRIP) + " earlier. It is now on " + now + ".",
       cut: () => "You cannot phone the bureau at this stop.",
@@ -1684,8 +1685,10 @@
   function vesperNote() {
     const move = vesperNews();
     return move && el("section", { class: "vesper", "aria-label": "Vesper" },
-      move.says && [el("h2", {}, "A note from Vesper"), el("blockquote", {}, move.says)],
-      el("p", {}, move.won && move.won + " ", el("b", {}, move.effect)));
+      picture("vesper-" + move.pose, ""),
+      el("div", {},
+        move.says && [el("h2", {}, "A note from Vesper"), el("blockquote", {}, move.says)],
+        el("p", {}, move.won && move.won + " ", el("b", {}, move.effect))));
   }
 
   function trailList() {
@@ -2334,7 +2337,7 @@
             solved && el("p", {}, el("b", {}, late ? buyer + " got away. " : "You got both. "), late
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
               : buyer + " walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
-            solved && state.vesper?.length > 0 && el("p", {}, "Vesper made " + state.vesper.length + (state.vesper.length === 1 ? " move" : " moves") + ", and you beat " + (beaten || "none") + "."),
+            solved && state.vesper?.length > 0 && el("div", { class: "vesper" }, picture("vesper-" + (late ? "wave" : "laugh"), ""), el("p", {}, "Vesper made " + state.vesper.length + (state.vesper.length === 1 ? " move" : " moves") + ", and you beat " + (beaten || "none") + ". " + (late ? "\u201cNext time, do hurry.\u201d" : "\u201cOh, well played, detective.\u201d"))),
             solved && !state.vesper && !late && el("p", {}, "Too easy? \u201cPlay again\u201d also lets you play against Vesper, a new mode in beta."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
             counts && el("p", { class: "result" }, el("b", {}, "Daily mystery, " + dayText(daily.day)), marksRow(daily.marks), dailyWords({ ...daily, rank: 0 })), // the rank stands right above

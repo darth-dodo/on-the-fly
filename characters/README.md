@@ -1,6 +1,6 @@
 # Characters
 
-Flynn and the 22 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts six poses of Flynn, `game/assets/flynn-<pose>.jpg`, for its page, its notes in a first chase and the phone, and the icon for the home screen, `game/assets/home-icon.jpg`:
+Flynn, Vesper and the 22 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts six poses of Flynn, `game/assets/flynn-<pose>.jpg`, for its page, its notes in a first chase and the phone, the icon for the home screen, `game/assets/home-icon.jpg`, and six poses of Vesper, `game/assets/vesper-<pose>.jpg`:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
@@ -35,6 +35,17 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.
 - **Poses:** typing, thinking, reading, on the phone, tired, waving.
 - **The drawing:** made with Muse, like the suspects. The mouth of the thinking and the reading pose was added by hand, because the model left it out. A new sheet has 1952 x 1296 pixels. After a change, set where each pose begins in `faces.py` and cut the poses.
+
+## Vesper
+
+<img src="vesper.jpg" width="640" alt="Vesper from the front, the side and the back, and in six poses">
+
+- **Who:** the buyer in Vesper mode, and Flynn's rival. An android of our own, too. Glamorous, amused and always a step ahead, but never cruel, and no vampire. Write "Vesper" instead of a pronoun.
+- **Looks:** a smooth cream face, dark navy eyes, one eyebrow raised and half a smile, brick red lips and nails. A navy bob with one cream streak on Vesper's own left.
+- **Always wears:** a navy coat with a tall collar, mustard lining and a belt, a mustard star with four points, navy trousers and brick red shoes. No hat, and never what a suspect is known by. A red hat with a red coat would look like somebody else's character.
+- **Almost human:** a fine seam in front of one ear and a line around the neck, as with Flynn.
+- **Poses:** with an envelope, a finger on the lips (a warned witness), with a pocket watch (an earlier meeting), with a cut telephone cord (no call), laughing (caught), waving goodbye (got away).
+- **The drawing:** made with Muse from the first portrait, `game/assets/vesper.jpg`. The sheet is put together from two drawings: the cord and the goodbye come from the first. The poses are cut by `faces.py`.
 
 ## The suspects
 

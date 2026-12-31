@@ -669,6 +669,51 @@ def test_witnesses_differ_and_are_not_tied_to_a_day(case, roles, shown):
         assert [w["role"] for w in witnesses] == shown
 
 
+def all_lead_to_the_next_stop(case):
+    """7 of 21 orders on 31 December 2026 were lost like this: the names were right, but no `to` was."""
+    bad = copy.deepcopy(case)
+    for city, following in check_case.legs(bad):
+        for f in city["flights"]:
+            f["to"] = following["id"]
+    return bad
+
+
+def test_a_wrong_route_marked_as_the_way_to_the_next_stop_is_put_right(case, monkeypatch):
+    bad = all_lead_to_the_next_stop(case)
+    assert len(write(monkeypatch, [bad])) == 1  # nod is not asked to repair it
+    assert book.jobs[99]["status"] == "done"
+    for city, following in check_case.legs(bad):
+        [right] = [f for f in city["flights"] if f["to"] == following["id"]]
+        assert right["name"] == following["name"]
+
+
+def test_a_wrong_route_that_fits_both_clues_is_refused_after_its_mark_is_put_right(
+    case, monkeypatch
+):
+    def all_fit(c):
+        said = answers(c)
+        for leg, (city, _) in zip(said, check_case.legs(c), strict=True):
+            leg["fits"] = {f["name"]: f["facts"][:2] for f in city["flights"]}
+        return said
+
+    monkeypatch.setattr(solving, "solve", all_fit)
+    problems = checks.problems_with(all_lead_to_the_next_stop(case), {})
+    assert len(problems) == 8  # both wrong routes of each leg
+    assert all("fits both place clues" in p for p in problems)
+    assert not checks.forgivable(problems)
+
+
+@pytest.mark.parametrize("how_many", [0, 2])
+def test_a_mark_stays_when_the_names_do_not_show_the_right_route(case, how_many):
+    bad = all_lead_to_the_next_stop(case)
+    city, following = check_case.legs(bad)[0]
+    for n, f in enumerate(city["flights"]):
+        f["name"] = following["name"] if n < how_many else f"Elsewhere {'abc'[n]}"
+    checks.tidy(bad)
+    assert {f["to"] for f in city["flights"]} == {following["id"]}
+    assert any("have the same `to`" in p for p in check_case.failures(bad))
+
+
 def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatch):
     bad = by_a_gardener(case)
     [clash] = check_case.failures(bad)

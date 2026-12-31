@@ -22,6 +22,9 @@ The buyer has a name, a face and plans of their own. And there is one mystery a 
 ### Changed
 - Haroon Attarwala stands beside Wish You Were Here on the What's new page (#422)
 
+### Fixed
+- When nod marks a wrong route of an ordered mystery as the way to the next stop, our code puts that right (#422)
+
 ### Internal
 - Vesper mode is offered on today's daily mystery only after the first finished chase, which is the one that counts (#422)
 - Our own code can build the route and its clues from a table of checked places, to have fewer ordered mysteries thrown away. It is switched off until its test is done (#421)

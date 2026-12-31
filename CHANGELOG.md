@@ -18,6 +18,7 @@ An audit of what made the game slow to open, and the fixes for it.
 - The home page opens at once, even when the server is asleep, after the first visitor in each part of the world (#390)
 - A link to a case shows its first picture sooner (#390)
 - Music and fonts come from a place near the player, since the Cloudflare Worker of 0.17.0 is deployed (#383)
+- On What's new only the newest release is open, and a tap on a name opens an older one (#412)
 - The preview of onthefly.cc in a chat says "Free to play", and no longer mentions the browser (#406)
 
 ### Fixed

@@ -293,12 +293,33 @@ test("the page with what is new opens from every footer, and lists the newest re
   expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/whats-new">');
 });
 
+test("only the newest release is open, and a tap on a name opens or closes it", async ({ page }) => {
+  for (const address of ["/whats-new", new URL("../../on-the-fly.html#whats-new", import.meta.url).href]) {
+    await page.goto(address);
+    const releases = page.locator("main section");
+    await expect(releases.first().getByRole("heading").getByRole("button")).toHaveAttribute("aria-expanded", "true");
+    await expect(releases.locator("ul").filter({ visible: true })).toHaveCount(1);
+    await expect(releases.first().getByRole("list")).toBeVisible();
+    const oldest = releases.last();
+    const name = oldest.getByRole("button", { name: "The First Case", expanded: false });
+    await expect(oldest.getByText("Case 0.1.0, closed")).toBeVisible();
+    await name.click();
+    await expect(oldest.getByRole("list")).toBeVisible();
+    await expect(releases.first().getByRole("list")).toBeVisible(); // opening one does not close another
+    await oldest.getByRole("button", { name: "The First Case", expanded: true }).press("Enter");
+    await expect(oldest.getByRole("list")).toBeHidden();
+    const line = await oldest.getByText("Case 0.1.0, closed").boundingBox();
+    await page.mouse.click(line.x + 20, line.y + line.height / 2); // the line below the name works too
+    await expect(oldest.getByRole("list")).toBeVisible();
+  }
+});
+
 test("a suspect stands beside each release, and does not like to be tapped", async ({ page }) => {
   await page.goto("/whats-new");
   const releases = page.locator("main section");
   await expect(page.locator(".bystander")).toHaveCount(await releases.count());
   const first = releases.last(); // the oldest release keeps the first suspect
-  const suspect = first.getByRole("button");
+  const suspect = first.locator(".bystander");
   const excuse = first.getByRole("status");
   await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
   await expect(excuse).toBeEmpty();
@@ -316,7 +337,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(excuse).toBeEmpty();
 
   const necklace = releases.filter({ has: page.getByRole("heading", { name: "The Queen's Necklace" }) }); // here the suspect was chosen
-  await expect(necklace.getByRole("button")).toHaveAccessibleName("Revathi Natarajan, smiling");
+  await expect(necklace.locator(".bystander")).toHaveAccessibleName("Revathi Natarajan, smiling");
 
   const taxi = releases.filter({ has: page.getByRole("heading", { name: "Follow That Taxi!" }) }); // half of its name is Hindi
   await expect(taxi.locator("h2 [lang=hi]")).toHaveText("\u0909\u0938 \u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u093e \u092a\u0940\u091b\u093e \u0915\u0930\u094b!");

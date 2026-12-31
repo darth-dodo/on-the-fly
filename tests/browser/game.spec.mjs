@@ -4147,7 +4147,7 @@ test("no link has the blue or the purple of the browser", async ({ page }) => {
     await expect(heading1(page)).toBeVisible();
     expect(await page.locator("a").count(), path).toBeGreaterThan(0);
     // The page cannot see the colour of a visited link, but a colour of our own also counts for those.
-    expect(await page.locator("a").evaluateAll((links) => links.filter((a) => getComputedStyle(a).color === "rgb(0, 0, 238)").map((a) => a.textContent)), path).toEqual([]);
+    expect(await page.locator("a").evaluateAll((links) => links.filter((a) => globalThis.getComputedStyle(a).color === "rgb(0, 0, 238)").map((a) => a.textContent)), path).toEqual([]);
   }
   await page.goto("/lisbon");
   await expect(page.locator(".vesper-mode a")).toHaveText("Vesper");

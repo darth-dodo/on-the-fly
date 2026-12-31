@@ -430,7 +430,7 @@ test("the daily mystery is the same for everyone, and its first finished chase g
 });
 
 test("Vesper mode waits until the daily mystery has counted", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("best", JSON.stringify({ lisbon: 1 })));
+  await page.addInitScript(() => localStorage.setItem("ranks", '{"lisbon":1}'));
   const vesper = page.getByRole("button", { name: "Play against Vesper" });
   await onDay(page, "2027-01-02");
   await page.goto("/lisbon");

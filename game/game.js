@@ -1780,10 +1780,11 @@
     return el("li", {}, button);
   }
 
-  /** The postcards of an ending: one for each stop reached, the last one first. The page shows one until asked. */
+  /** The postcards of an ending: the last stop reached, Flynn's, then the other stops. The page shows two until asked. */
   function postcardRow() {
+    const [last, ...before] = reached(C, state).map(cityPostcard).reverse();
     const list = el("ul", { class: "postcards" },
-      reached(C, state).map(cityPostcard).reverse().map((postcard) => {
+      [last, quipPostcard(C), ...before].map((postcard) => {
         const item = postcardItem(C, postcard, () => {
           item.remove();
           if (!row.querySelector("li")) row.remove();
@@ -1810,7 +1811,7 @@
     setTimeout(() => URL.revokeObjectURL(href), 60_000); // Safari reads it after the click
   }
 
-  /** After a loss: what did not fit, where the time went and how the solved legs worked. Nothing the player has not earned. */
+  /** After a loss: what did not fit, or where the time went. Nothing the player has not earned. */
   function guide() {
     if (state.status === "won") return null;
     const parts = [];
@@ -1818,12 +1819,13 @@
       const { name } = suspect(state.warrant);
       const clues = against(C, state);
       const saw = C.cities.flatMap((city) => city.witnesses).filter((w) => w.kind === "person").length;
+      const misfits = (some) => el("ul", { class: "misfits" }, some.map((w) => el("li", {},
+        el("small", {}, w.role + ", " + w.city),
+        el("blockquote", {}, w.says),
+        el("p", {}, name.split(" ")[0] + "'s file says ", el("b", {}, w.file), "."))));
       parts.push(...clues.length
-        ? [el("p", {}, "What you heard does not fit " + name + ":"),
-          el("ul", { class: "misfits" }, clues.map((w) => el("li", {},
-            el("small", {}, w.role + ", " + w.city),
-            el("blockquote", {}, w.says),
-            el("p", {}, name.split(" ")[0] + "'s file says ", el("b", {}, w.file), "."))))]
+        ? [el("p", {}, "What you heard does not fit " + name + ":"), misfits(clues.slice(0, 1)), // one is enough to rule someone out
+          clues.length > 1 && el("details", {}, el("summary", {}, clues.length === 2 ? "One more clue that does not fit" : clues.length - 1 + " more clues that do not fit"), misfits(clues.slice(1)))]
         : [el("p", {}, (heard(C, state).some((w) => w.lie) ? "Apart from the lie, nothing" : "Nothing") + " you heard rules out " + name + ". You asked " + heard(C, state).length + " of the " + saw +
           " witnesses who saw the thief. The others can tell you more.")]);
     }
@@ -1837,17 +1839,19 @@
           ? "The right route fits both clues about the place. Hold each route's facts against both before you leave."
           : "You need not ask everyone. Once you know where to go, or who it was, skip the rest."));
     }
-    const legs = solvedLegs(C, state);
-    if (legs.length) {
-      parts.push(el("details", {}, el("summary", {}, "How the clues worked"),
-        legs.map((leg) => [
-          el("h3", {}, leg.from + " to " + leg.to),
-          leg.clues.map((w) => el("blockquote", {}, w.says)),
-          el("ul", { class: "reasons" }, leg.wrong.map((f) => el("li", {}, el("b", {}, f.name + ". "), f.wrongLine))),
-        ]),
-        legs.length < C.cities.length - 1 && el("p", {}, "The rest of the route stays a secret, so that you can play again.")));
-    }
     return parts.length > 0 && el("section", { class: "guide" }, el("h2", {}, "Where the trail went cold"), parts);
+  }
+
+  /** After a loss: why the wrong routes of the solved legs were wrong. */
+  function howCluesWorked() {
+    const legs = state.status === "won" ? [] : solvedLegs(C, state);
+    return legs.length > 0 && el("details", { class: "guide" }, el("summary", {}, "How the clues worked"),
+      legs.map((leg) => [
+        el("h3", {}, leg.from + " to " + leg.to),
+        leg.clues.map((w) => el("blockquote", {}, w.says)),
+        el("ul", { class: "reasons" }, leg.wrong.map((f) => el("li", {}, el("b", {}, f.name + ". "), f.wrongLine))),
+      ]),
+      legs.length < C.cities.length - 1 && el("p", {}, "The rest of the route stays a secret, so that you can play again."));
   }
 
   function endScreen(lastNote) {
@@ -1875,7 +1879,6 @@
       next ? "Next case" : "All mysteries");
     const spare = meeting(C) - state.hours;
     const liar = liarText(C, state.status);
-    const signed = el("ul", { class: "postcards" }, postcardItem(C, quipPostcard(C), () => signed.remove()));
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
       el("main", { class: "page ending" },
@@ -1893,34 +1896,27 @@
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
         C.order?.mood === "space" && el("p", { class: "signoff" }, "See you, space detective."),
-        liar && el("div", { class: "lie" },
-          el("p", {}, el("b", {}, liarVerdict(C, state))),
-          el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
-          el("p", {}, liar)),
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
-        postcardRow(),
-        el("section", { class: "byline" },
-          picture("how-write", "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night under a map of the world"),
-          el("div", {},
-            el("h2", {}, "Meet Flynn, the detective at the desk"),
-            el("p", {}, "Flynn wears the coat and shows you around. Our new cases are written with nod, an AI agent by n8n, which reads up on " + (C.invented ? "three real places, makes up two in deep space" : "five real places") + " and gives each witness something to say. Thank you, nod.",
-              C.quip && " The postcard with Flynn's line belongs to this case alone."),
-            C.note && el("blockquote", {}, el("p", {}, C.note)),
-            online && el("p", {}, askNod({}, "Have nod write one for you"))),
-          signed),
-        el("details", {}, el("summary", {}, "How the case was built"),
-          el("h2", {}, "Your route"),
-          trailList(),
-          el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
-          el("h2", {}, "What the clues were built on"),
-          facts.length
-            ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
-              el("a", { href: f.url, target: "_blank", rel: "noopener" },
-                "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
-                el("span", { class: "sr" }, " (opens in a new tab)")))))
-            : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
-          C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."))));
+        el("div", { class: "rest" }, postcardRow(), el("div", { class: "folds" },
+          liar && el("details", { class: "lie" }, el("summary", {}, liarVerdict(C, state)),
+            el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
+            el("p", {}, liar)),
+          howCluesWorked(),
+          el("details", {}, el("summary", {}, "How the case was built"),
+            el("h2", {}, "Your route"),
+            trailList(),
+            el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
+            C.note && [el("h2", {}, "A note from nod"), el("blockquote", {}, el("p", {}, C.note))],
+            el("h2", {}, "What the clues were built on"),
+            facts.length
+              ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
+                el("a", { href: f.url, target: "_blank", rel: "noopener" },
+                  "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
+                  el("span", { class: "sr" }, " (opens in a new tab)")))))
+              : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
+            C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book.")),
+          el("p", { class: "thanks" }, "Our new cases are written with nod, an AI agent by n8n. " + (C.invented ? "This one makes up two places in deep space. " : "") + "Thank you, nod. ", askNod({}, "Have nod write one for you"))))));
   }
 
   const look = document.documentElement.dataset;

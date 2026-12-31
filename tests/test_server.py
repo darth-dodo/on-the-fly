@@ -2739,6 +2739,23 @@ def test_a_link_works_once_and_the_page_hears_why(ask):
     assert (status, "used" in json.loads(body)["error"]) == (403, True)
 
 
+@pytest.mark.usefixtures("clock")
+def test_a_browser_can_ask_whether_it_has_the_badge(ask):
+    def badge(device):
+        status, body, _ = ask(
+            "/api/badge", headers=through_the_worker(**{"X-Order-Device": device})
+        )
+        return status, json.loads(body)
+
+    add(ask, devices.link_for("phone"), PHONE)
+    assert badge(PHONE) == (200, {"badge": True})
+    assert [badge(given) for given in ("", LAPTOP, devices.code_of(PHONE))] == [
+        (200, {"badge": False})
+    ] * 3
+    devices.remove("phone")
+    assert badge(PHONE) == (200, {"badge": False})
+
+
 @pytest.mark.parametrize("sent", [None, [], "x", {}, {"code": 1, "secret": 2}, {"code": None}])
 def test_nonsense_adds_no_device(ask, sent):
     devices.link_for("phone")

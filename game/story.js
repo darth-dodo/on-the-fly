@@ -30,13 +30,32 @@
   });
   showEasy();
 
+  const device = () => { // game.js sends it too
+    try { return { "X-Order-Device": localStorage.getItem("device") || "" }; } catch { return {}; } // storage blocked
+  };
+  /** Shows the Chief's badge. game.js reads the note and does not count the plays of this browser. */
+  function wearBadge(on) {
+    $("badge").hidden = !on;
+    try { if (on) localStorage.setItem("badge", "on"); else localStorage.removeItem("badge"); } catch { /* not remembered */ }
+  }
+  /** Only the server knows whether the secret still counts: the owner can remove a device, and a link can fail halfway. */
+  async function askForBadge() {
+    const mine = device();
+    if (!mine["X-Order-Device"]) { wearBadge(false); return false; }
+    const { badge } = await api("badge", { headers: mine });
+    wearBadge(badge);
+    return badge;
+  }
+
   /** A link from devices.py, /story#device=..., gives this browser the Chief's badge: it is one of the owner's. It works once. */
   function openLink(event) {
+    // One at a time, also in two tabs, or an old link that is refused takes the secret of the good one with it.
+    const alone = (work) => navigator.locks ? navigator.locks.request("device", work) : work();
+    if (!event) alone(() => askForBadge().catch(() => {})); // without an answer it stays as it was
     if (!location.hash.startsWith("#device=")) return;
     const code = location.hash.slice("#device=".length);
     history.replaceState(null, "", location.pathname + location.search);
-    // One at a time, also in two tabs, or an old link that is refused takes the secret of the good one with it.
-    if (navigator.locks) navigator.locks.request("device", () => addDevice(code, event)); else addDevice(code, event);
+    alone(() => addDevice(code, event));
   }
   async function addDevice(code, event) {
     const say = (text) => { $("sending").textContent = text; };
@@ -48,20 +67,20 @@
     } catch { return say("This browser saves nothing, so it cannot keep the Chief's badge. The link still works in another one."); }
     try {
       await api("device", { method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" }, body: JSON.stringify({ code, secret }) });
+      wearBadge(true);
       // The second one is for a page that was already closed for the day.
       say("This browser has the Chief's badge now. " + (event && send.disabled ? "Reload the page." : "Its orders do not count towards the five a day."));
     } catch (error) {
       if (!("gone" in error)) return say("The connection dropped. Open the link again.");
       if (!before) localStorage.removeItem("device");
-      say(error.message);
+      const already = await askForBadge().catch(() => false);
+      say((already ? "This browser already has the Chief's badge. " : "") + error.message);
     }
   }
+  try { $("badge").hidden = localStorage.getItem("badge") !== "on"; } catch { /* storage blocked */ }
   addEventListener("hashchange", openLink);
   openLink();
   try { localStorage.removeItem("pass"); } catch { /* storage blocked */ } // from before each device had its own link
-  const device = () => { // game.js sends it too
-    try { return { "X-Order-Device": localStorage.getItem("device") || "" }; } catch { return {}; } // storage blocked
-  };
 
   const NO_CREDIT = "nod is out of credit and can't write new cases for now.";
 

@@ -23,6 +23,7 @@ TYPES = {
 
 PAGES = {
     "/": "index.html",
+    "/flynn": "index.html",
     "/how": "index.html",
     "/mysteries": "index.html",
     "/postcards": "index.html",
@@ -38,6 +39,10 @@ MOVED = {"/posters": "/postcards"}
 SITE = "https://onthefly.cc"
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
+    "/flynn": (
+        "Flynn",
+        "Meet Flynn, the detective of On the Fly. Black hat, black trench coat, and an android.",
+    ),
     "/postcards": (
         "The postcards",
         "Postcards from every mystery. Finish a chase, and every place you reached leaves you one.",
@@ -130,7 +135,7 @@ def shared(url):
 
 
 def own_words(url):
-    """index.html with the words of OWN_WORDS. A suspect also has their portrait in the preview."""
+    """index.html with the words of OWN_WORDS. A suspect also has their portrait in the preview, and Flynn the desk."""
     page = html_file("index.html")
     title, description = OWN_WORDS[url]
     tags = {
@@ -145,6 +150,13 @@ def own_words(url):
             r'og:image:width" content="': "600",
             r'og:image:height" content="': "600",
             r'og:image:alt" content="': f"A portrait with {person['hair']} hair and {person['accessory']}",
+        }
+    if url == "/flynn":
+        tags |= {
+            r'og:image" content="': f"{SITE}/assets/how-write.jpg",
+            r'og:image:width" content="': "900",
+            r'og:image:height" content="': "604",
+            r'og:image:alt" content="': "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night",
         }
     for tag, words in tags.items():
         page = re.sub(rf'({tag})[^"<]*', rf"\g<1>{words}", page)

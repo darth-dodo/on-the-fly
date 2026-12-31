@@ -1742,6 +1742,8 @@ test("a case that was finished before is not announced, and nothing more is aske
 
 test("the news waits for the end of a chase", async ({ page, counted }) => {
   const job = await orderedCase(page, "running");
+  // Flynn's notes speak in the same place, so this player has seen them.
+  await page.addInitScript(() => localStorage.setItem("tour", '["ask","go","files","warrant","clock"]'));
   await page.goto("/lisbon");
   await page.getByRole("button", { name: "Take the case" }).click();
   Object.assign(job, READY);

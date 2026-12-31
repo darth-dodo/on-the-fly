@@ -26,5 +26,7 @@
 
 ## 5. On real orders
 
+- [x] 5.0 The engine as a whole behind the switch `PUZZLE_ENGINE`, off by default: `writing/engine.py` with a table of 314 places from Wikipedia (`game/atlas.json`) instead of nod's tables. Check: `tests/test_engine.py`
+- [ ] 5.0.1 With the yes of 31 December 2026: 20 whole stories, with a limit of $9 (`uv run evals/orders.py --limit 9`). Check: the rule in `docs/experiments.md`
 - [ ] 5.1 A trial on every second order, after trial 1 has ended, with the rule for its verdict in the log before it starts
 - [ ] 5.2 A decision record, and the documents, if it is kept

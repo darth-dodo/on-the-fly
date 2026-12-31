@@ -1,6 +1,6 @@
 """Chooses the stops, the wrong routes and the fact behind each clue from a table of checked answers.
 
-No story uses this yet: it is the first step of openspec/changes/code-builds-the-puzzle. Needs no AI.
+Stories use it while the switch in shared/settings.py is on. Needs no AI.
 
 A table has `questions` and `places`. An answer lists what is true of the place (`is`) and what is known to be untrue
 (`not`). Everything else is not known, and what is not known never rules a place out."""
@@ -83,20 +83,37 @@ def odd(table, stop, one, other):
 
 
 def fair_legs(table):
-    """Every fair leg, for each set of three places the clues and third questions it could use."""
-    for stop in table["places"]:
-        for one, other in combinations([p for p in table["places"] if p is not stop], 2):
-            first, second = shared(table, stop, one, other), shared(table, stop, other, one)
-            if first and second and (third := odd(table, stop, one, other)):
-                yield stop, one, other, first, second, third
+    """Every fair leg, for each set of three places the clues and third questions it could use.
+
+    `shared` and `odd` say what a leg needs. They are slow for every set of three, so each pair of places is compared
+    only once, and most sets are ruled out before they are asked."""
+    places = table["places"]
+    clues = [
+        [
+            clue
+            for question in table["questions"]
+            for clue in known(table, p, question, silent=False)
+        ]
+        for p in places
+    ]
+    # For places a and b, a number with a bit for each clue of a: set where it fits b, and where b is known to miss it
+    fit, miss = {}, {}
+    for a, own in enumerate(clues):
+        for b, place in enumerate(places):
+            answers = [fits(table, place, clue) for clue in own]
+            fit[a, b] = sum(1 << n for n, answer in enumerate(answers) if answer is True)
+            miss[a, b] = sum(1 << n for n, answer in enumerate(answers) if answer is False)
+    for s, stop in enumerate(places):
+        for a, b in combinations([n for n in range(len(places)) if n != s], 2):
+            if fit[s, a] & miss[s, b] and fit[s, b] & miss[s, a]:
+                one, other = places[a], places[b]
+                if third := odd(table, stop, one, other):
+                    first = shared(table, stop, one, other)
+                    yield stop, one, other, first, shared(table, stop, other, one), third
 
 
-def choose(table, seed=None):
-    """A fair puzzle: no place and no kind of clue comes twice, and each leg has another third question.
-
-    Picks legs at random and starts again when it is stuck. None if that never works."""
-    rng = random.Random(seed)  # a puzzle, not a password
-    every = [
+def every_leg(table):
+    return [
         Leg(stop["name"], (one["name"], other["name"]), (a, b), last)
         for stop, one, other, first, second, third in fair_legs(table)
         for a in first
@@ -104,21 +121,61 @@ def choose(table, seed=None):
         for last in third
         if len({a.question, b.question, last}) == len((a, b, last))
     ]
+
+
+def countries(table, start, legs):
     country = {p["name"]: p["country"] for p in table["places"]}
+    return len({country[name] for name in (start, *(leg.stop for leg in legs))})
+
+
+def choose(table, seed=None, liked=()):
+    """A fair puzzle: no place and no kind of clue comes twice, and each leg has another third question.
+
+    Picks legs at random and starts again when it is stuck. None if that never works.
+    `liked` are questions that suit the order: half of the legs ask one of them, where that is possible."""
+    rng = random.Random(seed)  # a puzzle, not a password
+    every = every_leg(table)
+    names = {p["name"] for p in table["places"]}
     for _ in range(TRIES):
         legs: list[Leg] = []
         left = every
         while left and len(legs) < LEGS:
             # First a question, then a leg that asks it. Otherwise the questions with the most legs are in every puzzle.
-            question = rng.choice(sorted({clue.question for leg in left for clue in leg.clues}))
+            asked = sorted({clue.question for leg in left for clue in leg.clues})
+            suits = [question for question in asked if question in liked]
+            question = rng.choice(suits if suits and rng.random() < 0.5 else asked)
             legs.append(rng.choice([leg for leg in left if question in dict(leg.clues)]))
             left = [leg for leg in left if together(legs[-1], leg)]
-        unused = sorted(country.keys() - {name for leg in legs for name in (leg.stop, *leg.routes)})
+        unused = sorted(names - {name for leg in legs for name in (leg.stop, *leg.routes)})
         if len(legs) < LEGS or not unused:
             continue
         start = rng.choice(unused)
-        if len({country[name] for name in (start, *(leg.stop for leg in legs))}) >= COUNTRIES:
+        if countries(table, start, legs) >= COUNTRIES:
             return Puzzle(start, tuple(legs))
+    return None
+
+
+def instead(table, puzzle, n, tried, same_stop=False):
+    """The puzzle with another leg `n`, for when nobody could write the clues of that one. `tried` are the legs that failed.
+
+    Keeps the stop if it can, and always with `same_stop`. None if there is no other leg."""
+    others = [leg for k, leg in enumerate(puzzle.legs) if k != n]
+    # What failed was the wording of a clue, so none of the failed clues is asked again about the same stop.
+    failed = {(leg.stop, clue) for leg in tried for clue in leg.clues}
+    fresh = []
+    for leg in every_leg(table):
+        if puzzle.start in (leg.stop, *leg.routes) or leg in tried:
+            continue
+        legs = (*others[:n], leg, *others[n:])
+        if all(together(leg, other) for other in others) and (
+            countries(table, puzzle.start, legs) >= COUNTRIES
+        ):
+            fresh.append(leg)
+    same = [leg for leg in fresh if leg.stop == puzzle.legs[n].stop]
+    for some in (same,) if same_stop else (same, fresh):
+        if best := [leg for leg in some if not {(leg.stop, c) for c in leg.clues} & failed] or some:
+            leg = random.choice(best)
+            return puzzle._replace(legs=(*others[:n], leg, *others[n:]))
     return None
 
 

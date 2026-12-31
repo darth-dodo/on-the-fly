@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 from cast import CAST
-from check_case import FITS_NOTHING, NO_ANSWER, TRAITS, Problem, failures
+from check_case import FITS_NOTHING, NO_ANSWER, TRAITS, Problem, failures, legs
 
 from onthefly.fairness import continents, flight_hours, invented, solving
 from onthefly.shared import journal
@@ -30,6 +30,16 @@ def tell_apart(witnesses):
         taken.add(w["role"].lower())
 
 
+def lead_elsewhere(city, following):
+    """nod sometimes marks all three routes as the way to the next stop, but names them properly. Then the names decide.
+    Only the `to` changes, so every rule and the solver still judge the wrong routes."""
+    named = [plain_id(f["name"]) == plain_id(following["name"]) for f in city["flights"]]
+    if named.count(True) == 1:  # otherwise nobody knows which one is right
+        for f, right in zip(city["flights"], named, strict=True):
+            if not right and f["to"] == following["id"]:
+                f["to"] = plain_id(f["name"])
+
+
 def tidy(c):
     """Puts right slips that do not change the puzzle, so nod's repairs go on the clues."""
     flights = [f for city in c["cities"] for f in city["flights"]]
@@ -39,6 +49,8 @@ def tidy(c):
             city["id"] = plain_id(city["id"])
         for f in flights:
             f["to"] = plain_id(f["to"])
+    for city, following in legs(c):
+        lead_elsewhere(city, following)
     field = {s[t]: t for s in CAST for t in TRAITS}
     for city in c["cities"]:
         tell_apart(city["witnesses"])
@@ -72,9 +84,8 @@ def problems_with(c, theme, plan=None):
     return verdict(c, theme, strayed)
 
 
-def verdict(c, theme, strayed=()):
-    """What the rules and the solver say about a draft that is ready to play. Changes nothing a player sees:
-    the solver only notes which fact each clue rests on."""
+def broken_rules(c, theme, strayed=()):
+    """What our own rules say about a draft that is ready to play. Costs nothing."""
     failed = [*strayed, *failures(c)]
     if "countries" in theme:
         failed += continents.off_the_continent(c, theme)
@@ -90,6 +101,13 @@ def verdict(c, theme, strayed=()):
                 f"The player asked for a chase {where}: use at least {continents.COUNTRIES} countries."
             )
         )
+    return failed
+
+
+def verdict(c, theme, strayed=()):
+    """What the rules and the solver say about a draft that is ready to play. Changes nothing a player sees:
+    the solver only notes which fact each clue rests on."""
+    failed = broken_rules(c, theme, strayed)
     progress.at("solve")
     # nod gets few repairs, so it needs the solver's problems together with the failed rules.
     try:

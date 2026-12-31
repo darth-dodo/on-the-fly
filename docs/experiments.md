@@ -139,3 +139,13 @@ Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks 
 
 - **The questions are enough.** With the answers of the table made by hand to 12 of these 13 questions, `choose` finds a puzzle in 20 of 20 tries. So a table that fails will fail because of its answers.
 - **The rule, set before the run:** code finds four legs in at least 3 of the 4 tables, and a table costs at most 45 cents. nod's whole draft costs 29 cents today, and a story whose draft fails is lost. Otherwise we look at what was missing before we pay for more.
+
+## Do whole stories survive when code builds the route?
+
+`uv run evals/orders.py --limit 9` takes 20 orders all the way with `PUZZLE_ENGINE=table`: code chooses the route from `game/atlas.json`, a model words one clue at a time, and nod writes the story around it. No pictures, and nothing touches the live game. nod's tables from the step above are not needed for this: the places come from Wikipedia, read by a script and compared by code.
+
+**Before any money, 31 December 2026:** the table has 314 places and 25 questions. An answer that its page did not confirm is left out, for example 38 of the 313 flags. The one exception is the question about football cups, which Claude compared with the lists of winners by hand. Code then chose 1,264 random routes, between 111 and 321 for the world and each continent. Each one gave a full puzzle that broke none of the free rules, and each leg that we took out could be replaced. This says nothing yet about the words of the clues.
+
+**To compare with:** 9 of 20 live orders became a story in the 24 hours before 31 December 2026, 18:00 in Berlin. 9 were unfair and 2 stopped with an error.
+
+**The rule, written before the run:** at 16 of 20 or more it may replace today's way for the world and the continents. The goal is 18. At 15 or fewer it stays off, and we look at what failed. Claude also reads the stories for dull or odd clues, and says so here.

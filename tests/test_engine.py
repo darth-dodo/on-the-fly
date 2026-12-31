@@ -1,0 +1,306 @@
+"""Our code builds the route and nod writes the story around it. Every answer of an AI here is written by hand."""
+
+import json
+import re
+from itertools import count
+from types import SimpleNamespace
+
+import orders
+import pytest
+from check_case import failures, legs, place
+from onthefly.fairness import atlas, choosing
+from onthefly.orders import book, menu
+from onthefly.shared import ai, journal, settings
+from onthefly.writing import checks, engine, pipeline, planning, talk
+
+ORDER = {"place": "europe", "loot": "any", "subject": "any", "mood": "dry", "players": "any"}
+REGIONS = [name for name in menu.PLACES if atlas.covers(name)]
+
+
+def story(plan, c, **changed):
+    """What nod saves when everything goes well."""
+    return {
+        "title": "The Quiet Kettle",
+        "stolen": "The Quiet Kettle of Plum Row",
+        "briefing": "A kettle that never whistles is gone. Find out where it went.",
+        "stops": [
+            {
+                "name": city["name"],
+                "arrival": "You arrive, and the pigeons take no notice.",
+                "scene": "The old square.",
+                "fact": f"Something true, number {n}.",
+                "url": f"https://example.org/{n}",
+                "person": {"role": "Barber", "says": f"I noticed the {words}."},
+            }
+            for n, (city, words) in enumerate(
+                zip(c["cities"], re.findall(r"says `(.+?)`", planning.plan_text(plan)), strict=True)
+            )
+        ],
+        "last": [
+            {"role": "Porter", "says": "They went round the corner."},
+            {"role": "Cook", "says": "They are close by."},
+        ],
+        "win": "The kettle is found.",
+        "lose": "The kettle is gone for good.",
+        "wrongWarrant": "That person only wanted soup.",
+        "note": "I read a whole page about kettles.",
+    } | changed
+
+
+@pytest.fixture(autouse=True)
+def quick(monkeypatch):
+    """Far fewer tries for good flight hours. These tests are not about them."""
+    monkeypatch.setattr(engine.flight_hours, "TRIES", 20_000)
+
+
+@pytest.fixture
+def models(monkeypatch):
+    """The writer of clues, the solver and the small calls. The solver knows which routes each clue was written for."""
+    said = SimpleNamespace(meant={}, asked=[], doubts=[], story=None, numbers=count())
+
+    def clue(prompt):
+        task = json.loads(prompt[prompt.index('{"witness stands in"') :].split("\n")[0])
+        n = next(said.numbers)
+        words = "Hummed " + " ".join("".join("bdfgklmz"[int(d)] + "u" for d in f"{n:03o}"))
+        said.meant[words] = task["the fact of the next stop"] | task["the clue must also fit"]
+        return {"role": "Florist" if n % 2 else "Plumber", "says": words}
+
+    def solver(prompt):
+        puzzle = json.loads(next(line for line in prompt.split("\n") if line.startswith("[{")))
+        answers = []
+        for leg in puzzle:
+            fits = {
+                name: [
+                    None if says in said.doubts else said.meant[says].get(name)
+                    for says in leg["clues"]
+                ]
+                for name in leg["options"]
+            }
+            answers.append({"fits": fits, "outside": [None, None], "givesAway": False})
+        return answers
+
+    def chat(_model, _effort, prompt, task="other", **_more):
+        said.asked.append((task, prompt))
+        if task in ("wrong turns", "quip"):
+            raise TimeoutError
+        answer = {"clue": clue, "solver": solver, "story": lambda _: said.story}[task](prompt)
+        return json.dumps(answer), 0.01
+
+    said.chat = chat
+    monkeypatch.setattr(ai, "chat", chat)
+    monkeypatch.setattr(settings, "ENGINE", "table")
+    monkeypatch.setattr(journal, "record", lambda *_: None)
+    monkeypatch.setattr(book, "change", lambda *_, **__: None)
+    monkeypatch.setattr(journal.writing, "case", "a-case", raising=False)
+    return said
+
+
+@pytest.fixture
+def plan():
+    return planning.new_plan([], "europe")
+
+
+def tasks(models):
+    return [task for task, _ in models.asked]
+
+
+@pytest.mark.parametrize("region", REGIONS)
+def test_every_region_gives_a_route_that_breaks_no_rule(region):
+    table = atlas.some(region, seed=1)
+    puzzle = choosing.choose(table, seed=1)
+    c = engine.blank(table, puzzle, planning.new_plan([], region))
+    assert not checks.broken_rules(c, menu.PLACES[region])
+
+
+def test_the_table_has_an_answer_and_a_source_for_each_fact():
+    questions = atlas.whole()["questions"]
+    ids = [engine.id_of(p) for p in atlas.whole()["places"]]
+    assert len(set(ids)) == len(ids)
+    for p in atlas.whole()["places"]:
+        for question, answer in p["answers"].items():
+            assert question in questions
+            assert answer["is"]
+            assert answer["fact"]
+            assert len(answer["fact"].split()) <= 10, answer["fact"]
+            assert answer["url"].startswith("https://en.wikipedia.org/wiki/")
+
+
+def test_the_table_only_names_countries_that_can_be_ordered():
+    for region in REGIONS[1:]:
+        assert {p["country"] for p in atlas.region(region)} <= {*menu.PLACES[region]["countries"]}
+
+
+def test_a_finished_case_passes_every_rule_and_the_solver(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    saved = json.loads(json.dumps(route))  # as after a restart
+    c, problems = engine.finished(story(plan, route["case"]), saved, ORDER, "brief", [])
+    assert not problems
+    assert not failures(c)
+    assert c["title"] == "The Quiet Kettle"
+    # Two sources for the clues, and one more fact by nod
+    assert [len(city["learned"]) for city in c["cities"]] == [3, 3, 3, 3, 0]
+    assert "story" not in tasks(models)
+
+
+@pytest.mark.usefixtures("models")
+def test_a_place_that_was_in_the_latest_stories_rests(plan):
+    first = engine.route_for(ORDER, [], plan)["case"]
+    second = engine.route_for(ORDER, [first], plan)["case"]
+    assert not engine.used_places([first]) & engine.used_places([second])
+
+
+def test_only_a_clue_that_the_solver_doubts_is_written_again(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    before = [[w["says"] for w in place(city)] for city, _ in legs(route["case"])]
+    models.doubts.append(before[2][0])
+    models.asked.clear()
+    c, problems = engine.finished(story(plan, route["case"]), route, ORDER, "brief", [])
+    after = [[w["says"] for w in place(city)] for city, _ in legs(c)]
+    assert not problems
+    assert [a == b for a, b in zip(after, before, strict=True)] == [True, True, False, True]
+    assert "story" not in tasks(models)
+
+
+@pytest.mark.usefixtures("models")
+def test_a_leg_that_nobody_can_word_gets_another_route(plan, monkeypatch):
+    def asked(city):  # another leg may go to the same places, with other questions about them
+        return [(f["name"], f["facts"]) for f in city["flights"]]
+
+    given_up = []
+
+    def write_leg(c, n, used):
+        if not given_up:
+            given_up.append(asked(c["cities"][n]))
+            return None, []
+        return real(c, n, used)
+
+    real = engine.one_clue.write_leg
+    monkeypatch.setattr(engine.one_clue, "write_leg", write_leg)
+    c = engine.route_for(ORDER, [], plan)["case"]
+    assert given_up[0] not in [asked(city) for city, _ in legs(c)]
+    assert not failures(c)
+
+
+def test_a_mistake_in_the_story_costs_one_small_call_and_no_clue(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    good = story(plan, route["case"])
+    models.story = good
+    models.asked.clear()
+    bad = {**good, "wrongWarrant": "That man only wanted soup.", "last": "nobody"}
+    c, problems = engine.finished(bad, route, ORDER, "brief", [])
+    assert not problems
+    assert c["wrongWarrant"] == good["wrongWarrant"]
+    assert tasks(models).count("story") == 1
+    assert "clue" not in tasks(models)
+
+
+@pytest.mark.parametrize("draft", [None, [], {"stops": [1, None], "last": {}}, {"title": 5}])
+def test_a_story_that_nod_never_wrote_is_written_by_a_small_call(models, plan, draft):
+    route = engine.route_for(ORDER, [], plan)
+    models.story = story(plan, route["case"])
+    _, problems = engine.finished(draft, route, ORDER, "brief", [])
+    assert not problems
+
+
+def test_a_story_that_stays_wrong_is_not_let_through(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    models.story = story(plan, route["case"], briefing="Short.")
+    _, problems = engine.finished(models.story, route, ORDER, "brief", [])
+    assert not checks.forgivable(problems)
+
+
+@pytest.mark.usefixtures("models")
+def test_the_brief_has_no_open_slot_and_keeps_the_routes_to_itself(plan):
+    c = engine.route_for(ORDER, [], plan)["case"]
+    brief = engine.write_brief("case-1.json", ORDER, [], plan, c)
+    assert "{{" not in brief
+    assert all(city["name"] in brief for city in c["cities"])
+    clues = [w["says"] for city, _ in legs(c) for w in place(city)]
+    assert not any(clue in brief for clue in clues)
+
+
+def errand(plan):
+    return pipeline.Errand("a-case", ORDER, {}, "f", [], plan, sent=False)
+
+
+def job(monkeypatch, plan, **more):
+    monkeypatch.setitem(book.jobs, "a-case", {"plan": plan, **ORDER, "status": "running", **more})
+
+
+@pytest.mark.usefixtures("models")
+def test_nod_builds_the_route_itself_when_the_table_gives_none(plan, monkeypatch):
+    job(monkeypatch, plan)
+    monkeypatch.setattr(choosing, "choose", lambda *_, **__: None)
+    monkeypatch.setattr(pipeline, "by_nod", lambda *_: "the old way")
+    assert pipeline.by_table(errand(plan)) == "the old way"
+
+
+def test_nod_stopping_without_a_file_loses_nothing(models, plan, monkeypatch):
+    job(monkeypatch, plan)
+
+    def ask_nod(*_):
+        raise talk.NotSaved("f")
+
+    def answer(prompt_c):
+        models.story = story(plan, prompt_c)
+
+    real = engine.route_for
+
+    def route_for(*args):
+        route = real(*args)
+        answer(route["case"])
+        return route
+
+    monkeypatch.setattr(engine, "route_for", route_for)
+    monkeypatch.setattr(talk, "ask_nod", ask_nod)
+    _, problems = pipeline.by_table(errand(plan))
+    assert not problems
+
+
+def test_the_route_of_a_job_is_never_shown(monkeypatch, plan):
+    job(monkeypatch, plan, route={"case": "secret"}, since=0, step="research")
+    assert "route" not in book.job_of("a-case")
+
+
+def test_the_table_is_off_unless_it_is_switched_on(monkeypatch):
+    monkeypatch.setattr(settings, "ENGINE", "nod")
+    assert not engine.runs(ORDER)
+    monkeypatch.setattr(settings, "ENGINE", "table")
+    assert engine.runs(ORDER)
+    assert not engine.runs({**ORDER, "place": "berlin"})
+
+
+def test_the_eval_takes_an_order_all_the_way(models, monkeypatch, tmp_path):
+    """`evals/orders.py` writes a story as the game does. Only nod, the AI and the money are invented."""
+
+    def ask_nod(_session, brief, _file, _sent=False):
+        plan, route = (book.jobs[journal.writing.case][key] for key in ("plan", "route"))
+        assert "THE FIVE STOPS" in brief
+        return story(plan, route["case"])
+
+    monkeypatch.undo()
+    monkeypatch.setattr(ai, "chat", models.chat)
+    monkeypatch.setattr(ai, "out_of_credit", lambda *_, **__: False)
+    monkeypatch.setattr(talk, "nod_login", dict)
+    monkeypatch.setattr(talk, "ask_nod", ask_nod)
+    monkeypatch.setattr(pipeline.live_view, "follow_nod", lambda *_: None)
+    monkeypatch.setattr(pipeline.pictures, "paint", None)
+    monkeypatch.setattr(settings, "ENGINE", "table")
+    monkeypatch.setattr(settings, "CASES", tmp_path)
+    monkeypatch.setattr(book, "jobs", {})
+    monkeypatch.setattr(orders, "used", lambda: 0.0)
+    monkeypatch.setattr(orders.time, "sleep", lambda _: None)
+    report = orders.run_all(orders.EXAMPLES[:1], 9, tmp_path)
+    assert "1 of 1 orders became a story" in orders.summary(report)
+    [file] = [f for f in tmp_path.glob("*.json") if not f.name.startswith("draft-")]
+    assert not failures(json.loads(file.read_text()))
+    assert not next(iter(book.jobs.values())).get("route")
+
+
+def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "CASES", tmp_path)
+    monkeypatch.setattr(pipeline.pictures, "paint", None)
+    monkeypatch.setattr(orders, "used", lambda: 0.0)
+    monkeypatch.setattr(orders.time, "sleep", lambda _: None)
+    report = orders.run_all(orders.EXAMPLES[:3], 0.5, tmp_path)
+    assert [row["result"] for row in report["examples"]] == ["not run"] * 3

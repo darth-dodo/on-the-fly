@@ -27,14 +27,16 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 
 | Page | What it is for |
 |---|---|
-| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours" |
+| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
 | `/mysteries`, "All mysteries" | Every public case on six shelves that we fill by hand, the best first, with your best rank for each: "Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra" and "Jewels and paintings". A new public case waits on a last shelf, "Fresh from nod". "Somebody lies" marks the cases with a liar. Search by title and place, a menu of places and "Not solved yet" show one list of what fits instead. Above the shelves, the cases this browser ordered |
+| `/daily`, "The daily mystery" | One public case for each day, the same for everyone, and your result of the day. Linked from the home page and "All mysteries". See [below](#the-daily-mystery) |
 | `/one-day-in-mumbai`, for example | One shelf of "All mysteries" with only its stories, for a link to it. Each shelf we fill by hand has such a page, and "Share" on it and beside its line in the list. "Share" sends a dare, the link and what the site is. The heading in the list leads there. "Fresh from nod" has none, because what stands on it changes |
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
+| `/vesper`, "Vesper" | Who Flynn's rival is, in seven poses, and how Vesper mode works. Linked from "The suspects", Flynn's page and the briefing, once Vesper mode is open |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Linked from "All mysteries" and the ending |
 | `/take-home`, "Take it home" | The eight soundtracks to play and to download as MP3 files with their covers, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
@@ -69,6 +71,22 @@ At the first stop, one line under "Witnesses" says what to do next. In a first c
 - The trail under the clock says "Stop 2 of 5" and shows a dot for each stop that is left, so a player can plan the time.
 - Near the meeting and near the deadline, the clock turns red and the music gets faster.
 
+### Vesper mode (beta)
+
+A harder way to play any case, for a player who has solved one. "Play against Vesper" stands under the briefing. The buyer is Vesper, and at the second, third and fourth stop Vesper makes one move against you. A note says what it is before you choose anything. It answers how you played the stop before:
+
+| How you played it | What Vesper does here |
+|---|---|
+| You skipped a witness | The meeting is two hours earlier |
+| You asked everyone, or a rush would make you too late | One witness who knows the way takes two hours longer |
+| You took a wrong turn | You cannot phone the bureau at this stop. If you have used your call, one of the other two |
+
+- Leave a stop by the right route at the first try, and you win back one hour. In a chase inside one city the hours are steps of a few minutes.
+- Vesper never lies, never touches a clue, a fact or a route, and never moves the deadline. Once you are too late for the meeting, Vesper is gone and makes no more moves.
+- Vesper can always be caught without a wrong turn, but you must skip more questions than in an ordinary chase. The ranks are the same.
+- Our code plays Vesper, by these fixed rules. Playing still uses no AI.
+- In an ordinary chase the buyer has no name, and nothing has changed.
+
 ### Twists
 
 The briefing and the suspect files name the twist. Cases from before there were twists have none.
@@ -90,6 +108,14 @@ In a liar case the game asks "Who lied to you?" at the arrest, if anyone told yo
 | Chief inspector | Also take no wrong turn and, in a liar case, catch the liar |
 
 Your browser remembers the best rank for each case. The ending says what the next rank needs.
+
+### The daily mystery
+
+- Each day has one public case, the same for everyone. The next one comes at midnight where the player is. We put the cases in order by hand, two days in a row are never from the same shelf, and after the last the list starts again.
+- The first chase that ends counts, also when it is given up. It can start from any page. The day it started on counts, also when it ends after midnight. Playing again changes nothing.
+- The result has a square for each stop: green for no wrong turn, yellow for one or more, black for a stop never solved. The last square is the arrest: green for thief and buyer, yellow when the buyer got away, red for the wrong name, black for no arrest.
+- "Share" sends the date, the title, the squares, what they mean in words, the rank and how many days in a row were solved, with a link to `/daily`. It names no place and no suspect. A friend who opens the link on a later day gets the case of that day.
+- When our server does not answer there is no daily mystery, and the page offers to try again. The offline file has none.
 
 ### Playing again and sharing
 
@@ -177,10 +203,10 @@ The game's server saves nothing that identifies a visitor, except the devices th
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
+| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the result of the last daily mystery with the number of days in a row, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
-| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |
+| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. How often Vesper mode was started, and Vesper caught. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 | Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |
 

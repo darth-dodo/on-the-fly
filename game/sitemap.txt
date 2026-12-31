@@ -1,4 +1,5 @@
 https://onthefly.cc/
+https://onthefly.cc/daily
 https://onthefly.cc/how
 https://onthefly.cc/mysteries
 https://onthefly.cc/privacy
@@ -6,6 +7,7 @@ https://onthefly.cc/story
 https://onthefly.cc/whats-new
 https://onthefly.cc/suspects
 https://onthefly.cc/flynn
+https://onthefly.cc/vesper
 https://onthefly.cc/postcards
 https://onthefly.cc/take-home
 https://onthefly.cc/ines

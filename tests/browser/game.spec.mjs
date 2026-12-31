@@ -33,7 +33,7 @@ const STOPS = ["stop2", "stop3", "stop4", "stop5"];
 const expectWords = (counted, words) => expect.poll(() => counted.map((one) => one.what).sort()).toEqual([...words].sort());
 
 test("a shared link has a title, a text and a picture", async ({ page }) => {
-  for (const path of ["/", "/story", "/flynn", "/take-home"]) {
+  for (const path of ["/", "/story", "/flynn", "/vesper", "/take-home"]) {
     await page.goto(path);
     const meta = (name) => page.locator(`meta[property="${name}"]`).getAttribute("content");
     expect(await meta("og:title")).toBeTruthy();
@@ -342,6 +342,10 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   const taxi = releases.filter({ has: page.getByRole("heading", { name: "Follow That Taxi!" }) }); // half of its name is Hindi
   await expect(taxi.locator("h2 [lang=hi]")).toHaveText("\u0909\u0938 \u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u093e \u092a\u0940\u091b\u093e \u0915\u0930\u094b!");
 
+  const withLove = releases.filter({ has: page.getByRole("heading", { name: "From Vesper, with Love" }) });
+  await withLove.getByRole("button", { name: "Vesper, with an envelope" }).click();
+  await expect(withLove.getByRole("status")).toHaveText("\u201cFor you, darling. Do take your time opening it.\u201d");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();
@@ -366,6 +370,7 @@ test("the privacy page names everything the browser keeps", () => {
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     chase: "your last unfinished chase",
+    daily: "your result of the last daily mystery and how many days in a row you solved it",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
     badge: "whether our server still knows that code",
@@ -381,6 +386,82 @@ test("the offline game holds the portrait of every suspect, and none of the face
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
+});
+
+const onDay = (page, day) => page.clock.setFixedTime(new Date(day + "T12:00:00"));
+
+test("the daily mystery is the same for everyone, and its first finished chase gives a result to share", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
+  await onDay(page, "2027-01-02");
+  await page.goto("/");
+  await casesAreHere(page);
+  await page.getByRole("link", { name: "Today's mystery" }).click();
+  await expect(page).toHaveURL("/daily");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The daily mystery");
+  await expect(page.getByText("2 January 2027")).toBeVisible();
+  const title = "The Case of the Silent Nightingale";
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(title);
+  await page.getByRole("link", { name: "Take today's case" }).click();
+  await expect(page.getByText("This is today's daily mystery.")).toBeVisible();
+  await freshStart(page).click();
+  await followTheThief(page, await page.evaluate((name) => globalThis.CASES.find((one) => one.title === name), title));
+
+  await expect(page.locator(".result")).toContainText("Daily mystery, 2 January 2027");
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  const sent = await page.evaluate(() => globalThis.sent);
+  expect(new URL(sent.url).pathname).toBe("/daily");
+  expect(sent.text).toContain("Daily mystery, 2 January 2027\n" + title + "\n\u{1F7E9}\u{1F7E9}\u{1F7E9}\u{1F7E9}\u{1F7E9}\nThief and buyer caught, no wrong turn.");
+
+  // A second try changes nothing, and is shared like any other chase
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText("This is today's daily mystery.")).toHaveCount(0);
+  await freshStart(page).click();
+  await giveUp(page).click();
+  await reallyGiveUp(page).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
+  await expect(page.locator(".result")).toHaveCount(0);
+
+  await page.goto("/daily");
+  await expect(page.getByText("Thief and buyer caught, no wrong turn.")).toBeVisible();
+  await expect(page.locator(".marks .right")).toHaveCount(5);
+  await page.getByRole("button", { name: "Share your result" }).click();
+  expect((await page.evaluate(() => globalThis.sent)).text).toBe(sent.text);
+
+  await onDay(page, "2027-01-03");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("The Tidewater Sextant");
+  await expect(page.getByRole("link", { name: "Take today's case" })).toBeVisible();
+});
+
+test("Vesper mode waits until the daily mystery has counted", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ranks", '{"lisbon":1}'));
+  const vesper = page.getByRole("button", { name: "Play against Vesper" });
+  await onDay(page, "2027-01-02");
+  await page.goto("/lisbon");
+  await expect(page.getByText("This is today's daily mystery.")).toBeVisible();
+  await expect(vesper).toHaveCount(0);
+  await page.evaluate((day) => localStorage.setItem("daily", JSON.stringify({ day, marks: ["right"], rank: 1, streak: 1 })), Date.UTC(2027, 0, 2) / 864e5);
+  await page.reload();
+  await expect(vesper).toBeVisible();
+  await expect(page.getByText("This is today's daily mystery.")).toHaveCount(0);
+});
+
+test("a daily mystery that ends after midnight counts for the day it started on", async ({ page }) => {
+  await onDay(page, "2027-01-02");
+  await page.goto("/lisbon");
+  await freshStart(page).click();
+  await onDay(page, "2027-01-03");
+  await giveUp(page).click();
+  await reallyGiveUp(page).press("Enter");
+  await expect(page.locator(".result")).toContainText("Daily mystery, 2 January 2027");
+  await expect(page.locator(".result")).toContainText("The thief got away");
+});
+
+test("without the server there is no daily mystery, because it could be the wrong one", async ({ page }) => {
+  await onDay(page, "2027-01-01");
+  await page.route("**/api/cases", (route) => route.fulfill({ body: "not JSON" }));
+  await page.goto("/daily");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The case did not open");
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -1850,7 +1931,8 @@ test("the home page has one main button and a quieter one, and nothing moves whe
     expect(await spots()).toEqual(before);
     for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
     await expect(order).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(page.locator(".pitch a")).toHaveCount(2); // nothing else competes
+    await expect(page.locator(".pitch .ways a")).toHaveCount(2); // nothing else competes
+    await expect(page.locator(".pitch > p a")).toHaveText(["Today's mystery"]); // one quiet line below them
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("link", { name: "Have nod write yours" }).click();
@@ -2888,7 +2970,7 @@ for (const width of [320, 390, 1280]) {
     expect(await cutText(page), "off").toEqual([]); // the third button still fits
     await button.click();
     await page.reload();
-    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "postcards", "take-home", "story"]) {
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "postcards", "take-home", "story"]) {
       await page.goto(path === "home" ? "/" : "/" + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
@@ -3762,6 +3844,9 @@ test("Flynn has a page, shows its feelings when questioned, and is no suspect", 
   await expect(portrait).toContainText("\u201cSorry, I have to take this.\u201d");
   await expect(face).toHaveAttribute("src", "assets/flynn-phone.webp");
   await portrait.press("Enter");
+  await expect(portrait).toContainText("\u201cVesper said what?\u201d");
+  await expect(face).toHaveAttribute("src", "assets/flynn-frown.webp");
+  await portrait.press("Enter");
   await expect(portrait).toContainText("\u201cNo further questions.\u201d");
   await expect(face).toHaveAttribute("src", "assets/flynn-tired.webp");
   await portrait.press("Space");
@@ -3777,10 +3862,34 @@ test("Flynn has a page, shows its feelings when questioned, and is no suspect", 
   await expect.poll(() => main(page).getByRole("button").locator("img").first().evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("the page of Flynn fits a small phone and a laptop, in light and dark", async ({ page }) => {
+test("Vesper has a page, answers when questioned, and says when Vesper mode opens", async ({ page }) => {
+  await page.goto("/suspects");
+  await page.getByRole("link", { name: "Vesper" }).click();
+  await expect(page).toHaveURL("/vesper");
+  await expect(page).toHaveTitle("Vesper | On the Fly");
+  await expect(page.locator(".duties li")).toHaveCount(6);
+  for (const image of await page.locator("main img").filter({ visible: true }).all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  const portrait = main(page).getByRole("button");
+  for (const words of ["Not so loud", "Is that the time", "a very personal question", "You thought", "Give my love to Flynn", "Question Vesper"]) {
+    await portrait.press("Enter");
+    await expect(portrait).toContainText(words);
+  }
+  await expect(main(page)).toContainText("Solve your first case");
+  await keep(page, { ranks: '{"london":1}' });
+  await page.reload();
+  await expect(main(page)).toContainText("You have solved a case");
+  await main(page).getByRole("link", { name: "Flynn" }).click();
+  await main(page).getByRole("link", { name: "Vesper" }).click();
+  await expect(heading1(page)).toHaveText("Vesper");
+});
+
+for (const name of ["flynn", "vesper"]) test(`the page of ${name} fits a small phone and a laptop, in light and dark`, async ({ page }) => {
   for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/flynn");
+    await page.goto("/" + name);
     await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
     expect(await page.evaluate(() => globalThis.document.querySelector("#app").scrollWidth)).toBeLessThanOrEqual(width);
     const link = main(page).getByRole("link", { name: "Meet the suspects" });
@@ -4019,4 +4128,51 @@ test("How it works says that the cases are written with nod, links to it, and ca
   await expect(link).toHaveAttribute("href", "https://github.com/n8n-io/nod");
   await expect(link).toHaveCSS("display", "inline");
   await expect(first.getByRole("img")).toHaveAccessibleName(/android in a black hat and trench coat/);
+});
+
+test("Vesper mode opens after a solved case, and Vesper answers how it is played", async ({ page, counted }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(page.locator(".vesper-mode")).toHaveCount(0);
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.reload();
+  await expect(page.locator(".vesper-mode h2")).toHaveText("Vesper mode Beta");
+  await page.getByRole("button", { name: "Play against Vesper" }).click();
+  await expect(page.locator(".vesper")).toHaveCount(0); // no move at the first stop
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const note = page.locator(".vesper");
+  const go = (index) => page.locator(".board li button", { hasText: cities[index].name }).click();
+
+  await go(1); // nobody asked, so the meeting comes earlier
+  await expect(note).toContainText("The meeting is 2 hours earlier.");
+  await expect(note.locator("img")).toHaveAttribute("src", /vesper-watch/);
+  await expect.poll(() => note.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator("#live")).toContainText("A note from Vesper: You travel light.");
+  await expect(page.locator(".clock .left")).toContainText("to Vesper");
+  for (let n = 0; n < 3; n++) await page.locator(".witness button").first().click();
+  await go(2); // everybody asked, so one who knows the way is warned
+  await expect(note).toContainText("you win back 1 hour.");
+  await expect(note).toContainText("That question takes 2 hours longer.");
+  await page.reload();
+  await goOn(page).click();
+  await expect(note).toContainText("That question takes 2 hours longer."); // kept with the chase
+  await page.locator(".board li button", { hasText: cities[2].flights.find((one) => one.to !== cities[3].id).name }).click();
+  await expect(note).toContainText("Vesper will enjoy that one.");
+  await expect(note.locator("img")).toHaveAttribute("src", /flynn-frown/);
+  await page.getByRole("button", { name: "Pick up the trail" }).click();
+  await go(3);
+  await expect(note).toContainText(/You cannot phone the bureau at this stop|warned a witness|did not wait/);
+  expect((await page.locator("#app").boundingBox()).width).toBeLessThanOrEqual(page.viewportSize().width);
+  await go(4);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name: suspects.find((one) => one.id === thief).name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.locator("#arrest").click();
+  await expect(note).toHaveText(/^Vesper made \d moves?, and you beat \d\. “.+”$/);
+  for (const width of [320, 390, 1280]) { // the portrait of the arrested may not squeeze it
+    await page.setViewportSize({ width, height: 800 });
+    expect((await note.boundingBox()).width).toBeGreaterThan(250);
+  }
+  await expect.poll(() => counted.map((one) => one.what)).toContain("vesper");
 });

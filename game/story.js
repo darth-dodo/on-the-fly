@@ -31,13 +31,15 @@
   showEasy();
 
   /** A link from the owner, /story#pass=..., saves a pass: orders with it do not count towards the five a day. */
-  function keepPass() {
-    const [, given] = /^#pass=([\w-]+)$/.exec(location.hash) || [];
-    if (!given) return;
+  function keepPass(event) {
+    if (!location.hash.startsWith("#pass=")) return;
+    const given = location.hash.slice("#pass=".length);
     history.replaceState(null, "", location.pathname + location.search); // so nobody copies it with the address
+    if (!/^[\w-]+$/.test(given)) return void ($("sending").textContent = "This link has no valid pass. Copy it again.");
     try {
       localStorage.setItem("pass", given);
-      $("sending").textContent = "The pass is saved in this browser.";
+      // Opened in a page that was already closed for the day.
+      $("sending").textContent = "The pass is saved in this browser." + (event && send.disabled ? " Reload the page to order." : "");
     } catch { $("sending").textContent = "This browser saves nothing, so it cannot keep the pass."; }
   }
   addEventListener("hashchange", keepPass);

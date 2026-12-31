@@ -1176,12 +1176,33 @@ test("a link with a pass saves it in the browser, leaves the address bar, and ev
   await expect(page).toHaveURL(/case=/); // the order is through
   await expect.poll(() => passes).toEqual(["", "a-pass_of-Letters-2"]);
 
+  // Any other sign means the link was not copied well. The pass from before stays.
+  await page.goto("/story#pass=not.a-pass");
+  await expect(page).toHaveURL(/\/story$/);
+  await expect(page.getByText("This link has no valid pass. Copy it again.")).toBeVisible();
+
   // "Try again" on the list of mysteries orders too.
   await page.unroute("**/api/job/*");
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "failed", reason: "unfair", players: "any", place: "world", loot: "any", subject: "any", mood: "dry" } }));
   await page.goto("/mysteries");
   await page.getByRole("button", { name: "Try again" }).first().click();
   await expect.poll(() => passes).toEqual(["", "a-pass_of-Letters-2", "a-pass_of-Letters-2"]);
+});
+
+test("a pass that arrives after the sixth order says how to go on", async ({ page }) => {
+  await openForOrders(page, {});
+  await page.addInitScript(() => { // a real 429 would be an error in the console
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "Five orders a day.", again: 1798426800000 }, { status: 429 })) : real(path, options);
+  });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await send(page).click();
+  await expect(page.locator("#intro")).toContainText("Five orders a day.");
+  await page.evaluate(() => { globalThis.location.hash = "pass=a-pass"; });
+  await expect(page.getByText("The pass is saved in this browser. Reload the page to order.")).toBeVisible();
+  await page.reload();
+  await expect(send(page)).toBeEnabled();
 });
 
 test("the folded choices open with the keyboard, and once seen they are sent as they stand, also when closed again", async ({ page }) => {

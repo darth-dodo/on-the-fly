@@ -434,7 +434,7 @@ test("the daily mystery is the same for everyone, and its first finished chase g
 });
 
 test("Vesper mode waits until the daily mystery has counted", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.addInitScript(() => localStorage.setItem("ranks", '{"lisbon":3}'));
   const vesper = page.getByRole("button", { name: "Play against Vesper" });
   await onDay(page, "2027-01-02");
   await page.goto("/lisbon");
@@ -3877,10 +3877,10 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
     await portrait.press("Enter");
     await expect(portrait).toContainText(words);
   }
-  await expect(main(page)).toContainText("Solve your first case");
-  await keep(page, { ranks: '{"london":1}' });
+  await expect(main(page)).toContainText("Solve a case as chief inspector, and its briefing offers it.");
+  await keep(page, { ranks: '{"london":3}' });
   await page.reload();
-  await expect(main(page)).toContainText("You have solved a case");
+  await expect(main(page)).toContainText("Every case you have solved as chief inspector offers it");
   await main(page).getByRole("link", { name: "Flynn" }).click();
   await main(page).getByRole("link", { name: "Vesper" }).click();
   await expect(heading1(page)).toHaveText("Vesper");
@@ -4132,7 +4132,7 @@ test("How it works says that the cases are written with nod, links to it, and ca
 
 test("no link has the blue or the purple of the browser", async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":3}'));
   for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
     await page.goto(path);
     await expect(heading1(page)).toBeVisible();
@@ -4144,12 +4144,16 @@ test("no link has the blue or the purple of the browser", async ({ page }) => {
   await expect(page.locator(".vesper-mode a")).toHaveText("Vesper");
 });
 
-test("Vesper mode opens after a solved case, and Vesper answers how it is played", async ({ page, counted }) => {
+test("Vesper mode opens on a case solved as chief inspector, and Vesper answers how it is played", async ({ page, counted }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/london");
   await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
   await expect(page.locator(".vesper-mode")).toHaveCount(0);
-  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"lisbon":3,"london":2}')); // another case does not count, nor does a lower rank
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(page.locator(".vesper-mode")).toHaveCount(0);
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"london":3}'));
   await page.reload();
   await expect(page.locator(".vesper-mode h2")).toHaveText("Vesper mode Beta");
   await page.getByRole("button", { name: "Play against Vesper" }).click();

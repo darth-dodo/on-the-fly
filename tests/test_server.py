@@ -953,7 +953,7 @@ def test_a_small_repair_counts_and_nod_takes_over_when_the_solver_still_objects(
     asked = small(monkeypatch, json.dumps(clues))
     drafts = [copy.deepcopy(case) for _ in range(2)]
     sent = write(monkeypatch, drafts, names_the_place)
-    assert (len(asked), len(sent)) == (1, 2)  # two repairs in all
+    assert (len(asked), len(sent)) == (2, 2)  # two repairs in all, and the last chance
     assert "without pointing" in sent[1]  # nod's own file still has the old words
     assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "unfair")
 
@@ -1162,6 +1162,104 @@ def test_the_records_show_which_way_a_case_was_repaired_and_what_it_cost(case, m
     pipeline.make_case(99, ORDER)
     said = "\n".join(records.report(settings.CASES))
     assert "repairs: small call refused $0.0024, nod $0.2100, small call $0.0012" in said
+
+
+# ---------- The last chance ----------
+
+
+def out_of_repairs(case, monkeypatch, *said, solver=answers):
+    """nod's three drafts all copy a word, and the small call gives up on the second. Then the last chance begins."""
+    records.begin(settings.CASES, 99, ORDER)
+    asked = small(monkeypatch, *["no"] * 4, *said)
+    sent = write(monkeypatch, [with_a_copied_word(case) for _ in range(3)], solver)
+    assert len(sent) == 3
+    return asked[4:]
+
+
+def last_chances():
+    with records.opened(settings.CASES) as db:
+        return [
+            what for (what,) in db.execute("SELECT what FROM steps WHERE what LIKE 'last chance%'")
+        ]
+
+
+REWORDED = json.dumps({"2.1": FAIR})
+
+
+def names_the_place(c):
+    said = answers(c)
+    said[1]["givesAway"] = True
+    return said
+
+
+def test_a_story_with_only_bad_clues_is_reworded_once_more_before_it_is_thrown_away(
+    case, monkeypatch
+):
+    looks = []
+    asked = out_of_repairs(
+        case, monkeypatch, REWORDED, solver=lambda c: looks.append(c) or answers(c)
+    )
+    assert (len(asked), book.jobs[99]["status"]) == (1, "done")
+    [saved] = cases.saved_cases()
+    assert check_case.place(saved["cities"][1])[0]["says"] == FAIR
+    assert len(looks) == 5  # three drafts, and the reworded one twice
+    assert last_chances() == ["last chance: saved, try 1"]
+    assert "   1  last chance: saved" in "\n".join(records.report(settings.CASES))
+
+
+def test_the_last_chance_has_three_tries(case, monkeypatch):
+    both = json.dumps({"2.1": FAIR, "2.2": check_case.place(case["cities"][1])[1]["says"]})
+    solver = in_turn(*[answers] * 3, names_the_place, names_the_place, answers, answers)
+    asked = out_of_repairs(case, monkeypatch, REWORDED, both, both, solver=solver)
+    assert (len(asked), book.jobs[99]["status"]) == (3, "done")
+    assert last_chances() == ["last chance: saved, try 3"]
+
+
+def test_after_three_tries_the_story_is_thrown_away(case, monkeypatch):
+    both = json.dumps({"2.1": FAIR, "2.2": check_case.place(case["cities"][1])[1]["says"]})
+    solver = in_turn(*[answers] * 3, *[names_the_place] * 3)
+    asked = out_of_repairs(case, monkeypatch, REWORDED, both, both, solver=solver)
+    assert (len(asked), book.jobs[99]["reason"]) == (3, "unfair")
+    assert last_chances() == ["last chance: lost, try 3"]
+
+
+def test_a_reworded_story_must_pass_twice(case, monkeypatch):
+    """The solver can be wrong, and more tries are more chances to be lucky."""
+    solver = in_turn(*[answers] * 4, names_the_place)
+    asked = out_of_repairs(case, monkeypatch, REWORDED, '{"2.1": null}', solver=solver)
+    assert (len(asked), book.jobs[99]["reason"]) == (2, "unfair")
+    assert last_chances() == ["last chance: lost, try 2"]
+
+
+def test_the_last_chance_ends_when_no_words_can_help(case, monkeypatch):
+    asked = out_of_repairs(case, monkeypatch, '{"2.1": null}')
+    assert (len(asked), book.jobs[99]["reason"]) == (1, "unfair")
+    assert last_chances() == ["last chance: lost, try 1"]
+
+
+def test_a_reworded_story_may_have_a_wrong_route_that_fits_nothing(case, monkeypatch):
+    solver = in_turn(*[answers] * 3, nothing_fits_montreal, nothing_fits_montreal)
+    out_of_repairs(case, monkeypatch, REWORDED, solver=solver)
+    assert book.jobs[99]["status"] == "done"
+    assert records.LET_THROUGH in "\n".join(records.report(settings.CASES))
+
+
+@pytest.mark.parametrize("passed_once", [[], [answers]])
+def test_a_solver_that_breaks_down_in_the_last_chance_leaves_the_story_unfair(
+    case, monkeypatch, passed_once
+):
+    down = [TimeoutError("300 seconds")] * 2
+    solver = in_turn(*[answers] * 3, *passed_once, *down)
+    out_of_repairs(case, monkeypatch, REWORDED, solver=solver)
+    assert (book.jobs[99]["status"], book.jobs[99]["reason"]) == ("failed", "unfair")
+    assert last_chances() == ["last chance: lost, try 1"]
+
+
+def test_other_problems_get_no_last_chance(case, monkeypatch):
+    records.begin(settings.CASES, 99, ORDER)
+    asked = small(monkeypatch)
+    write(monkeypatch, [{**with_a_copied_word(case), "title": ""} for _ in range(3)])
+    assert (asked, book.jobs[99]["reason"], last_chances()) == ([], "unfair", [])
 
 
 @pytest.mark.parametrize(

@@ -40,3 +40,17 @@ A person also reads the stories of trial 1 that pass, for wrong routes that fit 
 - **The sceptic cannot refuse stories yet.** 5 false alarms in 7 stories would stop good ones. In 3 of the 5, its own fact speaks against the clue. The other 2 can be argued, so the person may have been too strict there.
 - **The sample is small:** one run, 6 real cases, and one judge who could also be wrong.
 - **Next:** a second look at only the routes that the sceptic names, tried on new stories, because these ones shaped the idea.
+
+## Does one more rewording save stories?
+
+The live records of 31 December 2026, no AI, no cost. Since 28 December, 12:00 UTC, 29 of 55 finished orders became a story and 23 were unfair.
+
+| Repair, when only the words of clues were bad | Fixed the draft |
+|---|---|
+| The small call | 15 of 35, and it gave up 14 more times |
+| nod | 11 of 29 |
+
+- **What sinks a story is a clue that misses the next stop.** It was in the last draft of 25 of 32 unfair orders. A wrong route that fits no clue, which trial 1 counts, never sinks one alone.
+- **18 of the 23 had only bad clues left** when their two repairs were used up. They now get [a last chance](ARCHITECTURE.md#the-last-chance).
+- **The rule, written before it starts:** after 10 stories with a last chance, keep it if at least 4 were saved. Otherwise replace the options of the bad stop instead. It applies to both briefs, so trial 1 stays a fair comparison.
+- **One gap:** a draft without recorded problems counts as fixed.

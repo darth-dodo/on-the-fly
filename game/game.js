@@ -305,6 +305,7 @@
       "c4d70e72-b177-4a5e-a8e9-5a8dfa25b066", // The Monsoon Barometer
       "24358577-a8ce-4de6-9980-c898c9a1debb", // The Lantern Over Sion Lane
       "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
+      "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
     ]],
     ["Odd things to steal", "A sextant, a soup, a tortoise and an astrolabe. The buyers have questions too.", [
       "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant

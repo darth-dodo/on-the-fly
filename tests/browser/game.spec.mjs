@@ -312,6 +312,16 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
   await expect(excuse).toBeEmpty();
 
+  const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
+  const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
+  await flynn.click();
+  await expect(inBlack.getByRole("status")).toHaveText("\u201cAn android in black? Never met one. Nice coat, though.\u201d");
+  await expect.poll(() => flynn.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  const [square, whole] = [await flynn.boundingBox(), await flynn.locator("img").boundingBox()];
+  expect(whole.width).toBeCloseTo(square.width, 0); // one picture, not a strip of three faces
+  await flynn.press("Enter");
+  await expect(inBlack.getByRole("status")).toBeEmpty();
+
   await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
   const [name, closed] = [await releases.last().getByRole("heading").boundingBox(), await releases.last().getByText("Case 0.1.0, closed").boundingBox()];
   expect(closed.x).toBe(name.x); // it does not slide into the empty place of the face
@@ -326,7 +336,7 @@ test("the privacy page names everything the browser keeps", () => {
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
-    pass: "a pass, if you opened a link with one",
+    device: "a secret code, if the person who runs the site gave you a link that adds your browser",
   };
   const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
   expect([...new Set(kept)].sort()).toEqual(Object.keys(words).sort());
@@ -1149,48 +1159,121 @@ test("the order form asks one question, and its button orders one case, also aft
   expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
 });
 
-test("a link with a pass saves it in the browser, leaves the address bar, and every order carries it", async ({ page }) => {
+// The server's answer to a link that adds a device. `sent` holds what the page asked with.
+async function openLinks(page, status, json) {
+  const sent = [];
+  await page.addInitScript(([code, answer]) => { // a real 403 would be an error in the console
+    const real = globalThis.fetch;
+    globalThis.fetch = async (path, options) => {
+      if (path !== "api/device") return real(path, options);
+      await real("api/job", { headers: { "X-Sent": options.body } });
+      if (!code) throw new TypeError("Failed to fetch");
+      return globalThis.Response.json(answer, { status: code });
+    };
+  }, [status, json]);
+  page.on("request", (request) => {
+    expect(request.url()).not.toContain("the-code");
+    const body = request.headers()["x-sent"];
+    if (body) sent.push(JSON.parse(body));
+  });
+  return sent;
+}
+const device = (page) => page.evaluate(() => globalThis.localStorage.getItem("device"));
+
+test("a link adds this browser, leaves the address bar, and every order says which device it is", async ({ page }) => {
   const id = "0b9f3c1e-7a52-4d1b-9c58-2f6a1d3e4b70";
   await openForOrders(page, { id, status: "queued", ahead: 0, says: "In the tray." });
-  const passes = [];
+  const sent = await openLinks(page, 200, { added: true });
+  const devices = [];
   page.on("request", (request) => {
-    expect(request.url()).not.toContain("a-pass");
-    const sent = request.headers()["x-order-pass"];
-    if (request.url().endsWith("/api/new")) passes.push(sent); else expect(sent).toBeUndefined();
+    const from = request.headers()["x-order-device"];
+    if (request.url().endsWith("/api/new")) devices.push(from); else expect(from).toBeUndefined();
   });
+  await page.addInitScript(() => globalThis.localStorage.setItem("pass", "from before"));
   await page.goto("/story");
   await expect(send(page)).toBeEnabled();
+  expect(await page.evaluate(() => globalThis.localStorage.getItem("pass"))).toBeNull(); // nobody needs it any more
   await send(page).click();
   await expect(page).toHaveURL(/case=/); // the order is through
-  await expect.poll(() => passes).toEqual([""]);
+  expect(devices).toEqual([""]);
 
-  await page.goto("/story#pass=a-pass_of-Letters-1");
+  await page.goto("/story#device=the-code_1");
   await expect(page).toHaveURL(/\/story$/);
-  await expect(page.getByText("The pass is saved in this browser.")).toBeVisible();
-  await expect(send(page)).toBeEnabled();
-  await page.evaluate(() => { globalThis.location.hash = "pass=a-pass_of-Letters-2"; }); // pasted while the page is open
+  await expect(page.getByText("This browser has the Chief's badge now. Its orders do not count towards the five a day.")).toBeVisible();
+  const mine = await device(page);
+  expect(mine).toMatch(/^[0-9a-f]{64}$/);
+  expect(sent).toEqual([{ code: "the-code_1", secret: mine }]);
+  await page.evaluate(() => { globalThis.location.hash = "device=the-code_2"; }); // pasted while the page is open
   await expect(page).toHaveURL(/\/story$/);
-  await page.reload();
+  await expect.poll(() => sent[1]).toEqual({ code: "the-code_2", secret: mine }); // the same browser stays the same device
   await expect(send(page)).toBeEnabled();
   await send(page).click();
-  await expect(page).toHaveURL(/case=/); // the order is through
-  await expect.poll(() => passes).toEqual(["", "a-pass_of-Letters-2"]);
-
-  // Any other sign means the link was not copied well. The pass from before stays.
-  await page.goto("/story#pass=not.a-pass");
-  await expect(page).toHaveURL(/\/story$/);
-  await expect(page.getByText("This link has no valid pass. Copy it again.")).toBeVisible();
+  await expect(page).toHaveURL(/case=/);
+  expect(devices).toEqual(["", mine]);
 
   // "Try again" on the list of mysteries orders too.
   await page.unroute("**/api/job/*");
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "failed", reason: "unfair", players: "any", place: "world", loot: "any", subject: "any", mood: "dry" } }));
   await page.goto("/mysteries");
   await page.getByRole("button", { name: "Try again" }).first().click();
-  await expect.poll(() => passes).toEqual(["", "a-pass_of-Letters-2", "a-pass_of-Letters-2"]);
+  await expect.poll(() => devices).toEqual(["", mine, mine]);
 });
 
-test("a pass that arrives after the sixth order says how to go on", async ({ page }) => {
+test("a link that was used already says so, and leaves nothing behind", async ({ page }) => {
   await openForOrders(page, {});
+  await openLinks(page, 403, { error: "This link was used already, or is too old." });
+  await page.goto("/story#device=the-code");
+  await expect(page.getByText("This link was used already, or is too old.")).toBeVisible();
+  expect(await device(page)).toBeNull();
+  await page.evaluate(() => { globalThis.localStorage.setItem("device", "of a device"); });
+  await page.goto("/story?again#device=the-code");
+  await expect(page.getByText("This link was used already, or is too old.")).toBeVisible();
+  expect(await device(page)).toBe("of a device"); // an old link does not remove a device
+});
+
+test("an old link that is refused late does not take the secret of the good one after it", async ({ page }) => {
+  await openForOrders(page, {});
+  await page.addInitScript(() => {
+    const real = globalThis.fetch;
+    globalThis.fetch = async (path, options) => {
+      if (path !== "api/device") return real(path, options);
+      const { code, secret } = JSON.parse(options.body);
+      if (code === "good") { globalThis.added = secret; return globalThis.Response.json({ added: true }); }
+      await new Promise((later) => { setTimeout(later, 300); });
+      globalThis.refused = true;
+      return globalThis.Response.json({ error: "This link was used already, or is too old." }, { status: 403 });
+    };
+  });
+  await page.goto("/story#device=old");
+  await page.evaluate(() => { globalThis.location.hash = "device=good"; });
+  await page.waitForFunction(() => globalThis.refused && globalThis.added);
+  await page.waitForTimeout(100); // for what the page does with the second answer
+  await expect(page.getByText("This browser has the Chief's badge now.")).toBeVisible();
+  expect(await device(page)).toBe(await page.evaluate(() => globalThis.added));
+});
+
+test("a link opened without a connection can be opened again", async ({ page }) => {
+  await openForOrders(page, {});
+  const sent = await openLinks(page, 0);
+  await page.goto("/story#device=the-code");
+  await expect(page.getByText("The connection dropped. Open the link again.")).toBeVisible();
+  await page.evaluate(() => { globalThis.location.hash = "device=the-code"; });
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual(sent[0]); // the server may know this browser already
+});
+
+test("a browser that saves nothing does not use the link up", async ({ page }) => {
+  await openForOrders(page, {});
+  const sent = await openLinks(page, 200, { added: true });
+  await page.addInitScript(() => { globalThis.Storage.prototype.setItem = () => { throw new Error("full"); }; });
+  await page.goto("/story#device=the-code");
+  await expect(page.getByText("This browser saves nothing, so it cannot keep the Chief's badge. The link still works in another one.")).toBeVisible();
+  expect(sent).toEqual([]);
+});
+
+test("a device that is added after the sixth order says how to go on", async ({ page }) => {
+  await openForOrders(page, {});
+  await openLinks(page, 200, { added: true });
   await page.addInitScript(() => { // a real 429 would be an error in the console
     const real = globalThis.fetch;
     globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "Five orders a day.", again: 1798426800000 }, { status: 429 })) : real(path, options);
@@ -1199,8 +1282,8 @@ test("a pass that arrives after the sixth order says how to go on", async ({ pag
   await expect(send(page)).toBeEnabled();
   await send(page).click();
   await expect(page.locator("#intro")).toContainText("Five orders a day.");
-  await page.evaluate(() => { globalThis.location.hash = "pass=a-pass"; });
-  await expect(page.getByText("The pass is saved in this browser. Reload the page to order.")).toBeVisible();
+  await page.evaluate(() => { globalThis.location.hash = "device=the-code"; });
+  await expect(page.getByText("This browser has the Chief's badge now. Reload the page.")).toBeVisible();
   await page.reload();
   await expect(send(page)).toBeEnabled();
 });

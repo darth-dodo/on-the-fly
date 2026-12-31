@@ -514,7 +514,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the links to the cases you ordered, and a pass, if you opened a link with one. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -525,7 +525,7 @@
         el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
-        "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. A browser with a pass from the person who runs the site sends it with each order, and those orders do not count towards the five. We do not save that a pass was used."),
+        "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
       ...part("What the AI gets",
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
         " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. About you it says only what you picked under \"Who is playing?\"."),
@@ -543,6 +543,7 @@
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
+  // A release that is about Flynn can have "flynn": a pose, and what it says when tapped. Then no suspect stands there.
   const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
   const EXCUSES = [
     "I was nowhere near VERSION.",
@@ -559,7 +560,17 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.13.0", "name": "Play It Again, Flynn",
+      "flynn": { "pose": "phone", "says": "Of all the phones in all the bureaus, it had to ring on mine." },
+      "lines": [
+        "Take the music home: all five soundtracks, ready to download. The trumpet player was not consulted.",
+        "Three older mysteries have fairer routes now. The wrong ones are properly wrong.",
+        "If only the clues of your order are unfair, they get up to three more rewrites. The clues have apologised."
+      ]
+    },
+    {
       "version": "0.12.0", "name": "The Android in Black",
+      "flynn": { "pose": "wave", "says": "An android in black? Never met one. Nice coat, though." },
       "lines": [
         "Meet Flynn, the detective at the desk. Black coat, black hat, and an android. The seam at the neck gives it away.",
         "Flynn explains your first chase in three short notes. Stuck? Phone the bureau, once per chase. It costs you time.",
@@ -669,12 +680,12 @@
     document.title = "What's new | On the Fly";
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, lines }, at) => {
+      WHATS_NEW.map(({ version, name, lines, flynn }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         return el("section", {},
           el("h2", {}, name),
           el("p", {}, "Case " + version + ", closed"),
-          served && bystander(WHATS_NEW.length - 1 - at, version, excuse), // counted from the first release, so everyone keeps their place
+          served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse)), // counted from the first release, so everyone keeps their place
           excuse,
           el("ul", {}, lines.map((line) => el("li", {}, line))));
       })));
@@ -694,6 +705,14 @@
     }
     look(0);
     return button;
+  }
+
+  const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone" }; // the flynn- pictures
+
+  /** Flynn next to a release. Like the suspects, but it has no excuse to make: one tap and it talks, the next and it stops. */
+  function flynnBeside({ pose, says }, excuse) {
+    return el("button", { type: "button", class: "bystander flynn", "aria-label": "Flynn, " + POSES[pose],
+      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture("flynn-" + pose, ""));
   }
 
   function step(file, alt, heading, ...text) {
@@ -1017,9 +1036,9 @@
     return el("li", { "data-id": job.id }, el("div", {}, el("h3", {}, name), line), el("span", {}, actions));
   }
 
-  /** What a browser with a pass from the owner sends with an order. story.js saves it. */
-  const pass = () => {
-    try { return { "X-Order-Pass": localStorage.getItem("pass") || "" }; } catch { return {}; } // storage blocked
+  /** Tells the server that an order comes from a device of the owner. story.js saves it. */
+  const device = () => {
+    try { return { "X-Order-Device": localStorage.getItem("device") || "" }; } catch { return {}; } // storage blocked
   };
 
   const sending = new Set(); // failed cases being ordered again, because a double tap must not pay for two
@@ -1037,7 +1056,7 @@
     let answer;
     try {
       const response = await fetch("api/new", {
-        method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...pass() },
+        method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...device() },
         body: JSON.stringify({ players, place, loot, subject, mood }),
       });
       answer = await response.json();

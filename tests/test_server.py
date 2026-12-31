@@ -25,6 +25,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import check_case
+import devices
 import hide
 import limits
 import publish
@@ -102,7 +103,7 @@ def fresh(monkeypatch, tmp_path, tmp_path_factory):
     monkeypatch.setattr(live_view, "told", {})
     monkeypatch.setattr(ai, "credit", {"checked": 0, "out": False})
     monkeypatch.setattr(limits, "SECRET", "")
-    monkeypatch.setattr(limits, "PASS", tmp_path_factory.mktemp("pass") / "order-pass")
+    monkeypatch.setattr(devices, "FILE", tmp_path_factory.mktemp("devices") / "devices.json")
     monkeypatch.setattr(limits, "windows", {})
     monkeypatch.setattr(limits, "ORDERS", tmp_path_factory.mktemp("memory") / "orders")
     monkeypatch.setattr(limits, "only_in_memory", lambda _: True)
@@ -2605,53 +2606,77 @@ def test_a_sixth_order_on_one_day_is_refused_and_another_visitor_can_still_order
     assert ask("/api/new", ORDER, through_the_worker())[0] == 202
 
 
-def order_with(ask, given, **more):
-    return ask("/api/new", ORDER, through_the_worker(**{"X-Order-Pass": given}, **more))
+PHONE, LAPTOP = "a" * 64, "b" * 64  # what these browsers made up
+
+
+def order_from(ask, device):
+    return ask("/api/new", ORDER, through_the_worker(**{"X-Order-Device": device}))
+
+
+def add(ask, code, device, headers=None):
+    return ask("/api/device", {"code": code, "secret": device}, headers or through_the_worker())
 
 
 @pytest.mark.usefixtures("clock")
-def test_orders_with_the_pass_have_no_limit_and_leave_the_five_of_the_connection(ask):
-    limits.PASS.write_text("the pass\n")
-    assert [order_with(ask, "the pass")[0] for _ in range(6)] == [202] * 6
+def test_orders_of_a_device_have_no_limit_and_leave_the_five_of_the_connection(ask):
+    assert add(ask, devices.link_for("phone"), PHONE)[0] == 200
+    assert [order_from(ask, PHONE)[0] for _ in range(6)] == [202] * 6
     codes = [ask("/api/new", ORDER, through_the_worker())[0] for _ in range(6)]
     assert codes == [202] * 5 + [429]
-    assert order_with(ask, "the pass")[0] == 202
+    assert order_from(ask, PHONE)[0] == 202
 
 
-@pytest.mark.parametrize("on_server", [None, "", " \n", "the pass"])
-@pytest.mark.parametrize("given", ["", " ", "a guess", "the pass.", "\xe9"])
+@pytest.mark.parametrize("given", ["", " ", LAPTOP, PHONE[:-1], devices.code_of(PHONE), "\xe9"])
 @pytest.mark.usefixtures("clock")
-def test_a_wrong_pass_does_not_get_around_the_limit(ask, on_server, given):
-    if on_server is not None:
-        limits.PASS.write_text(on_server)
-    assert [order_with(ask, given)[0] for _ in range(6)] == [202] * 5 + [429]
+def test_an_unknown_device_does_not_get_around_the_limit(ask, given):
+    add(ask, devices.link_for("phone"), PHONE)
+    assert [order_from(ask, given)[0] for _ in range(6)] == [202] * 5 + [429]
 
 
 @pytest.mark.usefixtures("clock")
-def test_a_new_pass_ends_the_old_one_without_a_restart(ask):
-    limits.PASS.write_text("the old pass")
-    assert [order_with(ask, "the old pass")[0] for _ in range(6)] == [202] * 6
-    limits.PASS.write_text("the new pass")
-    assert [order_with(ask, "the old pass")[0] for _ in range(6)] == [202] * 5 + [429]
-    assert order_with(ask, "the new pass")[0] == 202
+def test_the_shared_pass_from_before_no_longer_works(ask):
+    devices.FILE.with_name("order-pass").write_text("the pass")
+    headers = through_the_worker(**{"X-Order-Pass": "the pass"})
+    codes = [ask("/api/new", ORDER, headers)[0] for _ in range(6)]
+    assert codes == [202] * 5 + [429]
 
 
 @pytest.mark.usefixtures("clock")
-def test_a_pass_that_cannot_be_read_is_no_pass(ask):
-    limits.PASS.mkdir()
-    assert [order_with(ask, "the pass")[0] for _ in range(6)] == [202] * 5 + [429]
+def test_a_removed_device_ends_at_once_and_the_others_stay(ask):
+    for name, device in (("phone", PHONE), ("laptop", LAPTOP)):
+        add(ask, devices.link_for(name), device)
+    assert devices.remove("phone")
+    assert [order_from(ask, PHONE)[0] for _ in range(6)] == [202] * 5 + [429]
+    assert order_from(ask, LAPTOP)[0] == 202
 
 
 @pytest.mark.usefixtures("clock")
-def test_the_other_limits_also_count_for_a_pass(ask, monkeypatch):
-    limits.PASS.write_text("the pass")
+def test_the_other_limits_also_count_for_a_device(ask, monkeypatch):
+    add(ask, devices.link_for("phone"), PHONE)
     with monkeypatch.context() as now:
         now.setattr(book, "PER_DAY", 0)
-        status, body, _ = order_with(ask, "the pass")
+        status, body, _ = order_from(ask, PHONE)
         assert status == 429
         assert "limit of new cases" in json.loads(body)["error"]
-    monkeypatch.setitem(limits.LIMITS, "api", (2, 60))  # the order above was the first
-    assert [order_with(ask, "the pass")[0] for _ in range(2)] == [202, 429]
+    monkeypatch.setitem(
+        limits.LIMITS, "api", (3, 60)
+    )  # the link and the order above were the first
+    assert [order_from(ask, PHONE)[0] for _ in range(2)] == [202, 429]
+
+
+def test_a_link_works_once_and_the_page_hears_why(ask):
+    code = devices.link_for("phone")
+    assert add(ask, code, PHONE, {"Content-Type": "application/json"})[0] == 403  # another website
+    assert add(ask, code, PHONE)[0] == 200
+    status, body, _ = add(ask, code, LAPTOP)
+    assert (status, "used" in json.loads(body)["error"]) == (403, True)
+
+
+@pytest.mark.parametrize("sent", [None, [], "x", {}, {"code": 1, "secret": 2}, {"code": None}])
+def test_nonsense_adds_no_device(ask, sent):
+    devices.link_for("phone")
+    assert ask("/api/device", sent if sent is not None else b"{", START)[0] == 403
+    assert devices.everything()["devices"] == {}
 
 
 @pytest.mark.usefixtures("clock")
@@ -2760,10 +2785,12 @@ def test_a_visitor_with_ipv6_is_a_whole_home(monkeypatch, one, other, same):
 
 @pytest.mark.usefixtures("clock")
 def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeypatch):
-    limits.PASS.write_text("the pass")
-    for given in ("the pass", "a wrong one"):
+    code = devices.link_for("phone")
+    for _ in range(2):
+        add(ask, code, PHONE)
+    for given in (PHONE, LAPTOP):
         for _ in range(6):
-            order_with(ask, given)
+            order_from(ask, given)
     ask("/api/play", {"case": "london", "what": "opened"}, through_the_worker())
     monkeypatch.setattr(book, "summary", lambda: 1 / 0)
     assert ask("/api/job", headers=through_the_worker())[0] == 500
@@ -2771,9 +2798,10 @@ def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeyp
     assert codes
     printed = capfd.readouterr()
     files = b"".join(file.read_bytes() for file in tmp_path.rglob("*") if file.is_file())
+    files += devices.FILE.read_bytes()
     everything = files + printed.out.encode() + printed.err.encode() + repr(limits.windows).encode()
     assert b"ZeroDivisionError" in everything
-    for trace in (ADDRESS, "the secret", "the pass", "a wrong one"):
+    for trace in (ADDRESS, "the secret", code, PHONE, LAPTOP):
         assert trace.encode() not in everything
     for code in codes:
         assert code not in files

@@ -18,6 +18,8 @@ import threading
 import time
 from pathlib import Path
 
+import devices
+
 
 def secret_in(file):
     """The secret without the line break an editor adds: with it nobody would be known, and nothing would say so."""
@@ -28,9 +30,7 @@ def secret_in(file):
 SECRET = secret_in(Path(__file__).resolve().parents[2] / "worker-secret")
 ADDRESS_HEADER = "X-Visitor-Address"
 SECRET_HEADER = "X-Worker-Secret"  # noqa: S105, the name of the header
-# In the same place. Read at each order, so a new pass ends the old one at once.
-PASS = Path(__file__).resolve().parents[2] / "order-pass"
-PASS_HEADER = "X-Order-Pass"  # noqa: S105, a name too
+DEVICE_HEADER = "X-Order-Device"
 DAY = 24 * 60 * 60
 LIMITS = {
     "order": (5, DAY),
@@ -65,14 +65,8 @@ def address_in(headers):
 
 
 def who_orders(headers):
-    """Like address_in, but None, so without a limit, for a browser with the pass of the owner."""
-    try:
-        password = PASS.read_bytes().strip()
-    except OSError:  # nobody has a pass
-        password = b""
-    if password and hmac.compare_digest(headers.get(PASS_HEADER, "").encode(), password):
-        return None
-    return address_in(headers)
+    """Like address_in, but None, so without a limit, for a device of the owner."""
+    return None if devices.known(headers.get(DEVICE_HEADER, "")) else address_in(headers)
 
 
 def only_in_memory(folder, mounts=Path("/proc/mounts")):

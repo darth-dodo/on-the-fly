@@ -52,4 +52,10 @@ def page_or_file(request: Request):
         raise answers.not_found()
     if name.endswith(".html"):
         return Response(pages.html_file(name), media_type=answers.HTML)
-    return Response((settings.HERE / name).read_bytes(), media_type=pages.TYPES[Path(name).suffix])
+    # A day and not longer: while a deploy copies its files, the old version can hand out a new script.
+    kept = name.endswith(".js") and query and query == pages.version()
+    return Response(
+        (settings.HERE / name).read_bytes(),
+        headers={"Cache-Control": answers.A_DAY} if kept else None,
+        media_type=pages.TYPES[Path(name).suffix],
+    )

@@ -85,13 +85,18 @@ OUR_FAULT = {
 }
 
 
+def version():
+    """What the address of a script ends with. Empty without a deploy, where a script can change at any time."""
+    return f"v={settings.COMMIT[:7]}" if settings.COMMIT else ""
+
+
 def html_file(name):
     """A page whose scripts carry the version, because a browser may keep an old script for hours.
     index.html also gets the suspects, so their pages need no second answer."""
     page = (settings.HERE / name).read_text(encoding="utf-8")
     page = page.replace('id="people">[]<', f'id="people">{json.dumps(CAST)}<')
-    version = f"?v={settings.COMMIT[:7]}" if settings.COMMIT else ""
-    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{version}"', page)
+    query = f"?{version()}" if version() else ""
+    return re.sub(r'(<script src="/?[a-z0-9-]+\.js)"', rf'\1{query}"', page)
 
 
 def error_page(code):

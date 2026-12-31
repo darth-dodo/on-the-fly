@@ -476,7 +476,7 @@ def security_headers(game):
 
 
 @then(
-    "a page is never kept, a script is checked again each time, and a picture may be kept for a day"
+    "a page is never kept, a script without its version is checked again each time, and a picture may be kept for a day"
 )
 def kept(game):
     for path, rule in {

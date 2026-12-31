@@ -16,10 +16,11 @@ from onthefly.web import pages
 
 HTML = pages.TYPES[".html"]
 # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
+A_DAY = "public, max-age=86400"
 KEEP = {
-    "image/jpeg": "public, max-age=86400",
-    "audio/mpeg": "public, max-age=86400",
-    "audio/flac": "public, max-age=86400",
+    "image/jpeg": A_DAY,
+    "audio/mpeg": A_DAY,
+    "audio/flac": A_DAY,
     HTML: "no-store",
 }
 

@@ -6,6 +6,14 @@ compatibility_date = "2026-12-18"
 workers_dev = false
 preview_urls = false
 
+# The pictures and the music of the repo, sent by Cloudflare itself. The Worker gets only what is not among them,
+# such as the pictures of private cases. Only what is committed, so a draft in the folder never gets out.
+[build]
+command = "rm -rf public && mkdir public && git -C .. archive --prefix=assets/ HEAD:game/assets | tar -x -C public && cp _headers public/"
+
+[assets]
+directory = "public"
+
 [[routes]]
 pattern = "onthefly.cc"
 custom_domain = true

@@ -24,3 +24,5 @@ game/commit.txt
 game/venv.txt
 # Local state of the Cloudflare tool
 .wrangler/
+# Filled by each deploy of the Worker
+cloudflare/public/

@@ -285,7 +285,8 @@ def plays(cases):
 
 def kind(problem):
     said = next((words for words in SOLVER if words in problem), None)
-    return f"solver: {said}" if said else re.split(r":| \(|(?<=^The thief must be) ", problem)[0]
+    names = r":| \(|(?<=^The thief must be) |(?<=^The stops or routes) "  # what follows can name a private stop
+    return f"solver: {said}" if said else re.split(names, problem)[0]
 
 
 def forget(cases, case_id):

@@ -567,7 +567,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
 - **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
-- **A restart of the whole Sprite is untested.** To do: restart it and confirm that nod, the bridge, the game and the saved cases come back. Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
+- **A restart of the whole Sprite can lose its services.** On 31 December 2026 the Sprite stopped at its monthly spend limit and started again in the middle of a deploy. The saved cases and nod came back by themselves, the game and the bridge did not: `http` had no start command left, and `nod-gateway` was gone. Why is not known. [How to register them again](#if-the-services-are-gone). Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
 - **Visitors who do not come through the Worker share one count.** Somebody who floods the Sprite's own address shuts out everybody else there, the check of a deploy included. A deploy during such a flood goes back to the previous version. Players at `onthefly.cc` keep their own counts.
 - **Many addresses get around the limits for a visitor.** The 30 orders a day still hold.
 - **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured, and neither has the server since it runs on FastAPI. On a Mac it needed about 30 MB more than before.
@@ -651,7 +651,7 @@ On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPE
 
 nod reads `LLM_MODEL` only as its first choice. A model chosen in its app takes priority.
 
-**Set by hand, outside this repo.** The code cannot prove these. They were noted on 27 December 2026: a Sprite with 8 CPUs and 8 GB of memory, $50 a month on the OpenRouter key, $5 a month for Fly, a connector that works only for Sprites whose names start with `on-the-fly`, ffmpeg installed for the pictures, and nod using the bridge as an OpenAI compatible service.
+**Set by hand, outside this repo.** The code cannot prove these. They were noted on 27 December 2026: a Sprite with 8 CPUs and 8 GB of memory, $50 a month on the OpenRouter key, $5 a month for Fly ($50 since 31 December 2026), a connector that works only for Sprites whose names start with `on-the-fly`, ffmpeg installed for the pictures, and nod using the bridge as an OpenAI compatible service.
 
 ## Running it
 
@@ -674,6 +674,23 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **What it costs:** the `cost-check` skill shows what a playable story costs, how full each limit is and what the records cannot explain of OpenRouter's bill. Totals only.
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.
 - **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
+
+### If the services are gone
+
+The site answers 502, and `sprite-env services list` on the Sprite shows no `nod-gateway`, or `http` without a process. A 503 with "Sprite is unavailable" is something else: the Sprite is stopped, for example at its [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits). Raise the limit first, then open the site to start it.
+
+Register both from your own computer, the bridge first. `<connector>` is the gateway URL that `fly sprites connectors list -s on-the-fly` shows for OpenRouter, without `/v1`. It stays out of this repo.
+
+```sh
+fly sprites services register -s on-the-fly nod-gateway --restart always \
+  -e CONNECTOR_URL="<connector>" -- python3 /home/sprite/on-the-fly/scripts/nod_gateway.py
+fly sprites services register -s on-the-fly http --port 8080 --protocol http --restart always \
+  --needs nod-gateway --cwd /home/sprite/on-the-fly/prototype \
+  -e HOST=0.0.0.0 -e PORT=8080 -e NOD_DATA_ROOT=/home/sprite/nod-data \
+  -e OPENROUTER_BASE_URL="<connector>/v1" -e OPENROUTER_API_KEY= -- python3 server.py
+```
+
+These are the commands that worked on 31 December 2026, with `fly` 0.5.43. This starts the version that is in `on-the-fly/`, and touches no saved case. Never restore a checkpoint of the Sprite for this: it puts old data over newer stories and orders.
 
 ## Tests
 

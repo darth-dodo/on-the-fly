@@ -350,7 +350,7 @@ test("the privacy page names everything the browser keeps", () => {
 
 test("the offline game holds the portrait of every suspect, and none of the faces", () => {
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
-  expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(20);
+  expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
 });
 
@@ -3419,14 +3419,14 @@ test("the page of a suspect says so when the server has no mysteries, and works 
   await expect(main(page)).toContainText("our server does not answer");
   await expect(main(page)).not.toContainText("No public mystery yet");
   await page.goto("/suspects");
-  await expect(page.locator(".people li")).toHaveCount(20);
+  await expect(page.locator(".people li")).toHaveCount(22);
 });
 
 test("the offline game has the suspects, without the faces", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html", import.meta.url).href);
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: "Meet the suspects" }).click();
-  await expect(page.locator(".people li")).toHaveCount(20);
+  await expect(page.locator(".people li")).toHaveCount(22);
   await page.getByRole("link", { name: "Nabil Fanous" }).click();
   await expect(heading1(page)).toHaveText("Nabil Fanous");
   await expect(main(page)).toContainText("No public mystery yet.");
@@ -3461,7 +3461,7 @@ test("Flynn has a page, shows its feelings when questioned, and is no suspect", 
   await portrait.press("Space");
   await expect(portrait).toContainText("Question Flynn");
   await page.getByRole("link", { name: "Meet the suspects" }).click();
-  await expect(page.locator(".people li")).toHaveCount(20);
+  await expect(page.locator(".people li")).toHaveCount(22);
   await expect(page.locator(".people")).not.toContainText("Flynn");
   await page.goto("/how");
   await expect(page.getByRole("link", { name: "Flynn" })).toHaveAttribute("href", "flynn");

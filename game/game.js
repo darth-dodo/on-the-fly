@@ -1332,14 +1332,14 @@
     const score = globalThis.Score; // missing in a browser that cannot make music
     const rows = Object.entries(score?.tracks || {}).map(([id, { name, about }]) => {
       const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
-      const text = el("p", {}, about); // only while the track plays, so the list stays short
-      return { id, name, button, text, item: el("li", {},
-        button, el("div", {}, el("h2", {}, name), text),
-        el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name + " (MP3, " + MEGABYTES[id] + " MB)"))) };
+      return { id, name, button, item: el("li", {},
+        el("div", {}, el("h2", {}, name), el("p", {}, about)),
+        el("div", {}, button,
+          el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)"))) };
     });
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "Take it home"),
-      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. Each is an MP3 of 4 to 6 MB. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
+      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
       el("ul", { class: "tracks" }, rows.map(({ item }) => item)),
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
@@ -1347,9 +1347,8 @@
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));
-    redrawMusic = () => rows.forEach(({ id, name, button, text }) => {
+    redrawMusic = () => rows.forEach(({ id, name, button }) => {
       const plays = score.on && score.track === id;
-      text.hidden = !plays;
       button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
     });
     redrawMusic();

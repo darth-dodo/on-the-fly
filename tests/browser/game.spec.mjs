@@ -3568,8 +3568,6 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
 
     await panel.getByText("Synth noir").click();
     await expect(playing).toBeChecked();
-    await expect(panel).toContainText("a lonely synthesizer"); // a line about the chosen one only
-    await expect(panel).not.toContainText("vibraphone");
     await expect.poll(() => loaded.toSorted()).toEqual([["/assets/music-noir-hurry.mp3", 200], ["/assets/music-noir.mp3", 200]]);
     await page.mouse.move(0, 0);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-settings-${mode}-${width}.png` });
@@ -3608,7 +3606,6 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page.locator(".tracks li")).toHaveCount(10);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
-    await expect(page.locator(".tracks p").filter({ visible: true })).toHaveText(["Slow, smooth jazz with a saxophone, under the stars."]);
     await page.getByRole("button", { name: "Play Jazz trio" }).click();
     await expect(page.getByRole("button", { name: /^Stop / })).toHaveCount(1); // only one plays
     await expect(page.getByRole("link", { name: "CC BY 3.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/"); // the recordings' licence asks for it

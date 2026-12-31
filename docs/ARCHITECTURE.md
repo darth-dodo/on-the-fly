@@ -486,7 +486,7 @@ One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a 
 
 To switch it off, remove the file and restart the service. To change the secret, switch it off first.
 
-**The owner's devices.** Orders from them do not count towards the five of their connection. All other limits stay, also the 30 orders for the whole site. `game/devices.py` adds them one by one, on the Sprite and with a `fly` login. Everything works at once, without a restart:
+**The Chief's badge, for the owner's devices.** Each device that the owner added has it. Orders from them do not count towards the five of their connection. All other limits stay, also the 30 orders for the whole site. `game/devices.py` adds them one by one, on the Sprite and with a `fly` login. Everything works at once, without a restart:
 
 ```sh
 devices() { fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/devices.py "$@"; }

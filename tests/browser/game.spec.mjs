@@ -1189,7 +1189,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
 
   await page.goto("/story#device=the-code_1");
   await expect(page).toHaveURL(/\/story$/);
-  await expect(page.getByText("This browser is added. Its orders do not count towards the five a day.")).toBeVisible();
+  await expect(page.getByText("This browser has the Chief's badge now. Its orders do not count towards the five a day.")).toBeVisible();
   const mine = await device(page);
   expect(mine).toMatch(/^[0-9a-f]{64}$/);
   expect(sent).toEqual([{ code: "the-code_1", secret: mine }]);
@@ -1238,7 +1238,7 @@ test("an old link that is refused late does not take the secret of the good one 
   await page.evaluate(() => { globalThis.location.hash = "device=good"; });
   await page.waitForFunction(() => globalThis.refused && globalThis.added);
   await page.waitForTimeout(100); // for what the page does with the second answer
-  await expect(page.getByText("This browser is added.")).toBeVisible();
+  await expect(page.getByText("This browser has the Chief's badge now.")).toBeVisible();
   expect(await device(page)).toBe(await page.evaluate(() => globalThis.added));
 });
 
@@ -1257,7 +1257,7 @@ test("a browser that saves nothing does not use the link up", async ({ page }) =
   const sent = await openLinks(page, 200, { added: true });
   await page.addInitScript(() => { globalThis.Storage.prototype.setItem = () => { throw new Error("full"); }; });
   await page.goto("/story#device=the-code");
-  await expect(page.getByText("This browser saves nothing, so it cannot be added. The link still works in another one.")).toBeVisible();
+  await expect(page.getByText("This browser saves nothing, so it cannot keep the Chief's badge. The link still works in another one.")).toBeVisible();
   expect(sent).toEqual([]);
 });
 
@@ -1273,7 +1273,7 @@ test("a device that is added after the sixth order says how to go on", async ({ 
   await send(page).click();
   await expect(page.locator("#intro")).toContainText("Five orders a day.");
   await page.evaluate(() => { globalThis.location.hash = "device=the-code"; });
-  await expect(page.getByText("This browser is added. Reload the page.")).toBeVisible();
+  await expect(page.getByText("This browser has the Chief's badge now. Reload the page.")).toBeVisible();
   await page.reload();
   await expect(send(page)).toBeEnabled();
 });

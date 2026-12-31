@@ -30,7 +30,7 @@
   });
   showEasy();
 
-  /** A link from devices.py, /story#device=..., makes this browser one of the owner's. It works once. */
+  /** A link from devices.py, /story#device=..., gives this browser the Chief's badge: it is one of the owner's. It works once. */
   function openLink(event) {
     if (!location.hash.startsWith("#device=")) return;
     const code = location.hash.slice("#device=".length);
@@ -45,11 +45,11 @@
       before = localStorage.getItem("device");
       secret = before || [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
       localStorage.setItem("device", secret);
-    } catch { return say("This browser saves nothing, so it cannot be added. The link still works in another one."); }
+    } catch { return say("This browser saves nothing, so it cannot keep the Chief's badge. The link still works in another one."); }
     try {
       await api("device", { method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" }, body: JSON.stringify({ code, secret }) });
       // The second one is for a page that was already closed for the day.
-      say("This browser is added. " + (event && send.disabled ? "Reload the page." : "Its orders do not count towards the five a day."));
+      say("This browser has the Chief's badge now. " + (event && send.disabled ? "Reload the page." : "Its orders do not count towards the five a day."));
     } catch (error) {
       if (!("gone" in error)) return say("The connection dropped. Open the link again.");
       if (!before) localStorage.removeItem("device");

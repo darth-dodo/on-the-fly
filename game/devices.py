@@ -1,4 +1,4 @@
-"""The owner's own browsers. Their orders do not count towards the five a day of a connection.
+"""The owner's own browsers, each with the Chief's badge. Their orders do not count towards the five a day of a connection.
 
 python3 devices.py                 lists them, and the links that wait
 python3 devices.py add <name>      prints a link that adds one browser: once, and within 15 minutes

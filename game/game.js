@@ -1277,7 +1277,9 @@
         el("b", {}, stop.name),
         el("small", {}, (stop.wrong ? "Wrong turn, back " : "") + clockText(C, stop.at).replace(/^(...)\S*/, "$1")))),
       state.status === "playing" && !canArrest(C, state) &&
-        el("li", { class: "next" }, el("b", {}, "?"), el("small", {}, "Where next?")));
+        [el("li", { class: "next" }, el("b", {}, "?"), el("small", {}, "Where next?")),
+          // One dot for each stop after the next, so a player sees how much of the chase is left.
+          C.cities.slice(state.city + 2).map(() => el("li", { class: "later", "aria-hidden": "true" }))]);
   }
 
   function noteList() {
@@ -1457,7 +1459,8 @@
     if (!last) for (const one of [picture("city-" + C.cities[state.city + 1].id, ""), !calm() && view(state)].filter(Boolean)) one.firstChild.loading = "eager";
     show("city",
       timeBar(),
-      el("nav", { class: "trail-strip", "aria-label": "Trail so far" }, trailList()),
+      el("nav", { class: "trail-strip", "aria-label": "Trail so far" },
+        el("p", {}, "Stop " + (state.city + 1) + " of " + C.cities.length), trailList()),
       el("main", { class: "desk" },
         el("section", { class: "poster" },
           picture("city-" + city.id, city.name + ", " + city.country),

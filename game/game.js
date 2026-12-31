@@ -560,6 +560,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.13.0", "name": "Play It Again, Flynn",
+      "flynn": { "pose": "phone", "says": "Of all the phones in all the bureaus, it had to ring on mine." },
+      "lines": [
+        "Take the music home: all five soundtracks, ready to download. The trumpet player was not consulted.",
+        "Three older mysteries have fairer routes now. The wrong ones are properly wrong.",
+        "If only the clues of your order are unfair, they get up to three more rewrites. The clues have apologised."
+      ]
+    },
+    {
       "version": "0.12.0", "name": "The Android in Black",
       "flynn": { "pose": "wave", "says": "An android in black? Never met one. Nice coat, though." },
       "lines": [

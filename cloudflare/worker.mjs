@@ -20,9 +20,86 @@ const downPage = (method, status) => new Response(method === "HEAD" ? null : pag
   },
 });
 
+// The home page, its scripts and the list of public cases are kept at Cloudflare, so nobody waits for a Sprite that sleeps.
+// Only these addresses, so nothing about a private case is ever kept. docs/adr/0028 says why, and what it costs.
+const NEW = 10 * 60 * 1000; // so long the Sprite is not asked at all
+const OLDEST = 12 * 60 * 60; // seconds. After that a copy is gone, also for somebody in a place where nobody else played
+const SCRIPT = /^\/[a-z0-9-]+\.js\?v=[0-9a-f]{7}$/;
+const SCRIPTS = /<script src="(\/?[a-z0-9-]+\.js[^"]*)"/g;
+const refreshing = new Map(); // address to when it began. Cloudflare can end one early, so a mark counts for a minute
+
+/** The Sprite's answer, for Cloudflare's store. That refuses "no-store", so what a browser is told waits in a header. */
+async function keep(store, url, answer) {
+  const headers = new Headers(answer.headers);
+  for (const name of ["Content-Encoding", "Content-Length", "Vary", "Set-Cookie"]) headers.delete(name); // it is stored unpacked
+  headers.set("X-Told", headers.get("Cache-Control") || "no-store");
+  headers.set("X-Kept-At", String(Date.now()));
+  headers.set("Cache-Control", "public, s-maxage=" + OLDEST);
+  await store.put(url, new Response(await answer.arrayBuffer(), { headers }));
+}
+
+/** Asks the Sprite again. The page is kept last, and only when the Sprite had each script in exactly its version. */
+async function refresh(store, { origin, pathname }, headers) {
+  const get = async (path) => {
+    const answer = await fetch(new Request(GAME + path, { headers }), { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    if (answer.status !== 200) throw new Error(path.split("?")[0] + " said " + answer.status);
+    return answer;
+  };
+  const answer = await get(pathname);
+  if (pathname === "/") {
+    const scripts = scriptsOf(await answer.clone().text());
+    await Promise.all(scripts.map(async (path) => {
+      const script = await get(path);
+      // The Sprite says this only for the version that is live. In the middle of a deploy there is nothing to keep.
+      if (!/max-age=[1-9]/.test(script.headers.get("Cache-Control"))) throw new Error("another version is live");
+      await keep(store, origin + path, script);
+    }));
+  }
+  await keep(store, origin + pathname, answer);
+}
+
+/** The addresses of a page's scripts. Without a version nobody can tell whether they belong to it. */
+function scriptsOf(html) {
+  const scripts = [...html.matchAll(SCRIPTS)].map(([, src]) => "/" + src.replace(/^\//, ""));
+  if (!scripts.length || !scripts.every((path) => SCRIPT.test(path))) throw new Error("scripts without a version");
+  return scripts;
+}
+
+/** The kept answer, or nothing. Any trouble with the store only means that the Sprite is asked, as before. */
+async function kept(store, url, later, headers) {
+  const { origin, pathname, search } = url;
+  const path = pathname + search;
+  const renews = path === "/" || path === "/api/cases";
+  if (!renews && !SCRIPT.test(path)) return;
+  try {
+    const copy = await store.match(origin + path);
+    let body = copy && await copy.arrayBuffer();
+    if (body && path === "/") { // never a page without its own scripts
+      const there = await Promise.all(scriptsOf(new TextDecoder().decode(body)).map((script) => store.match(origin + script)));
+      if (!there.every(Boolean)) body = undefined;
+    }
+    const age = body ? Date.now() - Number(copy.headers.get("X-Kept-At")) : Infinity;
+    if (renews && age > NEW && !(Date.now() - refreshing.get(path) < 60_000)) {
+      refreshing.set(path, Date.now());
+      later(refresh(store, url, headers)
+        .catch((error) => { console.error("Nothing new is kept:", error); })
+        .finally(() => refreshing.delete(path)));
+    }
+    if (!body) return;
+    const told = new Headers(copy.headers);
+    told.set("Cache-Control", copy.headers.get("X-Told"));
+    told.set("X-Kept-Seconds", String(Math.round(age / 1000))); // for deploy-worker, to see that it works
+    for (const name of ["X-Told", "X-Kept-At", "Age", "Expires", "CF-Cache-Status"]) told.delete(name);
+    return new Response(body, { headers: told });
+  } catch (error) {
+    console.error("The store does not work:", error);
+  }
+}
+
 export default {
-  async fetch(request, env = {}) {
-    const { protocol, host, pathname, search } = new URL(request.url);
+  async fetch(request, env = {}, context = undefined) {
+    const url = new URL(request.url);
+    const { protocol, host, pathname, search } = url;
     if (protocol === "http:") return Response.redirect("https://" + host + pathname + search, 301);
     const target = new URL(GAME);
     target.pathname = pathname;
@@ -34,6 +111,12 @@ export default {
     if (env.WORKER_SECRET) {
       passed.headers.set("X-Visitor-Address", request.headers.get("CF-Connecting-IP") || "");
       passed.headers.set("X-Worker-Secret", env.WORKER_SECRET);
+    }
+    if (request.method === "GET" && context && globalThis.caches && env.KEEP !== "off") {
+      const visitor = new Headers(); // the limits count a refresh for whoever caused it. Nothing else of the visitor goes along
+      for (const name of ["X-Visitor-Address", "X-Worker-Secret"]) if (passed.headers.has(name)) visitor.set(name, passed.headers.get(name));
+      const copy = await kept(globalThis.caches.default, url, (work) => context.waitUntil(work), visitor);
+      if (copy) return copy;
     }
     // Without this Cloudflare tells browsers to keep scripts for 4 hours, and a new page would run with old ones.
     const asked = fetch(passed, { cache: "no-store" });

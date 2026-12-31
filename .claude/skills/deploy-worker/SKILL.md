@@ -49,9 +49,12 @@ curl -sI https://onthefly.cc/assets/share.jpg                                   
 curl -s -o /dev/null -w '%{http_code}\n' https://onthefly.cc/assets/no-such.jpg     # 404, from the game
 curl -sI http://onthefly.cc/ | head -3                                              # 301 to https
 npx wrangler secret list                                                            # still names WORKER_SECRET
+for i in 1 2; do curl -s -D - https://onthefly.cc/ | grep -iE 'x-kept-seconds|game\.js'; sleep 5; done
 ```
 
 Only Cloudflare's own copy has an `etag`. The game sends none. Give the change a minute before you call it broken. The first request for a picture is slow, the next ones are fast.
+
+The last line shows the home page twice. The second time has `x-kept-seconds`, and `game.js?v=` names the first 7 characters of the live commit. After a merge without a deploy of the Worker, the old version can stay there for 10 minutes. If the home page is wrong and everything else is fine, `npx wrangler deploy --var KEEP:off` switches only that copy off.
 
 **Something is wrong:** run `npx wrangler rollback` at once. It brings back the version before, with its pictures. Then tell Abhishek, and fix the cause in a pull request.
 

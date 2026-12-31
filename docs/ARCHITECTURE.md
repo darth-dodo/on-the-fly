@@ -97,7 +97,7 @@ nod never runs game code, and the server never runs anything nod wrote.
 | `shared` | Settings, the log, files, calls to other services. Nothing about the game |
 | `orders` | What a player can choose (`menu`), and every order with its place in the line (`book`) |
 | `catalogue` | The finished cases: public, private, hidden, playable |
-| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent |
+| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent. `choosing.py` picks a fair route from a table, which no story uses yet |
 | `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order) |
 | `desk` | Takes an order and hands it to a writer, also after a restart |
 | `web` | Pages, addresses, headers and the API |

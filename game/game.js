@@ -511,7 +511,7 @@
             el("p", {}, "Another clue in the case was still unfair, so nobody can play it.")))),
       el("section", { class: "page credit" },
         el("h2", {}, "What inspired us"),
-        el("p", {}, "Our game owes its idea to the mysteries of Dan Brown and Agatha Christie, to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and to the board game ", el("cite", {}, "Scotland Yard"),
+        el("p", {}, "Our game owes its idea to the mysteries of Dan Brown and Agatha Christie, to the city by city ", el("cite", {}, "Noir"), " books of Akashic Books, to ", el("cite", {}, "Where in the World Is Carmen Sandiego?"), " and to the board game ", el("cite", {}, "Scotland Yard"),
           ". It is an independent project, not connected to any of them. The characters, cases and pictures were made for this game."))));
   }
 
@@ -531,7 +531,7 @@
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
-        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures and the music, and ",
+        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music and the fonts, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
@@ -1277,7 +1277,9 @@
         el("b", {}, stop.name),
         el("small", {}, (stop.wrong ? "Wrong turn, back " : "") + clockText(C, stop.at).replace(/^(...)\S*/, "$1")))),
       state.status === "playing" && !canArrest(C, state) &&
-        el("li", { class: "next" }, el("b", {}, "?"), el("small", {}, "Where next?")));
+        [el("li", { class: "next" }, el("b", {}, "?"), el("small", {}, "Where next?")),
+          // One dot for each stop after the next, so a player sees how much of the chase is left.
+          C.cities.slice(state.city + 2).map(() => el("li", { class: "later", "aria-hidden": "true" }))]);
   }
 
   function noteList() {
@@ -1457,7 +1459,8 @@
     if (!last) for (const one of [picture("city-" + C.cities[state.city + 1].id, ""), !calm() && view(state)].filter(Boolean)) one.firstChild.loading = "eager";
     show("city",
       timeBar(),
-      el("nav", { class: "trail-strip", "aria-label": "Trail so far" }, trailList()),
+      el("nav", { class: "trail-strip", "aria-label": "Trail so far" },
+        el("p", {}, "Stop " + (state.city + 1) + " of " + C.cities.length), trailList()),
       el("main", { class: "desk" },
         el("section", { class: "poster" },
           picture("city-" + city.id, city.name + ", " + city.country),
@@ -1733,6 +1736,8 @@
   /** Draws a travel postcard: a picture on cream paper with a name under it. Gives the file. */
   async function drawPostcard(canvas, name, title, loading) {
     const paint = await loading;
+    // A canvas does not wait for a font. Without it the postcard gets the next one in the list.
+    await Promise.all(["poster", "type"].map((face) => document.fonts.load("700 20px " + css(face), name + title))).catch(() => {});
     const pen = canvas.getContext("2d");
     const side = 36, width = canvas.width - 2 * side, height = 1000, foot = canvas.height - 50;
     const poster = "700 ?px " + css("poster"), type = "700 ?px " + css("type");
@@ -1778,10 +1783,11 @@
     return el("li", {}, button);
   }
 
-  /** The postcards of an ending: one for each stop reached, the last one first. The page shows one until asked. */
+  /** The postcards of an ending: the last stop reached, Flynn's, then the other stops. The page shows two until asked. */
   function postcardRow() {
+    const [last, ...before] = reached(C, state).map(cityPostcard).reverse();
     const list = el("ul", { class: "postcards" },
-      reached(C, state).map(cityPostcard).reverse().map((postcard) => {
+      [last, quipPostcard(C), ...before].map((postcard) => {
         const item = postcardItem(C, postcard, () => {
           item.remove();
           if (!row.querySelector("li")) row.remove();
@@ -1808,7 +1814,7 @@
     setTimeout(() => URL.revokeObjectURL(href), 60_000); // Safari reads it after the click
   }
 
-  /** After a loss: what did not fit, where the time went and how the solved legs worked. Nothing the player has not earned. */
+  /** After a loss: what did not fit, or where the time went. Nothing the player has not earned. */
   function guide() {
     if (state.status === "won") return null;
     const parts = [];
@@ -1816,12 +1822,13 @@
       const { name } = suspect(state.warrant);
       const clues = against(C, state);
       const saw = C.cities.flatMap((city) => city.witnesses).filter((w) => w.kind === "person").length;
+      const misfits = (some) => el("ul", { class: "misfits" }, some.map((w) => el("li", {},
+        el("small", {}, w.role + ", " + w.city),
+        el("blockquote", {}, w.says),
+        el("p", {}, name.split(" ")[0] + "'s file says ", el("b", {}, w.file), "."))));
       parts.push(...clues.length
-        ? [el("p", {}, "What you heard does not fit " + name + ":"),
-          el("ul", { class: "misfits" }, clues.map((w) => el("li", {},
-            el("small", {}, w.role + ", " + w.city),
-            el("blockquote", {}, w.says),
-            el("p", {}, name.split(" ")[0] + "'s file says ", el("b", {}, w.file), "."))))]
+        ? [el("p", {}, "What you heard does not fit " + name + ":"), misfits(clues.slice(0, 1)), // one is enough to rule someone out
+          clues.length > 1 && el("details", {}, el("summary", {}, clues.length === 2 ? "One more clue that does not fit" : clues.length - 1 + " more clues that do not fit"), misfits(clues.slice(1)))]
         : [el("p", {}, (heard(C, state).some((w) => w.lie) ? "Apart from the lie, nothing" : "Nothing") + " you heard rules out " + name + ". You asked " + heard(C, state).length + " of the " + saw +
           " witnesses who saw the thief. The others can tell you more.")]);
     }
@@ -1835,17 +1842,19 @@
           ? "The right route fits both clues about the place. Hold each route's facts against both before you leave."
           : "You need not ask everyone. Once you know where to go, or who it was, skip the rest."));
     }
-    const legs = solvedLegs(C, state);
-    if (legs.length) {
-      parts.push(el("details", {}, el("summary", {}, "How the clues worked"),
-        legs.map((leg) => [
-          el("h3", {}, leg.from + " to " + leg.to),
-          leg.clues.map((w) => el("blockquote", {}, w.says)),
-          el("ul", { class: "reasons" }, leg.wrong.map((f) => el("li", {}, el("b", {}, f.name + ". "), f.wrongLine))),
-        ]),
-        legs.length < C.cities.length - 1 && el("p", {}, "The rest of the route stays a secret, so that you can play again.")));
-    }
     return parts.length > 0 && el("section", { class: "guide" }, el("h2", {}, "Where the trail went cold"), parts);
+  }
+
+  /** After a loss: why the wrong routes of the solved legs were wrong. */
+  function howCluesWorked() {
+    const legs = state.status === "won" ? [] : solvedLegs(C, state);
+    return legs.length > 0 && el("details", { class: "guide" }, el("summary", {}, "How the clues worked"),
+      legs.map((leg) => [
+        el("h3", {}, leg.from + " to " + leg.to),
+        leg.clues.map((w) => el("blockquote", {}, w.says)),
+        el("ul", { class: "reasons" }, leg.wrong.map((f) => el("li", {}, el("b", {}, f.name + ". "), f.wrongLine))),
+      ]),
+      legs.length < C.cities.length - 1 && el("p", {}, "The rest of the route stays a secret, so that you can play again."));
   }
 
   function endScreen(lastNote) {
@@ -1873,7 +1882,6 @@
       next ? "Next case" : "All mysteries");
     const spare = meeting(C) - state.hours;
     const liar = liarText(C, state.status);
-    const signed = el("ul", { class: "postcards" }, postcardItem(C, quipPostcard(C), () => signed.remove()));
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
       el("main", { class: "page ending" },
@@ -1891,34 +1899,27 @@
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),
         C.order?.mood === "space" && el("p", { class: "signoff" }, "See you, space detective."),
-        liar && el("div", { class: "lie" },
-          el("p", {}, el("b", {}, liarVerdict(C, state))),
-          el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
-          el("p", {}, liar)),
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
-        postcardRow(),
-        el("section", { class: "byline" },
-          picture("how-write", "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night under a map of the world"),
-          el("div", {},
-            el("h2", {}, "Meet Flynn, the detective at the desk"),
-            el("p", {}, "Flynn wears the coat and shows you around. Our new cases are written with nod, an AI agent by n8n, which reads up on " + (C.invented ? "three real places, makes up two in deep space" : "five real places") + " and gives each witness something to say. Thank you, nod.",
-              C.quip && " The postcard with Flynn's line belongs to this case alone."),
-            C.note && el("blockquote", {}, el("p", {}, C.note)),
-            online && el("p", {}, askNod({}, "Have nod write one for you"))),
-          signed),
-        el("details", {}, el("summary", {}, "How the case was built"),
-          el("h2", {}, "Your route"),
-          trailList(),
-          el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
-          el("h2", {}, "What the clues were built on"),
-          facts.length
-            ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
-              el("a", { href: f.url, target: "_blank", rel: "noopener" },
-                "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
-                el("span", { class: "sr" }, " (opens in a new tab)")))))
-            : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
-          C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."))));
+        el("div", { class: "rest" }, postcardRow(), el("div", { class: "folds" },
+          liar && el("details", { class: "lie" }, el("summary", {}, liarVerdict(C, state)),
+            el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
+            el("p", {}, liar)),
+          howCluesWorked(),
+          el("details", {}, el("summary", {}, "How the case was built"),
+            el("h2", {}, "Your route"),
+            trailList(),
+            el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
+            C.note && [el("h2", {}, "A note from nod"), el("blockquote", {}, el("p", {}, C.note))],
+            el("h2", {}, "What the clues were built on"),
+            facts.length
+              ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
+                el("a", { href: f.url, target: "_blank", rel: "noopener" },
+                  "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
+                  el("span", { class: "sr" }, " (opens in a new tab)")))))
+              : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
+            C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book.")),
+          el("p", { class: "thanks" }, "Our new cases are written with nod, an AI agent by n8n. " + (C.invented ? "This one makes up two places in deep space. " : "") + "Thank you, nod. ", askNod({}, "Have nod write one for you"))))));
   }
 
   const look = document.documentElement.dataset;

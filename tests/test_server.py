@@ -1444,6 +1444,7 @@ def asking(port):
         "/settings.js",
         "/assets/how-write.jpg",
         "/assets/music-noir.mp3",
+        "/assets/font-jost.woff2",
         "/api/cases",
         "/api/job",
         "/health",
@@ -1502,6 +1503,7 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         *((path, "no-cache") for path in ("/game.js", "/api/cases")),
         ("/assets/share.jpg", "public, max-age=86400"),
         ("/assets/music-noir.mp3", "public, max-age=86400"),
+        ("/assets/font-jost.woff2", "public, max-age=86400"),
         ("/assets/take-home-trio.flac", "public, max-age=86400"),
     ],
 )
@@ -1854,9 +1856,10 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
         ("how-write.jpg", "image/jpeg"),
         ("music-noir.mp3", "audio/mpeg"),
         ("take-home-trio.flac", "audio/flac"),
+        ("font-jost.woff2", "font/woff2"),
     ],
 )
-def test_pictures_and_music_are_not_compressed_again(ask, name, kind):
+def test_pictures_music_and_fonts_are_not_compressed_again(ask, name, kind):
     headers = ask("/assets/" + name, headers={"Accept-Encoding": "gzip"})[2]
     assert (headers["Content-Type"], headers["Content-Encoding"]) == (kind, None)
 

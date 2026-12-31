@@ -572,9 +572,10 @@ async function takePostcard(page, name) {
 }
 
 async function expectPostcards(page, names, line = /./) {
-  await expect(page.locator(".postcards button")).toHaveText([...names.toReversed().map((name) => "Download the postcard from " + name), /^Download the postcard with Flynn's line: .{20,}/]);
-  await expect(page.locator(".postcards button").last()).toContainText(line);
-  await expect(page.locator(".postcards li").filter({ visible: true })).toHaveCount(2); // the last place, and nod's
+  const [last, ...before] = names.toReversed().map((name) => "Download the postcard from " + name);
+  await expect(page.locator(".postcards button")).toHaveText([last, /^Download the postcard with Flynn's line: .{20,}/, ...before]);
+  await expect(page.locator(".postcards button").nth(1)).toContainText(line);
+  await expect(page.locator(".postcards li").filter({ visible: true })).toHaveCount(2); // the last place, and Flynn's
   if (names.length > 1) await page.getByRole("button", { name: "Show the others" }).press("Enter");
   await expect(page.getByRole("button", { name: "Show the others" })).toBeHidden();
   for (const name of [...names, "Says Flynn"]) {
@@ -606,7 +607,7 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
     await expect(page.getByRole("button", { name: "Next case" })).toBeInViewport({ ratio: 1 });
     if (right && !hours) await expect(page.locator(".rank")).toBeInViewport({ ratio: 1 });
 
-    await expect(page.getByRole("img", { name: /^Flynn, a mustard yellow android/ })).toBeVisible();
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollHeight), "the page stays short").toBeLessThan(844 * 2.3);
     await expect(page.getByRole("button", { name: /postcard with Flynn's line/ })).toBeVisible();
     const facts = page.getByRole("heading", { name: "What the clues were built on" });
     await expect(facts).toBeHidden();
@@ -622,7 +623,7 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
   });
 }
 
-const guideOf = (page) => page.locator(".guide");
+const guideOf = (page) => page.locator("section.guide");
 
 test("after a wrong arrest the guide shows which clue did not fit, and never the thief", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -648,6 +649,31 @@ test("after a wrong arrest the guide shows which clue did not fit, and never the
   }
 });
 
+test("after a wrong arrest one clue that does not fit is open, and the others are one tap away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const guilty = suspects.find((one) => one.id === thief);
+  const saw = cities.map((city) => city.witnesses.find((w) => w.kind === "person"));
+  const misses = (one) => saw.filter((w) => one[w.trait] !== guilty[w.trait]).length;
+  const other = suspects.toSorted((a, b) => misses(b) - misses(a))[0];
+  expect(misses(other)).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const [i, { role }] of saw.entries()) {
+    await page.locator(".witness button", { hasText: role }).click();
+    if (cities[i + 1]) await page.locator(".board li button", { hasText: cities[i + 1].name }).click();
+  }
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name: other.name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + other.name }).click();
+  const shown = guideOf(page).locator(".misfits li").filter({ visible: true });
+  await expect(shown).toHaveCount(1);
+  await guideOf(page).locator("summary", { hasText: "not fit" }).press("Enter");
+  await expect(shown).toHaveCount(misses(other));
+});
+
 test("out of time, the guide shows where the time went and explains only the solved legs", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -667,11 +693,12 @@ test("out of time, the guide shows where the time went and explains only the sol
   for (const { name } of cities.slice(1, 3)) await page.locator(".board li button", { hasText: name }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeVisible();
   await expect(guideOf(page).locator(".spent li")).toHaveText([`Wrong turns, there and back ${wrong.hours} hours`, `The right way ${right.hours} hours`, "The last trip, cut short 1 hour"]);
-  await expect(guideOf(page).getByText(wrong.wrongLine)).toBeHidden();
-  await page.locator("summary", { hasText: "How the clues worked" }).press("Enter");
-  await expect(guideOf(page).getByText(wrong.wrongLine)).toBeVisible();
-  await expect(guideOf(page).locator("h3")).toHaveText([`${cities[0].name} to ${cities[1].name}`]);
-  for (const { name } of cities.slice(2)) await expect(guideOf(page)).not.toContainText(name);
+  const clues = page.locator("details", { hasText: "How the clues worked" });
+  await expect(clues.getByText(wrong.wrongLine)).toBeHidden();
+  await clues.locator("summary").press("Enter");
+  await expect(clues.getByText(wrong.wrongLine)).toBeVisible();
+  await expect(clues.locator("h3")).toHaveText([`${cities[0].name} to ${cities[1].name}`]);
+  for (const { name } of cities.slice(2)) for (const part of [guideOf(page), clues]) await expect(part).not.toContainText(name);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -693,10 +720,10 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
   await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
-  for (const [width, columns] of [[1280, 5], [390, 2]]) {
+  for (const [width, columns] of [[1280, 6], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
     const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
-    expect(lefts).toHaveLength(5);
+    expect(lefts).toHaveLength(6);
     expect(new Set(lefts).size).toBe(columns);
   }
 });
@@ -2418,6 +2445,33 @@ for (const [width, height, easy] of [[390, 844], [320, 568, "on"], [1280, 800]])
   });
 }
 
+for (const [width, easy] of [[390], [320, "on"], [1280]]) {
+  test(`the trail shows how many of the five stops are left, ${width} px`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((on) => { localStorage.setItem("tour", '["ask","go","files","warrant","clock"]'); if (on) localStorage.setItem("easy", on); }, easy);
+    await takeTheCase(page);
+    const cities = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities.map(({ name, flights }) => ({ name, flights })), TITLE);
+    const strip = page.getByRole("navigation", { name: "Trail so far" });
+    const stop = async (n, wrong = 0) => {
+      await expect(strip).toContainText(`Stop ${n} of 5`);
+      await expect(strip.locator("li")).toHaveCount(5 + wrong); // a wrong turn is no stop of the five
+      await expect(strip.locator(".later")).toHaveCount(Math.max(0, 4 - n));
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-trail-${width}-${n}-${wrong}.png` });
+      expect(await cutText(page)).toEqual([]);
+    };
+    await stop(1);
+    const wrong = cities[0].flights.find((flight) => flight.name !== cities[1].name);
+    await page.locator(".board li button", { hasText: wrong.name }).click();
+    await page.getByRole("button", { name: "Pick up the trail" }).click();
+    await stop(1, 1);
+    for (const n of [2, 3, 4, 5]) {
+      await page.locator(".board li button", { hasText: cities[n - 1].name }).click();
+      await stop(n, 1);
+    }
+  });
+}
+
 test("at the last stop, Help leaves out the routes, and it takes the place of a note that is open", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await takeTheCase(page);
@@ -2798,6 +2852,25 @@ test("Back while the cases are loading shows the page of the address", async ({ 
   await expect(heading).toHaveText("How it works");
 });
 
+test("a phone without the fonts of a Mac gets ours", async ({ page }) => {
+  const offline = new URL("../../on-the-fly.html", import.meta.url).href;
+  await page.route("/no-such-page", async (route) => route.fulfill({ response: await route.fetch(), status: 200 })); // a 404 would count as a problem
+  for (const address of ["/", "/story", "/no-such-page", offline]) {
+    await page.goto(address);
+    // A Mac does not need them, so ask for each one. The last letter is in a second file.
+    const loaded = await page.evaluate(async () => {
+      const fonts = ["700 20px Jost", "400 20px 'Courier Prime'", "700 20px 'Courier Prime'"];
+      const found = await Promise.all(fonts.map((font) => globalThis.document.fonts.load(font, "Pozna\u0144")));
+      return found.map((faces) => faces.map(({ status }) => status));
+    });
+    expect(loaded, address).toEqual(Array(3).fill(["loaded", "loaded"]));
+    // Android draws "Courier New" with a very thin font of its own, so ours has to come first.
+    const stacks = await page.evaluate(() => ["--poster", "--type"].map((name) => globalThis.getComputedStyle(globalThis.document.documentElement).getPropertyValue(name)));
+    expect(stacks[0]).toMatch(/^\s*Futura, Jost,/);
+    expect(stacks[1]).toMatch(/^\s*"American Typewriter", "Courier Prime",/);
+  }
+});
+
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   // Fonts differ between devices, so leave room for a wide one.
@@ -2825,8 +2898,8 @@ test("how it works shows a real rejected case, and it fits a phone", async ({ pa
     "“They bought chai, paid in coins, and wanted to know if the next stop was still busy on a Tuesday.”",
     "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”",
   ]);
-  await expect(page.locator(".credit cite")).toHaveText(["Where in the World Is Carmen Sandiego?", "Scotland Yard"]);
-  await expect(page.locator(".credit")).toContainText("Dan Brown and Agatha Christie");
+  await expect(page.locator(".credit cite")).toHaveText(["Noir", "Where in the World Is Carmen Sandiego?", "Scotland Yard"]);
+  await expect(page.locator(".credit")).toContainText("Dan Brown and Agatha Christie, to the city by city Noir books of Akashic Books");
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 });
 
@@ -2959,7 +3032,7 @@ for (const mood of ["space", "noir"]) {
       await page.getByRole("button", { name: "Arrest " + name }).click();
       await expect(page.getByRole("heading", { level: 1, name: guilty ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
       await expect(page.getByText("See you, space detective.")).toHaveCount(mood === "space" ? 1 : 0);
-      await expect(page.getByText("makes up two in deep space")).toHaveCount(mood === "space" ? 1 : 0);
+      await expect(page.getByText("makes up two places in deep space")).toHaveCount(mood === "space" ? 1 : 0);
       await page.getByText("How the case was built").click();
       await expect(page.getByText("Please do not book.")).toHaveCount(mood === "space" ? 1 : 0);
       if (guilty && mood === "space") await shoot(page, info, "ending");
@@ -3044,7 +3117,10 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await page.getByRole("button", { name: answer === "I can't tell" ? answer : pick.says }).press("Enter");
 
     await expect(page.getByRole("heading", { level: 1, name: right ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
-    await expect(page.locator(".lie b")).toHaveText(says);
+    await expect(page.locator(".lie summary")).toHaveText(says);
+    await expect(page.locator(".lie s")).toBeHidden();
+    await page.locator(".lie summary").press("Enter");
+    await expect(page.locator(".lie s")).toBeVisible();
     await expect(page.locator(".lie s")).toHaveText(liar.says);
     if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
     const said = { "the liar": "liar", "an honest one": "honest", "I can't tell": "unsure" }[answer];

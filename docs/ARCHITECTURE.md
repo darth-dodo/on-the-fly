@@ -78,7 +78,7 @@ flowchart TB
   - A visit over `http` is sent to `https`.
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - When the Sprite cannot be reached, or something in front of it answers 502, 503, 504 or 520 to 530, a browser gets the Worker's own page (`cloudflare/page.mjs`).
-  - **The pictures and the music of the repo** do not reach it. Cloudflare sends them itself, from the copy that the last deploy of the Worker uploaded ([ADR 0027](adr/0027-pictures-from-cloudflare.md)). `cloudflare/_headers` has their headers. A picture that is not in that copy, such as one of a private case, comes from the Sprite like everything else.
+  - **The pictures, the music and the fonts of the repo** do not reach it. Cloudflare sends them itself, from the copy that the last deploy of the Worker uploaded ([ADR 0027](adr/0027-pictures-from-cloudflare.md)). `cloudflare/_headers` has their headers. A picture that is not in that copy, such as one of a private case, comes from the Sprite like everything else.
   - It stores nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
 - **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.

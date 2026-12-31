@@ -1,4 +1,4 @@
-# Cloudflare sends the pictures and the music of the repo itself
+# Cloudflare sends the pictures, the music and the fonts of the repo itself
 
 Not live yet: it goes live with the next deploy of the Worker.
 

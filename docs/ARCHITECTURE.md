@@ -676,7 +676,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **Delete with the `clean-up` skill.** It runs `clean.py`, which lists cases, failed drafts, pictures nothing uses, folders of nod's finished tasks and old trials. It deletes one of them only with the code it printed when it showed exactly that, and refuses a case nod is still writing. The records keep the choices, result, cost, plays, times of opening and starting, and kinds of problems of a deleted case. Its order leaves the queue after a restart on another day, because today's orders count for the daily limit.
 - **What it costs:** the `cost-check` skill shows what a playable story costs, how full each limit is and what the records cannot explain of OpenRouter's bill. Totals only.
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.
-- **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit.
+- **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit. Each failed line has the status code and what Cloudflare says about it: a `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused GitHub's machine, not that the game is down.
 
 ### If the services are gone
 

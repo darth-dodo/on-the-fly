@@ -1741,6 +1741,7 @@ def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
         assert [block.endswith(cover) for kind, block in blocks if kind == 6] == [True], track
         (facts,) = (flac_facts(block) for kind, block in blocks if kind == 4)
         assert (facts["TITLE"], facts["ARTIST"]) == (title, "On the Fly")
+        assert facts["ALBUM"] == "On the Fly (Original Game Soundtrack)"
         assert (facts["TRACKNUMBER"], facts["TRACKTOTAL"]) == (str(number), str(len(names)))
         # Whose recordings a track uses: music/CREDITS.md
         assert ("CC BY 3.0" in facts["DESCRIPTION"]) == (track in ("marine", "heels", "bombay"))

@@ -281,7 +281,7 @@ def label(file):
         "title": title,
         "artist": "On the Fly",
         "album_artist": "On the Fly",
-        "album": "Take it home",
+        "album": "On the Fly (Original Game Soundtrack)",
         "track": list(TITLES).index(name) + 1,
         "TRACKTOTAL": len(TITLES),
         "date": 2026,

@@ -1,4 +1,4 @@
-"""Five of the 20 suspects for each case, picked by our code."""
+"""Five of the 22 suspects for each case, picked by our code."""
 
 import copy
 import json

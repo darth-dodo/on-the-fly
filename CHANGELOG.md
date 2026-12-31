@@ -9,13 +9,14 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [0.15.0] The Queen's Necklace - 2026-12-31
 
-<img src="game/assets/thief-meenal.jpg" width="160" alt="Meenal Karkera, one of the suspects">
+<img src="game/assets/thief-revathi.jpg" width="160" alt="Revathi Natarajan, one of the suspects">
 
 Six new mysteries in Mumbai and Thane, a soundtrack to go with them, and a clearer way through a chase.
 
 ### Added
 - Five new mysteries in Mumbai: The Monsoon Barometer, about science, The Brass Ghost of Ballard Pier, about the history of the city, The Lantern Over Sion Lane, about art, The Ninefold Tanpura Affair, about music and theatre, and The Thirteenth Chutney, about food (#357)
 - A special edition set in Thane, The First Whistle to Thane, about its lakes, its fort and the first train (#357)
+- Two new suspects from Mumbai, Bhavesh Kapasi and Revathi Natarajan (#388)
 - A sixth soundtrack, "Marine Drive, midnight", Bombay noir with a low saxophone, an electric guitar and congas. You can download it, too (#363)
 - The trail at the top shows all five stops and says "Stop 2 of 5", so you can plan your time (#382)
 - In a first chase, Flynn also explains the arrest warrant and the clock, which moves only when you act (#374)

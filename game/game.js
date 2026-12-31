@@ -395,7 +395,7 @@
   const served = location.protocol.startsWith("http");
   const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
   let C = CASES.at(-1);
-  const people = JSON.parse(document.getElementById("people").textContent); // all 20, from cast.py
+  const people = JSON.parse(document.getElementById("people").textContent); // all 22, from cast.py
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
@@ -633,7 +633,7 @@
   const WHATS_NEW = [
     {
       "version": "0.15.0", "name": "The Queen's Necklace",
-      "suspect": "meenal",
+      "suspect": "revathi",
       "lines": [
         "Six new mysteries from a very busy city by the Arabian Sea and its neighbour with the lakes. Mind the crowd.",
         "A new soundtrack for the small hours: low saxophone, congas, and nobody with a good reason to be out.",

@@ -1,6 +1,6 @@
 # Characters
 
-Flynn and the 20 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts six poses of Flynn, `game/assets/flynn-<pose>.jpg`, for its page, its notes in a first chase and the phone:
+Flynn and the 22 suspects as character sheets, for videos, posts and new pictures. The site shows only the three faces of each suspect, `game/assets/faces-<id>.jpg`. After a change to a sheet, cut the pictures again and look at them. The same command cuts six poses of Flynn, `game/assets/flynn-<pose>.jpg`, for its page, its notes in a first chase and the phone:
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
@@ -277,4 +277,28 @@ Speaks six languages and says nothing in all of them.
 - **Home:** anywhere in the world
 - **Hair:** red
 - **Always wears:** round glasses
+- **Likes:** opera and popcorn
+
+### Bhavesh Kapasi
+
+<img src="bhavesh.jpg" width="640" alt="Bhavesh Kapasi from the front, the side and the back, with three faces">
+
+Offers you a discount on your own umbrella.
+
+- **Sheet:** `bhavesh`
+- **Home:** Mumbai
+- **Hair:** blond
+- **Always wears:** red scarf
+- **Likes:** chess and pickles
+
+### Revathi Natarajan
+
+<img src="revathi.jpg" width="640" alt="Revathi Natarajan from the front, the side and the back, with three faces">
+
+Always leaves before the applause, and never by the door.
+
+- **Sheet:** `revathi`
+- **Home:** Mumbai
+- **Hair:** black
+- **Always wears:** green gloves
 - **Likes:** opera and popcorn

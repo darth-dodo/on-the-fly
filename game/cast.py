@@ -1,4 +1,4 @@
-"""The 20 suspects a case can choose from. twists.py picks five for each new case.
+"""The 22 suspects a case can choose from. twists.py picks five for each new case.
 
 `home` is the city where a suspect is a local, or empty for the rest of the world.
 Hair and accessory are painted into `assets/thief-<id>.jpg`, so change them together.
@@ -204,6 +204,26 @@ CAST = [
         "food": "popcorn",
         "accessory": "round glasses",
         "blurb": "Speaks six languages and says nothing in all of them.",
+    },
+    {
+        "id": "bhavesh",
+        "name": "Bhavesh Kapasi",
+        "home": "mumbai",
+        "hair": "blond",
+        "hobby": "chess",
+        "food": "pickles",
+        "accessory": "red scarf",
+        "blurb": "Offers you a discount on your own umbrella.",
+    },
+    {
+        "id": "revathi",
+        "name": "Revathi Natarajan",
+        "home": "mumbai",
+        "hair": "black",
+        "hobby": "opera",
+        "food": "popcorn",
+        "accessory": "green gloves",
+        "blurb": "Always leaves before the applause, and never by the door.",
     },
 ]
 

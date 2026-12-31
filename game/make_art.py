@@ -93,6 +93,8 @@ PROMPTS = {
     "thief-nabil": CAST + "a slim Lebanese man in his twenties, bleached blond curly hair with short sides and dark eyebrows, light brown skin, light stubble, brick red bomber jacket and cream shirt, large round glasses with thin dark frames. No scarf. Hands not visible.",
     "thief-fenella": CAST + "a big, broad shouldered Scottish woman in her sixties, golden yellow blond hair piled up in a loose high bun, fair skin with plain cheeks, navy knitted cardigan and cream blouse, large round glasses with thin dark frames. No scarf. Hands not visible.",
     "thief-anton": CAST + "a tall Estonian man in his forties, short red hair and a long full red beard in one plain red shape, closed mouth, no highlights in the beard, fair skin, navy roll neck jumper and mustard waistcoat, large round glasses with thin dark frames. No scarf. Hands not visible.",
+    "thief-bhavesh": CAST + "a small, wiry Indian man in his forties, bleached golden blond hair combed up into a tall smooth quiff, dark eyebrows and a thin dark moustache, brown skin, narrow face, plain navy jacket and cream shirt, a thick brick red scarf wrapped around the neck. No glasses. Hands not visible.",
+    "thief-revathi": CAST + "a tall, stately Indian woman in her fifties, thick black hair with no grey in a large round bun high on the head, deep brown skin, strong jaw, plain cheeks, brick red high necked tunic, one hand raised to her chin wearing a bright grass green glove, not teal, the green glove clearly visible. No glasses, no scarf.",
 }
 
 

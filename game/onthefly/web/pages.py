@@ -18,6 +18,7 @@ TYPES = {
     ".jpg": "image/jpeg",
     ".mp3": "audio/mpeg",
     ".txt": "text/plain; charset=utf-8",
+    ".woff2": "font/woff2",
 }
 
 
@@ -56,7 +57,7 @@ OWN_WORDS = {
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
 }
 PUBLIC = re.compile(
-    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3|flac)|(?:robots|llms|sitemap)\.txt"
+    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3|flac|woff2)|(?:robots|llms|sitemap)\.txt"
 )
 # The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
 WRONG_ADDRESS = {
@@ -173,7 +174,7 @@ def policy():
         for code in inline
     )
     return (
-        "default-src 'none'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; "
+        "default-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; "
         f"script-src 'self' {hashes}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     )
 

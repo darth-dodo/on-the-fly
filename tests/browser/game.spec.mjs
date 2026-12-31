@@ -2675,7 +2675,10 @@ test("each page has a normal address: links, Back, reload and old links", async 
   const heading = page.getByRole("heading", { level: 1 });
   let loads = 0;
   page.on("domcontentloaded", () => { loads += 1; });
-  await page.goto("/");
+  await page.goto("/mysteries");
+  await expect(page.locator(".tiles li").first()).toBeVisible(); // before the cases are known, a link loads its page
+  await page.getByRole("link", { name: "On the Fly", exact: true }).click();
+  await expect(heading).toContainText("You catch the thief");
   await page.getByRole("link", { name: "How it works" }).click();
   await expect(page).toHaveURL("/how");
   await page.getByRole("link", { name: "All mysteries" }).click();
@@ -2745,6 +2748,25 @@ test("Back while the cases are loading shows the page of the address", async ({ 
   await expect(page).toHaveURL("/how");
   answer();
   await expect(heading).toHaveText("How it works");
+});
+
+test("a phone without the fonts of a Mac gets ours", async ({ page }) => {
+  const offline = new URL("../../on-the-fly.html", import.meta.url).href;
+  await page.route("/no-such-page", async (route) => route.fulfill({ response: await route.fetch(), status: 200 })); // a 404 would count as a problem
+  for (const address of ["/", "/story", "/no-such-page", offline]) {
+    await page.goto(address);
+    // A Mac does not need them, so ask for each one. The last letter is in a second file.
+    const loaded = await page.evaluate(async () => {
+      const fonts = ["700 20px Jost", "400 20px 'Courier Prime'", "700 20px 'Courier Prime'"];
+      const found = await Promise.all(fonts.map((font) => globalThis.document.fonts.load(font, "Pozna\u0144")));
+      return found.map((faces) => faces.map(({ status }) => status));
+    });
+    expect(loaded, address).toEqual(Array(3).fill(["loaded", "loaded"]));
+    // Android draws "Courier New" with a very thin font of its own, so ours has to come first.
+    const stacks = await page.evaluate(() => ["--poster", "--type"].map((name) => globalThis.getComputedStyle(globalThis.document.documentElement).getPropertyValue(name)));
+    expect(stacks[0]).toMatch(/^\s*Futura, Jost,/);
+    expect(stacks[1]).toMatch(/^\s*"American Typewriter", "Courier Prime",/);
+  }
 });
 
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {

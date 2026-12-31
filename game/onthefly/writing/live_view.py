@@ -10,9 +10,9 @@ import records
 
 from onthefly.shared import journal, settings
 
-news = threading.Condition()
+telling = threading.Lock()
 told: dict[str, list] = {}  # case id to its lines, oldest first
-seats = threading.BoundedSemaphore(50)  # each viewer holds a thread
+seats = threading.BoundedSemaphore(50)  # each viewer keeps a connection open
 
 
 CASE_FILE = re.compile(
@@ -22,11 +22,10 @@ PAGE = re.compile(r"Reading ([a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
 
 def tell(case_id, kind, text):
-    with news:
+    with telling:
         lines = told.setdefault(case_id, [])
         if text != next((line[kind] for line in reversed(lines) if kind in line), None):
             lines.append({kind: text})
-            news.notify_all()
         else:
             return
     if kind == "doing":

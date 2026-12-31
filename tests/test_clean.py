@@ -6,24 +6,22 @@ import json
 import os
 import shutil
 import subprocess
-import threading
 import time
 import urllib.error
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
-from http.server import ThreadingHTTPServer
 from types import SimpleNamespace
 
 import check_case
 import clean
 import pytest
 import records
+import serving
 from onthefly import desk
 from onthefly.orders import book
 from onthefly.shared import settings
-from onthefly.web import old_server
 
 GOOD = check_case.load(settings.HERE / "case-2.js")
 ORDER = {
@@ -206,19 +204,16 @@ def ask(home, monkeypatch):
     monkeypatch.setattr(settings, "CASES", home.cases)
     monkeypatch.setattr(book, "jobs", {})
     monkeypatch.setattr(desk, "writers", ThreadPoolExecutor(1))
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), old_server.Handler)
-    threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
+    with serving.running() as port:
 
-    def send(path):
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_port}{path}") as reply:
-                return reply.status, reply.read().decode()
-        except urllib.error.HTTPError as error:
-            return error.code, error.read().decode()
+        def send(path):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}") as reply:
+                    return reply.status, reply.read().decode()
+            except urllib.error.HTTPError as error:
+                return error.code, error.read().decode()
 
-    yield send
-    httpd.shutdown()
-    httpd.server_close()
+        yield send
 
 
 @pytest.mark.parametrize("who", ["link", "public"])

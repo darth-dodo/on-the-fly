@@ -9,8 +9,6 @@ import os
 import sys
 from pathlib import Path
 
-WEB_PART = os.environ.get("WEB_PART", "fastapi")  # or "old", until that one is removed
-
 
 def use_its_packages():
     """On the Sprite, starts again with the Python that has the packages of this version. install_release.sh names it.
@@ -33,13 +31,10 @@ if __name__ == "__main__":
     use_its_packages()
 
 from onthefly.shared import settings  # noqa: E402
+from onthefly.web import app  # noqa: E402
 
 if __name__ == "__main__":
     settings.CASES.mkdir(exist_ok=True)
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8080"))
     print(f"On the Fly: http://localhost:{port}", flush=True)
-    if WEB_PART == "fastapi":
-        from onthefly.web.app import serve
-    else:
-        from onthefly.web.old_server import serve
-    serve(host, port)
+    app.serve(host, port)

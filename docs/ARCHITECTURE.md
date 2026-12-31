@@ -79,7 +79,7 @@ flowchart TB
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - When the Sprite cannot be reached, or something in front of it answers 502, 503, 504 or 520 to 530, a browser gets the Worker's own page (`cloudflare/page.mjs`).
   - **The pictures, the music and the fonts of the repo** do not reach it. Cloudflare sends them itself, from the copy that the last deploy of the Worker uploaded ([ADR 0027](adr/0027-pictures-from-cloudflare.md)). `cloudflare/_headers` has their headers. A picture that is not in that copy, such as one of a private case, comes from the Sprite like everything else.
-  - It stores nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
+  - **The home page, its scripts and `/api/cases`** come from a copy that it keeps for 10 minutes, and that it sends for up to 12 hours while it fetches a new one ([ADR 0028](adr/0028-home-page-from-cloudflare.md)). So nobody waits for a sleeping Sprite there, after the first visitor in each place. `X-Kept-Seconds` in an answer says how old the copy is. Nothing else is stored. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
 - **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.
   - It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
@@ -547,7 +547,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | `attempts.db` is damaged | Cases are still written. Records and lessons are missing until the file is deleted |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
-| Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
+| Whole site is down | At onthefly.cc the home page can still open from its kept copy. Other pages are the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
 ### Who hears about it
 
@@ -649,7 +649,7 @@ All `POST` calls need the header `X-New-Case: 1`. Every call except `/health` ca
 | `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
-| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
+| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on), `KEEP` (`off`: no copy of the home page and the list of cases) |
 | `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |
 
 On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPENROUTER_API_KEY` must be set there but empty, or `make_art.py` looks for a key in a file.

@@ -838,12 +838,15 @@
       el("h1", {}, "What's new"),
       WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
+        const list = el("ul", { id: "release-" + version, hidden: at > 0 }, lines.map((line) => el("li", {}, line))); // only the newest is open at first
+        const toggle = el("button", { type: "button", "aria-expanded": String(!at), "aria-controls": list.id,
+          onclick: () => { list.hidden = !list.hidden; toggle.setAttribute("aria-expanded", String(!list.hidden)); } }, marked(name));
         return el("section", {},
-          el("h2", {}, marked(name)),
+          el("h2", {}, toggle),
           el("p", {}, "Case " + version + ", closed"),
           served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
-          el("ul", {}, lines.map((line) => el("li", {}, line))));
+          list);
       })));
   }
 

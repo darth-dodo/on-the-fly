@@ -5,7 +5,7 @@ description: Use when a change to On the Fly is finished and you are about to sa
 
 # Check
 
-Runs lint, all tests and the browser tests, each as a part of its own, and prints the exit code of each. It needs `make install` once, and `npx playwright install chromium webkit`. It takes about eight minutes and prints nothing until the end, so run it in the background:
+Runs lint, all tests, the browser tests and Lighthouse, each as a part of its own, and prints the exit code of each. It needs `make install` once, and `npx playwright install chromium webkit`, and Chrome for Lighthouse, or its path in `CHROME_PATH`. It takes about eight minutes and prints nothing until the end, so run it in the background:
 
 ```sh
 sh .claude/skills/check/check.sh

@@ -18,10 +18,10 @@ first="lint test-python test-deploy test-js"
 part browser # alone, because on a busy computer a test can miss its moment
 # shellcheck disable=SC2086 # a list of words
 together $first
-part test-behaviour
+together test-behaviour lighthouse
 
 failed=0
-for name in browser $first test-behaviour; do
+for name in browser $first test-behaviour lighthouse; do
   code=$(cat "$logs/$name.code" 2> /dev/null || echo none) # no code: the part was stopped
   echo "$name: exit code $code"
   [ "$code" = 0 ] || failed=1

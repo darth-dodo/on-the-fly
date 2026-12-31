@@ -237,7 +237,7 @@
         {
           "role": "Ferry clerk",
           "hours": 3,
-          "says": "They asked if one can walk home from there when the money runs out. I said yes, if one can hold one's breath.",
+          "says": "They wanted a place that you can sail all the way round and end up where you set off. I said that is how my shifts feel.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -286,7 +286,7 @@
             "Began as a naval base in the 1950s",
             "Belongs to Chile"
           ],
-          "wrongLine": "Nobody walks home from here either, so that fits. But it began as a naval base, and sailors need orders, not a judge."
+          "wrongLine": "You can sail all the way round this place too, so that fits. But it began as a naval base, and sailors need orders, not a judge."
         },
         {
           "to": "punta-arenas",
@@ -297,7 +297,7 @@
             "Began with a settlement for convicts",
             "Belongs to Chile"
           ],
-          "wrongLine": "Convicts were sent here in the early days, so the judge fits. But it is on the mainland, and you can leave by road."
+          "wrongLine": "Convicts were sent here in the early days, so the judge fits. But it is on the mainland, so no ship can sail all the way round it."
         }
       ],
       "learned": [

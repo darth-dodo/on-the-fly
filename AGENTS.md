@@ -24,6 +24,7 @@ A detective chase game in the browser, at [onthefly.cc](https://onthefly.cc). Th
 - **Title** of a commit and a pull request: `fix: what is better now`, with the same words as the branches.
 - **Changelog:** one file in `changelog.d/`, as `changelog.d/README.md` says.
 - **Tests and documents** change together with what the game does. Never skip a test to get green.
+- **Decision record:** a choice that is hard to undo or surprising, and had a real alternative, gets a file in `docs/adr/` in the same pull request. `docs/adr/README.md` says how.
 - **No em dashes or en dashes**, in code, texts and commit messages.
 - **No new package or tool** without a reason in an issue. The scripts directly in `game/` run without packages.
 - **The privacy page** names everything the browser keeps and the server counts or sends.

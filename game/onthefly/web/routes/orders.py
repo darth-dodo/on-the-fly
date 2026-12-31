@@ -41,7 +41,7 @@ async def credit():
 
 @router.post("/new")
 async def new(request: Request, sent: Sent):
-    visitor = limits.address_in(request.headers)
+    visitor = limits.who_orders(request.headers)
     code, body = await to_thread.run_sync(desk.start_case, sent, visitor, limiter=asking)
     wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
     return answers.Json(body, code, {"Retry-After": str(wait)} if wait else None)

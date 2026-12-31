@@ -79,3 +79,6 @@ skip_covered = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["game", "scripts", "evals", "bureau"]
+# A run leaves up to 2 GB, because tests copy the game. Only the files of failed tests of the last run stay.
+tmp_path_retention_count = 1
+tmp_path_retention_policy = "failed"

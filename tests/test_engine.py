@@ -163,18 +163,21 @@ def test_only_a_clue_that_the_solver_doubts_is_written_again(models, plan):
 
 @pytest.mark.usefixtures("models")
 def test_a_leg_that_nobody_can_word_gets_another_route(plan, monkeypatch):
+    def asked(city):  # another leg may go to the same places, with other questions about them
+        return [(f["name"], f["facts"]) for f in city["flights"]]
+
     given_up = []
 
     def write_leg(c, n, used):
         if not given_up:
-            given_up.append([f["name"] for f in c["cities"][n]["flights"]])
+            given_up.append(asked(c["cities"][n]))
             return None, []
         return real(c, n, used)
 
     real = engine.one_clue.write_leg
     monkeypatch.setattr(engine.one_clue, "write_leg", write_leg)
     c = engine.route_for(ORDER, [], plan)["case"]
-    assert given_up[0] not in [[f["name"] for f in city["flights"]] for city, _ in legs(c)]
+    assert given_up[0] not in [asked(city) for city, _ in legs(c)]
     assert not failures(c)
 
 

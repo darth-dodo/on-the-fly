@@ -36,3 +36,4 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, and 20 to 23 on 31
 - [0028](0028-home-page-from-cloudflare.md) Cloudflare keeps the home page, its scripts and the list of public cases for a while
 - [0029](0029-daily-mystery-from-a-list.md) The daily mystery comes from a list of public cases, and the browser picks it
 - [0030](0030-code-plays-vesper.md) Our code plays Vesper, not an AI
+- [0031](0031-code-builds-the-route.md) Our code builds the route of an ordered case, and nod writes the story around it

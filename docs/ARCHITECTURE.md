@@ -202,7 +202,7 @@ sequenceDiagram
 
 #### When our code builds the route
 
-With `PUZZLE_ENGINE=table`, orders for the world or a continent go another way (`engine.py`). Chases inside Berlin or Mumbai and in space stay with the way above, because nobody has made a table of places there. It is off by default.
+Orders for the world or a continent go another way (`engine.py`, [ADR 0031](adr/0031-code-builds-the-route.md)). Chases inside Berlin or Mumbai and in space stay with the way above, because nobody has made a table of places there. `PUZZLE_ENGINE=nod` sends every order the old way again.
 
 1. **Code chooses the route** from [`game/atlas.json`](../game/atlas.json), a table of places with answers that a page of Wikipedia confirms. `choosing.py` takes only legs where each wrong route shares one answer with the next stop and is known to miss the other. Places of the latest stories rest.
 2. **A model words one clue at a time** (`one_clue.py`), and the solver judges each leg alone. After three tries for a clue the leg gets another route from the table.
@@ -662,7 +662,7 @@ All `POST` calls need the header `X-New-Case: 1`. Every call except `/health` ca
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `PUZZLE_ENGINE` (`nod`, or `table` for [routes built by our code](#when-our-code-builds-the-route)), `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `PUZZLE_ENGINE` (`table` for [routes built by our code](#when-our-code-builds-the-route), or `nod`), `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on), `KEEP` (`off`: no copy of the home page and the list of cases) |
@@ -759,7 +759,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 |---|---|
 | What can a player choose? | `onthefly/orders/menu.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
 | What is nod told? | `brief.md`, filled in by `write_brief`, or the brief on trial (`trial.py`). How well its clue rules work: `evals/brief.py`. Themes are in `themes/` |
-| Who builds the route? | nod, or with `PUZZLE_ENGINE=table` our code: `onthefly/writing/engine.py`, `onthefly/fairness/choosing.py`, `atlas.json` |
+| Who builds the route? | Our code for the world and the continents, nod for the rest: `onthefly/writing/engine.py`, `onthefly/fairness/choosing.py`, `atlas.json` |
 | What are the steps of writing a case? | `onthefly/writing/`: `make_case` in `pipeline.py`, then `problems_with` in `checks.py` |
 | How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |

@@ -25,7 +25,8 @@ def tell_apart(witnesses):
     for w in witnesses:
         role = " ".join(DAY.sub("", w["role"]).split()) or w["role"]
         role = role[0].upper() + role[1:] if role != w["role"] else role
-        names = [role, *(f"{nth} {role[:1].lower()}{role[1:]}" for nth in ("Second", "Third"))]
+        bare = re.sub(r"^(an?|the) ", "", role, flags=re.I)
+        names = [role, *(f"{nth} {bare[:1].lower()}{bare[1:]}" for nth in ("Second", "Third"))]
         w["role"] = next(name for name in names if name.lower() not in taken)
         taken.add(w["role"].lower())
 

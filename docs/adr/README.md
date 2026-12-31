@@ -30,4 +30,5 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, and 20 to 23 on 31
 - [0022](0022-flynn-is-the-face.md) Flynn is the face of the game, and nod is thanked but not drawn
 - [0023](0023-soundtracks-of-our-own.md) Players choose the soundtrack, and all of it is our own
 - [0024](0024-music-to-take-home.md) Players download the music from our own server, as whole pieces
+- [0025](0025-shelves-by-hand.md) The mysteries stand on shelves that we fill by hand
 - [0026](0026-fonts-from-our-own-server.md) Fonts come from our own server, and only where the device has none

@@ -31,16 +31,16 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
-| `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "A bit of everywhere" (the default: the newest unsolved case from each place, first worldwide, then the continents, Mumbai and Berlin, then the other unsolved ones, and solved ones last), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
+| `/mysteries`, "All mysteries" | Every public case on six shelves that we fill by hand, the best first, with your best rank for each: "Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra" and "Jewels and paintings". A new public case waits on a last shelf, "Fresh from nod". "Somebody lies" marks the cases with a liar. Search by title and place, a menu of places and "Not solved yet" show one list of what fits instead. Above the shelves, the cases this browser ordered |
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery, also for the private ones you ordered or finished a chase in. The postcard of its first place is there for everyone, the others once you have reached those places in a finished chase, together with Flynn's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
-| `/take-home`, "Take it home" | The five soundtracks to play and to download as FLAC files, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
+| `/take-home`, "Take it home" | The six soundtracks to play and to download as FLAC files, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has five soundtracks to choose from, and dark mode.
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has six soundtracks to choose from, and dark mode.
 
 A wrong address or a failure leads to a page with a way back.
 
@@ -52,7 +52,7 @@ A wrong address or a failure leads to a page with a way back.
    **Stuck?** Above the routes stands "Phone the bureau", once the player has a clue it can help with. Flynn then says which clue to start with, and marks the one fact of each route to compare. At least one route does not fit it. A call costs two hours, or ten minutes inside one city, and there is one in each chase. It never names the right route, and does not lower the rank. At a few stops there is no call, because the routes do not answer the clue in the same line.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, when that is good advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
-6. **See how it ended.** You win, name the wrong person, run out of time or give up. The first screen says how it went, your rank and what to do next. After a loss, "Where the trail went cold" comes next: which of the clues you heard do not fit the person you named, or where your time went, and how the clues of the legs you solved worked. It never names the thief or a later stop. Below it stand a postcard from the last place you reached, and nod with its note and its own postcard. "How the case was built" opens your route and the real facts behind the clues, with sources, for the part of the route you solved.
+6. **See how it ended.** You win, name the wrong person, run out of time or give up. The first screen says how it went, your rank and what to do next. After a loss, "Where the trail went cold" comes next: which of the clues you heard do not fit the person you named, or where your time went. It never names the thief or a later stop. Then come two postcards, one from the last place you reached and one with a line from Flynn. The rest is closed until you open it: who lied, after a loss how the clues of the legs you solved worked, and "How the case was built" with your route, nod's note and the real facts behind the clues, with sources, for the part of the route you solved.
 
 A chase can cross the world or one continent in five days, or one city in a single day. On a continent, the wrong routes stay there too, so the continent never gives the answer away.
 
@@ -65,6 +65,7 @@ At the first stop, one line under "Witnesses" says what to do next. In a first c
 - **Beat the buyer.** The thief meets a buyer at a fixed time. Be there first and you catch both. Come later and only the buyer gets away: you can still catch the thief until the deadline.
 - The buyer can always be beaten: take no wrong turn, ask everyone who saw the thief, and skip some of those who know the way. Someone who questions all of them is always too late, even without the local gossip at the last stop.
 - A choice that would miss the buyer or the deadline says so before you make it.
+- The trail under the clock says "Stop 2 of 5" and shows a dot for each stop that is left, so a player can plan the time.
 - Near the meeting and near the deadline, the clock turns red and the music gets faster.
 
 ### Twists
@@ -91,12 +92,12 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ### Playing again and sharing
 
-- "Next case" goes to a public case you have not solved yet. When there is none, the button leads to "All mysteries".
+- "Next case" goes to the next public case on the same shelf that you have not solved yet, then to the next shelf. When there is none, the button leads to "All mysteries".
 - "Give up the chase", below the notebook at every stop, ends a chase. The game asks first whether you are sure. You keep the postcards, the route and the facts you earned, and a best rank from before.
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.
 - A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into, also for a private case.
-- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. It shows the last place, and "Show the others" the rest. nod's own postcard stands beside nod and carries a funny line, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
+- "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. It shows the last place, and "Show the others" the rest. Beside the last place stands a postcard with a funny line from Flynn, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
 

@@ -312,6 +312,9 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
   await expect(excuse).toBeEmpty();
 
+  const necklace = releases.filter({ has: page.getByRole("heading", { name: "The Queen's Necklace" }) }); // here the suspect was chosen
+  await expect(necklace.getByRole("button")).toHaveAccessibleName("Meenal Karkera, smiling");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();
@@ -572,9 +575,10 @@ async function takePostcard(page, name) {
 }
 
 async function expectPostcards(page, names, line = /./) {
-  await expect(page.locator(".postcards button")).toHaveText([...names.toReversed().map((name) => "Download the postcard from " + name), /^Download the postcard with Flynn's line: .{20,}/]);
-  await expect(page.locator(".postcards button").last()).toContainText(line);
-  await expect(page.locator(".postcards li").filter({ visible: true })).toHaveCount(2); // the last place, and nod's
+  const [last, ...before] = names.toReversed().map((name) => "Download the postcard from " + name);
+  await expect(page.locator(".postcards button")).toHaveText([last, /^Download the postcard with Flynn's line: .{20,}/, ...before]);
+  await expect(page.locator(".postcards button").nth(1)).toContainText(line);
+  await expect(page.locator(".postcards li").filter({ visible: true })).toHaveCount(2); // the last place, and Flynn's
   if (names.length > 1) await page.getByRole("button", { name: "Show the others" }).press("Enter");
   await expect(page.getByRole("button", { name: "Show the others" })).toBeHidden();
   for (const name of [...names, "Says Flynn"]) {
@@ -606,7 +610,7 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
     await expect(page.getByRole("button", { name: "Next case" })).toBeInViewport({ ratio: 1 });
     if (right && !hours) await expect(page.locator(".rank")).toBeInViewport({ ratio: 1 });
 
-    await expect(page.getByRole("img", { name: /^Flynn, a mustard yellow android/ })).toBeVisible();
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollHeight), "the page stays short").toBeLessThan(844 * 2.3);
     await expect(page.getByRole("button", { name: /postcard with Flynn's line/ })).toBeVisible();
     const facts = page.getByRole("heading", { name: "What the clues were built on" });
     await expect(facts).toBeHidden();
@@ -622,7 +626,7 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
   });
 }
 
-const guideOf = (page) => page.locator(".guide");
+const guideOf = (page) => page.locator("section.guide");
 
 test("after a wrong arrest the guide shows which clue did not fit, and never the thief", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -648,6 +652,31 @@ test("after a wrong arrest the guide shows which clue did not fit, and never the
   }
 });
 
+test("after a wrong arrest one clue that does not fit is open, and the others are one tap away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const guilty = suspects.find((one) => one.id === thief);
+  const saw = cities.map((city) => city.witnesses.find((w) => w.kind === "person"));
+  const misses = (one) => saw.filter((w) => one[w.trait] !== guilty[w.trait]).length;
+  const other = suspects.toSorted((a, b) => misses(b) - misses(a))[0];
+  expect(misses(other)).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const [i, { role }] of saw.entries()) {
+    await page.locator(".witness button", { hasText: role }).click();
+    if (cities[i + 1]) await page.locator(".board li button", { hasText: cities[i + 1].name }).click();
+  }
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name: other.name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + other.name }).click();
+  const shown = guideOf(page).locator(".misfits li").filter({ visible: true });
+  await expect(shown).toHaveCount(1);
+  await guideOf(page).locator("summary", { hasText: "not fit" }).press("Enter");
+  await expect(shown).toHaveCount(misses(other));
+});
+
 test("out of time, the guide shows where the time went and explains only the solved legs", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -667,11 +696,12 @@ test("out of time, the guide shows where the time went and explains only the sol
   for (const { name } of cities.slice(1, 3)) await page.locator(".board li button", { hasText: name }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Out of time" })).toBeVisible();
   await expect(guideOf(page).locator(".spent li")).toHaveText([`Wrong turns, there and back ${wrong.hours} hours`, `The right way ${right.hours} hours`, "The last trip, cut short 1 hour"]);
-  await expect(guideOf(page).getByText(wrong.wrongLine)).toBeHidden();
-  await page.locator("summary", { hasText: "How the clues worked" }).press("Enter");
-  await expect(guideOf(page).getByText(wrong.wrongLine)).toBeVisible();
-  await expect(guideOf(page).locator("h3")).toHaveText([`${cities[0].name} to ${cities[1].name}`]);
-  for (const { name } of cities.slice(2)) await expect(guideOf(page)).not.toContainText(name);
+  const clues = page.locator("details", { hasText: "How the clues worked" });
+  await expect(clues.getByText(wrong.wrongLine)).toBeHidden();
+  await clues.locator("summary").press("Enter");
+  await expect(clues.getByText(wrong.wrongLine)).toBeVisible();
+  await expect(clues.locator("h3")).toHaveText([`${cities[0].name} to ${cities[1].name}`]);
+  for (const { name } of cities.slice(2)) for (const part of [guideOf(page), clues]) await expect(part).not.toContainText(name);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -693,10 +723,10 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
   await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
-  for (const [width, columns] of [[1280, 5], [390, 2]]) {
+  for (const [width, columns] of [[1280, 6], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
     const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
-    expect(lefts).toHaveLength(5);
+    expect(lefts).toHaveLength(6);
     expect(new Set(lefts).size).toBe(columns);
   }
 });
@@ -1151,7 +1181,8 @@ test("the order form asks one question, and its button orders one case, also aft
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("radio", { name: "Family" }).check();
-  await send(page).dblclick();
+  // Both clicks before the answer: after it, the second would hit the next page and take the focus from its heading.
+  await send(page).evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
@@ -1899,9 +1930,8 @@ test("the place is one menu with continents and cities, which fits a phone and w
 
 const filters = (page) => ({
   search: page.getByRole("searchbox", { name: "Search" }), where: page.getByRole("combobox", { name: "Where?" }),
-  sort: page.getByRole("combobox", { name: "Sort" }),
   unsolved: page.getByRole("button", { name: "Not solved yet" }), found: page.locator(".found"),
-  all: page.getByRole("button", { name: "Show all mysteries" }), titles: page.locator(".tiles li:visible h2"),
+  all: page.getByRole("button", { name: "Show all mysteries" }), titles: page.locator(".tiles li:visible h3"),
 });
 
 test("search, place and not solved yet narrow the list, alone and together, and stay after a visit to a case", async ({ page }) => {
@@ -1920,12 +1950,13 @@ test("search, place and not solved yet narrow the list, alone and together, and 
   }
   await search.fill("");
   await expect(titles).toHaveCount(count);
+  await expect(page.locator(".shelf:visible")).not.toHaveCount(0);
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
     "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai Thane"]);
   await where.selectOption("Worldwide");
-  await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
+  await expect(page.locator(".tiles li:visible p:not(.solved, .lies)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
   const inMumbai = (await (await page.request.get("/api/cases")).json()).filter((one) => one.order?.place === "mumbai").length;
   await expect(found).toHaveText(`${inMumbai} of ${count} mysteries, Mumbai`);
@@ -1965,108 +1996,62 @@ test("search, place and not solved yet narrow the list, alone and together, and 
   await expect(unsolved).toHaveAttribute("aria-pressed", "false");
 });
 
-test("all mysteries can be sorted, together with search and filters, and the order stays after a visit to a case", async ({ page }) => {
-  const OWL = "9314053b-211d-4f26-899f-dc2f4efa663a", CUCKOO = "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc"; // Berlin, and the second one has a liar
-  await page.addInitScript((id) => localStorage.setItem("ranks", JSON.stringify({ [id]: 2 })), CUCKOO);
-  let answer;
-  const asked = new Promise((resolve) => { answer = resolve; });
-  await page.route("**/api/most-played", async (route) => { await asked; return route.fulfill({ json: ["london", OWL] }); });
-  await page.route("**/api/cases", async (route) => { // only one story from Mumbai, so that a new one does not move the others
-    const cases = await (await route.fetch()).json();
-    return route.fulfill({ json: cases.filter((one) => one.order?.place !== "mumbai" || one.title === "The Lamplight Harmonium") });
-  });
+const shelfOf = (page, name) => page.locator(".shelf", { has: page.getByRole("heading", { level: 2, name, exact: true }) }).locator("h3");
+
+test("all mysteries stand on shelves, best first, and a search or a filter shows one list", async ({ page }) => {
   await page.goto("/mysteries");
-  const { search, where, sort, all, titles } = filters(page);
-  const liars = ["The Tin Cuckoo Caper", "The Tidewater Sextant"];
-  const honest = ["The Velvet Metronome", "The Lamplight Harmonium", "The Pneumatic Owl Affair", "The Gramophone Lark Affair"]; // newest first
-  const oldest = ["The Ember Tortoise", "The Case of the Glass Astrolabe", TITLE, "The Case of the Silent Nightingale"];
-  const order = async () => {
-    const now = await titles.allTextContents();
-    return now.filter((title) => [...liars, ...honest, ...oldest].includes(title)); // a new case in the repo only matters when it is the newest of its place
-  };
+  const { search, where, all, titles } = filters(page);
+  const names = page.locator(".shelf h2");
+  await expect(names).toHaveText(["Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings"]);
+  await expect(shelfOf(page, "Start here")).toHaveText([TITLE, "The Case of the Silent Nightingale", "The Velvet Metronome"]);
+  await expect(shelfOf(page, "One day in Mumbai")).toHaveText(["The Lamplight Harmonium", "The Ninefold Tanpura Affair", "The Thirteenth Chutney", "The Monsoon Barometer", "The Lantern Over Sion Lane", "The Brass Ghost of Ballard Pier", "The First Whistle to Thane"]);
+  await expect(shelfOf(page, "One day in Berlin")).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
 
-  await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]); // the plays are not known yet
-  await expect(sort).toHaveValue("everywhere");
-  const [world, mumbai, ...berlin] = honest;
-  const fresh = [world, mumbai, berlin[0], liars[1], berlin[1], ...oldest, liars[0]]; // first the newest of each place, and a newer case than the Sextant is the one from Europe. The solved one is last
-  expect(await order()).toEqual(fresh);
-  answer();
-  await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Most played", "Easiest first"]);
-  expect(await order()).toEqual(fresh); // nothing jumps
-
-  await sort.focus();
-  await page.keyboard.type("Newest");
-  await expect(sort).toHaveValue("newest");
-  await expect(sort).toBeFocused();
-  expect(await order()).toEqual([...liars, ...honest, ...oldest]);
-  await sort.selectOption("Easiest first");
-  expect(await order()).toEqual([...honest, ...oldest, ...liars]);
-  await sort.selectOption("Most played");
-  const played = [TITLE, "The Pneumatic Owl Affair"];
-  expect(await order()).toEqual([...played, ...[...liars, ...honest, ...oldest].filter((title) => !played.includes(title))]);
-
+  const fits = page.getByRole("heading", { level: 2, name: "What fits" });
+  await expect(fits).toBeHidden();
   await where.selectOption("Berlin");
-  expect(await order()).toEqual(["The Pneumatic Owl Affair", "The Tin Cuckoo Caper", "The Gramophone Lark Affair"]);
-  await search.fill("affair");
-  await page.getByRole("link", { name: /Gramophone/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Gramophone Lark Affair");
-  await page.goBack();
-  await expect(sort).toHaveValue("played");
-  await expect(titles).toHaveText(["The Pneumatic Owl Affair", "The Gramophone Lark Affair"]);
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["ranks"]);
-
+  await expect(fits).toBeVisible();
+  await expect(page.locator(".shelf:visible")).toHaveCount(0);
+  await expect(titles).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
   await search.fill("nothing like this");
+  await expect(fits).toBeHidden(); // no heading above nothing
   await all.click();
-  await expect(sort).toHaveValue("played"); // an order hides nothing
-  expect((await order())[0]).toBe(TITLE);
+  await expect(page.locator(".shelf:visible")).toHaveCount(6);
+  await expect(shelfOf(page, "One day in Berlin")).toHaveCount(3); // back in their places
 });
 
-test("all mysteries starts with one unsolved case from everywhere, also under a search or a filter", async ({ page }) => {
-  // Oldest first: the default order has to turn all of this around
-  const places = ["berlin", "mumbai", "south-america", "oceania", "north-america", "europe", "asia", "africa", "world"];
+test("a mystery says that somebody lies exactly when a witness does", async ({ page }) => {
+  await page.goto("/mysteries");
+  await expect(page.locator(".shelf")).not.toHaveCount(0);
+  const liars = await page.evaluate(() => globalThis.CASES.filter((one) => one.cities.some((city) => city.witnesses.some((w) => w.lie))).map((one) => one.title));
+  expect(liars.length).toBeGreaterThan(2);
+  const said = await page.locator(".tiles li", { has: page.getByText("Somebody lies", { exact: true }) }).locator("h3").allTextContents();
+  expect(said.sort()).toEqual(liars.sort());
+});
+
+test("a new public mystery waits on the last shelf", async ({ page }) => {
   await page.route("**/api/cases", async (route) => {
     const cases = await (await route.fetch()).json();
-    const make = (place, title, made) => {
-      const like = { berlin: "The Pneumatic Owl Affair", mumbai: "The Lamplight Harmonium" }[place] || "The Velvet Metronome";
-      return { ...cases.find((one) => one.title === like), id: title, title, made, order: { place, who: "public" } };
-    };
-    return route.fulfill({ json: [
-      ...places.map((place, at) => make(place, "old " + place, at + 1)),
-      ...places.map((place, at) => make(place, "new " + place, at + 101)),
-      make("asia", "solved asia", 201), make("africa", "newest africa", 202),
-    ] });
+    const make = (title, made) => ({ ...cases.find((one) => one.title === "The Velvet Metronome"), id: title, title, made });
+    return route.fulfill({ json: [...cases, make("older", 101), make("newer", 102)] });
   });
-  await page.addInitScript(() => localStorage.setItem("ranks", '{"solved asia":2}'));
   await page.goto("/mysteries");
-  const { search, where, sort, titles } = filters(page);
-  const start = ["new world", "newest africa", "new asia", "new europe", "new north-america", "new oceania", "new south-america", "new mumbai", "new berlin"];
-  const rest = ["new africa", ...places.map((place) => "old " + place).reverse()];
-  await expect(titles).toHaveText([...start, ...rest, TITLE, "The Case of the Silent Nightingale", "solved asia"]);
-
-  await search.fill("new");
-  await expect(titles).toHaveText([...start, "new africa"]);
-  await search.fill("");
-  await where.selectOption("Asia");
-  await expect(titles).toHaveText(["new asia", "old asia", "solved asia"]);
-  await where.selectOption("All places");
-  await sort.selectOption("Newest");
-  await expect(titles.first()).toHaveText("newest africa");
-  await sort.selectOption("A bit of everywhere");
-  await expect(titles.nth(8)).toHaveText("new berlin");
+  await expect(page.locator(".shelf h2").last()).toHaveText("Fresh from nod");
+  await expect(shelfOf(page, "Fresh from nod")).toHaveText(["newer", "older"]);
 });
 
-for (const [what, answer] of [["fails", { body: "no answer" }], ["knows no plays", { json: [] }]]) {
-  test(`without "Most played" the list is sorted all the same, when the server ${what}`, async ({ page }) => {
-    await page.route("**/api/most-played", (route) => route.fulfill(answer));
-    const answered = page.waitForResponse("**/api/most-played");
-    await page.goto("/mysteries");
-    await answered;
-    const { sort, titles } = filters(page);
-    await sort.selectOption("Easiest first");
-    await expect(titles.last()).toHaveText("The Tidewater Sextant");
-    await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]);
-  });
-}
+test("on a phone a shelf is a row to swipe, and the page itself stays still", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/mysteries");
+  const row = page.locator(".shelf .tiles").first();
+  await expect(row).toBeVisible();
+  const [tops, inside, room] = await row.evaluate((list) => [new Set([...list.children].map((one) => one.offsetTop)).size, list.scrollWidth, list.clientWidth]);
+  expect(tops).toBe(1);
+  expect(inside).toBeGreaterThan(room);
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await row.getByRole("link").last().focus(); // by keyboard too
+  await expect(row.getByRole("link").last()).toBeInViewport({ ratio: 0.9 });
+});
 
 test("the search finds only what a card shows: no later stop, thief or wrong route", async ({ page }) => {
   await page.goto("/mysteries");
@@ -2097,9 +2082,9 @@ test("the filters fit a small phone and keep what is typed while your cases chan
   await page.setViewportSize({ width: 320, height: 640 });
   await page.clock.install();
   await page.goto("/mysteries");
-  const { search, where, sort, unsolved, titles } = filters(page);
+  const { search, where, unsolved, titles } = filters(page);
   await expect(unsolved).toBeHidden(); // nothing is solved
-  for (const one of [search, where, sort]) {
+  for (const one of [search, where]) {
     const { x, width, height } = await one.boundingBox();
     expect(height).toBeGreaterThanOrEqual(44);
     expect(x + width).toBeLessThanOrEqual(320);
@@ -2124,10 +2109,8 @@ test("a list as short as one row has no filters", async ({ page }) => {
 
 test("the offline game can be searched", async ({ page }) => {
   await page.goto(new URL("../../on-the-fly.html#mysteries", import.meta.url).href);
-  const { search, sort, titles } = filters(page);
-  await expect(sort.locator("option")).toHaveText(["A bit of everywhere", "Newest", "Easiest first"]); // no server counts plays here
-  await sort.selectOption("Easiest first");
-  await expect(titles.last()).toHaveText("The Tidewater Sextant");
+  const { search, titles } = filters(page);
+  await expect(page.locator(".shelf h2").first()).toHaveText("Start here");
   await search.fill("krakow");
   await expect(titles).toHaveText(["The Velvet Metronome"]);
 });
@@ -2415,6 +2398,33 @@ for (const [width, height, easy] of [[390, 844], [320, 568, "on"], [1280, 800]])
     await askWho(page, "Saw the thief");
     await expect(page.locator(".asked")).toHaveCount(2);
     await expect(note).toHaveCount(0);
+  });
+}
+
+for (const [width, easy] of [[390], [320, "on"], [1280]]) {
+  test(`the trail shows how many of the five stops are left, ${width} px`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((on) => { localStorage.setItem("tour", '["ask","go","files","warrant","clock"]'); if (on) localStorage.setItem("easy", on); }, easy);
+    await takeTheCase(page);
+    const cities = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities.map(({ name, flights }) => ({ name, flights })), TITLE);
+    const strip = page.getByRole("navigation", { name: "Trail so far" });
+    const stop = async (n, wrong = 0) => {
+      await expect(strip).toContainText(`Stop ${n} of 5`);
+      await expect(strip.locator("li")).toHaveCount(5 + wrong); // a wrong turn is no stop of the five
+      await expect(strip.locator(".later")).toHaveCount(Math.max(0, 4 - n));
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-trail-${width}-${n}-${wrong}.png` });
+      expect(await cutText(page)).toEqual([]);
+    };
+    await stop(1);
+    const wrong = cities[0].flights.find((flight) => flight.name !== cities[1].name);
+    await page.locator(".board li button", { hasText: wrong.name }).click();
+    await page.getByRole("button", { name: "Pick up the trail" }).click();
+    await stop(1, 1);
+    for (const n of [2, 3, 4, 5]) {
+      await page.locator(".board li button", { hasText: cities[n - 1].name }).click();
+      await stop(n, 1);
+    }
   });
 }
 
@@ -2844,8 +2854,8 @@ test("how it works shows a real rejected case, and it fits a phone", async ({ pa
     "“They bought chai, paid in coins, and wanted to know if the next stop was still busy on a Tuesday.”",
     "“They bought chai, paid in coins, and said the next road was built on land taken back from the sea.”",
   ]);
-  await expect(page.locator(".credit cite")).toHaveText(["Where in the World Is Carmen Sandiego?", "Scotland Yard"]);
-  await expect(page.locator(".credit")).toContainText("Dan Brown and Agatha Christie");
+  await expect(page.locator(".credit cite")).toHaveText(["Noir", "Where in the World Is Carmen Sandiego?", "Scotland Yard"]);
+  await expect(page.locator(".credit")).toContainText("Dan Brown and Agatha Christie, to the city by city Noir books of Akashic Books");
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 });
 
@@ -2978,7 +2988,7 @@ for (const mood of ["space", "noir"]) {
       await page.getByRole("button", { name: "Arrest " + name }).click();
       await expect(page.getByRole("heading", { level: 1, name: guilty ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
       await expect(page.getByText("See you, space detective.")).toHaveCount(mood === "space" ? 1 : 0);
-      await expect(page.getByText("makes up two in deep space")).toHaveCount(mood === "space" ? 1 : 0);
+      await expect(page.getByText("makes up two places in deep space")).toHaveCount(mood === "space" ? 1 : 0);
       await page.getByText("How the case was built").click();
       await expect(page.getByText("Please do not book.")).toHaveCount(mood === "space" ? 1 : 0);
       if (guilty && mood === "space") await shoot(page, info, "ending");
@@ -3063,7 +3073,10 @@ for (const [answer, right, says] of [["the liar", true, "You caught the liar."],
     await page.getByRole("button", { name: answer === "I can't tell" ? answer : pick.says }).press("Enter");
 
     await expect(page.getByRole("heading", { level: 1, name: right ? "Case closed" : "Wrong name on the warrant" })).toBeVisible();
-    await expect(page.locator(".lie b")).toHaveText(says);
+    await expect(page.locator(".lie summary")).toHaveText(says);
+    await expect(page.locator(".lie s")).toBeHidden();
+    await page.locator(".lie summary").press("Enter");
+    await expect(page.locator(".lie s")).toBeVisible();
     await expect(page.locator(".lie s")).toHaveText(liar.says);
     if (!right) await expect(page.locator("#app")).not.toContainText(suspects.find((one) => one.id === thief).name);
     const said = { "the liar": "liar", "an honest one": "honest", "I can't tell": "unsure" }[answer];
@@ -3158,7 +3171,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.getByRole("radio")).toHaveCount(5);
+    await expect(panel.getByRole("radio")).toHaveCount(6);
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
@@ -3202,11 +3215,12 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(5);
+    await expect(page.locator(".tracks li")).toHaveCount(6);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
     await page.getByRole("button", { name: "Play Jazz trio" }).click();
     await expect(page.getByRole("button", { name: /^Stop / })).toHaveCount(1); // only one plays
+    await expect(page.getByRole("link", { name: "CC BY 3.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/"); // the recordings' licence asks for it
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-take-home-${mode}-${width}.png`, fullPage: true });
     expect(await hardToRead(page)).toEqual([]);
     expect(await cutText(page)).toEqual([]);
@@ -3420,25 +3434,30 @@ test("the offline game has the suspects, without the faces", async ({ page }) =>
   await expect(page.locator("main a[href=story]")).toHaveCount(0);
 });
 
-test("Flynn has a page, turns around when questioned, and is no suspect", async ({ page }) => {
+test("Flynn has a page, shows its feelings when questioned, and is no suspect", async ({ page }) => {
   await page.goto("/suspects");
   await page.getByRole("link", { name: "Flynn" }).click();
   await expect(page).toHaveURL("/flynn");
   await expect(page).toHaveTitle("Flynn | On the Fly");
   await expect(heading1(page)).toBeFocused();
   await expect(page.locator(".duties li")).toHaveCount(6);
-  for (const image of await page.locator("main img").all()) {
+  for (const image of await page.locator("main img").filter({ visible: true }).all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
   }
   const portrait = main(page).getByRole("button");
   await expect(portrait).toContainText("Question Flynn");
   await portrait.click();
-  await expect(page.locator("#live")).toHaveText("Flynn, from the side: \u201cI ask the questions here.\u201d");
+  const face = portrait.locator("img").filter({ visible: true });
+  await expect(page.locator("#live")).toHaveText("Flynn, thinking: \u201cI ask the questions here.\u201d");
+  await expect(face).toHaveAttribute("src", "assets/flynn-think.jpg");
+  await expect.poll(() => face.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  await portrait.press("Enter");
+  await expect(portrait).toContainText("\u201cSorry, I have to take this.\u201d");
+  await expect(face).toHaveAttribute("src", "assets/flynn-phone.jpg");
   await portrait.press("Enter");
   await expect(portrait).toContainText("\u201cNo further questions.\u201d");
-  const [frame, image] = [await portrait.locator(".picture").boundingBox(), await portrait.locator("img").boundingBox()];
-  expect(image.x + image.width).toBeCloseTo(frame.x + frame.width, 0); // the last of the three sides shows
+  await expect(face).toHaveAttribute("src", "assets/flynn-tired.jpg");
   await portrait.press("Space");
   await expect(portrait).toContainText("Question Flynn");
   await page.getByRole("link", { name: "Meet the suspects" }).click();
@@ -3449,7 +3468,7 @@ test("Flynn has a page, turns around when questioned, and is no suspect", async 
 
   await page.goto(new URL("../../on-the-fly.html#flynn", import.meta.url).href);
   await expect(heading1(page)).toHaveText("Flynn");
-  await expect.poll(() => main(page).getByRole("button").locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => main(page).getByRole("button").locator("img").first().evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("the page of Flynn fits a small phone and a laptop, in light and dark", async ({ page }) => {

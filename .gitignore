@@ -24,3 +24,6 @@ game/commit.txt
 game/venv.txt
 # Local state of the Cloudflare tool
 .wrangler/
+
+# Recordings that music/samples.py loads
+music/samples/

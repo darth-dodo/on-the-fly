@@ -6,7 +6,7 @@ import html
 import json
 import re
 
-from cast import CAST, PEOPLE
+from cast import CAST
 from check_case import load
 
 from onthefly.shared import settings
@@ -94,11 +94,39 @@ OWN_WORDS = {
     "/suspects": ("The suspects", "Meet the 22 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
         "Take it home",
-        "The eight soundtracks of On the Fly to download, free and in CD quality.",
+        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: eight soundtracks from a detective game, free to keep.",
     ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
     **{url: (name, f"{line} {ABOUT}") for url, (name, line, *_) in SHELVES.items()},
+}
+# Their pictures in link previews: file, width, height and what it shows. The others have share.jpg.
+PICTURES = {
+    "/flynn": (
+        "how-write.jpg",
+        900,
+        604,
+        "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night",
+    ),
+    "/take-home": (
+        "share-take-home.jpg",
+        1200,
+        630,
+        "A record slides out of a sleeve with Mumbai at night on it, next to the words: Take the music home.",
+    ),
+    **{
+        "/" + one["id"]: (
+            f"thief-{one['id']}.jpg",
+            600,
+            600,
+            f"A portrait with {one['hair']} hair and {one['accessory']}",
+        )
+        for one in CAST
+    },
+    **{
+        url: (f"city-{stop}.jpg", 1200, 806, f"A travel picture of {city}")
+        for url, (_, _, stop, city) in SHELVES.items()
+    },
 }
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3|flac|woff2)|(?:robots|llms|sitemap)\.txt"
@@ -185,7 +213,7 @@ def shared(url):
 
 
 def own_words(url):
-    """index.html with the words of OWN_WORDS. A suspect also has their portrait in the preview, Flynn the desk, and a shelf a city."""
+    """index.html with the words of OWN_WORDS, and the picture of PICTURES if it has one."""
     page = html_file("index.html")
     title, description = OWN_WORDS[url]
     tags = {
@@ -194,26 +222,13 @@ def own_words(url):
         r'description" content="': description,
         r'og:url" content="': SITE + url,
     }
-    if person := PEOPLE.get(url[1:]):
+    if url in PICTURES:
+        file, width, height, alt = PICTURES[url]
         tags |= {
-            r'og:image" content="': f"{SITE}/assets/thief-{person['id']}.jpg",
-            r'og:image:width" content="': "600",
-            r'og:image:height" content="': "600",
-            r'og:image:alt" content="': f"A portrait with {person['hair']} hair and {person['accessory']}",
-        }
-    if url in SHELVES:
-        _, _, stop, city = SHELVES[url]
-        tags |= {
-            r'og:image" content="': f"{SITE}/assets/city-{stop}.jpg",
-            r'og:image:height" content="': "806",  # as wide as share.jpg
-            r'og:image:alt" content="': f"A travel picture of {city}",
-        }
-    if url == "/flynn":
-        tags |= {
-            r'og:image" content="': f"{SITE}/assets/how-write.jpg",
-            r'og:image:width" content="': "900",
-            r'og:image:height" content="': "604",
-            r'og:image:alt" content="': "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night",
+            r'og:image" content="': f"{SITE}/assets/{file}",
+            r'og:image:width" content="': str(width),
+            r'og:image:height" content="': str(height),
+            r'og:image:alt" content="': alt,
         }
     for tag, words in tags.items():
         page = re.sub(rf'({tag})[^"<]*', rf"\g<1>{words}", page)

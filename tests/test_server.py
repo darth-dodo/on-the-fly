@@ -1666,6 +1666,15 @@ def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
     assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
 
 
+def test_the_music_has_a_preview_of_its_own(ask):
+    page = ask("/take-home")[1].decode()
+    assert '<meta property="og:url" content="https://onthefly.cc/take-home">' in page
+    assert page.count('description" content="Smoky jazz, noir, thrillers') == 2
+    assert '"og:image" content="https://onthefly.cc/assets/share-take-home.jpg">' in page
+    assert 'og:image:alt" content="A record slides out of a sleeve' in page
+    assert (settings.HERE / "assets/share-take-home.jpg").is_file()
+
+
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]

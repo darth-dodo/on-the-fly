@@ -1671,7 +1671,7 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
         assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
     assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
     assert "<title>The postcards | On the Fly</title>" in ask("/postcards")[1].decode()
-    assert "<title>Take it home | On the Fly</title>" in ask("/take-home")[1].decode()
+    assert "<title>The soundtrack | On the Fly</title>" in ask("/take-home")[1].decode()
     assert "<title>The daily mystery | On the Fly</title>" in ask("/daily")[1].decode()
     assert ask("/moriarty")[0] == 404
 
@@ -1759,7 +1759,7 @@ def test_the_page_to_take_music_home_tells_the_size_of_each_file():
         name: round(size, 1) for name, size in sizes.items()
     }
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
-    assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
+    assert set(sizes) == set(re.findall(r"^    (\w+): \{ mood: ", score, re.M))
 
 
 def id3_parts(file):
@@ -1777,7 +1777,8 @@ def id3_parts(file):
 
 def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
-    names = re.findall(r'^    (\w+): \{ name: "([^"]+)"', score, re.M)
+    names = re.findall(r'^    (\w+): \{ mood: "[^"]+", name: "([^"]+)"', score, re.M)
+    assert names
     for number, (track, title) in enumerate(names, 1):
         parts = id3_parts(settings.HERE / f"assets/take-home-{track}.mp3")
         cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()
@@ -1787,10 +1788,13 @@ def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
         }
         assert (facts["TIT2"], facts["TPE1"]) == (title, "On the Fly")
         assert facts["TALB"] == "On the Fly (Original Game Soundtrack)"
-        assert facts["TRCK"] == f"{number}/{len(names)}"
+        told = 8  # those of the first release say how many there were
+        assert facts["TRCK"] == (f"{number}/{told}" if number <= told else str(number))
         # Whose recordings a track uses: music/CREDITS.md
         about = parts.get("COMM", b"") + parts.get("TXXX", b"")
-        assert (b"CC BY 3.0" in about) == (track in ("marine", "heels", "bombay"))
+        assert (b"CC BY 3.0" in about) == (
+            track in ("marine", "heels", "bombay", "dreams", "personal")
+        )
 
 
 def test_the_sitemap_names_every_page(ask):

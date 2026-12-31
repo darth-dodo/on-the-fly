@@ -1,4 +1,4 @@
-/* The settings panel, for the game and the story page: the music, its track, and light or dark. */
+/* The settings panel, for the game and the story page: light or dark, the music and its track. */
 (() => {
   "use strict";
 
@@ -18,9 +18,9 @@
     look.mode = dark.checked ? "dark" : "light"; // the page sets the first one before anything is drawn
     try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
   } });
-  const tracks = Object.entries(score?.tracks || {});
-  const choices = tracks.map(([id, { name, about }]) =>
-    option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about));
+  const choices = (score?.moods || []).map(([mood, tracks]) =>
+    el("details", {}, el("summary", {}, el("h3", {}, mood)), ...tracks.map(([id, { name, about }]) =>
+      option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about))));
   // Not during a chase, because one misplaced tap must not end it
   const home = choices.length > 1 && el("p", {}, el("a", { href: "take-home", onclick: () => panel.close("left") }, "Download the music"));
   const problem = el("p", {});
@@ -30,11 +30,11 @@
   const panel = el("dialog", { id: "panel" },
     el("form", { method: "dialog" },
       el("div", { className: "panel-head" }, title, el("button", { className: "primary" }, "Done")),
+      option(dark, "Dark mode"), // above the music, because that is a long list
       score && option(music, "Play music"),
       choices.length > 1 && el("fieldset", {}, el("legend", {}, "Soundtrack"), ...choices),
       home,
-      problem,
-      option(dark, "Dark mode")));
+      problem));
   panel.setAttribute("aria-labelledby", title.id);
   document.body.append(panel);
 
@@ -49,7 +49,11 @@
   }
   if (score) score.onchange = show;
 
-  button.addEventListener("click", () => { show(); panel.returnValue = ""; panel.showModal(); });
+  button.addEventListener("click", () => {
+    show();
+    for (const group of choices) group.open = Boolean(group.querySelector(":checked")); // the others stay closed, so that the panel fits a phone
+    panel.returnValue = ""; panel.showModal();
+  });
   panel.addEventListener("close", () => panel.returnValue || button.focus({ preventScroll: true })); // Safari does not do it after a click
   addEventListener("popstate", () => panel.close());
 })();

@@ -56,6 +56,7 @@ ul, ol { list-style: none; }
 h1, h2 { font-family: var(--poster); text-transform: uppercase; line-height: 1.1; }
 h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: .04em; }
 h2 { font-size: 1rem; letter-spacing: .12em; }
+a { color: inherit; } /* the blue of a browser cannot be read on teal */
 button {
   font: inherit; color: inherit; min-height: 44px; padding: 8px 16px; cursor: pointer;
   background: var(--panel); border: 2px solid var(--ink); border-radius: 2px;
@@ -224,16 +225,20 @@ section:has(> [hidden]) .bystander { width: 64px; }
 :is(.meet, .gallery p, [data-screen=suspects] .page > p, :is([data-screen=flynn], [data-screen=vesper]) .page > p) a { display: inline-block; padding: 10px 0; color: inherit; }
 .meet a + a { margin-left: 24px; }
 .tracks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.tracks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.tracks h2 { font-size: clamp(23px, 2.6vw, 30px); }
+.tracks li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.mood { margin-top: 20px; }
+.mood summary { padding: 9px 0; font-size: clamp(23px, 2.6vw, 30px); cursor: pointer; }
+.mood h2 { display: inline; font-size: 1em; }
+.tracks img { display: block; width: 100%; height: auto; }
+.tracks h3 { font-size: clamp(20px, 2.2vw, 25px); }
 .tracks p { margin: 4px 0 0; font-size: 18px; }
 .tracks div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .tracks button { min-width: 92px; }
-.tracks + p { margin-top: 28px; font-size: 18px; }
+.mood + p { margin-top: 28px; font-size: 18px; }
 .credits { font-size: 16px; }
 .credits a { color: inherit; }
-:is(.tracks, .tracks + p) a { display: inline-block; padding: 10px 0; color: inherit; font-size: 18px; }
-@media (max-width: 860px) { .tracks li { grid-template-columns: minmax(0, 1fr); } }
+:is(.tracks, .mood + p) a { display: inline-block; padding: 10px 0; color: inherit; font-size: 18px; }
+@media (max-width: 860px) { .tracks li { grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; } .tracks div:last-child { grid-column: 1 / -1; } }
 .gallery { margin-top: 44px; }
 .gallery > div { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
 .gallery h2 { font-size: clamp(23px, 2.6vw, 30px); }
@@ -630,6 +635,9 @@ h1 small { white-space: nowrap; }
 #panel input { appearance: auto; flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent, var(--ink)); }
 #panel :is(b, small) { display: block; font-size: 17px; line-height: 1.3; }
 #panel small { font-size: 16px; }
+#panel details { clear: both; }
+#panel summary { display: list-item; width: auto; min-height: 44px; padding: 11px 0; font: 700 17px/1.3 var(--poster); list-style: revert; text-decoration: none; cursor: pointer; }
+#panel h3 { display: inline; margin: 0; font: inherit; letter-spacing: 0; text-transform: none; }
 #panel p { margin: 6px 0; font-size: 16px; }
 #panel p a { display: inline-block; padding: 10px 0; color: inherit; font-size: 17px; }
 @media (max-width: 380px) { #panel h2 { font-size: 19px; } #panel button { padding: 8px 12px; font-size: 16px; white-space: nowrap; } }

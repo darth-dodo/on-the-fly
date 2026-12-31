@@ -46,7 +46,20 @@ TITLES = {
         143,
         "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.",
     ),
+    "dreams": (
+        "Vesper dreams",
+        "Downtempo",
+        67,
+        "Slow and hypnotic: five notes that circle, a voice and a far saxophone.",
+    ),
+    "personal": (
+        "Nothing personal",
+        "Downtempo",
+        71,
+        "Vesper is on the hunt: slow steps, and then the beat drops.",
+    ),
 }
+FIRST = 8  # the files of the first tracks say "1/8" to "8/8". Making all of them again for a "/10" is not worth it
 # What the licences of the recordings ask for: CREDITS.md
 BAND = "Band: FluidR3 by Frank Wen, MIT licence."
 CC_BY = (
@@ -57,6 +70,8 @@ CREDITS = {
     "marine": f"Saxophone and guitar by Karoryfer, flute from VSO2, {CC_BY} {BAND}",
     "clock": BAND,
     "heels": f"Saxophone and guitar by Karoryfer, {CC_BY} {BAND}",
+    "dreams": f"Saxophone by Karoryfer, {CC_BY.removeprefix('both ')} {BAND}",
+    "personal": f"Saxophone by Karoryfer, {CC_BY.removeprefix('both ')} {BAND}",
     "bombay": f"Guitar by Karoryfer, flute from VSO2, {CC_BY} {BAND}",
 }
 
@@ -264,18 +279,39 @@ def take_home(pcm, file):
     pcm[-breath:] *= np.cos(np.linspace(0, np.pi / 2, breath))[:, None] ** 2
     pcm[:start] *= np.linspace(0, 1, start)[:, None]
     encode(pcm.round().astype("<i2").tobytes(), file)
+    small_cover(file)
+
+
+def small_cover(file):
+    """The cover beside the name on the page."""
+    cover = COVERS / f"{file.stem.removeprefix('take-home-')}.jpg"
+    size = ["-vf", "scale=240:240:flags=lanczos", "-q:v", "4", "-flags:v", "+bitexact"]
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(cover),
+            *size,
+            str(file.with_suffix(".jpg")),
+        ],
+        check=True,
+    )
 
 
 def encode(sound, file):
     """The MP3 with its cover and the facts about the track, for a music player."""
     name = file.stem.removeprefix("take-home-")
     title, genre, tempo, about = TITLES[name]
+    number = list(TITLES).index(name) + 1
     facts = {
         "title": title,
         "artist": "On the Fly",
         "album_artist": "On the Fly",
         "album": "On the Fly (Original Game Soundtrack)",
-        "track": f"{list(TITLES).index(name) + 1}/{len(TITLES)}",
+        "track": f"{number}/{FIRST}" if number <= FIRST else number,
         "date": 2026,
         "genre": genre,
         "TBPM": tempo,

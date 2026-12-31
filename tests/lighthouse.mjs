@@ -99,7 +99,8 @@ let looked = 0;
 const { address, stop } = await serve();
 let chrome;
 try {
-  chrome = await launch({ chromeFlags: ["--headless=new", ...(process.env.CHROME_FLAGS || "").split(" ").filter(Boolean)] });
+  // 90 seconds for Chrome to start: 25 were once too few on GitHub
+  chrome = await launch({ maxConnectionRetries: 180, chromeFlags: ["--headless=new", ...(process.env.CHROME_FLAGS || "").split(" ").filter(Boolean)] });
   if (part === "pages") {
     mkdirSync("test-results", { recursive: true });
     lines.push("| Page | Speed | Accessibility | Best practices | Search | First paint | Largest picture | Blocked | Jumps | Size |", "|---|---|---|---|---|---|---|---|---|---|");

@@ -100,8 +100,8 @@ OWN_WORDS = {
     ),
     "/suspects": ("The suspects", "Meet the 22 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
-        "Take it home",
-        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: eight soundtracks from a detective game, free to keep.",
+        "The soundtrack",
+        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: ten soundtracks from a detective game, free to keep.",
     ),
     "/vesper": (
         "Vesper",
@@ -129,7 +129,7 @@ PICTURES = {
         "share-take-home.jpg",
         1200,
         630,
-        "A record slides out of a sleeve with Mumbai at night on it, next to the words: Take the music home.",
+        "A record slides out of a sleeve with Berlin at night on it, next to the words: Take the music home.",
     ),
     **{
         "/" + one["id"]: (

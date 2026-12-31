@@ -1,1 +1,0 @@
-Changed: ordered mysteries for the world and the continents take their route from a table of 314 checked places, so far fewer of them are thrown away. In our tests, 25 of 25 became a story, against 9 of 20 live orders before

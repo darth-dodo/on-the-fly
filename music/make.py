@@ -14,6 +14,7 @@ import marine
 import noir
 import numpy as np
 import space
+import vesper
 from studio import ASSETS, ROUNDS, TITLES, take_home
 
 TRACKS = {
@@ -31,6 +32,10 @@ TRACKS = {
     "heels-hurry": chase.heels_hurry,
     "bombay": bollywood.tune,
     "bombay-hurry": bollywood.hurry,
+    "dreams": vesper.dreams,
+    "dreams-hurry": vesper.dreams_hurry,
+    "personal": vesper.personal,
+    "personal-hurry": vesper.personal_hurry,
 }
 
 

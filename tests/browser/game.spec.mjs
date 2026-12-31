@@ -434,7 +434,7 @@ test("the daily mystery is the same for everyone, and its first finished chase g
 });
 
 test("Vesper mode waits until the daily mystery has counted", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.addInitScript(() => localStorage.setItem("ranks", '{"lisbon":3}'));
   const vesper = page.getByRole("button", { name: "Play against Vesper" });
   await onDay(page, "2027-01-02");
   await page.goto("/lisbon");
@@ -3559,8 +3559,11 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.getByRole("radio")).toHaveCount(8);
+    await expect(panel.locator("[name=track]")).toHaveCount(10);
+    await expect(panel.getByRole("radio")).toHaveCount(4); // the group of the chosen track is open, the others are not
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
+    await panel.getByText("Dark and hypnotic").click();
+    await expect(panel.getByRole("radio")).toHaveCount(7);
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
 
@@ -3574,7 +3577,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     expect(await hardToRead(page)).toEqual([]);
     expect(await cutText(page)).toEqual([]);
     expect(await panel.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
-    for (const word of [panel.getByRole("heading"), panel.getByRole("button")]) expect((await word.boundingBox()).height, "one line").toBeLessThan(48);
+    for (const word of [...await panel.getByRole("heading").all(), panel.getByRole("button")]) expect((await word.boundingBox()).height, "one line").toBeLessThan(48);
 
     await playing.click();
     await expect(playing).not.toBeChecked();
@@ -3598,12 +3601,18 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("link", { name: "Download the music" }).click();
     await expect(page).toHaveURL("/take-home");
-    await expect(page).toHaveTitle("Take it home | On the Fly");
+    await expect(page).toHaveTitle("The soundtrack | On the Fly");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(8);
+    await expect(page.locator(".tracks li")).toHaveCount(10);
+    await expect(page.locator("main h2")).toHaveText(["Slow and smoky", "Dark and hypnotic", "On the chase"]);
+    await page.locator("main").getByText("On the chase").click();
+    await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
+    await page.locator("main").getByText("On the chase").click();
+    await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
+    for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
     await page.getByRole("button", { name: "Play Jazz trio" }).click();
@@ -3877,10 +3886,10 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
     await portrait.press("Enter");
     await expect(portrait).toContainText(words);
   }
-  await expect(main(page)).toContainText("Solve your first case");
-  await keep(page, { ranks: '{"london":1}' });
+  await expect(main(page)).toContainText("Solve a case as chief inspector, and its briefing offers it.");
+  await keep(page, { ranks: '{"london":3}' });
   await page.reload();
-  await expect(main(page)).toContainText("You have solved a case");
+  await expect(main(page)).toContainText("Every case you have solved as chief inspector offers it");
   await main(page).getByRole("link", { name: "Flynn" }).click();
   await main(page).getByRole("link", { name: "Vesper" }).click();
   await expect(heading1(page)).toHaveText("Vesper");
@@ -4130,12 +4139,30 @@ test("How it works says that the cases are written with nod, links to it, and ca
   await expect(first.getByRole("img")).toHaveAccessibleName(/android in a black hat and trench coat/);
 });
 
-test("Vesper mode opens after a solved case, and Vesper answers how it is played", async ({ page, counted }) => {
+test("no link has the blue or the purple of the browser", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":3}'));
+  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
+    await page.goto(path);
+    await expect(heading1(page)).toBeVisible();
+    expect(await page.locator("a").count(), path).toBeGreaterThan(0);
+    // The page cannot see the colour of a visited link, but a colour of our own also counts for those.
+    expect(await page.locator("a").evaluateAll((links) => links.filter((a) => globalThis.getComputedStyle(a).color === "rgb(0, 0, 238)").map((a) => a.textContent)), path).toEqual([]);
+  }
+  await page.goto("/lisbon");
+  await expect(page.locator(".vesper-mode a")).toHaveText("Vesper");
+});
+
+test("Vesper mode opens on a case solved as chief inspector, and Vesper answers how it is played", async ({ page, counted }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/london");
   await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
   await expect(page.locator(".vesper-mode")).toHaveCount(0);
-  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"lisbon":3,"london":2}')); // another case does not count, nor does a lower rank
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(page.locator(".vesper-mode")).toHaveCount(0);
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"london":3}'));
   await page.reload();
   await expect(page.locator(".vesper-mode h2")).toHaveText("Vesper mode Beta");
   await page.getByRole("button", { name: "Play against Vesper" }).click();

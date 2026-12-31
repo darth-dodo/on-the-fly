@@ -1,13 +1,15 @@
 # Whose recordings these are
 
-Four soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
+Six soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
 
 | Soundtrack | Files | Script | Recordings |
 |---|---|---|---|
-| "Marine Drive, midnight" | `*-marine*` | `marine.py` | All below |
+| "Marine Drive, midnight" | `*-marine*` | `marine.py` | Saxophone, electric guitar, flute and the sound font |
 | "Ticking clock" | `*-clock*` | `chase.py` | Only the sound font |
 | "On their heels" | `*-heels*` | `chase.py` | Saxophone, electric guitar and the sound font |
 | "Bombay 1974" | `*-bombay*` | `bollywood.py` | Electric guitar, flute and the sound font |
+| "Vesper dreams" | `*-dreams*` | `vesper.py` | Saxophone and the sound font |
+| "Nothing personal" | `*-personal*` | `vesper.py` | Saxophone and the sound font |
 
 ## Saxophone, electric guitar and flute
 
@@ -18,7 +20,7 @@ Four soundtracks are our own tunes, played with recordings of single notes. The 
 
 ## The other instruments
 
-Double bass, electric piano, strings, bells, drums and congas are from the sound font FluidR3 GM.
+Double bass, electric piano, vibraphone, strings, bells, drums and congas are from the sound font FluidR3 GM.
 
 Copyright (c) 2000-2002, 2008 Frank Wen
 

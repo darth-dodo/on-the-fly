@@ -1,6 +1,7 @@
 """Code chooses the stops, the wrong routes and the facts behind the clues. All places here are invented, but for the last tests."""
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -139,3 +140,52 @@ def test_every_answer_in_the_table_has_a_short_fact_and_a_source():
             assert question in EUROPE["questions"]
             assert answer["url"].startswith("https://en.wikipedia.org/wiki/")
             assert 0 < len(answer["fact"].split()) <= 10
+
+
+def test_a_question_can_compare_how_many_times_as_many():
+    """90,000 people and 130,000 are alike, and so are 1.4 million and 2 million. A gap in people cannot say both."""
+    size = {"questions": {"size": {"asks": "How many?", "ratio": True, "same": 1.5, "apart": 3}}}
+    fits = [
+        choosing.fits(size, place("There", size=[people]), Clue("size", 100_000))
+        for people in (90_000, 140_000, 200_000, 290_000, 400_000, 20_000)
+    ]
+    assert fits == [True, True, None, None, False, False]
+
+
+def test_every_route_shows_its_facts_in_the_same_order():
+    places = leg()
+    for p in places["places"]:
+        for question, answer in p["answers"].items():
+            answer["fact"] = f"{question} of {p['name']}"
+    chosen = choosing.Leg(
+        "Riverton",
+        ("Lowford", "Highmoor"),
+        (Clue("water", "river"), Clue("height", 2400)),
+        "trams",
+    )
+    stop, one, other = choosing.board(places, chosen)
+    assert stop == {
+        "name": "Riverton",
+        "country": "Land of Riverton",
+        "facts": ["water of Riverton", "height of Riverton", "trams of Riverton"],
+    }
+    assert one["facts"] == ["water of Lowford", "height of Lowford", "trams of Lowford"]
+    assert one["wrongLine"] == (
+        "One clue fits: water of Lowford. The other one does not: height of Lowford."
+    )
+    assert other["wrongLine"] == (
+        "One clue fits: height of Highmoor. The other one does not: water of Highmoor."
+    )
+
+
+def test_no_question_is_in_nearly_every_puzzle():
+    """It was so with 11 questions: metro, trams, union and money were in all of 50 puzzles."""
+    asked = Counter(
+        question
+        for seed in range(20)
+        for question in {
+            c.question for leg in choosing.choose(EUROPE, seed).legs for c in leg.clues
+        }
+    )
+    assert len(asked) >= 15
+    assert max(asked.values()) < 20

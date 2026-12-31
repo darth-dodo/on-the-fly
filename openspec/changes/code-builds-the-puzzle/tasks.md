@@ -14,9 +14,9 @@
 
 ## 3. The clues
 
-- [ ] 3.0 About 20 questions instead of 11, or one free fact for each leg. Otherwise every story asks about the same things (`docs/experiments.md`)
-- [ ] 3.1 A writer for one clue, judged alone, with three tries. Check: tests with an invented AI
-- [ ] 3.2 After a yes for the cost: both clues for 20 chosen legs, with a limit of $3. Check: at least 12 of 20 legs pass, against 5 of 20 today, and a person reads them for sameness. Fewer: stop here
+- [x] 3.0 About 20 questions instead of 11, so that not every story asks about the same things. Done with 19 (`docs/experiments.md`)
+- [x] 3.1 A writer for one clue, with three tries, `one_clue.py`. The solver sees both clues of a leg at once, because one call is cheaper than two, but only the one that fails is written again. After three tries the leg is given up: taking the next best fact comes with step 5. Check: tests with an invented AI
+- [ ] 3.2 After a yes for the cost: both clues for 20 chosen legs, with a limit of $3 (`uv run evals/clues.py --limit 3`). Check: at least 12 of 20 legs pass, against 5 of 20 today, and a person reads them for sameness. Fewer: stop here
 
 ## 4. The tables
 

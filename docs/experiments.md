@@ -89,7 +89,21 @@ One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `ev
 | All 16 | 20 of 20 |
 
 - **It works where free lists of countries failed.** In Europe those gave no puzzle at all. Answers about the city make the difference.
-- **The puzzles are too alike.** In 50 puzzles, no two had the same four legs, but all 50 asked about underground trains, trams, money and the European Union. A story needs 8 different questions, and 11 are too few to choose from.
-- **Some clues would be dull,** such as whether a country is in the European Union. Nobody has written or played one yet.
-- **This says nothing about nod.** Its tables may have more gaps, or mistakes.
-- **Next:** more questions, then the test of the clues.
+- **With 11 questions the puzzles were too alike.** In 50 puzzles, no two had the same four legs, but all 50 asked about underground trains, trams, money and the European Union.
+- **So the same day the table got 9 livelier questions,** and lost the one about the European Union. New are the people who live there, the Romans, the Eurovision Song Contest, European Capital of Culture, the football cup of Europe, World Heritage, the month of the national day, the clock and the flag. `choose` also draws a question first and then a leg that asks it.
+
+| In 50 puzzles | 11 questions | 19 questions |
+|---|---|---|
+| The question asked most often | in all 50 | trams, in 40 |
+| Clue questions that two puzzles share, of 8 | 7.2 | 4.0 |
+| Puzzles found with 13 places, the fewest that are possible | 18 of 20 | 20 of 20 |
+
+- **Festivals, food and crafts are left out.** A clue must be untrue of one wrong route, and no page says that a city has *no* lantern festival. That is how wrong routes came to fit in real life (#210). Closed lists work: every host of the song contest is on one page.
+- **A place with two answers gets none.** Greece, Poland and the Netherlands have two national days on that list, so nothing is said about theirs.
+- **This says nothing about nod.** Its tables may have more gaps, or mistakes. Nobody has written or played one of these puzzles yet.
+
+### Next: can AI write one clue at a time?
+
+Not run yet, because it costs money. `uv run evals/clues.py --limit 3` takes five puzzles from this table, always the same, so 20 legs. A model writes one clue in each call. Only a clue that fails is written again, up to three times. Then the leg is judged once more from the start.
+
+**The rule, set before the run:** at least 12 of the 20 legs are fair, against 5 of 20 by nod's model in one go, and a person finds the clues different enough. Otherwise we stop here. About $2, a guess.

@@ -1504,7 +1504,6 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         ("/assets/share.jpg", "public, max-age=86400"),
         ("/assets/music-noir.mp3", "public, max-age=86400"),
         ("/assets/font-jost.woff2", "public, max-age=86400"),
-        ("/assets/take-home-trio.flac", "public, max-age=86400"),
     ],
 )
 def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(ask, path, keep):
@@ -1702,13 +1701,44 @@ def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
 def test_the_page_to_take_music_home_tells_the_size_of_each_file():
     code = (settings.HERE / "game.js").read_text(encoding="utf-8")
     told = re.search(r"const MEGABYTES = \{(.*?)\};", code)[1]
-    files = settings.HERE.glob("assets/take-home-*.flac")
+    files = settings.HERE.glob("assets/take-home-*.mp3")
     sizes = {file.stem.removeprefix("take-home-"): file.stat().st_size / 1e6 for file in files}
     assert {name: float(size) for name, size in re.findall(r"(\w+): ([\d.]+)", told)} == {
         name: round(size, 1) for name, size in sizes.items()
     }
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
     assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
+
+
+def id3_parts(file):
+    """What an MP3 tells a music player, before its sound: a dict from the name of each part to its content."""
+    data = file.read_bytes()
+    assert data[:4] == b"ID3\x03", file.name  # version 2.3, which every player reads
+    end = 10 + sum(byte << shift for byte, shift in zip(data[6:10], (21, 14, 7, 0), strict=True))
+    parts, at = {}, 10
+    while at < end and data[at]:
+        size = int.from_bytes(data[at + 4 : at + 8], "big")
+        parts[data[at : at + 4].decode()] = data[at + 10 : at + 10 + size]
+        at += 10 + size
+    return parts
+
+
+def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
+    score = (settings.HERE / "score.js").read_text(encoding="utf-8")
+    names = re.findall(r'^    (\w+): \{ name: "([^"]+)"', score, re.M)
+    for number, (track, title) in enumerate(names, 1):
+        parts = id3_parts(settings.HERE / f"assets/take-home-{track}.mp3")
+        cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()
+        assert parts["APIC"].endswith(cover), track
+        facts = {
+            name: part[1:].rstrip(b"\0").decode() for name, part in parts.items() if name[0] == "T"
+        }
+        assert (facts["TIT2"], facts["TPE1"]) == (title, "On the Fly")
+        assert facts["TALB"] == "On the Fly (Original Game Soundtrack)"
+        assert facts["TRCK"] == f"{number}/{len(names)}"
+        # Whose recordings a track uses: music/CREDITS.md
+        about = parts.get("COMM", b"") + parts.get("TXXX", b"")
+        assert (b"CC BY 3.0" in about) == (track in ("marine", "heels", "bombay"))
 
 
 def test_the_sitemap_names_every_page(ask):
@@ -1890,7 +1920,6 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
     [
         ("how-write.jpg", "image/jpeg"),
         ("music-noir.mp3", "audio/mpeg"),
-        ("take-home-trio.flac", "audio/flac"),
         ("font-jost.woff2", "font/woff2"),
     ],
 )

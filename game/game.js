@@ -543,6 +543,7 @@
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
+  // A release that is about Flynn can have "flynn": a pose, and what it says when tapped. Then no suspect stands there.
   const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
   const EXCUSES = [
     "I was nowhere near VERSION.",
@@ -560,6 +561,7 @@
   const WHATS_NEW = [
     {
       "version": "0.12.0", "name": "The Android in Black",
+      "flynn": { "pose": "wave", "says": "An android in black? Never met one. Nice coat, though." },
       "lines": [
         "Meet Flynn, the detective at the desk. Black coat, black hat, and an android. The seam at the neck gives it away.",
         "Flynn explains your first chase in three short notes. Stuck? Phone the bureau, once per chase. It costs you time.",
@@ -669,12 +671,12 @@
     document.title = "What's new | On the Fly";
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, lines }, at) => {
+      WHATS_NEW.map(({ version, name, lines, flynn }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         return el("section", {},
           el("h2", {}, name),
           el("p", {}, "Case " + version + ", closed"),
-          served && bystander(WHATS_NEW.length - 1 - at, version, excuse), // counted from the first release, so everyone keeps their place
+          served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse)), // counted from the first release, so everyone keeps their place
           excuse,
           el("ul", {}, lines.map((line) => el("li", {}, line))));
       })));
@@ -694,6 +696,14 @@
     }
     look(0);
     return button;
+  }
+
+  const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone" }; // the flynn- pictures
+
+  /** Flynn next to a release. Like the suspects, but it has no excuse to make: one tap and it talks, the next and it stops. */
+  function flynnBeside({ pose, says }, excuse) {
+    return el("button", { type: "button", class: "bystander flynn", "aria-label": "Flynn, " + POSES[pose],
+      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture("flynn-" + pose, ""));
   }
 
   function step(file, alt, heading, ...text) {

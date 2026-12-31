@@ -1151,7 +1151,8 @@ test("the order form asks one question, and its button orders one case, also aft
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("radio", { name: "Family" }).check();
-  await send(page).dblclick();
+  // Both clicks before the answer: after it, the second would hit the next page and take the focus from its heading.
+  await send(page).evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);

@@ -46,7 +46,7 @@ A wrong address or a failure leads to a page with a way back.
 
 ## Playing a case
 
-1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has.
+1. **Read the briefing.** It says what was stolen, when the thief meets a buyer, and when the trail goes cold. A new case also says which twist it has. If this browser holds an unfinished chase of the case, it says where that stopped and offers "Continue your chase" and "Start over" instead of "Take the case". This helps when a phone loads the page again. The clock stands still meanwhile. Only the last chase is kept, until it ends, another one starts or the story changes.
 2. **Question witnesses.** Each place has three. At the first four, two know something about the next place and one saw the thief. The card says which. Every question costs time.
 3. **Choose where to go.** There are three routes, each with a guidebook: three short facts about the place. Both clues about the place fit only one route, and the facts are all you need to see it. You never have to know the city. A wrong turn costs the trip there and back. Older cases may have only two facts for each route, or none. On a phone, the clues about the place stand again right above the routes, and after the first one a button at the bottom leads there.
    **Stuck?** Above the routes stands "Phone the bureau", once the player has a clue it can help with. Flynn then says which clue to start with, and marks the one fact of each route to compare. At least one route does not fit it. A call costs two hours, or ten minutes inside one city, and there is one in each chase. It never names the right route, and does not lower the rank. At a few stops there is no call, because the routes do not answer the clue in the same line.
@@ -175,7 +175,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added |
+| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |

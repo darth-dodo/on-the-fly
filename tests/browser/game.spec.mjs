@@ -52,6 +52,9 @@ test("a shared link has a title, a text and a picture", async ({ page }) => {
 
 const casesAreHere = (page) => expect.poll(() => page.evaluate(() => globalThis.CASES.length)).toBeGreaterThan(2); // two are built in
 
+/** Starts a chase of a case, also when the browser still holds an unfinished one. */
+const freshStart = (page) => page.getByRole("button", { name: /^(Take the case|Start over)$/ });
+
 const travelTo = async (page, name) => {
   await page.locator(".board li button", { hasText: name }).click();
   await page.getByRole("button", { name: "Skip" }).click();
@@ -135,7 +138,7 @@ test("each word is counted once for a chase, however often it is clicked or draw
     await page.locator(".board li button", { hasText: name }).click();
     await page.getByRole("button", { name: "Skip" }).evaluate((button) => { button.click(); button.click(); });
   };
-  const take = page.getByRole("button", { name: "Take the case" });
+  const take = freshStart(page);
   await take.click();
   await travel(cities[1].name);
   await page.locator(".witness button").first().click(); // draws the stop again
@@ -172,7 +175,7 @@ test("a case page is counted once for each time it is loaded, whatever the playe
   await page.goForward(); // to the privacy page
   await expect(page).toHaveURL("/privacy");
   await page.goBack();
-  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(freshStart(page)).toBeVisible();
   await expectWords(counted, ["opened", "started"]);
   await page.reload();
   await expectWords(counted, ["opened", "started", "opened"]);
@@ -341,6 +344,7 @@ test("the privacy page names everything the browser keeps", () => {
   const words = { // key: what the page calls it
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
+    chase: "your last unfinished chase",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
   };
@@ -1054,6 +1058,71 @@ for (const [what, broken] of [["blocked", null], ["damaged", "not json"], ["odd"
   });
 }
 
+const goOn = (page) => page.getByRole("button", { name: "Continue your chase" });
+const chaseKept = (page) => page.evaluate(() => globalThis.localStorage.getItem("chase"));
+
+test("a chase goes on after a reload, with its clock, clues and warrant", async ({ page, counted }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(goOn(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  const { cities, suspects } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  await page.locator(".board li button", { hasText: cities[1].name }).click();
+  await page.locator(".witness button").first().click();
+  await expect(page.locator(".asked blockquote")).toHaveText(cities[1].witnesses[0].says);
+  await page.getByRole("button", { name: "Suspect files" }).click();
+  await page.getByRole("radio", { name: suspects[1].name }).check();
+  const clock = await page.locator(".clock .now").textContent();
+
+  await page.reload(); // with the suspect files open: the name counts from the moment it is picked
+  await expect(page.locator(".kept")).toContainText(`You are at stop 2 of 5, ${cities[1].name}. It is ${clock}.`);
+  await expect(page.locator(".deadline")).not.toContainText("It is");
+  await goOn(page).click();
+  await expect(page.locator(".clock .now")).toHaveText(clock);
+  await expect(page.locator("h1")).toContainText(cities[1].name);
+  await expect(page.locator(".asked blockquote")).toHaveText(cities[1].witnesses[0].says);
+  await expect(page.locator(".warrant b")).toHaveText(suspects[1].name);
+  await page.locator(".board li button", { hasText: cities[2].name }).click();
+  await expectWords(counted, ["opened", "opened", "started", "stop2", "stop3"]); // one chase
+
+  // Giving up ends it for good.
+  await page.getByRole("button", { name: "Give up the chase" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Give up the chase" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
+  expect(await chaseKept(page)).toBeNull();
+  await page.getByRole("button", { name: "Play again" }).press("Enter"); // a click so soon counts as a double tap
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+});
+
+test("a kept chase can be started over, and a new one elsewhere takes its place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.locator(".witness button").first().click();
+  await page.reload();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.locator(".asked")).toHaveCount(0);
+
+  await page.goto("/lisbon"); // looking at another case changes nothing
+  await expect(goOn(page)).toHaveCount(0);
+  await page.goto("/london");
+  await expect(goOn(page)).toBeVisible();
+  await page.goto("/lisbon");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.goto("/london");
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(goOn(page)).toHaveCount(0);
+});
+
+for (const odd of ["not json", "null", "[]", '{"case":"london","state":{}}']) {
+  test(`a case starts afresh when the kept chase is ${odd}`, async ({ page }) => {
+    await page.addInitScript((text) => globalThis.localStorage.setItem("chase", text), odd);
+    await page.goto("/london");
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await expect(page.locator(".trail-strip")).toContainText("Stop 1 of 5");
+  });
+}
+
 test("a result can be shared without naming the thief", async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
@@ -1086,13 +1155,13 @@ test("at a stop, the time bar and the first witness fit, and the next picture is
   for (const [width, height] of [[390, 844], [600, 900], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/?case=" + HARMONIUM);
-    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    await expect(freshStart(page)).toBeVisible();
     const next = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id).cities[1].id, HARMONIUM);
     if (width === 390) {
       const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.jpg`));
-      await page.getByRole("button", { name: "Take the case" }).click();
+      await freshStart(page).click();
       await fetched;
-    } else await page.getByRole("button", { name: "Take the case" }).click();
+    } else await freshStart(page).click();
     await expect(page.locator(".witness").first()).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
     // Each label is on one line, and either fits its part or is cut off completely.
@@ -1118,7 +1187,7 @@ test("every route shows its guidebook, on a phone, on a laptop and offline, and 
       await page.getByRole("link", { name: TITLE }).click();
     }
     const routes = await page.evaluate((title) => globalThis.Game.board(globalThis.CASES.find((one) => one.title === title), { city: 0 }), TITLE);
-    await page.getByRole("button", { name: "Take the case" }).click();
+    await freshStart(page).click();
     await expect(page.locator(".board li button b")).toHaveText(routes.map(({ name }) => name));
     for (const { name, facts } of routes) {
       await expect(page.getByRole("list", { name: "About " + name }).getByRole("listitem")).toHaveText(facts);
@@ -1127,14 +1196,14 @@ test("every route shows its guidebook, on a phone, on a laptop and offline, and 
   }
 
   await page.goto("/london");
-  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(freshStart(page)).toBeVisible();
   const [, right] = await page.evaluate((title) => {
     const { cities } = globalThis.CASES.find((one) => one.title === title);
     for (const flight of cities.flatMap((city) => city.flights)) delete flight.facts;
     cities[0].flights[0].hint = "Known for its bridges";
     return cities.map((city) => city.name);
   }, TITLE);
-  await page.getByRole("button", { name: "Take the case" }).click();
+  await freshStart(page).click();
   await expect(page.locator(".board")).toContainText("Known for its bridges");
   await expect(page.locator(".board .guide")).toHaveCount(0);
   await page.locator(".board li button", { hasText: right }).click();
@@ -2334,7 +2403,7 @@ for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [
     await expect(note).toHaveCount(0);
 
     await page.reload();
-    await page.getByRole("button", { name: "Take the case" }).click();
+    await freshStart(page).click();
     await expect(page.locator(".witness button")).toHaveCount(3);
     await expect(note).toHaveCount(0);
   });
@@ -2874,7 +2943,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
         return { flights: found.cities[0].flights, next: found.cities[1].id };
       }, [id, startHour]);
       await page.goto("/#" + id); // the same page, so the change above stays
-      await page.getByRole("button", { name: "Take the case" }).click();
+      await freshStart(page).click();
       await page.locator(".board li button", { hasText: flights.find((one) => (one.to === next) === right).name }).click();
       await expect.poll(() => shown.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
       if (process.env.SHOTS && info.project.name === "chromium") {

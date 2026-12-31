@@ -40,6 +40,32 @@ test("a decoy costs its hours, stays put and is then disabled", () => {
   assert.equal(G.fly(C, s, "b").city, 1);
 });
 
+const stored = (c, s) => JSON.parse(JSON.stringify(G.keep(c, s))); // as the browser gives it back
+
+test("a kept chase goes on exactly as it was", () => {
+  const s = G.setWarrant(C, G.ask(C, G.fly(C, G.fly(C, start(), "n"), "b"), 1), "y");
+  assert.equal(JSON.stringify(G.resume(C, stored(C, s))), JSON.stringify(s));
+});
+
+test("a kept chase is only for its own case, and only while the story is the same", () => {
+  const kept = stored(C, start());
+  assert.ok(G.resume({ ...C, win: "A better ending" }, kept)); // no part of the chase
+  assert.equal(G.resume({ ...C, id: "other" }, kept), null);
+  assert.equal(G.resume({ ...C, thief: "y" }, kept), null);
+  assert.equal(G.resume({ ...C, cities: C.cities.with(2, { ...C.cities[2], name: "D" }) }, kept), null);
+});
+
+test("a chase that is over, or damaged, is not offered again", () => {
+  assert.equal(G.resume(C, stored(C, G.giveUp(start()))), null);
+  for (const odd of [null, 5, "x", [], {}, { ...stored(C, start()), state: null }]) assert.equal(G.resume(C, odd), null);
+});
+
+test("a chase kept by an older version gets what is new since then", () => {
+  const kept = stored(C, start());
+  delete kept.state.call;
+  assert.equal(G.resume(C, kept).call, null);
+});
+
 test("the board shows one way times, so a decoy's return trip does not give it away", () => {
   const [decoy, right] = C.cities[0].flights;
   assert.equal(G.oneWayHours(C, start(), decoy), 10);

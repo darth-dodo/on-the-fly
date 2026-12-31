@@ -429,6 +429,19 @@ test("the daily mystery is the same for everyone, and its first finished chase g
   await expect(page.getByRole("link", { name: "Take today's case" })).toBeVisible();
 });
 
+test("Vesper mode waits until the daily mystery has counted", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("best", JSON.stringify({ lisbon: 1 })));
+  const vesper = page.getByRole("button", { name: "Play against Vesper" });
+  await onDay(page, "2027-01-02");
+  await page.goto("/lisbon");
+  await expect(page.getByText("This is today's daily mystery.")).toBeVisible();
+  await expect(vesper).toHaveCount(0);
+  await page.evaluate((day) => localStorage.setItem("daily", JSON.stringify({ day, marks: ["right"], rank: 1, streak: 1 })), Date.UTC(2027, 0, 2) / 864e5);
+  await page.reload();
+  await expect(vesper).toBeVisible();
+  await expect(page.getByText("This is today's daily mystery.")).toHaveCount(0);
+});
+
 test("a daily mystery that ends after midnight counts for the day it started on", async ({ page }) => {
   await onDay(page, "2027-01-02");
   await page.goto("/lisbon");

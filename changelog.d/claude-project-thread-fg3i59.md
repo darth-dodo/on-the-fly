@@ -1,1 +1,1 @@
-Internal: all five soundtracks are in the repo as FLAC files, in CD quality (`music/flac`)
+Added: a page to download the five soundtracks as FLAC files, "Take it home"

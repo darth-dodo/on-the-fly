@@ -337,6 +337,7 @@
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
   let redraw; // what "All mysteries" does with fresh news about them. show() clears it too
+  let redrawMusic; // the same for "Take it home", when the music starts, stops or changes
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -418,7 +419,7 @@
 
   function show(name, ...nodes) {
     clearInterval(timer);
-    redraw = null;
+    redraw = redrawMusic = null;
     document.body.dataset.screen = name;
     live.textContent = "";
     app.replaceChildren(...nodes.filter(Boolean)); // a part that is left out would be written as "false"
@@ -892,6 +893,32 @@
       el("ul", { class: "postcards large" }, item)));
     files.onclose = () => from.focus({ preventScroll: true }); // Safari does not do it after a click
     files.showModal();
+  }
+
+  // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
+  const TAKE_HOME = "assets/take-home-";
+  const MEGABYTES = { trio: 4.1, noir: 8.9, trumpet: 11.6, vibes: 9.5, space: 6.6 };
+
+  function takeHomeScreen() {
+    document.title = "Take it home | On the Fly";
+    const score = globalThis.Score; // missing in a browser that cannot make music
+    const rows = Object.entries(score?.tracks || {}).map(([id, { name, about }]) => {
+      const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
+      return { id, name, button, item: el("li", {},
+        el("div", {}, el("h2", {}, name), el("p", {}, about)),
+        el("div", {}, button,
+          el("a", { href: TAKE_HOME + id + ".flac", download: "On the Fly - " + name + ".flac" }, "Download", el("span", { class: "sr" }, " " + name), " (FLAC, " + MEGABYTES[id] + " MB)"))) };
+    });
+    show("take-home", el("main", { class: "page" },
+      el("h1", {}, "Take it home"),
+      el("p", { class: "meet" }, "The music of the game, free to keep. \u201cPlay\u201d also makes a track your soundtrack in the game."),
+      el("ul", { class: "tracks" }, rows.map(({ item }) => item)),
+      el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), ".")));
+    redrawMusic = () => rows.forEach(({ id, name, button }) => {
+      const plays = score.on && score.track === id;
+      button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
+    });
+    redrawMusic();
   }
 
   function mysteriesScreen() {
@@ -1756,7 +1783,13 @@
   });
   showEasy();
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, "whats-new": whatsNewScreen }; // pages that need no cases
+  // The settings panel listens already. The page to take music home does so as well, while it is open.
+  if (globalThis.Score) {
+    const panel = globalThis.Score.onchange;
+    globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
+  }
+
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

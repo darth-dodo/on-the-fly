@@ -342,7 +342,7 @@
     },
     // Called by the game each time it draws a screen.
     scene(name, status, urgent) {
-      mode = ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "postcards", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
+      mode = ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "postcards", "take-home", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
       if (!playing() || !bus) return;
       mix(ctx.currentTime);
       if (name === "end") flourish(status === "won");

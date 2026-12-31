@@ -1,6 +1,6 @@
 """Makes the soundtracks in game/assets again. Takes about two minutes, and needs ffmpeg.
 Usage: uv run --no-project --with numpy==2.5.3 python music/make.py [folder] [track...]
-With "flac" as the folder it saves the tunes without any loss, in music/flac."""
+With "flac" as the folder it makes the files that players can download, take-home-*.flac."""
 
 import subprocess
 import sys
@@ -9,6 +9,7 @@ from pathlib import Path
 import jazz
 import noir
 import space
+from studio import TITLES, Loop
 
 ASSETS = Path(__file__).parents[1] / "game/assets"
 TRACKS = {
@@ -20,22 +21,17 @@ TRACKS = {
     "space": space.tune,
     "space-hurry": space.hurry,
 }
-FLAC = Path(__file__).parent / "flac"
-# The tunes by the names players know. The second layers are only for the game.
-WHOLE = {
-    "noir": "synth-noir",
-    "trumpet": "midnight-trumpet",
-    "vibes": "after-hours",
-    "space": "see-you-space-detective",
-}
+ROUNDS = 2  # how often a FLAC file plays its tune before it ends
 
 
 def main(folder=ASSETS, *names):
     flac = str(folder) == "flac"
     if flac:
-        names = names or tuple(WHOLE)
+        names = names or tuple(name for name in TITLES if name in TRACKS)
+        Loop.rounds = ROUNDS
     if len(names) == 1:
-        file = FLAC / f"{WHOLE[names[0]]}.flac" if flac else Path(folder) / f"music-{names[0]}.mp3"
+        take_home = ASSETS / f"take-home-{names[0]}.flac"
+        file = take_home if flac else Path(folder) / f"music-{names[0]}.mp3"
         TRACKS[names[0]](file)
         return
     # Each in a process of its own: they run at the same time, and each starts with fresh dice.

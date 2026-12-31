@@ -102,6 +102,7 @@ def fresh(monkeypatch, tmp_path, tmp_path_factory):
     monkeypatch.setattr(live_view, "told", {})
     monkeypatch.setattr(ai, "credit", {"checked": 0, "out": False})
     monkeypatch.setattr(limits, "SECRET", "")
+    monkeypatch.setattr(limits, "PASS", tmp_path_factory.mktemp("pass") / "order-pass")
     monkeypatch.setattr(limits, "windows", {})
     monkeypatch.setattr(limits, "ORDERS", tmp_path_factory.mktemp("memory") / "orders")
     monkeypatch.setattr(limits, "only_in_memory", lambda _: True)
@@ -2585,6 +2586,55 @@ def test_a_sixth_order_on_one_day_is_refused_and_another_visitor_can_still_order
     assert ask("/api/new", ORDER, through_the_worker())[0] == 202
 
 
+def order_with(ask, given, **more):
+    return ask("/api/new", ORDER, through_the_worker(**{"X-Order-Pass": given}, **more))
+
+
+@pytest.mark.usefixtures("clock")
+def test_orders_with_the_pass_have_no_limit_and_leave_the_five_of_the_connection(ask):
+    limits.PASS.write_text("the pass\n")
+    assert [order_with(ask, "the pass")[0] for _ in range(6)] == [202] * 6
+    codes = [ask("/api/new", ORDER, through_the_worker())[0] for _ in range(6)]
+    assert codes == [202] * 5 + [429]
+    assert order_with(ask, "the pass")[0] == 202
+
+
+@pytest.mark.parametrize("on_server", [None, "", " \n", "the pass"])
+@pytest.mark.parametrize("given", ["", " ", "a guess", "the pass.", "\xe9"])
+@pytest.mark.usefixtures("clock")
+def test_a_wrong_pass_does_not_get_around_the_limit(ask, on_server, given):
+    if on_server is not None:
+        limits.PASS.write_text(on_server)
+    assert [order_with(ask, given)[0] for _ in range(6)] == [202] * 5 + [429]
+
+
+@pytest.mark.usefixtures("clock")
+def test_a_new_pass_ends_the_old_one_without_a_restart(ask):
+    limits.PASS.write_text("the old pass")
+    assert [order_with(ask, "the old pass")[0] for _ in range(6)] == [202] * 6
+    limits.PASS.write_text("the new pass")
+    assert [order_with(ask, "the old pass")[0] for _ in range(6)] == [202] * 5 + [429]
+    assert order_with(ask, "the new pass")[0] == 202
+
+
+@pytest.mark.usefixtures("clock")
+def test_a_pass_that_cannot_be_read_is_no_pass(ask):
+    limits.PASS.mkdir()
+    assert [order_with(ask, "the pass")[0] for _ in range(6)] == [202] * 5 + [429]
+
+
+@pytest.mark.usefixtures("clock")
+def test_the_other_limits_also_count_for_a_pass(ask, monkeypatch):
+    limits.PASS.write_text("the pass")
+    with monkeypatch.context() as now:
+        now.setattr(book, "PER_DAY", 0)
+        status, body, _ = order_with(ask, "the pass")
+        assert status == 429
+        assert "limit of new cases" in json.loads(body)["error"]
+    monkeypatch.setitem(limits.LIMITS, "api", (2, 60))  # the order above was the first
+    assert [order_with(ask, "the pass")[0] for _ in range(2)] == [202, 429]
+
+
 @pytest.mark.usefixtures("clock")
 def test_a_refused_order_does_not_count(ask, monkeypatch):
     for _ in range(6):
@@ -2691,8 +2741,10 @@ def test_a_visitor_with_ipv6_is_a_whole_home(monkeypatch, one, other, same):
 
 @pytest.mark.usefixtures("clock")
 def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeypatch):
-    for _ in range(6):
-        ask("/api/new", ORDER, through_the_worker())
+    limits.PASS.write_text("the pass")
+    for given in ("the pass", "a wrong one"):
+        for _ in range(6):
+            order_with(ask, given)
     ask("/api/play", {"case": "london", "what": "opened"}, through_the_worker())
     monkeypatch.setattr(book, "summary", lambda: 1 / 0)
     assert ask("/api/job", headers=through_the_worker())[0] == 500
@@ -2702,7 +2754,7 @@ def test_nothing_about_the_visitor_is_written_down(ask, tmp_path, capfd, monkeyp
     files = b"".join(file.read_bytes() for file in tmp_path.rglob("*") if file.is_file())
     everything = files + printed.out.encode() + printed.err.encode() + repr(limits.windows).encode()
     assert b"ZeroDivisionError" in everything
-    for trace in (ADDRESS, "the secret"):
+    for trace in (ADDRESS, "the secret", "the pass", "a wrong one"):
         assert trace.encode() not in everything
     for code in codes:
         assert code not in files

@@ -1,6 +1,6 @@
 # Errors go to Sentry without their words, and without a package
 
-**Status:** the code is there. Sentry gets nothing until the server has the address of a project.
+**Status:** live since 29 December 2026 ([tried on the Sprite](https://github.com/darth-dodo/on-the-fly/issues/109)). A server without the address of a project sends nothing.
 
 When the game broke, only the server's log knew. Now an error that breaks a page or a case is also sent to [Sentry](https://sentry.io), which writes to the owner. `onthefly/shared/sentry.py` does it with Python's standard library: one message, sent by a thread of its own.
 

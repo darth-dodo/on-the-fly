@@ -410,7 +410,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **The postcards** are drawn in the browser (`drawPostcard`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download".
-- **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the chosen soundtrack), `tour` (which of nod's three notes were shown), `ordered`, `following` and `waiting-<id>`. Without storage the game still works, but forgets.
+- **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the chosen soundtrack), `tour` (which of nod's three notes were shown), `ordered`, `following`, `waiting-<id>` and `pass` (for orders, if a link brought one). Without storage the game still works, but forgets.
 - **The music** (`score.js`) has five tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other four are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them, without any recordings. They are loaded only when one is chosen and the music is on, two files and at most 1.5 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
 - **The settings panel** (`settings.js`) is the same on the game's pages and the story page: music on or off, the track, and dark mode.
 - **Where the music starts again.** The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
@@ -484,6 +484,13 @@ One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a 
 4. On the Sprite, write the same value to `/home/sprite/worker-secret`, readable only by its owner, and restart the service `http`. A file, because a service can only be replaced as a whole, with all its keys.
 
 To switch it off, remove the file and restart the service. To change the secret, switch it off first.
+
+**A pass for the owner's browsers.** An order with the pass does not count towards the five of its connection. All other limits stay, also the 30 orders for the whole site. The server compares the header `X-Order-Pass` with the file `/home/sprite/order-pass`. Without the file nobody has a pass. Anyone with the link can use it, so never put it in the repo, an issue or a chat.
+
+1. On the Sprite: `(umask 077; openssl rand -hex 32 > /home/sprite/order-pass)`. No restart is needed.
+2. Open `https://onthefly.cc/story#pass=` with that value behind it, once in each browser. The page saves it and takes it out of the address. A browser never sends what follows `#`, so the link is in no log. The browser's history still has it: delete it there on a computer that others use. The page does not check the value: a wrong one only shows at the sixth order.
+
+To replace it, do the same again: the old pass ends at once, in every browser. To end it for all, remove the file. Safari [deletes what a page saved](https://webkit.org/tracking-prevention/) after seven days without using the site, and then the link has to be opened again.
 
 ## Where the money goes
 
@@ -626,7 +633,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-pass` in the same place (none: nobody has a pass), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |

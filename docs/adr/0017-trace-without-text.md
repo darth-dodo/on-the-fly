@@ -1,6 +1,6 @@
 # AI calls are traced in Langfuse without their text, and prompts stay in the repo
 
-**Status:** the labels are in the code. Langfuse gets nothing until it is switched on at OpenRouter.
+**Status:** live since 28 December 2026. It is switched on and off at OpenRouter, where Privacy Mode must stay on.
 
 OpenRouter already sees every AI call and can pass the numbers on to Langfuse, so the game needs no package and no new key. The calls only carry a label with a hash of the case. The text stays out, because nod's brief names the file of a private case.
 

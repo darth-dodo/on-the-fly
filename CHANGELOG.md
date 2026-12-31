@@ -7,6 +7,31 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.17.0] The Paper Cut Affair - 2026-12-31
+
+<img src="game/assets/thief-evaristo.jpg" width="160" alt="Evaristo Luz, one of the suspects">
+
+Small things that got in the way, and a few that were missing.
+
+### Added
+- A chase can be continued after the page was loaded again, which a phone does by itself in the background (#402)
+- After a win, the next case has the suspect you just arrested in it again, when there is one you have not solved (#401)
+- Each collection of mysteries, such as "One day in Mumbai", has a page of its own and a "Share" button. The link shows its name and a picture in chats (#397)
+- A link to "Take it home" shows a picture and a text of its own in chats (#399)
+- Flynn's face as the icon in the browser tab and on the home screen of a phone (#403)
+
+### Changed
+- Pictures, music and fonts load faster, because Cloudflare sends them from a place near the player (#383)
+- A second visit on the same day no longer loads the scripts again (#383)
+- A shared result says what the game is, and dares your friend to beat you (#394)
+- A shared postcard brings the link to its story, except from an iPhone or iPad (#394, #400)
+
+### Fixed
+- The horse of Kala Ghoda has no rider, like the statue that stands there today (#394)
+
+### Internal
+- A skill, `deploy-worker`, deploys the Cloudflare Worker with checks before and after (#383)
+
 ## [0.16.0] उस टैक्सी का पीछा करो! (Follow That Taxi!) - 2026-12-31
 
 <img src="game/assets/thief-bhavesh.jpg" width="160" alt="Bhavesh Kapasi, one of the suspects">
@@ -477,7 +502,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.13.0...v0.14.0

@@ -662,6 +662,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.17.0", "name": "The Paper Cut Affair",
+      "lines": [
+        "If your phone reloads the page during a chase, you can continue where you were. The thief hoped otherwise.",
+        "Win a case, and the next one may bring back the suspect you just arrested. Awkward for everyone.",
+        "Each collection of mysteries has a page you can share, and a shared result dares your friends to beat you.",
+        "Everything loads faster, and Flynn now watches from the browser tab. Very small. Very alert."
+      ]
+    },
+    {
       "version": "0.16.0", "name": "उस टैक्सी का पीछा करो! (Follow That Taxi!)",
       "suspect": "bhavesh",
       "lines": [

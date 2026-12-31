@@ -81,6 +81,8 @@ h1:focus { outline: none; }
 /* One misplaced tap must not end a chase. */
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
+#help { min-height: 44px; padding: 10px; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; }
+body:not([data-screen=city]) #help { display: none; }
 body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=postcards], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
 
 /* An ordered case is ready or has failed, or there is a new release. It stays in view while the page moves. */
@@ -382,8 +384,11 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .board .guide .pointed { margin-block: 6px; color: var(--navy); background: var(--mustard); box-shadow: 0 0 0 4px var(--mustard); font-weight: 700; }
 
 /* Flynn's notes in a first chase. The shadow dims the rest except the clock, but everything can still be pressed. */
-.lit { position: relative; z-index: 1; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
+.lit { position: relative; z-index: 1; scroll-margin-top: 16px; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
 .witness.lit { background: var(--panel); }
+.board.lit { background: var(--navy); }
+.clock.lit { position: sticky; z-index: 2; background: var(--navy); }
+.clock.urgent.lit { background: var(--brick); }
 .nod-note {
   position: fixed; z-index: 5; left: 24px; bottom: 24px; width: min(460px, calc(50% - 40px)); max-height: 60vh; overflow: auto;
   display: grid; grid-template-columns: 104px minmax(0, 1fr); background: var(--panel); color: var(--ink); border: 4px solid var(--edge);
@@ -394,6 +399,8 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .nod-note p { margin: 2px 0 10px; }
 .nod-note .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .nod-note .primary { box-shadow: none; padding: 8px 16px; }
+.nod-note + .pick-line { display: none; } /* the note says the same */
+dialog .nod-note { position: static; width: auto; max-width: 640px; max-height: none; margin: 12px 0; }
 .skip { padding: 8px 0; background: none; border: 0; text-decoration: underline; }
 
 .notebook {
@@ -417,7 +424,8 @@ dialog:has(.question) { max-width: 560px; }
 .about .faces { margin: 12px 0; }
 .about .portrait { max-width: 260px; margin: 12px 0; }
 .about p { font-size: 18px; }
-.files-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+/* "Done" stays in reach on a phone, where the five suspects are longer than the screen. */
+.files-head { position: sticky; top: -18px; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -18px -18px 0; padding: 12px 18px; background: var(--ground); }
 fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; }
 .suspect { display: block; background: var(--panel); border: 3px solid transparent; padding: 8px; cursor: pointer; }
 .suspect:hover { border-color: var(--mustard); }
@@ -505,6 +513,7 @@ h1 small { white-space: nowrap; }
   .single { margin: 14px; padding: 14px; }
   .travel { align-items: start; }
   dialog { padding: 12px; }
+  .files-head { top: -12px; margin: -12px -12px 0; padding: 10px 12px; }
   .person { grid-template-columns: minmax(0, 1fr); }
   [data-screen=flynn] .questioned .picture { aspect-ratio: 1; } /* down to the belt, so the name is on the first screen */
   :is(.people, .duties, .unplayed, .gallery ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -558,6 +567,7 @@ h1 small { white-space: nowrap; }
 <header class="top">
   <a class="brand" href="./">On the Fly</a>
   <a id="all" href="mysteries">All mysteries</a>
+  <button id="help" type="button" aria-label="Help: Flynn explains the game again">Help</button>
   <button id="sound" class="icon" type="button" aria-pressed="false" hidden>Sound: off</button>
   <button id="easy" class="icon" type="button" aria-pressed="false">Easier to read</button>
   <button id="settings" class="icon" type="button" aria-haspopup="dialog">Settings</button>

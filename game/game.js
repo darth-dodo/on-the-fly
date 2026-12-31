@@ -301,6 +301,7 @@
 
   const app = document.getElementById("app");
   const files = document.getElementById("files");
+  const help = document.getElementById("help");
   const live = document.getElementById("live");
   const news = document.getElementById("news");
   const CASES = globalThis.CASES || [globalThis.CASE];
@@ -370,11 +371,19 @@
     try { localStorage.setItem("posters", JSON.stringify(places)); } catch { /* not remembered */ }
   }
 
-  // nod's three notes in a first chase. Each is shown once in this browser, and to nobody who has finished a chase before.
+  // Flynn's five notes in a first chase. Each is shown once in this browser, and to nobody who has finished a chase before.
   const NOTES = {
     ask: { art: "flynn-wave", text: () => "These people saw something. Start with one who knows the way. Every question costs time.", button: () => "Got it" },
     go: { art: "flynn-read", text: () => "That was a clue about the route. " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."), button: () => "Show me the " + placesWord() },
     files: { art: "flynn-think", text: () => "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.", button: () => "Show me the suspects" },
+    warrant: { art: "flynn-type", text: () => "Your warrant names the suspect you will arrest at the last stop. Pick one now or later, and change it as often as you like. Then press Done to go on with the chase.", button: () => "Got it" },
+    clock: { art: "flynn-phone", text: () => "Take all the time you need to think. The clock at the top is the time in the story. It moves only when you question a witness, travel or phone the bureau.", button: () => "Got it" },
+  };
+  // What "Help" says instead, where the note above speaks of a moment that may be long ago.
+  const AGAIN = {
+    go: () => "A clue about the route leads to the next " + placeWord() + ". " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."),
+    files: () => "Those who saw the thief describe one of five suspects. Compare their clues with the suspect files. You need a name by the last stop.",
+    warrant: () => "Your warrant names the suspect you will arrest at the last stop. Pick one here, now or later, and change it as often as you like.",
   };
   let noted = [];
   function notesShown() {
@@ -1345,42 +1354,77 @@
     heading.closest(".board").scrollIntoView();
   }
 
-  /** nod's note for this moment, if there is one. `index` is the witness who has just answered. */
+  /** Flynn's note for this moment, if there is one. `index` is the witness who has just answered. */
   function noteNow(index) {
     if (canArrest(C, state)) return null;
-    const kind = index === undefined ? state.city === 0 && !state.notes.length && "ask" : C.cities[state.city].witnesses[index].kind === "person" ? "files" : "go";
+    const { witnesses } = C.cities[state.city];
+    const fresh = !witnesses.some((_, n) => wasAsked(C, state, n)); // nobody has been asked at this stop
+    // The clock is explained after the suspects, or on arrival at the second stop for whoever did not look at them.
+    const kind = index === undefined ? fresh && (state.city === 0 ? "ask" : "clock") : witnesses[index].kind === "person" ? "files" : "go";
     return kind && !notesShown().includes(kind) ? kind : null;
+  }
+
+  /** The card of a note. `close` takes it away, and `next` is what its button does. */
+  function noteCard(kind, number, close, next = close, { text, button, total } = {}) {
+    const { art } = NOTES[kind];
+    text ??= NOTES[kind].text;
+    button ??= NOTES[kind].button;
+    total ??= Object.keys(NOTES).length;
+    return el("section", { class: "nod-note", "aria-label": "Flynn shows you around" },
+      picture(art, ""),
+      el("div", {},
+        el("small", {}, "Flynn, " + number + " of " + total),
+        el("p", {}, text()),
+        el("div", { class: "ways" },
+          el("button", { class: "primary", type: "button", onclick: next }, button()),
+          number < total && el("button", { class: "skip", type: "button", onclick: () => { keepNotes(...Object.keys(NOTES)); close(); } }, "Skip the tour"))));
+  }
+
+  /** Puts a note on the page and lights what it is about. Returns what takes both away. */
+  function placeNote(note, lit) {
+    const desk = app.querySelector(".desk"), root = document.documentElement;
+    lit.classList.add("lit");
+    app.querySelector(".witnesses").after(note);
+    // So that the end of the page can be scrolled out from behind it, and the Tab key never leads behind it.
+    desk.style.paddingBottom = root.style.scrollPaddingBottom = note.offsetHeight + 40 + "px";
+    return () => {
+      note.remove();
+      lit.classList.remove("lit");
+      desk.style.paddingBottom = root.style.scrollPaddingBottom = "";
+    };
   }
 
   let openNote; // the one on the screen, drawn again after a look at the suspects
   function nodNote({ kind, index, number = notesShown().length + 1 }) {
-    const { art, text, button } = NOTES[kind];
-    openNote = { kind, index, number };
     keepNotes(kind);
-    const lit = index === undefined ? app.querySelector(".witnesses").parentElement : document.getElementById("witness-" + index);
+    const lit = kind === "clock" ? app.querySelector(".clock") : index === undefined ? app.querySelector(".witnesses").parentElement : document.getElementById("witness-" + index);
     const close = () => {
+      openNote.clear();
       openNote = null;
-      note.remove();
-      lit.classList.remove("lit");
-      desk.style.paddingBottom = root.style.scrollPaddingBottom = "";
       watchRoutes();
       (index === undefined ? app.querySelector(".witness button") : lit).focus({ preventScroll: true });
     };
-    const next = { ask: close, go: () => { close(); toRoutes(); }, files: () => { close(); openFiles("open-files"); } }[kind];
-    const note = el("section", { class: "nod-note", "aria-label": "Flynn shows you around" },
-      picture(art, ""),
-      el("div", {},
-        el("small", {}, "Flynn, " + number + " of " + Object.keys(NOTES).length),
-        el("p", {}, text()),
-        el("div", { class: "ways" },
-          el("button", { class: "primary", onclick: next }, button()),
-          number < Object.keys(NOTES).length && el("button", { class: "skip", onclick: () => { keepNotes(...Object.keys(NOTES)); close(); } }, "Skip the tour"))));
-    lit.classList.add("lit");
-    app.querySelector(".witnesses").after(note);
-    const desk = app.querySelector(".desk"), root = document.documentElement;
-    // So that the end of the page can be scrolled out from behind it, and the Tab key never leads behind it.
-    desk.style.paddingBottom = root.style.scrollPaddingBottom = note.offsetHeight + 40 + "px";
-    return text();
+    const next = { go: () => { close(); toRoutes(); }, files: () => { close(); openFiles("open-files"); } }[kind];
+    openNote = { kind, index, number, clear: placeNote(noteCard(kind, number, close, next), lit) };
+    return NOTES[kind].text();
+  }
+
+  /** "Help" shows the notes again, one after the other, at any stop and to everybody. At the last stop there is no route to choose. */
+  const helpNotes = () => Object.keys(NOTES).filter((kind) => kind !== "go" || !canArrest(C, state));
+  function helpNote(at, moved = true) {
+    const kinds = helpNotes(), kind = kinds[at], last = at === kinds.length - 1;
+    openNote?.clear();
+    keepNotes(...Object.keys(NOTES)); // or one of them would come again by itself
+    const lit = { ask: ".actions > section", go: ".board", clock: ".clock" }[kind] || ".warrant";
+    const text = AGAIN[kind] || NOTES[kind].text;
+    const close = () => { openNote.clear(); openNote = null; watchRoutes(); help.focus({ preventScroll: true }); };
+    const note = noteCard(kind, at + 1, close, last ? close : () => helpNote(at + 1), { text, button: () => last ? "Got it" : "Next", total: kinds.length });
+    openNote = { help: at, clear: placeNote(note, app.querySelector(lit)) };
+    watchRoutes();
+    if (!moved) return;
+    if (kind !== "clock") app.querySelector(lit).scrollIntoView();
+    note.querySelector(".primary").focus({ preventScroll: true });
+    setTimeout(() => { live.textContent = "Flynn says: " + text(); }, 100);
   }
 
   // On a phone the routes are below the clues, so a button leads there until they are in view.
@@ -1454,10 +1498,11 @@
       clues.length > 0 && el("div", { class: "onward" }, el("button", { class: "primary", onclick: toRoutes }, "Choose the next " + placeWord() + " \u2193")));
     const kind = noteNow(asked);
     openNote = null;
-    const hint = again ? nodNote(again) : kind && nodNote({ kind, index: asked });
+    if (again?.help >= 0) helpNote(again.help, false); // it stays after a look at the suspects
+    const hint = again ? again.kind && nodNote(again) : kind && nodNote({ kind, index: asked });
     watchRoutes();
-    if (kind === "ask") {
-      uncover(app.querySelector(".witnesses"));
+    if (kind === "ask") uncover(app.querySelector(".witnesses"));
+    if (hint && asked === undefined && !again?.number) { // not again for one that was open before
       setTimeout(() => { live.textContent = "Flynn says: " + hint; }, 100);
     }
     return hint;
@@ -1532,13 +1577,20 @@
 
   function openFiles(returnTo, message) {
     const pick = (id) => { state = setWarrant(C, state, id); };
+    const shown = notesShown();
+    const note = !shown.includes("warrant") && noteCard("warrant", shown.length + 1, () => {
+      note.remove();
+      files.querySelector("input:checked, input").focus({ preventScroll: true });
+    });
+    if (note) keepNotes("warrant");
     files.setAttribute("aria-label", "Suspect files");
     files.replaceChildren(
       el("form", { method: "dialog" },
         el("div", { class: "files-head" },
           el("h2", {}, "Suspect files"),
           el("button", { class: "primary" }, "Done")),
-        el("p", {}, message || "Pick the name for your warrant. You can change it at any time."),
+        note,
+        el("p", { class: !message && "pick-line" }, message || "Pick the name for your warrant. You can change it at any time."),
         TWISTS[C.twist] && el("p", {}, TWISTS[C.twist]),
         el("fieldset", {},
           el("legend", { class: "sr" }, "Name on the warrant"),
@@ -1556,7 +1608,9 @@
         noteList()));
     files.onclose = () => {
       const scroll = window.scrollY;
-      cityScreen(undefined, openNote);
+      files.replaceChildren();
+      const clock = !canArrest(C, state) && !notesShown().includes("clock") && { kind: "clock" };
+      cityScreen(undefined, openNote || clock);
       window.scrollTo(0, scroll);
       document.getElementById(returnTo).focus({ preventScroll: true });
     };
@@ -1869,6 +1923,8 @@
 
   const look = document.documentElement.dataset;
   // Easier to read: a plain font and more space. The page sets it before anything is drawn.
+  help.addEventListener("click", () => helpNote(0));
+
   const easy = document.getElementById("easy");
   const showEasy = () => easy.setAttribute("aria-pressed", String("easy" in look));
   easy.addEventListener("click", () => {

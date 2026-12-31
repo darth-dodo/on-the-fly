@@ -2795,6 +2795,25 @@ test("Back while the cases are loading shows the page of the address", async ({ 
   await expect(heading).toHaveText("How it works");
 });
 
+test("a phone without the fonts of a Mac gets ours", async ({ page }) => {
+  const offline = new URL("../../on-the-fly.html", import.meta.url).href;
+  await page.route("/no-such-page", async (route) => route.fulfill({ response: await route.fetch(), status: 200 })); // a 404 would count as a problem
+  for (const address of ["/", "/story", "/no-such-page", offline]) {
+    await page.goto(address);
+    // A Mac does not need them, so ask for each one. The last letter is in a second file.
+    const loaded = await page.evaluate(async () => {
+      const fonts = ["700 20px Jost", "400 20px 'Courier Prime'", "700 20px 'Courier Prime'"];
+      const found = await Promise.all(fonts.map((font) => globalThis.document.fonts.load(font, "Pozna\u0144")));
+      return found.map((faces) => faces.map(({ status }) => status));
+    });
+    expect(loaded, address).toEqual(Array(3).fill(["loaded", "loaded"]));
+    // Android draws "Courier New" with a very thin font of its own, so ours has to come first.
+    const stacks = await page.evaluate(() => ["--poster", "--type"].map((name) => globalThis.getComputedStyle(globalThis.document.documentElement).getPropertyValue(name)));
+    expect(stacks[0]).toMatch(/^\s*Futura, Jost,/);
+    expect(stacks[1]).toMatch(/^\s*"American Typewriter", "Courier Prime",/);
+  }
+});
+
 test("the new pages fit a phone, and the footer says who made what", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   // Fonts differ between devices, so leave room for a wide one.

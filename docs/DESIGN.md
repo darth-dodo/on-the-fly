@@ -49,11 +49,12 @@ All pages use these roles, never the colours directly. The clock, the board of r
 
 | Use | Font | Size |
 |---|---|---|
-| Headings, buttons, names | Futura, then Century Gothic, Gill Sans, Trebuchet MS | Page heading 33 to 56 px, line height 1.14 |
-| Reading | Iowan Old Style, then Palatino, Georgia | 17 to 19 px, line height 1.45 |
-| Clues, notes, case titles on pictures | American Typewriter, then Courier New | 16 to 20 px |
+| Headings, buttons, names | Futura, then our copy of Jost | Page heading 33 to 56 px, line height 1.14 |
+| Reading | Iowan Old Style, then Palatino, Georgia, or the device's own serif | 17 to 19 px, line height 1.45 |
+| Clues, notes, case titles on pictures | American Typewriter, then our copy of Courier Prime | 16 to 20 px |
 
-- These fonts are already on the player's device. The page loads none, so letters differ a little between devices: leave room.
+- A device with Futura and American Typewriter, such as a Mac, uses its own. Others, such as Android phones, load ours from `game/assets/font-*.woff2`, about 63 KB. Letters still differ a little between devices: leave room. [ADR 0026](adr/0026-fonts-from-our-own-server.md) says why.
+- A `-more` file has the rarer letters, such as the ń in Poznań, and loads only when a page shows one.
 - New pages use normal capitals in headings. The game's own screens still use all capitals.
 - No text is smaller than 14 px, and sentences have at least 16. Browser tests check this and the contrast on every screen of a chase.
 - Typewriter lettering means "this is evidence". Do not use it for decoration.

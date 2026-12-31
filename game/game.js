@@ -1733,6 +1733,8 @@
   /** Draws a travel postcard: a picture on cream paper with a name under it. Gives the file. */
   async function drawPostcard(canvas, name, title, loading) {
     const paint = await loading;
+    // A canvas does not wait for a font. Without it the postcard gets the next one in the list.
+    await Promise.all(["poster", "type"].map((face) => document.fonts.load("700 20px " + css(face), name + title))).catch(() => {});
     const pen = canvas.getContext("2d");
     const side = 36, width = canvas.width - 2 * side, height = 1000, foot = canvas.height - 50;
     const poster = "700 ?px " + css("poster"), type = "700 ?px " + css("type");

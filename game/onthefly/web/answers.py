@@ -20,6 +20,7 @@ KEEP = {
     "image/jpeg": "public, max-age=86400",
     "audio/mpeg": "public, max-age=86400",
     "audio/flac": "public, max-age=86400",
+    "font/woff2": "public, max-age=86400",
     HTML: "no-store",
 }
 

@@ -2371,6 +2371,67 @@ test("whoever never opens the suspect files hears about the clock at the second 
   await expect(flynnSays(page)).toHaveCount(0);
 });
 
+for (const [width, height, easy] of [[390, 844], [320, 568, "on"], [1280, 800]]) {
+  test(`"Help" replays the tour, also for whoever has finished a chase, ${width} by ${height} px`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: easy ? "dark" : "light" });
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((on) => { localStorage.setItem("ranks", '{"somewhere":1}'); if (on) localStorage.setItem("easy", on); }, easy);
+    await page.goto("/london");
+    const help = page.getByRole("button", { name: "Help" }), note = flynnSays(page);
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    await expect(help).toHaveCount(0); // only where there is something to show
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await askWho(page, "Knows the way");
+    await expect(note).toHaveCount(0);
+    const time = await page.locator(".left strong").textContent();
+    if (process.env.SHOTS) await page.evaluate(() => globalThis.scrollTo(0, 0)).then(() => page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-help-${width}-0.png` }));
+    await help.press("Enter");
+    for (const [n, words, part] of [[1, "These people saw something", "section"], [2, "leads to the next city", ".board"], [3, "one of five suspects", ".warrant"], [4, "Your warrant names", ".warrant"], [5, "Take all the time you need", ".clock"]]) {
+      await expect(note).toContainText(`Flynn, ${n} of 5`);
+      await expect(note).toContainText(words);
+      await expect(page.locator("#live")).toContainText(words);
+      await expect(page.locator(".lit")).toHaveCount(1);
+      await expect(page.locator(part + ".lit")).toBeInViewport();
+      await expect(note).toBeInViewport({ ratio: 1 });
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-help-${width}-${n}.png` });
+      expect(await cutText(page), words).toEqual([]);
+      expect(await hardToRead(page), words).toEqual([]);
+      if (n === 4) { // the note is still there after a look at the suspects
+        await expect(page.locator("#open-files")).toBeInViewport({ ratio: 1 });
+        await page.locator("#open-files").click();
+        await page.getByRole("button", { name: "Done" }).click();
+        await expect(note).toContainText("Flynn, 4 of 5");
+      }
+      await note.getByRole("button", { name: n < 5 ? "Next" : "Got it" }).click();
+    }
+    await expect(page.locator(".nod-note, .lit")).toHaveCount(0);
+    await expect(help).toBeFocused();
+    await expect(page.locator(".left strong")).toHaveText(time); // help is free
+
+    await help.click();
+    await note.getByRole("button", { name: "Skip the tour" }).click();
+    await askWho(page, "Saw the thief");
+    await expect(page.locator(".asked")).toHaveCount(2);
+    await expect(note).toHaveCount(0);
+  });
+}
+
+test("at the last stop, Help leaves out the routes, and it takes the place of a note that is open", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await takeTheCase(page);
+  await expect(flynnSays(page)).toContainText("Flynn, 1 of 5");
+  await page.getByRole("button", { name: "Help" }).click();
+  await expect(flynnSays(page)).toHaveCount(1);
+  await flynnSays(page).getByRole("button", { name: "Skip the tour" }).click();
+  const right = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities.map((city) => city.name), TITLE);
+  for (const name of right.slice(1)) await page.locator(".board li button", { hasText: name }).click();
+  await expect(page.getByRole("heading", { name: "The thief is in town" })).toBeVisible();
+  await page.getByRole("button", { name: "Help" }).click();
+  await flynnSays(page).getByRole("button", { name: "Next" }).click();
+  await expect(flynnSays(page)).toContainText("Flynn, 2 of 4");
+  await expect(flynnSays(page)).toContainText("one of five suspects");
+});
+
 test("Flynn's note stays after a look at the suspects, and the Tab key never leads behind it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of [[390, 844], [900, 700], [640, 400]]) {

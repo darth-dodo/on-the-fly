@@ -81,6 +81,8 @@ h1:focus { outline: none; }
 /* One misplaced tap must not end a chase. */
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) .top a { display: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
+#help { min-height: 44px; padding: 10px; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; }
+body:not([data-screen=city]) #help { display: none; }
 body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=postcards], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
 
 /* An ordered case is ready or has failed, or there is a new release. It stays in view while the page moves. */
@@ -382,8 +384,9 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .board .guide .pointed { margin-block: 6px; color: var(--navy); background: var(--mustard); box-shadow: 0 0 0 4px var(--mustard); font-weight: 700; }
 
 /* Flynn's notes in a first chase. The shadow dims the rest except the clock, but everything can still be pressed. */
-.lit { position: relative; z-index: 1; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
+.lit { position: relative; z-index: 1; scroll-margin-top: 16px; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
 .witness.lit { background: var(--panel); }
+.board.lit { background: var(--navy); }
 .clock.lit { position: sticky; z-index: 2; background: var(--navy); }
 .clock.urgent.lit { background: var(--brick); }
 .nod-note {
@@ -564,6 +567,7 @@ h1 small { white-space: nowrap; }
 <header class="top">
   <a class="brand" href="./">On the Fly</a>
   <a id="all" href="mysteries">All mysteries</a>
+  <button id="help" type="button" aria-label="Help: Flynn explains the game again">Help</button>
   <button id="sound" class="icon" type="button" aria-pressed="false" hidden>Sound: off</button>
   <button id="easy" class="icon" type="button" aria-pressed="false">Easier to read</button>
   <button id="settings" class="icon" type="button" aria-haspopup="dialog">Settings</button>

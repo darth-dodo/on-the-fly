@@ -1858,14 +1858,12 @@
     pen.strokeRect(side + 2.5, side + 2.5, width - 5, height - 5);
     const { lines, size, spacing } = lettering(name.toUpperCase(), width, measure(poster));
     const capital = size * 0.76, below = size * spacing; // capitals are about three quarters of their size high
-    let y = 1198 + (capital - below * (lines.length - 1)) / 2;
+    let y = 1222 + (capital - below * (lines.length - 1)) / 2;
     for (const line of lines) { write(poster, line, size, y); y += below; }
     pen.fillStyle = css("teal");
-    write(type, title, Math.min(38, 100 * width / measure(type)(title)), foot - 48);
-    // Some apps pass on only the picture, so it says itself what it is from.
-    const site = "onthefly.cc";
-    write(poster, "Catch the thief in this free detective game", 32, foot + 6);
-    write(poster, site, 32, foot + 6, width - 0.32 * measure(poster)(site));
+    const site = "onthefly.cc", left = width - 0.32 * measure(poster)(site);
+    write(type, title, Math.min(38, 100 * (left - 40) / measure(type)(title)), foot);
+    write(poster, site, 32, foot, left);
     const blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", 0.92); });
     return new File([blob], "on-the-fly-" + name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("-") + ".jpg", { type: blob.type });
   }

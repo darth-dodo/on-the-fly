@@ -1,10 +1,10 @@
 # Decision records
 
-Why the game is built like this. Each file is one decision that is hard to undo, surprising without its story, and had a real alternative. How things work today is in [ARCHITECTURE.md](../ARCHITECTURE.md).
+Why the game is built like this. Each file is one decision that is hard to undo or surprising without its story, and had a real alternative. How things work today is in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
-Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull requests and commits. Where no reason is on record, they say so.
+Numbers 1 to 16 were written afterwards, on 28 December 2026, and 20 to 23 on 31 December, from issues, pull requests and commits. Where no reason is on record, they say so.
 
-**A new one:** take the next number and write a title, one to three sentences on what and why, and what lost, if that helps the next reader. While it is not live, a status line comes first. When a decision is replaced, keep the file and say what replaced it.
+**A new one** belongs in the pull request that makes the decision. If the choice is still being tried, wait for the result: until then the plan in `openspec/` or [the experiments](../experiments.md) are enough. Take the next number and write a title, one to three sentences on what and why, and what lost, if that helps the next reader. While it is not live, a status line comes first. When a decision is replaced, keep the file and say what replaced it.
 
 - [0001](0001-no-runtime-packages.md) The game needs no packages to run (replaced by 0018)
 - [0002](0002-nobody-marks-their-own-work.md) Nobody marks their own work
@@ -25,3 +25,7 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, from issues, pull 
 - [0017](0017-trace-without-text.md) AI calls are traced in Langfuse without their text, and prompts stay in the repo
 - [0018](0018-fastapi-with-threads.md) The server runs on FastAPI, in one process, and cases are written in threads
 - [0019](0019-errors-without-their-words.md) Errors go to Sentry without their words, and without a package
+- [0020](0020-limits-from-an-address-we-forget.md) Each visitor has limits, counted by an address we never save
+- [0021](0021-new-briefs-on-real-orders.md) A new brief for nod is tried on real orders, against the old one
+- [0022](0022-flynn-is-the-face.md) Flynn is the face of the game, and nod is thanked but not drawn
+- [0023](0023-soundtracks-of-our-own.md) Players choose the soundtrack, and all of it is our own

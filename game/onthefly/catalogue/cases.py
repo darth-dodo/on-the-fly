@@ -8,7 +8,7 @@ from check_case import load
 from hide import hidden
 from pydantic import BaseModel, ConfigDict, field_validator
 
-from onthefly.shared import journal, settings
+from onthefly.shared import settings
 
 
 def deleted(case_id, job):
@@ -47,14 +47,6 @@ def public_cases():
     """The generated cases on the site, oldest first."""
     gone = hidden(settings.CASES)
     return [c for c in saved_cases() if listed(c) and str(c["id"]) not in gone]
-
-
-def most_played():
-    """Ids of the public cases somebody started, the most played first, then the newest. The built-in ones are the oldest.
-    Without the numbers, and never another id, because the id of a private case is its key."""
-    times = journal.record(records.started) or {}
-    ids = [*(str(c["id"]) for c in reversed(public_cases())), *records.BUILT_IN]
-    return sorted((one for one in ids if one in times), key=lambda one: -times[one])
 
 
 def playable(case_id):

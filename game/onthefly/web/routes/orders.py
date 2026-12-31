@@ -48,6 +48,12 @@ async def new(request: Request, sent: Sent):
     return answers.Json(body, code, {"Retry-After": str(wait)} if wait else None)
 
 
+@router.api_route("/badge", methods=["GET", "HEAD"])
+def badge(request: Request):
+    """Whether this browser is one of the owner's. The page shows it, and then does not count its plays."""
+    return answers.Json({"badge": devices.known(request.headers.get(limits.DEVICE_HEADER, ""))})
+
+
 @router.post("/device")
 def device(sent: Sent):
     """Opens a link from devices.py: from now on this browser is one of the owner's."""

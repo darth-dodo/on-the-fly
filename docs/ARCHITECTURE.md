@@ -79,7 +79,7 @@ flowchart TB
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - When the Sprite cannot be reached, or something in front of it answers 502, 503, 504 or 520 to 530, a browser gets the Worker's own page (`cloudflare/page.mjs`).
   - **The pictures, the music and the fonts of the repo** do not reach it. Cloudflare sends them itself, from the copy that the last deploy of the Worker uploaded ([ADR 0027](adr/0027-pictures-from-cloudflare.md)). `cloudflare/_headers` has their headers. A picture that is not in that copy, such as one of a private case, comes from the Sprite like everything else.
-  - It stores nothing. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
+  - **The home page, its scripts and `/api/cases`** come from a copy that it keeps for 10 minutes, and that it sends for up to 12 hours while it fetches a new one ([ADR 0028](adr/0028-home-page-from-cloudflare.md)). So nobody waits for a sleeping Sprite there, after the first visitor in each place. `X-Kept-Seconds` in an answer says how old the copy is. Nothing else is stored. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
 - **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.
   - It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
@@ -397,6 +397,8 @@ The server hands over the case, and from then on the chase runs in the browser. 
 
 During a chase the page still fetches pictures and tells the server about a start, each new stop and an ending. The page of a case tells it about an opening. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
+- **When the server does not answer.** The list of cases, and a private case in the address, are asked for up to four times within about 7 seconds (`insist`), because a new version takes that long to start. After that the two built-in cases still play, and a link to another case says that it did not open (`lostScreen`).
+- **Pictures.** The page asks for WebP, about half the size. The JPEG of each picture stays, because not every chat app shows a WebP preview, and the server sends it when there is no copy (`instead` in `routes/site.py`), as with older private cases. New pictures get their copy from `make_art.py`.
 - **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/flynn`, `/postcards`, `/take-home`, one for each suspect such as `/ines`, one for each shelf such as `/one-day-in-mumbai`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. `/posters`, the first address of the postcards, leads to `/postcards` (`MOVED` in `pages.py`). The offline file has no server, so it uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **Search gives nothing away.** "All mysteries" searches only the title and the line on a card (`filters` in `game.js`), never the rest of the case, which holds the later stops and the thief. What is typed or chosen stays in memory until the page is loaded again. It is not in the address, not saved and not sent.
@@ -411,7 +413,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The offline file.** `scripts/bundle.py` packs the page, these two and the public cases in the repo into one HTML file.
 - **The buyer.** The meeting time is not in the case file. `meeting` works it out: the right route, every witness who saw the thief, and 80% of the time for those who know the way. Gossip at the last stop gives no time. So it can always be reached, and never after asking everyone useful.
 - **The postcards** are drawn in the browser (`drawPostcard`) from the pictures of the stops reached, as JPEG files. Nothing is sent. A touch screen that can share files gets "Share", everything else "Download". The text and the link of the case go along, except on iPhones and iPads: there an app can get the text and lose the picture ([WebKit bug 251500](https://bugs.webkit.org/show_bug.cgi?id=251500)).
-- **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the chosen soundtrack), `tour` (which of Flynn's five notes were shown), `release` (the newest release the player was told about), `chase`, `ordered`, `following`, `waiting-<id>` and `device` (the secret of one of the owner's devices). Without storage the game still works, but forgets.
+- **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the chosen soundtrack), `tour` (which of Flynn's five notes were shown), `release` (the newest release the player was told about), `chase`, `ordered`, `following`, `waiting-<id>`, `device` (the secret of one of the owner's devices) and `badge` (the server still knows that secret). Without storage the game still works, but forgets.
 - **An unfinished chase** is kept under `chase` after every step (`keepChase` in `game.js`): the id of the case, the state of the chase and a short code made from the clues, routes, suspects and times (`printOf`). `resume` gives it back only if the case and the code still match, so a repaired story starts afresh. A new version of the game does not matter. There is one for the whole browser. An ending removes it, and a continued chase is not counted as started again.
 - **The music** (`score.js`) has eight tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other seven are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them. Three are worked out from sine waves and noise. "Marine Drive, midnight", "Ticking clock", "On their heels" and "Bombay 1974" are played with free recordings of single notes, listed in [`music/CREDITS.md`](../music/CREDITS.md). They are loaded only when one is chosen and the music is on, two files and at most 1.5 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
 - **The music to take home** (`takeHomeScreen` in `game.js`) is eight MP3 files, `assets/take-home-*.mp3`, about 38 MB together. Each has its cover and the facts about the track inside, for a music player. Each plays its tune twice and is an exact loop. "Play" there plays the game's own track, so nobody loads a large file to listen. [ADR 0024](adr/0024-music-to-take-home.md) says why the files are on our server and how they loop in players that pause. The offline file has neither the page nor the files.
@@ -499,7 +501,9 @@ devices                # who is added, and which links wait
 devices remove phone   # that device has the limit of five again. The others keep theirs
 ```
 
-- **A link works once.** The browser makes up a secret of its own and sends it with the code of the link to `POST /api/device`. From then on it sends the secret with each order, as `X-Order-Device`. A link that was opened is worth nothing. Whoever opens a fresh one first is added, so if yours says that it was used already, remove that name.
+- **A link works once.** The browser makes up a secret of its own and sends it with the code of the link to `POST /api/device`. From then on it sends the secret as `X-Order-Device`, with each order and with the question below. A link that was opened is worth nothing. Whoever opens a fresh one first is added, so if yours says that it was used already, remove that name.
+- **The page shows the badge** on every visit to `/story`. It asks `GET /api/badge` each time, because a device can be removed and a link can fail halfway, and notes the answer as `badge` in the browser. An old link opened again says that the badge is there already.
+- **Plays are not counted** in a browser with that note, so the owner's own chases do not change the numbers. The game leaves the count out, so the secret is not sent with a play. A device that was removed counts again after its next visit to `/story`, and one added before 0.18.0 counts until then. Its orders stay in the numbers, because they cost money.
 - **The server keeps** the name, the day and a hash of each secret in `/home/sprite/order-devices.json`, readable only by its owner. If the file is damaged, nobody is a device and the log says `devices not readable`: delete it and add them again.
 - **A new link for the same name** replaces that device when it is opened. Needed when the browser's data was cleared. Safari [does that by itself](https://webkit.org/tracking-prevention/) after seven days without using the site.
 
@@ -545,7 +549,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | `attempts.db` is damaged | Cases are still written. Records and lessons are missing until the file is deleted |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
-| Whole site is down | At onthefly.cc a browser gets the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
+| Whole site is down | At onthefly.cc the home page can still open from its kept copy. Other pages are the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
 ### Who hears about it
 
@@ -629,13 +633,13 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 | `GET /story` | The page for ordering |
 | `GET /health` | `200` and the live commit |
 | `GET /api/cases` | All public generated cases that are not hidden, including answers |
-| `GET /api/most-played` | The ids of the public cases somebody has started, built-in ones included, the most started first. No numbers, and never the id of a private, hidden or deleted case. Empty when nobody has played or the records cannot be read. The page used it for "Most played", and no longer asks |
 | `GET /api/case/<id>` | One case by its UUID, private ones included. `404` for an unknown or hidden one |
 | `GET /api/job` | `running` or `idle`, how many are being `writing` and `waiting`, and `again`: when orders are possible again after the day's limit, in milliseconds, otherwise null |
 | `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. Never the `plan`, which is the solution. `404` for an unknown or hidden one |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
 | `POST /api/new` | Orders a case with `place`, `loot`, `subject`, `mood` and `players`. Only the last may be missing. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
+| `GET /api/badge` | `badge`: whether the secret in `X-Order-Device` is that of a [device of the owner](#limits-for-each-visitor) |
 | `POST /api/device` | Adds a [device of the owner](#limits-for-each-visitor) with the `code` of a link and the `secret` of the browser. `200` added, `403` for a link that was used, is too old or was invented, and without the header |
 | `POST /api/play` | Counts a play or an opening with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
 
@@ -648,7 +652,7 @@ All `POST` calls need the header `X-New-Case: 1`. Every call except `/health` ca
 | `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
-| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |
+| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on), `KEEP` (`off`: no copy of the home page and the list of cases) |
 | `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |
 
 On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPENROUTER_API_KEY` must be set there but empty, or `make_art.py` looks for a key in a file.
@@ -702,9 +706,12 @@ These are the commands that worked on 31 December 2026, with `fly` 0.5.43. This 
 |---|---|
 | `make check` | Linting, types, page and workflow checks, then all Python and JavaScript tests |
 | `make browser` | Plays whole cases in Chromium and WebKit, on the server and in the offline file, and orders pretend cases. Fails on any console error, failed request or request to another site |
+| `make lighthouse` | Checks with [Lighthouse](https://github.com/GoogleChrome/lighthouse) whether everybody can use the pages, and how the main ones load on a phone. Needs Chrome, or `CHROME_PATH` |
 | `make secrets` | Searches the branch and its history for keys. Needs Docker |
 
-GitHub runs all three on every pull request, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+GitHub runs all four on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+
+Lighthouse asks for all 100 points for accessibility on 12 pages, on the first note of Flynn, in a chase and in the suspect files, each in light and dark. Its rules find missing names, weak contrast and the like, not everything that a person with a screen reader would. The five main pages also have limits for size, for how far things jump, for best practices and for search engines. The speed is only shown, in the summary of the job, because it depends on the computer: a slow one must not hold up a deploy. `tests/lighthouse.mjs` has the limits, and its full reports are kept for 7 days. Like the browser tests it asks a local server, never the live site.
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 

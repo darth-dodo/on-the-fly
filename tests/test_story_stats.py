@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 import records
+from onthefly.fairness import invented
 
 SKILL = Path(__file__).resolve().parents[1] / ".claude/skills/story-stats/stats.py"
 spec = importlib.util.spec_from_file_location("story_stats", SKILL)
@@ -176,6 +177,18 @@ def test_problems_are_told_by_kind_only(tmp_path):
     )
     data = stats.collect(tmp_path)
     assert data["problems"] == [("solver: fits neither place clue", 1)]
+
+
+def test_a_stop_in_the_wrong_world_is_not_named(tmp_path):
+    stop = {"id": "a", "name": "Secretcity", "country": "Secretland", "flights": []}
+    problems = invented.misplaced({"invented": "Secretland", "cities": [stop]})
+    assert "Secretcity" in problems[0]
+    records.begin(tmp_path, KEY, ORDER)
+    records.unfair_draft(tmp_path, KEY, problems)
+    data = stats.collect(tmp_path)
+    assert ("The stops or routes", 1) in data["problems"]
+    assert '"The stops or routes": "' in stats.page(data)  # in plain words
+    assert "Secret" not in "\n".join(stats.text(data)) + stats.page(data)
 
 
 def test_it_shows_whether_a_warning_helped(tmp_path):

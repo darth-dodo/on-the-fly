@@ -1,7 +1,7 @@
 # `dependencies` run on the Sprite. The rest are tools that check the game.
 [project]
 name = "on-the-fly"
-version = "0.17.0"
+version = "0.18.0"
 description = "A detective chase game with cases written by n8n's agent, nod"
 requires-python = ">=3.12"
 dependencies = ["fastapi>=0.169", "pydantic>=2.14", "uvicorn>=0.58"]

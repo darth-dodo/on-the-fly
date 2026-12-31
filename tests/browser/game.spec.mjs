@@ -2430,7 +2430,7 @@ for (const width of [320, 390, 1280]) {
     expect(await cutText(page), "off").toEqual([]); // the third button still fits
     await button.click();
     await page.reload();
-    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "postcards", "take-home", "story"]) {
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "postcards", "take-home", "story"]) {
       await page.goto(path === "home" ? "/" : "/" + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
@@ -3210,6 +3210,50 @@ test("the offline game has the suspects, without the faces", async ({ page }) =>
   await expect(main(page)).toContainText("No public mystery yet.");
   await expect(page.locator("main img")).toHaveCount(1);
   await expect(page.locator("main a[href=story]")).toHaveCount(0);
+});
+
+test("Flynn has a page, turns around when questioned, and is no suspect", async ({ page }) => {
+  await page.goto("/suspects");
+  await page.getByRole("link", { name: "Flynn" }).click();
+  await expect(page).toHaveURL("/flynn");
+  await expect(page).toHaveTitle("Flynn | On the Fly");
+  await expect(heading1(page)).toBeFocused();
+  await expect(page.locator(".duties li")).toHaveCount(6);
+  for (const image of await page.locator("main img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  const portrait = main(page).getByRole("button");
+  await expect(portrait).toContainText("Question Flynn");
+  await portrait.click();
+  await expect(page.locator("#live")).toHaveText("Flynn, from the side: \u201cI ask the questions here.\u201d");
+  await portrait.press("Enter");
+  await expect(portrait).toContainText("\u201cNo further questions.\u201d");
+  const [frame, image] = [await portrait.locator(".picture").boundingBox(), await portrait.locator("img").boundingBox()];
+  expect(image.x + image.width).toBeCloseTo(frame.x + frame.width, 0); // the last of the three sides shows
+  await portrait.press("Space");
+  await expect(portrait).toContainText("Question Flynn");
+  await page.getByRole("link", { name: "Meet the suspects" }).click();
+  await expect(page.locator(".people li")).toHaveCount(20);
+  await expect(page.locator(".people")).not.toContainText("Flynn");
+  await page.goto("/how");
+  await expect(page.getByRole("link", { name: "Flynn" })).toHaveAttribute("href", "flynn");
+
+  await page.goto(new URL("../../on-the-fly.html#flynn", import.meta.url).href);
+  await expect(heading1(page)).toHaveText("Flynn");
+  await expect.poll(() => main(page).getByRole("button").locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("the page of Flynn fits a small phone and a laptop, in light and dark", async ({ page }) => {
+  for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/flynn");
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    expect(await page.evaluate(() => globalThis.document.querySelector("#app").scrollWidth)).toBeLessThanOrEqual(width);
+    const link = main(page).getByRole("link", { name: "Meet the suspects" });
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await link.evaluate((node) => globalThis.getComputedStyle(node).color)).toBe(await heading1(page).evaluate((node) => globalThis.getComputedStyle(node).color));
+  }
 });
 
 const rowOf = (page, title) => page.locator(".gallery").filter({ has: page.getByRole("heading", { level: 2, name: title }) });

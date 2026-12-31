@@ -1605,10 +1605,19 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
     assert ask("/moriarty")[0] == 404
 
 
+def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
+    home, page = (ask(path)[1].decode() for path in ("/", "/flynn"))
+    assert "<title>Flynn | On the Fly</title>" in page
+    assert '<meta property="og:url" content="https://onthefly.cc/flynn">' in page
+    assert '<meta property="og:image" content="https://onthefly.cc/assets/how-write.jpg">' in page
+    assert 'og:image:alt" content="Flynn, a mustard yellow android' in page
+    assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
+
+
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 9 + 20
+    assert len(words) == 10 + 20
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",

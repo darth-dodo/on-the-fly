@@ -480,7 +480,7 @@
           el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
-              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called Flynn."),
+              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
@@ -802,7 +802,7 @@
     const byName = [...people].sort((a, b) => a.name.localeCompare(b.name));
     show("suspects", el("main", { class: "page" },
       el("h1", {}, "The suspects"),
-      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two."),
+      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two. The one with the questions is ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
       el("ul", { class: "tiles people" }, byName.map((one) => el("li", {},
         el("a", { href: addressOf(one.id) }, picture("thief-" + one.id, ""), el("h2", {}, one.name)))))));
   }
@@ -859,6 +859,49 @@
       served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
       !cases.length && (online || !served) && el("p", {}, "No public mystery yet. Each new case gets five of the " + people.length + " suspects, and nobody can choose which. ", askNod()),
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
+  }
+
+  // Everything here is a line of our own. How Flynn looks is in characters/README.md.
+  const TURNS = ["Question Flynn", "\u201cI ask the questions here.\u201d", "\u201cNo further questions.\u201d"]; // from the front, the side and the back
+  const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
+    ["type", "Typing", "Reports, with two fingers. An android could use ten."],
+    ["wave", "Waving", "In your first chase, Flynn meets you at the first stop."],
+    ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
+    ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
+    ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
+    ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
+  ];
+
+  function flynnScreen() {
+    document.title = "Flynn | On the Fly";
+    const says = el("span", {}, TURNS[0]);
+    const view = picture("flynn-turn", "Flynn from head to toe: a mustard yellow android in a black hat, a long black trench coat and red shoes");
+    let side = 0;
+    const turn = () => {
+      side = (side + 1) % TURNS.length;
+      view.style.setProperty("--side", side);
+      says.textContent = TURNS[side];
+      live.textContent = "Flynn, from the " + ["front", "side", "back"][side] + (side ? ": " + TURNS[side] : "");
+    };
+    const facts = {
+      Job: "Detective at the desk",
+      Works: "At the bureau, day and night",
+      Wears: "Black hat, black trench coat, red tie",
+      Secret: "A fine seam at the neck. Flynn is an android",
+      Alibi: "Never needed one"
+    };
+    show("flynn", el("main", { class: "page" },
+      el("div", { class: "person" },
+        el("button", { type: "button", class: "questioned", onclick: turn }, view, says),
+        el("div", {},
+          el("h1", {}, "Flynn"),
+          el("p", {}, "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you."),
+          el("dl", {}, Object.entries(facts).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
+      el("h2", {}, "A day at the bureau"),
+      el("ul", { class: "tiles duties" }, DUTIES.map(([pose, name, text]) => el("li", {}, picture("flynn-" + pose, ""), el("h3", {}, name), el("p", {}, text)))),
+      el("h2", {}, "Who writes the cases?"),
+      el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."),
+      el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 
   /** Every mystery with the postcards this browser has earned. Of the others it tells only how many there are. */
@@ -1813,7 +1856,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

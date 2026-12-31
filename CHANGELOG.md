@@ -22,6 +22,7 @@ An audit of what made the game slow to open, and the fixes for it.
 
 ### Fixed
 - The footer no longer jumps while a page loads (#390)
+- The order page shows the Chief's badge on every visit, and an old link no longer looks as if the badge was missing (#411)
 - A link to a case waits when the server is just starting, and says so if it does not answer, instead of showing the home page (#390)
 
 ### Removed
@@ -29,6 +30,7 @@ An audit of what made the game slow to open, and the fixes for it.
 
 ### Internal
 - The Cloudflare Worker keeps the home page, its scripts and the list of public cases for a while (#390)
+- Plays from browsers with the Chief's badge are not counted (#411)
 - The Safari tests share two computers, and a slow download of their system packages is tried again (#390)
 - The record on pictures from Cloudflare has the speed after the deploy, and the skill `deploy-worker` what its first use taught (#407)
 

@@ -1631,6 +1631,32 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
     assert ask("/moriarty")[0] == 404
 
 
+def test_each_shelf_has_a_page_with_a_preview_of_its_own(ask):
+    script = (settings.HERE / "game.js").read_text(encoding="utf-8")
+    block = script[script.index("const SHELVES") : script.index("const keyOf")]
+    shelves = re.findall(r'\["([^"]+)", "([^"]+)", \[\s*"([^"]+)"', block)
+    assert [one[:2] for one in pages.SHELVES.values()] == [one[:2] for one in shelves]
+    home = ask("/")[1].decode()
+    for name, line, first in shelves:
+        url = "/" + name.lower().replace(" ", "-")
+        status, body, _ = ask(url)
+        page = body.decode()
+        assert status == 200
+        assert f"<title>{name} | On the Fly</title>" in page
+        assert f'<meta property="og:url" content="https://onthefly.cc{url}">' in page
+        assert page.count(f'description" content="{line} {pages.ABOUT}"') == 2
+        built_in = {"london": "case.js", "lisbon": "case-2.js"}
+        stop = check_case.load(settings.HERE / built_in.get(first, f"cases/{first}.json"))[
+            "cities"
+        ][0]
+        assert pages.SHELVES[url][2:] == (stop["id"], stop["name"])
+        assert f'og:image" content="https://onthefly.cc/assets/city-{stop["id"]}.jpg"' in page
+        assert f'og:image:alt" content="A travel picture of {stop["name"]}"' in page
+        assert (settings.HERE / f"assets/city-{stop['id']}.jpg").is_file()
+        assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
+    assert ask("/fresh-from-nod")[0] == 404  # what stands on it changes
+
+
 def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
     home, page = (ask(path)[1].decode() for path in ("/", "/flynn"))
     assert "<title>Flynn | On the Fly</title>" in page
@@ -1643,7 +1669,7 @@ def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 10 + 22
+    assert len(words) == 10 + 22 + len(pages.SHELVES)
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",

@@ -2031,6 +2031,53 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await expect(shelfOf(page, "One day in Berlin")).toHaveCount(3); // back in their places
 });
 
+test("a shelf has a page of its own, with only its mysteries and a way to all of them", async ({ page }) => {
+  await page.goto("/mysteries");
+  await page.getByRole("link", { name: "One day in Berlin", exact: true }).click();
+  await expect(page).toHaveURL("/one-day-in-berlin");
+  const berlin = async () => {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("One day in Berlin");
+    await expect(page).toHaveTitle("One day in Berlin | On the Fly");
+    await expect(page.locator(".tiles h2")).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
+  };
+  await berlin();
+  await page.reload(); // as somebody who got the link
+  await berlin();
+  await page.getByRole("link", { name: /^See all \d+ mysteries$/ }).click();
+  await expect(page).toHaveURL("/mysteries");
+  await page.goBack();
+  await berlin();
+});
+
+test("a shelf can be shared from the list and from its page, with its link and what the site is", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
+  for (const from of ["/mysteries", "/one-day-in-mumbai"]) {
+    await page.goto(from);
+    await page.getByRole("button", { name: "Share One day in Mumbai" }).click();
+    const { text, url } = await page.evaluate(() => globalThis.sent);
+    expect(new URL(url).pathname).toBe("/one-day-in-mumbai");
+    expect(text).toContain('"One day in Mumbai": 7 mysteries');
+    expect(text).toContain("written by an AI agent");
+  }
+});
+
+test("without a share menu the link of a shelf is copied, and the button says so", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis.navigator, "share", { value: undefined });
+    Object.defineProperty(globalThis.navigator, "clipboard", { value: { writeText: async (text) => { globalThis.copied = text; } } });
+  });
+  await page.goto("/start-here");
+  await page.getByRole("button", { name: "Share Start here" }).click();
+  await expect(page.getByRole("button", { name: "Link copied Start here" })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.copied)).toMatch(/\/start-here$/);
+});
+
+test("the page of a shelf without its mysteries shows all that are there", async ({ page }) => {
+  await page.route("**/api/cases", (route) => route.fulfill({ json: [] }));
+  await page.goto("/one-day-in-berlin");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
+});
+
 test("a mystery says that somebody lies exactly when a witness does", async ({ page }) => {
   await page.goto("/mysteries");
   await expect(page.locator(".shelf")).not.toHaveCount(0);
@@ -2048,6 +2095,7 @@ test("a new public mystery waits on the last shelf", async ({ page }) => {
   });
   await page.goto("/mysteries");
   await expect(page.locator(".shelf h2").last()).toHaveText("Fresh from nod");
+  await expect(page.getByRole("button", { name: "Share Fresh from nod" })).toHaveCount(0); // what stands on it changes
   await expect(shelfOf(page, "Fresh from nod")).toHaveText(["newer", "older"]);
 });
 

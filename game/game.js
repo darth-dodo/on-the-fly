@@ -560,6 +560,16 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.14.0", "name": "The Chief's Badge",
+      "flynn": { "pose": "read", "says": "I have a page of my own now. I read it twice. No further questions." },
+      "lines": [
+        "Flynn has a page now, and you can question the detective. It goes about as well as you would expect.",
+        "Missed a release? The game tells you once, then lets it go. Unlike the detective.",
+        "The news that your ordered case is ready stays in view while you scroll. You can run, but it follows.",
+        "The Chief gives out badges now. We asked for one too. The Chief is still thinking about it."
+      ]
+    },
+    {
       "version": "0.13.0", "name": "Play It Again, Flynn",
       "flynn": { "pose": "phone", "says": "Of all the phones in all the bureaus, it had to ring on mine." },
       "lines": [

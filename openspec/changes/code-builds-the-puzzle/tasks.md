@@ -9,11 +9,12 @@
 
 ## 2. The choice, without AI
 
-- [ ] 2.1 A table made by hand from facts of the public stories, about 15 places
-- [ ] 2.2 `choose` picks four legs and the fact behind each clue, or says which answer is missing. Check: tests for each row of the rule in `design.md`
+- [x] 2.1 A table made by hand, about 15 places. Done with 16 cities of Europe from the public stories, because free lists gave no puzzle there (`evals/places.json`)
+- [x] 2.2 `choose` picks four legs and the fact behind each clue, or says which answer is missing. Check: tests for each row of the rule in `design.md`
 
 ## 3. The clues
 
+- [ ] 3.0 About 20 questions instead of 11, or one free fact for each leg. Otherwise every story asks about the same things (`docs/experiments.md`)
 - [ ] 3.1 A writer for one clue, judged alone, with three tries. Check: tests with an invented AI
 - [ ] 3.2 After a yes for the cost: both clues for 20 chosen legs, with a limit of $3. Check: at least 12 of 20 legs pass, against 5 of 20 today, and a person reads them for sameness. Fewer: stop here
 

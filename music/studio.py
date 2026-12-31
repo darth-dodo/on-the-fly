@@ -6,6 +6,7 @@ import subprocess
 import numpy as np
 
 SR = 44100
+ROUNDS = 2  # how often a FLAC file plays its tune
 rng = np.random.default_rng(7)  # always the same dice, so the same script gives the same file
 # The FLAC files, and the title a music player shows
 TITLES = {
@@ -37,48 +38,28 @@ def hz(m):
 
 
 class Loop:
-    """Time is a circle here: whatever rings past the last bar is added to the first one.
-    With rounds it is a piece with a start and an end instead: the loop that many times, then its first chord,
-    which rings out. No player has to join anything then."""
-
-    rounds = 0
-    RING = 12  # seconds for the last chord and its room, before the silence is cut off
+    """Time is a circle here: whatever rings past the last bar is added to the first one."""
 
     def __init__(self, secs):
-        self.loop = int(secs * SR)
-        self.n = self.loop * self.rounds + self.RING * SR if self.rounds else self.loop
+        self.n = int(secs * SR)
         self.dry, self.wet, self.echo = (np.zeros((2, self.n)) for _ in range(3))
 
     def add(self, x, at, pan=0.0, wet=0.3, echo=0.0):
-        starts = [int(at * SR)]
-        if self.rounds:
-            starts = [starts[0] + self.loop * i for i in range(self.rounds + (at < 0.15))]
-        self.put(x, starts, pan, (1, wet, echo))
-
-    def put(self, x, starts, pan, buses):
-        where = np.concatenate([start + np.arange(len(x)) for start in starts]) % self.n
-        x = np.tile(x, len(starts))
+        where = (int(at * SR) + np.arange(len(x))) % self.n
         a = (pan + 1) * np.pi / 4
         for c, side in enumerate((np.cos(a), np.sin(a))):
-            for bus, g in zip((self.dry, self.wet, self.echo), buses, strict=True):
+            for bus, g in ((self.dry, 1), (self.wet, wet), (self.echo, echo)):
                 if g:
                     np.add.at(bus[c], where, x * side * g)
 
 
-def place(M, x, level, room, chord=False):
-    """A player for the whole loop, at a fixed loudness in dB. room: from left to right, and how far away.
-    chord: it plays the last chord of a FLAC file."""
+def place(M, x, level, room):
+    """A player for the whole loop, at a fixed loudness in dB. room: from left to right, and how far away."""
     pan, wet = room
     x = x * 10 ** (level / 20) / np.sqrt((x**2).mean())
-    starts = [
-        M.loop * i for i in range(M.rounds or 1)
-    ]  # not again for the last chord, as M.add does
-    if chord:
-        starts = [M.loop * M.rounds] if M.rounds else []
     a = (pan + 1) * np.pi / 4
-    if starts:
-        M.put(x[0] * np.cos(a) * 2**0.5, starts, -1, (1, wet, 0))
-        M.put(x[1] * np.sin(a) * 2**0.5, starts, 1, (1, wet, 0))
+    M.add(x[0] * np.cos(a) * 2**0.5, 0, -1, wet)
+    M.add(x[1] * np.sin(a) * 2**0.5, 0, 1, wet)
 
 
 def env(n, a, r, curve=1.0):
@@ -246,29 +227,33 @@ def hall(secs, dark):
     return ir / np.sqrt((ir**2).sum(1, keepdims=True))
 
 
-def write(pcm, file, channels, rate):
-    """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends.
-    A FLAC is for other players, so it is a whole piece and ends when its last chord has faded."""
+def take_home(pcm, file):
+    """A FLAC to keep, from ROUNDS loops in a row: exactly as long as they are, so the end fits the start.
+    Many players pause for a moment before they repeat a file. So the music takes a breath there: it fades in the last
+    quarter of a second, and a pause in silence is not heard as a stumble. The join in the middle has no pause and stays as it is."""
+    pcm = pcm.astype(float)
+    breath, start = SR // 4, SR // 500
+    pcm[-breath:] *= np.cos(np.linspace(0, np.pi / 2, breath))[:, None] ** 2
+    pcm[:start] *= np.linspace(0, 1, start)[:, None]
+    name = file.stem.removeprefix("take-home-")
+    words = ["-metadata", f"title={TITLES[name]}", "-metadata", "album=On the Fly"]
+    if credit := CREDITS.get(name):
+        words += ["-metadata", f"comment={credit}"]
     raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
+    flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],
+        input=pcm.round().astype("<i2").tobytes(),
+        check=True,
+    )
+
+
+def write(pcm, file, channels, rate):
+    """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends."""
     if file.suffix == ".flac":
-        heard = np.flatnonzero(np.abs(pcm).max(1) > 30)[-1]  # quieter than -60 dB is silence
-        fade = np.linspace(1, 0, SR)[:, None]
-        pcm = np.concatenate([pcm[:heard], pcm[heard : heard + SR] * fade]).round().astype("<i2")
-        words = [
-            "-metadata",
-            f"title={TITLES[file.stem.removeprefix('take-home-')]}",
-            "-metadata",
-            "album=On the Fly",
-        ]
-        if credit := CREDITS.get(file.stem.removeprefix("take-home-")):
-            words += ["-metadata", f"comment={credit}"]
-        flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],
-            input=pcm.tobytes(),
-            check=True,
-        )
+        take_home(np.tile(pcm, (ROUNDS, 1)), file)
         return
+    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
     edge = SR // 2
     sound = np.concatenate([pcm[-edge:], pcm, pcm[:edge]])
     mp3 = [

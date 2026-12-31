@@ -20,11 +20,6 @@ It needs `ffmpeg`, and for the recorded instruments `fluidsynth` and its sound f
 
 `game/assets/take-home-*.flac` are what players download at `/take-home`, in CD quality. The game itself does not play them.
 
-- **A whole piece, not a loop.** Most players pause for a moment when they repeat a file, and a loop then stumbles. So each file plays its tune twice, without a gap, and ends on its first chord, which rings out. The fast ones end on their own last blow instead.
-- **The jazz trio** is recorded from `game/score.js` in a browser, at its calm tempo:
-
-  ```sh
-  node music/trio.mjs trio.pcm
-  ffmpeg -f s16le -ar 44100 -ac 2 -i trio.pcm -metadata title="Jazz trio" -metadata album="On the Fly" game/assets/take-home-trio.flac
-  ```
+- **Exact loops.** Each file plays its tune twice, and its end fits its start. Many players, such as Spotify, pause for a moment when they repeat a file. So the music fades in the last quarter of a second, and the pause falls into silence, right before the first beat.
+- **The jazz trio** is recorded from `game/score.js` in a browser, at its calm tempo. `make.py flac trio` runs `trio.mjs` for it, and that needs `npm install` and `npx playwright install chromium`.
 - **After a change:** the page shows the size of each file, from `MEGABYTES` in `game/game.js`. A test compares them.

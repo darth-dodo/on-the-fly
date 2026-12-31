@@ -211,10 +211,6 @@ def tune(file):
     for bar, beat, line in FLUTE:
         x = blow(flute, line, BEAT, (0.2, 4200, 1.6))
         M.add(0.62 * echoes(x, 0.75 * BEAT, 0.3, 3), when(bar, beat) + 0.02, -0.2, 0.6)
-    chord, root, _ = A
-    closing = [(0.012 * k, 6, m, 46) for k, m in enumerate(chord)]
-    place(M, band_of(4, closing, 8), -25, (-0.28, 0.45), chord=True)
-    place(M, band_of(32, [(0, 5, root, 84)], 8), -25, (0, 0.1), chord=True)
     at = 0.5
     while at < S - 3:  # a small wave every eight seconds or so, a little apart in each ear
         for ear in (-1, 1):

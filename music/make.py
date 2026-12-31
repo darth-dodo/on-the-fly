@@ -4,6 +4,7 @@ With "flac" as the folder it makes the files that players can download, take-hom
 
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import bollywood
@@ -11,8 +12,9 @@ import chase
 import jazz
 import marine
 import noir
+import numpy as np
 import space
-from studio import TITLES, Loop
+from studio import ROUNDS, TITLES, take_home
 
 ASSETS = Path(__file__).parents[1] / "game/assets"
 TRACKS = {
@@ -31,18 +33,27 @@ TRACKS = {
     "bombay": bollywood.tune,
     "bombay-hurry": bollywood.hurry,
 }
-ROUNDS = 2  # how often a FLAC file plays its tune before it ends
+
+
+def trio(file):
+    """The browser makes this one, so it is recorded there: as many rounds as the file has, and each is a bit different."""
+    with tempfile.TemporaryDirectory() as folder:
+        pcm = Path(folder) / "trio.pcm"
+        script = Path(__file__).with_name("trio.mjs")
+        subprocess.run(["node", str(script), str(pcm), str(ROUNDS)], check=True)
+        take_home(np.fromfile(pcm, "<i2").reshape(-1, 2), file)
 
 
 def main(folder=ASSETS, *names):
     flac = str(folder) == "flac"
     if flac:
-        names = names or tuple(name for name in TITLES if name in TRACKS)
-        Loop.rounds = ROUNDS
+        names = names or tuple(TITLES)
     if len(names) == 1:
-        take_home = ASSETS / f"take-home-{names[0]}.flac"
-        file = take_home if flac else Path(folder) / f"music-{names[0]}.mp3"
-        TRACKS[names[0]](file)
+        name = names[0]
+        if flac:
+            (trio if name == "trio" else TRACKS[name])(ASSETS / f"take-home-{name}.flac")
+        else:
+            TRACKS[name](Path(folder) / f"music-{name}.mp3")
         return
     # Each in a process of its own: they run at the same time, and each starts with fresh dice.
     runs = [

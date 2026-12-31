@@ -19,8 +19,13 @@ A detective chase game in the browser, at [onthefly.cc](https://onthefly.cc). Th
 
 ## Every change
 
-- **Branch:** `feat/`, `fix/`, `docs/` or `chore/` and a short name in words, such as `feat/case-log`. Not the name of a tool or a session.
-- **Issue first** for a new feature or a matter of taste. Bigger ones get a plan in `openspec/changes/`.
+- **Branch:** `feat/`, `fix/`, `docs/` or `chore/` and a short name in words, such as `feat/case-log`. Not the name of a tool or a session, except where an agent may push only to a branch it was given, such as `claude/project-thread-...`: then the title of the pull request says what it is.
+- **Issue first** for a new feature or a matter of taste. Fixes and chores need none.
+- **Bigger features go through the factory:** plan, build, test, review, and no code before Abhishek said yes to the plan. The skill `factory` has the steps. A feature is bigger if it
+  - needs more than one pull request,
+  - changes how a case is written or judged, or the rules of the chase,
+  - changes who may do what, or what the server saves or sends, or
+  - needs a new service or package, or costs money each time it runs.
 - **Title** of a commit and a pull request: `fix: what is better now`, with the same words as the branches.
 - **Changelog:** one file in `changelog.d/`, as `changelog.d/README.md` says.
 - **Tests and documents** change together with what the game does. Never skip a test to get green.

@@ -63,7 +63,7 @@ What the files do not tell you at first sight:
 
 ### Change something
 
-1. No idea yet? `gh issue list` or the issues page: size XS or S is a good first day. A small fix can go straight to a pull request. For a new feature, or a matter of taste, ask in an issue first.
+1. No idea yet? `gh issue list` or the issues page: size XS or S is a good first day. A small fix can go straight to a pull request. For a new feature, or a matter of taste, ask in an issue first. The skill `factory` says when a feature needs a plan too.
 2. Work on a new branch, for example `fix/short-name`. `gh repo view --json viewerPermission` says whether they may push here. If not, fork first.
 3. For a page, take the picture of before now, on a phone's width and a wide one, in light and dark.
 4. Find the test that covers it: `tests/behaviour/*.feature` are plain sentences about the server, and the test names elsewhere read as sentences. When what the game does changes, change its test and its lines in `docs/` too.

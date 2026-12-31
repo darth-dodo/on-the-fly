@@ -897,7 +897,7 @@
 
   // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.1, noir: 8.9, trumpet: 11.6, vibes: 9.5, space: 6.6 };
+  const MEGABYTES = { trio: 4.1, noir: 8.9, trumpet: 11.6, vibes: 9.5, space: 6.6, marine: 11.4 };
 
   function takeHomeScreen() {
     document.title = "Take it home | On the Fly";

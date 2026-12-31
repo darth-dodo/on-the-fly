@@ -14,6 +14,7 @@ TITLES = {
     "trumpet": "Midnight trumpet",
     "vibes": "After hours",
     "space": "See you, space detective",
+    "marine": "Marine Drive, midnight",
 }
 
 

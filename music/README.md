@@ -11,7 +11,7 @@ uv run --no-project --with numpy==2.5.3 python music/make.py flac       # the fi
 It needs `ffmpeg`. The same version of numpy and ffmpeg gives the same files, byte for byte.
 
 - **No recordings.** Every sound is worked out from sine waves and noise, and the tunes are our own. Nothing here has a licence of somebody else.
-- **`noir.py`, `jazz.py`, `space.py`:** the chords, the tune and the instruments of each track. **`studio.py`:** what they share, and how a loop closes without a gap.
+- **`noir.py`, `jazz.py`, `space.py`, `marine.py`:** the chords, the tune and the instruments of each track. **`studio.py`:** what they share, and how a loop closes without a gap.
 - **Two files for a track.** `hurry` makes the second layer, which gets louder as time runs out. It has the length of its tune.
 - **After a change of length:** set `seconds` of the track in `game/score.js`. It must be a whole number of samples at 44.1 and at 48 kHz, so a multiple of 1/300 second.
 - **Listen before you commit.** A test can measure loudness and clicks, but not whether it sounds good.

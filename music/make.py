@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import jazz
+import marine
 import noir
 import space
 from studio import TITLES, Loop
@@ -20,6 +21,8 @@ TRACKS = {
     "jazz-hurry": jazz.hurry,
     "space": space.tune,
     "space-hurry": space.hurry,
+    "marine": marine.tune,
+    "marine-hurry": marine.hurry,
 }
 ROUNDS = 2  # how often a FLAC file plays its tune before it ends
 

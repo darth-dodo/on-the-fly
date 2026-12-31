@@ -35,11 +35,11 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/suspects`, "The suspects" | All 20 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery, also for the private ones you ordered or finished a chase in. The postcard of its first place is there for everyone, the others once you have reached those places in a finished chase, together with Flynn's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
-| `/take-home`, "Take it home" | The five soundtracks to play and to download as FLAC files, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
+| `/take-home`, "Take it home" | The six soundtracks to play and to download as FLAC files, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has five soundtracks to choose from, and dark mode.
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has six soundtracks to choose from, and dark mode.
 
 A wrong address or a failure leads to a page with a way back.
 

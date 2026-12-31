@@ -30,6 +30,22 @@
   });
   showEasy();
 
+  /** A link from the owner, /story#pass=..., saves a pass: orders with it do not count towards the five a day. */
+  function keepPass() {
+    const [, given] = /^#pass=([\w-]+)$/.exec(location.hash) || [];
+    if (!given) return;
+    history.replaceState(null, "", location.pathname + location.search); // so nobody copies it with the address
+    try {
+      localStorage.setItem("pass", given);
+      $("sending").textContent = "The pass is saved in this browser.";
+    } catch { $("sending").textContent = "This browser saves nothing, so it cannot keep the pass."; }
+  }
+  addEventListener("hashchange", keepPass);
+  keepPass();
+  const pass = () => { // game.js sends it too
+    try { return { "X-Order-Pass": localStorage.getItem("pass") || "" }; } catch { return {}; } // storage blocked
+  };
+
   const NO_CREDIT = "nod is out of credit and can't write new cases for now.";
 
   const allow = (yes) => { send.disabled = !yes; };
@@ -187,7 +203,7 @@
   /** Orders a case and remembers it. It takes the place of `old`, a failed one, once the server has accepted it. */
   async function request(choices, old) {
     const job = await api("new", {
-      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" },
+      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...pass() },
       body: JSON.stringify(choices),
     });
     following = job.id;

@@ -485,6 +485,13 @@ One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a 
 
 To switch it off, remove the file and restart the service. To change the secret, switch it off first.
 
+**A pass for the owner's browsers.** An order with the pass does not count towards the five of its connection. All other limits stay, also the 30 orders for the whole site. The server compares the header `X-Order-Pass` with the file `/home/sprite/order-pass`. Without the file nobody has a pass. Anyone with the link can use it, so never put it in the repo, an issue or a chat.
+
+1. On the Sprite: `(umask 077; openssl rand -hex 32 > /home/sprite/order-pass)`. No restart is needed.
+2. Open `https://onthefly.cc/story#pass=` with that value behind it, once in each browser. The page saves it and takes it out of the address. A browser never sends what follows `#`, so the link is in no log. The page does not check the value: a wrong one only shows at the sixth order.
+
+To replace it, do the same again: the old pass ends at once, in every browser. To end it for all, remove the file. Safari [deletes what a page saved](https://webkit.org/tracking-prevention/) after seven days without using the site, and then the link has to be opened again.
+
 ## Where the money goes
 
 Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before small repairs and before the bridge asked for the cache. These are the parts of an attempt today:
@@ -626,7 +633,7 @@ Both `POST` calls need the header `X-New-Case: 1`. Every call except `/health` c
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-pass` in the same place (none: nobody has a pass), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on) |

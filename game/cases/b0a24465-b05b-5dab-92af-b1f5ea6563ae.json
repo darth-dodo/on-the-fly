@@ -1,0 +1,458 @@
+{
+  "title": "The Thirteenth Chutney",
+  "stolen": "The Thirteenth Chutney, an invented recipe card with twelve known ingredients and one that is only a smudge",
+  "briefing": "The Thirteenth Chutney has vanished from a snack stall outside Dadar station. It is a recipe with twelve ingredients and one smudge, and people have queued for that smudge since 1966. Follow the trail across Mumbai, preferably not on an empty stomach.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "casper",
+  "cities": [
+    {
+      "id": "dadar",
+      "name": "Dadar",
+      "country": "Mumbai",
+      "arrival": "You arrive among the snack stalls outside the station, where one stall is closed and the queue has stayed anyway.",
+      "scene": "A busy railway station platform in Dadar with a crowd of commuters.",
+      "witnesses": [
+        {
+          "role": "Snack seller",
+          "hours": 3,
+          "says": "They asked for extra chillies, then for the ones I keep for my brother-in-law. They did not even blink.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Commuter",
+          "hours": 3,
+          "says": "They were following the smell of somebody else's lunch. It travels by rail, they said, and gets a better seat than we do.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "elephanta"
+            ]
+          }
+        },
+        {
+          "role": "Schoolteacher",
+          "hours": 3,
+          "says": "The next place is such a treasure, they told my class, that the United Nations keep an eye on it. My class needs that too.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "churchgatestation"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "victoriaterminustoday",
+          "name": "Chhatrapati Shivaji Maharaj Terminus",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "Men in white caps sort home cooked meals here",
+            "A World Heritage Site since 2004",
+            "The building opened in the 1880s"
+          ]
+        },
+        {
+          "to": "churchgatestation",
+          "name": "Churchgate station",
+          "country": "Mumbai",
+          "hours": 12,
+          "facts": [
+            "Men in white caps sort home cooked meals here",
+            "A plain office block from the 1950s",
+            "Trains have come here since 1870"
+          ],
+          "wrongLine": "The lunch gets the better seat here as well. But it is a plain office block, and the United Nations have never asked after it."
+        },
+        {
+          "to": "elephanta",
+          "name": "Elephanta Island",
+          "country": "Mumbai",
+          "hours": 20,
+          "facts": [
+            "Cave temples, reached by a slow ferry",
+            "A World Heritage Site since 1987",
+            "The carvings are about 1,500 years old"
+          ],
+          "wrongLine": "The United Nations do keep an eye on these caves. But no lunch goes there by rail, because there is a harbour in the way."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "A snack seller outside a busy railway station introduced the vada pav, a potato burger, in 1966. The family still sells it at Dadar.",
+          "url": "https://www.npr.org/sections/thesalt/2016/11/04/500539626/meet-mumbais-iconic-veggie-burger"
+        },
+        {
+          "fact": "The dabbawalas carry up to 200,000 lunch boxes a day through the city.",
+          "url": "https://en.wikipedia.org/wiki/Dabbawala"
+        },
+        {
+          "fact": "The dabbawalas meet to sort lunch boxes at Victoria Terminus, as many still call the station, and at Churchgate.",
+          "url": "https://www.thenationalnews.com/world/asia/meals-on-wheels-indian-style-1.485781"
+        }
+      ]
+    },
+    {
+      "id": "victoriaterminustoday",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "country": "Mumbai",
+      "arrival": "You stand among hundreds of lunch boxes, and every one of them knows where it is going.",
+      "scene": "The ornate Gothic facade of Chhatrapati Shivaji Maharaj Terminus.",
+      "witnesses": [
+        {
+          "role": "Lunch carrier",
+          "hours": 3,
+          "says": "Silver hair, and very polite. They asked which box was the best. I said the one that is not yours.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Ticket clerk",
+          "hours": 2,
+          "says": "They asked me how you tell a good papaya from a bad one. I sell tickets. You find out when you get there.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "jjschool"
+            ]
+          }
+        },
+        {
+          "role": "Librarian",
+          "hours": 4,
+          "says": "They wanted to see the work of somebody whose son became a famous writer. My son is a famous sleeper, I said. No interest.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bhajigali"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "crawfordmarkettoday",
+          "name": "Crawford Market",
+          "country": "Mumbai",
+          "hours": 8,
+          "facts": [
+            "Crates of fruit, and even pet birds",
+            "Kipling's father carved the panels at the door",
+            "Opened in the 1860s"
+          ]
+        },
+        {
+          "to": "jjschool",
+          "name": "JJ School of Art",
+          "country": "Mumbai",
+          "hours": 12,
+          "facts": [
+            "Easels, plaster heads and students",
+            "Kipling's father was a teacher here",
+            "Opened in 1857"
+          ],
+          "wrongLine": "The famous father worked here, and the family lived next door. But the only papaya you will find is painted, and nobody may squeeze it."
+        },
+        {
+          "to": "bhajigali",
+          "name": "Bhaji Gali",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "Crates of fruit and vegetables",
+            "An open lane beside Grant Road station",
+            "Busy from early in the morning"
+          ],
+          "wrongLine": "Papayas, good and bad, as far as you can see. But it is an open lane, and nobody's famous father has left anything here but a scooter."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "John Lockwood Kipling, the father of the writer Rudyard Kipling, carved two panels at the entrance of Crawford Market.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        }
+      ]
+    },
+    {
+      "id": "crawfordmarkettoday",
+      "name": "Crawford Market",
+      "country": "Mumbai",
+      "arrival": "You step into the old market hall, where everything smells of mango, apart from the parrots.",
+      "scene": "The stone market hall of Crawford Market with its carved facade.",
+      "witnesses": [
+        {
+          "role": "Mirror seller",
+          "hours": 3,
+          "says": "They tried three of my mirrors to see the back of their red scarf. It looked just like the front. They were pleased.",
+          "kind": "person",
+          "trait": "accessory"
+        },
+        {
+          "role": "Spice grinder",
+          "hours": 3,
+          "says": "Puffed rice, they said, tossed with something sour, something sweet and something loud. And they wanted it handed to them in a paper cone.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "priyadarshinipark"
+            ]
+          }
+        },
+        {
+          "role": "Shell seller",
+          "hours": 4,
+          "says": "They held my biggest shell to one ear for a long time. Very nice, they said, but next they wanted the original.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "khaugalli"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "chowpattytoday",
+          "name": "Girgaon Chowpatty",
+          "country": "Mumbai",
+          "hours": 8,
+          "facts": [
+            "Bhelpuri and kulfi stalls until late",
+            "On the sand, where the bay ends",
+            "Ganesha statues go into the water here each year"
+          ]
+        },
+        {
+          "to": "priyadarshinipark",
+          "name": "Priyadarshini Park",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "Lawns, joggers and a running track",
+            "On the rocks, beside the open sea",
+            "Tennis is played here too"
+          ],
+          "wrongLine": "This is the original, and it is louder than the shell. But it is all lawns and joggers, and a jogger will not toss you any puffed rice."
+        },
+        {
+          "to": "khaugalli",
+          "name": "Khau Galli, Zaveri Bazaar",
+          "country": "Mumbai",
+          "hours": 12,
+          "facts": [
+            "Street food stalls until late",
+            "In a tight inland lane, between jewellers",
+            "Its name means the lane for eating"
+          ],
+          "wrongLine": "Sour, sweet and loud, all in one lane. But hold up your shell here and you only hear scooters."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Chowpatty is one of the best known places in Mumbai to eat bhelpuri, a snack of puffed rice.",
+          "url": "https://www.lonelyplanet.com/articles/eat-streets-discovering-mumbais-best-street-food"
+        }
+      ]
+    },
+    {
+      "id": "chowpattytoday",
+      "name": "Girgaon Chowpatty",
+      "country": "Mumbai",
+      "arrival": "You reach the beach at snack time, which here begins in the afternoon and ends when the stalls give up.",
+      "scene": "The curved shoreline of Girgaon Chowpatty with Malabar Hill rising behind.",
+      "witnesses": [
+        {
+          "role": "Kite seller",
+          "hours": 3,
+          "says": "They looked at my kites and only talked about sailing. A kite is a sail that got away, they said. I put the price up.",
+          "kind": "person",
+          "trait": "hobby"
+        },
+        {
+          "role": "Bhelpuri seller",
+          "hours": 3,
+          "says": "They hoped to see a face from the big posters, but without make-up and in slippers. I said I was on a poster once. It said wanted.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sewrifort"
+            ]
+          }
+        },
+        {
+          "role": "Fisherman",
+          "hours": 3,
+          "says": "They wanted thick stone walls that have had nothing to guard for centuries. That is the kind of job I would like.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "filmcity"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "bandstand",
+          "name": "Bandstand Promenade",
+          "country": "Mumbai",
+          "hours": 12,
+          "facts": [
+            "Film stars live in houses along it",
+            "A Portuguese fort lies at one end",
+            "Looks west, over the open sea"
+          ]
+        },
+        {
+          "to": "sewrifort",
+          "name": "Sewri Fort",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "Warehouses and port workers all around",
+            "A British fort from 1680",
+            "Looks east, over the mudflats"
+          ],
+          "wrongLine": "These walls have not guarded anything for a very long time. But the neighbours are warehouses, and nobody puts a warehouse on a poster."
+        },
+        {
+          "to": "filmcity",
+          "name": "Film City",
+          "country": "Mumbai",
+          "hours": 24,
+          "facts": [
+            "Film stars come to work here",
+            "Studios and sets that look like real streets",
+            "Next to the forest of a national park"
+          ],
+          "wrongLine": "The faces from the posters are all here, and some are in slippers. But the walls are painted plywood, and they go home on a lorry."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Bandra Fort, also called Castella de Aguada, was built by the Portuguese in 1640. It stands at the southern tip of Bandra.",
+          "url": "https://en.wikipedia.org/wiki/Castella_de_Aguada"
+        }
+      ]
+    },
+    {
+      "id": "bandstand",
+      "name": "Bandstand Promenade",
+      "country": "Mumbai",
+      "arrival": "You walk along the sea wall, where half the people look at the sunset and the other half at one front door.",
+      "scene": "A curved seaside walkway with a view of the Arabian Sea and a few people on the rail.",
+      "witnesses": [
+        {
+          "role": "Corn roaster",
+          "hours": 3,
+          "says": "They had three cobs with all the chillies I own. I offered them water. They laughed, and I have been thinking about it since.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Autograph hunter",
+          "hours": 3,
+          "says": "Nobody famous came out today. Only somebody on the last bench, reading a small card and saying: but what is the smudge?",
+          "kind": "place"
+        },
+        {
+          "role": "Dog walker",
+          "hours": 2,
+          "says": "My dog barks at strangers and sits down for snacks. It has been sitting next to that bench for ten minutes now.",
+          "kind": "place"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Bandstand Promenade in Bandra runs along the sea and past the homes of film stars.",
+          "url": "https://mumbaimetroroute.com/places/bandstand-promenade-bandra"
+        }
+      ]
+    }
+  ],
+  "win": "You catch the thief on the last bench, with the Thirteenth Chutney in one hand and a spoon in the other. The card goes back to Dadar tonight. The smudge, it turns out, is just chutney.",
+  "lose": "The thief is gone, and the Thirteenth Chutney with them. In Dadar the stall now sells twelve ingredients. Everybody is very nice about it.",
+  "wrongWarrant": "You arrest a person who was only having a quiet dinner by the sea. They offer you some, which makes it worse. The thief and the Thirteenth Chutney are long gone.",
+  "note": "I read about lunch from nine until noon. Then I had lunch. It has been my most productive day so far.",
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Knows every harbour and owes money in most of them."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    }
+  ],
+  "id": "b0a24465-b05b-5dab-92af-b1f5ea6563ae",
+  "made": 1798713200000,
+  "order": {
+    "place": "mumbai",
+    "loot": "recipe",
+    "subject": "food",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I licked the evidence. I regret nothing."
+}

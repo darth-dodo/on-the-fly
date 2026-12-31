@@ -1835,11 +1835,12 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai"]);
+    "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai Thane"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
-  await expect(found).toHaveText(`1 of ${count} mysteries, Mumbai`);
+  const inMumbai = (await (await page.request.get("/api/cases")).json()).filter((one) => one.order?.place === "mumbai").length;
+  await expect(found).toHaveText(`${inMumbai} of ${count} mysteries, Mumbai`);
   await where.selectOption("Berlin");
   await expect(found).toHaveText(`3 of ${count} mysteries, Berlin`);
   await expect(titles).toHaveCount(3);
@@ -1882,6 +1883,10 @@ test("all mysteries can be sorted, together with search and filters, and the ord
   let answer;
   const asked = new Promise((resolve) => { answer = resolve; });
   await page.route("**/api/most-played", async (route) => { await asked; return route.fulfill({ json: ["london", OWL] }); });
+  await page.route("**/api/cases", async (route) => { // only one story from Mumbai, so that a new one does not move the others
+    const cases = await (await route.fetch()).json();
+    return route.fulfill({ json: cases.filter((one) => one.order?.place !== "mumbai" || one.title === "The Lamplight Harmonium") });
+  });
   await page.goto("/mysteries");
   const { search, where, sort, all, titles } = filters(page);
   const liars = ["The Tin Cuckoo Caper", "The Tidewater Sextant"];

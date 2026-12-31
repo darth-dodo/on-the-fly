@@ -79,8 +79,8 @@ PAGES = {
 # Pages that moved, so that links to the old address still work
 MOVED = {"/posters": "/postcards"}
 SITE = "https://onthefly.cc"
-# The words of ABOUT in game.js, for somebody who gets a link and does not know the game
-ABOUT = "A free detective game in your browser, with mysteries written by an AI agent."
+# Follows the line of a shelf in its preview, for somebody who gets a link and does not know the game
+ABOUT = "A detective game with mysteries written by an AI agent."
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
     "/flynn": (

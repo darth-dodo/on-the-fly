@@ -1609,7 +1609,6 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
 
 def test_each_shelf_has_a_page_with_a_preview_of_its_own(ask):
     script = (settings.HERE / "game.js").read_text(encoding="utf-8")
-    assert f'"{pages.ABOUT}"' in script
     block = script[script.index("const SHELVES") : script.index("const keyOf")]
     shelves = re.findall(r'\["([^"]+)", "([^"]+)", \[\s*"([^"]+)"', block)
     assert [one[:2] for one in pages.SHELVES.values()] == [one[:2] for one in shelves]

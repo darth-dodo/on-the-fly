@@ -919,17 +919,20 @@ test("a chase can be given up in the offline game", async ({ page, counted }) =>
   expect(counted).toEqual([]);
 });
 
-test("a phone shares the postcard as a file, and a cancelled share does nothing", async ({ page }) => {
+for (const apple of [false, true]) test(`a phone shares the postcard ${apple ? "alone, as an iPhone would lose it" : "with the link"}, and a cancelled share does nothing`, async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
+  await page.addInitScript((iPhone) => {
     const { navigator, matchMedia } = globalThis;
+    delete Object.getPrototypeOf(navigator).standalone;
+    if (iPhone) navigator.standalone = false;
     globalThis.matchMedia = (query) => query === "(pointer: coarse)" ? { matches: true } : matchMedia.call(globalThis, query);
     navigator.canShare = ({ files }) => files.length === 1;
-    navigator.share = async ({ files }) => {
+    navigator.share = async ({ files, ...words }) => {
       globalThis.sent = [files[0].name, files[0].type, navigator.userActivation?.isActive ?? true];
+      globalThis.words = words;
       throw new globalThis.DOMException("", globalThis.refusal);
     };
-  });
+  }, apple);
   let downloads = 0;
   page.on("download", () => downloads++);
   await page.goto("/lisbon");
@@ -939,6 +942,9 @@ test("a phone shares the postcard as a file, and a cancelled share does nothing"
   await page.evaluate(() => { globalThis.refusal = "AbortError"; });
   await button.click();
   await expect.poll(() => page.evaluate(() => globalThis.sent)).toEqual(["on-the-fly-quebec-city.jpg", "image/jpeg", true]);
+  expect(await page.evaluate(() => globalThis.words)).toEqual(apple ? {} : {
+    text: expect.stringMatching(/^A postcard from The Case of the Silent Nightingale\. Can you catch the thief\?\n\nOn the Fly: free detective mysteries/), url: baseURL + "/lisbon",
+  });
   await page.evaluate(() => { globalThis.refusal = "NotAllowedError"; });
   const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
   expect(download.suggestedFilename()).toBe("on-the-fly-quebec-city.jpg");
@@ -1070,7 +1076,7 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
   await share.click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   const copied = await page.evaluate(() => globalThis.sent);
-  expect(copied).toMatch(/^I solved The Lamplight Harmonium and caught the buyer too\. Rank: Chief inspector\. Can you\? http/);
+  expect(copied).toMatch(/^Case closed: I solved The Lamplight Harmonium and caught the buyer too\. My rank: Chief inspector\. Can you match it\?\n\nOn the Fly: free detective mysteries, .*\n\nhttp/);
   expect(copied.endsWith(link)).toBe(true);
   for (const word of thief.split(" ")) expect(copied).not.toContain(word);
 
@@ -1079,7 +1085,9 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
   await page.getByRole("button", { name: "Play again" }).click();
   await arrest(page, title, false);
   await share.click();
-  expect(await page.evaluate(() => globalThis.sent)).toEqual({ text: title + " got away from me. Can you do better?", url: link });
+  expect(await page.evaluate(() => globalThis.sent)).toEqual({
+    text: expect.stringMatching(/^The thief in The Lamplight Harmonium got away from me\. Can you catch them\?\n\nOn the Fly: free detective mysteries, /), url: link,
+  });
 });
 
 test("at a stop, the time bar and the first witness fit, and the next picture is fetched", async ({ page }) => {
@@ -2049,7 +2057,7 @@ test("a shelf can be shared from the list and from its page, with its link and w
     const { text, url } = await page.evaluate(() => globalThis.sent);
     expect(new URL(url).pathname).toBe("/one-day-in-mumbai");
     expect(text).toContain('"One day in Mumbai": 7 mysteries');
-    expect(text).toContain("A free detective game in your browser");
+    expect(text).toContain("written by an AI agent");
   }
 });
 

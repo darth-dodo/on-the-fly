@@ -1186,7 +1186,7 @@
   }
 
   // What a friend who never heard of the game reads below every shared text
-  const ABOUT = "On the Fly: free detective mysteries, written by an AI agent. Question witnesses, follow the clues and name the thief. Plays in your browser, no sign-up.";
+  const ABOUT = "On the Fly: free detective mysteries, written by an AI agent. Question witnesses, follow the clues and name the thief.";
 
   /** Opens the device's share menu. False when there is none or it fails, true also when the player closes it. */
   async function shareMenu(data) {

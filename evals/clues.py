@@ -1,7 +1,7 @@
 """Can AI write one clue at a time for legs that code has chosen? Step 3.2 of openspec/changes/code-builds-the-puzzle.
 
 uv run evals/clues.py               shows what a run costs. Calls nobody
-uv run evals/clues.py --limit 3     runs it, spends at most about that many dollars, and saves the result
+uv run evals/clues.py --limit 0.60   runs it, spends at most about that many dollars, and saves the result
 
 Code chooses five puzzles from `places.json`, always the same ones: 20 legs with their routes and facts. AI writes the
 two place clues of each, with three tries for a clue. A finished leg is then judged once more from the start, by the
@@ -20,7 +20,7 @@ from onthefly.writing import one_clue, repairing
 
 TABLE = common.HERE / "places.json"
 PUZZLES = 5
-EACH = 0.10  # dollars for one leg, a guess until the first run
+EACH = 0.015  # dollars for one leg, as in the first run
 MEANING = common.MEANING | {UNFAIR: "a clue failed three times, or the last look still objects"}
 
 

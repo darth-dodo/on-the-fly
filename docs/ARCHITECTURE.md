@@ -683,7 +683,7 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | `uv run evals/repairs.py --limit 0.60` | Of 16 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 32 cents, estimated and not measured yet |
 | `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 | `uv run evals/sceptic.py --limit 0.20` | How many wrong routes that fit both clues in real life a sceptic finds, and how often it names one that is fine. The game does not use it | About 14 cents |
-| `uv run evals/clues.py --limit 3` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`). The game does not use it | About $2, a guess and not measured yet |
+| `uv run evals/clues.py --limit 0.60` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`). The game does not use it | About 30 cents |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** in the first two is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.

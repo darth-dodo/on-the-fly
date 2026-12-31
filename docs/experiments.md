@@ -102,8 +102,20 @@ One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `ev
 - **A place with two answers gets none.** Greece, Poland and the Netherlands have two national days on that list, so nothing is said about theirs.
 - **This says nothing about nod.** Its tables may have more gaps, or mistakes. Nobody has written or played one of these puzzles yet.
 
-### Next: can AI write one clue at a time?
+### Can AI write one clue at a time?
 
-Not run yet, because it costs money. `uv run evals/clues.py --limit 3` takes five puzzles from this table, always the same, so 20 legs. A model writes one clue in each call. Only a clue that fails is written again, up to three times. Then the leg is judged once more from the start.
+31 December 2026, one run, 30 cents. `uv run evals/clues.py --limit 3` took five puzzles from this table, 20 legs. A model wrote one clue in each call. Only a clue that failed was written again, up to three times. Then the leg was judged once more from the start.
 
-**The rule, set before the run:** at least 12 of the 20 legs are fair, against 5 of 20 by nod's model in one go, and a person finds the clues different enough. Otherwise we stop here. About $2, a guess.
+**The rule, set before the run:** at least 12 of the 20 legs are fair, and a person finds the clues different enough. Otherwise we stop here.
+
+| | Fair or easy legs |
+|---|---|
+| nod's model writes routes, facts and clues in one go, with today's brief (above) | 5 of 20 |
+| Code chooses routes and facts, `claude-sonnet-5.6` writes one clue at a time | 19 of 20, all of them fair |
+
+- **The first half of the rule is met.** 34 of the 40 clues passed at the first try. [The result](../evals/results/2026-12-31T080327-clues.json) holds every try.
+- **It does not show which change helped most.** The routes, the facts, the way of writing and the model all differ from `brief.py`. It says nothing about whole orders either, because this table was checked by hand.
+- **The one failure was about money,** as was one of the clues that needed a second try. The clue said "the same money as here", but the solver is not told where the witness stands.
+- **The same question often gets the same joke.** All 4 clues about a flag come from somebody who paints faces, all 3 about trams are about bicycle wheels in rails, and all 4 about culture speak of a whole year as the star or showcase of the continent. No leg shows this, but a player of several stories would see it. A person still has to judge it.
+- **Clashes with real life: 3 of 19,** by a model's opinion. In all three the table says otherwise, for example that clocks in Salzburg show the same time as in Paris.
+- **Next:** forbid "the same as here", and show the writer earlier clues about the same question, so that it finds another idea.

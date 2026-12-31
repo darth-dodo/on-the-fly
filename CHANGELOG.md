@@ -21,7 +21,6 @@ Small things that got in the way, and a few that were missing.
 - Flynn's face as the icon in the browser tab and on the home screen of a phone (#403)
 
 ### Changed
-- Pictures, music and fonts load faster, because Cloudflare sends them from a place near the player (#383)
 - A second visit on the same day no longer loads the scripts again (#383)
 - A shared result says what the game is, and dares your friend to beat you (#394)
 - A shared postcard brings the link to its story, except from an iPhone or iPad (#394, #400)
@@ -30,6 +29,7 @@ Small things that got in the way, and a few that were missing.
 - The horse of Kala Ghoda has no rider, like the statue that stands there today (#394)
 
 ### Internal
+- The Cloudflare Worker can send pictures, music and fonts from a place near the player, once it is deployed (#383)
 - A skill, `deploy-worker`, deploys the Cloudflare Worker with checks before and after (#383)
 - A failed site check says which status code came back, and whether Cloudflare refused it (#404)
 

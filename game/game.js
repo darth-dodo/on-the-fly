@@ -667,7 +667,7 @@
         "If your phone reloads the page during a chase, you can continue where you were. The thief hoped otherwise.",
         "Win a case, and the next one may bring back the suspect you just arrested. Awkward for everyone.",
         "Each collection of mysteries has a page you can share, and a shared result dares your friends to beat you.",
-        "Everything loads faster, and Flynn now watches from the browser tab. Very small. Very alert."
+        "A second visit on the same day loads faster, and Flynn now watches from the browser tab. Very small. Very alert."
       ]
     },
     {

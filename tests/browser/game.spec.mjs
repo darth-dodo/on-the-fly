@@ -1211,8 +1211,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
   await expect(page).toHaveURL(/case=/);
   expect(devices).toEqual(["", mine]);
 
-  // "Try again" on the list of mysteries orders too.
-  await page.unroute("**/api/job/*");
+  // "Try again" on the list of mysteries orders too. The newest route wins, so the open page never asks without an answer.
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "failed", reason: "unfair", players: "any", place: "world", loot: "any", subject: "any", mood: "dry" } }));
   await page.goto("/mysteries");
   await page.getByRole("button", { name: "Try again" }).first().click();
@@ -2616,6 +2615,7 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
     const footer = page.locator("footer");
     await expect(footer.getByRole("link", { name: "Hack-mas 2026" })).toHaveAttribute("href", "https://fly.io/hackmas/");
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/darth-dodo/on-the-fly");
+    await expect(footer).not.toContainText("nod"); // How it works says who writes the cases
   }
   await page.goto("/");
   await expect(play(page)).toBeInViewport();

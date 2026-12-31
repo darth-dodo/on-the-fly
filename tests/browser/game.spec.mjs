@@ -489,6 +489,41 @@ async function arrest(page, title, rightOne = true) {
   return suspects.find((one) => one.id === thief).name;
 }
 
+test("after a win, the next case has the arrested suspect in it again, and the ending says so without a hint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
+  // The next one on the shelf goes without the thief of this case. A later one has them, as a suspect who did not do it.
+  const { caught, left, back } = await page.evaluate(() => {
+    const { CASES, Game } = globalThis;
+    const [now, neighbour, familiar] = Game.shelve(CASES).flatMap((shelf) => shelf.cases);
+    const thief = now.suspects.find((one) => one.id === now.thief);
+    const others = now.suspects.filter((one) => one !== thief);
+    CASES.splice(0, CASES.length, now, neighbour, familiar);
+    neighbour.suspects = others;
+    familiar.suspects = [...others.slice(1), thief];
+    familiar.thief = others[1].id;
+    return { caught: thief.name.split(" ")[0], left: neighbour.title, back: familiar.title };
+  });
+  const line = page.getByText("is a suspect in the next case too.");
+  const heading = page.getByRole("heading", { level: 1 });
+  await arrest(page, TITLE, false);
+  await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
+  await expect(line).toHaveCount(0); // it could tell who did it, or point at the wrong one again
+  await page.getByRole("button", { name: "Play again" }).click();
+  await arrest(page, TITLE);
+  await expect(line).toHaveText(caught + " is a suspect in the next case too.");
+  await page.getByRole("button", { name: "Next case" }).click();
+  await expect(heading).toHaveText(back);
+  await arrest(page, back);
+  await expect(line).toBeVisible(); // the thief of this one is on the shelf's next case
+  await page.getByRole("button", { name: "Next case" }).click();
+  await expect(heading).toHaveText(left);
+  await arrest(page, left);
+  await expect(page.getByRole("button", { name: "All mysteries" })).toBeVisible();
+  await expect(line).toHaveCount(0); // nothing is left to play
+});
+
 test("the ending leads to the next case, and leaves out private and solved ones", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); // no flights to skip
   await page.goto("/london");

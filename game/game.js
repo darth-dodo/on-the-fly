@@ -357,8 +357,11 @@
     return [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].find((one) => !isSolved(one));
   }
 
+  /** The next case with this suspect in it, in the same order. Whether they did it there is never looked at, or the choice would tell. */
+  const familiarCase = (cases, now, isSolved, id) => nextCase(cases, now, (one) => isSolved(one) || !one.suspects.some((other) => other.id === id));
+
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase,
   };
 
   if (typeof document === "undefined") return;
@@ -2009,7 +2012,8 @@
       count("rank" + rank(C, state));
       if (!late) count("buyer");
     }
-    const next = nextCase(publicCases(), C, rankOf);
+    const familiar = solved && familiarCase(publicCases(), C, rankOf, person.id); // after a loss it could tell who did it
+    const next = familiar || nextCase(publicCases(), C, rankOf);
     const again = el("button", { class: !solved && "cta", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "cta", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
@@ -2028,6 +2032,7 @@
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
               : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
+            familiar && el("p", {}, person.name.split(" ")[0] + " is a suspect in the next case too."),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
               served && el("button", { onclick: share }, "Share")))),

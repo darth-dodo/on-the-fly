@@ -406,3 +406,27 @@ test("the next case follows the shelf, goes on with the next one, and skips what
   assert.equal(after(story("private")), first[0]);
   assert.equal(after(first[0], cases), undefined);
 });
+
+test("a familiar case is the next unsolved one along the shelves with that suspect", () => {
+  const [first, second] = G.SHELVES.map(([, , on]) => [...on].map((id) => story(id, { suspects: [{ id: "x" }] })));
+  first[2].suspects = second[1].suspects = [{ id: "y" }, { id: "x" }];
+  const cases = [...second, ...first];
+  const after = (one, id, solved = []) => G.familiarCase(cases, one, (other) => solved.includes(other), id);
+  assert.equal(after(first[0], "y"), first[2]);
+  assert.equal(after(first[0], "y", [first[2]]), second[1]);
+  assert.equal(after(second[1], "y"), first[2]); // from the start again, and never the case itself
+  assert.equal(after(story("private"), "y"), first[2]);
+  assert.equal(after(first[0], "z"), undefined);
+});
+
+test("a familiar case gives no thief away: another thief in any public story changes nothing", () => {
+  const read = (thief) => everyCase.map((one) => ({ ...one, thief: thief(one) }));
+  const suggested = (cases) => cases.flatMap((one) => one.suspects.map(({ id }) => {
+    const next = G.familiarCase(cases, one, () => false, id);
+    assert.ok(!next || next.suspects.some((other) => other.id === id));
+    return next?.title;
+  }));
+  const real = suggested(read((one) => one.thief));
+  assert.ok(real.some(Boolean));
+  for (const i of [0, 1, 2, 3, 4]) assert.deepEqual(suggested(read((one) => one.suspects[i].id)), real);
+});

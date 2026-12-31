@@ -1,14 +1,17 @@
 """Can AI write one clue at a time for legs that code has chosen? Step 3.2 of openspec/changes/code-builds-the-puzzle.
 
 uv run evals/clues.py               shows what a run costs. Calls nobody
-uv run evals/clues.py --limit 0.60   runs it, spends at most about that many dollars, and saves the result
+uv run evals/clues.py --limit 0.60  runs it, spends at most about that many dollars, and saves the result
 
 Code chooses five puzzles from `places.json`, always the same ones: 20 legs with their routes and facts. AI writes the
-two place clues of each, with three tries for a clue. A finished leg is then judged once more from the start, by the
-rules and the solver that judge a draft by nod, so that `brief.py` can be compared with it. The rule: 12 of 20 must be
-fair, and a person reads the clues for sameness. Fewer: we stop."""
+two place clues of each, with three tries for a clue, and sees the clues that earlier puzzles have for the same
+question. A finished leg is then judged once more from the start, by the rules and the solver that judge a draft by
+nod, so that `brief.py` can be compared with it. The rule: 12 of 20 must be fair, and a person reads the clues for
+sameness. Fewer: we stop."""
 
 import json
+import threading
+from collections import defaultdict
 
 import brief
 import common
@@ -34,6 +37,7 @@ def examples():
             flights = choosing.board(table, leg)
             found.append(
                 {
+                    "puzzle": seed + 1,
                     "id": f"{seed + 1}.{n} {here} to {leg.stop}",
                     "from": here,
                     "to": leg.stop,
@@ -52,11 +56,12 @@ def blank(example):
     return brief.grafted(example, json.dumps(leg))
 
 
-def run(example, _purse):
+def written(example, used):
+    """The row of one leg for the report."""
     journal.writing.case = example["id"]
     row: dict = {"id": example["id"], "asks": example["asks"], "clashes": None, "problems": []}
     try:
-        c, row["tries"] = one_clue.write_leg(blank(example), 0)
+        c, row["tries"] = one_clue.write_leg(blank(example), 0, used)
         if c is None:
             return row | {"result": UNFAIR, "problems": row["tries"][-1]["wrong"]}
         alone = one_leg(c, 1)
@@ -71,6 +76,26 @@ def run(example, _purse):
         except Exception:
             row["clashes"] = None  # the leg itself was judged, so its result stands
     return row
+
+
+def writer(examples):
+    """What `run_all` calls for each leg. It waits for the earlier puzzles, because the writer is shown their clues."""
+    done = {example["id"]: threading.Event() for example in examples}
+    past: defaultdict[str, list] = defaultdict(list)  # the clues about each question
+
+    def run(example, _purse):
+        for earlier in examples:
+            if earlier["puzzle"] < example["puzzle"]:
+                done[earlier["id"]].wait()
+        try:
+            row = written(example, [list(past[question]) for question in example["asks"]])
+            for question, clue in zip(example["asks"], row.get("clues", ()), strict=False):
+                past[question].append(clue)
+            return row
+        finally:
+            done[example["id"]].set()
+
+    return run
 
 
 def summary(report):
@@ -90,7 +115,7 @@ def main(argv=None):
     said = parser.parse_args(argv)
     chosen = examples()
     if common.may_run(parser, said.limit, chosen, EACH):
-        report = common.run_all(run, chosen, said.limit)
+        report = common.run_all(writer(chosen), chosen, said.limit)
         print(summary(report))
         common.save(report, "clues")
 

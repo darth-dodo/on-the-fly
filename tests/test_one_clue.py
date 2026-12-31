@@ -15,6 +15,7 @@ LEG = {
     "to": "Porto",
     "country": "Portugal",
     "asks": ["north", "party"],
+    "puzzle": 1,
     "flights": [
         {
             "name": "Porto",
@@ -174,11 +175,34 @@ def test_two_slips_of_the_solver_are_no_verdict_about_the_clues(said):
         write()
 
 
+def test_each_clue_is_told_the_earlier_ones_about_its_own_question(said):
+    """Without them, all 4 clues about a flag came from somebody who paints faces (31 December 2026)."""
+    said["second"] = ["Sorry.", SECOND]
+    used = [{"role": "A diver", "says": "Same as Naples."}], [{"role": "A nun", "says": "In June."}]
+    one_clue.write_leg(clues.blank(LEG), 0, used)
+    heard = [
+        (which, "Same as Naples." in prompt, "In June." in prompt)
+        for which, prompt in said["asked"]
+    ]
+    assert heard == [
+        ("first", True, False),
+        ("second", False, True),
+        ("second", False, True),  # the second try hears them too
+        ("solver", False, False),
+    ]
+
+
+def test_a_clue_may_not_compare_with_the_place_where_the_witness_stands(said):
+    """ "The same money as here" failed 4 of 5 times (31 December 2026): nobody tells the solver what is used here."""
+    write()
+    assert "Never compare with the place where the witness stands" in said["asked"][0][1]
+
+
 # The cheap test of it, evals/clues.py
 
 
 def run():
-    return clues.common.run_all(clues.run, [LEG], 1.0)
+    return clues.common.run_all(clues.writer([LEG]), [LEG], 1.0)
 
 
 REAL = json.dumps({"Porto": [True, True], "Thessaloniki": [True, True], "Gothenburg": [False] * 2})
@@ -220,3 +244,18 @@ def test_the_test_has_20_different_legs_that_no_rule_objects_to_and_calls_nobody
     clues.main([])
     assert "Nothing was run" in capsys.readouterr().out
     assert said["asked"] == []
+
+
+def test_a_later_puzzle_hears_the_clues_of_the_earlier_ones_but_not_of_its_own(said):
+    """All legs of a puzzle are written at the same time, and they ask different questions anyway."""
+    legs = [LEG | {"id": name, "puzzle": n} for name, n in (("a", 1), ("b", 1), ("c", 2))]
+    clues.common.run_all(clues.writer(legs), legs, 1.0)
+    prompts = [prompt for which, prompt in said["asked"] if which == "first"]
+    assert [FIRST["says"] in prompt for prompt in prompts] == [False, False, True]
+
+
+def test_a_leg_that_crashes_does_not_hold_up_the_next_puzzle(said):
+    said["first"] = [OSError("no network"), FIRST]
+    legs = [LEG | {"id": str(n), "puzzle": n} for n in (1, 2)]
+    report = clues.common.run_all(clues.writer(legs), legs, 1.0)
+    assert [row["result"] for row in report["examples"]] == ["no result", "fair"]

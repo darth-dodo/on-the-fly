@@ -16,8 +16,8 @@ TRIES = 3  # for each clue
 GRID = ((True, True, False), (True, False, True))
 
 
-def prompt(c, i, n, before):
-    """Asks for clue `n` of leg `i`. `before` is the last try and what was wrong with it."""
+def prompt(c, i, n, before, used=()):
+    """Asks for clue `n` of leg `i`. `before` is the last try and what was wrong with it, `used` are clues of other stories."""
     city, _ = legs(c)[i]
     here = [route["facts"][n] for route in routes(c, i)]
     also, never = (1, 2) if n == 0 else (2, 1)
@@ -32,7 +32,7 @@ def prompt(c, i, n, before):
         ],
         "role of the other witness": place(city)[1 - n]["role"],
         "taken words": repairing.taken(city),
-    }
+    } | ({"already used": list(used)} if used else {})
     return (
         "You write one line for a witness in a detective game. The witness met a thief, who has left for the next stop. The player "
         "has never been to any of the places, sees a few facts about each of three, and works out from the line where the thief "
@@ -40,7 +40,15 @@ def prompt(c, i, n, before):
         "1. Say what the thief said, bought or did, so that a curious adult gets to the fact in one step of everyday reasoning.\n"
         "2. It must be just as true of the place that it must also fit, and clearly untrue of the place that it must not fit.\n"
         "3. Never use a word from `taken words` or another form of it, nor in the role.\n"
-        "4. The role is who the witness is, in 5 words at most, and suits the line.\n\n"
+        "4. The role is who the witness is, in 5 words at most, and suits the line.\n"
+        "5. Never compare with the place where the witness stands, as in `the same money as here`: nobody is told what is true there.\n"
+        + (
+            "6. `already used` lists clues about the same question from other stories, and a player may have read them. Find "
+            "another idea: a witness with another kind of job, another object and another joke.\n"
+            if used
+            else ""
+        )
+        + "\n"
         "More rules for a clue:\n"
         + repairing.clue_rules()
         + "- At most 29 words. Never say who lies or tells the truth. Never mention: "
@@ -63,9 +71,9 @@ def routes(c, i):
     return sorted(city["flights"], key=lambda f: f["to"] != following["id"])
 
 
-def written(c, i, n, before):
+def written(c, i, n, before, used):
     """One new clue, and what breaks a rule in it."""
-    text, _ = ai.chat(settings.REPAIRER, "medium", prompt(c, i, n, before), task="clue")
+    text, _ = ai.chat(settings.REPAIRER, "medium", prompt(c, i, n, before, used), task="clue")
     try:
         said = json.loads(talk.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
         words = {"role": said["role"], "says": said["says"]}
@@ -109,8 +117,9 @@ def judged(c, i):
     raise RuntimeError("The solver gave no usable answer, twice.")
 
 
-def write_leg(c, i):
+def write_leg(c, i, used=((), ())):
     """Writes both clues of leg `i`. Its routes and facts are final, and its two witnesses still say nothing.
+    `used` are the clues that other stories have about the first question and about the second.
 
     Returns the case, or None if a clue failed TRIES times, and then code has to choose another leg. Also returns every try."""
     c = copy.deepcopy(c)
@@ -126,7 +135,7 @@ def write_leg(c, i):
                 if len(of(n)) == TRIES:
                     return None, tries
                 last = of(n)[-1] if of(n) else None
-                words, wrong = written(c, i, n, last and (last["words"], last["wrong"]))
+                words, wrong = written(c, i, n, last and (last["words"], last["wrong"]), used[n])
                 tries.append({"clue": n + 1, "words": words, "wrong": wrong})
                 if not wrong:
                     break

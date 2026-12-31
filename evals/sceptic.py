@@ -77,14 +77,15 @@ def second_look(example, name, facts):
 def run(example, purse):
     """Never raises, so one bad call does not lose the others."""
     journal.writing.case = example["id"]
-    row = {"id": example["id"], "named": None, "kept": None, "looks": {}}
+    looks: dict[str, dict] = {}
+    row = {"id": example["id"], "named": None, "kept": None, "looks": looks}
     try:
         named = first_look(example)
         row["named"] = sorted(named)
         kept = []
         for name, facts in named.items():
             stands, said = second_look(example, name, facts)
-            row["looks"][name] = {"facts": facts, "second": said}
+            looks[name] = {"facts": facts, "second": said}
             if stands:
                 kept.append(name)
         row["kept"] = kept

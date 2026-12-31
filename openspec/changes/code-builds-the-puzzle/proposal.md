@@ -57,6 +57,8 @@ Somebody who argues why each wrong route could fit in real life would catch the 
 
 We have it already: `clashes` in `evals/common.py` asks exactly this, and only the evals use it. On 29 December it found only 1 of 6 such routes. A sceptic that must name a real fact for each clue found 4, with 5 false alarms in 7 stories ([the test](../../../docs/experiments.md)). People found at least five such routes on 29 December, among them Lyon, Kodaikanal and Panama City. So next, a second look checks only what the sceptic names, on new stories. It goes into the game only if it finds most of them and rarely cries wolf.
 
+**Result, 31 December 2026:** it does not. The second look cleared more real finds than false alarms, so the sceptic stays out of the game ([the test](../../../docs/experiments.md)).
+
 ## Order of work
 
 Each step is worth having if we stop after it.

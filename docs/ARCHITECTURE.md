@@ -673,14 +673,15 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 |---|---|---|
 | `uv run evals/repairs.py --limit 0.60` | Of 16 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 32 cents, estimated and not measured yet |
 | `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
+| `uv run evals/sceptic.py --limit 0.20` | How many wrong routes that fit both clues in real life a sceptic finds, and how often it names one that is fine. The game does not use it | About 14 cents |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
-- **What runs** is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
+- **What runs** in the first two is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
 - **What they leave out.** In the first, each example gets one repair. The second is one call to `WRITER_MODEL` (`anthropic/claude-haiku-5.5`, the model nod uses) without nod, the web or repairs, and without the advice on common mistakes unless you add `--advice`. A run with it and one without show whether the advice helps. So it compares two briefs and does not say how many orders will pass. It is only a hint: on 29 December 2026 it did not find the brief of #211 worse than the one before, although fewer real orders passed with it. The numbers are in [the log](experiments.md).
 - **Fair means fair on the screen.** If somebody who knows the places would say that a wrong route fits both clues, that is counted apart as a clash with real life. It is the opinion of a model, and no failure.
 - **Money.** Without `--limit` nothing is called, and the price is shown. At the limit no new call starts, but up to four that are under way still finish. It needs `OPENROUTER_API_KEY`.
 - **The result** goes to `evals/results/`, with the date, the commit, the models and the new clues. Commit it. It holds nothing private, but the one of the repairs gives away stops of public cases.
-- **The examples** in `evals/repairs.json` were broken by hand. A test proves that each one is broken as it says. `evals/brief.json` names 20 pairs of cities.
+- **The examples** in `evals/repairs.json` were broken by hand. A test proves that each one is broken as it says. `evals/brief.json` names 20 pairs of cities. `evals/sceptic.json` says which wrong routes fit in real life. Claude judged them, not a person.
 
 ## Where to look
 

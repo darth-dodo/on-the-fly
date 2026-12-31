@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>An AI agent writes the mystery. You catch the thief.</b><br>
-  A detective chase through real places. Free, in your browser, no account.
+  A detective chase through real places. Free to play.
 </p>
 
 <p align="center">

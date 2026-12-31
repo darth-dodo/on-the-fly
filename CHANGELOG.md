@@ -31,6 +31,7 @@ Small things that got in the way, and a few that were missing.
 
 ### Internal
 - A skill, `deploy-worker`, deploys the Cloudflare Worker with checks before and after (#383)
+- A failed site check says which status code came back, and whether Cloudflare refused it (#404)
 
 ## [0.16.0] उस टैक्सी का पीछा करो! (Follow That Taxi!) - 2026-12-31
 

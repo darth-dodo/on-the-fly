@@ -347,6 +347,7 @@ test("the privacy page names everything the browser keeps", () => {
     chase: "your last unfinished chase",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
+    badge: "whether our server still knows that code",
   };
   const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
   expect([...new Set(kept)].sort()).toEqual(Object.keys(words).sort());
@@ -1333,7 +1334,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
   const devices = [];
   page.on("request", (request) => {
     const from = request.headers()["x-order-device"];
-    if (request.url().endsWith("/api/new")) devices.push(from); else expect(from).toBeUndefined();
+    if (request.url().endsWith("/api/new")) devices.push(from); else if (!request.url().endsWith("/api/badge")) expect(from).toBeUndefined();
   });
   await page.addInitScript(() => globalThis.localStorage.setItem("pass", "from before"));
   await page.goto("/story");
@@ -1346,6 +1347,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
   await page.goto("/story#device=the-code_1");
   await expect(page).toHaveURL(/\/story$/);
   await expect(page.getByText("This browser has the Chief's badge now. Its orders do not count towards the five a day.")).toBeVisible();
+  await expect(badge(page)).toBeVisible();
   const mine = await device(page);
   expect(mine).toMatch(/^[0-9a-f]{64}$/);
   expect(sent).toEqual([{ code: "the-code_1", secret: mine }]);
@@ -1395,6 +1397,82 @@ test("an old link that is refused late does not take the secret of the good one 
   await page.waitForTimeout(100); // for what the page does with the second answer
   await expect(page.getByText("This browser has the Chief's badge now.")).toBeVisible();
   expect(await device(page)).toBe(await page.evaluate(() => globalThis.added));
+});
+
+const badge = (page) => page.getByText("You have the Chief's badge. Your orders do not count towards the five a day, and your plays are not counted.");
+const serverSays = (page, answer) => page.route("**/api/badge", (route) => route.fulfill({ json: { badge: answer } }));
+
+test("a browser with the badge sees it on every visit, also when it opens an old link again", async ({ page }) => {
+  await openForOrders(page, {});
+  await openLinks(page, 403, { error: "This link was used already, or is too old." });
+  await serverSays(page, true);
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await expect(badge(page)).toBeHidden(); // no secret, so nobody asked
+  await page.evaluate(() => { globalThis.localStorage.setItem("device", "of a device"); });
+  const asked = page.waitForRequest("**/api/badge");
+  await page.reload();
+  expect((await asked).headers()["x-order-device"]).toBe("of a device");
+  await expect(badge(page)).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => { globalThis.location.hash = "device=the-code"; });
+  await expect(page.getByText("This browser already has the Chief's badge. This link was used already, or is too old.")).toBeVisible();
+  await expect(badge(page)).toBeVisible();
+});
+
+test("plays are left out only while the server knows the badge", async ({ page, counted }) => {
+  const visit = async (answer) => {
+    await page.unroute("**/api/badge");
+    await serverSays(page, answer);
+    const asked = page.waitForResponse("**/api/badge");
+    await page.goto("/story");
+    await asked;
+    if (answer) await expect(badge(page)).toBeVisible(); else await expect.poll(() => page.evaluate(() => globalThis.localStorage.getItem("badge"))).toBeNull();
+  };
+  const play = async () => {
+    await page.goto("/london");
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await expect(page.locator(".witness").first()).toBeVisible();
+  };
+  await openForOrders(page, {});
+  await page.goto("/story");
+  await page.evaluate(() => { globalThis.localStorage.setItem("device", "never accepted"); }); // the connection dropped
+  await play();
+  await expectWords(counted, ["opened", "started"]);
+  await visit(true);
+  await page.goto("/london");
+  await page.evaluate(() => { globalThis.localStorage.removeItem("chase"); });
+  await play();
+  await visit(false); // it was removed
+  await expectWords(counted, ["opened", "started"]); // nothing new from the badge
+  await expect(badge(page)).toBeHidden();
+  await page.evaluate(() => { globalThis.localStorage.removeItem("chase"); });
+  await play();
+  await expectWords(counted, ["opened", "opened", "started", "started"]);
+});
+
+test("a new link for a browser that was removed does not wait for the question about its badge", async ({ page }) => {
+  await openForOrders(page, {});
+  await openLinks(page, 200, { added: true });
+  let asked = 0;
+  await page.route("**/api/badge", () => { asked++; }); // never answers
+  await page.addInitScript(() => { globalThis.localStorage.setItem("device", "removed"); });
+  await page.goto("/story#device=the-code");
+  await expect(badge(page)).toBeVisible();
+  expect(await page.evaluate(() => globalThis.localStorage.getItem("badge"))).toBe("on");
+  expect(asked).toBe(0);
+});
+
+test("the badge stays as it is while the server cannot be asked", async ({ page }) => {
+  await openForOrders(page, {});
+  await page.addInitScript(() => { // a request that fails would be an error in the console
+    globalThis.localStorage.setItem("device", "of a device");
+    globalThis.localStorage.setItem("badge", "on");
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/badge" ? Promise.reject(new TypeError("Failed to fetch")) : real(path, options);
+  });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await expect(badge(page)).toBeVisible();
 });
 
 test("a link opened without a connection can be opened again", async ({ page }) => {

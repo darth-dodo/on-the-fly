@@ -2085,7 +2085,9 @@
   }
 
   const api = async (path) => {
-    const response = await fetch("api/" + path, { signal: AbortSignal.timeout(10_000) }); // one that hangs must not stop the rest
+    const early = path === "cases" && globalThis.early; // index.html has asked already
+    if (early) globalThis.early = null; // an answer is read only once
+    const response = await (early || fetch("api/" + path, { signal: AbortSignal.timeout(10_000) })); // one that hangs must not stop the rest
     if (!response.ok && response.status !== 404) throw new Error(path);
     return response.json();
   };

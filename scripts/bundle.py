@@ -15,7 +15,6 @@ for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('scor
 h=h.replace('<script>CASES.push(globalThis.CASE);</script>','<script>CASES.push(globalThis.CASE, ...'+js(json.dumps(made))+');</script>')
 assert h.count('id="people">[]<')==1; h=h.replace('id="people">[]<','id="people">'+json.dumps(CAST)+'<')
 for page,link in (('./','#home'),('mysteries','#mysteries'),('how','#how'),('privacy','#privacy'),('whats-new','#whats-new')): assert h.count(f'href="{page}"')==1,page; h=h.replace(f'href="{page}"',f'href="{link}"') # no server
-h,n=re.subn(r'<link rel="preload"[^>]*>\n','',h); assert n==1 # no server
 h=re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n','',h) # a file on disk has no link preview
 h=re.sub(r'url\("/(assets/font-[a-z-]+\.woff2)"\)',lambda m:'url("data:font/woff2;base64,'+base64.b64encode((P/m[1]).read_bytes()).decode()+'")',h)
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'

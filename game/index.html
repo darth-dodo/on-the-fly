@@ -15,7 +15,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A detective walks down a street in Lisbon at sunset, next to the words: An AI agent writes the mystery. You catch the thief.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="api/cases" as="fetch" crossorigin="anonymous">
+<script>
+// Asked for before the big script is here. Not with a preload link, because Safari then asks twice. game.js takes it from here.
+if (location.protocol.startsWith("http")) { globalThis.early = fetch("api/cases", { signal: AbortSignal.timeout(10000) }); globalThis.early.catch(() => {}); }
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314203a'/%3E%3Ccircle cx='16' cy='17' r='12' fill='%23e0a432'/%3E%3Cpath d='M4 19h24v3H4zM9 19l2-9h10l2 9z' fill='%2314203a'/%3E%3Cpath d='M9.7 16h12.6l.5 2.2H9.2z' fill='%23a13a2b'/%3E%3C/svg%3E">
 <script>
 var mode; try { mode = localStorage.getItem("mode"); } catch { /* storage blocked: follow the device */ }

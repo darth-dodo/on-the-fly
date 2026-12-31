@@ -1,0 +1,141 @@
+"""Code chooses the stops, the wrong routes and the facts behind the clues. All places here are invented, but for the last tests."""
+
+import json
+from pathlib import Path
+
+import pytest
+from onthefly.fairness import choosing
+from onthefly.fairness.choosing import Clue
+
+EUROPE = json.loads((Path(__file__).parents[1] / "evals/places.json").read_text(encoding="utf-8"))
+QUESTIONS = {
+    "water": {"asks": "What water does it lie on?"},
+    "height": {"asks": "How high?", "same": 150, "apart": 300},
+    "trams": {"asks": "Do trams run?", "one": True, "silent": ["no trams"]},
+}
+
+
+def place(name, **answers):
+    """An answer is what is true, or a pair of what is true and what is known to be untrue."""
+    said = {
+        question: {"is": answer[0], "not": answer[1]}
+        if isinstance(answer, tuple)
+        else {"is": answer}
+        for question, answer in answers.items()
+    }
+    return {"name": name, "country": f"Land of {name}", "answers": said}
+
+
+def table(*places):
+    return {"questions": QUESTIONS, "places": list(places)}
+
+
+def leg(**changed):
+    """Riverton: a river, high up, trams. Lowford shares the river, Highmoor the height, and neither has trams."""
+    answers = {
+        "Riverton": {"water": ["river"], "height": [2400], "trams": ["trams"]},
+        "Lowford": {"water": ["river"], "height": [10], "trams": ["no trams"]},
+        "Highmoor": {"water": ([], ["river"]), "height": [2300], "trams": ["no trams"]},
+    }
+    for name, answer in changed.items():
+        answers[name] |= answer
+    return table(*(place(name, **said) for name, said in answers.items()))
+
+
+def to_riverton(places):
+    return [found for found in choosing.fair_legs(places) if found[0]["name"] == "Riverton"]
+
+
+@pytest.mark.parametrize(
+    ("question", "value", "answer", "expected"),
+    [
+        ("water", "river", ["river", "lake"], True),
+        ("water", "river", (["lake"], ["river"]), False),
+        ("water", "river", ["lake"], None),  # nobody has said that there is no river
+        ("trams", "trams", ["no trams"], False),  # only one answer can be true
+        ("height", 2400, [2250], True),
+        ("height", 2400, [2100], False),
+        ("height", 2400, [2249], None),
+        ("height", 2400, [2101], None),
+    ],
+)
+def test_a_clue_fits_a_place_or_not_or_nobody_knows(question, value, answer, expected):
+    somewhere = place("Somewhere", **{question: answer})
+    assert choosing.fits(table(somewhere), somewhere, Clue(question, value)) is expected
+
+
+def test_nothing_is_known_about_a_place_without_an_answer():
+    nowhere = place("Nowhere")
+    assert choosing.fits(table(nowhere), nowhere, Clue("water", "river")) is None
+
+
+def test_each_wrong_route_fits_one_clue_and_the_third_question_has_none():
+    [(_, one, other, first, second, third)] = to_riverton(leg())
+    assert (one["name"], other["name"]) == ("Lowford", "Highmoor")
+    assert (first, second) == ([Clue("water", "river")], [Clue("height", 2400)])
+    assert third == ["trams"]
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"Highmoor": {"water": ["river"]}},  # it would fit both clues
+        {"Highmoor": {"water": ["lake"]}},  # does it have a river too? A player may know
+        {"Highmoor": {"height": [900]}},  # it would fit neither
+        {"Lowford": {"height": [2350]}},  # it would fit both
+        {"Lowford": {"trams": ["trams"]}},  # the third question would show the odd one out
+        {"Riverton": {"trams": ["no trams"]}},  # all three have the same answer
+    ],
+)
+def test_a_leg_that_is_not_fair_is_never_offered(changed):
+    assert to_riverton(leg(**changed)) == []
+
+
+def test_no_clue_is_about_something_that_is_missing():
+    """'There are no trams' is a poor thing to hint at, and a player cannot see it."""
+    there = place("There", trams=["no trams"])
+    assert choosing.known(table(there), there, "trams", silent=False) == []
+    assert choosing.known(table(there), there, "trams") == [Clue("trams", "no trams")]
+
+
+def test_a_table_that_is_too_small_gives_no_puzzle_and_says_what_is_missing():
+    small = leg(Highmoor={"water": ["lake"]})
+    assert choosing.choose(small, seed=1) is None
+    assert ("Highmoor", "water") in choosing.missing(small)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_a_puzzle_from_the_real_table_is_fair(seed):
+    """Checked here once more in other words, so that a mistake in the code cannot hide."""
+    puzzle = choosing.choose(EUROPE, seed)
+    places = {p["name"]: p for p in EUROPE["places"]}
+    used = [puzzle.start, *(name for leg in puzzle.legs for name in (leg.stop, *leg.routes))]
+    assert len(set(used)) == len(used) == 13
+    asked = [clue.question for leg in puzzle.legs for clue in leg.clues]
+    assert len(set(asked)) == 8
+    assert len({leg.third for leg in puzzle.legs}) == 4
+    stops = [puzzle.start, *(leg.stop for leg in puzzle.legs)]
+    assert len({places[name]["country"] for name in stops}) >= 3
+    for leg in puzzle.legs:
+        assert leg.third not in {clue.question for clue in leg.clues}
+        grid = [
+            [choosing.fits(EUROPE, places[name], clue) for clue in leg.clues]
+            for name in (leg.stop, *leg.routes)
+        ]
+        assert grid == [[True, True], [True, False], [False, True]]
+        for name in (leg.stop, *leg.routes):  # the board can show all three answers
+            assert {leg.third, *(clue.question for clue in leg.clues)} <= places[name][
+                "answers"
+            ].keys()
+
+
+def test_the_same_seed_gives_the_same_puzzle():
+    assert choosing.choose(EUROPE, 3) == choosing.choose(EUROPE, 3)
+
+
+def test_every_answer_in_the_table_has_a_short_fact_and_a_source():
+    for one in EUROPE["places"]:
+        for question, answer in one["answers"].items():
+            assert question in EUROPE["questions"]
+            assert answer["url"].startswith("https://en.wikipedia.org/wiki/")
+            assert 0 < len(answer["fact"].split()) <= 10

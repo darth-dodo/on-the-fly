@@ -13,4 +13,6 @@ The server believes an address only from our Cloudflare Worker, which proves its
 
 **Consequences:** a school or an office behind one address shares one limit. When the whole Sprite stops, the counts are gone. The numbers and how to switch it on are in [ARCHITECTURE.md](../ARCHITECTURE.md#limits-for-each-visitor), and the privacy page says that we count.
 
+**Added on 31 December 2026:** a browser with a pass from the owner has no limit of five orders ([#350](https://github.com/darth-dodo/on-the-fly/issues/350)). The pass is one random value in a file on the server, which a link saves in the browser. Exempting the owner's home address lost, because it changes and does not cover a phone. A cookie lost, because the game promises to have none. The price is that anyone who gets the link has the pass too, so the 30 orders for the whole site also hold for it, and a new file ends every old pass at once.
+
 In the code since 28 December 2026. Without the secret on the server nothing is limited. Written afterwards, on 31 December 2026, from [#172](https://github.com/darth-dodo/on-the-fly/issues/172), [#224](https://github.com/darth-dodo/on-the-fly/pull/224), [#282](https://github.com/darth-dodo/on-the-fly/pull/282).

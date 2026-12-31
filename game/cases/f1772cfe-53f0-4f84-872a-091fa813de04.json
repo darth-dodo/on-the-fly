@@ -1,0 +1,470 @@
+{
+  "title": "The Mopane Honeycomb Hunt",
+  "quip": "I hung a tiny honeycomb over my desk. Two bees have asked about the rent.",
+  "stolen": "The Mopane Honeycomb Pendant",
+  "briefing": "A honeycomb pendant from the Mopane Hill collection has gone missing. The trail starts in Cape Town and runs across the continent, so take your time.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "fenella",
+  "cities": [
+    {
+      "id": "capetown",
+      "name": "Cape Town",
+      "country": "South Africa",
+      "arrival": "Cape Town, where Table Mountain keeps watch over the harbour and the coffee is strong.",
+      "scene": "Table Mountain rising behind the Cape Town harbour and city bowl.",
+      "witnesses": [
+        {
+          "role": "Hotel porter",
+          "hours": 2,
+          "says": "They asked if a big flowing waterway ran close by, and packed a fishing rod just in case.",
+          "kind": "place"
+        },
+        {
+          "role": "Bakery clerk",
+          "hours": 3,
+          "says": "They asked for a seat where the spray would soak them, and a guide to point the way.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "quelimane",
+              "saintlouissenegal"
+            ]
+          }
+        },
+        {
+          "role": "Tour driver",
+          "hours": 2,
+          "says": "Their black hair was tucked under a borrowed hat, and they asked me to hold their bag.",
+          "kind": "person",
+          "trait": "hair",
+          "lie": "black"
+        }
+      ],
+      "flights": [
+        {
+          "to": "livingstone",
+          "name": "Livingstone",
+          "country": "Zambia",
+          "hours": 9,
+          "facts": [
+            "Lies 10 km north of the Zambezi River.",
+            "Tourist attraction because it is near Victoria Falls.",
+            "A historic British colonial city in Zambia."
+          ]
+        },
+        {
+          "to": "quelimane",
+          "name": "Quelimane",
+          "country": "Mozambique",
+          "hours": 16,
+          "facts": [
+            "Stands 25 km from a river mouth.",
+            "Where Livingstone's 1856 crossing ended.",
+            "Seaport and capital of Zambezia Province."
+          ],
+          "wrongLine": "The current clue fits its river mouth, but no fact gives spray or falls, so the spray clue rules it out."
+        },
+        {
+          "to": "saintlouissenegal",
+          "name": "Saint-Louis",
+          "country": "Senegal",
+          "hours": 22,
+          "facts": [
+            "Near the mouth of the Senegal River.",
+            "Former capital of French Senegal until 1902.",
+            "A city in northwest Senegal."
+          ],
+          "wrongLine": "The current clue fits its river mouth, but no fact gives spray or falls, so the spray clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lies 10 km north of the Zambezi River.",
+          "url": "https://en.wikipedia.org/wiki/Livingstone,_Zambia"
+        },
+        {
+          "fact": "Tourist attraction because it is near Victoria Falls.",
+          "url": "https://en.wikipedia.org/wiki/Livingstone,_Zambia"
+        },
+        {
+          "fact": "Stands 25 km from a river mouth.",
+          "url": "https://en.wikipedia.org/wiki/Quelimane"
+        },
+        {
+          "fact": "Near the mouth of the Senegal River.",
+          "url": "https://en.wikipedia.org/wiki/Saint-Louis,_Senegal"
+        }
+      ]
+    },
+    {
+      "id": "livingstone",
+      "name": "Livingstone",
+      "country": "Zambia",
+      "arrival": "Livingstone, a quiet colonial town where the morning light falls on wide, dusty streets.",
+      "scene": "A stately colonial museum building with a green lawn on a dusty town street.",
+      "witnesses": [
+        {
+          "role": "Taxi driver",
+          "hours": 2,
+          "says": "They asked about boat outings on fresh water, and packed enough insect spray to worry my upholstery.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lalibela"
+            ]
+          }
+        },
+        {
+          "role": "Travel agent",
+          "hours": 3,
+          "says": "They wanted somewhere full of sightseers, so one more stranger with a camera would go unnoticed.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kisumu"
+            ]
+          }
+        },
+        {
+          "role": "Market cook",
+          "hours": 2,
+          "says": "They ordered pickles with everything and asked for a jar to take along.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "maun",
+          "name": "Maun",
+          "country": "Botswana",
+          "hours": 7,
+          "facts": [
+            "Base for trips into the Okavango Delta.",
+            "Tourism capital of Botswana.",
+            "Second-largest village in Botswana."
+          ]
+        },
+        {
+          "to": "kisumu",
+          "name": "Kisumu",
+          "country": "Kenya",
+          "hours": 16,
+          "facts": [
+            "Lies in the Lake Victoria area.",
+            "Second-largest city in the Lake Victoria Basin.",
+            "Third-largest city in Kenya."
+          ],
+          "wrongLine": "The boat clue fits its lake, but its facts show no visitor trade, so the travel clue rules it out."
+        },
+        {
+          "to": "lalibela",
+          "name": "Lalibela",
+          "country": "Ethiopia",
+          "hours": 22,
+          "facts": [
+            "Town in Ethiopia's Amhara Region.",
+            "Tourist site for its rock-cut churches.",
+            "Holy town for some Christians."
+          ],
+          "wrongLine": "The travel clue fits its tourist site, but no fact puts it on water, so the boat clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Base for trips into the Okavango Delta.",
+          "url": "https://en.wikipedia.org/wiki/Maun,_Botswana"
+        },
+        {
+          "fact": "Lies in the Lake Victoria area.",
+          "url": "https://en.wikipedia.org/wiki/Kisumu"
+        },
+        {
+          "fact": "Tourist site for its rock-cut churches.",
+          "url": "https://en.wikipedia.org/wiki/Lalibela"
+        }
+      ]
+    },
+    {
+      "id": "maun",
+      "name": "Maun",
+      "country": "Botswana",
+      "arrival": "Maun, a sleepy frontier town where safari vehicles gather at dawn.",
+      "scene": "A dusty town street with safari vehicles parked under acacia trees.",
+      "witnesses": [
+        {
+          "role": "Air charter clerk",
+          "hours": 3,
+          "says": "They bought swimming trunks and wanted salt water within easy reach. A hotel pool, they sniffed, would not do.",
+          "kind": "place"
+        },
+        {
+          "role": "Lodge receptionist",
+          "hours": 2,
+          "says": "They asked to see where soldiers kept watch behind thick walls, more than four hundred years ago.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "zanzibar",
+              "walvisbay"
+            ]
+          }
+        },
+        {
+          "role": "Camp cook",
+          "hours": 2,
+          "says": "Pickles again, they said, and I caught a whiff of the jar.",
+          "kind": "person",
+          "trait": "food"
+        }
+      ],
+      "flights": [
+        {
+          "to": "mombasa",
+          "name": "Mombasa",
+          "country": "Kenya",
+          "hours": 7,
+          "facts": [
+            "Lies on the Indian Ocean coast.",
+            "Home to Fort Jesus, built 1593 to 1596.",
+            "Kenya's second-largest city."
+          ]
+        },
+        {
+          "to": "zanzibar",
+          "name": "Zanzibar",
+          "country": "Tanzania",
+          "hours": 18,
+          "facts": [
+            "Sits in the Indian Ocean off East Africa.",
+            "Stone Town is a UNESCO World Heritage Site.",
+            "A semi-autonomous region of Tanzania."
+          ],
+          "wrongLine": "The salt water clue fits its ocean, but its UNESCO fact gives no old walls guarding a harbour, so the walls clue rules it out."
+        },
+        {
+          "to": "walvisbay",
+          "name": "Walvis Bay",
+          "country": "Namibia",
+          "hours": 22,
+          "facts": [
+            "Sits on a bay sheltered by a sand spit.",
+            "Largest coastal city in Namibia.",
+            "Second-largest city in Namibia."
+          ],
+          "wrongLine": "The salt water clue fits its bay, but no fact gives old walls, so the walls clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lies on the Indian Ocean coast.",
+          "url": "https://en.wikipedia.org/wiki/Mombasa"
+        },
+        {
+          "fact": "Home to Fort Jesus, built 1593 to 1596.",
+          "url": "https://en.wikipedia.org/wiki/Fort_Jesus"
+        },
+        {
+          "fact": "Sits in the Indian Ocean off East Africa.",
+          "url": "https://en.wikipedia.org/wiki/Zanzibar"
+        },
+        {
+          "fact": "Sits on a bay sheltered by a sand spit.",
+          "url": "https://en.wikipedia.org/wiki/Walvis_Bay"
+        }
+      ]
+    },
+    {
+      "id": "mombasa",
+      "name": "Mombasa",
+      "country": "Kenya",
+      "arrival": "Mombasa, a coastal city of blue and white buildings with a warm sea breeze.",
+      "scene": "A coastal street of blue and white buildings beside the harbour.",
+      "witnesses": [
+        {
+          "role": "Harbour guard",
+          "hours": 3,
+          "says": "They wanted somewhere with sea water all around the land, so anyone following on foot would get very wet.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nairobi"
+            ]
+          }
+        },
+        {
+          "role": "Hotel manager",
+          "hours": 2,
+          "says": "They wanted the city where ministers squabble over the nation's money, and then they asked me for a receipt.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "toamasina"
+            ]
+          }
+        },
+        {
+          "role": "Hotel pianist",
+          "hours": 2,
+          "says": "They hummed opera all through breakfast, very off key, and tipped me a coin.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "portlouis",
+          "name": "Port Louis",
+          "country": "Mauritius",
+          "hours": 8,
+          "facts": [
+            "On the main island of Mauritius.",
+            "Financial and political centre of Mauritius.",
+            "Population 147,066 in the 2018 census."
+          ]
+        },
+        {
+          "to": "toamasina",
+          "name": "Toamasina",
+          "country": "Madagascar",
+          "hours": 20,
+          "facts": [
+            "On the east coast of the island of Madagascar.",
+            "Chief seaport of Madagascar, not its capital.",
+            "Population 325,857 in 2018."
+          ],
+          "wrongLine": "Madagascar has sea water all around it, so that fits. But Toamasina is a port, and the ministers sit in the capital, Antananarivo."
+        },
+        {
+          "to": "nairobi",
+          "name": "Nairobi",
+          "country": "Kenya",
+          "hours": 14,
+          "facts": [
+            "Located in south-central Kenya.",
+            "Capital and largest city of Kenya.",
+            "Population 5.6 million as of 2026."
+          ],
+          "wrongLine": "The money-and-government clue fits its capital role, but no fact puts it on an island, so the land clue rules it out."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "On the main island of Mauritius.",
+          "url": "https://en.wikipedia.org/wiki/Mauritius"
+        },
+        {
+          "fact": "Financial and political centre of Mauritius.",
+          "url": "https://en.wikipedia.org/wiki/Port_Louis"
+        },
+        {
+          "fact": "Toamasina is the chief seaport of Madagascar, 215 km from the capital, Antananarivo.",
+          "url": "https://en.wikipedia.org/wiki/Toamasina"
+        },
+        {
+          "fact": "Capital and largest city of Kenya.",
+          "url": "https://en.wikipedia.org/wiki/Nairobi"
+        }
+      ]
+    },
+    {
+      "id": "portlouis",
+      "name": "Port Louis",
+      "country": "Mauritius",
+      "arrival": "Port Louis, a warm harbour city where the trail finally runs out of road.",
+      "scene": "A busy harbour front of ferries and low warehouses beneath green hills.",
+      "witnesses": [
+        {
+          "role": "Harbour guard",
+          "hours": 2,
+          "says": "They were seen on the harbour wall, two streets from the ferry office.",
+          "kind": "place"
+        },
+        {
+          "role": "Postal clerk",
+          "hours": 3,
+          "says": "They bought a stamp, then sat down by the bay to write a postcard.",
+          "kind": "place"
+        },
+        {
+          "role": "Ice-cream seller",
+          "hours": 2,
+          "says": "Their blond hair caught the sun by the harbour wall, and they bought two ice creams.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught the thief and recovered the Mopane Honeycomb Pendant.",
+  "lose": "The trail went cold, and the pendant vanished for good.",
+  "wrongWarrant": "That warrant is for the wrong person. Check the witness reports and try again.",
+  "note": "I enjoyed reading the Zambezi and Okavango pages, though several facts came from Wikipedia summaries rather than full articles.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    }
+  ],
+  "id": "f1772cfe-53f0-4f84-872a-091fa813de04",
+  "made": 1798471943704,
+  "order": {
+    "place": "africa",
+    "loot": "jewel",
+    "subject": "nature",
+    "mood": "cosy",
+    "who": "public"
+  }
+}

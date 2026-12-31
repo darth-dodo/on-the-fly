@@ -76,3 +76,20 @@ The live records of 31 December 2026, no AI, no cost. Since 28 December, 12:00 U
 - **Next:** no sceptic in the game. A mistake like this is easier to prevent than to find, so the table in [the plan](../openspec/changes/code-builds-the-puzzle/proposal.md) comes first. Another wording of the second look needs new examples, because these ones have now been seen.
 
 One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `evals/sceptic.json`. [The result](../evals/results/2026-12-31T071910-sceptic.json) holds the rows where a route was named or a call failed.
+
+## Can code choose a fair puzzle from a table?
+
+31 December 2026, no AI in the game, no cost. A table of 16 cities of Europe with 11 questions, filled in by hand from Wikipedia ([`evals/places.json`](../evals/places.json)). What a page did not say stayed "not known". `choose` looks for four legs in which each wrong route fits exactly one clue.
+
+| Places, drawn at random from the 16 | Puzzles found |
+|---|---|
+| 13, the fewest that are possible | 18 of 20 |
+| 14 | 20 of 20 |
+| 15 | 20 of 20 |
+| All 16 | 20 of 20 |
+
+- **It works where free lists of countries failed.** In Europe those gave no puzzle at all. Answers about the city make the difference.
+- **The puzzles are too alike.** In 50 puzzles, no two had the same four legs, but all 50 asked about underground trains, trams, money and the European Union. A story needs 8 different questions, and 11 are too few to choose from.
+- **Some clues would be dull,** such as whether a country is in the European Union. Nobody has written or played one yet.
+- **This says nothing about nod.** Its tables may have more gaps, or mistakes.
+- **Next:** more questions, then the test of the clues.

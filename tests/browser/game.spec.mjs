@@ -326,6 +326,7 @@ test("the privacy page names everything the browser keeps", () => {
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
+    pass: "a pass, if you opened a link with one",
   };
   const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
   expect([...new Set(kept)].sort()).toEqual(Object.keys(words).sort());
@@ -1146,6 +1147,62 @@ test("the order form asks one question, and its button orders one case, also aft
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
   // Nobody opened "Choose more", so chance picked the place and the mood.
   expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+});
+
+test("a link with a pass saves it in the browser, leaves the address bar, and every order carries it", async ({ page }) => {
+  const id = "0b9f3c1e-7a52-4d1b-9c58-2f6a1d3e4b70";
+  await openForOrders(page, { id, status: "queued", ahead: 0, says: "In the tray." });
+  const passes = [];
+  page.on("request", (request) => {
+    expect(request.url()).not.toContain("a-pass");
+    const sent = request.headers()["x-order-pass"];
+    if (request.url().endsWith("/api/new")) passes.push(sent); else expect(sent).toBeUndefined();
+  });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await send(page).click();
+  await expect(page).toHaveURL(/case=/); // the order is through
+  await expect.poll(() => passes).toEqual([""]);
+
+  await page.goto("/story#pass=a-pass_of-Letters-1");
+  await expect(page).toHaveURL(/\/story$/);
+  await expect(page.getByText("The pass is saved in this browser.")).toBeVisible();
+  await expect(send(page)).toBeEnabled();
+  await page.evaluate(() => { globalThis.location.hash = "pass=a-pass_of-Letters-2"; }); // pasted while the page is open
+  await expect(page).toHaveURL(/\/story$/);
+  await page.reload();
+  await expect(send(page)).toBeEnabled();
+  await send(page).click();
+  await expect(page).toHaveURL(/case=/); // the order is through
+  await expect.poll(() => passes).toEqual(["", "a-pass_of-Letters-2"]);
+
+  // Any other sign means the link was not copied well. The pass from before stays.
+  await page.goto("/story#pass=not.a-pass");
+  await expect(page).toHaveURL(/\/story$/);
+  await expect(page.getByText("This link has no valid pass. Copy it again.")).toBeVisible();
+
+  // "Try again" on the list of mysteries orders too.
+  await page.unroute("**/api/job/*");
+  await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "failed", reason: "unfair", players: "any", place: "world", loot: "any", subject: "any", mood: "dry" } }));
+  await page.goto("/mysteries");
+  await page.getByRole("button", { name: "Try again" }).first().click();
+  await expect.poll(() => passes).toEqual(["", "a-pass_of-Letters-2", "a-pass_of-Letters-2"]);
+});
+
+test("a pass that arrives after the sixth order says how to go on", async ({ page }) => {
+  await openForOrders(page, {});
+  await page.addInitScript(() => { // a real 429 would be an error in the console
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/new" ? Promise.resolve(globalThis.Response.json({ error: "Five orders a day.", again: 1798426800000 }, { status: 429 })) : real(path, options);
+  });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await send(page).click();
+  await expect(page.locator("#intro")).toContainText("Five orders a day.");
+  await page.evaluate(() => { globalThis.location.hash = "pass=a-pass"; });
+  await expect(page.getByText("The pass is saved in this browser. Reload the page to order.")).toBeVisible();
+  await page.reload();
+  await expect(send(page)).toBeEnabled();
 });
 
 test("the folded choices open with the keyboard, and once seen they are sent as they stand, also when closed again", async ({ page }) => {

@@ -1,4 +1,4 @@
-"""Cuts the three faces out of each suspect's sheet, and four poses out of Flynn's, for the pages on the site.
+"""Cuts the three faces out of each suspect's sheet, and out of Flynn's its poses and how it looks from three sides, for the pages on the site.
 
 Usage: uv run --with pillow --with numpy python characters/faces.py
 """
@@ -11,11 +11,14 @@ from PIL import Image
 FOLDER = Path(__file__).parent
 SIZE = 400  # of one face
 POSES = {
+    "type": 24,
+    "tired": 1306,
     "wave": 1639,
     "read": 670,
     "think": 347,
     "phone": 993,
 }  # where each begins on Flynn's sheet, from the left
+SIDES = (265, 805, 1345)  # where the front, the side and the back begin
 
 
 def runs(filled, gap):
@@ -49,6 +52,10 @@ if __name__ == "__main__":
         flynn.crop((left, 846, left + 288, 1296)).save(
             FOLDER.parent / f"game/assets/flynn-{pose}.jpg", quality=82
         )
+    turn = Image.new("RGB", (3 * 340, 770))
+    for number, left in enumerate(SIDES):
+        turn.paste(flynn.crop((left, 20, left + 340, 790)), (number * 340, 0))
+    turn.save(FOLDER.parent / "game/assets/flynn-turn.jpg", quality=82)
     for path in sorted(FOLDER.glob("*.jpg")):
         if "flynn" not in path.stem:
             to = FOLDER.parent / "game/assets" / f"faces-{path.stem}.jpg"

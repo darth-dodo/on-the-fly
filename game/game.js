@@ -542,7 +542,7 @@
           el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
-              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called Flynn."),
+              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
               "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
@@ -576,7 +576,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -740,6 +740,7 @@
 
   function whatsNewScreen() {
     document.title = "What's new | On the Fly";
+    if (served) knowsRelease();
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
       WHATS_NEW.map(({ version, name, lines, flynn }, at) => {
@@ -846,7 +847,7 @@
     const byName = [...people].sort((a, b) => a.name.localeCompare(b.name));
     show("suspects", el("main", { class: "page" },
       el("h1", {}, "The suspects"),
-      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two."),
+      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two. The one with the questions is ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
       el("ul", { class: "tiles people" }, byName.map((one) => el("li", {},
         el("a", { href: addressOf(one.id) }, picture("thief-" + one.id, ""), el("h2", {}, one.name)))))));
   }
@@ -903,6 +904,49 @@
       served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
       !cases.length && (online || !served) && el("p", {}, "No public mystery yet. Each new case gets five of the " + people.length + " suspects, and nobody can choose which. ", askNod()),
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
+  }
+
+  // Everything here is a line of our own. How Flynn looks is in characters/README.md.
+  const TURNS = ["Question Flynn", "\u201cI ask the questions here.\u201d", "\u201cNo further questions.\u201d"]; // from the front, the side and the back
+  const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
+    ["type", "Typing", "Reports, with two fingers. An android could use ten."],
+    ["wave", "Waving", "In your first chase, Flynn meets you at the first stop."],
+    ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
+    ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
+    ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
+    ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
+  ];
+
+  function flynnScreen() {
+    document.title = "Flynn | On the Fly";
+    const says = el("span", {}, TURNS[0]);
+    const view = picture("flynn-turn", "Flynn from head to toe: a mustard yellow android in a black hat, a long black trench coat and red shoes");
+    let side = 0;
+    const turn = () => {
+      side = (side + 1) % TURNS.length;
+      view.style.setProperty("--side", side);
+      says.textContent = TURNS[side];
+      live.textContent = "Flynn, from the " + ["front", "side", "back"][side] + (side ? ": " + TURNS[side] : "");
+    };
+    const facts = {
+      Job: "Detective at the desk",
+      Works: "At the bureau, day and night",
+      Wears: "Black hat, black trench coat, red tie",
+      Secret: "A fine seam at the neck. Flynn is an android",
+      Alibi: "Never needed one"
+    };
+    show("flynn", el("main", { class: "page" },
+      el("div", { class: "person" },
+        el("button", { type: "button", class: "questioned", onclick: turn }, view, says),
+        el("div", {},
+          el("h1", {}, "Flynn"),
+          el("p", {}, "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you."),
+          el("dl", {}, Object.entries(facts).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
+      el("h2", {}, "A day at the bureau"),
+      el("ul", { class: "tiles duties" }, DUTIES.map(([pose, name, text]) => el("li", {}, picture("flynn-" + pose, ""), el("h3", {}, name), el("p", {}, text)))),
+      el("h2", {}, "Who writes the cases?"),
+      el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."),
+      el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 
   /** Every mystery with the postcards this browser has earned. Of the others it tells only how many there are. */
@@ -1141,18 +1185,34 @@
     try { return !busy(job) && !!localStorage.getItem("waiting-" + job.id); } catch { return false; }
   };
 
+  let started = false; // a new release waits until the cases are known, because a finished one comes first
+  let beenHere = false; // before this page. From before the game remembered releases, anything it kept will do
+  try { beenHere = localStorage.length > 0; } catch { /* storage blocked */ }
+  /** Remembers that this browser knows the newest release: it was told, it is on "What's new", or this is its first visit. */
+  const knowsRelease = () => { try { localStorage.setItem("release", WHATS_NEW[0].version); } catch { /* storage blocked */ } };
+  if (served && !beenHere) knowsRelease();
+  /** The newest release, if this browser has not been told about it. One that knows a release this page does not is ahead of it. */
+  function newRelease() {
+    if (!served || !started) return;
+    try {
+      const known = localStorage.getItem("release");
+      if (known ? WHATS_NEW.findIndex((one) => one.version === known) > 0 : beenHere) return { id: "release", release: WHATS_NEW[0].name };
+    } catch { /* storage blocked: it could not be closed for good */ }
+  }
+
   const said = new Set(); // read out once, however many screens the bar stays for
-  let onBar; // the case on the bar
-  /** Says which cases are ready or have failed, but never during a chase. */
+  let onBar; // the case on the bar, or "release"
+  /** Says which cases are ready or have failed, and then that there is a new release, but never during a chase. */
   function tell() {
     const screen = document.body.dataset.screen;
-    const found = ["city", "travel", "wrong", "liar"].includes(screen) ? [] : mine.filter(isNews);
-    const text = (job) => job.status === "done" ? "Your case is ready: " + job.title : "Your case could not be written";
-    const fresh = found.filter((job) => !said.has(job.id));
-    fresh.forEach((job) => said.add(job.id));
+    const chase = ["city", "travel", "wrong", "liar"].includes(screen);
+    const found = chase ? [] : mine.filter(isNews);
+    const text = (job) => job.release ? "New release: " + job.release : job.status === "done" ? "Your case is ready: " + job.title : "Your case could not be written";
+    // "All mysteries" already shows the cases in the list. One at a time, and a second one does not replace the first.
+    const job = (screen === "mysteries" ? undefined : found.find((one) => one.id === onBar) || found[0]) || (chase ? undefined : newRelease());
+    const fresh = [...new Set([...found, job])].filter((one) => one && !said.has(one.id));
+    fresh.forEach((one) => said.add(one.id));
     if (fresh.length) live.textContent = fresh.map(text).join(". ");
-    // "All mysteries" already shows it in the list. One at a time, and a second one does not replace the first.
-    const job = screen === "mysteries" ? undefined : found.find((one) => one.id === onBar) || found[0];
     if (job?.id === onBar) return;
     onBar = job?.id;
     const top = app.getBoundingClientRect().top;
@@ -1160,10 +1220,11 @@
     const line = job && el("p", {}, text(job));
     news.replaceChildren(...(job ? [el("div", {},
       line,
-      el("span", {}, job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
+      el("span", {}, job.release ? el("a", { href: addressOf("whats-new") }, "See what's new")
+        : job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
         : el("button", { type: "button", class: "main", onclick: () => tryAgain(job, line, true) }, "Try again"),
       el("button", { type: "button", onclick: () => {
-        setWaiting(job.id, false);
+        if (job.release) knowsRelease(); else setWaiting(job.id, false);
         tell();
         app.querySelector("h1").focus({ preventScroll: true });
       } }, "Close")))] : []));
@@ -1861,7 +1922,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {
@@ -1901,9 +1962,11 @@
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
   const start = () => {
+    started = true;
     addEventListener(served ? "popstate" : "hashchange", route);
     if (served) document.addEventListener("click", follow);
     if (!still[page()] || document.body.dataset.screen !== page()) route(); // someone may be reading it already
+    else tell();
   };
 
   /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */

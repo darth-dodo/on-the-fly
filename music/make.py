@@ -32,8 +32,10 @@ TRACKS = {
     "heels-hurry": chase.heels_hurry,
     "bombay": bollywood.tune,
     "bombay-hurry": bollywood.hurry,
-    "vesper": vesper.tune,
-    "vesper-hurry": vesper.hurry,
+    "dreams": vesper.dreams,
+    "dreams-hurry": vesper.dreams_hurry,
+    "personal": vesper.personal,
+    "personal-hurry": vesper.personal_hurry,
 }
 
 

@@ -39,8 +39,8 @@
     clock: { name: "Ticking clock", about: "A thriller for an orchestra: a quiet search, and then a chase.", files: ["clock", "clock-hurry"], seconds: 47.32, level: 0.43 },
     heels: { name: "On their heels", about: "A fast chase with double bass, bongos and brass.", files: ["heels", "heels-hurry"], seconds: 48.16, level: 0.43 },
     bombay: { name: "Bombay 1974", about: "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.", files: ["bombay", "bombay-hurry"], seconds: 47.04, level: 0.43 },
-    // Not offered before the player has found it, on Vesper's page
-    vesper: { hidden: true, name: "Vesper's theme", about: "A slow tango with a clarinet, for somebody who is never in a hurry.", files: ["vesper", "vesper-hurry"], seconds: 60, level: 0.35 },
+    dreams: { name: "What Vesper dreams", about: "Slow and hypnotic: five notes that circle, a voice and a far saxophone.", files: ["dreams", "dreams-hurry"], seconds: 72, level: 0.33 },
+    personal: { name: "Nothing personal", about: "Vesper is on the hunt: slow steps, and then the beat drops.", files: ["personal", "personal-hurry"], seconds: 67.2, level: 0.46 },
   };
   const LAYERS = { calm: [0.8, 0], chase: [1, 0.7], urgent: [1, 1.8] }; // how loud the tune and the second layer are
 
@@ -51,8 +51,6 @@
   let track = "trio";
   try { track = localStorage.getItem("track"); } catch { /* storage blocked: the trio */ }
   if (!MUSIC || !Object.hasOwn(TRACKS, track)) track = "trio";
-  let found = false; // whether the hidden track is known
-  try { found = localStorage.getItem("found") === "on"; } catch { /* storage blocked: only until the page closes */ }
   let loaded = {}, failed = false; // the files of the last chosen track, and whether they could not be loaded
   let sources = [], layers = [], loudness = 0, turn = 0;
   let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, room, left, ring, bus, timer, sleep, step, next;
@@ -335,16 +333,7 @@
   if (on && document.referrer.startsWith(location.origin + "/")) start();
 
   globalThis.Score = {
-    /** What the player can choose. The hidden track is one of them once it is found. */
-    get tracks() { return MUSIC ? Object.fromEntries(Object.entries(TRACKS).filter(([, { hidden }]) => found || !hidden)) : { trio: TRACKS.trio }; },
-    get found() { return found; },
-    /** The player found the hidden track: it plays, and stays one of the choices. */
-    find() {
-      if (found || !MUSIC) return;
-      found = true;
-      try { localStorage.setItem("found", "on"); } catch { /* not remembered */ }
-      this.choose("vesper");
-    },
+    tracks: MUSIC ? TRACKS : { trio: TRACKS.trio },
     get track() { return track; },
     get on() { return playing(); },
     get failed() { return failed; },

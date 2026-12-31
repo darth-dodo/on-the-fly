@@ -1787,10 +1787,13 @@ def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
         }
         assert (facts["TIT2"], facts["TPE1"]) == (title, "On the Fly")
         assert facts["TALB"] == "On the Fly (Original Game Soundtrack)"
-        assert facts["TRCK"] == f"{number}/{len(names)}"
+        told = 8  # those of the first release say how many there were
+        assert facts["TRCK"] == (f"{number}/{told}" if number <= told else str(number))
         # Whose recordings a track uses: music/CREDITS.md
         about = parts.get("COMM", b"") + parts.get("TXXX", b"")
-        assert (b"CC BY 3.0" in about) == (track in ("marine", "heels", "bombay"))
+        assert (b"CC BY 3.0" in about) == (
+            track in ("marine", "heels", "bombay", "dreams", "personal")
+        )
 
 
 def test_the_sitemap_names_every_page(ask):

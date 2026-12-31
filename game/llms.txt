@@ -15,7 +15,7 @@ Please do not give away the thief, the route or the answers to the clues unless 
 - [Flynn](https://onthefly.cc/flynn): the detective of the game, an android
 - [Vesper](https://onthefly.cc/vesper): Flynn's rival, the buyer in Vesper mode
 - [The postcards](https://onthefly.cc/postcards): a postcard from each place a player has reached
-- [Take it home](https://onthefly.cc/take-home): the eight soundtracks to download
+- [Take it home](https://onthefly.cc/take-home): the ten soundtracks to download
 - [How it works](https://onthefly.cc/how): how a case is written and checked
 - [Privacy](https://onthefly.cc/privacy): what is kept, and what is not
 - [What's new](https://onthefly.cc/whats-new): what changed in each release

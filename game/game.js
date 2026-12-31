@@ -753,7 +753,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, whether you found a small surprise, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, whether the player spots the liar, and how often Vesper mode is played and Vesper is caught. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
@@ -1193,7 +1193,7 @@
   ];
 
   /** The page of an android of ours: a picture that answers when tapped, facts, and six poses. */
-  function androidPage({ id, name, looks, answered, line, facts, day, duties, extra, atLast }, ...rest) {
+  function androidPage({ id, name, looks, answered, line, facts, day, duties }, ...rest) {
     document.title = name + " | On the Fly";
     const says = el("span", {}, answered[0][1]);
     const views = answered.map(([pose], i) => {
@@ -1208,7 +1208,6 @@
       views.forEach((view, i) => { view.hidden = i !== at; });
       says.textContent = words;
       live.textContent = name + ", " + (duties.find(([one]) => one === pose)?.[1].toLowerCase() ?? POSES[pose] ?? "smiling") + (at ? ": " + words : "");
-      if (at === answered.length - 1) atLast?.();
     };
     show(id, el("main", { class: "page" },
       el("div", { class: "person" },
@@ -1216,7 +1215,7 @@
         el("div", {},
           el("h1", {}, name),
           el("p", {}, line),
-          el("dl", {}, Object.entries(facts).map(([fact, value]) => [el("dt", {}, fact), el("dd", {}, value)])), extra)),
+          el("dl", {}, Object.entries(facts).map(([fact, value]) => [el("dt", {}, fact), el("dd", {}, value)])))),
       el("h2", {}, day),
       el("ul", { class: "tiles duties" }, duties.map(([pose, title, text]) => el("li", {}, picture(id + "-" + pose, ""), el("h3", {}, title), el("p", {}, text)))),
       ...rest,
@@ -1243,24 +1242,7 @@
 
   function vesperScreen() {
     const solved = Object.keys({ ...best, ...saved() }).length > 0;
-    // Whoever hears all of Vesper's answers gets a soundtrack that nobody else is told about
-    const score = globalThis.Score;
-    const theme = el("div", { class: "theme", hidden: !score?.found },
-      el("p", {}, "\u201cYou heard me out, darling. So here is my theme. You will find it with your soundtracks, in the settings.\u201d"),
-      // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "\u201cVesper\u2019s theme\u201d is our own tune, played with recorded notes: a clarinet from ",
-        el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
-        el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
-        el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ")."));
-    const atLast = () => {
-      if (!score || score.found) return;
-      score.find();
-      if (!score.found) return; // the offline file has no such track
-      theme.hidden = false;
-      live.textContent += " " + theme.firstChild.textContent;
-    };
     androidPage({
-      extra: theme, atLast,
       id: "vesper", name: "Vesper", answered: VESPER_ANSWERED, duties: VESPER_DUTIES, day: "How Vesper plays",
       looks: "Vesper, a cream android with a navy bob, a cream streak in the hair and a navy coat, holds up an envelope",
       line: "The buyer every thief wants to meet. Charming, amused, and usually gone when you arrive.",
@@ -1343,30 +1325,31 @@
 
   // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1 };
+  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 0, personal: 0 };
 
   function takeHomeScreen() {
     document.title = "Take it home | On the Fly";
     const score = globalThis.Score; // missing in a browser that cannot make music
-    const rows = Object.entries(score?.tracks || {}).filter(([, { hidden }]) => !hidden).map(([id, { name, about }]) => {
+    const rows = Object.entries(score?.tracks || {}).map(([id, { name, about }]) => {
       const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
-      return { id, name, button, item: el("li", {},
-        el("div", {}, el("h2", {}, name), el("p", {}, about)),
-        el("div", {}, button,
-          el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)"))) };
+      const text = el("p", {}, about); // only while the track plays, so the list stays short
+      return { id, name, button, text, item: el("li", {},
+        button, el("div", {}, el("h2", {}, name), text),
+        el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name + " (MP3, " + MEGABYTES[id] + " MB)"))) };
     });
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "Take it home"),
-      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
+      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. Each is an MP3 of 4 to 6 MB. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
       el("ul", { class: "tracks" }, rows.map(({ item }) => item)),
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "The last four are our own tunes, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
+      el("p", { class: "credits" }, "From \u201cMarine Drive, midnight\u201d on, these are our own tunes, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));
-    redrawMusic = () => rows.forEach(({ id, name, button }) => {
+    redrawMusic = () => rows.forEach(({ id, name, button, text }) => {
       const plays = score.on && score.track === id;
+      text.hidden = !plays;
       button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
     });
     redrawMusic();

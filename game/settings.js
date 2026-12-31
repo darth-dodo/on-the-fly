@@ -11,16 +11,16 @@
     node.append(...children.filter(Boolean));
     return node;
   }
-  const option = (input, name, about) => el("label", {}, input, el("span", {}, el("b", {}, name), about && el("small", {}, about)));
+  const option = (input, name) => el("label", {}, input, el("b", {}, name));
 
   const music = el("input", { type: "checkbox", onchange: () => score.setSound(music.checked) });
   const dark = el("input", { type: "checkbox", onchange: () => {
     look.mode = dark.checked ? "dark" : "light"; // the page sets the first one before anything is drawn
     try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
   } });
-  const choice = ([id, { name, about }]) =>
-    option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about);
-  const choices = Object.entries(score?.tracks || {}).map(choice);
+  const tracks = Object.entries(score?.tracks || {});
+  const choices = tracks.map(([id, { name }]) => option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name));
+  const about = el("p", { id: "about-track" }); // a list of names, and a line about the chosen one
   // Not during a chase, because one misplaced tap must not end it
   const home = choices.length > 1 && el("p", {}, el("a", { href: "take-home", onclick: () => panel.close("left") }, "Download the music"));
   const problem = el("p", {});
@@ -31,7 +31,7 @@
     el("form", { method: "dialog" },
       el("div", { className: "panel-head" }, title, el("button", { className: "primary" }, "Done")),
       score && option(music, "Play music"),
-      choices.length > 1 && el("fieldset", {}, el("legend", {}, "Soundtrack"), ...choices),
+      choices.length > 1 && el("fieldset", {}, el("legend", {}, "Soundtrack"), el("div", {}, ...choices), about),
       home,
       problem,
       option(dark, "Dark mode")));
@@ -43,9 +43,8 @@
     if (home) home.hidden = ["city", "travel", "wrong", "liar"].includes(document.body.dataset.screen);
     if (!score) return;
     music.checked = score.on;
-    // A track that was found since the page opened
-    for (const one of Object.entries(score.tracks)) if (choices.length > 1 && !panel.querySelector(`[value="${one[0]}"]`)) panel.querySelector("fieldset").append(choice(one));
     for (const radio of panel.querySelectorAll("[name=track]")) radio.checked = radio.value === score.track;
+    about.textContent = score.tracks[score.track].about;
     const words = score.failed ? "This soundtrack could not be loaded, so the jazz trio plays. Choose it again to try once more." : "";
     if (problem.textContent !== words) problem.textContent = words;
   }

@@ -733,7 +733,7 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
 
 test("out of time, only the stops reached have a postcard, and one without a picture has none", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/assets/city-budapest.jpg", (route) => route.fulfill({ contentType: "image/jpeg", body: "" }));
+  await page.route("**/assets/city-budapest.webp", (route) => route.fulfill({ contentType: "image/webp", body: "" }));
   await page.goto("/london");
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   const cities = await page.evaluate((title) => {
@@ -1086,7 +1086,7 @@ test("at a stop, the time bar and the first witness fit, and the next picture is
     await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
     const next = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id).cities[1].id, HARMONIUM);
     if (width === 390) {
-      const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.jpg`));
+      const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.webp`));
       await page.getByRole("button", { name: "Take the case" }).click();
       await fetched;
     } else await page.getByRole("button", { name: "Take the case" }).click();
@@ -1570,7 +1570,7 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.install();
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(play(page)).toHaveText("Play the Lisbon case");
-  expect([...cities].sort()).toEqual(["sunset-lisbon.jpg", "sunset-mumbai.jpg"]); // this one and the next, not all twelve
+  expect([...cities].sort()).toEqual(["sunset-lisbon.webp", "sunset-mumbai.webp"]); // this one and the next, not all twelve
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
 
@@ -2792,6 +2792,50 @@ test("a slow server does not make another page look like the home page", async (
   await expect(page.getByText("Loading the cases")).toBeHidden();
 });
 
+test("the list of cases is asked for once, before the scripts run, and the footer does not jump", async ({ page }) => {
+  const asked = [];
+  page.on("request", (request) => request.url().endsWith("/api/cases") && asked.push(request.url()));
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/game.js*", async (route) => { await held; await route.continue(); });
+  await page.goto("/lisbon", { waitUntil: "commit" });
+  await expect.poll(() => asked.length).toBe(1);
+  const below = () => page.locator(".foot").evaluate((foot) => foot.getBoundingClientRect().top >= globalThis.innerHeight);
+  await expect.poll(below).toBe(true);
+  answer();
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  expect(asked).toHaveLength(1);
+});
+
+// The other tests fail on an answer like 503. These need one, so they use a page of their own.
+for (const [what, address] of [["public", "/1798374116488"], ["private", "/00000000-0000-4000-8000-000000000003"]]) {
+  test("a link to a " + what + " case waits for a server that is just starting, and says so when it does not come back", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    await page.route("**/api/play", (route) => route.fulfill({ status: 204 }));
+    const shell = await (await page.request.get("/lisbon")).text();
+    if (what === "private") await page.route("**" + address, (route) => route.fulfill({ contentType: "text/html", body: shell }));
+    let down = true;
+    const [made] = await (await page.request.get("/api/cases")).json();
+    await page.route(/\/api\/cases?(\/|$)/, (route) => {
+      if (down) return route.fulfill({ status: 503, json: { error: "Sprite is unavailable" } });
+      if (route.request().url().endsWith("/cases")) return route.continue();
+      return route.fulfill({ json: { ...made, id: address.slice(1), order: { who: "link" } } });
+    });
+    await page.clock.install();
+    await page.goto(address);
+    await expect(heading1(page)).toHaveText("Opening the case");
+    for (let n = 0; n < 9; n++) await page.clock.runFor(1000);
+    await expect(heading1(page)).toHaveText("The case did not open");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(heading1(page)).toHaveText("Opening the case");
+    down = false;
+    for (let n = 0; n < 4; n++) await page.clock.runFor(1000);
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    await context.close();
+  });
+}
+
 test("Back while the cases are loading shows the page of the address", async ({ page }) => {
   const heading = page.getByRole("heading", { level: 1 });
   await page.goto("/how");
@@ -2900,8 +2944,8 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
       expect(times.at(-1)).toBe(expected);
     }
     for (const [hour, sky] of [[9, "day"], [22, "night"]]) {
-      expect(await seen(true, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
-      expect(await seen(false, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
+      expect(await seen(true, hour)).toBe(`assets/travel-${way}-${sky}.webp`);
+      expect(await seen(false, hour)).toBe(`assets/travel-${way}-${sky}.webp`);
     }
   });
 }
@@ -3370,7 +3414,7 @@ test("the pages of the suspects are the same whoever the thief is, also after th
       // The five look alike too: each says whether the case was solved, and nobody who did it
       const solved = all.slice(1).map((html) => html.split("Solved: ").length - 1);
       expect(solved).toEqual(Array(5).fill(ranks === "{}" ? 0 : 1));
-      expect(all.join(" ")).not.toMatch(/thief(?!-[a-z]+\.jpg)|guilty|culprit/i);
+      expect(all.join(" ")).not.toMatch(/thief(?!-[a-z]+\.webp)|guilty|culprit/i);
     }
     expect(seen[0]).toEqual(seen[1]);
   }
@@ -3450,14 +3494,14 @@ test("Flynn has a page, shows its feelings when questioned, and is no suspect", 
   await portrait.click();
   const face = portrait.locator("img").filter({ visible: true });
   await expect(page.locator("#live")).toHaveText("Flynn, thinking: \u201cI ask the questions here.\u201d");
-  await expect(face).toHaveAttribute("src", "assets/flynn-think.jpg");
+  await expect(face).toHaveAttribute("src", "assets/flynn-think.webp");
   await expect.poll(() => face.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
   await portrait.press("Enter");
   await expect(portrait).toContainText("\u201cSorry, I have to take this.\u201d");
-  await expect(face).toHaveAttribute("src", "assets/flynn-phone.jpg");
+  await expect(face).toHaveAttribute("src", "assets/flynn-phone.webp");
   await portrait.press("Enter");
   await expect(portrait).toContainText("\u201cNo further questions.\u201d");
-  await expect(face).toHaveAttribute("src", "assets/flynn-tired.jpg");
+  await expect(face).toHaveAttribute("src", "assets/flynn-tired.webp");
   await portrait.press("Space");
   await expect(portrait).toContainText("Question Flynn");
   await page.getByRole("link", { name: "Meet the suspects" }).click();

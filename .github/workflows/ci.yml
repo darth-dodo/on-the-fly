@@ -56,13 +56,18 @@ jobs:
       - run: make test
 
   browser:
-    name: Browser (${{ matrix.browser }})
+    name: Browser (${{ matrix.browser }}${{ matrix.part && format(', part {0}', matrix.part) }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include: # WebKit is about twice as slow, so two computers share its tests
+          - browser: chromium
+          - browser: webkit
+            part: 1/2
+          - browser: webkit
+            part: 2/2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -75,12 +80,22 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
-      - run: make browser BROWSER=${{ matrix.browser }}
+      - name: Install the system packages of the browser
+        run: | # the Ubuntu server is sometimes so slow that this alone used up the job, see issue 164
+          for try in 1 2 3; do
+            sudo env "PATH=$PATH" timeout -k 5 120 npx playwright install-deps "$BROWSER" && exit 0
+            echo "Try $try was too slow or failed"
+            sudo dpkg --configure -a
+          done
+          exit 1
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - run: npx playwright install --only-shell ${{ matrix.browser }}
+      - run: make browser BROWSER=${{ matrix.browser }} PART=${{ matrix.part }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
-          name: browser-${{ matrix.browser }}
+          name: browser-${{ matrix.browser }}-${{ strategy.job-index }}
           path: test-results/
           retention-days: 7
           overwrite: true # a second try of the job uses the same name

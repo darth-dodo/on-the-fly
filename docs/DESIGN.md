@@ -119,7 +119,7 @@ The "Aa" button in the header works on every page, also during a chase. All text
 
 ## Pictures
 
-All of them are made with `game/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent.
+All of them are made with `game/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent. Each picture has a WebP copy, which the game shows. For pictures added by hand, `python3 game/make_art.py --webp` makes the missing copies for free.
 
 - Flat screen print in navy, brick, mustard, cream and teal, with light paper grain, filling the whole frame.
 - No words, letters, numbers, flags or logos, and nobody who resembles a real person.

@@ -25,6 +25,13 @@ def page_of_case(url):
         return pages.html_file("index.html")
 
 
+def instead(name):
+    """The nearest picture there is. An older one has no WebP copy, and the oldest have no card of their own."""
+    full = name.replace("card-", "city-", 1)
+    others = (name.replace(".webp", ".jpg"), full, full.replace(".webp", ".jpg"))
+    return next((one for one in others if (settings.HERE / one).is_file()), name)
+
+
 @router.api_route("/{address:path}", methods=["GET", "HEAD"])
 def page_or_file(request: Request):
     url, query = request.url.path, request.url.query
@@ -46,8 +53,8 @@ def page_or_file(request: Request):
     if url in pages.OWN_WORDS:
         return Response(pages.own_words(url), media_type=answers.HTML)
     name = pages.PAGES.get(url) or url[1:]
-    if name.startswith("assets/card-") and not (settings.HERE / name).is_file():
-        name = name.replace("card-", "city-", 1)  # made before cards had their own size
+    if name.startswith("assets/") and not (settings.HERE / name).is_file():
+        name = instead(name)
     if not pages.PUBLIC.fullmatch(name) or not (settings.HERE / name).is_file():
         raise answers.not_found()
     if name.endswith(".html"):

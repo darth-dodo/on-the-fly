@@ -3,6 +3,8 @@
 python3 make_art.py [name ...]   e.g. title city-london
 python3 make_art.py "city-lima=scene to draw"   for a generated case
 Existing files are skipped: delete one to redo it.
+
+python3 make_art.py --webp       the WebP copies that are missing, for free. The game shows those
 """
 import base64, json, os, re, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
@@ -161,7 +163,23 @@ def save_jpeg(raw, target):
     sys.exit(f"{target.name}: still over {MAX_BYTES} bytes")
 
 
+def save_webp(picture):
+    """A copy of about half the size. The JPEG stays for link previews, which not every chat app shows as WebP."""
+    copy = picture.with_suffix(".webp").name
+    if (OUT / copy).exists() and (OUT / copy).stat().st_mtime >= picture.stat().st_mtime:
+        return
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-c:v", "libwebp", "-quality", "80",
+                    "-compression_level", "6", str(TMP / copy)],
+                   check=True, capture_output=True)
+    (TMP / copy).replace(OUT / copy)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--webp"]:
+        TMP.mkdir(parents=True, exist_ok=True)
+        for picture in sorted(OUT.glob("*.jpg")):
+            save_webp(picture)
+        sys.exit()
     names = []
     for arg in sys.argv[1:] or list(PROMPTS):
         name, _, scene = arg.partition("=")
@@ -183,5 +201,7 @@ if __name__ == "__main__":
             save_jpeg(generate(name, key), target)
         try:
             save_card(target)
-        except (OSError, subprocess.CalledProcessError) as error:  # the front page then shows the full picture
-            print(f"{name}: no card, {error!r}")
+            for picture in {target, OUT / target.name.replace("city-", "card-")}:
+                save_webp(picture)
+        except (OSError, subprocess.CalledProcessError) as error:  # the page then shows the full picture
+            print(f"{name}: no small copies, {error!r}")

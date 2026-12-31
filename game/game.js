@@ -396,6 +396,7 @@
   const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
   let C = CASES.at(-1);
   const people = JSON.parse(document.getElementById("people").textContent); // all 22, from cast.py
+  let lost = false; // the case in the address may exist, but the server did not answer
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
@@ -473,7 +474,7 @@
 
   function picture(file, alt, className) {
     // "loading" comes first: Safari starts the download as soon as "src" is set.
-    const img = el("img", { loading: "lazy", src: "assets/" + file + ".jpg", alt });
+    const img = el("img", { loading: "lazy", src: "assets/" + file + ".webp", alt });
     const frame = el("div", { class: "picture " + (className || "") }, img);
     img.addEventListener("error", () => {
       img.remove();
@@ -1118,6 +1119,7 @@
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
+        served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
         el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
@@ -2036,7 +2038,17 @@
     else if (page() === "postcards") postcardsScreen();
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
+    else if (page() !== "home" && (lost || served && !online)) lostScreen();
     else homeScreen();
+  }
+  /** Instead of the home page, which would look as if the link were wrong. */
+  function lostScreen() {
+    document.title = "The case did not open | On the Fly";
+    show("lost", el("main", { class: "page gone" },
+      el("h1", {}, "The case did not open"),
+      el("p", {}, "Our server does not answer right now. Your link is fine, so please try again in a moment."),
+      el("button", { class: "cta", onclick: () => location.reload() }, "Try again"),
+      el("a", { href: addressOf("home") }, "Go to the home page")));
   }
   /** Until the cases are known, so that no page looks like an empty home page. */
   function waitScreen() {
@@ -2044,14 +2056,14 @@
     else if (page() === "home") homeScreen();
     else if (page() === "mysteries") {
       document.title = "All mysteries | On the Fly";
-      show("mysteries", el("main", { class: "page" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
+      show("mysteries", el("main", { class: "page wait" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
     } else if (page() === "postcards") {
       document.title = "The postcards | On the Fly";
-      show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
+      show("postcards", el("main", { class: "page wait" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
-      show("suspects", el("main", { class: "page" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
-    } else show("mysteries", el("main", { class: "page" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
+      show("suspects", el("main", { class: "page wait" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
+    } else show("mysteries", el("main", { class: "page wait" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
   const start = () => {
@@ -2077,6 +2089,16 @@
     if (!response.ok && response.status !== 404) throw new Error(path);
     return response.json();
   };
+  /** For what a page cannot do without: asks again for a few seconds, because a new version of the game takes that long to start. */
+  async function insist(path) {
+    for (const wait of [1000, 2000, 4000]) {
+      try { return await api(path); } catch (error) {
+        if (["SyntaxError", "TimeoutError"].includes(error.name)) throw error; // an answer that makes no sense, or 10 seconds are gone already
+      }
+      await new Promise((done) => { setTimeout(done, wait); });
+    }
+    return api(path);
+  }
   const isId = (id) => /^[0-9a-f-]{36}$/.test(id);
   const busy = (job) => ["queued", "running", "unknown"].includes(job.status);
   const add = (one) => { if (one.cities && !CASES.some((other) => keyOf(other) === keyOf(one))) CASES.push(one); };
@@ -2120,7 +2142,7 @@
   if (served) {
     waitScreen();
     // The one in the address may be someone else's private case.
-    Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
+    Promise.all([insist("cases"), isId(page()) ? insist("case/" + page()).catch(() => { lost = true; return {}; }) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);
     }).catch(() => { online = false; }).then(() => { // without the server, the two built-in cases still play
       start();

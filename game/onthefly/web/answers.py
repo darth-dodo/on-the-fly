@@ -18,6 +18,7 @@ HTML = pages.TYPES[".html"]
 # A phone shows a page it kept when a tab is reopened, even with no-cache, but loads new scripts for it.
 KEEP = {
     "image/jpeg": "public, max-age=86400",
+    "image/webp": "public, max-age=86400",
     "audio/mpeg": "public, max-age=86400",
     "audio/flac": "public, max-age=86400",
     "font/woff2": "public, max-age=86400",

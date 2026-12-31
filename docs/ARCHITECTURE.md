@@ -396,6 +396,8 @@ The server hands over the case, and from then on the chase runs in the browser. 
 
 During a chase the page still fetches pictures and tells the server about a start, each new stop and an ending. The page of a case tells it about an opening. While one of this browser's orders is open, it also asks about it every five seconds. The chase waits for none of these.
 
+- **When the server does not answer.** The list of cases, and a private case in the address, are asked for up to four times within about 7 seconds (`insist`), because a new version takes that long to start. After that the two built-in cases still play, and a link to another case says that it did not open (`lostScreen`).
+- **Pictures.** The page asks for WebP, about half the size. The JPEG of each picture stays, because not every chat app shows a WebP preview, and the server sends it when there is no copy (`instead` in `routes/site.py`), as with older private cases. New pictures get their copy from `make_art.py`.
 - **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/flynn`, `/postcards`, `/take-home`, one for each suspect such as `/ines`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. `/posters`, the first address of the postcards, leads to `/postcards` (`MOVED` in `pages.py`). The offline file has no server, so it uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the picture of the first stop, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **Search gives nothing away.** "All mysteries" searches only the title and the line on a card (`filters` in `game.js`), never the rest of the case, which holds the later stops and the thief. What is typed or chosen stays in memory until the page is loaded again. It is not in the address, not saved and not sent.
@@ -625,7 +627,6 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 | `GET /story` | The page for ordering |
 | `GET /health` | `200` and the live commit |
 | `GET /api/cases` | All public generated cases that are not hidden, including answers |
-| `GET /api/most-played` | The ids of the public cases somebody has started, built-in ones included, the most started first. No numbers, and never the id of a private, hidden or deleted case. Empty when nobody has played or the records cannot be read. The page used it for "Most played", and no longer asks |
 | `GET /api/case/<id>` | One case by its UUID, private ones included. `404` for an unknown or hidden one |
 | `GET /api/job` | `running` or `idle`, how many are being `writing` and `waiting`, and `again`: when orders are possible again after the day's limit, in milliseconds, otherwise null |
 | `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. Never the `plan`, which is the solution. `404` for an unknown or hidden one |
@@ -683,7 +684,7 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 | `make browser` | Plays whole cases in Chromium and WebKit, on the server and in the offline file, and orders pretend cases. Fails on any console error, failed request or request to another site |
 | `make secrets` | Searches the branch and its history for keys. Needs Docker |
 
-GitHub runs all three on every pull request, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+GitHub runs all three on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 

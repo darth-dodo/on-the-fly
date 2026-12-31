@@ -28,9 +28,9 @@ test-js:
 	node --test --experimental-test-coverage --test-coverage-include='cloudflare/*' \
 	  --test-coverage-lines=88 --test-coverage-branches=88 tests/*.test.mjs
 
-browser: $(NODE_TOOLS) ## Play the game in real browsers. BROWSER=webkit runs only one
+browser: $(NODE_TOOLS) ## Play the game in real browsers. BROWSER=webkit runs only one, PART=1/2 half of the tests
 	python3 scripts/bundle.py
-	npx playwright test $(if $(BROWSER),--project=$(BROWSER))
+	npx playwright test $(if $(BROWSER),--project=$(BROWSER)) $(if $(PART),--shard=$(PART))
 
 lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without changing files
 	uv run ruff check .

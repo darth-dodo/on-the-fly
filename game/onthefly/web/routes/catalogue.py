@@ -18,11 +18,6 @@ def public():
     return answers.Json(cases.public_cases())
 
 
-@router.api_route("/most-played", methods=["GET", "HEAD"])
-def most_played():
-    return answers.Json(cases.most_played())
-
-
 @router.api_route("/case/{case_id}", methods=["GET", "HEAD"])
 def case(case_id: CaseId):  # knowing the id is what lets you in
     c = None if case_id in hidden(settings.CASES) else cases.finished(case_id)

@@ -1850,6 +1850,30 @@ def test_a_card_without_a_small_picture_shows_the_full_one(ask, monkeypatch, tmp
     assert ask("/assets/card-nowhere.jpg")[0] == 404
 
 
+def test_a_picture_without_a_webp_copy_comes_as_the_jpeg(ask, monkeypatch, tmp_path):
+    """Such as those of older private cases. The nearest size wins over the smaller file."""
+    monkeypatch.setattr(settings, "HERE", tmp_path)
+    (tmp_path / "assets").mkdir()
+    for name, asked in (
+        ("city-hobart.jpg", "card-hobart.webp"),
+        ("city-hobart.webp", "card-hobart.webp"),
+        ("card-hobart.jpg", "card-hobart.webp"),
+        ("card-hobart.webp", "card-hobart.webp"),
+    ):
+        (tmp_path / "assets" / name).write_bytes(name.encode())
+        code, body, headers = ask(f"/assets/{asked}")
+        kind = "image/jpeg" if name.endswith("jpg") else "image/webp"
+        assert (code, body, headers["Content-Type"]) == (200, name.encode(), kind)
+        assert headers["Cache-Control"] == "public, max-age=86400"
+    assert ask("/assets/city-nowhere.webp")[0] == 404
+
+
+def test_every_picture_in_the_repo_has_a_smaller_webp_copy():
+    """If not: python3 game/make_art.py --webp"""
+    for picture in (settings.HERE / "assets").glob("*.jpg"):
+        assert picture.with_suffix(".webp").stat().st_size < picture.stat().st_size, picture.name
+
+
 def test_an_empty_reply_stays_empty_for_browsers_that_ask_for_gzip(ask):
     status, body, headers = ask(f"/api/live/{uuid.uuid4()}", headers={"Accept-Encoding": "gzip"})
     assert (status, body, headers["Content-Encoding"]) == (204, b"", None)
@@ -1875,7 +1899,7 @@ def test_the_painter_is_told_which_place_it_is(case, monkeypatch):
 
 
 @pytest.mark.parametrize("works", [True, False])
-def test_an_older_picture_gets_a_card_and_a_failed_card_loses_nothing(tmp_path, works):
+def test_an_older_picture_gets_small_copies_and_a_failed_one_loses_nothing(tmp_path, works):
     """ffmpeg is a stand-in, and the picture exists already, so nothing is paid for."""
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets/city-lima.jpg").write_bytes(b"full")
@@ -1896,7 +1920,8 @@ def test_an_older_picture_gets_a_card_and_a_failed_card_loses_nothing(tmp_path, 
     )
     assert done.returncode == 0, done.stderr
     assert (tmp_path / "assets/city-lima.jpg").read_bytes() == b"full"
-    assert (tmp_path / "assets/card-lima.jpg").exists() == works
+    for small in ("card-lima.jpg", "city-lima.webp", "card-lima.webp"):
+        assert (tmp_path / "assets" / small).exists() == works
 
 
 def test_every_case_in_the_repo_has_a_small_card_picture():
@@ -1960,35 +1985,6 @@ def test_a_private_case_is_listed_once_published_and_no_longer_after_undo(ask, c
     assert listed() == []
     assert json.loads(file.read_text()) == before
     assert [f.name for f in settings.CASES.iterdir()] == [file.name]  # nothing left behind
-
-
-def test_the_order_of_plays_names_only_public_cases_and_no_numbers(ask, case):
-    def order():
-        code, body, _ = ask("/api/most-played")
-        assert code == 200
-        return json.loads(body)
-
-    def start(case_id, times):
-        for _ in range(times):
-            records.play(settings.CASES, case_id, "started")
-
-    assert order() == []
-    assert not (settings.CASES / "attempts.db").exists()  # looking must not create it
-
-    public = {**ORDER, "who": "public"}
-    old, new, hidden, unplayed = (saved(case, made=at, order=public)[0] for at in (1, 2, 3, 4))
-    private, gone = saved(case)[0], str(uuid.uuid4())
-    hide.main([hidden], settings.CASES)
-    for case_id, times in ((private, 9), (hidden, 8), (gone, 7)):
-        start(case_id, times)
-    assert order() == []
-    for case_id, times in ((old, 2), (new, 2), ("london", 2), ("lisbon", 3)):
-        start(case_id, times)
-    records.play(settings.CASES, unplayed, "opened")  # looking at a case is no play
-    assert order() == ["lisbon", new, old, "london"]  # as many plays: the newest first
-
-    (settings.CASES / "attempts.db").write_bytes(b"damaged" * 1000)
-    assert order() == []
 
 
 def test_what_cannot_be_published_stays_as_it_was(case):

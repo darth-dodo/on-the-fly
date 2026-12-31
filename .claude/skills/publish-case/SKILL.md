@@ -37,7 +37,7 @@ They change nothing on the site. The first prints every text, for each fact the 
 
 First every stop, then smaller flaws, then what is fine, in short lines. Show the pictures. Then ask in one sentence whether to publish this case, by its title.
 
-Wrong pictures can be drawn again, about 1 cent each: `python3 game/make_art.py "<the text after 'picture:'>"`. The new files name the places, so commit them only once the case is public. Say so when you ask: after a yes, publish and open the pull request with the pictures at once. Wrong texts cannot be fixed here: advise against publishing.
+Wrong pictures can be drawn again, about 1 cent each: `python3 game/make_art.py "<the text after 'picture:'>"`. This makes the `.webp` copies too, so commit both kinds. The new files name the places, so commit them only once the case is public. Say so when you ask: after a yes, publish and open the pull request with the pictures at once. Wrong texts cannot be fixed here: advise against publishing.
 
 ## 5. Publish, only after a yes to this case
 

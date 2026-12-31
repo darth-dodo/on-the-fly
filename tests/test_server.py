@@ -1511,6 +1511,30 @@ def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(as
     assert ask(path, headers={"Accept": "text/html"})[2]["Cache-Control"] == keep
 
 
+def test_a_browser_keeps_a_script_for_a_day_only_under_the_version_that_is_live(ask, monkeypatch):
+    def keep(path):
+        return ask(path)[2]["Cache-Control"]
+
+    assert keep("/game.js?v=") == "no-cache"  # without a deploy, a script can change at any time
+    monkeypatch.setattr(settings, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
+    assert keep("/game.js?v=d18c938") == "public, max-age=86400"
+    for path in (
+        "/game.js",
+        "/game.js?v=a0ac9c3",
+        "/game.js?v=d18c938&x=1",
+        "/api/cases?v=d18c938",
+    ):
+        assert keep(path) == "no-cache", path
+    assert keep("/?v=d18c938") == "no-store"
+
+
+def test_cloudflare_can_send_every_picture_and_track_and_does_it_like_the_server(ask):
+    headers = (settings.HERE / "../cloudflare/_headers").read_text()
+    assert f"Cache-Control: {ask('/assets/share.jpg')[2]['Cache-Control']}\n" in headers
+    for file in (settings.HERE / "assets").iterdir():
+        assert file.stat().st_size < 25 * 2**20, file.name  # the most that Cloudflare takes
+
+
 def test_the_error_page_names_the_version_of_its_script(ask, monkeypatch):
     monkeypatch.setattr(settings, "COMMIT", "d18c938ceee1524f8db063dd43db6f33e6b4dc63")
     status, body, _ = ask("/lisbn", headers={"Accept": "text/html"})

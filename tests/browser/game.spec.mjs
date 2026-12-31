@@ -1178,7 +1178,8 @@ test("the order form asks one question, and its button orders one case, also aft
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("radio", { name: "Family" }).check();
-  await send(page).dblclick();
+  // Both clicks before the answer: after it, the second would hit the next page and take the focus from its heading.
+  await send(page).evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
@@ -3215,7 +3216,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.getByRole("radio")).toHaveCount(5);
+    await expect(panel.getByRole("radio")).toHaveCount(6);
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
@@ -3259,11 +3260,12 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(5);
+    await expect(page.locator(".tracks li")).toHaveCount(6);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
     await page.getByRole("button", { name: "Play Jazz trio" }).click();
     await expect(page.getByRole("button", { name: /^Stop / })).toHaveCount(1); // only one plays
+    await expect(page.getByRole("link", { name: "CC BY 3.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/"); // the recordings' licence asks for it
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-take-home-${mode}-${width}.png`, fullPage: true });
     expect(await hardToRead(page)).toEqual([]);
     expect(await cutText(page)).toEqual([]);

@@ -36,6 +36,7 @@
     trumpet: { name: "Midnight trumpet", about: "Slow, dark jazz with a muted trumpet.", files: ["trumpet", "jazz-hurry"], seconds: 73.8, level: 0.36 },
     vibes: { name: "After hours", about: "The same slow jazz, with a vibraphone.", files: ["vibes", "jazz-hurry"], seconds: 73.8, level: 0.36 },
     space: { name: "See you, space detective", about: "Slow, smooth jazz with a saxophone, under the stars.", files: ["space", "space-hurry"], seconds: 57.6, level: 0.33 },
+    marine: { name: "Marine Drive, midnight", about: "Bombay noir by the sea, with a low saxophone, an electric guitar and congas.", files: ["marine", "marine-hurry"], seconds: 59.2, level: 0.33 },
   };
   const LAYERS = { calm: [0.8, 0], chase: [1, 0.7], urgent: [1, 1.8] }; // how loud the tune and the second layer are
 

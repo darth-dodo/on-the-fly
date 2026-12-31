@@ -1,0 +1,15 @@
+# Players choose the soundtrack, and all of it is our own
+
+The settings panel has five soundtracks. The jazz trio stays the first choice, and the browser makes it itself. The other four are MP3 files, because making them takes a computer about a minute. Scripts in `music/` make them from sine waves and noise. There are no recordings and no borrowed tunes, so nothing in this public repo has somebody else's licence.
+
+A file cannot play faster the way the trio does when time is short. So each has a second layer that gets louder instead, such as a pulse or bongos.
+
+**What lost:**
+
+- **One new soundtrack for everybody.** The owner wanted a choice.
+- **Making all five in the browser.** The new ones take too long to work out there.
+- **Dark mode as a button of its own in the header.** Four icons do not fit at 320 px, so it moved into the panel. "Easier to read" kept its button, because who needs it should not have to search.
+
+**Consequences:** the game has 5.1 MB more files, but a browser loads only the chosen track, at most 1.5 MB, and only with the music on. If a file does not load, the trio plays. The offline game has only the trio. No test hears whether a track sounds good, so a person listens before a change is merged.
+
+Live since 31 December 2026. Written afterwards, on the same day, from [#336](https://github.com/darth-dodo/on-the-fly/issues/336), [#339](https://github.com/darth-dodo/on-the-fly/pull/339).

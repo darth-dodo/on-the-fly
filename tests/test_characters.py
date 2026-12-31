@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,19 @@ def test_every_suspect_has_a_sheet_and_a_profile_that_match_the_game(one):
 def test_the_site_has_the_faces_of_every_suspect(one):
     faces = FOLDER.parent / f"game/assets/faces-{one['id']}.jpg"
     assert 20_000 < faces.stat().st_size < 150_000
+
+
+def test_every_page_has_the_same_icon_and_the_home_screen_has_one_too():
+    root = FOLDER.parent
+    pages = ("game/index.html", "game/story.html", "game/error.html", "cloudflare/page.mjs")
+    icons = {re.search(r'<link rel="icon" [^>]*>', (root / page).read_text())[0] for page in pages}
+    assert len(icons) == 1
+    for page in pages[:2]:
+        assert (
+            '<link rel="apple-touch-icon" href="/assets/home-icon.jpg">'
+            in (root / page).read_text()
+        )
+    assert (root / "game/assets/home-icon.jpg").stat().st_size < 30_000
 
 
 def test_a_new_picture_is_drawn_from_the_sheets(tmp_path, monkeypatch):

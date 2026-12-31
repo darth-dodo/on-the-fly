@@ -135,6 +135,8 @@ All of them are made with `game/make_art.py`, which holds the shared style and t
 
 A shared link to a case shows the picture of its first stop. The picture for every other link, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. It is a screenshot of a small page, so its words are real text in our fonts and not painted.
 
+**The icon is Flynn's face.** On a phone's home screen it is cut from the front pose on the sheet, `game/assets/home-icon.jpg`, 180 by 180 pixels. In a browser tab it is an SVG with the same tilted hat, on the same muted teal as the sheet, but without the seam, the nose and the brown eyes, because at 16 pixels they blur. Its eyes sit on whole pixels at that size, so keep them there. The three pages and `cloudflare/page.mjs` each hold a copy, and a test checks that the copies are the same.
+
 In the big city pictures there is one small figure, seen from behind: long navy coat, brimmed hat, small brick red bag, long shadow falling towards us.
 
 A new picture of Flynn or a suspect starts from their sheet in `characters/`, with `characters/draw.py`. Words alone give a different face every time.

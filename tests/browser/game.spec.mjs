@@ -334,7 +334,7 @@ test("the privacy page names everything the browser keeps", () => {
   const code = ["game.js", "story.js", "score.js", "settings.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
-    tour: "which of Flynn's notes for new players you have seen",
+    tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
   };
@@ -1625,11 +1625,15 @@ async function orderedCase(page, status) {
   const made = await (await page.request.get("/api/cases")).json();
   await page.route("**/api/job/*", (route) => { job.asked += 1; return route.fulfill({ json: job }); });
   await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...made[0], id: ORDERED, title: "The Moonlit Accordion", order: { who: "link" } } }));
-  await page.addInitScript((id) => localStorage.setItem("ordered", JSON.stringify({ [id]: id })), ORDERED);
+  await page.addInitScript(([id, version]) => {
+    localStorage.setItem("ordered", JSON.stringify({ [id]: id }));
+    localStorage.release ??= version;
+  }, [ORDERED, NEWEST().version]);
   await page.clock.install();
   return job;
 }
-const bar = (page) => page.getByRole("region", { name: "News about your case" });
+const NEWEST = () => JSON.parse(readFileSync(new URL("../../game/game.js", import.meta.url), "utf8").match(/const WHATS_NEW = (\[[\s\S]*?\n {2}\]);/)[1])[0];
+const bar = (page) => page.getByRole("region", { name: "News", exact: true });
 
 test("a case that gets ready is announced on how it works until it is closed", async ({ page }) => {
   const job = await orderedCase(page, "running");
@@ -1649,7 +1653,8 @@ test("a case that gets ready is announced on how it works until it is closed", a
   expect(Math.abs(await spot() - before)).toBeLessThanOrEqual(1); // WebKit scrolls by whole pixels
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
 
-  // It never lies over the page, and nothing is asked any more.
+  // At the top of the page it takes its own space, and nothing is asked any more.
+  await page.evaluate(() => globalThis.scrollTo(0, 0));
   const [news, app] = [await bar(page).boundingBox(), await page.locator("#app").boundingBox()];
   expect(Math.abs(news.y + news.height - app.y)).toBeLessThan(1);
   const { asked } = job;
@@ -1767,10 +1772,91 @@ test("the news waits for the end of a chase", async ({ page, counted }) => {
   await expect.poll(() => counted.map((one) => one.what)).toEqual(["opened", "started", "stop2", "stop3", "timeout"]);
 });
 
+const stored = (page, key) => page.evaluate((name) => localStorage.getItem(name), key);
+const openWith = async (page, storage, path = "/") => { // as someone who has been here before
+  await page.goto("/health");
+  await page.evaluate((all) => Object.entries(all).forEach(([key, value]) => localStorage.setItem(key, value)), storage);
+  await page.goto(path);
+  await casesAreHere(page);
+};
+
+test("a player who comes back is told about a new release once, until it is closed", async ({ page }, { project }) => {
+  await openWith(page, { release: "0.1.0" });
+  await expect(bar(page).locator("p")).toHaveText("New release: " + NEWEST().name);
+  await expect(page.locator("#live")).toHaveText("New release: " + NEWEST().name);
+  for (const [mode, width] of [["light", 1280], ["dark", 390]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-release-${mode}-${width}.png` });
+  }
+  await bar(page).getByRole("button", { name: "Close" }).click();
+  await expect(bar(page)).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  expect(await stored(page, "release")).toBe(NEWEST().version);
+  await page.goto("/health");
+  await page.goto("/");
+  await casesAreHere(page);
+  await expect(bar(page)).toBeHidden();
+});
+
+test("the news of a release leads to What's new, and opening that page is enough", async ({ page }) => {
+  await openWith(page, { ranks: "{}" }); // played before the game remembered releases
+  await bar(page).getByRole("link", { name: "See what's new" }).click();
+  await expect(page).toHaveURL("/whats-new");
+  await expect(bar(page)).toBeHidden();
+  await page.getByRole("link", { name: "On the Fly" }).click();
+  await expect(play(page)).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+});
+
+test("a first visit gets no news of a release, and neither does a browser that knows a newer one", async ({ page }) => {
+  await page.goto("/");
+  await casesAreHere(page);
+  await expect(bar(page)).toBeHidden();
+  expect(await stored(page, "release")).toBe(NEWEST().version);
+  await openWith(page, { release: "99.0.0" }); // an old copy of the page, or the site went back a version
+  await expect(bar(page)).toBeHidden();
+  expect(await stored(page, "release")).toBe("99.0.0");
+});
+
+test("a finished case comes before the news of a release, and a chase before both", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  await openWith(page, { release: "0.1.0" }, "/lisbon");
+  await expect(bar(page)).toContainText("New release");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect(page.locator("[data-screen=city]")).toBeVisible();
+  await expect(bar(page)).toBeHidden();
+  await page.goto("/health");
+  await page.goto("/");
+  await expect(bar(page)).toContainText("New release");
+  Object.assign(job, READY);
+  await page.clock.runFor(6000);
+  await expect(bar(page)).toContainText("Your case is ready");
+  await bar(page).getByRole("button", { name: "Close" }).click();
+  await expect(bar(page)).toContainText("New release");
+});
+
+test("the news stays in view for someone who reads further down", async ({ page }) => {
+  const job = await orderedCase(page, "running");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/how");
+  await casesAreHere(page);
+  await page.evaluate(() => globalThis.scrollTo(0, 900));
+  Object.assign(job, READY);
+  await page.clock.runFor(6000);
+  await expect(bar(page)).toContainText("Your case is ready");
+  await expect(bar(page)).toBeInViewport({ ratio: 1 });
+  expect((await bar(page).boundingBox()).y).toBe(0);
+});
+
 test("a failed case on the news bar is ordered again with one tap", async ({ page }) => {
   const orders = await countOrders(page, { status: 409, json: { error: "nod's queue is full." } }, ACCEPTED);
   await withFailedCases(page);
-  await page.evaluate((id) => localStorage.setItem("waiting-" + id, "1"), ORDERED);
+  await page.evaluate(([id, version]) => {
+    localStorage.setItem("waiting-" + id, "1");
+    localStorage.setItem("release", version);
+  }, [ORDERED, NEWEST().version]);
   await page.goto("/");
   await expect(bar(page)).toContainText("Your case could not be written");
   await expect(page.locator("#live")).toHaveText("Your case could not be written");

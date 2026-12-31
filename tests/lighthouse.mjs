@@ -9,7 +9,7 @@ import lighthouse, { snapshot } from "lighthouse";
 import puppeteer from "puppeteer-core";
 
 const PAGES = ["/", "/mysteries", "/lisbon", "/how", "/story"];
-const LOOKS = [...PAGES, "/suspects", "/flynn", "/postcards", "/take-home", "/privacy", "/whats-new", "/no-such-page"]; // in light and dark
+const LOOKS = [...PAGES, "/suspects", "/flynn", "/vesper", "/postcards", "/take-home", "/privacy", "/whats-new", "/no-such-page"]; // in light and dark
 const LEAST = { accessibility: 100, "best-practices": 95, seo: 90 }; // points out of 100
 const MOST = { "total-byte-weight": 1_500_000, "cumulative-layout-shift": 0.1 }; // bytes, and how far things jump. 0.1 is what Google calls good
 const SHOWN = ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift"];

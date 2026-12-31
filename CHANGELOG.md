@@ -15,7 +15,8 @@ The buyer has a name, a face and plans of their own. And there is one mystery a 
 
 ### Added
 - Vesper mode, in beta. After your first solved case you can play any case against Vesper, the buyer, who answers how you play with a move at three stops (#417)
-- Vesper has a face: an android with a cream streak in the hair, in six poses (#417)
+- Vesper has a face: an android with a cream streak in the hair, in seven poses, and Flynn can frown too (#417)
+- Vesper has a page, like Flynn, and answers questions there, more or less (#417)
 - A daily mystery, the same for everyone, with a result to share that gives nothing away (#418)
 
 ### Changed

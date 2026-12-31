@@ -100,7 +100,7 @@ h1:focus { outline: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
 #help { min-height: 44px; padding: 10px; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; }
 body:not([data-screen=city]) #help { display: none; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=shelf], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=postcards], [data-screen=daily], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=shelf], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=vesper], [data-screen=postcards], [data-screen=daily], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
 
 /* An ordered case is ready or has failed, or there is a new release. It stays in view while the page moves. */
 #news { position: sticky; top: 0; z-index: 2; background: var(--navy); color: var(--cream); border-bottom: 2px solid var(--cream); }
@@ -220,8 +220,8 @@ section:has(> [hidden]) .bystander { width: 64px; }
 .filters [aria-pressed=true] { color: var(--ground); background-color: var(--ink); }
 .found { flex-basis: 100%; }
 .meet { margin: -20px 0 32px; }
-:is([data-screen=suspects], [data-screen=flynn]) .page > p, .meet, .gallery p { font-size: 18px; }
-:is(.meet, .gallery p, [data-screen=suspects] .page > p, [data-screen=flynn] .page > p) a { display: inline-block; padding: 10px 0; color: inherit; }
+:is([data-screen=suspects], [data-screen=flynn], [data-screen=vesper]) .page > p, .meet, .gallery p { font-size: 18px; }
+:is(.meet, .gallery p, [data-screen=suspects] .page > p, :is([data-screen=flynn], [data-screen=vesper]) .page > p) a { display: inline-block; padding: 10px 0; color: inherit; }
 .meet a + a { margin-left: 24px; }
 .tracks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .tracks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
@@ -282,15 +282,16 @@ section:has(> [hidden]) .bystander { width: 64px; }
 [data-screen=suspects] .tiles + p { margin-top: 36px; }
 .faces { position: relative; max-width: 900px; margin-bottom: 56px; aspect-ratio: 3; }
 .faces::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% / 3 - 4px), var(--ground) 0 calc(100% / 3 + 4px), transparent 0 calc(200% / 3 - 4px), var(--ground) 0 calc(200% / 3 + 4px), transparent 0); } /* gaps between the three */
-[data-screen=flynn] .questioned { max-width: 340px; }
-[data-screen=flynn] .questioned .picture { aspect-ratio: 288 / 450; }
-[data-screen=flynn] .questioned img { object-position: top; }
+:is([data-screen=flynn], [data-screen=vesper]) .questioned { max-width: 340px; }
+:is([data-screen=flynn], [data-screen=vesper]) dd a { display: inline-block; padding: 4px 0; color: inherit; }
+:is([data-screen=flynn], [data-screen=vesper]) .questioned .picture { aspect-ratio: 288 / 450; }
+:is([data-screen=flynn], [data-screen=vesper]) .questioned img { object-position: top; }
 .duties { margin-bottom: 56px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 36px 20px; }
 .duties .picture { aspect-ratio: 288 / 450; }
-[data-screen=flynn] .page > p { max-width: 40em; }
-[data-screen=flynn] .page > p + p { margin-top: 20px; }
-[data-screen=flynn] .page > p a[href^=http] { display: inline; }
-:is([data-screen=suspects], [data-screen=flynn]) .page > h2 { margin-bottom: 24px; font-size: clamp(26px, 3vw, 36px); }
+:is([data-screen=flynn], [data-screen=vesper]) .page > p { max-width: 40em; }
+:is([data-screen=flynn], [data-screen=vesper]) .page > p + p { margin-top: 20px; }
+:is([data-screen=flynn], [data-screen=vesper]) .page > p a[href^=http] { display: inline; }
+:is([data-screen=suspects], [data-screen=flynn], [data-screen=vesper]) .page > h2 { margin-bottom: 24px; font-size: clamp(26px, 3vw, 36px); }
 .band .page.more { padding: 48px 24px 52px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
 .band .more > h2 { margin: 0; font-size: clamp(26px, 3vw, 36px); }
 
@@ -448,6 +449,7 @@ section:has(> [hidden]) .bystander { width: 64px; }
 .vesper .picture { aspect-ratio: auto; height: 100%; min-height: 120px; margin: 0; background: #56908d; }
 .vesper img { object-position: top; }
 .vesper > :last-child { padding: 12px 14px; }
+.single .vesper { margin-top: 14px; }
 .ending .vesper { max-width: 460px; margin-block: 14px; }
 .vesper blockquote { margin: 4px 0 8px; font-family: var(--type); }
 .vesper-mode { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px 28px; justify-items: start; grid-template-rows: auto auto auto 1fr; align-items: start; max-width: 1040px; }
@@ -595,7 +597,7 @@ h1 small { white-space: nowrap; }
   dialog { padding: 12px; }
   .files-head { top: -12px; margin: -12px -12px 0; padding: 10px 12px; }
   .person { grid-template-columns: minmax(0, 1fr); }
-  [data-screen=flynn] .questioned .picture { aspect-ratio: 1; } /* down to the belt, so the name is on the first screen */
+  :is([data-screen=flynn], [data-screen=vesper]) .questioned .picture { aspect-ratio: 1; } /* down to the belt, so the name is on the first screen */
   :is(.people, .duties, .gallery ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root:not([data-easy]) .to-collect ul { grid-auto-columns: 138px; gap: 14px; }
   fieldset { grid-template-columns: minmax(0, 1fr); }

@@ -34,6 +34,7 @@ An audit of what made the game slow to open, and the fixes for it.
 - Plays from browsers with the Chief's badge are not counted (#411)
 - GitHub checks accessibility on every page and in a chase, in light and dark, and shows the speed of the main pages (#413)
 - A report on what made the game slow to open, and what helped, in docs/reports (#413)
+- The story stats no longer name stops of private stories that were in space instead of on Earth, or the other way round
 - The Safari tests share two computers, and a slow download of their system packages is tried again (#390)
 - The record on pictures from Cloudflare has the speed after the deploy, and the skill `deploy-worker` what its first use taught (#407)
 

@@ -3393,10 +3393,10 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page.locator("#sound")).toHaveText("Sound: off");
 
     const coming = page.waitForEvent("download");
-    await row.getByRole("link", { name: /^Download See you, space detective \(FLAC, [\d.]+ MB\)$/ }).click();
+    await row.getByRole("link", { name: /^Download See you, space detective \(MP3, [\d.]+ MB\)$/ }).click();
     const download = await coming;
-    expect(download.suggestedFilename().replaceAll("_", " ")).toBe("On the Fly - See you, space detective.flac"); // WebKit on Linux writes "_" for a space
-    expect(readFileSync(await download.path()).subarray(0, 4).toString()).toBe("fLaC");
+    expect(download.suggestedFilename().replaceAll("_", " ")).toBe("On the Fly - See you, space detective.mp3"); // WebKit on Linux writes "_" for a space
+    expect(readFileSync(await download.path()).subarray(0, 3).toString()).toBe("ID3");
     await page.getByRole("link", { name: "see the postcards" }).click();
     await expect(page).toHaveURL("/postcards");
   });

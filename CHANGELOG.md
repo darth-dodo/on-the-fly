@@ -7,6 +7,39 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.15.0] The Queen's Necklace - 2026-12-31
+
+<img src="game/assets/thief-meenal.jpg" width="160" alt="Meenal Karkera, one of the suspects">
+
+Six new mysteries in Mumbai and Thane, a soundtrack to go with them, and a clearer way through a chase.
+
+### Added
+- Five new mysteries in Mumbai: The Monsoon Barometer, about science, The Brass Ghost of Ballard Pier, about the history of the city, The Lantern Over Sion Lane, about art, The Ninefold Tanpura Affair, about music and theatre, and The Thirteenth Chutney, about food (#357)
+- A special edition set in Thane, The First Whistle to Thane, about its lakes, its fort and the first train (#357)
+- A sixth soundtrack, "Marine Drive, midnight", Bombay noir with a low saxophone, an electric guitar and congas. You can download it, too (#363)
+- The trail at the top shows all five stops and says "Stop 2 of 5", so you can plan your time (#382)
+- In a first chase, Flynn also explains the arrest warrant and the clock, which moves only when you act (#374)
+- "Help" at the top of every stop, where Flynn explains the game again (#374)
+- All mysteries has six shelves picked by hand, with the best stories first, and "Next case" follows them (#372)
+- A story in which a witness lies says so on All mysteries (#372)
+
+### Changed
+- The result page is about half as long. The result, the next step and two postcards come first, and the lie, the clues and how the case was built open with a tap (#378)
+- "Done" stays in view while you look through the suspects (#374)
+- "How it works" also names the Noir books of Akashic Books, one for each city, as an inspiration (#379)
+- Flynn's face fits each answer when questioned, instead of Flynn turning around (#385)
+
+### Fixed
+- Android phones and other devices without our fonts now load them from our server, so headings and clues look as they should (#380)
+
+### Removed
+- The menu "Sort" on All mysteries, because the shelves do its job (#372)
+
+### Internal
+- The browser test of the page addresses waits until the cases are known, so a slow answer no longer fails it (#376)
+- A release can choose the suspect who stands beside it on the What's new page (#387)
+- A report that ranks all the stories, in docs/reports (#372)
+
 ## [0.14.0] The Chief's Badge - 2026-12-31
 
 Flynn has a page, players hear about a new release, and the owner's devices get the Chief's badge.
@@ -425,7 +458,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.11.0...v0.12.0

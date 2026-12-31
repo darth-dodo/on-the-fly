@@ -1504,7 +1504,6 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         ("/assets/share.jpg", "public, max-age=86400"),
         ("/assets/music-noir.mp3", "public, max-age=86400"),
         ("/assets/font-jost.woff2", "public, max-age=86400"),
-        ("/assets/take-home-trio.flac", "public, max-age=86400"),
     ],
 )
 def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(ask, path, keep):
@@ -1702,7 +1701,7 @@ def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
 def test_the_page_to_take_music_home_tells_the_size_of_each_file():
     code = (settings.HERE / "game.js").read_text(encoding="utf-8")
     told = re.search(r"const MEGABYTES = \{(.*?)\};", code)[1]
-    files = settings.HERE.glob("assets/take-home-*.flac")
+    files = settings.HERE.glob("assets/take-home-*.mp3")
     sizes = {file.stem.removeprefix("take-home-"): file.stat().st_size / 1e6 for file in files}
     assert {name: float(size) for name, size in re.findall(r"(\w+): ([\d.]+)", told)} == {
         name: round(size, 1) for name, size in sizes.items()
@@ -1711,40 +1710,35 @@ def test_the_page_to_take_music_home_tells_the_size_of_each_file():
     assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
 
 
-def flac_blocks(file):
-    """The parts of a FLAC file before its sound, as (kind, content): 0 the format, 4 the facts, 6 a picture."""
-    data, at, last = file.read_bytes(), 4, False
-    while not last:
-        last, kind = data[at] >> 7, data[at] & 127
-        size = int.from_bytes(data[at + 1 : at + 4], "big")
-        yield kind, data[at + 4 : at + 4 + size]
-        at += 4 + size
-
-
-def flac_facts(block):
-    """What a music player shows: a list of NAME=value, each after its length."""
-    facts, at = {}, 8 + int.from_bytes(block[:4], "little")
-    while at < len(block):
-        size = int.from_bytes(block[at : at + 4], "little")
-        name, _, value = block[at + 4 : at + 4 + size].decode().partition("=")
-        facts[name.upper()] = value
-        at += 4 + size
-    return facts
+def id3_parts(file):
+    """What an MP3 tells a music player, before its sound: a dict from the name of each part to its content."""
+    data = file.read_bytes()
+    assert data[:4] == b"ID3\x03", file.name  # version 2.3, which every player reads
+    end = 10 + sum(byte << shift for byte, shift in zip(data[6:10], (21, 14, 7, 0), strict=True))
+    parts, at = {}, 10
+    while at < end and data[at]:
+        size = int.from_bytes(data[at + 4 : at + 8], "big")
+        parts[data[at : at + 4].decode()] = data[at + 10 : at + 10 + size]
+        at += 10 + size
+    return parts
 
 
 def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
     names = re.findall(r'^    (\w+): \{ name: "([^"]+)"', score, re.M)
     for number, (track, title) in enumerate(names, 1):
-        blocks = list(flac_blocks(settings.HERE / f"assets/take-home-{track}.flac"))
+        parts = id3_parts(settings.HERE / f"assets/take-home-{track}.mp3")
         cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()
-        assert [block.endswith(cover) for kind, block in blocks if kind == 6] == [True], track
-        (facts,) = (flac_facts(block) for kind, block in blocks if kind == 4)
-        assert (facts["TITLE"], facts["ARTIST"]) == (title, "On the Fly")
-        assert facts["ALBUM"] == "On the Fly (Original Game Soundtrack)"
-        assert (facts["TRACKNUMBER"], facts["TRACKTOTAL"]) == (str(number), str(len(names)))
+        assert parts["APIC"].endswith(cover), track
+        facts = {
+            name: part[1:].rstrip(b"\0").decode() for name, part in parts.items() if name[0] == "T"
+        }
+        assert (facts["TIT2"], facts["TPE1"]) == (title, "On the Fly")
+        assert facts["TALB"] == "On the Fly (Original Game Soundtrack)"
+        assert facts["TRCK"] == f"{number}/{len(names)}"
         # Whose recordings a track uses: music/CREDITS.md
-        assert ("CC BY 3.0" in facts["DESCRIPTION"]) == (track in ("marine", "heels", "bombay"))
+        about = parts.get("COMM", b"") + parts.get("TXXX", b"")
+        assert (b"CC BY 3.0" in about) == (track in ("marine", "heels", "bombay"))
 
 
 def test_the_sitemap_names_every_page(ask):
@@ -1926,7 +1920,6 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
     [
         ("how-write.jpg", "image/jpeg"),
         ("music-noir.mp3", "audio/mpeg"),
-        ("take-home-trio.flac", "audio/flac"),
         ("font-jost.woff2", "font/woff2"),
     ],
 )

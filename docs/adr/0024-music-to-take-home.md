@@ -18,4 +18,6 @@ Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly
 
 **What it costs:** a player that repeats without a pause has the short breath, too, once every two rounds. And a player that does not repeat stops without an ending.
 
-**Changed again on 31 December 2026: covers and names inside the files.** From [#414](https://github.com/darth-dodo/on-the-fly/issues/414). The owner wanted a cover and all the facts about a track in a music player. They are in the FLAC files themselves, because a player looks nowhere else. The sound is the same, bit for bit. It cost one more version of all eight files in the repo, about 73 MB, and about 0.3 MB more to download for each.
+**Changed again on 31 December 2026: MP3 instead of FLAC, with covers and names inside.** From [#414](https://github.com/darth-dodo/on-the-fly/issues/414). The owner wanted a cover and all the facts about a track in a music player, and could not import the FLAC files in Spotify. The MP3 files worked. Both kinds side by side lost, because a player should not have to choose. The files are 38 MB together instead of 71.
+
+**What it costs:** an MP3 leaves out a part of the sound, though hardly anybody hears it at 320 kbit/s. A player that ignores what the file says about its length adds up to 0.05 seconds of silence at the repeat, inside the short breath.

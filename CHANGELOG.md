@@ -17,7 +17,7 @@ Covers for the music, and a calmer page for the postcards.
 - The music to take home has a cover for each track, and its name, genre and credits, for your music player (#415)
 
 ### Changed
-- A track you download has a proper file name, such as "On the Fly - Bombay 1974.flac" (#415)
+- A track you download is an MP3 instead of a FLAC file, which is about half the size, and has a proper name, such as "On the Fly - Bombay 1974.mp3" (#415)
 - The postcards page is calmer. Yours come first, and the mysteries you have not played share one shelf below them (#410)
 
 ### Internal

@@ -501,9 +501,9 @@ devices                # who is added, and which links wait
 devices remove phone   # that device has the limit of five again. The others keep theirs
 ```
 
-- **A link works once.** The browser makes up a secret of its own and sends it with the code of the link to `POST /api/device`. From then on it sends the secret with each order, as `X-Order-Device`. A link that was opened is worth nothing. Whoever opens a fresh one first is added, so if yours says that it was used already, remove that name.
+- **A link works once.** The browser makes up a secret of its own and sends it with the code of the link to `POST /api/device`. From then on it sends the secret as `X-Order-Device`, with each order and with the question below. A link that was opened is worth nothing. Whoever opens a fresh one first is added, so if yours says that it was used already, remove that name.
 - **The page shows the badge** on every visit to `/story`. It asks `GET /api/badge` each time, because a device can be removed and a link can fail halfway, and notes the answer as `badge` in the browser. An old link opened again says that the badge is there already.
-- **Plays are not counted** in a browser with that note, so the owner's own chases do not change the numbers. The game leaves the count out, so the secret is not sent with a play. A device that was removed counts again after its next visit to `/story`. Its orders stay in the numbers, because they cost money.
+- **Plays are not counted** in a browser with that note, so the owner's own chases do not change the numbers. The game leaves the count out, so the secret is not sent with a play. A device that was removed counts again after its next visit to `/story`, and one added before 0.18.0 counts until then. Its orders stay in the numbers, because they cost money.
 - **The server keeps** the name, the day and a hash of each secret in `/home/sprite/order-devices.json`, readable only by its owner. If the file is damaged, nobody is a device and the log says `devices not readable`: delete it and add them again.
 - **A new link for the same name** replaces that device when it is opened. Needed when the browser's data was cleared. Safari [does that by itself](https://webkit.org/tracking-prevention/) after seven days without using the site.
 

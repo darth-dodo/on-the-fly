@@ -1450,6 +1450,18 @@ test("plays are left out only while the server knows the badge", async ({ page, 
   await expectWords(counted, ["opened", "opened", "started", "started"]);
 });
 
+test("a new link for a browser that was removed does not wait for the question about its badge", async ({ page }) => {
+  await openForOrders(page, {});
+  await openLinks(page, 200, { added: true });
+  let asked = 0;
+  await page.route("**/api/badge", () => { asked++; }); // never answers
+  await page.addInitScript(() => { globalThis.localStorage.setItem("device", "removed"); });
+  await page.goto("/story#device=the-code");
+  await expect(badge(page)).toBeVisible();
+  expect(await page.evaluate(() => globalThis.localStorage.getItem("badge"))).toBe("on");
+  expect(asked).toBe(0);
+});
+
 test("the badge stays as it is while the server cannot be asked", async ({ page }) => {
   await openForOrders(page, {});
   await page.addInitScript(() => { // a request that fails would be an error in the console

@@ -51,8 +51,10 @@
   function openLink(event) {
     // One at a time, also in two tabs, or an old link that is refused takes the secret of the good one with it.
     const alone = (work) => navigator.locks ? navigator.locks.request("device", work) : work();
-    if (!event) alone(() => askForBadge().catch(() => {})); // without an answer it stays as it was
-    if (!location.hash.startsWith("#device=")) return;
+    if (!location.hash.startsWith("#device=")) {
+      if (!event) alone(() => askForBadge().catch(() => {})); // without an answer it stays as it was
+      return;
+    }
     const code = location.hash.slice("#device=".length);
     history.replaceState(null, "", location.pathname + location.search);
     alone(() => addDevice(code, event));

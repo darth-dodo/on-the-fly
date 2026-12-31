@@ -10,6 +10,7 @@ import common
 import pytest
 import records
 import repairs
+import sceptic
 from check_case import NO_ANSWER
 from onthefly.shared import ai, journal, settings
 from onthefly.writing import checks, repairing
@@ -357,3 +358,64 @@ def test_the_brief_command_needs_a_limit_and_saves_which_brief_it_used(
 def test_the_legs_to_write_are_different_places():
     places = [leg[end] for leg in LEGS for end in ("from", "to")]
     assert len(set(places)) == len(places) == 2 * len(LEGS)
+
+
+SCEPTIC = json.loads(sceptic.EXAMPLES.read_text(encoding="utf-8"))
+ROUTES = {
+    "id": "one",
+    "kind": "story",
+    "story": "A",
+    "from": "Riverton",
+    "right": "Accra",
+    "says": ["a", "b"],
+    "wrong": {"Lagos": {"fits": "yes", "why": "c"}, "Dakar": {"fits": "no"}},
+}
+
+
+def test_every_example_of_the_sceptic_can_be_asked_and_says_why_a_route_fits():
+    assert len({example["id"] for example in SCEPTIC}) == len(SCEPTIC)
+    for example in SCEPTIC:
+        assert len(example["says"]) == len(example["wrong"]) == 2
+        assert example["right"] not in example["wrong"]
+        for route in example["wrong"].values():
+            assert route["fits"] in ("yes", "no", "unsure")
+            assert (route["fits"] == "no") != bool(route.get("why"))
+
+
+def test_the_second_look_sees_only_named_routes_and_can_clear_them(monkeypatch):
+    asked = []
+
+    def chat(_model, _effort, prompt, **_label):
+        asked.append(prompt)
+        if "sceptic" in prompt:
+            yes = [{"fact": "f", "fits": True}] * 2
+            return json.dumps({"Accra": yes, "Lagos": yes, "Dakar": yes}), 0.01
+        stands = '"place": "Lagos"' in prompt
+        return json.dumps(
+            {"clues": [{"fits": True, "against": ""}, {"fits": stands, "against": "x"}]}
+        ), 0.01
+
+    monkeypatch.setattr(ai, "chat", chat)
+    report = common.run_all(sceptic.run, [ROUTES], 1)
+    [row] = report["examples"]
+    assert (row["named"], row["kept"], len(asked)) == (["Dakar", "Lagos"], ["Lagos"], 3)
+    assert "Accra" not in "".join(asked[1:])
+    assert report["cost"] == pytest.approx(0.03)
+    assert "Stories with a false alarm: 0 of 1" in sceptic.summary(report, [ROUTES])
+
+
+def test_an_answer_in_another_shape_is_no_verdict(monkeypatch):
+    answer = json.dumps({name: [{"fact": "f", "fits": "yes"}] * 2 for name in FITS})
+    monkeypatch.setattr(ai, "chat", lambda *_, **__: (answer, 0.01))
+    report = common.run_all(sceptic.run, [ROUTES], 1)
+    assert report["examples"][0]["kept"] is None
+    assert "Without a usable answer: 1" in sceptic.summary(report, [ROUTES])
+
+
+@pytest.mark.parametrize(
+    ("story", "planted", "alarms", "good"),
+    [(3, 10, 1, True), (2, 10, 1, False), (3, 9, 1, False), (3, 10, 2, False)],
+)
+def test_the_rule_for_the_sceptic(story, planted, alarms, good):
+    count = {"story yes": [story, 4], "planted yes": [planted, 15]}
+    assert sceptic.good_enough(count, set(range(alarms)), 14) is good

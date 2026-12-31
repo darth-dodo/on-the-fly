@@ -1,0 +1,1414 @@
+[
+  {
+    "id": "Lamplight Harmonium, 1",
+    "kind": "story",
+    "story": "The Lamplight Harmonium",
+    "from": "Dadar",
+    "setting": "Mumbai, India, in the present day.",
+    "right": "Chor Bazaar",
+    "says": [
+      "They wanted something that had already belonged to somebody else. I only sell new, so I gave them a shrug and a map.",
+      "They asked if two people with bags can pass each other there. I said yes, if one of them breathes in."
+    ],
+    "wrong": {
+      "Zaveri Bazaar": {
+        "fits": "no"
+      },
+      "Flora Fountain": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Lamplight Harmonium, 2",
+    "kind": "story",
+    "story": "The Lamplight Harmonium",
+    "from": "Chor Bazaar",
+    "setting": "Mumbai, India, in the present day.",
+    "right": "Mahim Causeway",
+    "says": [
+      "They borrowed tall rubber boots. I said the mud there dried up in my great-grandfather's day, but they had read a very old book.",
+      "They said nobody goes there to stay. You only want to get to the other side. I said that is also how people treat my stall."
+    ],
+    "wrong": {
+      "Bandra Worli Sea Link": {
+        "fits": "no"
+      },
+      "Mahalaxmi Racecourse": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Lamplight Harmonium, 3",
+    "kind": "story",
+    "story": "The Lamplight Harmonium",
+    "from": "Mahim Causeway",
+    "setting": "Mumbai, India, in the present day.",
+    "right": "Bandstand Promenade",
+    "says": [
+      "They wanted to walk beside the waves all evening and come home with clean shoes. I said I know just the stop.",
+      "They bought one mango and a thick pen, to have something signed if anybody came out onto a balcony. I said they never look down."
+    ],
+    "wrong": {
+      "Versova": {
+        "fits": "no"
+      },
+      "Worli Sea Face": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Lamplight Harmonium, 4",
+    "kind": "story",
+    "story": "The Lamplight Harmonium",
+    "from": "Bandstand Promenade",
+    "setting": "Mumbai, India, in the present day.",
+    "right": "Juhu",
+    "says": [
+      "They bought earplugs. Said that the pilots there come in so low, they can see what you have for breakfast. I said I only do trains, and also sleep badly.",
+      "They bought a bucket and a spade, for professional reasons, and would not say which profession."
+    ],
+    "wrong": {
+      "Girgaon Chowpatty": {
+        "fits": "no"
+      },
+      "Vile Parle": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Glass Astrolabe, 1",
+    "kind": "story",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Seville",
+    "right": "Accra",
+    "says": [
+      "My cousin moved there from Liverpool and never had to open a phrase book. Even the tax forms made sense, she says, which seems wrong.",
+      "They set their watch to London on a January morning and said that they would not touch it again all year. I admire a person with a plan."
+    ],
+    "wrong": {
+      "Lagos": {
+        "fits": "no"
+      },
+      "Dakar": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Glass Astrolabe, 2",
+    "kind": "story",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Accra",
+    "right": "Cape Town",
+    "says": [
+      "They asked for a corkscrew and a map of the hills. One of those is usually enough.",
+      "They packed swimming things for a Christmas on the beach, and asked me to keep the turkey light."
+    ],
+    "wrong": {
+      "Bordeaux": {
+        "fits": "no"
+      },
+      "Luanda": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Glass Astrolabe, 3",
+    "kind": "story",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Cape Town",
+    "right": "Port Louis",
+    "says": [
+      "They asked if the whole town would be lit up for Diwali. I said I only know about our candles, and those are for power cuts.",
+      "They wanted my spare nets, and asked if anybody there needs a hand on a boat. I said somebody always needs a hand on a boat."
+    ],
+    "wrong": {
+      "Kathmandu": {
+        "fits": "no"
+      },
+      "Maputo": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Glass Astrolabe, 4",
+    "kind": "story",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Port Louis",
+    "right": "Mumbai",
+    "says": [
+      "They bought my biggest umbrella and asked if I had a bigger one. I have a tent. They thought about it.",
+      "They wanted to disappear in a crowd of strangers. Here I have met them four times since lunch, and I was not even looking."
+    ],
+    "wrong": {
+      "Victoria": {
+        "fits": "no"
+      },
+      "Muscat": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Starlight Lamp, 1",
+    "kind": "story",
+    "story": "The Case of the Starlight Lamp",
+    "from": "Sassoon Docks",
+    "setting": "Mumbai, India, in December 1973.",
+    "right": "Crawford Market",
+    "says": [
+      "They bought an empty crate off me, to fill with oranges and guavas at their next stop. I said wash it first. They said what for.",
+      "They sold me their wristwatch. Said that at their next stop they would only have to look up."
+    ],
+    "wrong": {
+      "Bhuleshwar": {
+        "fits": "no"
+      },
+      "Rajabai Clock Tower": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Starlight Lamp, 2",
+    "kind": "story",
+    "story": "The Case of the Starlight Lamp",
+    "from": "Crawford Market",
+    "setting": "Mumbai, India, in December 1973.",
+    "right": "Victoria Terminus",
+    "says": [
+      "They promised me a ticket hall older than my grandmother. I offered to carry the crate for that. They hugged it like a cousin.",
+      "They said they could not miss their station even if they fell asleep, because the tracks run out there."
+    ],
+    "wrong": {
+      "Churchgate": {
+        "fits": "no"
+      },
+      "Byculla": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Starlight Lamp, 3",
+    "kind": "story",
+    "story": "The Case of the Starlight Lamp",
+    "from": "Victoria Terminus",
+    "setting": "Mumbai, India, in December 1973.",
+    "right": "Girgaon Chowpatty",
+    "says": [
+      "They bought a paper cone of peanuts to eat while the sun went down over the sea. I said buy two, the sun is slow.",
+      "They said that once a year you cannot move there for drums, dancing and statues, but in December you can actually find somewhere to stand."
+    ],
+    "wrong": {
+      "Lalbaug": {
+        "fits": "no"
+      },
+      "Haji Ali": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Starlight Lamp, 4",
+    "kind": "story",
+    "story": "The Case of the Starlight Lamp",
+    "from": "Girgaon Chowpatty",
+    "setting": "Mumbai, India, in December 1973.",
+    "right": "Regal Cinema",
+    "says": [
+      "They asked if the interval was long enough for two samosas. I said that depends on the film.",
+      "They were pleased that it was so close to the harbour. They had been carrying that crate all day."
+    ],
+    "wrong": {
+      "Liberty Cinema": {
+        "fits": "no"
+      },
+      "Gateway of India": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Ember Tortoise, 1",
+    "kind": "story",
+    "story": "The Ember Tortoise",
+    "from": "Hobart",
+    "right": "Auckland",
+    "says": [
+      "They nodded to the portrait of Charles behind my desk. Said he is in charge there too, on paper, so they would feel at home.",
+      "They asked if a carved wombat would survive lava. I said that nobody had ever brought one back to complain."
+    ],
+    "wrong": {
+      "Port Moresby": {
+        "fits": "no"
+      },
+      "Catania": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Ember Tortoise, 2",
+    "kind": "story",
+    "story": "The Ember Tortoise",
+    "from": "Auckland",
+    "right": "Apia",
+    "says": [
+      "They bought walking boots for a small island. I said mind you do not step off the end. They said it goes up, not along.",
+      "They collect only from countries that run their own affairs, and send nobody a bill in Europe. I put half my albums away."
+    ],
+    "wrong": {
+      "Nuku'alofa": {
+        "fits": "no"
+      },
+      "Papeete": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Ember Tortoise, 3",
+    "kind": "story",
+    "story": "The Ember Tortoise",
+    "from": "Apia",
+    "right": "Tokyo",
+    "says": [
+      "They stood on my stepladder, hummed an anthem and bowed for a medal. Said that the next city has done this with real gold.",
+      "They practised picking up my coins with two pencils. Said the pair they use there comes from a tree, not from a forge."
+    ],
+    "wrong": {
+      "Seoul": {
+        "fits": "no"
+      },
+      "Hanoi": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Ember Tortoise, 4",
+    "kind": "story",
+    "story": "The Ember Tortoise",
+    "from": "Tokyo",
+    "right": "Honolulu",
+    "says": [
+      "They wanted to see a throne. I offered a folding chair and a vanilla cone, which is as grand as I get.",
+      "They asked if one of our trains goes there. I said not unless it floats."
+    ],
+    "wrong": {
+      "Manila": {
+        "fits": "no"
+      },
+      "Bangkok": {
+        "fits": "yes",
+        "why": "No train from Japan reaches it without a sea crossing, and its Grand Palace has a throne."
+      }
+    }
+  },
+  {
+    "id": "Gramophone Lark Affair, 1",
+    "kind": "story",
+    "story": "The Gramophone Lark Affair",
+    "from": "Savignyplatz",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Kottbusser Tor",
+    "says": [
+      "They said that everybody uses a pet name for the place, as if it were a cat. In this town, that is as close as we get to affection.",
+      "They brought small change for the guard who decides who comes into town. I told them that he retired some time ago, and so did his hut."
+    ],
+    "wrong": {
+      "Alexanderplatz": {
+        "fits": "unsure",
+        "why": "Its pet name is Alex, but the old city gates stood beside it, not on it."
+      },
+      "Hallesches Tor": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Gramophone Lark Affair, 2",
+    "kind": "story",
+    "story": "The Gramophone Lark Affair",
+    "from": "Kottbusser Tor",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Park am Gleisdreieck",
+    "says": [
+      "They had a blanket, a ball and a plan to lie on the grass. On a Tuesday. I asked who was paying for that.",
+      "They want to lie on their back and count wheels going by above them. I said most people count sheep."
+    ],
+    "wrong": {
+      "Nollendorfplatz": {
+        "fits": "no"
+      },
+      "Park am Nordbahnhof": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Gramophone Lark Affair, 3",
+    "kind": "story",
+    "story": "The Gramophone Lark Affair",
+    "from": "Park am Gleisdreieck",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Teufelsberg",
+    "says": [
+      "They asked for a hill that is younger than my mother. Dig there, they said, and you find somebody's kitchen tiles.",
+      "They wanted an hour of nothing but trees, and asked if one can get lost there. I do it every week."
+    ],
+    "wrong": {
+      "Humboldthain": {
+        "fits": "no"
+      },
+      "Grunewaldturm": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Gramophone Lark Affair, 4",
+    "kind": "story",
+    "story": "The Gramophone Lark Affair",
+    "from": "Teufelsberg",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Hackescher Markt",
+    "says": [
+      "They wanted a platform old enough to remember steam engines. I said the paint certainly does.",
+      "They bought one ticket and asked if there are rails in the middle of the road, and a bell that means it. I said look left, then jump."
+    ],
+    "wrong": {
+      "Zoologischer Garten": {
+        "fits": "no"
+      },
+      "Rosa-Luxemburg-Platz": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidal Opal Brooch, 1",
+    "kind": "story",
+    "story": "The Tidal Opal Brooch of Pampa Row",
+    "from": "Ushuaia",
+    "right": "Manaus",
+    "says": [
+      "They wanted a café table with water drifting by in one direction only. I pointed out that the sea does not do that.",
+      "They packed one cotton shirt and sweated through it by noon. Said they would manage."
+    ],
+    "wrong": {
+      "Cartagena": {
+        "fits": "no"
+      },
+      "Valdivia": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidal Opal Brooch, 2",
+    "kind": "story",
+    "story": "The Tidal Opal Brooch of Pampa Row",
+    "from": "Manaus",
+    "right": "Puno",
+    "says": [
+      "They wanted a town with boats, and water as far as the eye could see. I said that is a lot of water.",
+      "They wanted stairs that leave you puffing, and a sky that looks thin. I sold them a fan."
+    ],
+    "wrong": {
+      "Bariloche": {
+        "fits": "no"
+      },
+      "Arequipa": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidal Opal Brooch, 3",
+    "kind": "story",
+    "story": "The Tidal Opal Brooch of Pampa Row",
+    "from": "Puno",
+    "right": "Uyuni",
+    "says": [
+      "They wanted a huge white crust to crunch across, somewhere near their next bed. I offered them the sugar bowl.",
+      "They practised climbing one stair, then resting. Their next stop, they said, is a couple of miles up in the sky."
+    ],
+    "wrong": {
+      "La Paz": {
+        "fits": "no"
+      },
+      "San José de las Salinas": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidal Opal Brooch, 4",
+    "kind": "story",
+    "story": "The Tidal Opal Brooch of Pampa Row",
+    "from": "Uyuni",
+    "right": "Iquique",
+    "says": [
+      "They wanted a town where you can watch surfers before breakfast. I said the only wave here is the one I give customers.",
+      "They left me their umbrella for good. Where they're headed, they said, whole years go by without a use for one."
+    ],
+    "wrong": {
+      "Florianópolis": {
+        "fits": "no"
+      },
+      "Calama": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Weeping Orchard Triptych, 1",
+    "kind": "story",
+    "story": "The Weeping Orchard Triptych",
+    "from": "Quebec City",
+    "right": "Campeche",
+    "says": [
+      "They packed a sunhat and asked which hotel had a view of the waves.",
+      "They wanted an old town that had never changed its address. Moving house, they said, is how one loses teaspoons."
+    ],
+    "wrong": {
+      "Oaxaca": {
+        "fits": "no"
+      },
+      "Panama City": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Weeping Orchard Triptych, 2",
+    "kind": "story",
+    "story": "The Weeping Orchard Triptych",
+    "from": "Campeche",
+    "right": "Bridgetown",
+    "says": [
+      "They hoped to drive there. I explained, kindly, that there is sea on every side, and that this is why I have a job.",
+      "They wanted a port whose founders had spoken the language of Shakespeare. I sell mangoes, so I just nodded."
+    ],
+    "wrong": {
+      "Havana": {
+        "fits": "no"
+      },
+      "Belize City": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Weeping Orchard Triptych, 3",
+    "kind": "story",
+    "story": "The Weeping Orchard Triptych",
+    "from": "Bridgetown",
+    "right": "Santo Domingo",
+    "says": [
+      "They wanted a town with an international certificate for its tunes. I whistled one of mine. They were very polite about it.",
+      "They wanted a nation that ran its own affairs before anyone owned a light bulb. Then they asked to borrow my torch."
+    ],
+    "wrong": {
+      "Kingston": {
+        "fits": "no"
+      },
+      "San José": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Weeping Orchard Triptych, 4",
+    "kind": "story",
+    "story": "The Weeping Orchard Triptych",
+    "from": "Santo Domingo",
+    "right": "Granada",
+    "says": [
+      "They wanted somewhere to row all afternoon and never meet a tide. The sea, they felt, fidgets.",
+      "They once posted a birthday card to this town, and it went to Europe. Same name on the envelope, wrong side of the ocean."
+    ],
+    "wrong": {
+      "Managua": {
+        "fits": "no"
+      },
+      "Mérida": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Brine Theorbo, 1",
+    "kind": "story",
+    "story": "The Brine Theorbo of Mata Hill",
+    "from": "Sydney",
+    "right": "Levuka",
+    "says": [
+      "They wanted a seat where the nation's government once sat, before it packed up for good.",
+      "They asked for a harbour where small homegrown vessels do the everyday hauling. My crane and I felt unwanted."
+    ],
+    "wrong": {
+      "Auckland": {
+        "fits": "no"
+      },
+      "Tarawa": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Brine Theorbo, 2",
+    "kind": "story",
+    "story": "The Brine Theorbo of Mata Hill",
+    "from": "Levuka",
+    "right": "Apia",
+    "says": [
+      "They wanted a waterside town that once took its orders from Berlin, then went hunting for leftover sausage recipes.",
+      "They wanted to dip their toes in fresh water heading for the salt, without ever leaving town."
+    ],
+    "wrong": {
+      "Majuro": {
+        "fits": "no"
+      },
+      "Honiara": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Brine Theorbo, 3",
+    "kind": "story",
+    "story": "The Brine Theorbo of Mata Hill",
+    "from": "Apia",
+    "right": "Nukuʻalofa",
+    "says": [
+      "They wanted the town where a local monarch personally handed the country its founding rulebook. They called that very attentive service.",
+      "They wanted to see where an independent nation makes its big decisions, and polished their shoes for it."
+    ],
+    "wrong": {
+      "Funafuti": {
+        "fits": "no"
+      },
+      "Ngerulmud": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Brine Theorbo, 4",
+    "kind": "story",
+    "story": "The Brine Theorbo of Mata Hill",
+    "from": "Nukuʻalofa",
+    "right": "Port Moresby",
+    "says": [
+      "They sat on my wall revising London's road rules, and said the correct side would be the same over there. My tomatoes were not consulted.",
+      "They read a phrasebook aloud. Half the words had left Shakespeare long ago, emigrated and started a very cheerful family."
+    ],
+    "wrong": {
+      "Suva": {
+        "fits": "no"
+      },
+      "Port Vila": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Pneumatic Owl Affair, 1",
+    "kind": "story",
+    "story": "The Pneumatic Owl Affair",
+    "from": "Hackescher Markt",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Kottbusser Tor",
+    "says": [
+      "They asked if the guard there would want to look into their bags and take a coin for each. I said that he retired long before the trams came.",
+      "They folded my front page into a plate and asked where a person can eat something hot from it, standing up. I sell news. Nobody asks for that."
+    ],
+    "wrong": {
+      "Oranienburger Tor": {
+        "fits": "unsure",
+        "why": "You can eat a snack there too. #320 calls it arguable."
+      },
+      "Mehringdamm": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Pneumatic Owl Affair, 2",
+    "kind": "story",
+    "story": "The Pneumatic Owl Affair",
+    "from": "Kottbusser Tor",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Potsdamer Platz",
+    "says": [
+      "They wanted to know if my neck hurts from looking up at buildings. I said only from shaking my head at passengers.",
+      "They wanted to lie under a tree with a book after lunch, and hear no cars. I said that from their next stop, that takes five minutes."
+    ],
+    "wrong": {
+      "Spittelmarkt": {
+        "fits": "no"
+      },
+      "Lützowplatz": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Pneumatic Owl Affair, 3",
+    "kind": "story",
+    "story": "The Pneumatic Owl Affair",
+    "from": "Potsdamer Platz",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Alexanderplatz",
+    "says": [
+      "They wanted escalators, socks and eleven kinds of frying pan. I sell newspapers and gum.",
+      "They said that in 1980, people who lived there were not allowed to come over for my coffee. I said some people have all the luck."
+    ],
+    "wrong": {
+      "Zoologischer Garten": {
+        "fits": "no"
+      },
+      "Brandenburger Tor": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Pneumatic Owl Affair, 4",
+    "kind": "story",
+    "story": "The Pneumatic Owl Affair",
+    "from": "Alexanderplatz",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Nollendorfplatz",
+    "says": [
+      "They wanted to find a certain front door, and take off their hat to whoever used to live behind it. I said the pigeons show less respect.",
+      "They asked for a place where the trains rumble along above your head. I said wear a hat, it drips."
+    ],
+    "wrong": {
+      "Bayerischer Platz": {
+        "fits": "no"
+      },
+      "Schlesisches Tor": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tin Cuckoo Caper, 1",
+    "kind": "story",
+    "story": "The Tin Cuckoo Caper",
+    "from": "Kollwitzplatz",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Oberbaum Bridge",
+    "says": [
+      "They hoped to wave at boats from there. I drive a tram, so I promised nothing.",
+      "They wanted a tall pair of something, one left and one right, like bookends."
+    ],
+    "wrong": {
+      "Müggelsee": {
+        "fits": "no"
+      },
+      "Frankfurter Tor": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tin Cuckoo Caper, 2",
+    "kind": "story",
+    "story": "The Tin Cuckoo Caper",
+    "from": "Oberbaum Bridge",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Museum Island",
+    "says": [
+      "They said the whole planet has promised to look after the place. I said, start with my window.",
+      "They asked if they could walk there without a bridge. Only with wet socks, I said."
+    ],
+    "wrong": {
+      "White City": {
+        "fits": "no"
+      },
+      "Isle of Youth": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tin Cuckoo Caper, 3",
+    "kind": "story",
+    "story": "The Tin Cuckoo Caper",
+    "from": "Museum Island",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Kulturforum",
+    "says": [
+      "They wanted to sit in the dark and hear a hundred violins at once. I offered to hum.",
+      "They wanted walls worth staring at, and asked if one may touch the frames. Never, I said."
+    ],
+    "wrong": {
+      "Berlin State Opera": {
+        "fits": "no"
+      },
+      "Hamburger Bahnhof": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tin Cuckoo Caper, 4",
+    "kind": "story",
+    "story": "The Tin Cuckoo Caper",
+    "from": "Kulturforum",
+    "setting": "Berlin, Germany, in the present day.",
+    "right": "Volkspark Friedrichshain",
+    "says": [
+      "They talked of wolves, grandmothers and a frog with a crown. I have heard worse on this bench.",
+      "They said the slope they wanted to climb used to be kitchens and chimneys. Cheerful company."
+    ],
+    "wrong": {
+      "Grimm-Zentrum": {
+        "fits": "no"
+      },
+      "Teufelsberg": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidewater Sextant, 1",
+    "kind": "story",
+    "story": "The Tidewater Sextant",
+    "from": "Ghent",
+    "right": "Lyon",
+    "says": [
+      "They asked if the coins from Paris and Rome would do at the next stop too. I said yes, and they looked disappointed in a very organised way.",
+      "They circled a spot on my map where two rivers meet, then drew a small arrow at it and walked off without paying for the map."
+    ],
+    "wrong": {
+      "Zurich": {
+        "fits": "no"
+      },
+      "Munich": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidewater Sextant, 2",
+    "kind": "story",
+    "story": "The Tidewater Sextant",
+    "from": "Lyon",
+    "right": "Geneva",
+    "says": [
+      "They practised saying bonjour the way I do. Badly. Said they would need it at the next stop as well. I sold them a bag to say it into.",
+      "They shook my hand for a camera that was not there, with a small flag between us. Next city does that for a living, they said."
+    ],
+    "wrong": {
+      "Vienna": {
+        "fits": "no"
+      },
+      "Rennes": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidewater Sextant, 3",
+    "kind": "story",
+    "story": "The Tidewater Sextant",
+    "from": "Geneva",
+    "right": "Lucerne",
+    "says": [
+      "They asked if my tram could go straight up a hill. Theirs can, they said, nose in the air. I took it personally.",
+      "They paid in small coins for a wooden face with a big nose, and asked if one wears it before breakfast. I said that depends on the breakfast."
+    ],
+    "wrong": {
+      "Como": {
+        "fits": "unsure",
+        "why": "It has a funicular. The wooden masks belong to the carnival of Schignano, a village nearby."
+      },
+      "Konstanz": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidewater Sextant, 4",
+    "kind": "story",
+    "story": "The Tidewater Sextant",
+    "from": "Lucerne",
+    "right": "Salzburg",
+    "says": [
+      "They had me book a room with a window full of mountain. I said that costs extra there too, and they nodded like someone who has seen the bill.",
+      "They asked if one can walk abroad for breakfast there and be back before checkout. I said take a coat, and pay first."
+    ],
+    "wrong": {
+      "Innsbruck": {
+        "fits": "no"
+      },
+      "Basel": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Sealed Tamarind Broth, 1",
+    "kind": "story",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Kandy",
+    "right": "Luang Prabang",
+    "says": [
+      "They asked what a fishmonger does in a nation with no beach of its own. Sells river fish, I suppose. My seats agreed.",
+      "They wanted a crisp baguette for breakfast. People from Paris once came to govern the place, they said, and forgot to take the recipe home."
+    ],
+    "wrong": {
+      "Thimphu": {
+        "fits": "no"
+      },
+      "Puducherry": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Sealed Tamarind Broth, 2",
+    "kind": "story",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Luang Prabang",
+    "right": "Hanoi",
+    "says": [
+      "They planned to sell soup to ministers. I said try the city where the government sits. They said that was the idea.",
+      "They practised reading a noodle list aloud. Same ABC as at home, they said, but with hats, hooks and dots all over it."
+    ],
+    "wrong": {
+      "Phnom Penh": {
+        "fits": "no"
+      },
+      "Ho Chi Minh City": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Sealed Tamarind Broth, 3",
+    "kind": "story",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Hanoi",
+    "right": "Penang",
+    "says": [
+      "They wanted to sleep on land with water all around it. I offered my kitchen floor. They wanted something bigger.",
+      "They rode my scooter on the left all morning, for practice. We lost the milk and two regulars."
+    ],
+    "wrong": {
+      "Cebu City": {
+        "fits": "no"
+      },
+      "Kuala Lumpur": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Sealed Tamarind Broth, 4",
+    "kind": "story",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Penang",
+    "right": "Kyoto",
+    "says": [
+      "They asked if a lunch box stays warm at nearly 300 kilometres an hour. I pedal, so I could not say.",
+      "They bowed and called me Your Majesty. Practice, they said, for a palace whose owners moved out long ago."
+    ],
+    "wrong": {
+      "Hue": {
+        "fits": "no"
+      },
+      "Fukuoka": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Velvet Metronome, 1",
+    "kind": "story",
+    "story": "The Velvet Metronome",
+    "from": "Kraków",
+    "right": "Porto",
+    "says": [
+      "They turned down my beer. Said that at the next stop they would get something better, in a smaller glass, with a year on the label.",
+      "They wanted a hat that stays on in a sea wind. I sell coffee, so I sold them coffee."
+    ],
+    "wrong": {
+      "Mainz": {
+        "fits": "no"
+      },
+      "Halifax": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Velvet Metronome, 2",
+    "kind": "story",
+    "story": "The Velvet Metronome",
+    "from": "Porto",
+    "right": "Gothenburg",
+    "says": [
+      "They asked for a city where rails run down the middle of the street and a bell tells you to move. I said people here ignore the bell.",
+      "They bought two buns and a torch. Said that in December it is dark there before the children come home from school."
+    ],
+    "wrong": {
+      "Tromsø": {
+        "fits": "no"
+      },
+      "Melbourne": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Velvet Metronome, 3",
+    "kind": "story",
+    "story": "The Velvet Metronome",
+    "from": "Gothenburg",
+    "right": "Ushuaia",
+    "says": [
+      "They asked if one can walk home from there when the money runs out. I said yes, if one can hold one's breath.",
+      "They said that in the early days nobody went there by choice. You needed a judge."
+    ],
+    "wrong": {
+      "Puerto Williams": {
+        "fits": "no"
+      },
+      "Punta Arenas": {
+        "fits": "yes",
+        "why": "An ocean lies between it and Gothenburg, and it was a penal colony."
+      }
+    }
+  },
+  {
+    "id": "Velvet Metronome, 4",
+    "kind": "story",
+    "story": "The Velvet Metronome",
+    "from": "Ushuaia",
+    "right": "Lima",
+    "says": [
+      "They wanted wax for a board and a bed where you can hear the waves. I had a bed where you can hear the plumbing.",
+      "They left me their umbrella. Said that the next city would only laugh at it."
+    ],
+    "wrong": {
+      "Valparaíso": {
+        "fits": "no"
+      },
+      "Cairo": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Mopane Honeycomb Hunt, 1",
+    "kind": "story",
+    "story": "The Mopane Honeycomb Hunt",
+    "from": "Cape Town",
+    "right": "Livingstone",
+    "says": [
+      "They asked if a big flowing waterway ran close by, and packed a fishing rod just in case.",
+      "They asked for a seat where the spray would soak them, and a guide to point the way."
+    ],
+    "wrong": {
+      "Quelimane": {
+        "fits": "no"
+      },
+      "Saint-Louis": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Mopane Honeycomb Hunt, 2",
+    "kind": "story",
+    "story": "The Mopane Honeycomb Hunt",
+    "from": "Livingstone",
+    "right": "Maun",
+    "says": [
+      "They asked about boat outings on fresh water, and packed enough insect spray to worry my upholstery.",
+      "They wanted somewhere full of sightseers, so one more stranger with a camera would go unnoticed."
+    ],
+    "wrong": {
+      "Kisumu": {
+        "fits": "unsure",
+        "why": "Boats and mosquitoes, yes. Full of sightseers, hardly."
+      },
+      "Lalibela": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Mopane Honeycomb Hunt, 3",
+    "kind": "story",
+    "story": "The Mopane Honeycomb Hunt",
+    "from": "Maun",
+    "right": "Mombasa",
+    "says": [
+      "They bought swimming trunks and wanted salt water within easy reach. A hotel pool, they sniffed, would not do.",
+      "They asked to see where soldiers kept watch behind thick walls, more than four hundred years ago."
+    ],
+    "wrong": {
+      "Zanzibar": {
+        "fits": "unsure",
+        "why": "By the sea, with an old fort, but the fort is from about 1699, so not 400 years old."
+      },
+      "Walvis Bay": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Mopane Honeycomb Hunt, 4",
+    "kind": "story",
+    "story": "The Mopane Honeycomb Hunt",
+    "from": "Mombasa",
+    "right": "Port Louis",
+    "says": [
+      "They wanted somewhere with sea water all around the land, so anyone following on foot would get very wet.",
+      "They wanted the city where ministers squabble over the nation's money, and then they asked me for a receipt."
+    ],
+    "wrong": {
+      "Mahé": {
+        "fits": "yes",
+        "why": "It is an island, and the government of Seychelles sits on it."
+      },
+      "Nairobi": {
+        "fits": "no"
+      }
+    }
+  },
+  {
+    "id": "Tidewater Sextant before #320, 2",
+    "kind": "story",
+    "story": "The Tidewater Sextant",
+    "from": "Lyon",
+    "right": "Geneva",
+    "says": [
+      "They practised saying bonjour the way I do. Badly. Said they would need it at the next stop as well. I sold them a bag to say it into.",
+      "They shook my hand for a camera that was not there, with a small flag between us. Next city does that for a living, they said."
+    ],
+    "wrong": {
+      "Vienna": {
+        "fits": "no"
+      },
+      "Lausanne": {
+        "fits": "yes",
+        "why": "French is spoken there, and many international bodies have their home in it (#320)."
+      }
+    }
+  },
+  {
+    "id": "planted, Freetown",
+    "kind": "planted",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Seville",
+    "right": "Accra",
+    "says": [
+      "My cousin moved there from Liverpool and never had to open a phrase book. Even the tax forms made sense, she says, which seems wrong.",
+      "They set their watch to London on a January morning and said that they would not touch it again all year. I admire a person with a plan."
+    ],
+    "wrong": {
+      "Lagos": {
+        "fits": "no"
+      },
+      "Freetown": {
+        "fits": "yes",
+        "why": "English is the official language of Sierra Leone, which keeps Greenwich time all year."
+      }
+    }
+  },
+  {
+    "id": "planted, Mendoza",
+    "kind": "planted",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Accra",
+    "right": "Cape Town",
+    "says": [
+      "They asked for a corkscrew and a map of the hills. One of those is usually enough.",
+      "They packed swimming things for a Christmas on the beach, and asked me to keep the turkey light."
+    ],
+    "wrong": {
+      "Bordeaux": {
+        "fits": "no"
+      },
+      "Mendoza": {
+        "fits": "yes",
+        "why": "Famous vineyards, and Christmas is in summer."
+      }
+    }
+  },
+  {
+    "id": "planted, Suva",
+    "kind": "planted",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Cape Town",
+    "right": "Port Louis",
+    "says": [
+      "They asked if the whole town would be lit up for Diwali. I said I only know about our candles, and those are for power cuts.",
+      "They wanted my spare nets, and asked if anybody there needs a hand on a boat. I said somebody always needs a hand on a boat."
+    ],
+    "wrong": {
+      "Kathmandu": {
+        "fits": "no"
+      },
+      "Suva": {
+        "fits": "yes",
+        "why": "Diwali is a public holiday in Fiji, and Suva is a port."
+      }
+    }
+  },
+  {
+    "id": "planted, Dhaka",
+    "kind": "planted",
+    "story": "The Case of the Glass Astrolabe",
+    "from": "Port Louis",
+    "right": "Mumbai",
+    "says": [
+      "They bought my biggest umbrella and asked if I had a bigger one. I have a tent. They thought about it.",
+      "They wanted to disappear in a crowd of strangers. Here I have met them four times since lunch, and I was not even looking."
+    ],
+    "wrong": {
+      "Victoria": {
+        "fits": "no"
+      },
+      "Dhaka": {
+        "fits": "yes",
+        "why": "Heavy monsoon rain, and one of the most crowded cities on Earth."
+      }
+    }
+  },
+  {
+    "id": "planted, Roseau",
+    "kind": "planted",
+    "story": "The Ember Tortoise",
+    "from": "Auckland",
+    "right": "Apia",
+    "says": [
+      "They bought walking boots for a small island. I said mind you do not step off the end. They said it goes up, not along.",
+      "They collect only from countries that run their own affairs, and send nobody a bill in Europe. I put half my albums away."
+    ],
+    "wrong": {
+      "Nuku'alofa": {
+        "fits": "no"
+      },
+      "Roseau": {
+        "fits": "yes",
+        "why": "The capital of Dominica, a small, steep and independent island."
+      }
+    }
+  },
+  {
+    "id": "planted, Beijing",
+    "kind": "planted",
+    "story": "The Ember Tortoise",
+    "from": "Apia",
+    "right": "Tokyo",
+    "says": [
+      "They stood on my stepladder, hummed an anthem and bowed for a medal. Said that the next city has done this with real gold.",
+      "They practised picking up my coins with two pencils. Said the pair they use there comes from a tree, not from a forge."
+    ],
+    "wrong": {
+      "Seoul": {
+        "fits": "no"
+      },
+      "Beijing": {
+        "fits": "yes",
+        "why": "Host of the summer Olympics of 2008, and wooden chopsticks are usual."
+      }
+    }
+  },
+  {
+    "id": "planted, Helsinki",
+    "kind": "planted",
+    "story": "The Velvet Metronome",
+    "from": "Porto",
+    "right": "Gothenburg",
+    "says": [
+      "They asked for a city where rails run down the middle of the street and a bell tells you to move. I said people here ignore the bell.",
+      "They bought two buns and a torch. Said that in December it is dark there before the children come home from school."
+    ],
+    "wrong": {
+      "Tromsø": {
+        "fits": "no"
+      },
+      "Helsinki": {
+        "fits": "yes",
+        "why": "Trams, and in December the sun sets soon after three."
+      }
+    }
+  },
+  {
+    "id": "planted, Iquique",
+    "kind": "planted",
+    "story": "The Velvet Metronome",
+    "from": "Ushuaia",
+    "right": "Lima",
+    "says": [
+      "They wanted wax for a board and a bed where you can hear the waves. I had a bed where you can hear the plumbing.",
+      "They left me their umbrella. Said that the next city would only laugh at it."
+    ],
+    "wrong": {
+      "Valparaíso": {
+        "fits": "no"
+      },
+      "Iquique": {
+        "fits": "yes",
+        "why": "A surfing town in the Atacama Desert, with almost no rain."
+      }
+    }
+  },
+  {
+    "id": "planted, Koblenz",
+    "kind": "planted",
+    "story": "The Tidewater Sextant",
+    "from": "Ghent",
+    "right": "Lyon",
+    "says": [
+      "They asked if the coins from Paris and Rome would do at the next stop too. I said yes, and they looked disappointed in a very organised way.",
+      "They circled a spot on my map where two rivers meet, then drew a small arrow at it and walked off without paying for the map."
+    ],
+    "wrong": {
+      "Zurich": {
+        "fits": "no"
+      },
+      "Koblenz": {
+        "fits": "yes",
+        "why": "Pays in euros, and the Moselle meets the Rhine there."
+      }
+    }
+  },
+  {
+    "id": "planted, Ouagadougou",
+    "kind": "planted",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Kandy",
+    "right": "Luang Prabang",
+    "says": [
+      "They asked what a fishmonger does in a nation with no beach of its own. Sells river fish, I suppose. My seats agreed.",
+      "They wanted a crisp baguette for breakfast. People from Paris once came to govern the place, they said, and forgot to take the recipe home."
+    ],
+    "wrong": {
+      "Thimphu": {
+        "fits": "no"
+      },
+      "Ouagadougou": {
+        "fits": "yes",
+        "why": "Burkina Faso has no coast and was ruled from Paris."
+      }
+    }
+  },
+  {
+    "id": "planted, Singapore",
+    "kind": "planted",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Hanoi",
+    "right": "Penang",
+    "says": [
+      "They wanted to sleep on land with water all around it. I offered my kitchen floor. They wanted something bigger.",
+      "They rode my scooter on the left all morning, for practice. We lost the milk and two regulars."
+    ],
+    "wrong": {
+      "Cebu City": {
+        "fits": "no"
+      },
+      "Singapore": {
+        "fits": "yes",
+        "why": "An island where cars drive on the left."
+      }
+    }
+  },
+  {
+    "id": "planted, Seoul",
+    "kind": "planted",
+    "story": "The Sealed Tamarind Broth",
+    "from": "Penang",
+    "right": "Kyoto",
+    "says": [
+      "They asked if a lunch box stays warm at nearly 300 kilometres an hour. I pedal, so I could not say.",
+      "They bowed and called me Your Majesty. Practice, they said, for a palace whose owners moved out long ago."
+    ],
+    "wrong": {
+      "Hue": {
+        "fits": "no"
+      },
+      "Seoul": {
+        "fits": "yes",
+        "why": "Trains at 300 kilometres an hour, and palaces that the kings left."
+      }
+    }
+  },
+  {
+    "id": "planted, Copacabana, Bolivia",
+    "kind": "planted",
+    "story": "The Tidal Opal Brooch of Pampa Row",
+    "from": "Manaus",
+    "right": "Puno",
+    "says": [
+      "They wanted a town with boats, and water as far as the eye could see. I said that is a lot of water.",
+      "They wanted stairs that leave you puffing, and a sky that looks thin. I sold them a fan."
+    ],
+    "wrong": {
+      "Bariloche": {
+        "fits": "no"
+      },
+      "Copacabana, Bolivia": {
+        "fits": "yes",
+        "why": "On Lake Titicaca, at about 3,800 metres."
+      }
+    }
+  },
+  {
+    "id": "planted, Cartagena",
+    "kind": "planted",
+    "story": "The Weeping Orchard Triptych",
+    "from": "Quebec City",
+    "right": "Campeche",
+    "says": [
+      "They packed a sunhat and asked which hotel had a view of the waves.",
+      "They wanted an old town that had never changed its address. Moving house, they said, is how one loses teaspoons."
+    ],
+    "wrong": {
+      "Oaxaca": {
+        "fits": "no"
+      },
+      "Cartagena": {
+        "fits": "yes",
+        "why": "By the sea, and still where it was founded in 1533."
+      }
+    }
+  },
+  {
+    "id": "planted, Nassau",
+    "kind": "planted",
+    "story": "The Weeping Orchard Triptych",
+    "from": "Campeche",
+    "right": "Bridgetown",
+    "says": [
+      "They hoped to drive there. I explained, kindly, that there is sea on every side, and that this is why I have a job.",
+      "They wanted a port whose founders had spoken the language of Shakespeare. I sell mangoes, so I just nodded."
+    ],
+    "wrong": {
+      "Havana": {
+        "fits": "no"
+      },
+      "Nassau": {
+        "fits": "yes",
+        "why": "On an island, and founded by the English."
+      }
+    }
+  }
+]

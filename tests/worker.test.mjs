@@ -87,3 +87,153 @@ test("scripts, pictures and the API never get the page", async (t) => {
     await assert.rejects(ask(path, headers, method), /connection lost/); // as before
   }
 });
+
+// Cloudflare's store, as far as the Worker uses it. Like the real one it refuses what must not be stored.
+const PAGE = '<p>home</p><script src="case.js?v=aaaaaaa"></script><script src="/game.js?v=aaaaaaa"></script>';
+function site(t, { page = PAGE, live = "aaaaaaa" } = {}) {
+  const now = { page, live, down: false, asked: [], headers: [], cases: "[1]" };
+  const shelf = new Map();
+  const store = {
+    match: async (url) => shelf.get(url)?.clone(),
+    put: async (url, answer) => {
+      assert.match(answer.headers.get("Cache-Control"), /^public, s-maxage=43200$/);
+      assert.equal(answer.headers.get("Content-Encoding"), null);
+      shelf.set(url, answer);
+    },
+  };
+  globalThis.caches = { default: store };
+  t.after(() => { delete globalThis.caches; });
+  t.mock.method(console, "error", () => {});
+  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
+  t.mock.method(globalThis, "fetch", async (request) => {
+    const { pathname, search } = new URL(request.url);
+    now.asked.push(pathname + search);
+    now.headers.push(Object.fromEntries(request.headers));
+    if (now.down) throw new TypeError("connection lost");
+    if (pathname === "/") return new Response(now.page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'" } });
+    if (pathname.endsWith(".js")) return new Response("script " + now.live, { headers: { "Cache-Control": search === "?v=" + now.live ? "public, max-age=86400" : "no-cache" } });
+    return new Response(now.cases, { status: now.status || 200, headers: { "Cache-Control": "no-cache" } });
+  });
+  const work = [];
+  now.visit = async (path, { env = {}, ...options } = {}) => {
+    now.asked.length = now.headers.length = 0;
+    const answer = await worker.fetch(new Request("https://onthefly.cc" + path, options), env, { waitUntil: (one) => work.push(one) });
+    const waited = [...now.asked]; // what the visitor had to wait for
+    await Promise.all(work.splice(0));
+    return { text: await answer.text(), kept: answer.headers.has("X-Kept-Seconds"), headers: answer.headers, waited, asked: [...now.asked] };
+  };
+  now.later = (minutes) => t.mock.timers.tick(minutes * 60_000);
+  now.shelf = shelf;
+  return now;
+}
+
+test("the second visit to the home page asks the Sprite nothing", async (t) => {
+  const now = site(t);
+  const first = await now.visit("/");
+  assert.deepEqual([first.kept, first.text], [false, PAGE]);
+  for (const path of ["/", "/case.js?v=aaaaaaa", "/game.js?v=aaaaaaa"]) {
+    const next = await now.visit(path);
+    assert.deepEqual([next.kept, next.asked], [true, []], path);
+  }
+  const page = await now.visit("/");
+  assert.equal(page.text, PAGE);
+  assert.equal(page.headers.get("Cache-Control"), "no-store"); // a browser still never keeps the page
+  assert.equal(page.headers.get("Content-Security-Policy"), "default-src 'none'");
+  assert.equal(page.headers.get("X-Told"), null);
+  assert.equal((await now.visit("/game.js?v=aaaaaaa")).headers.get("Cache-Control"), "public, max-age=86400");
+  await now.visit("/api/cases");
+  const list = await now.visit("/api/cases");
+  assert.deepEqual([list.kept, list.text, list.asked, list.headers.get("Cache-Control")], [true, "[1]", [], "no-cache"]);
+});
+
+test("after ten minutes a visitor gets the kept copy at once, and the next one what is new", async (t) => {
+  const now = site(t);
+  await now.visit("/api/cases");
+  now.cases = "[2]"; // a case was published, or taken off the site
+  now.later(9);
+  assert.equal((await now.visit("/api/cases")).text, "[1]");
+  now.later(2);
+  const old = await now.visit("/api/cases");
+  assert.deepEqual([old.text, old.waited.length <= 1, old.asked], ["[1]", true, ["/api/cases"]]);
+  assert.equal((await now.visit("/api/cases")).text, "[2]");
+});
+
+test("after a deploy the old page keeps its old scripts, until page and scripts are new together", async (t) => {
+  const now = site(t);
+  await now.visit("/");
+  now.live = "bbbbbbb";
+  now.page = PAGE.replaceAll("aaaaaaa", "bbbbbbb");
+  now.later(11);
+  assert.equal((await now.visit("/")).text, PAGE);
+  assert.equal((await now.visit("/game.js?v=aaaaaaa")).text, "script aaaaaaa"); // for whoever still has the old page
+  assert.equal((await now.visit("/")).text, now.page);
+  assert.equal((await now.visit("/game.js?v=bbbbbbb")).text, "script bbbbbbb");
+});
+
+test("in the middle of a deploy nothing is kept", async (t) => {
+  const now = site(t, { live: "bbbbbbb" }); // the page still names the version before
+  await now.visit("/");
+  assert.deepEqual([...now.shelf.keys()].filter((url) => url.endsWith(".cc/")), []);
+  assert.equal((await now.visit("/")).kept, false);
+});
+
+test("a page whose scripts have no version is not kept", async (t) => {
+  const now = site(t, { page: '<script src="game.js"></script>' });
+  await now.visit("/");
+  assert.equal((await now.visit("/")).kept, false);
+});
+
+test("a kept page that lost one of its scripts is not sent", async (t) => {
+  const now = site(t);
+  await now.visit("/");
+  now.shelf.delete("https://onthefly.cc/game.js?v=aaaaaaa");
+  assert.equal((await now.visit("/")).kept, false);
+  assert.equal((await now.visit("/")).kept, true); // it was put back
+});
+
+test("nothing about one case, one order or another page is ever kept", async (t) => {
+  const now = site(t);
+  const id = "0a1b2c3d-0000-4000-8000-000000000000";
+  for (const path of ["/" + id, "/api/case/" + id, "/api/job/" + id, "/api/job", "/?case=" + id, "/api/cases?x=1", "/story", "/lisbon", "/health", "/game.js", "/game.js?v=" + id, `/assets/city-${id}.jpg`]) {
+    await now.visit(path);
+    assert.deepEqual((await now.visit(path)).asked, [path], path);
+  }
+  assert.equal(now.shelf.size, 0);
+});
+
+test("only a visit is answered from the store, not a post, and nothing when it is switched off", async (t) => {
+  const now = site(t);
+  await now.visit("/api/cases");
+  assert.equal((await now.visit("/api/cases", { method: "POST" })).kept, false);
+  assert.equal((await now.visit("/api/cases", { env: { KEEP: "off" } })).kept, false);
+  assert.equal((await now.visit("/api/cases")).kept, true);
+});
+
+test("an error is not kept, and the last good copy stays", async (t) => {
+  const now = site(t);
+  now.status = 429;
+  await now.visit("/api/cases");
+  assert.equal(now.shelf.size, 0);
+  now.status = 200;
+  await now.visit("/api/cases");
+  now.down = true;
+  now.later(60);
+  assert.equal((await now.visit("/api/cases")).text, "[1]"); // also while the server is away
+  assert.equal((await now.visit("/api/cases")).text, "[1]");
+});
+
+test("a refresh counts for the visitor who caused it, and takes nothing else of theirs along", async (t) => {
+  const now = site(t);
+  await now.visit("/");
+  now.later(11);
+  await now.visit("/", { env: { WORKER_SECRET: "the secret" }, headers: { ...FORGED, Cookie: "a=1", "X-Order-Device": "mine" } });
+  assert.equal(now.asked.length, 3);
+  for (const headers of now.headers) assert.deepEqual(headers, { "x-visitor-address": "203.0.113.7", "x-worker-secret": "the secret" });
+});
+
+test("when the store is broken, the Sprite answers as before", async (t) => {
+  const now = site(t);
+  globalThis.caches.default.match = async () => { throw new Error("broken"); };
+  const answer = await now.visit("/");
+  assert.deepEqual([answer.kept, answer.text], [false, PAGE]);
+});

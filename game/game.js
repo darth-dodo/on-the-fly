@@ -416,6 +416,7 @@
   const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
   let C = CASES.at(-1);
   const people = JSON.parse(document.getElementById("people").textContent); // all 22, from cast.py
+  let lost = false; // the case in the address may exist, but the server did not answer
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
@@ -503,7 +504,7 @@
 
   function picture(file, alt, className) {
     // "loading" comes first: Safari starts the download as soon as "src" is set.
-    const img = el("img", { loading: "lazy", src: "assets/" + file + ".jpg", alt });
+    const img = el("img", { loading: "lazy", src: "assets/" + file + ".webp", alt });
     const frame = el("div", { class: "picture " + (className || "") }, img);
     img.addEventListener("error", () => {
       img.remove();
@@ -615,9 +616,9 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
-        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
+        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
         "We keep what you chose from the lists, also who is playing, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
@@ -626,7 +627,7 @@
         el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music and the fonts, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
-        "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
+        "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and each time it opens the order page, to ask whether the code still counts. Those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
       ...part("What the AI gets",
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
         " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. About you it says only what you picked under \"Who is playing?\"."),
@@ -661,6 +662,15 @@
   ];
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
+    {
+      "version": "0.18.0", "name": "Ten Seconds to Midnight",
+      "lines": [
+        "Pictures are about half the size, so the game opens faster, most of all on a phone. The thief asked us not to.",
+        "The home page usually opens at once, even when our server is asleep. The thief sleeps less.",
+        "A link to a case shows its first picture sooner. If our server is still waking up, the page waits for it.",
+        "The footer no longer jumps while a page loads. It was nervous. We had a word."
+      ]
+    },
     {
       "version": "0.17.0", "name": "The Unfinished Chase",
       "lines": [
@@ -829,12 +839,15 @@
       el("h1", {}, "What's new"),
       WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
+        const list = el("ul", { id: "release-" + version, hidden: at > 0 }, lines.map((line) => el("li", {}, line))); // only the newest is open at first
+        const toggle = el("button", { type: "button", "aria-expanded": String(!at), "aria-controls": list.id,
+          onclick: () => { list.hidden = !list.hidden; toggle.setAttribute("aria-expanded", String(!list.hidden)); } }, marked(name));
         return el("section", {},
-          el("h2", {}, marked(name)),
+          el("h2", {}, toggle),
           el("p", {}, "Case " + version + ", closed"),
           served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
-          el("ul", {}, lines.map((line) => el("li", {}, line))));
+          list);
       })));
   }
 
@@ -1174,6 +1187,7 @@
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
+        served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
         el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
@@ -1855,9 +1869,13 @@
 
   const counted = new Set(); // in this chase
   const opened = new Set(); // cases, until the page is loaded again
+  /** The owner's own browsers, which would change the numbers of a small game. story.js asks the server and notes it. */
+  const hasBadge = () => {
+    try { return localStorage.getItem("badge") === "on"; } catch { return false; } // storage blocked
+  };
   /** Counts how a chase goes, each word once and on its own, and nothing about the player. The game never waits for it. */
   function count(what, seen = counted, key = what) {
-    if (!online || seen.has(key)) return;
+    if (!online || seen.has(key) || hasBadge()) return;
     seen.add(key);
     fetch("api/play", {
       method: "POST", keepalive: true, headers: { "X-New-Case": "1", "Content-Type": "application/json" },
@@ -2145,7 +2163,17 @@
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
     else if (shelfAt()) shelfScreen(shelfAt());
+    else if (page() !== "home" && (lost || served && !online)) lostScreen();
     else homeScreen();
+  }
+  /** Instead of the home page, which would look as if the link were wrong. */
+  function lostScreen() {
+    document.title = "The case did not open | On the Fly";
+    show("lost", el("main", { class: "page gone" },
+      el("h1", {}, "The case did not open"),
+      el("p", {}, "Our server does not answer right now. Your link is fine, so please try again in a moment."),
+      el("button", { class: "cta", onclick: () => location.reload() }, "Try again"),
+      el("a", { href: addressOf("home") }, "Go to the home page")));
   }
   /** Until the cases are known, so that no page looks like an empty home page. */
   function waitScreen() {
@@ -2153,17 +2181,17 @@
     else if (page() === "home") homeScreen();
     else if (page() === "mysteries") {
       document.title = "All mysteries | On the Fly";
-      show("mysteries", el("main", { class: "page" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
+      show("mysteries", el("main", { class: "page wait" }, el("h1", {}, "All mysteries"), el("p", {}, "Loading the cases...")));
     } else if (page() === "postcards") {
       document.title = "The postcards | On the Fly";
-      show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
+      show("postcards", el("main", { class: "page wait" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
-      show("suspects", el("main", { class: "page" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
+      show("suspects", el("main", { class: "page wait" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
     } else if (shelfAt()) {
       document.title = shelfAt() + " | On the Fly";
-      show("shelf", el("main", { class: "page" }, el("h1", {}, shelfAt()), el("p", {}, "Loading the cases...")));
-    } else show("mysteries", el("main", { class: "page" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
+      show("shelf", el("main", { class: "page wait" }, el("h1", {}, shelfAt()), el("p", {}, "Loading the cases...")));
+    } else show("mysteries", el("main", { class: "page wait" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
   const start = () => {
@@ -2185,10 +2213,22 @@
   }
 
   const api = async (path) => {
-    const response = await fetch("api/" + path, { signal: AbortSignal.timeout(10_000) }); // one that hangs must not stop the rest
+    const early = path === "cases" && globalThis.early; // index.html has asked already
+    if (early) globalThis.early = null; // an answer is read only once
+    const response = await (early || fetch("api/" + path, { signal: AbortSignal.timeout(10_000) })); // one that hangs must not stop the rest
     if (!response.ok && response.status !== 404) throw new Error(path);
     return response.json();
   };
+  /** For what a page cannot do without: asks again for a few seconds, because a new version of the game takes that long to start. */
+  async function insist(path) {
+    for (const wait of [1000, 2000, 4000]) {
+      try { return await api(path); } catch (error) {
+        if (["SyntaxError", "TimeoutError"].includes(error.name)) throw error; // an answer that makes no sense, or 10 seconds are gone already
+      }
+      await new Promise((done) => { setTimeout(done, wait); });
+    }
+    return api(path);
+  }
   const isId = (id) => /^[0-9a-f-]{36}$/.test(id);
   const busy = (job) => ["queued", "running", "unknown"].includes(job.status);
   const add = (one) => { if (one.cities && !CASES.some((other) => keyOf(other) === keyOf(one))) CASES.push(one); };
@@ -2232,7 +2272,7 @@
   if (served) {
     waitScreen();
     // The one in the address may be someone else's private case.
-    Promise.all([api("cases"), isId(page()) ? api("case/" + page()).catch(() => ({})) : {}, loadMine()]).then(([made, linked]) => {
+    Promise.all([insist("cases"), isId(page()) ? insist("case/" + page()).catch(() => { lost = true; return {}; }) : {}, loadMine()]).then(([made, linked]) => {
       [...made, linked].forEach(add);
     }).catch(() => { online = false; }).then(() => { // without the server, the two built-in cases still play
       start();

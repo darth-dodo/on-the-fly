@@ -4,6 +4,7 @@ Flynn and the 22 suspects as character sheets, for videos, posts and new picture
 
 ```sh
 uv run --with pillow --with numpy python characters/faces.py
+python3 game/make_art.py --webp   # the smaller copies that the game shows
 ```
 
 ## Draw a new picture

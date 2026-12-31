@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>An AI agent writes the mystery. You catch the thief.</b><br>
-  A detective chase through real places. Free, in your browser, no account.
+  A detective chase through real places. Free to play.
 </p>
 
 <p align="center">
@@ -113,6 +113,7 @@ make install                              # needs uv and Node 24 or newer
 make check                                # lint, security rules and all tests except the browser ones
 npx playwright install chromium webkit    # once, for the next line
 make browser                              # plays the game in Chromium and WebKit, and tries the offline file
+make lighthouse                           # accessibility, size and speed, needs Chrome
 ```
 
 The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing. To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py`.
@@ -126,6 +127,7 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why, with diagrams, the API, deploys and running the live site
 - [Decision records](docs/adr/README.md): why it is built this way, and what lost
 - [Making cases cheaper](docs/reports/2026-12-cheaper-cases.md): where nod's money went, with the measurements
+- [Faster loading](docs/reports/2026-12-faster-loading.md): what made the game slow to open, what we changed, and the measurements
 - [Moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md): how we split the work, and what the tests found
 - [The stories, ranked](docs/reports/2026-12-stories-ranked.md): which ones are good, why, and which texts to fix
 - [Experiments with nod's brief](docs/experiments.md): what we tried to get better first drafts, also what lost

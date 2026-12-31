@@ -90,7 +90,7 @@ h1:focus { outline: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
 #help { min-height: 44px; padding: 10px; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; }
 body:not([data-screen=city]) #help { display: none; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=postcards], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=shelf], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=postcards], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
 
 /* An ordered case is ready or has failed, or there is a new release. It stays in view while the page moves. */
 #news { position: sticky; top: 0; z-index: 2; background: var(--navy); color: var(--cream); border-bottom: 2px solid var(--cream); }
@@ -177,6 +177,12 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .shelf > h2, .filters ~ section > h2 { margin-bottom: 6px; font-size: clamp(26px, 3vw, 36px); }
 .filters + section > h2 { margin-bottom: 22px; }
 .shelf > p { margin-bottom: 22px; font-size: 19px; }
+.shelf h2 a { color: inherit; text-decoration: none; }
+.shelf h2 a:hover { text-decoration: underline; }
+.quiet { min-height: 44px; padding: 10px 0; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; }
+.rest-of-them { margin-top: 48px; font-size: 18px; }
+[data-screen=shelf] .buttons { margin-bottom: 36px; }
+.rest-of-them a { display: inline-block; padding: 10px 0; color: inherit; }
 .shelf .tiles { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 32px 20px; }
 .shelf .tiles h3 { font-size: 20px; }
 .shelf .tiles p { font-size: 16px; }

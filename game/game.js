@@ -337,12 +337,15 @@
   const keyOf = (one) => String(one.id || one.cities[0].id);
   const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
 
-  /** The cases on their shelves, without the empty ones: { name, line, cases }. */
+  /** The address of a shelf, such as one-day-in-mumbai. The server knows them too: SHELVES in onthefly/web/pages.py. */
+  const shelfPage = (name) => name.toLowerCase().replaceAll(" ", "-");
+
+  /** The cases on their shelves, without the empty ones: { name, line, page, cases }. The last shelf has no page: what stands on it changes. */
   function shelve(cases) {
     const known = SHELVES.flatMap(([, , ids]) => ids);
     const fresh = cases.filter((one) => !known.includes(keyOf(one))).sort((a, b) => madeAt(b) - madeAt(a));
     return [
-      ...SHELVES.map(([name, line, ids]) => ({ name, line, cases: ids.flatMap((id) => cases.filter((one) => keyOf(one) === id)) })),
+      ...SHELVES.map(([name, line, ids]) => ({ name, line, page: shelfPage(name), cases: ids.flatMap((id) => cases.filter((one) => keyOf(one) === id)) })),
       { name: "Fresh from nod", line: "Newly written, and not on a shelf of their own yet.", cases: fresh },
     ].filter((shelf) => shelf.cases.length);
   }
@@ -1113,10 +1116,12 @@
       if (row) (was.isConnected ? was : next?.item.querySelector("a, button"))?.focus({ preventScroll: true });
     };
     draw();
-    const shelves = shelve(chosen).map(({ name, line, cases }) => {
+    const shelves = shelve(chosen).map((shelf) => {
+      const { name, line, page: address, cases } = shelf;
       const tiles = cases.map((one) => ({ one, ...whereOf(one), item: tileOf(one, "h3") }));
       const row = el("ul", { class: "tiles" }, tiles.map((tile) => tile.item));
-      return { tiles, row, section: el("section", { class: "shelf" }, el("h2", {}, name), el("p", {}, line), row) };
+      return { tiles, row, section: el("section", { class: "shelf" }, el("h2", {}, address ? el("a", { href: addressOf(address) }, name) : name),
+        el("p", {}, line, address && shareShelf(shelf)), row) };
     });
     const tiles = shelves.flatMap((shelf) => shelf.tiles);
     const fitting = el("ul", { class: "tiles" });
@@ -1144,6 +1149,32 @@
     redraw = draw;
   }
 
+  /** "Share" for a shelf. The friend gets a dare and its page, and nothing about its stories. */
+  const shareShelf = ({ name, page, cases }, look = "quiet") => served && el("button", {
+    type: "button", class: look,
+    onclick: (event) => send(event.currentTarget, {
+      text: `"${name}": ${cases.length} mysteries, and every thief has a head start. Can you catch them all? ${ABOUT}`,
+      url: linkTo(page),
+    }),
+  }, "Share", el("span", { class: "sr" }, " " + name));
+
+  const shelfAt = () => SHELVES.map(([name]) => name).find((name) => shelfPage(name) === page());
+  /** One shelf on a page of its own, for a link to it. */
+  function shelfScreen(name) {
+    const shelf = shelve(publicCases()).find((one) => one.name === name);
+    if (!shelf) { mysteriesScreen(); return; } // the server did not answer, or its last story left the site
+    document.title = name + " | On the Fly";
+    best = { ...best, ...saved() };
+    const solved = shelf.cases.filter(rankOf).length;
+    show("shelf", el("main", { class: "page" },
+      el("h1", {}, name),
+      solved > 0 && el("p", { class: "solved" }, solved + " of " + shelf.cases.length + " solved"),
+      el("p", { class: "meet" }, shelf.line),
+      el("p", { class: "buttons" }, shareShelf(shelf, "")),
+      el("ul", { class: "tiles" }, shelf.cases.map((one) => tileOf(one))),
+      el("p", { class: "rest-of-them" }, el("a", { href: addressOf("mysteries") }, "See all " + publicCases().length + " mysteries"))));
+  }
+
   const linkTo = (id) => new URL(id, location.href).href;
 
   async function copy(button, text) {
@@ -1152,6 +1183,16 @@
       await navigator.clipboard.writeText(text);
       button.firstChild.data = live.textContent = "Link copied";
     } catch { prompt("Copy this", text); }
+  }
+
+  /** What the site is, for a friend who gets a link. The same words stand in onthefly/web/pages.py. */
+  const ABOUT = "A free detective game in your browser, with mysteries written by an AI agent.";
+  /** Opens the share menu, or copies the text and the link when there is none. */
+  async function send(button, { text, url }) {
+    if (navigator.share) {
+      try { return await navigator.share({ text, url }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
+    }
+    await copy(button, text + " " + url);
   }
 
   /** Never names the thief: the friend still has to find out. */
@@ -2051,6 +2092,7 @@
     else if (page() === "postcards") postcardsScreen();
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
+    else if (shelfAt()) shelfScreen(shelfAt());
     else homeScreen();
   }
   /** Until the cases are known, so that no page looks like an empty home page. */
@@ -2066,6 +2108,9 @@
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
       show("suspects", el("main", { class: "page" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
+    } else if (shelfAt()) {
+      document.title = shelfAt() + " | On the Fly";
+      show("shelf", el("main", { class: "page" }, el("h1", {}, shelfAt()), el("p", {}, "Loading the cases...")));
     } else show("mysteries", el("main", { class: "page" }, el("h1", {}, "Opening the case"), el("p", {}, "One moment...")));
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
@@ -2082,7 +2127,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id)].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id), ...SHELVES.map(([shelf]) => shelfPage(shelf))].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }

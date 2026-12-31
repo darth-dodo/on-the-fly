@@ -21,6 +21,46 @@ TYPES = {
     ".woff2": "font/woff2",
 }
 
+# The shelves of "All mysteries" with a page of their own: name, line, and the first stop of the first story, whose
+# picture stands in link previews. They come from SHELVES in game.js, and a test compares the two.
+SHELVES = {
+    "/start-here": (
+        "Start here",
+        "Three good first chases around the world. Every witness tells the truth.",
+        "london",
+        "London",
+    ),
+    "/one-day-in-mumbai": (
+        "One day in Mumbai",
+        "One city, five stops, and a thief who knows the trains.",
+        "dadar",
+        "Dadar",
+    ),
+    "/odd-things-to-steal": (
+        "Odd things to steal",
+        "A sextant, a soup, a tortoise and an astrolabe. The buyers have questions too.",
+        "ghent",
+        "Ghent",
+    ),
+    "/one-day-in-berlin": (
+        "One day in Berlin",
+        "One city, five stops. Bring a ticket.",
+        "kollwitzplatz",
+        "Kollwitzplatz",
+    ),
+    "/the-missing-orchestra": (
+        "The missing orchestra",
+        "Five instruments, five continents. Nobody has offered to play them.",
+        "sydney",
+        "Sydney",
+    ),
+    "/jewels-and-paintings": (
+        "Jewels and paintings",
+        "The classics. Small, valuable and gone.",
+        "quebeccity",
+        "Quebec City",
+    ),
+}
 
 PAGES = {
     "/": "index.html",
@@ -34,10 +74,13 @@ PAGES = {
     "/take-home": "index.html",
     "/whats-new": "index.html",
     **{"/" + one["id"]: "index.html" for one in CAST},
+    **dict.fromkeys(SHELVES, "index.html"),
 }
 # Pages that moved, so that links to the old address still work
 MOVED = {"/posters": "/postcards"}
 SITE = "https://onthefly.cc"
+# The words of ABOUT in game.js, for somebody who gets a link and does not know the game
+ABOUT = "A free detective game in your browser, with mysteries written by an AI agent."
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
     "/flynn": (
@@ -55,6 +98,7 @@ OWN_WORDS = {
     ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
+    **{url: (name, f"{line} {ABOUT}") for url, (name, line, *_) in SHELVES.items()},
 }
 PUBLIC = re.compile(
     r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3|flac|woff2)|(?:robots|llms|sitemap)\.txt"
@@ -136,7 +180,7 @@ def shared(url):
 
 
 def own_words(url):
-    """index.html with the words of OWN_WORDS. A suspect also has their portrait in the preview, and Flynn the desk."""
+    """index.html with the words of OWN_WORDS. A suspect also has their portrait in the preview, Flynn the desk, and a shelf a city."""
     page = html_file("index.html")
     title, description = OWN_WORDS[url]
     tags = {
@@ -151,6 +195,13 @@ def own_words(url):
             r'og:image:width" content="': "600",
             r'og:image:height" content="': "600",
             r'og:image:alt" content="': f"A portrait with {person['hair']} hair and {person['accessory']}",
+        }
+    if url in SHELVES:
+        _, _, stop, city = SHELVES[url]
+        tags |= {
+            r'og:image" content="': f"{SITE}/assets/city-{stop}.jpg",
+            r'og:image:height" content="': "806",  # as wide as share.jpg
+            r'og:image:alt" content="': f"A travel picture of {city}",
         }
     if url == "/flynn":
         tags |= {

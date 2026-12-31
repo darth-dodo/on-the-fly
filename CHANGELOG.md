@@ -7,7 +7,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.17.0] The Paper Cut Affair - 2026-12-31
+## [0.17.0] The Suspect Rings Twice - 2026-12-31
 
 <img src="game/assets/thief-evaristo.jpg" width="160" alt="Evaristo Luz, one of the suspects">
 

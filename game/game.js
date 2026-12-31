@@ -907,7 +907,7 @@
       return { id, name, button, item: el("li", {},
         el("div", {}, el("h2", {}, name), el("p", {}, about)),
         el("div", {}, button,
-          el("a", { href: TAKE_HOME + id + ".flac", download: "On the Fly - " + name + ".flac" }, "Download", el("span", { class: "sr" }, " " + name), " (FLAC, " + MEGABYTES[id] + " MB)"))) };
+          el("a", { href: TAKE_HOME + id + ".flac", download: "on-the-fly-" + name.toLowerCase().replace(/[^a-z]+/g, "-") + ".flac" }, "Download", el("span", { class: "sr" }, " " + name), " (FLAC, " + MEGABYTES[id] + " MB)"))) };
     });
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "Take it home"),

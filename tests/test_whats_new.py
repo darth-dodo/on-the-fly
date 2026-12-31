@@ -42,7 +42,9 @@ def test_flynn_and_vesper_have_a_picture_and_a_short_line():
     assert beside
     for who, one in beside:
         assert (ROOT / f"game/assets/{who}-{one['pose']}.jpg").is_file()
-        assert who == "vesper" or f'{one["pose"]}: "' in re.search(r"const POSES = {(.*?)}", CODE)[1]
+        assert (
+            who == "vesper" or f'{one["pose"]}: "' in re.search(r"const POSES = {(.*?)}", CODE)[1]
+        )
         assert 0 < len(one["says"]) <= 80
         assert not re.search("[\u2013\u2014]", one["says"])
 
@@ -51,7 +53,9 @@ def test_a_chosen_suspect_is_one_of_the_cast():
     chosen = [one["suspect"] for one in RELEASES if "suspect" in one]
     assert chosen
     assert set(chosen) <= {one["id"] for one in CAST}
-    assert not [one["version"] for one in RELEASES if len({"suspect", "flynn", "vesper"} & set(one)) > 1]
+    assert not [
+        one["version"] for one in RELEASES if len({"suspect", "flynn", "vesper"} & set(one)) > 1
+    ]
 
 
 def test_no_line_gives_a_case_away():
@@ -61,6 +65,13 @@ def test_no_line_gives_a_case_away():
     secret = {one["name"] for one in CAST}
     for c in cases:
         secret |= {one["name"] for one in c["suspects"] + c["cities"]}
-    said = [[one["name"], *one["lines"], *(one.get(who, {}).get("says", "") for who in ("flynn", "vesper"))] for one in RELEASES]
+    said = [
+        [
+            one["name"],
+            *one["lines"],
+            *(one.get(who, {}).get("says", "") for who in ("flynn", "vesper")),
+        ]
+        for one in RELEASES
+    ]
     text = " ".join(line for lines in said for line in lines)
     assert not [name for name in secret if re.search(rf"\b{re.escape(name)}\b", text, re.I)]

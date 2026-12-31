@@ -663,7 +663,7 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
-      "version": "0.19.0", "name": "Wish You Were Here",
+      "version": "0.19.0", "name": "Wish You Were Here", "suspect": "haroon",
       "lines": [
         "Every track you take home now has a cover, for the shelf of your music player. Dust jacket not included.",
         "Downloads are MP3s with proper names, such as \"On the Fly - Bombay 1974.mp3\". Flynn is proud of the filing.",

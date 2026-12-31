@@ -9,7 +9,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [0.19.0] Wish You Were Here - 2026-12-31
 
-<img src="game/assets/thief-fenella.jpg" width="160" alt="Fenella Moss, one of the suspects">
+<img src="game/assets/thief-haroon.jpg" width="160" alt="Haroon Attarwala, one of the suspects">
 
 Covers for the music, and a calmer page for the postcards.
 

@@ -1157,16 +1157,27 @@
     } catch { prompt("Copy this", text); }
   }
 
+  // What a friend who never heard of the game reads below every shared text
+  const ABOUT = "On the Fly: free detective mysteries, written by an AI agent. Question witnesses, follow the clues and name the thief.";
+
+  /** Opens the device's share menu. False when there is none or it fails, true also when the player closes it. */
+  async function shareMenu(data) {
+    if (!navigator.share) return false;
+    try { await navigator.share(data); return true; } catch (error) { return ["AbortError", "InvalidStateError"].includes(error.name); }
+  }
+
+  /** Shares a text, what the game is, and a link. Without a share menu the button copies them. */
+  async function send(button, { text, url }) {
+    const words = text + "\n\n" + ABOUT;
+    if (!await shareMenu({ text: words, url })) await copy(button, words + "\n\n" + url);
+  }
+
   /** Never names the thief: the friend still has to find out. */
-  async function share({ currentTarget }) {
+  function share({ currentTarget }) {
     const text = state.status === "won"
-      ? "I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". Rank: " + RANKS[rank(C, state)] + ". Can you?"
-      : C.title + " got away from me. Can you do better?";
-    const url = linkTo(keyOf(C));
-    if (navigator.share) {
-      try { return await navigator.share({ text, url }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
-    }
-    await copy(currentTarget, text + " " + url);
+      ? "Case closed: I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". My rank: " + RANKS[rank(C, state)] + ". Can you " + (rank(C, state) === 3 ? "match it?" : "beat it?")
+      : "The thief in " + C.title + " got away from me. Can you catch them?";
+    return send(currentTarget, { text, url: linkTo(keyOf(C)) });
   }
 
   // The names in the menu of story.html
@@ -1847,12 +1858,14 @@
     pen.strokeRect(side + 2.5, side + 2.5, width - 5, height - 5);
     const { lines, size, spacing } = lettering(name.toUpperCase(), width, measure(poster));
     const capital = size * 0.76, below = size * spacing; // capitals are about three quarters of their size high
-    let y = 1222 + (capital - below * (lines.length - 1)) / 2;
+    let y = 1198 + (capital - below * (lines.length - 1)) / 2;
     for (const line of lines) { write(poster, line, size, y); y += below; }
     pen.fillStyle = css("teal");
-    const site = "onthefly.cc", left = width - 0.32 * measure(poster)(site);
-    write(type, title, Math.min(38, 100 * (left - 40) / measure(type)(title)), foot);
-    write(poster, site, 32, foot, left);
+    write(type, title, Math.min(38, 100 * width / measure(type)(title)), foot - 48);
+    // Some apps pass on only the picture, so it says itself what it is from.
+    const site = "onthefly.cc";
+    write(poster, "Catch the thief in this free detective game", 32, foot + 6);
+    write(poster, site, 32, foot + 6, width - 0.32 * measure(poster)(site));
     const blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", 0.92); });
     return new File([blob], "on-the-fly-" + name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("-") + ".jpg", { type: blob.type });
   }
@@ -1868,7 +1881,10 @@
     const button = el("button", { type: "button", disabled: true }, canvas, label, el("span", { class: "sr" }, " " + what));
     drawPostcard(canvas, name, one.title, load()).then((file) => {
       // A laptop can have a share menu too, but often one that cannot save the file.
-      const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] });
+      // On an iPhone some apps lose the picture when a text comes with it (WebKit bug 251500). Only WebKit has `standalone`.
+      const words = served && !("standalone" in navigator) && { text: "A postcard from " + one.title + ". Can you catch the thief?\n\n" + ABOUT, url: linkTo(keyOf(one)) };
+      const data = { files: [file], ...words };
+      const menu = matchMedia("(pointer: coarse)").matches && navigator.canShare?.(data) && data;
       if (menu) label.textContent = "Share";
       button.addEventListener("click", () => takeHome(file, menu));
       button.disabled = false;
@@ -1898,10 +1914,9 @@
     return row;
   }
 
+  /** Shares the postcard with what `menu` holds, or saves it. */
   async function takeHome(file, menu) {
-    if (menu) {
-      try { return await navigator.share({ files: [file] }); } catch (error) { if (["AbortError", "InvalidStateError"].includes(error.name)) return; }
-    }
+    if (menu && await shareMenu(menu)) return;
     const href = URL.createObjectURL(file);
     el("a", { href, download: file.name }).click();
     setTimeout(() => URL.revokeObjectURL(href), 60_000); // Safari reads it after the click

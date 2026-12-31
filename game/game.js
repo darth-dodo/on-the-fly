@@ -6,12 +6,13 @@
 
   // ---------- Rules ----------
 
-  function newGame(c) {
+  function newGame(c, vesper = false) {
     return {
       city: 0,
       hours: 0,
       status: "playing", // playing | won | wrongWarrant | timeout | gaveUp
       warrant: null,
+      vesper: vesper ? [] : null, // Vesper mode: what Vesper did at each stop, { city, kind, witness, beaten }. Otherwise null
       call: null, // the one call to the bureau: { city, witness, hours }, both as numbers
       accused: null, // the witness named as the liar, like in `asked`
       asked: [], // "cityId:witnessIndex"
@@ -51,19 +52,66 @@
   // When the thief meets the buyer: time for the right route, everyone who saw the thief, and most questions about the way.
   // So it can always be reached, and never after asking everyone useful. Gossip at the last stop gives no time,
   // or skipping it would be enough. Late is no loss: the thief can still be caught.
-  function meeting(c) {
+  // In Vesper mode it moves: a rush brings it forward, and every move the player beats pushes it back a little.
+  function meeting(c, s) {
+    const moved = (s?.vesper ?? []).reduce((sum, move) => sum + (move.beaten ? WON_BACK : 0) - (move.kind === "rush" ? GRIP : 0), 0);
     const asking = (cities, saw) => cities.flatMap((city) => city.witnesses).filter((w) => (w.kind === "person") === saw)
       .reduce((sum, w) => sum + w.hours, 0);
     const travel = c.cities.slice(0, -1).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
-    return travel + asking(c.cities, true) + Math.floor(asking(c.cities.slice(0, -1), false) * 0.8);
+    return moved + travel + asking(c.cities, true) + Math.floor(asking(c.cities.slice(0, -1), false) * 0.8);
   }
 
   function isLate(c, s) {
-    return s.hours > meeting(c);
+    return s.hours > meeting(c, s);
+  }
+
+  // ---------- Vesper mode ----------
+  // Vesper is the buyer and answers how the player left the last stop, by these fixed rules. No AI, and no chance.
+  // A move costs time or takes the phone away. It never touches a clue, a fact, a route or the deadline.
+
+  const GRIP = 2; // hours, or steps of a chase inside one city, that a move costs
+  const WON_BACK = 1; // of them, for leaving a stop by the right route at the first try
+
+  /** What Vesper does at this stop, or undefined. */
+  const vesperHere = (s) => s.vesper?.find((move) => move.city === s.city);
+
+  /** What a question costs now: more, if Vesper got to this witness first. */
+  function askHours(c, s, index, city = s.city) {
+    const warned = s.vesper?.some((move) => move.city === city && move.kind === "hush" && move.witness === index);
+    return c.cities[city].witnesses[index].hours + (warned ? GRIP : 0);
+  }
+
+  /** The least time that still leads to the buyer: the right way, everyone who saw the thief, and one who knows the way at each stop. */
+  function leastLeft(c, s) {
+    return c.cities.slice(s.city).reduce((sum, city, i) => {
+      const next = c.cities[s.city + i + 1];
+      const hours = (kind) => city.witnesses.filter((w) => (w.kind === "person") === (kind === "person")).map((w) => w.hours);
+      return sum + hours("person").reduce((a, b) => a + b, 0) + (next ? city.flights.find((f) => f.to === next.id).hours + Math.min(...hours("place")) : 0);
+    }, 0);
+  }
+
+  /** The move for the stop just reached. `before` is the chase as it was at the stop the player left. */
+  function vesperMove(c, before, s) {
+    const { witnesses } = c.cities[s.city];
+    const lostWay = before.tried.some((key) => key.startsWith(c.cities[before.city].id + ":"));
+    const askedAll = c.cities[before.city].witnesses.every((_, index) => wasAsked(c, before, index));
+    if (lostWay && !s.call && witnesses.some((w) => w.points)) return { city: s.city, kind: "cut" };
+    // A rush may never be what makes the player late, so it needs room.
+    if (!askedAll && s.hours + leastLeft(c, s) + GRIP <= meeting(c, s)) return { city: s.city, kind: "rush" };
+    const way = witnesses.map((w, index) => ({ ...w, index })).filter((w) => w.kind !== "person"); // never one who saw the thief: that could look like a hint at the liar
+    return { city: s.city, kind: "hush", witness: way.reduce((a, b) => b.hours < a.hours ? b : a).index };
+  }
+
+  /** After the right route: the move at the stop left behind may be beaten, and then comes the next one. Not at the last stop, nor when the buyer has gone. */
+  function vesperTurn(c, before, s) {
+    if (!s.vesper || isLate(c, s)) return s;
+    const clean = !before.tried.some((key) => key.startsWith(c.cities[before.city].id + ":"));
+    const next = { ...s, vesper: s.vesper.map((move) => move.city === before.city ? { ...move, beaten: clean } : move) };
+    return next.city === c.cities.length - 1 ? next : { ...next, vesper: [...next.vesper, vesperMove(c, before, next)] };
   }
 
   function isUrgent(c, s) {
-    return hoursLeft(c, s) <= 24 || (!isLate(c, s) && meeting(c) - s.hours <= 12);
+    return hoursLeft(c, s) <= 24 || (!isLate(c, s) && meeting(c, s) - s.hours <= 12);
   }
 
   function spend(c, s, hours) {
@@ -84,7 +132,7 @@
     const witness = city.witnesses[index];
     if (s.status !== "playing" || !witness || wasAsked(c, s, index)) return s;
     return {
-      ...spend(c, s, witness.hours),
+      ...spend(c, s, askHours(c, s, index)),
       asked: [...s.asked, city.id + ":" + index],
       notes: [...s.notes, { city: city.name, role: witness.role, says: witness.says }],
     };
@@ -94,7 +142,7 @@
 
   /** The witness whose clue the bureau can help with now, or -1. Only one the player has heard, and only if its fact rules out a route still open. */
   function helpable(c, s) {
-    if (s.status !== "playing" || s.call) return -1;
+    if (s.status !== "playing" || s.call || vesperHere(s)?.kind === "cut") return -1;
     return c.cities[s.city].witnesses.findIndex((w, index) => wasAsked(c, s, index) && w.points?.out.some((to) => !wasTried(c, s, to)));
   }
 
@@ -119,12 +167,13 @@
     const next = spend(c, s, flight.hours);
     if (next.status === "timeout") return next;
     const wrong = c.cities[s.city + 1].id !== to;
-    return {
+    const after = {
       ...next,
       city: wrong ? s.city : s.city + 1,
       tried: wrong ? [...s.tried, city.id + ":" + to] : s.tried,
       trail: [...s.trail, { name: flight.name, at: next.hours, wrong }],
     };
+    return wrong ? after : vesperTurn(c, s, after);
   }
 
   // Decoy hours in the case file cover both ways. Showing them would make the right flight the odd one out.
@@ -263,7 +312,7 @@
     }, 0);
     const wrong = total(s.tried, (city, to) => city.flights.find((f) => f.to === to));
     const right = c.cities.slice(0, s.city).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
-    const asked = total(s.asked, (city, index) => city.witnesses[index]);
+    const asked = total(s.asked, (city, index) => ({ hours: askHours(c, s, Number(index), c.cities.indexOf(city)) }));
     const call = s.call?.hours ?? 0;
     const questions = Math.min(asked, s.hours - wrong - right - call); // the deadline can end a question too
     return { questions, call, wrong, right, cut: s.hours - wrong - right - call - questions };
@@ -375,7 +424,7 @@
   }
 
   globalThis.Game = {
-    keep, resume, newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase,
+    keep, resume, newGame, GRIP, WON_BACK, vesperHere, askHours, leastLeft, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase,
   };
 
   if (typeof document === "undefined") return;
@@ -618,7 +667,7 @@
       ...part("What stays in your browser",
         "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
-        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
+        "How often each case is started, how far chases get, how they end and with which rank, whether the player spots the liar, and how often Vesper mode is played and Vesper is caught. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
         "We keep what you chose from the lists, also who is playing, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
@@ -1253,7 +1302,7 @@
   /** Never names the thief: the friend still has to find out. */
   function share({ currentTarget }) {
     const text = state.status === "won"
-      ? "Case closed: I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". My rank: " + RANKS[rank(C, state)] + ". Can you " + (rank(C, state) === 3 ? "match it?" : "beat it?")
+      ? "Case closed: I solved " + C.title + (isLate(C, state) ? ", but " + buyerName() + " got away" : " and caught " + buyerName() + " too") + ". My rank: " + RANKS[rank(C, state)] + ". Can you " + (rank(C, state) === 3 ? "match it?" : "beat it?")
       : "The thief in " + C.title + " got away from me. Can you catch them?";
     return send(currentTarget, { text, url: linkTo(keyOf(C)) });
   }
@@ -1389,6 +1438,7 @@
     const twist = TWISTS[C.twist];
     const kept = resume(C, keptChase());
     const begin = () => { state = newGame(C); counted.clear(); count("started"); cityScreen(); };
+    const beginVesper = () => { state = newGame(C, true); counted.clear(); count("started"); count("vesper"); cityScreen(); };
     const goOn = () => { state = kept; counted.clear(); cityScreen(); }; // it was counted when it started
     show("title",
       el("main", { class: "home" },
@@ -1405,11 +1455,17 @@
             el("p", {}, C.briefing),
             twist && el("p", {}, twist),
             el("p", { class: "deadline" },
-              (kept ? "" : "It is " + clockText(C, 0) + ". ") + "The thief meets a buyer on " + clockText(C, meeting(C)) +
+              (kept ? "" : "It is " + clockText(C, 0) + ". ") + "The thief meets " + (kept?.vesper ? "Vesper, the buyer," : "a buyer") + " on " + clockText(C, meeting(C, kept)) +
               ". Be there by then and you catch them both. Come later and you can still catch the thief, until the trail goes cold on " +
               clockText(C, C.hoursAllowed) + "."),
             !kept && el("div", { class: "buttons" },
               el("button", { class: "primary", onclick: begin }, "Take the case")))),
+        // For players who have solved a case, so a first chase has one way to begin.
+        Object.keys(best).length > 0 && el("section", { class: "vesper-mode" },
+          el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
+          el("p", {}, "The buyer has a name, Vesper, and does not want to be caught. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
+          el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold."),
+          el("button", { onclick: beginVesper }, kept ? "Start over against Vesper" : "Play against Vesper")),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
@@ -1433,13 +1489,13 @@
     return el("header", { class: "clock" + (urgent ? " urgent" : "") },
       el("p", { class: "now" }, clockText(C, state.hours)),
       el("p", { class: "left" },
-        el("strong", {}, hoursText(late ? left : meeting(C) - state.hours)), " ",
-        el("span", {}, late ? "left, buyer gone" : "to the buyer")),
+        el("strong", {}, hoursText(late ? left : meeting(C, state) - state.hours)), " ",
+        el("span", {}, late ? (state.vesper ? "left, Vesper gone" : "left, buyer gone") : "to " + buyerName())),
       el("div", { class: "bar", "aria-hidden": "true" },
         el("div", { class: "track" },
           el("i", { class: "used", style: "width:" + percent(state.hours) }),
           el("i", { class: "ghost", style: "left:" + percent(state.hours) }),
-          el("i", { class: "buyer", style: "left:" + percent(meeting(C)) })),
+          el("i", { class: "buyer", style: "left:" + percent(meeting(C, state)) })),
         el("div", { class: "days" }, days)));
   }
 
@@ -1455,11 +1511,39 @@
   function costLabel(hours) {
     return el("span", { class: "cost" }, hoursText(hours),
       hours >= hoursLeft(C, state) ? el("em", {}, " Past the deadline")
-        : !isLate(C, state) && state.hours + hours > meeting(C) && el("em", {}, " Misses the buyer"));
+        : !isLate(C, state) && state.hours + hours > meeting(C, state) && el("em", {}, " Misses " + buyerName()));
   }
 
-  const buyerText = (s = state) => isLate(C, s) ? "The buyer is gone, but you still have " + hoursText(hoursLeft(C, s)) + " to catch the thief."
-    : hoursText(meeting(C) - s.hours) + " to the buyer.";
+  const buyerName = (s = state) => s.vesper ? "Vesper" : "the buyer";
+  const buyerText = (s = state) => isLate(C, s) ? (s.vesper ? "Vesper" : "The buyer") + " is gone, but you still have " + hoursText(hoursLeft(C, s)) + " to catch the thief."
+    : hoursText(meeting(C, s) - s.hours) + " to " + buyerName(s) + ".";
+
+  // What Vesper writes, one line for each stop where there is a move. Fixed texts, so they never hint at anything.
+  const NOTES_FROM_VESPER = {
+    hush: ["You ask everybody everything. I asked first.", "Such a thorough detective. I had a word ahead of you.", "People here have become shy. I wonder why."],
+    rush: ["You travel light. So do I.", "You skipped someone. I skipped lunch.", "I never liked waiting. Let us say earlier."],
+    cut: ["You looked lost. Nobody will be picking up.", "Wrong turn? Do not call Flynn about it.", "The line is quiet tonight. You are welcome."],
+  };
+  /** What Vesper has just done: the note, and what it means for the player in plain words. */
+  function vesperNews() {
+    if (!state.vesper || state.city === 0) return null;
+    const move = vesperHere(state);
+    if (isLate(C, state) && !move) return { effect: "Vesper did not wait for you. You can still catch the thief." };
+    const won = state.vesper.find((one) => one.city === state.city - 1)?.beaten && "The right route at the first try: you win back " + hoursText(WON_BACK) + ".";
+    if (!move) return { won, effect: "The thief is here, and Vesper is on the way. There are no more moves." };
+    const now = clockText(C, meeting(C, state));
+    return { won, says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
+      hush: () => "Vesper warned a witness, the " + inText(C.cities[state.city].witnesses[move.witness].role) + ". That question takes " + hoursText(GRIP) + " longer.",
+      rush: () => "The meeting is " + hoursText(GRIP) + " earlier. It is now on " + now + ".",
+      cut: () => "You cannot phone the bureau at this stop.",
+    }[move.kind]() };
+  }
+  function vesperNote() {
+    const move = vesperNews();
+    return move && el("section", { class: "vesper", "aria-label": "Vesper" },
+      move.says && [el("h2", {}, "A note from Vesper"), el("blockquote", {}, move.says)],
+      el("p", {}, move.won && move.won + " ", el("b", {}, move.effect)));
+  }
 
   function trailList() {
     return el("ol", { class: "trail" },
@@ -1488,9 +1572,9 @@
         el("b", {}, witness.role), el("blockquote", {}, witness.says));
     }
     return el("li", { class: "witness" },
-      el("button", { ...costPreview(witness.hours), onclick: () => onAsk(index) },
+      el("button", { ...costPreview(askHours(C, state, index)), onclick: () => onAsk(index) },
         el("span", {}, el("small", {}, witness.kind === "person" ? "Saw the thief" : canArrest(C, state) ? "Local gossip" : "Knows the way"), el("b", {}, witness.role)),
-        costLabel(witness.hours)));
+        costLabel(askHours(C, state, index))));
   }
 
   function flightRow(flight) {
@@ -1524,7 +1608,8 @@
   }
 
   // "At least", because an easy leg can have two routes that do not fit.
-  const tipText = ({ role, line }) => "Start with the " + (/\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase()) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
+  const inText = (role) => /\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase();
+  const tipText = ({ role, line }) => "Start with the " + inText(role) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
 
   function onPhone() {
     state = phone(C, state);
@@ -1607,7 +1692,7 @@
     const kinds = helpNotes(), kind = kinds[at], last = at === kinds.length - 1;
     openNote?.clear();
     keepNotes(...Object.keys(NOTES)); // or one of them would come again by itself
-    const lit = { ask: ".actions > section", go: ".board", clock: ".clock" }[kind] || ".warrant";
+    const lit = { ask: ".ask-around", go: ".board", clock: ".clock" }[kind] || ".warrant";
     const text = AGAIN[kind] || NOTES[kind].text;
     const close = () => { openNote.clear(); openNote = null; watchRoutes(); help.focus({ preventScroll: true }); };
     const note = noteCard(kind, at + 1, close, last ? close : () => helpNote(at + 1), { text, button: () => last ? "Got it" : "Next", total: kinds.length });
@@ -1658,7 +1743,8 @@
           el("h1", {}, city.name, " ", el("small", {}, city.country)),
           el("p", {}, city.arrival)),
         el("div", { class: "actions" },
-          el("section", {},
+          vesperNote(),
+          el("section", { class: "ask-around" },
             el("h2", {}, "Witnesses"),
             state.city === 0 && el("p", { class: "steer" }, clues.length ? "Got a clue? Compare it with the " + placesWord() + " below." : "Start with someone who knows the way."),
             el("ul", { class: "witnesses" }, city.witnesses.map(witnessCard))),
@@ -1726,8 +1812,13 @@
       state = fly(C, before, flight.to); // only now, so neither the clock nor the music tells how it went
       if (state.status === "timeout") endScreen();
       else if (state.city === before.city) wrongScreen(flight);
-      else { count("stop" + (state.city + 1)); cityScreen(); }
+      else { count("stop" + (state.city + 1)); cityScreen(); sayVesper(); }
     });
+  }
+
+  function sayVesper() {
+    const move = vesperNews();
+    if (move) setTimeout(() => { live.textContent = [move.says && "A note from Vesper: " + move.says, move.won, move.effect].filter(Boolean).join(" "); }, 100);
   }
 
   // The same for a right and a wrong turn: it may not show where the player is going.
@@ -2073,13 +2164,16 @@
       keepRank(C, rank(C, state));
       count("rank" + rank(C, state));
       if (!late) count("buyer");
+      if (!late && state.vesper) count("vesperCaught");
     }
     const familiar = solved && familiarCase(publicCases(), C, rankOf, person.id); // after a loss it could tell who did it
     const next = familiar || nextCase(publicCases(), C, rankOf);
     const again = el("button", { class: !solved && "cta", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "cta", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
-    const spare = meeting(C) - state.hours;
+    const spare = meeting(C, state) - state.hours;
+    const buyer = state.vesper ? "Vesper" : "The buyer";
+    const beaten = state.vesper?.filter((move) => move.beaten).length;
     const liar = liarText(C, state.status);
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
@@ -2090,9 +2184,11 @@
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),
-            solved && el("p", {}, el("b", {}, late ? "The buyer got away. " : "You got both. "), late
+            solved && el("p", {}, el("b", {}, late ? buyer + " got away. " : "You got both. "), late
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
-              : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
+              : buyer + " walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
+            solved && state.vesper?.length > 0 && el("p", {}, "Vesper made " + state.vesper.length + (state.vesper.length === 1 ? " move" : " moves") + ", and you beat " + (beaten || "none") + "."),
+            solved && !state.vesper && !late && el("p", {}, "Too easy? \u201cPlay again\u201d also lets you play against Vesper, a new mode in beta."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
             familiar && el("p", {}, person.name.split(" ")[0] + " is a suspect in the next case too."),
             el("div", { class: "buttons" },

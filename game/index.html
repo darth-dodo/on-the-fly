@@ -427,6 +427,13 @@ section:has(> [hidden]) .bystander { width: 64px; }
 .board .bureau p { margin: 2px 0 0; }
 .board .guide .pointed { margin-block: 6px; color: var(--navy); background: var(--mustard); box-shadow: 0 0 0 4px var(--mustard); font-weight: 700; }
 
+/* Vesper mode: the note at a stop, and the way in on the briefing */
+.vesper { padding: 12px 14px; background: var(--panel); border-left: 5px solid var(--brick); }
+.vesper blockquote { margin: 4px 0 8px; font-family: var(--type); }
+.vesper-mode { display: grid; gap: 12px; justify-items: start; max-width: 720px; }
+.vesper-mode h2 { margin: 0; }
+.vesper-mode small { padding: 2px 8px; border: 2px solid currentColor; font: 700 1rem var(--poster); }
+
 /* Flynn's notes in a first chase. The shadow dims the rest except the clock, but everything can still be pressed. */
 .lit { position: relative; z-index: 1; scroll-margin-top: 16px; background: var(--ground); box-shadow: 0 0 0 5px var(--mustard), 0 0 0 200vmax rgba(11, 19, 38, .6); }
 .witness.lit { background: var(--panel); }

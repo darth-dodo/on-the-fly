@@ -69,6 +69,22 @@ At the first stop, one line under "Witnesses" says what to do next. In a first c
 - The trail under the clock says "Stop 2 of 5" and shows a dot for each stop that is left, so a player can plan the time.
 - Near the meeting and near the deadline, the clock turns red and the music gets faster.
 
+### Vesper mode (beta)
+
+A harder way to play any case, for a player who has solved one. "Play against Vesper" stands under the briefing. The buyer is Vesper, and at the second, third and fourth stop Vesper makes one move against you. A note says what it is before you choose anything. It answers how you played the stop before:
+
+| How you played it | What Vesper does here |
+|---|---|
+| You skipped a witness | The meeting is two hours earlier |
+| You asked everyone, or a rush would make you too late | One witness who knows the way takes two hours longer |
+| You took a wrong turn | You cannot phone the bureau at this stop. If you have used your call, one of the other two |
+
+- Leave a stop by the right route at the first try, and you win back one hour. In a chase inside one city the hours are steps of a few minutes.
+- Vesper never lies, never touches a clue, a fact or a route, and never moves the deadline. Once you are too late for the meeting, Vesper is gone and makes no more moves.
+- Vesper can always be caught without a wrong turn, but you must skip more questions than in an ordinary chase. The ranks are the same.
+- Our code plays Vesper, by these fixed rules. Playing still uses no AI.
+- In an ordinary chase the buyer has no name, and nothing has changed.
+
 ### Twists
 
 The briefing and the suspect files name the twist. Cases from before there were twists have none.
@@ -180,7 +196,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 | Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
-| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |
+| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. How often Vesper mode was started, and Vesper caught. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 | Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |
 

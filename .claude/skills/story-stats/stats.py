@@ -31,6 +31,8 @@ MORE = {
     "liar": "named the liar",
     "honest": "blamed an honest witness",
     "unsure": "could not tell who lied",
+    "vesper": "in Vesper mode",
+    "vesperCaught": "caught Vesper",
 }
 
 

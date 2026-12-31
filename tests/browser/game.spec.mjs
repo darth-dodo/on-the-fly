@@ -4007,3 +4007,42 @@ test("How it works says that the cases are written with nod, links to it, and ca
   await expect(link).toHaveCSS("display", "inline");
   await expect(first.getByRole("img")).toHaveAccessibleName(/android in a black hat and trench coat/);
 });
+
+test("Vesper mode opens after a solved case, and Vesper answers how it is played", async ({ page, counted }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  await expect(page.locator(".vesper-mode")).toHaveCount(0);
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"lisbon":1}'));
+  await page.reload();
+  await expect(page.locator(".vesper-mode h2")).toHaveText("Vesper mode Beta");
+  await page.getByRole("button", { name: "Play against Vesper" }).click();
+  await expect(page.locator(".vesper")).toHaveCount(0); // no move at the first stop
+  const { cities, suspects, thief } = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title), TITLE);
+  const note = page.locator(".vesper");
+  const go = (index) => page.locator(".board li button", { hasText: cities[index].name }).click();
+
+  await go(1); // nobody asked, so the meeting comes earlier
+  await expect(note).toContainText("The meeting is 2 hours earlier.");
+  await expect(page.locator("#live")).toContainText("A note from Vesper: You travel light.");
+  await expect(page.locator(".clock .left")).toContainText("to Vesper");
+  for (let n = 0; n < 3; n++) await page.locator(".witness button").first().click();
+  await go(2); // everybody asked, so one who knows the way is warned
+  await expect(note).toContainText("you win back 1 hour.");
+  await expect(note).toContainText("That question takes 2 hours longer.");
+  await page.reload();
+  await goOn(page).click();
+  await expect(note).toContainText("That question takes 2 hours longer."); // kept with the chase
+  await page.locator(".board li button", { hasText: cities[2].flights.find((one) => one.to !== cities[3].id).name }).click();
+  await page.getByRole("button", { name: "Pick up the trail" }).click();
+  await go(3);
+  await expect(note).toContainText(/You cannot phone the bureau at this stop|warned a witness|did not wait/);
+  expect((await page.locator("#app").boundingBox()).width).toBeLessThanOrEqual(page.viewportSize().width);
+  await go(4);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name: suspects.find((one) => one.id === thief).name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.locator("#arrest").click();
+  await expect(page.getByText(/^Vesper made \d moves?, and you beat \d\.$/)).toBeVisible();
+  await expect.poll(() => counted.map((one) => one.what)).toContain("vesper");
+});

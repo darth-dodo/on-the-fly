@@ -26,11 +26,13 @@ RULES
 2. Each person clue is under 30 words and contains its value from the list above word for word, for example "pickles", "red scarf" or "silver hair". It mentions no other hair, hobby, food or accessory of any suspect. If a value is not the thief's own, write that witness as calmly as the others.
 3. A person clue says nothing about where the thief is going, and names no city or country. Refer to the thief as "they".
 4. The two witnesses in `last` say in under 30 words that the thief is close by. They mention no hair, hobby, food or accessory of any suspect.
-5. A role is who the witness is, in 5 words at most. Two other witnesses already stand at each stop: {{ROLES}}. Yours has another job in another kind of shop or place, never one of these, and does not talk about what these two sell or do.
+5. Each person clue tells what the witness saw the thief do, wear, eat or say, never a habit of the witness. A role is who the witness is, in 5 words at most. Two other witnesses already stand at each stop: {{ROLES}}. Yours has another job in another kind of shop or place, never one of these, and does not talk about what these two sell or do.
 6. Nobody in the case, and no text in the file, may say or hint that somebody lies, is mistaken or tells the truth, so never use these words: {{LIES}}.
-7. Witnesses are ordinary people with some personality and dry humour. No jokes at a culture's expense. Match this tone, but do not reuse the line:
+7. Witnesses are ordinary people with some personality and dry humour. No jokes at a culture's expense. Every line has its own idea and its own way to begin. Nobody pays with exact change or coins, and nobody only says that the thief was polite or calm: show it with one small odd thing. Match this tone, but do not reuse the line:
    "Lovely silver hair. I offered a trim and they fled, which I try not to take personally."
 8. `win` must not mention a hair, hobby, food or accessory that is not the thief's own. `briefing`, `lose` and `wrongWarrant` must not name the thief or mention any of their traits. `lose` is the ending when time runs out. `wrongWarrant` is the ending when the player arrests the wrong suspect at the last stop: it is about that person, and it offers no second try. In all three endings write "person" and "they", never "man", "woman", "he" or "she". Write to the player as "you".
-9. Do not reuse these stolen objects: {{STOLEN}}.
+9. Do not reuse these stolen objects: {{STOLEN}}. The `title` is new too, and speaks of the object that is stolen in this case.
+10. Players have read these lines in other stories. Use none of their jokes, objects or openings again:
+{{LINES}}
 
 No em dashes or en dashes anywhere. Reply in one line when the file is saved.

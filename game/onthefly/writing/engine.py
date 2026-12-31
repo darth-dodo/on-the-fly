@@ -1,5 +1,5 @@
 """The second way to write a case: our code builds a fair route from a table, a model words one clue at a time, and nod
-finds out about the stops and writes the story around it. Only while `settings.ENGINE` is "table"."""
+finds out about the stops and writes the story around it. Unless `settings.ENGINE` is "nod"."""
 
 import copy
 import json
@@ -15,6 +15,7 @@ from check_case import (
     LIE_WORDS,
     NO_ANSWER,
     TRAITS,
+    Problem,
     failures,
     in_words,
     legs,
@@ -199,6 +200,8 @@ def words_for(route, todo, known, same_stop=False):
                     w.update(role=new["role"], says=new["says"])
         if not failed:
             return Route(c, puzzle, table)
+        if len(failed) == choosing.LEGS:  # not the fault of four routes: the AI does not answer
+            raise NoRoute("no clue could be worded at all")
         for n in failed:
             tried[n].append(puzzle.legs[n])
             other = choosing.instead(table, puzzle, n, tried[n], same_stop)
@@ -273,9 +276,28 @@ def write_brief(file, order, known, plan, c):
         ),
         "LIES": ", ".join(f'"{word}"' for word in LIE_WORDS),
         "STOLEN": ", ".join(one["stolen"] for one in known),
+        "LINES": "\n".join(f"- {line}" for line in told_before(known)),
     }.items():
         brief = brief.replace("{{" + slot + "}}", value)
     return brief
+
+
+def told_before(known):
+    """What the witnesses of nod said in the latest stories, so that the next one finds something else."""
+    return [
+        w["says"]
+        for c in known[-4:]
+        for city in c["cities"]
+        for w in city["witnesses"]
+        if w["kind"] == "person"
+    ]
+
+
+def borrowed(c, known):
+    """A title that another story has. The brief names the old objects, and once nod took one of them for the title."""
+    if c["title"].lower() in {one["title"].lower() for one in known}:
+        return [Problem("title: another story has this one. It must speak of what is stolen here.")]
+    return []
 
 
 def words(value):
@@ -435,7 +457,8 @@ def finished(draft, saved, order, brief, known):
     for n in range(1, ROUNDS + 1):
         c = told(route.case, draft)
         # The rules cost nothing, so the solver sees only what has passed them.
-        problems = checks.broken_rules(c, theme) or checks.verdict(c, theme)
+        problems = [*checks.broken_rules(c, theme), *borrowed(c, known)]
+        problems = problems or checks.verdict(c, theme)
         if checks.forgivable(problems):
             break
         problems = [p for p in problems if p.kind != NO_ANSWER]

@@ -2,6 +2,7 @@
 
 import json
 import re
+import runpy
 from itertools import count
 from types import SimpleNamespace
 
@@ -262,7 +263,9 @@ def test_the_route_of_a_job_is_never_shown(monkeypatch, plan):
     assert "route" not in book.job_of("a-case")
 
 
-def test_the_table_is_off_unless_it_is_switched_on(monkeypatch):
+def test_players_get_the_table_unless_it_is_switched_off(monkeypatch):
+    monkeypatch.delenv("PUZZLE_ENGINE")
+    assert runpy.run_path(settings.__file__)["ENGINE"] == "table"
     monkeypatch.setattr(settings, "ENGINE", "nod")
     assert not engine.runs(ORDER)
     monkeypatch.setattr(settings, "ENGINE", "table")
@@ -324,3 +327,47 @@ def test_a_second_witness_is_named_without_an_article():
     pair = [{"role": "A patient dance teacher"}, {"role": "a patient dance teacher"}]
     checks.tell_apart(pair)
     assert [w["role"] for w in pair] == ["A patient dance teacher", "Second patient dance teacher"]
+
+
+@pytest.mark.usefixtures("models")
+def test_no_answer_from_the_ai_ends_the_route_at_once(plan, monkeypatch):
+    asked = []
+    monkeypatch.setattr(engine, "worded", lambda _c, n, _known: asked.append(n))
+    with pytest.raises(engine.NoRoute):
+        engine.route_for(ORDER, [], plan)
+    assert sorted(asked) == [0, 1, 2, 3]
+
+
+def test_a_title_of_another_story_is_put_right(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    models.story = story(plan, route["case"], title="The Loud Kettle")
+    old = {"title": "The quiet kettle", "stolen": "Soup", "cities": []}
+    c, problems = engine.finished(story(plan, route["case"]), route_json(route), ORDER, "", [old])
+    assert not problems
+    assert c["title"] == "The Loud Kettle"
+
+
+def test_a_clue_never_calls_the_thief_he_or_she(models, plan, monkeypatch):
+    lines = iter(["She bought earplugs."] * 2)
+    chat = models.chat
+
+    def first_wrong(*args, task="other", **more):
+        text, cost = chat(*args, task=task, **more)
+        if task == "clue" and (line := next(lines, None)):
+            text = json.dumps(json.loads(text) | {"says": line})
+        return text, cost
+
+    monkeypatch.setattr(ai, "chat", first_wrong)
+    c = engine.route_for(ORDER, [], plan)["case"]
+    assert not [w for city, _ in legs(c) for w in place(city) if "She" in w["says"]]
+
+
+def test_the_numbers_in_the_table_are_possible():
+    """Once a year, a density and the code of a district were read as the number of people."""
+    for entry in atlas.whole()["places"]:
+        people = entry["answers"].get("size", {"is": [10**5]})["is"][0]
+        assert 5_000 <= people <= 40_000_000, entry["name"]
+
+
+def route_json(route):
+    return json.loads(json.dumps(route))

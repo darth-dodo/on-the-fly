@@ -144,8 +144,23 @@ Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks 
 
 `uv run evals/orders.py --limit 9` takes 20 orders all the way with `PUZZLE_ENGINE=table`: code chooses the route from `game/atlas.json`, a model words one clue at a time, and nod writes the story around it. No pictures, and nothing touches the live game. nod's tables from the step above are not needed for this: the places come from Wikipedia, read by a script and compared by code.
 
-**Before any money, 31 December 2026:** the table has 314 places and 25 questions. An answer that its page did not confirm is left out, for example 38 of the 313 flags. The one exception is the question about football cups, which Claude compared with the lists of winners by hand. Code then chose 1,264 random routes, between 111 and 321 for the world and each continent. Each one gave a full puzzle that broke none of the free rules, and each leg that we took out could be replaced. This says nothing yet about the words of the clues.
+**Before any money, 31 December 2026:** the table has 314 places and 25 questions. An answer that its page did not confirm is left out, for example 38 of the 313 flags. The one exception is the question about football cups, which Claude compared with the lists of winners by hand. Code then chose 1,264 random routes, between 111 and 321 for the world and each continent. Each one gave a full puzzle that broke none of the free rules. This says nothing yet about the words of the clues.
 
 **To compare with:** 9 of 20 live orders became a story in the 24 hours before 31 December 2026, 18:00 in Berlin. 9 were unfair and 2 stopped with an error.
 
 **The rule, written before the run:** at 16 of 20 or more it may replace today's way for the world and the continents. The goal is 18. At 15 or fewer it stays off, and we look at what failed. Claude also reads the stories for dull or odd clues, and says so here.
+
+**Result, 31 December 2026: 20 of 20 orders became a story**, for $2.67. The first two ran on `2e3d6c8` and the other 18 on `421e2d1`, which corrected a few words. A story took 1.8 to 3.1 minutes and cost about 13 cents. Six of them needed something written again on the way. By the rule it may replace today's way.
+
+**What the checks did not see, and Claude did when reading all 20:**
+
+| Mistake | Stories | What changed after the run |
+|---|---|---|
+| A wrong population in the table, such as 1,600 people in Munich: a density, a year or a code was read as the number | At least 1, and more places in the table | A population stays only if it is within 1.5 times the one of GeoNames. 63 of 281 were taken out, and 5 heights |
+| "He" or "she" for the thief in a place clue | 3 | Such a clue is written again |
+| The title of another story | 1 | nod's story is put right in a small call |
+| The same job for two witnesses at one stop, "Second a patient dance teacher" | The first 2 | The brief says which jobs are taken, and a small call puts the rest right |
+| The same jokes, above all paying with exact change | 10 of 18 | The brief shows the lines of the last four stories and forbids exact change |
+| A clue that needs knowledge from outside, such as the height of the Eiffel Tower | 3 or 4 | Nothing yet |
+
+Afterwards code chose 1,152 more routes with the smaller table. None broke a rule. **Not measured:** whether the corrections change how many stories pass.

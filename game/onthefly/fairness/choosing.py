@@ -41,7 +41,10 @@ def fits(table, place, clue):
     if not answer:
         return None
     if "same" in rule:
-        gap = abs(answer["is"][0] - clue.value)
+        a, b = sorted((answer["is"][0], clue.value))
+        gap = (
+            b / a if rule.get("ratio") else b - a
+        )  # 90,000 people and 2 million: how many times as many
         return True if gap <= rule["same"] else False if gap >= rule["apart"] else None
     if clue.value in answer["is"]:
         return True
@@ -106,7 +109,9 @@ def choose(table, seed=None):
         legs: list[Leg] = []
         left = every
         while left and len(legs) < LEGS:
-            legs.append(rng.choice(left))
+            # First a question, then a leg that asks it. Otherwise the questions with the most legs are in every puzzle.
+            question = rng.choice(sorted({clue.question for leg in left for clue in leg.clues}))
+            legs.append(rng.choice([leg for leg in left if question in dict(leg.clues)]))
             left = [leg for leg in left if together(legs[-1], leg)]
         unused = sorted(country.keys() - {name for leg in legs for name in (leg.stop, *leg.routes)})
         if len(legs) < LEGS or not unused:
@@ -124,6 +129,23 @@ def together(leg, other):
         and not {clue.question for clue in leg.clues} & {clue.question for clue in other.clues}
         and leg.third != other.third
     )
+
+
+def board(table, leg):
+    """The three routes as the player sees them: the answers to the two clues first, then the third question.
+
+    The line after a wrong turn is made of the same facts, so it can never speak of a clue that is gone (#163)."""
+    places = {p["name"]: p for p in table["places"]}
+    asked = [*(clue.question for clue in leg.clues), leg.third]
+    routes = []
+    for n, name in enumerate((leg.stop, *leg.routes)):
+        facts = [places[name]["answers"][question]["fact"] for question in asked]
+        route = {"name": name, "country": places[name]["country"], "facts": facts}
+        if n:
+            right, wrong = facts[n - 1], facts[2 - n]
+            route["wrongLine"] = f"One clue fits: {right}. The other one does not: {wrong}."
+        routes.append(route)
+    return routes
 
 
 def missing(table, most=5):

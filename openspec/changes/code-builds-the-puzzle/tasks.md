@@ -14,15 +14,15 @@
 
 ## 3. The clues
 
-- [ ] 3.0 About 20 questions instead of 11, or one free fact for each leg. Otherwise every story asks about the same things (`docs/experiments.md`)
-- [ ] 3.1 A writer for one clue, judged alone, with three tries. Check: tests with an invented AI
-- [ ] 3.2 After a yes for the cost: both clues for 20 chosen legs, with a limit of $3. Check: at least 12 of 20 legs pass, against 5 of 20 today, and a person reads them for sameness. Fewer: stop here
+- [x] 3.0 About 20 questions instead of 11, so that not every story asks about the same things. Done with 19 (`docs/experiments.md`)
+- [x] 3.1 A writer for one clue, with three tries, `one_clue.py`. The solver sees both clues of a leg at once, because one call is cheaper than two, but only the one that fails is written again. After three tries the leg is given up: taking the next best fact comes with step 5. Check: tests with an invented AI
+- [ ] 3.2 After a yes for the cost: both clues for 20 chosen legs, with a limit of $3 (`uv run evals/clues.py --limit 3`). Check: at least 12 of 20 legs pass, against 5 of 20 today, and a person reads them for sameness. Fewer: stop here. Result on 31 December 2026: 19 of 20, and 18 of 20 with fewer repeated jokes, 63 cents together (`docs/experiments.md`). A person still has to read them
 
 ## 4. The tables
 
-- [ ] 4.1 Does nod on our server have `delegate`, and what does a helper get to see?
-- [ ] 4.2 Code opens the page of an answer and looks for its quote. Check: tests
-- [ ] 4.3 After a yes for the cost: 10 tables by nod, half with helpers. Check: how many give four legs, quotes that hold, cost, minutes
+- [ ] 4.1 Does nod on our server have `delegate`, and what does a helper get to see? Its documentation says a helper gets a title and an instruction, six tool steps and 45 seconds. Which version runs on our server is not checked yet
+- [x] 4.2 Code opens the page of an answer and looks for its quote, `writing/tables.py`. Only pages of the English Wikipedia, because nod chooses the address. A full list proves that a place has no trams. Check: tests with invented pages. No real page has been opened yet
+- [ ] 4.3 After a yes for the cost: 4 tables by nod, half with helpers, with a limit of $1.50 (`uv run evals/tables.py --limit 1.50`). Then up to 10 if they look good. Check: how many give four legs, quotes that hold, cost, minutes
 
 ## 5. On real orders
 

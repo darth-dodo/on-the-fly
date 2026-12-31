@@ -1,0 +1,823 @@
+{
+  "date": "2026-12-31T08:21:59+00:00",
+  "commit": "4b172f0",
+  "models": [
+    "anthropic/claude-sonnet-5.6, medium",
+    "openai/gpt-6-luna, high",
+    "openai/gpt-6-luna, medium"
+  ],
+  "limit": 0.6,
+  "cost": 0.3334,
+  "stopped": "",
+  "examples": [
+    {
+      "id": "1.1 Innsbruck to Porto",
+      "asks": [
+        "north",
+        "football"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Globe shop owner",
+            "says": "They spun my best globe and said their next stop sits about level with New York. Then they left greasy fingerprints across the whole Atlantic."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Sports shop assistant",
+            "says": "They bought shin pads, saying a team in their next city once became champions of the whole continent. Apparently they hoped talent was catching."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Globe shop owner",
+          "says": "They spun my best globe and said their next stop sits about level with New York. Then they left greasy fingerprints across the whole Atlantic."
+        },
+        {
+          "role": "Sports shop assistant",
+          "says": "They bought shin pads, saying a team in their next city once became champions of the whole continent. Apparently they hoped talent was catching."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "1.2 Porto to Rotterdam",
+      "asks": [
+        "romans",
+        "trams"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Hardware shop owner",
+            "says": "He returned my metal detector. In Julius Caesar's day, he grumbled, there was no town yet where he's going, so why dig?"
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Bicycle mechanic",
+            "says": "They insisted on fat tyres, too wide to wedge in the rails along the road where they're going. They'd clearly fallen off before."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Hardware shop owner",
+          "says": "He returned my metal detector. In Julius Caesar's day, he grumbled, there was no town yet where he's going, so why dig?"
+        },
+        {
+          "role": "Bicycle mechanic",
+          "says": "They insisted on fat tyres, too wide to wedge in the rails along the road where they're going. They'd clearly fallen off before."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "1.3 Rotterdam to Vienna",
+      "asks": [
+        "money",
+        "capital"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Flower stall owner",
+            "says": "They jingled leftover coins from Porto and Milan, delighted these would buy coffee at the next stop without any visit to a money changer."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Tie shop assistant",
+            "says": "They bought a very sober tie. Their next stop is where the national government sits, they said, and one mustn't look scruffy near ministers."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Flower stall owner",
+          "says": "They jingled leftover coins from Porto and Milan, delighted these would buy coffee at the next stop without any visit to a money changer."
+        },
+        {
+          "role": "Tie shop assistant",
+          "says": "They bought a very sober tie. Their next stop is where the national government sits, they said, and one mustn't look scruffy near ministers."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "1.4 Vienna to Gothenburg",
+      "asks": [
+        "size",
+        "flag"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Weary souvenir seller",
+            "says": "They wanted half a million postcards, one for each new neighbour, and feared some would still be left out. I had twelve."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Festival face painter",
+            "says": "They wanted the next stop's national colours on their cheek: one stripe sideways, one upright, overlapping. Simple, they said. Then they sneezed."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Weary souvenir seller",
+          "says": "They wanted half a million postcards, one for each new neighbour, and feared some would still be left out. I had twelve."
+        },
+        {
+          "role": "Festival face painter",
+          "says": "They wanted the next stop's national colours on their cheek: one stripe sideways, one upright, overlapping. Simple, they said. Then they sneezed."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.1 Thessaloniki to Glasgow",
+      "asks": [
+        "culture",
+        "north"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Gallery cloakroom attendant",
+            "says": "They collected their coat, saying their next stop had spent a whole year as the continent's official showcase for the arts. They expected it still boasted."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Curtain shop assistant",
+            "says": "They bought my thickest blackout blind. At the next stop, they grumbled, June allows barely seven hours between sunset and sunrise. Villainy needs its beauty sleep."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Gallery cloakroom attendant",
+          "says": "They collected their coat, saying their next stop had spent a whole year as the continent's official showcase for the arts. They expected it still boasted."
+        },
+        {
+          "role": "Curtain shop assistant",
+          "says": "They bought my thickest blackout blind. At the next stop, they grumbled, June allows barely seven hours between sunset and sunrise. Villainy needs its beauty sleep."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.2 Glasgow to Rotterdam",
+      "asks": [
+        "crown",
+        "songs"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "A patient dance teacher",
+            "says": "They made me teach them to curtsey. At their next stop, they said, someone wears a crown for a living. My knees still object."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "A weary costume hire clerk",
+            "says": "They hired a sequinned cape and wind machine. Their next city, apparently, once staged that televised night where countries swap points for pop."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "A patient dance teacher",
+          "says": "They made me teach them to curtsey. At their next stop, they said, someone wears a crown for a living. My knees still object."
+        },
+        {
+          "role": "A weary costume hire clerk",
+          "says": "They hired a sequinned cape and wind machine. Their next city, apparently, once staged that televised night where countries swap points for pop."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.3 Rotterdam to Basel",
+      "asks": [
+        "flag",
+        "trams"
+      ],
+      "clashes": [],
+      "problems": [
+        "Rotterdam: Basel is the right flight, but a solver says it does not fit this clue: \"They bought a white first-aid tin, admired the red symbol, and said the banners at their next stop simply swap those two colours. No plasters needed, apparently.\" It needs knowledge that is not on the screen: the flag’s colours. Lead from the clue to one fact with everyday reasoning only.",
+        "Rotterdam: Lucerne is a decoy, but a solver says it fits neither place clue. One of its facts must fit exactly one clue."
+      ],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Deadpan pharmacist",
+            "says": "They bought a white first-aid tin, admired the red symbol, and said the banners at their next stop simply swap those two colours. No plasters needed, apparently."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Weary driving instructor",
+            "says": "They asked who gives way downtown to something that can't swerve, only clang its bell. Apparently where they're going, it's a daily argument."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Deadpan pharmacist",
+          "says": "They bought a white first-aid tin, admired the red symbol, and said the banners at their next stop simply swap those two colours. No plasters needed, apparently."
+        },
+        {
+          "role": "Weary driving instructor",
+          "says": "They asked who gives way downtown to something that can't swerve, only clang its bell. Apparently where they're going, it's a daily argument."
+        }
+      ],
+      "result": "unfair"
+    },
+    {
+      "id": "2.4 Basel to Salzburg",
+      "asks": [
+        "heritage",
+        "size"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "A postcard seller",
+            "says": "They bought a Taj Mahal postcard. Their next stop, they bragged, has something on the very same UNESCO list. Less marble, apparently."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Off-duty football steward",
+            "says": "They reckoned two of the biggest football stadiums could seat everyone in their next town, babies included. I wouldn't volunteer to steward the babies."
+          },
+          "wrong": [
+            "A solver says that it does not fit Salzburg.",
+            "A solver says that it does not fit Innsbruck."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Overworked print shop clerk",
+            "says": "He ordered two hundred thousand flyers, enough for every soul in his next town, with tens of thousands spare. My printer has requested early retirement."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "A postcard seller",
+          "says": "They bought a Taj Mahal postcard. Their next stop, they bragged, has something on the very same UNESCO list. Less marble, apparently."
+        },
+        {
+          "role": "Overworked print shop clerk",
+          "says": "He ordered two hundred thousand flyers, enough for every soul in his next town, with tens of thousands spare. My printer has requested early retirement."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "3.1 Ghent to Porto",
+      "asks": [
+        "heritage",
+        "clock"
+      ],
+      "clashes": [],
+      "problems": [
+        "Ghent: Porto is the right flight, but a solver says it does not fit this clue: \"They promised to ring a friend in Berlin at noon sharp, Berlin noon, so they'd dial at eleven. The sums outlasted my coffee.\" It needs knowledge that is not on the screen: Whether Berlin and Paris have the same time. Lead from the clue to one fact with everyday reasoning only.",
+        "Ghent: Glasgow is a decoy, but a solver says it fits neither place clue. One of its facts must fit exactly one clue."
+      ],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "A paint shop assistant",
+            "says": "They mocked my purple paint. Where they're going, one quarter is so precious to all humanity that choosing your own shutter colour could cause an international incident."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "A café waiter",
+            "says": "They promised to ring a friend in Berlin at noon sharp, Berlin noon, so they'd dial at eleven. The sums outlasted my coffee."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "A paint shop assistant",
+          "says": "They mocked my purple paint. Where they're going, one quarter is so precious to all humanity that choosing your own shutter colour could cause an international incident."
+        },
+        {
+          "role": "A café waiter",
+          "says": "They promised to ring a friend in Berlin at noon sharp, Berlin noon, so they'd dial at eleven. The sums outlasted my coffee."
+        }
+      ],
+      "result": "unfair"
+    },
+    {
+      "id": "3.2 Porto to Rotterdam",
+      "asks": [
+        "money",
+        "crown"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Leather shop owner",
+            "says": "They refused my two-pocket travel wallet. Their leftover notes from Dublin and Helsinki would work fine at the next stop, so one pocket would do."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Election poster printer",
+            "says": "They laughed at my rush order. Where they're going, they said, the head of state never needs posters: the eldest child simply inherits the job."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Leather shop owner",
+          "says": "They refused my two-pocket travel wallet. Their leftover notes from Dublin and Helsinki would work fine at the next stop, so one pocket would do."
+        },
+        {
+          "role": "Election poster printer",
+          "says": "They laughed at my rush order. Where they're going, they said, the head of state never needs posters: the eldest child simply inherits the job."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "3.3 Rotterdam to Thessaloniki",
+      "asks": [
+        "culture",
+        "flag"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Pageant sash maker",
+            "says": "They ordered a sash for their next stop, reading \"Miss EU Arts, retired\". Apparently it reigned for twelve months and still practises the wave."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Weary maths tutor",
+            "says": "They booked a whole lesson, drew one plus sign, and said the national banner at their next stop has one too. Then they left, satisfied."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Pageant sash maker",
+          "says": "They ordered a sash for their next stop, reading \"Miss EU Arts, retired\". Apparently it reigned for twelve months and still practises the wave."
+        },
+        {
+          "role": "Weary maths tutor",
+          "says": "They booked a whole lesson, drew one plus sign, and said the national banner at their next stop has one too. Then they left, satisfied."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "3.4 Thessaloniki to Lucerne",
+      "asks": [
+        "north",
+        "romans"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Barber with a tape measure",
+            "says": "Mid-trim, they mused that from their next stop, the equator and the Pole are almost equally far, with the Pole slightly closer. Neither tempted them."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Costume rental clerk",
+            "says": "They returned the toga unworn. Their next town, they sighed, appeared centuries too late for anyone there to have dressed like that."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Barber with a tape measure",
+          "says": "Mid-trim, they mused that from their next stop, the equator and the Pole are almost equally far, with the Pole slightly closer. Neither tempted them."
+        },
+        {
+          "role": "Costume rental clerk",
+          "says": "They returned the toga unworn. Their next town, they sighed, appeared centuries too late for anyone there to have dressed like that."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.1 Basel to Gothenburg",
+      "asks": [
+        "flag",
+        "height"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Grumpy car mechanic",
+            "says": "They grabbed my four-armed wheel wrench and waved it proudly, saying the national banner at their next stop wears that very shape. I just wanted it back."
+          },
+          "wrong": [
+            "A solver says that it fits Florence."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Thrifty pawnbroker",
+            "says": "They pawned their mountain boots. Their next town, they said, sits so low that a tall church steeple easily beats its height over the beach."
+          },
+          "wrong": [
+            "A solver says that it does not fit Florence."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Dry-witted lift attendant",
+            "says": "They refused altitude pills. In their next town, they said, even the Eiffel Tower's height would take you higher than the streets are over the ocean."
+          },
+          "wrong": [
+            "A solver says that it does not fit Gothenburg.",
+            "A solver says that it fits Geneva.",
+            "A solver says that it does not fit Florence."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Cheerful snorkel seller",
+            "says": "They bought my longest snorkel. If the ocean rose as high as a thirty-storey block, they said, their next streets would be underwater."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 1,
+          "words": {
+            "role": "Patient kite maker",
+            "says": "They eyed my bare kite, two sticks at right angles, and said fans of the next stop's national team wave that very shape. Mine just nosedives."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Patient kite maker",
+          "says": "They eyed my bare kite, two sticks at right angles, and said fans of the next stop's national team wave that very shape. Mine just nosedives."
+        },
+        {
+          "role": "Cheerful snorkel seller",
+          "says": "They bought my longest snorkel. If the ocean rose as high as a thirty-storey block, they said, their next streets would be underwater."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.2 Gothenburg to Rotterdam",
+      "asks": [
+        "culture",
+        "songs"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Florist with late orders",
+            "says": "They ordered very late flowers for their next stop, once the EU's chosen city for the arts. The card read: \"Sorry, I missed your whole year.\""
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "A weary piano teacher",
+            "says": "They paid me to teach them a dramatic key change. Their next city once staged that May spectacle where nations trade ballads and resent their neighbours' votes."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Florist with late orders",
+          "says": "They ordered very late flowers for their next stop, once the EU's chosen city for the arts. The card read: \"Sorry, I missed your whole year.\""
+        },
+        {
+          "role": "A weary piano teacher",
+          "says": "They paid me to teach them a dramatic key change. Their next city once staged that May spectacle where nations trade ballads and resent their neighbours' votes."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.3 Rotterdam to Prague",
+      "asks": [
+        "heritage",
+        "party"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "An insurance clerk",
+            "says": "They asked if travel insurance covers scratching something officially treasured by all humanity. Their next stop has such a thing. I suddenly went to lunch."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "A party shop owner",
+            "says": "They bought a little flag to wave when their next stop throws its big patriotic birthday bash, the same month we sell Halloween pumpkins."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "An insurance clerk",
+          "says": "They asked if travel insurance covers scratching something officially treasured by all humanity. Their next stop has such a thing. I suddenly went to lunch."
+        },
+        {
+          "role": "A party shop owner",
+          "says": "They bought a little flag to wave when their next stop throws its big patriotic birthday bash, the same month we sell Halloween pumpkins."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.4 Prague to Porto",
+      "asks": [
+        "money",
+        "water"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Gadget shop clerk",
+            "says": "They nearly bought my currency calculator, then put it back. At the next stop, they said, a Berlin price tag needs no sums. There went my commission."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Patient optician",
+            "says": "They bought binoculars to watch ships sink slowly over the horizon from the beach. I assured them the ships would probably be fine."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Gadget shop clerk",
+          "says": "They nearly bought my currency calculator, then put it back. At the next stop, they said, a Berlin price tag needs no sums. There went my commission."
+        },
+        {
+          "role": "Patient optician",
+          "says": "They bought binoculars to watch ships sink slowly over the horizon from the beach. I assured them the ships would probably be fine."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.1 Gdynia to Innsbruck",
+      "asks": [
+        "height",
+        "trams"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Overworked lift mechanic",
+            "says": "They ordered a lift from the beach to their next town's pavements. It had to climb higher than the Eiffel Tower's tip. I requested a deposit."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Toy shop assistant",
+            "says": "They scoffed at my model railway. Where they're headed, grown-up carriages on rails wait at traffic lights and trundle past shop windows all day."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Overworked lift mechanic",
+          "says": "They ordered a lift from the beach to their next town's pavements. It had to climb higher than the Eiffel Tower's tip. I requested a deposit."
+        },
+        {
+          "role": "Toy shop assistant",
+          "says": "They scoffed at my model railway. Where they're headed, grown-up carriages on rails wait at traffic lights and trundle past shop windows all day."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.2 Innsbruck to Glasgow",
+      "asks": [
+        "culture",
+        "crown"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Picture framer",
+            "says": "They had me frame a poster from the year the EU picked their next stop to star in the arts. I charged extra for the smugness."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Chatty hairdresser",
+            "says": "Under the dryer, they rehearsed small talk for their next stop: which local prince is sulking, and which princess is nearer the throne."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Picture framer",
+          "says": "They had me frame a poster from the year the EU picked their next stop to star in the arts. I charged extra for the smugness."
+        },
+        {
+          "role": "Chatty hairdresser",
+          "says": "Under the dryer, they rehearsed small talk for their next stop: which local prince is sulking, and which princess is nearer the throne."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.3 Glasgow to Vienna",
+      "asks": [
+        "coast",
+        "money"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Swimwear shop assistant",
+            "says": "They put the beach towel back. Where they're headed, they said, a paddle in the sea means crossing a border first."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Street busker",
+            "says": "They nearly tipped me a coin from Madrid, then snatched it back. At the next stop, apparently, it buys a sandwich. My song clearly didn't."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Swimwear shop assistant",
+          "says": "They put the beach towel back. Where they're headed, they said, a paddle in the sea means crossing a border first."
+        },
+        {
+          "role": "Street busker",
+          "says": "They nearly tipped me a coin from Madrid, then snatched it back. At the next stop, apparently, it buys a sandwich. My song clearly didn't."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.4 Vienna to Lyon",
+      "asks": [
+        "party",
+        "language"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "A telescope seller",
+            "says": "They skipped the telescope and bought a moon map. Their next stop's whole country throws itself a party in the month astronauts first strolled up there."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "A bookshop clerk",
+            "says": "They bought a phrasebook, then practised 'bonjour' on me for ten minutes. I have never felt so thoroughly greeted, or so unable to leave."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "A telescope seller",
+          "says": "They skipped the telescope and bought a moon map. Their next stop's whole country throws itself a party in the month astronauts first strolled up there."
+        },
+        {
+          "role": "A bookshop clerk",
+          "says": "They bought a phrasebook, then practised 'bonjour' on me for ten minutes. I have never felt so thoroughly greeted, or so unable to leave."
+        }
+      ],
+      "result": "fair"
+    }
+  ]
+}

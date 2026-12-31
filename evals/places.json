@@ -9,8 +9,16 @@
   "trams": {"asks": "Do trams run?", "one": true, "silent": ["no trams"]},
   "coast": {"asks": "Does its country have a coast?", "one": true, "silent": ["a coast"]},
   "crown": {"asks": "Who is head of the country?", "one": true, "silent": ["a president"]},
-  "union": {"asks": "Is its country in the European Union?", "one": true, "silent": ["outside"]},
-  "capital": {"asks": "Is it the capital?", "one": true, "silent": ["not the capital"]}
+  "capital": {"asks": "Is it the capital?", "one": true, "silent": ["not the capital"]},
+  "size": {"asks": "How many people live there?", "ratio": true, "same": 1.5, "apart": 3},
+  "romans": {"asks": "How old is it?", "one": true},
+  "songs": {"asks": "Has it hosted the Eurovision Song Contest?", "one": true, "silent": ["never"]},
+  "culture": {"asks": "Has it been a European Capital of Culture?", "one": true, "silent": ["never"]},
+  "football": {"asks": "Has a club from there won the European Cup or the Champions League?", "one": true, "silent": ["never"]},
+  "heritage": {"asks": "Does it have a World Heritage Site?", "one": true, "silent": ["none"]},
+  "party": {"asks": "In which month is its national day?", "one": true},
+  "clock": {"asks": "What time is it there?", "one": true, "silent": ["the same as in Paris"]},
+  "flag": {"asks": "What is on the flag of its country?", "one": true, "silent": ["no cross"]}
  },
  "places": [
   {"name": "Ghent", "country": "Belgium", "answers": {
@@ -22,8 +30,15 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a king or queen"], "fact": "In a kingdom", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Ghent"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Ghent"},
+   "size": {"is": [270000], "fact": "About 270,000 people live there", "url": "https://en.wikipedia.org/wiki/Ghent"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Ghent"},
+   "party": {"is": ["July"], "fact": "National day is in July", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Lyon", "country": "France", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -34,8 +49,16 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Lyon"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Lyon"},
+   "size": {"is": [519000], "fact": "About 519,000 people live there", "url": "https://en.wikipedia.org/wiki/Lyon"},
+   "romans": {"is": ["a Roman town"], "fact": "The Romans had a town here", "url": "https://en.wikipedia.org/wiki/Lyon"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Lyon"},
+   "party": {"is": ["July"], "fact": "National day is in July", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Geneva", "country": "Switzerland", "answers": {
    "money": {"is": ["Swiss francs"], "fact": "Pays in Swiss francs", "url": "https://en.wikipedia.org/wiki/Swiss_franc"},
@@ -47,8 +70,15 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["outside"], "fact": "Its country is not in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Geneva"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Geneva"},
+   "size": {"is": [204000], "fact": "About 204,000 people live there", "url": "https://en.wikipedia.org/wiki/Geneva"},
+   "romans": {"is": ["a Roman town"], "fact": "The Romans had a town here", "url": "https://en.wikipedia.org/wiki/Geneva"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "party": {"is": ["August"], "fact": "National day is in August", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Lucerne", "country": "Switzerland", "answers": {
    "money": {"is": ["Swiss francs"], "fact": "Pays in Swiss francs", "url": "https://en.wikipedia.org/wiki/Swiss_franc"},
@@ -60,8 +90,16 @@
    "trams": {"is": ["no trams"], "fact": "Has no trams today", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["outside"], "fact": "Its country is not in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Lucerne"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Lucerne"},
+   "size": {"is": [87000], "fact": "About 87,000 people live there", "url": "https://en.wikipedia.org/wiki/Lucerne"},
+   "romans": {"is": ["younger than the Romans"], "fact": "Founded long after the Romans", "url": "https://en.wikipedia.org/wiki/Lucerne"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Switzerland"},
+   "party": {"is": ["August"], "fact": "National day is in August", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Salzburg", "country": "Austria", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -73,8 +111,16 @@
    "trams": {"is": ["no trams"], "fact": "Has no trams today", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Salzburg"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Salzburg"},
+   "size": {"is": [158000], "fact": "About 158,000 people live there", "url": "https://en.wikipedia.org/wiki/Salzburg"},
+   "romans": {"is": ["a Roman town"], "fact": "The Romans had a town here", "url": "https://en.wikipedia.org/wiki/Salzburg"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Salzburg"},
+   "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Florence", "country": "Italy", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -86,8 +132,16 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Florence"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Florence"},
+   "size": {"is": [362000], "fact": "About 362,000 people live there", "url": "https://en.wikipedia.org/wiki/Florence"},
+   "romans": {"is": ["a Roman town"], "fact": "The Romans had a town here", "url": "https://en.wikipedia.org/wiki/Florence"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Florence"},
+   "party": {"is": ["June"], "fact": "National day is in June", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Prague", "country": "Czechia", "answers": {
    "money": {"is": ["Czech crowns"], "fact": "Pays in Czech crowns", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
@@ -98,8 +152,16 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["the capital"], "fact": "The capital of its country", "url": "https://en.wikipedia.org/wiki/Prague"}
+   "capital": {"is": ["the capital"], "fact": "The capital of its country", "url": "https://en.wikipedia.org/wiki/Prague"},
+   "size": {"is": [1407000], "fact": "About 1,407,000 people live there", "url": "https://en.wikipedia.org/wiki/Prague"},
+   "romans": {"is": ["younger than the Romans"], "fact": "Founded long after the Romans", "url": "https://en.wikipedia.org/wiki/Prague"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Prague"},
+   "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Thessaloniki", "country": "Greece", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -110,8 +172,14 @@
    "trams": {"is": ["no trams"], "fact": "Has no trams today", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Thessaloniki"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Thessaloniki"},
+   "size": {"is": [319000], "fact": "About 319,000 people live there", "url": "https://en.wikipedia.org/wiki/Thessaloniki"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Thessaloniki"},
+   "clock": {"is": ["an hour ahead of Paris"], "fact": "Clocks are an hour ahead of Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Vienna", "country": "Austria", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -122,8 +190,16 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["the capital"], "fact": "The capital of its country", "url": "https://en.wikipedia.org/wiki/Vienna"}
+   "capital": {"is": ["the capital"], "fact": "The capital of its country", "url": "https://en.wikipedia.org/wiki/Vienna"},
+   "size": {"is": [2028000], "fact": "About 2,028,000 people live there", "url": "https://en.wikipedia.org/wiki/Vienna"},
+   "romans": {"is": ["a Roman town"], "fact": "The Romans had a town here", "url": "https://en.wikipedia.org/wiki/Vienna"},
+   "songs": {"is": ["hosted"], "fact": "Has hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Vienna"},
+   "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Basel", "country": "Switzerland", "answers": {
    "money": {"is": ["Swiss francs"], "fact": "Pays in Swiss francs", "url": "https://en.wikipedia.org/wiki/Swiss_franc"},
@@ -135,8 +211,15 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["outside"], "fact": "Its country is not in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Basel"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Basel"},
+   "size": {"is": [178000], "fact": "About 178,000 people live there", "url": "https://en.wikipedia.org/wiki/Basel"},
+   "songs": {"is": ["hosted"], "fact": "Has hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Switzerland"},
+   "party": {"is": ["August"], "fact": "National day is in August", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Innsbruck", "country": "Austria", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -148,8 +231,15 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["no coast"], "fact": "Its country has no coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Innsbruck"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Innsbruck"},
+   "size": {"is": [132000], "fact": "About 132,000 people live there", "url": "https://en.wikipedia.org/wiki/Innsbruck"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Austria"},
+   "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Rotterdam", "country": "Netherlands", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -160,8 +250,15 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a king or queen"], "fact": "In a kingdom", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Rotterdam"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Rotterdam"},
+   "size": {"is": [674000], "fact": "About 674,000 people live there", "url": "https://en.wikipedia.org/wiki/Rotterdam"},
+   "romans": {"is": ["younger than the Romans"], "fact": "Founded long after the Romans", "url": "https://en.wikipedia.org/wiki/Rotterdam"},
+   "songs": {"is": ["hosted"], "fact": "Has hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["won"], "fact": "Its club has won football's European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Rotterdam"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Gdynia", "country": "Poland", "answers": {
    "money": {"is": ["zloty"], "fact": "Pays in zloty", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
@@ -172,8 +269,15 @@
    "trams": {"is": ["no trams"], "fact": "Has no trams today", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Gdynia"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Gdynia"},
+   "size": {"is": [239000], "fact": "About 239,000 people live there", "url": "https://en.wikipedia.org/wiki/Gdynia"},
+   "romans": {"is": ["younger than the Romans"], "fact": "Founded long after the Romans", "url": "https://en.wikipedia.org/wiki/Gdynia"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Gdynia"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Porto", "country": "Portugal", "answers": {
    "money": {"is": ["euros"], "fact": "Pays in euros", "url": "https://en.wikipedia.org/wiki/Eurozone"},
@@ -184,8 +288,15 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a president"], "fact": "In a republic with a president", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Porto"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Porto"},
+   "size": {"is": [273000], "fact": "About 273,000 people live there", "url": "https://en.wikipedia.org/wiki/Porto"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["won"], "fact": "Its club has won football's European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Porto"},
+   "party": {"is": ["June"], "fact": "National day is in June", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["an hour behind Paris"], "fact": "Clocks are an hour behind Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Gothenburg", "country": "Sweden", "answers": {
    "money": {"is": ["Swedish crowns"], "fact": "Pays in Swedish crowns", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
@@ -197,8 +308,16 @@
    "trams": {"is": ["trams"], "fact": "Trams run through its streets", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a king or queen"], "fact": "In a kingdom", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["inside"], "fact": "Its country is in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Gothenburg"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Gothenburg"},
+   "size": {"is": [612000], "fact": "About 612,000 people live there", "url": "https://en.wikipedia.org/wiki/Gothenburg"},
+   "romans": {"is": ["younger than the Romans"], "fact": "Founded long after the Romans", "url": "https://en.wikipedia.org/wiki/Gothenburg"},
+   "songs": {"is": ["hosted"], "fact": "Has hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Sweden"},
+   "party": {"is": ["June"], "fact": "National day is in June", "url": "https://en.wikipedia.org/wiki/National_day"},
+   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Glasgow", "country": "United Kingdom", "answers": {
    "money": {"is": ["pounds"], "fact": "Pays in pounds", "url": "https://en.wikipedia.org/wiki/Pound_sterling"},
@@ -209,8 +328,15 @@
    "trams": {"is": ["no trams"], "fact": "Has no trams today", "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"},
    "coast": {"is": ["a coast"], "fact": "Its country has a coast", "url": "https://en.wikipedia.org/wiki/Landlocked_country"},
    "crown": {"is": ["a king or queen"], "fact": "In a kingdom", "url": "https://en.wikipedia.org/wiki/Monarchies_in_Europe"},
-   "union": {"is": ["outside"], "fact": "Its country is not in the European Union", "url": "https://en.wikipedia.org/wiki/Currencies_of_the_European_Union"},
-   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Glasgow"}
+   "capital": {"is": ["not the capital"], "fact": "Not the capital of its country", "url": "https://en.wikipedia.org/wiki/Glasgow"},
+   "size": {"is": [654000], "fact": "About 654,000 people live there", "url": "https://en.wikipedia.org/wiki/Glasgow"},
+   "romans": {"is": ["younger than the Romans"], "fact": "Founded long after the Romans", "url": "https://en.wikipedia.org/wiki/Glasgow"},
+   "songs": {"is": ["never"], "fact": "Has never hosted the Eurovision Song Contest", "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"},
+   "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
+   "football": {"is": ["won"], "fact": "Its club has won football's European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
+   "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_the_United_Kingdom"},
+   "clock": {"is": ["an hour behind Paris"], "fact": "Clocks are an hour behind Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
+   "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }}
  ]
 }

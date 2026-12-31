@@ -98,7 +98,7 @@ nod never runs game code, and the server never runs anything nod wrote.
 | `orders` | What a player can choose (`menu`), and every order with its place in the line (`book`) |
 | `catalogue` | The finished cases: public, private, hidden, playable |
 | `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent. `choosing.py` picks a fair route from a table, which no story uses yet |
-| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order) |
+| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order). `one_clue.py` writes the clues for a route from `choosing.py`, which no story uses yet either. Nor does one use `tables.py`, which checks the table of places that nod fills in |
 | `desk` | Takes an order and hands it to a writer, also after a restart |
 | `web` | Pages, addresses, headers and the API |
 
@@ -691,6 +691,8 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | `uv run evals/repairs.py --limit 0.60` | Of 16 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 32 cents, estimated and not measured yet |
 | `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 | `uv run evals/sceptic.py --limit 0.20` | How many wrong routes that fit both clues in real life a sceptic finds, and how often it names one that is fine. The game does not use it | About 14 cents |
+| `uv run evals/clues.py --limit 0.60` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`). The game does not use it | About 30 cents |
+| `uv run evals/tables.py --limit 1.50` | From how many of 4 tables that nod fills in code can choose a fair puzzle, and how many of nod's answers are on the page it names (`writing/tables.py`). The game does not use it. It needs a nod on this computer | About $1.20, a guess and not measured yet |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** in the first two is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.

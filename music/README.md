@@ -8,11 +8,12 @@ uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py 
 uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py home       # the files to take home
 ```
 
-It needs `ffmpeg`, and for the recorded instruments `fluidsynth` and its sound font: `apt install ffmpeg fluidsynth fluid-soundfont-gm`. The first run loads the recorded notes from npm, about 3 MB, into `music/samples`. The same versions give the same files, byte for byte.
+It needs `ffmpeg`, and for the recorded instruments `fluidsynth` and its sound font: `apt install ffmpeg fluidsynth fluid-soundfont-gm`. The first run loads the recorded notes from npm, about 8 MB, into `music/samples`. The same versions give the same files, byte for byte.
 
-- **The tunes are our own.** In `noir.py`, `jazz.py` and `space.py` every sound is worked out from sine waves and noise. `marine.py`, `chase.py` and `bollywood.py` are played with recordings of single notes from `samples.py`. Whose they are, and what their licences ask for: [CREDITS.md](CREDITS.md).
-- **`noir.py`, `jazz.py`, `space.py`, `marine.py`, `chase.py`, `bollywood.py`:** the chords, the tune and the instruments of each track. **`samples.py`:** the recorded instruments. **`studio.py`:** what they share, and how a loop closes without a gap.
+- **The tunes are our own.** In `noir.py`, `jazz.py` and `space.py` every sound is worked out from sine waves and noise. `marine.py`, `chase.py`, `bollywood.py` and `vesper.py` are played with recordings of single notes from `samples.py`. Whose they are, and what their licences ask for: [CREDITS.md](CREDITS.md).
+- **`noir.py`, `jazz.py`, `space.py`, `marine.py`, `chase.py`, `bollywood.py`, `vesper.py`:** the chords, the tune and the instruments of each track. **`samples.py`:** the recorded instruments. **`studio.py`:** what they share, and how a loop closes without a gap.
 - **Two files for a track.** `hurry` makes the second layer, which gets louder as time runs out. It has the length of its tune.
+- **"Vesper's theme" is hidden.** Players find it on `/vesper`. It has no file to take home and no cover.
 - **After a change of length:** set `seconds` of the track in `game/score.js`. It must be a whole number of samples at 44.1 and at 48 kHz, so a multiple of 1/300 second.
 - **Listen before you commit.** A test can measure loudness and clicks, but not whether it sounds good.
 

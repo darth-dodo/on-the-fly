@@ -239,6 +239,19 @@ test("a chosen track turns the music on, loops without its edges, and is remembe
   assert.equal(page({ saved: { track: "constructor" } }).Score.track, "trio");
 });
 
+test("a hidden track is offered only after it is found, and is remembered", async () => {
+  const p = page();
+  assert.equal("vesper" in p.Score.tracks, false);
+  p.Score.find();
+  await loading();
+  assert.ok("vesper" in p.Score.tracks);
+  assert.deepEqual([p.Score.track, p.Score.on, p.saved.found], ["vesper", true, "on"]);
+  p.Score.choose("trio");
+  p.Score.find(); // again: nothing changes
+  assert.equal(p.Score.track, "trio");
+  assert.ok("vesper" in page({ saved: p.saved }).Score.tracks);
+});
+
 test("no file is loaded for the trio, or before the music is on", async () => {
   const p = page({ saved: { track: "noir" } });
   p.Score.scene("city", "playing", false);

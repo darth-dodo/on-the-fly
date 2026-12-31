@@ -18,9 +18,9 @@
     look.mode = dark.checked ? "dark" : "light"; // the page sets the first one before anything is drawn
     try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
   } });
-  const tracks = Object.entries(score?.tracks || {});
-  const choices = tracks.map(([id, { name, about }]) =>
-    option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about));
+  const choice = ([id, { name, about }]) =>
+    option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about);
+  const choices = Object.entries(score?.tracks || {}).map(choice);
   // Not during a chase, because one misplaced tap must not end it
   const home = choices.length > 1 && el("p", {}, el("a", { href: "take-home", onclick: () => panel.close("left") }, "Download the music"));
   const problem = el("p", {});
@@ -43,6 +43,8 @@
     if (home) home.hidden = ["city", "travel", "wrong", "liar"].includes(document.body.dataset.screen);
     if (!score) return;
     music.checked = score.on;
+    // A track that was found since the page opened
+    for (const one of Object.entries(score.tracks)) if (choices.length > 1 && !panel.querySelector(`[value="${one[0]}"]`)) panel.querySelector("fieldset").append(choice(one));
     for (const radio of panel.querySelectorAll("[name=track]")) radio.checked = radio.value === score.track;
     const words = score.failed ? "This soundtrack could not be loaded, so the jazz trio plays. Choose it again to try once more." : "";
     if (problem.textContent !== words) problem.textContent = words;

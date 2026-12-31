@@ -367,7 +367,7 @@ test("the privacy page names everything the browser keeps", () => {
   const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
   const code = ["game.js", "story.js", "score.js", "settings.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
-    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
+    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose", found: "whether you found a small surprise",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     chase: "your last unfinished chase",
     daily: "your result of the last daily mystery and how many days in a row you solved it",
@@ -3884,6 +3884,43 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
   await main(page).getByRole("link", { name: "Flynn" }).click();
   await main(page).getByRole("link", { name: "Vesper" }).click();
   await expect(heading1(page)).toHaveText("Vesper");
+});
+
+test("whoever hears all of Vesper's answers finds a hidden soundtrack, and keeps it", async ({ page }) => {
+  const settings = page.getByRole("button", { name: "Settings" }), panel = page.getByRole("dialog", { name: "Settings" });
+  const theme = panel.getByRole("radio", { name: "Vesper's theme" });
+  const words = page.getByText("here is my theme", { exact: false }).and(page.locator("p"));
+  await page.goto("/vesper");
+  await settings.click();
+  await expect(panel.getByRole("radio")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  const portrait = main(page).getByRole("button");
+  for (let i = 0; i < 4; i++) await portrait.press("Enter");
+  await expect(words).toBeHidden();
+  await expect(page.locator("#sound")).toHaveText("Sound: off");
+  await portrait.press("Enter");
+  await expect(portrait).toContainText("Give my love to Flynn");
+  await expect(words).toBeVisible();
+  await expect(page.locator("#live")).toContainText("Give my love to Flynn.\u201d \u201cYou heard me out");
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  expect(await hardToRead(page)).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/theme.png`, fullPage: true });
+  await settings.click();
+  await expect(panel.getByRole("radio")).toHaveCount(9);
+  await expect(theme).toBeChecked();
+  await expect(panel.getByRole("status")).toBeEmpty(); // it could be loaded
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/theme-panel.png` });
+
+  await panel.getByRole("radio", { name: "Jazz trio" }).check();
+  await page.goto("/take-home"); // it is no secret there, because it is not there
+  await expect(page.locator(".tracks li")).toHaveCount(8);
+  await settings.click();
+  await expect(panel.getByRole("radio")).toHaveCount(9);
+  await page.goto("/vesper");
+  await expect(words).toBeVisible();
+  for (let i = 0; i < 5; i++) await main(page).getByRole("button").click();
+  await settings.click();
+  await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked(); // found once is enough
 });
 
 for (const name of ["flynn", "vesper"]) test(`the page of ${name} fits a small phone and a laptop, in light and dark`, async ({ page }) => {

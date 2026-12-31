@@ -16,6 +16,7 @@ from studio import SR, env
 FONT = "/usr/share/sounds/sf2/FluidR3_GM.sf2"  # where apt puts fluid-soundfont-gm
 PACKS = {
     "saxophone": ("1.1.2", "5871de2f8445199495d1cf2d6a404c4159807b9681197c9fb7fc1555934e3bbc"),
+    "clarinet": ("1.1.2", "fb2dd7ffb98f902bb4ad307d2eb4ea1ccca2963f0db04f805d5ebfade94ed55e"),
     "flute": ("1.1.2", "d31e8938982200c3a7b295945a2526752f62f3779f1c71ae6be1f0cc96369396"),
     "guitar-electric": (
         "1.1.1",

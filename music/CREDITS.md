@@ -1,24 +1,25 @@
 # Whose recordings these are
 
-Four soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
+Five soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
 
 | Soundtrack | Files | Script | Recordings |
 |---|---|---|---|
-| "Marine Drive, midnight" | `*-marine*` | `marine.py` | All below |
+| "Marine Drive, midnight" | `*-marine*` | `marine.py` | Saxophone, electric guitar, flute and the sound font |
 | "Ticking clock" | `*-clock*` | `chase.py` | Only the sound font |
 | "On their heels" | `*-heels*` | `chase.py` | Saxophone, electric guitar and the sound font |
 | "Bombay 1974" | `*-bombay*` | `bollywood.py` | Electric guitar, flute and the sound font |
+| "Vesper's theme" | `*-vesper*` | `vesper.py` | Clarinet and the sound font |
 
-## Saxophone, electric guitar and flute
+## Saxophone, electric guitar, flute and clarinet
 
 - **From:** [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus P. Brosowsky, in the [npm packages of Makefully Studios](https://github.com/Makefully-Studios/tonejs-instruments).
-- **Recorded by:** [Karoryfer](https://www.karoryfer.com/karoryfer-samples) (saxophone and guitar) and VSO2 by Versilian Studios (flute), says [its list of sources](https://github.com/nbrosowsky/tonejs-instruments/blob/master/sample-source-info.txt).
+- **Recorded by:** [Karoryfer](https://www.karoryfer.com/karoryfer-samples) (saxophone and guitar) and VSO2 by Versilian Studios (flute), says [its list of sources](https://github.com/nbrosowsky/tonejs-instruments/blob/master/sample-source-info.txt). It does not name the clarinet.
 - **Licence:** [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). It asks us to name them and to say what we changed.
 - **Changed:** the notes are joined, bent, filtered and mixed with other instruments.
 
 ## The other instruments
 
-Double bass, electric piano, strings, bells, drums and congas are from the sound font FluidR3 GM.
+Double bass, electric piano, vibraphone, accordion, strings, bells, drums and congas are from the sound font FluidR3 GM.
 
 Copyright (c) 2000-2002, 2008 Frank Wen
 

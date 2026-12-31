@@ -6,4 +6,6 @@ A page and its scripts must come from the same version. A browser that kept old 
 
 **Since 31 December 2026** the chase itself is not lost ([#395](https://github.com/darth-dodo/on-the-fly/issues/395)). The browser keeps the last unfinished one as data, never the page, and the briefing offers to continue it. It is dropped when the story has changed since, so an old chase never meets new clues.
 
+**The Worker does keep the home page,** together with its scripts, so the two never come from different versions ([ADR 0028](0028-home-page-from-cloudflare.md)). Browsers still store no page.
+
 Written on 28 December 2026 from [#119](https://github.com/darth-dodo/on-the-fly/issues/119), [#125](https://github.com/darth-dodo/on-the-fly/issues/125), [#132](https://github.com/darth-dodo/on-the-fly/issues/132).

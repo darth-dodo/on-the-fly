@@ -1,7 +1,7 @@
 # Written by npm ci, so the tools are installed again only when the lock file changes.
 NODE_TOOLS := node_modules/.package-lock.json
 
-.PHONY: install run test test-python test-deploy test-behaviour test-js browser lint audit secrets format check
+.PHONY: install run test test-python test-deploy test-behaviour test-js browser lighthouse lint audit secrets format check
 .DEFAULT_GOAL := check
 
 install: ## Install the checking tools
@@ -28,9 +28,16 @@ test-js:
 	node --test --experimental-test-coverage --test-coverage-include='cloudflare/*' \
 	  --test-coverage-lines=88 --test-coverage-branches=88 tests/*.test.mjs
 
-browser: $(NODE_TOOLS) ## Play the game in real browsers. BROWSER=webkit runs only one
+browser: $(NODE_TOOLS) ## Play the game in real browsers. BROWSER=webkit runs only one, PART=1/2 half of the tests
 	python3 scripts/bundle.py
-	npx playwright test $(if $(BROWSER),--project=$(BROWSER))
+	npx playwright test $(if $(BROWSER),--project=$(BROWSER)) $(if $(PART),--shard=$(PART))
+
+lighthouse: $(NODE_TOOLS) ## Check accessibility, size and speed with Lighthouse. Needs Chrome, or CHROME_PATH
+	node tests/lighthouse.mjs pages # alone, because it also measures the speed
+	$(MAKE) -k -j2 lighthouse-light lighthouse-dark
+
+lighthouse-light lighthouse-dark: lighthouse-%:
+	node tests/lighthouse.mjs $*
 
 lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without changing files
 	uv run ruff check .

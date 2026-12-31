@@ -30,7 +30,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
-| `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
+| `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
 | `/mysteries`, "All mysteries" | Every public case on six shelves that we fill by hand, the best first, with your best rank for each: "Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra" and "Jewels and paintings". A new public case waits on a last shelf, "Fresh from nod". "Somebody lies" marks the cases with a liar. Search by title and place, a menu of places and "Not solved yet" show one list of what fits instead. Above the shelves, the cases this browser ordered |
 | `/daily`, "The daily mystery" | One public case for each day, the same for everyone, and your result of the day. Linked from the home page and "All mysteries". See [below](#the-daily-mystery) |
 | `/one-day-in-mumbai`, for example | One shelf of "All mysteries" with only its stories, for a link to it. Each shelf we fill by hand has such a page, and "Share" on it and beside its line in the list. "Share" sends a dare, the link and what the site is. The heading in the list leads there. "Fresh from nod" has none, because what stands on it changes |
@@ -98,7 +98,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 - The first chase that ends counts, also when it is given up. It can start from any page. The day it started on counts, also when it ends after midnight. Playing again changes nothing.
 - The result has a square for each stop: green for no wrong turn, yellow for one or more, black for a stop never solved. The last square is the arrest: green for thief and buyer, yellow when the buyer got away, red for the wrong name, black for no arrest.
 - "Share" sends the date, the title, the squares, what they mean in words, the rank and how many days in a row were solved, with a link to `/daily`. It names no place and no suspect. A friend who opens the link on a later day gets the case of that day.
-- When our server does not answer there is no daily mystery, and the page shows "All mysteries" instead. The offline file has none.
+- When our server does not answer there is no daily mystery, and the page offers to try again. The offline file has none.
 
 ### Playing again and sharing
 
@@ -186,10 +186,10 @@ The game's server saves nothing that identifies a visitor, except the devices th
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the result of the last daily mystery with the number of days in a row, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added |
+| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the result of the last daily mystery with the number of days in a row, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
-| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played |
+| The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 | Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |
 
@@ -198,7 +198,7 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 ## Limits
 
 - **Three cases** are written at a time, and ten more can wait.
-- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, and only the limit of 30. An order that is refused does not count. One that fails later does.
+- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, which the order page shows, and only the limit of 30. An order that is refused does not count. One that fails later does.
 - **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
 - **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
 - **Many attempts fail.** 26 of 48 orders gave a playable case, up to 29 December 2026.[^record]

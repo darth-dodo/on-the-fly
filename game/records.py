@@ -252,18 +252,6 @@ def play(cases, case_id, what):
             )
 
 
-def started(cases):
-    """How often each case was started, private ones too, so this must never leave the server as it is."""
-    if not (cases / "attempts.db").is_file():  # looking must not create it
-        return {}
-    with opened(cases, wait=0.2) as db:
-        return dict(
-            db.execute(
-                "SELECT case_id, SUM(times) FROM plays WHERE what = 'started' GROUP BY case_id"
-            )
-        )
-
-
 def plays(cases):
     """Private cases are one line together: a title could tell who ordered it."""
     totals: dict[str, Counter] = {}
@@ -285,7 +273,8 @@ def plays(cases):
 
 def kind(problem):
     said = next((words for words in SOLVER if words in problem), None)
-    return f"solver: {said}" if said else re.split(r":| \(|(?<=^The thief must be) ", problem)[0]
+    names = r":| \(|(?<=^The thief must be) |(?<=^The stops or routes) "  # what follows can name a private stop
+    return f"solver: {said}" if said else re.split(names, problem)[0]
 
 
 def forget(cases, case_id):

@@ -16,6 +16,7 @@ A detective chase game in the browser, at [onthefly.cc](https://onthefly.cc). Th
 | One test | `uv run pytest -q tests/test_cast.py -k line_up` |
 | Style and all tests except the browser ones | `make check`, before every pull request |
 | The browser tests, after a change to a page | `make browser BROWSER=chromium` |
+| Accessibility, after a change to a page | `make lighthouse` |
 
 ## Every change
 

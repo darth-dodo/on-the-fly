@@ -33,4 +33,5 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, and 20 to 23 on 31
 - [0025](0025-shelves-by-hand.md) The mysteries stand on shelves that we fill by hand
 - [0026](0026-fonts-from-our-own-server.md) Fonts come from our own server, and only where the device has none
 - [0027](0027-pictures-from-cloudflare.md) Cloudflare sends the pictures, the music and the fonts of the repo itself
+- [0028](0028-home-page-from-cloudflare.md) Cloudflare keeps the home page, its scripts and the list of public cases for a while
 - [0029](0029-daily-mystery-from-a-list.md) The daily mystery comes from a list of public cases, and the browser picks it

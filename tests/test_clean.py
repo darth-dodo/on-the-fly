@@ -272,11 +272,13 @@ def test_a_picture_that_something_uses_stays(home):
     add(home, "Draft", ["porto"], prefix="draft-")
     (home.repo / "assets/city-oslo.jpg").write_text("x")
     (home.game / ".art/city-ghent.raw").write_text("x")
+    (home.assets / "city-ghent.webp").write_text("x")
     before = {file.name for file in home.assets.iterdir()}
     delete(home, name(home, "Goes"))
     assert before - {file.name for file in home.assets.iterdir()} == {
         "city-ghent.jpg",
         "card-ghent.jpg",
+        "city-ghent.webp",
     }
     assert [file.name for file in (home.game / ".art").iterdir()] == ["spend.json"]
 
@@ -285,6 +287,7 @@ def test_a_picture_that_something_uses_stays(home):
     assert before - {file.name for file in home.assets.iterdir()} == {
         "city-ghent.jpg",
         "card-ghent.jpg",
+        "city-ghent.webp",
     }
     assert not (home.assets / "city-nowhere.jpg").exists()
 

@@ -293,12 +293,33 @@ test("the page with what is new opens from every footer, and lists the newest re
   expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/whats-new">');
 });
 
+test("only the newest release is open, and a tap on a name opens or closes it", async ({ page }) => {
+  for (const address of ["/whats-new", new URL("../../on-the-fly.html#whats-new", import.meta.url).href]) {
+    await page.goto(address);
+    const releases = page.locator("main section");
+    await expect(releases.first().getByRole("heading").getByRole("button")).toHaveAttribute("aria-expanded", "true");
+    await expect(releases.locator("ul").filter({ visible: true })).toHaveCount(1);
+    await expect(releases.first().getByRole("list")).toBeVisible();
+    const oldest = releases.last();
+    const name = oldest.getByRole("button", { name: "The First Case", expanded: false });
+    await expect(oldest.getByText("Case 0.1.0, closed")).toBeVisible();
+    await name.click();
+    await expect(oldest.getByRole("list")).toBeVisible();
+    await expect(releases.first().getByRole("list")).toBeVisible(); // opening one does not close another
+    await oldest.getByRole("button", { name: "The First Case", expanded: true }).press("Enter");
+    await expect(oldest.getByRole("list")).toBeHidden();
+    const line = await oldest.getByText("Case 0.1.0, closed").boundingBox();
+    await page.mouse.click(line.x + 20, line.y + line.height / 2); // the line below the name works too
+    await expect(oldest.getByRole("list")).toBeVisible();
+  }
+});
+
 test("a suspect stands beside each release, and does not like to be tapped", async ({ page }) => {
   await page.goto("/whats-new");
   const releases = page.locator("main section");
   await expect(page.locator(".bystander")).toHaveCount(await releases.count());
   const first = releases.last(); // the oldest release keeps the first suspect
-  const suspect = first.getByRole("button");
+  const suspect = first.locator(".bystander");
   const excuse = first.getByRole("status");
   await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
   await expect(excuse).toBeEmpty();
@@ -316,7 +337,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(excuse).toBeEmpty();
 
   const necklace = releases.filter({ has: page.getByRole("heading", { name: "The Queen's Necklace" }) }); // here the suspect was chosen
-  await expect(necklace.getByRole("button")).toHaveAccessibleName("Revathi Natarajan, smiling");
+  await expect(necklace.locator(".bystander")).toHaveAccessibleName("Revathi Natarajan, smiling");
 
   const taxi = releases.filter({ has: page.getByRole("heading", { name: "Follow That Taxi!" }) }); // half of its name is Hindi
   await expect(taxi.locator("h2 [lang=hi]")).toHaveText("\u0909\u0938 \u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u093e \u092a\u0940\u091b\u093e \u0915\u0930\u094b!");
@@ -348,6 +369,7 @@ test("the privacy page names everything the browser keeps", () => {
     daily: "your result of the last daily mystery and how many days in a row you solved it",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
+    badge: "whether our server still knows that code",
   };
   const kept = [...code.matchAll(/localStorage\.setItem\(\s*("([^"]*)")?/g)].map((found) => found[2]);
   expect([...new Set(kept)].sort()).toEqual(Object.keys(words).sort());
@@ -422,7 +444,7 @@ test("without the server there is no daily mystery, because it could be the wron
   await onDay(page, "2027-01-01");
   await page.route("**/api/cases", (route) => route.fulfill({ body: "not JSON" }));
   await page.goto("/daily");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The case did not open");
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -839,7 +861,7 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
 
 test("out of time, only the stops reached have a postcard, and one without a picture has none", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/assets/city-budapest.jpg", (route) => route.fulfill({ contentType: "image/jpeg", body: "" }));
+  await page.route("**/assets/city-budapest.webp", (route) => route.fulfill({ contentType: "image/webp", body: "" }));
   await page.goto("/london");
   await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
   const cities = await page.evaluate((title) => {
@@ -1265,7 +1287,7 @@ test("at a stop, the time bar and the first witness fit, and the next picture is
     await expect(freshStart(page)).toBeVisible();
     const next = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id).cities[1].id, HARMONIUM);
     if (width === 390) {
-      const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.jpg`));
+      const fetched = page.waitForResponse((response) => response.url().endsWith(`/city-${next}.webp`));
       await freshStart(page).click();
       await fetched;
     } else await freshStart(page).click();
@@ -1397,7 +1419,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
   const devices = [];
   page.on("request", (request) => {
     const from = request.headers()["x-order-device"];
-    if (request.url().endsWith("/api/new")) devices.push(from); else expect(from).toBeUndefined();
+    if (request.url().endsWith("/api/new")) devices.push(from); else if (!request.url().endsWith("/api/badge")) expect(from).toBeUndefined();
   });
   await page.addInitScript(() => globalThis.localStorage.setItem("pass", "from before"));
   await page.goto("/story");
@@ -1410,6 +1432,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
   await page.goto("/story#device=the-code_1");
   await expect(page).toHaveURL(/\/story$/);
   await expect(page.getByText("This browser has the Chief's badge now. Its orders do not count towards the five a day.")).toBeVisible();
+  await expect(badge(page)).toBeVisible();
   const mine = await device(page);
   expect(mine).toMatch(/^[0-9a-f]{64}$/);
   expect(sent).toEqual([{ code: "the-code_1", secret: mine }]);
@@ -1459,6 +1482,82 @@ test("an old link that is refused late does not take the secret of the good one 
   await page.waitForTimeout(100); // for what the page does with the second answer
   await expect(page.getByText("This browser has the Chief's badge now.")).toBeVisible();
   expect(await device(page)).toBe(await page.evaluate(() => globalThis.added));
+});
+
+const badge = (page) => page.getByText("You have the Chief's badge. Your orders do not count towards the five a day, and your plays are not counted.");
+const serverSays = (page, answer) => page.route("**/api/badge", (route) => route.fulfill({ json: { badge: answer } }));
+
+test("a browser with the badge sees it on every visit, also when it opens an old link again", async ({ page }) => {
+  await openForOrders(page, {});
+  await openLinks(page, 403, { error: "This link was used already, or is too old." });
+  await serverSays(page, true);
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await expect(badge(page)).toBeHidden(); // no secret, so nobody asked
+  await page.evaluate(() => { globalThis.localStorage.setItem("device", "of a device"); });
+  const asked = page.waitForRequest("**/api/badge");
+  await page.reload();
+  expect((await asked).headers()["x-order-device"]).toBe("of a device");
+  await expect(badge(page)).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => { globalThis.location.hash = "device=the-code"; });
+  await expect(page.getByText("This browser already has the Chief's badge. This link was used already, or is too old.")).toBeVisible();
+  await expect(badge(page)).toBeVisible();
+});
+
+test("plays are left out only while the server knows the badge", async ({ page, counted }) => {
+  const visit = async (answer) => {
+    await page.unroute("**/api/badge");
+    await serverSays(page, answer);
+    const asked = page.waitForResponse("**/api/badge");
+    await page.goto("/story");
+    await asked;
+    if (answer) await expect(badge(page)).toBeVisible(); else await expect.poll(() => page.evaluate(() => globalThis.localStorage.getItem("badge"))).toBeNull();
+  };
+  const play = async () => {
+    await page.goto("/london");
+    await page.getByRole("button", { name: "Take the case" }).click();
+    await expect(page.locator(".witness").first()).toBeVisible();
+  };
+  await openForOrders(page, {});
+  await page.goto("/story");
+  await page.evaluate(() => { globalThis.localStorage.setItem("device", "never accepted"); }); // the connection dropped
+  await play();
+  await expectWords(counted, ["opened", "started"]);
+  await visit(true);
+  await page.goto("/london");
+  await page.evaluate(() => { globalThis.localStorage.removeItem("chase"); });
+  await play();
+  await visit(false); // it was removed
+  await expectWords(counted, ["opened", "started"]); // nothing new from the badge
+  await expect(badge(page)).toBeHidden();
+  await page.evaluate(() => { globalThis.localStorage.removeItem("chase"); });
+  await play();
+  await expectWords(counted, ["opened", "opened", "started", "started"]);
+});
+
+test("a new link for a browser that was removed does not wait for the question about its badge", async ({ page }) => {
+  await openForOrders(page, {});
+  await openLinks(page, 200, { added: true });
+  let asked = 0;
+  await page.route("**/api/badge", () => { asked++; }); // never answers
+  await page.addInitScript(() => { globalThis.localStorage.setItem("device", "removed"); });
+  await page.goto("/story#device=the-code");
+  await expect(badge(page)).toBeVisible();
+  expect(await page.evaluate(() => globalThis.localStorage.getItem("badge"))).toBe("on");
+  expect(asked).toBe(0);
+});
+
+test("the badge stays as it is while the server cannot be asked", async ({ page }) => {
+  await openForOrders(page, {});
+  await page.addInitScript(() => { // a request that fails would be an error in the console
+    globalThis.localStorage.setItem("device", "of a device");
+    globalThis.localStorage.setItem("badge", "on");
+    const real = globalThis.fetch;
+    globalThis.fetch = (path, options) => path === "api/badge" ? Promise.reject(new TypeError("Failed to fetch")) : real(path, options);
+  });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await expect(badge(page)).toBeVisible();
 });
 
 test("a link opened without a connection can be opened again", async ({ page }) => {
@@ -1749,7 +1848,7 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.install();
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(play(page)).toHaveText("Play the Lisbon case");
-  expect([...cities].sort()).toEqual(["sunset-lisbon.jpg", "sunset-mumbai.jpg"]); // this one and the next, not all twelve
+  expect([...cities].sort()).toEqual(["sunset-lisbon.webp", "sunset-mumbai.webp"]); // this one and the next, not all twelve
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
 
@@ -3020,6 +3119,50 @@ test("a slow server does not make another page look like the home page", async (
   await expect(page.getByText("Loading the cases")).toBeHidden();
 });
 
+test("the list of cases is asked for once, before the scripts run, and the footer does not jump", async ({ page }) => {
+  const asked = [];
+  page.on("request", (request) => request.url().endsWith("/api/cases") && asked.push(request.url()));
+  let answer;
+  const held = new Promise((resolve) => { answer = resolve; });
+  await page.route("**/game.js*", async (route) => { await held; await route.continue(); });
+  await page.goto("/lisbon", { waitUntil: "commit" });
+  await expect.poll(() => asked.length).toBe(1);
+  const below = () => page.locator(".foot").evaluate((foot) => foot.getBoundingClientRect().top >= globalThis.innerHeight);
+  await expect.poll(below).toBe(true);
+  answer();
+  await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+  expect(asked).toHaveLength(1);
+});
+
+// The other tests fail on an answer like 503. These need one, so they use a page of their own.
+for (const [what, address] of [["public", "/1798374116488"], ["private", "/00000000-0000-4000-8000-000000000003"]]) {
+  test("a link to a " + what + " case waits for a server that is just starting, and says so when it does not come back", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    await page.route("**/api/play", (route) => route.fulfill({ status: 204 }));
+    const shell = await (await page.request.get("/lisbon")).text();
+    if (what === "private") await page.route("**" + address, (route) => route.fulfill({ contentType: "text/html", body: shell }));
+    let down = true;
+    const [made] = await (await page.request.get("/api/cases")).json();
+    await page.route(/\/api\/cases?(\/|$)/, (route) => {
+      if (down) return route.fulfill({ status: 503, json: { error: "Sprite is unavailable" } });
+      if (route.request().url().endsWith("/cases")) return route.continue();
+      return route.fulfill({ json: { ...made, id: address.slice(1), order: { who: "link" } } });
+    });
+    await page.clock.install();
+    await page.goto(address);
+    await expect(heading1(page)).toHaveText("Opening the case");
+    for (let n = 0; n < 9; n++) await page.clock.runFor(1000);
+    await expect(heading1(page)).toHaveText("The case did not open");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(heading1(page)).toHaveText("Opening the case");
+    down = false;
+    for (let n = 0; n < 4; n++) await page.clock.runFor(1000);
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    await context.close();
+  });
+}
+
 test("Back while the cases are loading shows the page of the address", async ({ page }) => {
   const heading = page.getByRole("heading", { level: 1 });
   await page.goto("/how");
@@ -3128,8 +3271,8 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
       expect(times.at(-1)).toBe(expected);
     }
     for (const [hour, sky] of [[9, "day"], [22, "night"]]) {
-      expect(await seen(true, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
-      expect(await seen(false, hour)).toBe(`assets/travel-${way}-${sky}.jpg`);
+      expect(await seen(true, hour)).toBe(`assets/travel-${way}-${sky}.webp`);
+      expect(await seen(false, hour)).toBe(`assets/travel-${way}-${sky}.webp`);
     }
   });
 }
@@ -3598,7 +3741,7 @@ test("the pages of the suspects are the same whoever the thief is, also after th
       // The five look alike too: each says whether the case was solved, and nobody who did it
       const solved = all.slice(1).map((html) => html.split("Solved: ").length - 1);
       expect(solved).toEqual(Array(5).fill(ranks === "{}" ? 0 : 1));
-      expect(all.join(" ")).not.toMatch(/thief(?!-[a-z]+\.jpg)|guilty|culprit/i);
+      expect(all.join(" ")).not.toMatch(/thief(?!-[a-z]+\.webp)|guilty|culprit/i);
     }
     expect(seen[0]).toEqual(seen[1]);
   }
@@ -3678,14 +3821,14 @@ test("Flynn has a page, shows its feelings when questioned, and is no suspect", 
   await portrait.click();
   const face = portrait.locator("img").filter({ visible: true });
   await expect(page.locator("#live")).toHaveText("Flynn, thinking: \u201cI ask the questions here.\u201d");
-  await expect(face).toHaveAttribute("src", "assets/flynn-think.jpg");
+  await expect(face).toHaveAttribute("src", "assets/flynn-think.webp");
   await expect.poll(() => face.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
   await portrait.press("Enter");
   await expect(portrait).toContainText("\u201cSorry, I have to take this.\u201d");
-  await expect(face).toHaveAttribute("src", "assets/flynn-phone.jpg");
+  await expect(face).toHaveAttribute("src", "assets/flynn-phone.webp");
   await portrait.press("Enter");
   await expect(portrait).toContainText("\u201cNo further questions.\u201d");
-  await expect(face).toHaveAttribute("src", "assets/flynn-tired.jpg");
+  await expect(face).toHaveAttribute("src", "assets/flynn-tired.webp");
   await portrait.press("Space");
   await expect(portrait).toContainText("Question Flynn");
   await page.getByRole("link", { name: "Meet the suspects" }).click();

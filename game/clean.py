@@ -105,9 +105,13 @@ def unused_pictures(game, without=None):
 
 
 def with_drawings(pictures):
-    """The painter keeps the picture as it arrived in .art, next to its ledger, which must stay."""
-    raw = [file.parents[1] / f".art/{file.stem}.raw" for file in pictures]
-    return [*(file for file in raw if file.is_file()), *pictures]
+    """The WebP copy, and the picture as it arrived, which the painter keeps in .art, next to its ledger, which must stay."""
+    more = [
+        other
+        for file in pictures
+        for other in (file.parents[1] / f".art/{file.stem}.raw", file.with_suffix(".webp"))
+    ]
+    return [*(file for file in more if file.is_file()), *pictures]
 
 
 def nod_folders(nod):

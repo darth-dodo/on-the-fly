@@ -82,6 +82,7 @@ What the files do not tell you at first sight:
 - One browser test: `npx playwright install chromium` once, then `npx playwright test --project=chromium -g "part of its name"`. The names are in `tests/browser/game.spec.mjs`, and `--headed` shows the browser. It starts its own game. Tests of the offline game need `python3 scripts/bundle.py` first, after every change.
 - `make check` before every pull request: style and all tests except the browser ones. Two to five minutes.
 - `make browser BROWSER=chromium` after a change to a page: under a minute. Without `BROWSER` it also needs `webkit` installed.
+- `make lighthouse` after a change to a page too: accessibility, size and speed, about a minute and a half. It needs Chrome, or its path in `CHROME_PATH`.
 
 - Everything at once, with the exit code of each part: the skill `check`. About eight minutes.
 

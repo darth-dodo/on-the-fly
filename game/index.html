@@ -4,17 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>On the Fly</title>
-<meta name="description" content="Chase a thief through five cities. Question witnesses, follow the clues and name one of five suspects before time runs out. Free, in your browser.">
+<meta name="description" content="Chase a thief through five cities. Question witnesses, follow the clues and name one of five suspects before time runs out. Free to play.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="On the Fly">
 <meta property="og:title" content="On the Fly: a detective game written by an AI agent">
-<meta property="og:description" content="Chase a thief through five cities. Question witnesses, follow the clues and name one of five suspects before time runs out. Free, in your browser.">
+<meta property="og:description" content="Chase a thief through five cities. Question witnesses, follow the clues and name one of five suspects before time runs out. Free to play.">
 <meta property="og:url" content="https://onthefly.cc/">
 <meta property="og:image" content="https://onthefly.cc/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A detective walks down a street in Lisbon at sunset, next to the words: An AI agent writes the mystery. You catch the thief.">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+// Asked for before the big script is here. Not with a preload link, because Safari then asks twice. game.js takes it from here.
+if (location.protocol.startsWith("http")) { globalThis.early = fetch("api/cases", { signal: AbortSignal.timeout(10000) }); globalThis.early.catch(() => {}); }
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23578f8b'/%3E%3Cpath fill='%23e0a432' d='M12 24h40v18c0 8-6 14-12 19-5 4-11 4-16 0-6-5-12-11-12-19z'/%3E%3Crect x='8' y='32' width='48' height='12' rx='4' fill='%23e0a432'/%3E%3Cpath fill='%23c1831f' d='M48 28h4v14c0 8-6 14-12 19 5-8 8-15 8-23z'/%3E%3Cpath fill='%23123a5c' d='M12 20h8l-4 12h-4z'/%3E%3Cpath fill='%23f6ead0' d='M16 36h12v4H16zM36 36h12v4H36z'/%3E%3Cpath fill='%2314203a' d='M20 36h4v4h-4zM40 36h4v4h-4z'/%3E%3Cpath fill='%2314203a' d='M24 48h12l5-3v3l-4 4H26z'/%3E%3Cpath fill='%2315151d' d='M14 18C16 6 20 0 27 0c4 0 6 2 9 2s4-1 7 0c6 2 7 10 7 22z'/%3E%3Cpath fill='%23a13a2b' d='M13 12l38 6v8l-39-6z'/%3E%3Cpath fill='%2315151d' d='M0 18c6-1 12 0 18 1l32 5c7 1 12 3 14 6-4 3-16 3-26 1-9-2-14-6-22-8-8 0-15-2-16-5z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/assets/home-icon.jpg">
 <script>
@@ -65,6 +69,8 @@ button {
 :focus-visible:not(h1) { outline: 3px solid var(--line); outline-offset: 3px; }
 h1:focus { outline: none; }
 #app { display: flow-root; }
+/* Until the page is drawn the footer waits below the screen, so it does not jump. */
+#app:is(:empty, :has(> .wait)) { min-height: 100vh; }
 #live { top: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Faint while loading. A picture that failed is taken out, which leaves a plain panel. */
@@ -72,6 +78,9 @@ h1:focus { outline: none; }
 .picture:empty { background: var(--mustard); }
 .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .missing { padding: 24px; background: var(--panel); }
+.gone { display: grid; justify-items: start; gap: 24px; }
+.page.gone h1 { margin: 0; }
+.gone a { color: inherit; padding: 10px 0; }
 
 /* Header and footer */
 .top { max-width: 1180px; margin: auto; padding: 14px 24px; display: flex; align-items: center; gap: 6px; }
@@ -142,16 +151,23 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 :is([data-screen=privacy], [data-screen=whats-new]) .page :is(p, li) { max-width: 40em; font-size: 18px; }
 [data-screen=privacy] .page a { color: inherit; }
 :is([data-screen=privacy], [data-screen=whats-new]) .page h1 { margin-bottom: 20px; }
-[data-screen=whats-new] section { max-width: 720px; margin-bottom: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 24px; }
+[data-screen=whats-new] section { max-width: 720px; margin-bottom: 40px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; }
 [data-screen=whats-new] .page h2 { margin: 0; align-self: end; overflow-wrap: anywhere; }
+[data-screen=whats-new] h2 button { position: relative; min-height: 0; padding: 0 28px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+[data-screen=whats-new] h2 button:hover { text-decoration: underline; }
+[data-screen=whats-new] h2 button::before { content: ""; position: absolute; inset: -8px 0 -32px; } /* the line below the name can be tapped too */
+[data-screen=whats-new] h2 button::after { content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 -23px 4px 12px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); } /* takes no width, so it never stands alone on a line */
+[data-screen=whats-new] h2 [aria-expanded=true]::after { margin-bottom: -1px; transform: rotate(225deg); }
 [data-screen=whats-new] section > p { grid-column: 1; margin: 4px 0 0; }
 [data-screen=whats-new] section > :is(.excuse, ul) { grid-column: 1 / -1; }
 [data-screen=whats-new] .page .excuse { font: 700 18px/1.4 var(--poster); text-align: right; }
 [data-screen=whats-new] .page .excuse:not(:empty) { margin-top: 10px; }
 .bystander { grid-area: 1 / 2 / span 2; align-self: start; width: 104px; min-height: 0; padding: 0; border: 0; background: none; }
 .bystander .picture { aspect-ratio: 1; }
+section:has(> [hidden]) .bystander { width: 64px; }
 .bystander:not(.flynn) img { width: 300%; max-width: none; transform: translateX(calc(var(--face) * -100% / 3)); }
 .flynn img { object-position: top; } /* the head, from an upright picture */
+[data-screen=whats-new] section:has(> [hidden]) { margin-bottom: 24px; }
 [data-screen=whats-new] .page ul { margin-top: 8px; padding-left: 24px; list-style: disc; }
 [data-screen=whats-new] .page li { margin-bottom: 6px; }
 .credit { padding: 0 24px 76px; }

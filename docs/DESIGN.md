@@ -110,7 +110,7 @@ The "Aa" button in the header works on every page, also during a chase. All text
 - **Flynn's page:** (`/flynn`) built like the page of a suspect. The picture shows Flynn waving. "Question Flynn" changes the face with each answer: thinking ("I ask the questions here."), on the phone ("Sorry, I have to take this."), tired ("No further questions."), and waving again. On a phone it is a square, so the name is on the first screen. Then six upright poses with a line each, two in a row on a phone, and a thank you to nod. The ways in are the name "Flynn" on `/suspects` and on `/how`.
 - **Gallery:** (`/postcards`) one row for each mystery with a finished chase: its title, "3 of 5 postcards", and square pictures on cream paper with the name below, six in a row, or two on a phone. Missing ones leave no empty frame. The other mysteries come last, side by side, each with its one postcard. A postcard opens large in the same dialog as the suspect files, with "Download" or "Share" under it.
 - **Privacy:** (`/privacy`) one column of short parts, text only.
-- **What's new:** (`/whats-new`) the same column. Each release is a closed case: its name as a heading, "Case 0.9.0, closed", and at most four short bullets. A small square portrait of a suspect stands at the right. A tap changes the face from smiling to surprised ("Me?") to annoyed, with a short excuse. A release can choose its suspect, otherwise it is the next in line. Beside a release about Flynn stands Flynn instead, in one of its poses, with one line of its own. This is a small secret, so nothing on the page points to it.
+- **What's new:** (`/whats-new`) the same column. Each release is a closed case: its name as a heading, "Case 0.9.0, closed", and at most four short bullets. Only the newest is open. The others show the name with a small arrow, the case line and a smaller portrait, and a tap on the name opens or closes one. A small square portrait of a suspect stands at the right. A tap changes the face from smiling to surprised ("Me?") to annoyed, with a short excuse. A release can choose its suspect, otherwise it is the next in line. Beside a release about Flynn stands Flynn instead, in one of its poses, with one line of its own. This is a small secret, so nothing on the page points to it.
 - **How it works:** a page of its own (`/how`), so the home page stays short. Three pictures with a short heading and at most three sentences each.
 - **Rejected case:** the heading on the left and four short steps on the right, with a line above each. One column on a narrow window. No picture. The clues are real, so they are in typewriter letters and word for word.
 
@@ -121,7 +121,7 @@ The "Aa" button in the header works on every page, also during a chase. All text
 
 ## Pictures
 
-All of them are made with `game/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent.
+All of them are made with `game/make_art.py`, which holds the shared style and the spending cap. One costs about one US cent. Each picture has a WebP copy, which the game shows. For pictures added by hand, `python3 game/make_art.py --webp` makes the missing copies for free.
 
 - Flat screen print in navy, brick, mustard, cream and teal, with light paper grain, filling the whole frame.
 - No words, letters, numbers, flags or logos, and nobody who resembles a real person.

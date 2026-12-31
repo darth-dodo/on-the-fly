@@ -315,6 +315,9 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   const necklace = releases.filter({ has: page.getByRole("heading", { name: "The Queen's Necklace" }) }); // here the suspect was chosen
   await expect(necklace.getByRole("button")).toHaveAccessibleName("Revathi Natarajan, smiling");
 
+  const taxi = releases.filter({ has: page.getByRole("heading", { name: "Follow That Taxi!" }) }); // half of its name is Hindi
+  await expect(taxi.locator("h2 [lang=hi]")).toHaveText("\u0909\u0938 \u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u093e \u092a\u0940\u091b\u093e \u0915\u0930\u094b!");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();

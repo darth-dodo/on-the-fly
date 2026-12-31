@@ -92,7 +92,8 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ### Playing again and sharing
 
-- "Next case" goes to the next public case on the same shelf that you have not solved yet, then to the next shelf. When there is none, the button leads to "All mysteries".
+- After a win, "Next case" goes to a public case you have not solved yet in which the suspect you arrested is one of the five again, and the ending says so: "Ines is a suspect in the next case too." It never says whether they did it there. The rest of the same shelf comes first, then the next shelves.
+- After anything else, or when no unsolved case has that suspect, it goes to the next unsolved case on the shelf, then to the next shelf, and the ending names nobody. When every case is solved, the button leads to "All mysteries".
 - "Give up the chase", below the notebook at every stop, ends a chase. The game asks first whether you are sure. You keep the postcards, the route and the facts you earned, and a best rank from before.
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result and a link to the case. It never names the thief.

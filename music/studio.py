@@ -7,6 +7,13 @@ import numpy as np
 
 SR = 44100
 rng = np.random.default_rng(7)  # always the same dice, so the same script gives the same file
+# The FLAC files, and the title a music player shows
+TITLES = {
+    "synth-noir": "Synth noir",
+    "midnight-trumpet": "Midnight trumpet",
+    "after-hours": "After hours",
+    "see-you-space-detective": "See you, space detective",
+}
 
 
 def hz(m):
@@ -195,10 +202,20 @@ def hall(secs, dark):
 
 
 def write(pcm, file, channels, rate):
-    """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends."""
+    """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends.
+    A FLAC adds no silence, so it holds just the loop."""
+    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
+    if file.suffix == ".flac":
+        words = ["-metadata", f"title={TITLES[file.stem]}", "-metadata", "album=On the Fly"]
+        flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],
+            input=pcm.tobytes(),
+            check=True,
+        )
+        return
     edge = SR // 2
     sound = np.concatenate([pcm[-edge:], pcm, pcm[:edge]])
-    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
     mp3 = [
         "-ac",
         channels,

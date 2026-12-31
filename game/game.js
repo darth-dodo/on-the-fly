@@ -663,6 +663,14 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.19.0", "name": "Wish You Were Here",
+      "lines": [
+        "Every track you take home now has a cover, for the shelf of your music player. Dust jacket not included.",
+        "Downloads have proper names, such as \"On the Fly - Bombay 1974.flac\". Flynn is very proud of the filing.",
+        "The postcards page shows yours first. Mysteries you have not played wait together on one shelf, trying not to stare."
+      ]
+    },
+    {
       "version": "0.18.0", "name": "Ten Seconds to Midnight",
       "lines": [
         "Pictures are about half the size, so the game opens faster, most of all on a phone. The thief asked us not to.",

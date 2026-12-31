@@ -1711,6 +1711,41 @@ def test_the_page_to_take_music_home_tells_the_size_of_each_file():
     assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
 
 
+def flac_blocks(file):
+    """The parts of a FLAC file before its sound, as (kind, content): 0 the format, 4 the facts, 6 a picture."""
+    data, at, last = file.read_bytes(), 4, False
+    while not last:
+        last, kind = data[at] >> 7, data[at] & 127
+        size = int.from_bytes(data[at + 1 : at + 4], "big")
+        yield kind, data[at + 4 : at + 4 + size]
+        at += 4 + size
+
+
+def flac_facts(block):
+    """What a music player shows: a list of NAME=value, each after its length."""
+    facts, at = {}, 8 + int.from_bytes(block[:4], "little")
+    while at < len(block):
+        size = int.from_bytes(block[at : at + 4], "little")
+        name, _, value = block[at + 4 : at + 4 + size].decode().partition("=")
+        facts[name.upper()] = value
+        at += 4 + size
+    return facts
+
+
+def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
+    score = (settings.HERE / "score.js").read_text(encoding="utf-8")
+    names = re.findall(r'^    (\w+): \{ name: "([^"]+)"', score, re.M)
+    for number, (track, title) in enumerate(names, 1):
+        blocks = list(flac_blocks(settings.HERE / f"assets/take-home-{track}.flac"))
+        cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()
+        assert [block.endswith(cover) for kind, block in blocks if kind == 6] == [True], track
+        (facts,) = (flac_facts(block) for kind, block in blocks if kind == 4)
+        assert (facts["TITLE"], facts["ARTIST"]) == (title, "On the Fly")
+        assert (facts["TRACKNUMBER"], facts["TRACKTOTAL"]) == (str(number), str(len(names)))
+        # Whose recordings a track uses: music/CREDITS.md
+        assert ("CC BY 3.0" in facts["DESCRIPTION"]) == (track in ("marine", "heels", "bombay"))
+
+
 def test_the_sitemap_names_every_page(ask):
     status, body, headers = ask("/sitemap.txt")
     assert (status, headers["Content-Type"]) == (200, "text/plain; charset=utf-8")

@@ -4,7 +4,7 @@ Bars 0 to 1 the guitar alone, 2 to 7 saxophone, 8 to 11 flute and no kit, 12 to 
 
 import numpy as np
 from samples import band_of, blow, echoes, guitar, recordings
-from studio import SR, Loop, band, finish, finish_layer, hall
+from studio import SR, Loop, band, finish, finish_layer, hall, place
 
 BEAT = 0.74
 BAR = 4 * BEAT
@@ -95,22 +95,6 @@ def when(bar, beat):
 
 def loose(most=0.012):  # people are never exactly on time
     return dice.uniform(0, most)
-
-
-def place(M, x, level, room, chord=False):
-    """A player for the whole loop, at a fixed loudness in dB. room: from left to right, and how far away.
-    chord: it plays the last chord of a FLAC file."""
-    pan, wet = room
-    x = x * 10 ** (level / 20) / np.sqrt((x**2).mean())
-    starts = [
-        M.loop * i for i in range(M.rounds or 1)
-    ]  # not again for the last chord, as M.add does
-    if chord:
-        starts = [M.loop * M.rounds] if M.rounds else []
-    a = (pan + 1) * np.pi / 4
-    if starts:
-        M.put(x[0] * np.cos(a) * 2**0.5, starts, -1, (1, wet, 0))
-        M.put(x[1] * np.sin(a) * 2**0.5, starts, 1, (1, wet, 0))
 
 
 def part(bar):
@@ -227,10 +211,6 @@ def tune(file):
     for bar, beat, line in FLUTE:
         x = blow(flute, line, BEAT, (0.2, 4200, 1.6))
         M.add(0.62 * echoes(x, 0.75 * BEAT, 0.3, 3), when(bar, beat) + 0.02, -0.2, 0.6)
-    chord, root, _ = A
-    closing = [(0.012 * k, 6, m, 46) for k, m in enumerate(chord)]
-    place(M, band_of(4, closing, 8), -25, (-0.28, 0.45), chord=True)
-    place(M, band_of(32, [(0, 5, root, 84)], 8), -25, (0, 0.1), chord=True)
     at = 0.5
     while at < S - 3:  # a small wave every eight seconds or so, a little apart in each ear
         for ear in (-1, 1):

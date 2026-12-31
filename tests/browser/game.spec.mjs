@@ -3171,7 +3171,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.getByRole("radio")).toHaveCount(6);
+    await expect(panel.getByRole("radio")).toHaveCount(8);
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
@@ -3215,7 +3215,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(6);
+    await expect(page.locator(".tracks li")).toHaveCount(8);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
     await page.getByRole("button", { name: "Play Jazz trio" }).click();

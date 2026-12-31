@@ -1044,7 +1044,7 @@
 
   // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.1, noir: 8.9, trumpet: 11.6, vibes: 9.5, space: 6.6, marine: 12.5 };
+  const MEGABYTES = { trio: 4.0, noir: 8.6, trumpet: 11.4, space: 6.4, marine: 12.1, clock: 7.5, heels: 9.8, bombay: 10.8 };
 
   function takeHomeScreen() {
     document.title = "Take it home | On the Fly";
@@ -1058,11 +1058,11 @@
     });
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "Take it home"),
-      el("p", { class: "meet" }, "The music of the game, free to keep. \u201cPlay\u201d also makes a track your soundtrack in the game."),
+      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
       el("ul", { class: "tracks" }, rows.map(({ item }) => item)),
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "\u201cMarine Drive, midnight\u201d is our own tune, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
+      el("p", { class: "credits" }, "The last four are our own tunes, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));

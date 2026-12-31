@@ -1,5 +1,5 @@
-"""What all tracks share: a loop to mix on, the instruments and the room. Everything is worked out from sine waves
-and noise. There are no recordings in it. Time is in seconds, and notes are MIDI numbers."""
+"""What all tracks share: a loop to mix on, the instruments and the room. Everything here is worked out from sine
+waves and noise. The recorded instruments are in samples.py. Time is in seconds, and notes are MIDI numbers."""
 
 import subprocess
 
@@ -16,6 +16,10 @@ TITLES = {
     "space": "See you, space detective",
     "marine": "Marine Drive, midnight",
 }
+CREDIT = (
+    "Saxophone and guitar by Karoryfer, flute from VSO2, both from tonejs-instruments by Nicholaus P. Brosowsky, "
+    "CC BY 3.0, https://creativecommons.org/licenses/by/3.0/, changed. Band: FluidR3 by Frank Wen, MIT licence."
+)
 
 
 def hz(m):
@@ -39,11 +43,14 @@ class Loop:
         starts = [int(at * SR)]
         if self.rounds:
             starts = [starts[0] + self.loop * i for i in range(self.rounds + (at < 0.15))]
+        self.put(x, starts, pan, (1, wet, echo))
+
+    def put(self, x, starts, pan, buses):
         where = np.concatenate([start + np.arange(len(x)) for start in starts]) % self.n
         x = np.tile(x, len(starts))
         a = (pan + 1) * np.pi / 4
         for c, side in enumerate((np.cos(a), np.sin(a))):
-            for bus, g in ((self.dry, 1), (self.wet, wet), (self.echo, echo)):
+            for bus, g in zip((self.dry, self.wet, self.echo), buses, strict=True):
                 if g:
                     np.add.at(bus[c], where, x * side * g)
 
@@ -227,6 +234,8 @@ def write(pcm, file, channels, rate):
             "-metadata",
             "album=On the Fly",
         ]
+        if file.stem == "take-home-marine":
+            words += ["-metadata", f"comment={CREDIT}"]  # the licence of the recordings asks for it
         flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],

@@ -3186,6 +3186,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page.locator("#sound")).toHaveText("Sound: on");
     await page.getByRole("button", { name: "Play Jazz trio" }).click();
     await expect(page.getByRole("button", { name: /^Stop / })).toHaveCount(1); // only one plays
+    await expect(page.getByRole("link", { name: "CC BY 3.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/"); // the recordings' licence asks for it
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-take-home-${mode}-${width}.png`, fullPage: true });
     expect(await hardToRead(page)).toEqual([]);
     expect(await cutText(page)).toEqual([]);

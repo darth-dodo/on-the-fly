@@ -14,4 +14,7 @@ A file cannot play faster the way the trio does when time is short. So each has 
 
 Live since 31 December 2026. Written afterwards, on the same day, from [#336](https://github.com/darth-dodo/on-the-fly/issues/336), [#339](https://github.com/darth-dodo/on-the-fly/pull/339).
 
-A sixth soundtrack, "Marine Drive, midnight", joined later under the same rules: made by a script, with a tune of our own.
+**Changed on 31 December 2026: recordings of single notes are allowed.** The first version of a sixth soundtrack, "Marine Drive, midnight", followed the rules above, and the owner turned it down. They wanted a smoky saxophone, and one made from sine waves does not sound like one. So this track uses recorded notes with a free licence (CC BY 3.0 and MIT), and the owner agreed. The tune is still our own, and a script still makes it.
+
+- **What it costs:** the site must name whose recordings they are. `/take-home`, the FLAC file and [`music/CREDITS.md`](../../music/CREDITS.md) do.
+- **Not covered:** recorded tunes, loops and songs, and other licences. Those would be a new decision.

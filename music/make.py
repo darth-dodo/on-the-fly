@@ -1,5 +1,5 @@
 """Makes the soundtracks in game/assets again. Takes about two minutes, and needs ffmpeg.
-Usage: uv run --no-project --with numpy==2.5.3 python music/make.py [folder] [track...]
+Usage: uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py [folder] [track...]
 With "flac" as the folder it makes the files that players can download, take-home-*.flac."""
 
 import subprocess

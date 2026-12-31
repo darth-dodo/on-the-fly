@@ -7,6 +7,7 @@ made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('dr
 imgs={f.stem:'data:image/jpeg;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.jpg') if not f.name.startswith(('card-','share','faces-'))} # the offline file leaves the faces out
 old='src: "assets/" + file + ".jpg"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file.replace("card-", "city-")]') # one size is enough offline
+g=g.replace('"assets/take-home-"','""') # the offline file has no music to take home
 score=(P/'score.js').read_text(); old='MUSIC = "assets/music-"'; assert score.count(old)==1; score=score.replace(old,'MUSIC = ""') # the offline file has only the trio
 def js(s): return s.replace('</script','<\\/script')
 for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('score.js',score),('settings.js',(P/'settings.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):

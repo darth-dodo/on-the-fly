@@ -21,6 +21,8 @@
   const tracks = Object.entries(score?.tracks || {});
   const choices = tracks.map(([id, { name, about }]) =>
     option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about));
+  // Not during a chase, because one misplaced tap must not end it
+  const home = choices.length > 1 && el("p", {}, el("a", { href: "take-home", onclick: () => panel.close("left") }, "Download the music"));
   const problem = el("p", {});
   problem.setAttribute("role", "status");
 
@@ -30,6 +32,7 @@
       el("div", { className: "panel-head" }, title, el("button", { className: "primary" }, "Done")),
       score && option(music, "Play music"),
       choices.length > 1 && el("fieldset", {}, el("legend", {}, "Soundtrack"), ...choices),
+      home,
       problem,
       option(dark, "Dark mode")));
   panel.setAttribute("aria-labelledby", title.id);
@@ -37,6 +40,7 @@
 
   function show() {
     dark.checked = look.mode === "dark";
+    if (home) home.hidden = ["city", "travel", "wrong", "liar"].includes(document.body.dataset.screen);
     if (!score) return;
     music.checked = score.on;
     for (const radio of panel.querySelectorAll("[name=track]")) radio.checked = radio.value === score.track;
@@ -45,7 +49,7 @@
   }
   if (score) score.onchange = show;
 
-  button.addEventListener("click", () => { show(); panel.showModal(); });
-  panel.addEventListener("close", () => button.focus({ preventScroll: true })); // Safari does not do it after a click
+  button.addEventListener("click", () => { show(); panel.returnValue = ""; panel.showModal(); });
+  panel.addEventListener("close", () => panel.returnValue || button.focus({ preventScroll: true })); // Safari does not do it after a click
   addEventListener("popstate", () => panel.close());
 })();

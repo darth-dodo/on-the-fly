@@ -1501,6 +1501,7 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         *((path, "no-cache") for path in ("/game.js", "/api/cases")),
         ("/assets/share.jpg", "public, max-age=86400"),
         ("/assets/music-noir.mp3", "public, max-age=86400"),
+        ("/assets/take-home-trio.flac", "public, max-age=86400"),
     ],
 )
 def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(ask, path, keep):
@@ -1599,13 +1600,14 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
         assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
     assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
     assert "<title>The postcards | On the Fly</title>" in ask("/postcards")[1].decode()
+    assert "<title>Take it home | On the Fly</title>" in ask("/take-home")[1].decode()
     assert ask("/moriarty")[0] == 404
 
 
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 8 + 20
+    assert len(words) == 9 + 20
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",
@@ -1624,6 +1626,18 @@ def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
     assert len(told) == 20
     seen = {"id", "name", "home", "hair", "hobby", "food", "accessory", "blurb"}
     assert all(set(one) == seen for one in told)
+
+
+def test_the_page_to_take_music_home_tells_the_size_of_each_file():
+    code = (settings.HERE / "game.js").read_text(encoding="utf-8")
+    told = re.search(r"const MEGABYTES = \{(.*?)\};", code)[1]
+    files = settings.HERE.glob("assets/take-home-*.flac")
+    sizes = {file.stem.removeprefix("take-home-"): file.stat().st_size / 1e6 for file in files}
+    assert {name: float(size) for name, size in re.findall(r"(\w+): ([\d.]+)", told)} == {
+        name: round(size, 1) for name, size in sizes.items()
+    }
+    score = (settings.HERE / "score.js").read_text(encoding="utf-8")
+    assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
 
 
 def test_the_sitemap_names_every_page(ask):
@@ -1801,7 +1815,12 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
 
 
 @pytest.mark.parametrize(
-    ("name", "kind"), [("how-write.jpg", "image/jpeg"), ("music-noir.mp3", "audio/mpeg")]
+    ("name", "kind"),
+    [
+        ("how-write.jpg", "image/jpeg"),
+        ("music-noir.mp3", "audio/mpeg"),
+        ("take-home-trio.flac", "audio/flac"),
+    ],
 )
 def test_pictures_and_music_are_not_compressed_again(ask, name, kind):
     headers = ask("/assets/" + name, headers={"Accept-Encoding": "gzip"})[2]

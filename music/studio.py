@@ -7,6 +7,14 @@ import numpy as np
 
 SR = 44100
 rng = np.random.default_rng(7)  # always the same dice, so the same script gives the same file
+# The FLAC files, and the title a music player shows
+TITLES = {
+    "trio": "Jazz trio",
+    "noir": "Synth noir",
+    "trumpet": "Midnight trumpet",
+    "vibes": "After hours",
+    "space": "See you, space detective",
+}
 
 
 def hz(m):
@@ -14,14 +22,24 @@ def hz(m):
 
 
 class Loop:
-    """Time is a circle here: whatever rings past the last bar is added to the first one."""
+    """Time is a circle here: whatever rings past the last bar is added to the first one.
+    With rounds it is a piece with a start and an end instead: the loop that many times, then its first chord,
+    which rings out. No player has to join anything then."""
+
+    rounds = 0
+    RING = 12  # seconds for the last chord and its room, before the silence is cut off
 
     def __init__(self, secs):
-        self.n = int(secs * SR)
+        self.loop = int(secs * SR)
+        self.n = self.loop * self.rounds + self.RING * SR if self.rounds else self.loop
         self.dry, self.wet, self.echo = (np.zeros((2, self.n)) for _ in range(3))
 
     def add(self, x, at, pan=0.0, wet=0.3, echo=0.0):
-        where = (int(at * SR) + np.arange(len(x))) % self.n
+        starts = [int(at * SR)]
+        if self.rounds:
+            starts = [starts[0] + self.loop * i for i in range(self.rounds + (at < 0.15))]
+        where = np.concatenate([start + np.arange(len(x)) for start in starts]) % self.n
+        x = np.tile(x, len(starts))
         a = (pan + 1) * np.pi / 4
         for c, side in enumerate((np.cos(a), np.sin(a))):
             for bus, g in ((self.dry, 1), (self.wet, wet), (self.echo, echo)):
@@ -195,10 +213,28 @@ def hall(secs, dark):
 
 
 def write(pcm, file, channels, rate):
-    """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends."""
+    """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends.
+    A FLAC is for other players, so it is a whole piece and ends when its last chord has faded."""
+    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
+    if file.suffix == ".flac":
+        heard = np.flatnonzero(np.abs(pcm).max(1) > 30)[-1]  # quieter than -60 dB is silence
+        fade = np.linspace(1, 0, SR)[:, None]
+        pcm = np.concatenate([pcm[:heard], pcm[heard : heard + SR] * fade]).round().astype("<i2")
+        words = [
+            "-metadata",
+            f"title={TITLES[file.stem.removeprefix('take-home-')]}",
+            "-metadata",
+            "album=On the Fly",
+        ]
+        flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],
+            input=pcm.tobytes(),
+            check=True,
+        )
+        return
     edge = SR // 2
     sound = np.concatenate([pcm[-edge:], pcm, pcm[:edge]])
-    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
     mp3 = [
         "-ac",
         channels,

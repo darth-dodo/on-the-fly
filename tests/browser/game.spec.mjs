@@ -2343,7 +2343,7 @@ for (const width of [320, 390, 1280]) {
     expect(await cutText(page), "off").toEqual([]); // the third button still fits
     await button.click();
     await page.reload();
-    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "postcards", "story"]) {
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "postcards", "take-home", "story"]) {
       await page.goto(path === "home" ? "/" : "/" + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
@@ -2867,6 +2867,8 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
 
+    await expect(panel.getByRole("link")).toHaveCount(0); // none leads out of a chase
+
     await panel.getByText("Synth noir").click();
     await expect(playing).toBeChecked();
     await expect.poll(() => loaded.toSorted()).toEqual([["/assets/music-noir-hurry.mp3", 200], ["/assets/music-noir.mp3", 200]]);
@@ -2891,6 +2893,42 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
   });
 }
 
+for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
+  test(`the music can be played and taken home, ${mode}, ${width} px wide`, async ({ page }, { project }) => {
+    await page.emulateMedia({ colorScheme: mode });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(width === 390 ? "/story" : "/mysteries");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("link", { name: "Download the music" }).click();
+    await expect(page).toHaveURL("/take-home");
+    await expect(page).toHaveTitle("Take it home | On the Fly");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(heading1(page)).toBeFocused();
+
+    const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
+    await expect(page.locator(".tracks li")).toHaveCount(5);
+    await row.getByRole("button", { name: "Play See you, space detective" }).click();
+    await expect(page.locator("#sound")).toHaveText("Sound: on");
+    await page.getByRole("button", { name: "Play Jazz trio" }).click();
+    await expect(page.getByRole("button", { name: /^Stop / })).toHaveCount(1); // only one plays
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${project.name}-take-home-${mode}-${width}.png`, fullPage: true });
+    expect(await hardToRead(page)).toEqual([]);
+    expect(await cutText(page)).toEqual([]);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const target of await page.locator(".tracks :is(a, button)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.getByRole("button", { name: "Stop Jazz trio" }).click();
+    await expect(page.locator("#sound")).toHaveText("Sound: off");
+
+    const coming = page.waitForEvent("download");
+    await row.getByRole("link", { name: /^Download See you, space detective \(FLAC, [\d.]+ MB\)$/ }).click();
+    const download = await coming;
+    expect(download.suggestedFilename()).toBe("on-the-fly-see-you-space-detective.flac");
+    expect(readFileSync(await download.path()).subarray(0, 4).toString()).toBe("fLaC");
+    await page.getByRole("link", { name: "see the postcards" }).click();
+    await expect(page).toHaveURL("/postcards");
+  });
+}
+
 test("a soundtrack that does not load leaves the trio playing, and the panel says so", async ({ page }) => {
   await page.route("**/*.mp3", (route) => route.fulfill({ status: 200, body: "not music" }));
   await page.goto("/");
@@ -2905,6 +2943,7 @@ test("the offline game has the panel, but only the trio", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("checkbox")).toHaveCount(2);
   await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(0);
 });
 
 const main = (page) => page.locator("main");

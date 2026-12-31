@@ -12,6 +12,7 @@ Please do not give away the thief, the route or the answers to the clues unless 
 - [All mysteries](https://onthefly.cc/mysteries): every public case
 - [The suspects](https://onthefly.cc/suspects): the 20 people a case can choose from, each with a page
 - [The postcards](https://onthefly.cc/postcards): a postcard from each place a player has reached
+- [Take it home](https://onthefly.cc/take-home): the five soundtracks to download
 - [How it works](https://onthefly.cc/how): how a case is written and checked
 - [Privacy](https://onthefly.cc/privacy): what is kept, and what is not
 - [What's new](https://onthefly.cc/whats-new): what changed in each release

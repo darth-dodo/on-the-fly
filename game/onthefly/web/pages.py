@@ -14,6 +14,7 @@ from onthefly.shared import settings
 TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+    ".flac": "audio/flac",
     ".jpg": "image/jpeg",
     ".mp3": "audio/mpeg",
     ".txt": "text/plain; charset=utf-8",
@@ -28,6 +29,7 @@ PAGES = {
     "/privacy": "index.html",
     "/story": "story.html",
     "/suspects": "index.html",
+    "/take-home": "index.html",
     "/whats-new": "index.html",
     **{"/" + one["id"]: "index.html" for one in CAST},
 }
@@ -41,11 +43,15 @@ OWN_WORDS = {
         "Postcards from every mystery. Finish a chase, and every place you reached leaves you one.",
     ),
     "/suspects": ("The suspects", "Meet the 20 suspects of On the Fly. All of them have an alibi."),
+    "/take-home": (
+        "Take it home",
+        "The five soundtracks of On the Fly to download, free and in CD quality.",
+    ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
 }
 PUBLIC = re.compile(
-    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3)|(?:robots|llms|sitemap)\.txt"
+    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|mp3|flac)|(?:robots|llms|sitemap)\.txt"
 )
 # The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
 WRONG_ADDRESS = {

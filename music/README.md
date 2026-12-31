@@ -5,6 +5,7 @@ These scripts make the soundtracks in `game/assets`, `music-*.mp3`. The jazz tri
 ```sh
 uv run --no-project --with numpy==2.5.3 python music/make.py            # all, in about two minutes
 uv run --no-project --with numpy==2.5.3 python music/make.py /tmp noir  # one, into another folder
+uv run --no-project --with numpy==2.5.3 python music/make.py flac       # the files to take home
 ```
 
 It needs `ffmpeg`. The same version of numpy and ffmpeg gives the same files, byte for byte.
@@ -14,3 +15,16 @@ It needs `ffmpeg`. The same version of numpy and ffmpeg gives the same files, by
 - **Two files for a track.** `hurry` makes the second layer, which gets louder as time runs out. It has the length of its tune.
 - **After a change of length:** set `seconds` of the track in `game/score.js`. It must be a whole number of samples at 44.1 and at 48 kHz, so a multiple of 1/300 second.
 - **Listen before you commit.** A test can measure loudness and clicks, but not whether it sounds good.
+
+## The files to take home
+
+`game/assets/take-home-*.flac` are what players download at `/take-home`, in CD quality. The game itself does not play them.
+
+- **A whole piece, not a loop.** Most players pause for a moment when they repeat a file, and a loop then stumbles. So each file plays its tune twice, without a gap, and ends on its first chord, which rings out.
+- **The jazz trio** is recorded from `game/score.js` in a browser, at its calm tempo:
+
+  ```sh
+  node music/trio.mjs trio.pcm
+  ffmpeg -f s16le -ar 44100 -ac 2 -i trio.pcm -metadata title="Jazz trio" -metadata album="On the Fly" game/assets/take-home-trio.flac
+  ```
+- **After a change:** the page shows the size of each file, from `MEGABYTES` in `game/game.js`. A test compares them.

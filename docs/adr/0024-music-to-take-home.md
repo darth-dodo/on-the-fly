@@ -1,0 +1,15 @@
+# Players download the music from our own server, as whole pieces
+
+Not live yet: it goes live with the pull request that adds this file.
+
+`/take-home` offers the five soundtracks as FLAC files. They are in this repo and on our server, and each plays its tune twice and then ends.
+
+**What lost:**
+
+- **Downloads from GitHub.** Releases would stay small, but players would leave the site, and GitHub would see each download.
+- **The bare loop of the game.** It has no gap in the game, which joins it itself. Other players pause when they repeat a file: about 9 ms in the test in Chrome, and the owner heard it at once.
+- **Three rounds instead of two.** About 60 MB in all instead of 40.
+
+**Consequences:** each deploy uploads about 40 MB more, on top of 26, and the repo keeps every version of a file for good. So a file is made again only for a good reason.
+
+Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly/issues/354).

@@ -31,16 +31,16 @@
   const EDGE = 0.5; // seconds of the loop repeated before and after it in each file, so nobody hears where an MP3 starts or ends
   // What the panel offers. A track from files has its tune, and a second layer for when time is short, of the same length.
   const TRACKS = {
-    trio: { name: "Jazz trio", about: "Bass, vibraphone and brushes. Faster when time is short." },
-    noir: { name: "Synth noir", about: "Neon, wet streets and a lonely synthesizer.", files: ["noir", "noir-hurry"], seconds: 71.1, level: 0.32 },
-    trumpet: { name: "Midnight trumpet", about: "Slow, dark jazz with a muted trumpet.", files: ["trumpet", "jazz-hurry"], seconds: 73.8, level: 0.36 },
-    space: { name: "See you, space detective", about: "Slow, smooth jazz with a saxophone, under the stars.", files: ["space", "space-hurry"], seconds: 57.6, level: 0.33 },
-    marine: { name: "Marine Drive, midnight", about: "Bombay noir by the sea, with a low saxophone, an electric guitar and congas.", files: ["marine", "marine-hurry"], seconds: 59.2, level: 0.33 },
-    clock: { name: "Ticking clock", about: "A thriller for an orchestra: a quiet search, and then a chase.", files: ["clock", "clock-hurry"], seconds: 47.32, level: 0.43 },
-    heels: { name: "On their heels", about: "A fast chase with double bass, bongos and brass.", files: ["heels", "heels-hurry"], seconds: 48.16, level: 0.43 },
-    bombay: { name: "Bombay 1974", about: "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.", files: ["bombay", "bombay-hurry"], seconds: 47.04, level: 0.43 },
-    dreams: { name: "What Vesper dreams", about: "Slow and hypnotic: five notes that circle, a voice and a far saxophone.", files: ["dreams", "dreams-hurry"], seconds: 72, level: 0.33 },
-    personal: { name: "Nothing personal", about: "Vesper is on the hunt: slow steps, and then the beat drops.", files: ["personal", "personal-hurry"], seconds: 67.2, level: 0.46 },
+    trio: { mood: "Slow and smoky", name: "Jazz trio", about: "Bass, vibraphone and brushes. Faster when time is short." },
+    noir: { mood: "Dark and hypnotic", name: "Synth noir", about: "Neon, wet streets and a lonely synthesizer.", files: ["noir", "noir-hurry"], seconds: 71.1, level: 0.32 },
+    trumpet: { mood: "Slow and smoky", name: "Midnight trumpet", about: "Slow, dark jazz with a muted trumpet.", files: ["trumpet", "jazz-hurry"], seconds: 73.8, level: 0.36 },
+    space: { mood: "Slow and smoky", name: "See you, space detective", about: "Slow, smooth jazz with a saxophone, under the stars.", files: ["space", "space-hurry"], seconds: 57.6, level: 0.33 },
+    marine: { mood: "Slow and smoky", name: "Marine Drive, midnight", about: "Bombay noir by the sea, with a low saxophone, an electric guitar and congas.", files: ["marine", "marine-hurry"], seconds: 59.2, level: 0.33 },
+    clock: { mood: "On the chase", name: "Ticking clock", about: "A thriller for an orchestra: a quiet search, and then a chase.", files: ["clock", "clock-hurry"], seconds: 47.32, level: 0.43 },
+    heels: { mood: "On the chase", name: "On their heels", about: "A fast chase with double bass, bongos and brass.", files: ["heels", "heels-hurry"], seconds: 48.16, level: 0.43 },
+    bombay: { mood: "On the chase", name: "Bombay 1974", about: "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.", files: ["bombay", "bombay-hurry"], seconds: 47.04, level: 0.43 },
+    dreams: { mood: "Dark and hypnotic", name: "What Vesper dreams", about: "Slow and hypnotic: five notes that circle, a voice and a far saxophone.", files: ["dreams", "dreams-hurry"], seconds: 72, level: 0.33 },
+    personal: { mood: "Dark and hypnotic", name: "Nothing personal", about: "Vesper is on the hunt: slow steps, and then the beat drops.", files: ["personal", "personal-hurry"], seconds: 67.2, level: 0.46 },
   };
   const LAYERS = { calm: [0.8, 0], chase: [1, 0.7], urgent: [1, 1.8] }; // how loud the tune and the second layer are
 
@@ -334,6 +334,11 @@
 
   globalThis.Score = {
     tracks: MUSIC ? TRACKS : { trio: TRACKS.trio },
+    /** The same as a list of [mood, tracks]. A track is [id, what is known about it]. */
+    get moods() {
+      const all = Object.entries(this.tracks);
+      return [...new Set(all.map(([, { mood }]) => mood))].map((mood) => [mood, all.filter(([, one]) => one.mood === mood)]);
+    },
     get track() { return track; },
     get on() { return playing(); },
     get failed() { return failed; },

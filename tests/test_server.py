@@ -1671,7 +1671,7 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
         assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
     assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
     assert "<title>The postcards | On the Fly</title>" in ask("/postcards")[1].decode()
-    assert "<title>Take it home | On the Fly</title>" in ask("/take-home")[1].decode()
+    assert "<title>The soundtrack | On the Fly</title>" in ask("/take-home")[1].decode()
     assert "<title>The daily mystery | On the Fly</title>" in ask("/daily")[1].decode()
     assert ask("/moriarty")[0] == 404
 

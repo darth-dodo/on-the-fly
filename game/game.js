@@ -540,7 +540,7 @@
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it
   let redraw; // what "All mysteries" does with fresh news about them. show() clears it too
-  let redrawMusic; // the same for "Take it home", when the music starts, stops or changes
+  let redrawMusic; // the same for "The soundtrack", when the music starts, stops or changes
   if (!C) {
     app.append(el("p", { class: "paper missing" }, "The case file (case.js) could not be loaded."));
     return;
@@ -1323,27 +1323,30 @@
     files.showModal();
   }
 
-  // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
+  // The soundtracks as files to keep, with small covers, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
   const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 6.0, personal: 5.7 };
 
   function takeHomeScreen() {
-    document.title = "Take it home | On the Fly";
+    document.title = "The soundtrack | On the Fly";
     const score = globalThis.Score; // missing in a browser that cannot make music
-    const rows = Object.entries(score?.tracks || {}).map(([id, { name, about }]) => {
+    const rows = [];
+    const lists = (score?.moods || []).flatMap(([mood, tracks]) => [el("h2", {}, mood), el("ul", { class: "tracks" }, tracks.map(([id, { name, about }]) => {
       const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
-      return { id, name, button, item: el("li", {},
-        el("div", {}, el("h2", {}, name), el("p", {}, about)),
+      rows.push({ id, name, button });
+      return el("li", {},
+        el("img", { src: TAKE_HOME + id + ".jpg", alt: "", width: 240, height: 240 }),
+        el("div", {}, el("h3", {}, name), el("p", {}, about)),
         el("div", {}, button,
-          el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)"))) };
-    });
+          el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)")));
+    }))]);
     show("take-home", el("main", { class: "page" },
-      el("h1", {}, "Take it home"),
+      el("h1", {}, "The soundtrack"),
       el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
-      el("ul", { class: "tracks" }, rows.map(({ item }) => item)),
+      ...lists,
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "From \u201cMarine Drive, midnight\u201d on, these are our own tunes, played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
+      el("p", { class: "credits" }, "All tunes are our own. Six of them are played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));

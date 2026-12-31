@@ -279,6 +279,26 @@ def take_home(pcm, file):
     pcm[-breath:] *= np.cos(np.linspace(0, np.pi / 2, breath))[:, None] ** 2
     pcm[:start] *= np.linspace(0, 1, start)[:, None]
     encode(pcm.round().astype("<i2").tobytes(), file)
+    small_cover(file)
+
+
+def small_cover(file):
+    """The cover beside the name on the page."""
+    cover = COVERS / f"{file.stem.removeprefix('take-home-')}.jpg"
+    size = ["-vf", "scale=240:240:flags=lanczos", "-q:v", "4", "-flags:v", "+bitexact"]
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(cover),
+            *size,
+            str(file.with_suffix(".jpg")),
+        ],
+        check=True,
+    )
 
 
 def encode(sound, file):

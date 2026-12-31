@@ -22,6 +22,6 @@ It needs `ffmpeg`, and for the recorded instruments `fluidsynth` and its sound f
 
 - **Exact loops.** Each file plays its tune twice, and its end fits its start. An MP3 has a little silence around its sound, and the file says how much, so a player can leave it out. Many players, such as Spotify, pause for a moment when they repeat a file. So the music fades in the last quarter of a second, and the pause falls into silence, right before the first beat.
 - **The jazz trio** is recorded from `game/score.js` in a browser, at its calm tempo. `make.py home trio` runs `trio.mjs` for it, and that needs `npm install` and `npx playwright install chromium`.
-- **Covers and facts.** Each file holds its cover from `covers/`, and its title, genre, tempo, number and credits from `TITLES` in `studio.py`. After a change to those, make the files again.
+- **Covers and facts.** Each file holds its cover from `covers/`, and its title, genre, tempo, number and credits from `TITLES` in `studio.py`. After a change to those, make the files again. That also makes the small cover for the page.
 - **The covers** are 1200 by 1200 pixels, drawn with Muse in the style of `game/make_art.py`. The titles are real text, set in Jost on a small page, and in [Shrikhand](https://fonts.google.com/specimen/Shrikhand) for "Bombay 1974". Each also has "onthefly.cc" on it.
 - **After a change:** the page shows the size of each file, from `MEGABYTES` in `game/game.js`. A test compares them.

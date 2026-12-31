@@ -40,7 +40,7 @@ The command says so and names its file. The case is off the site at once and sta
 1. Remove the file with `git rm`.
 2. Its pictures are `city-<place>.jpg` and `card-<place>.jpg` in `game/assets/`, for each `id` in its `cities`. Take the place from the name of the picture, which has letters only. Remove them only if `grep -rlw <place> game themes --include='*.js*' --include='*.html'` finds nothing else.
 3. Add a changelog line, run `make check`, and open the pull request. Abhishek merges.
-4. Once it is live, ask Abhishek to deploy the Worker (`docs/ARCHITECTURE.md`, "The Worker is not part of a deploy"), or its pictures stay on onthefly.cc. Then look again. The case can be back on the list as `hidden`, and its pictures can be unused now. Both start again at step 2: show each, and ask for each.
+4. Once it is live, use the skill `deploy-worker`, or its pictures stay on onthefly.cc. Then look again. The case can be back on the list as `hidden`, and its pictures can be unused now. Both start again at step 2: show each, and ask for each.
 
 ## Never
 

@@ -441,9 +441,9 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story. The bridge loads `records.py` when it notes its first call, so a change to that file alone reaches it only after `sprite-env services restart nod-gateway`.
 
-**The Worker is not part of a deploy.** After a change in `cloudflare/`, run `npx wrangler deploy` in that folder.
+**The Worker is not part of a deploy.** After a change in `cloudflare/`, use the skill `deploy-worker`. It runs `npx wrangler deploy` in that folder, with checks before and after.
 
-**Do the same after a change in `game/assets/`**, once the merge is live. It uploads what is committed in your checkout, so pull `main` first. A new picture works without it, only slower. A changed or removed one stays as it was on `onthefly.cc` until then, and up to a day longer in a browser that has it.
+**Do the same after a change in `game/assets/`**, once the merge is live. A new picture works without it, only slower. A changed or removed one stays as it was on `onthefly.cc` until then, and up to a day longer in a browser that has it.
 
 **The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
 

@@ -1056,27 +1056,35 @@
       el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 
-  /** Every mystery with the postcards this browser has earned. Of the others it tells only how many there are. */
+  /** A row for each mystery with postcards this browser has earned. The others share one shelf, each with its first place. */
   function postcardsScreen() {
     document.title = "The postcards | On the Fly";
     best = { ...best, ...saved() };
     readPlaces();
-    const row = (one) => {
-      const got = reachedIn(one), all = one.cities.length;
-      // The first place is no secret: the briefing names it
-      return el("section", { class: "gallery" },
-        el("h2", {}, one.title),
-        el("p", {}, Math.max(got, 1) + " of " + all + " postcards. ",
-          el("a", { href: addressOf(keyOf(one)) }, got === all ? "Play again" : "Play", el("span", { class: "sr" }, " " + one.title))),
-        el("ul", {}, one.cities.slice(0, Math.max(got, 1)).map((city) => {
-          const view = picture("card-" + city.id, "");
-          const item = el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, cityPostcard(city)) }, view, city.name));
-          view.firstChild.addEventListener("error", () => item.remove());
-          return item;
-        }), got > 0 && el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, quipPostcard(one)) },
-          el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"), "Says Flynn"))));
+    const card = (one, postcard, view) => el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, postcard) }, view, postcard[0]);
+    const cityCard = (one, city) => {
+      const view = picture("card-" + city.id, "");
+      const button = card(one, cityPostcard(city), view);
+      view.firstChild.addEventListener("error", () => button.parentNode.remove());
+      return button;
     };
+    const flynnCard = (one) => card(one, quipPostcard(one),
+      el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"));
+    const row = (one) => {
+      const got = reachedIn(one), left = one.cities.length - got;
+      return el("section", { class: "gallery" },
+        el("div", {}, el("h2", {}, one.title),
+          left > 0 && el("p", {}, left + " missing. ", el("a", { href: addressOf(keyOf(one)) }, "Play", el("span", { class: "sr" }, " " + one.title)))),
+        el("ul", {}, one.cities.slice(0, got).map((city) => el("li", {}, cityCard(one, city))), el("li", {}, flynnCard(one))));
+    };
+    const mysteries = (number) => number + (number === 1 ? " mystery" : " mysteries");
+    // The first place is no secret: the briefing names it
+    const shelf = (cases) => el("section", { class: "gallery to-collect" },
+      el("div", {}, el("h2", {}, "Still to collect"), el("p", {}, mysteries(cases.length) + ". The first postcard is on the house.")),
+      el("ul", {}, cases.map((one) => el("li", {}, cityCard(one, one.cities[0]),
+        el("a", { href: addressOf(keyOf(one)) }, el("span", { class: "sr" }, "Play "), one.title)))));
     const absent = el("p", { hidden: !served || online }, "Some postcards may be missing here, because our server does not answer. Please try again in a moment.");
+    const intro = el("p", { class: "meet" });
     const list = el("div");
     let drawn = "";
     const draw = () => {
@@ -1085,13 +1093,14 @@
       const now = cases.map(keyOf).join();
       if (now === drawn) return; // whoever reads it keeps their place
       drawn = now;
-      list.replaceChildren(...cases.filter(reachedIn).map(row), el("div", { class: "unplayed" }, cases.filter((one) => !reachedIn(one)).map(row)));
+      const played = cases.filter(reachedIn), others = cases.filter((one) => !reachedIn(one));
+      intro.textContent = played.length
+        ? played.reduce((sum, one) => sum + reachedIn(one), 0) + " collected, from " + mysteries(played.length) + "."
+        : "Finish a chase, or give it up, and every place you reached leaves you a postcard.";
+      list.replaceChildren(...played.map(row), ...(others.length ? [shelf(others)] : []));
     };
     draw();
-    show("postcards", el("main", { class: "page" },
-      el("h1", {}, "The postcards"),
-      el("p", { class: "meet" }, "Finish a chase, or give it up, and every place you reached leaves you a postcard. The first one of each mystery is on the house."),
-      absent, list));
+    show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), intro, absent, list));
     redraw = draw;
     // Cases that were played from somebody else's link are not in any list
     const others = Object.keys(places).filter((id) => served && isId(id) && !CASES.some((one) => keyOf(one) === id));

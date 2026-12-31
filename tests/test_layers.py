@@ -11,7 +11,7 @@ GAME = Path(__file__).parent.parent / "game"
 CODE = GAME / "onthefly"
 # Each may use itself and what stands before it. So the rules of a fair case never depend on the queue or the web.
 LAYERS = ["shared", "orders", "catalogue", "fairness", "writing", "desk", "web"]
-ALONE = ["records", "publish", "hide", "clean", "nod_gateway", "check_case"]
+ALONE = ["records", "publish", "hide", "clean", "nod_gateway", "check_case", "devices"]
 
 
 def used_by(file):

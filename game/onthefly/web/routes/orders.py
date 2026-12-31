@@ -5,6 +5,7 @@ import math
 import time
 
 import anyio
+import devices
 import limits
 from anyio import to_thread
 from fastapi import APIRouter, Request, Response
@@ -45,6 +46,15 @@ async def new(request: Request, sent: Sent):
     code, body = await to_thread.run_sync(desk.start_case, sent, visitor, limiter=asking)
     wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
     return answers.Json(body, code, {"Retry-After": str(wait)} if wait else None)
+
+
+@router.post("/device")
+def device(sent: Sent):
+    """Opens a link from devices.py: from now on this browser is one of the owner's."""
+    sent = sent if isinstance(sent, dict) else {}
+    if not devices.add(sent.get("code"), sent.get("secret")):
+        return answers.Json({"error": "This link was used already, or is too old."}, 403)
+    return answers.Json({"added": True})
 
 
 @router.api_route("/job/{case_id}", methods=["GET", "HEAD"])

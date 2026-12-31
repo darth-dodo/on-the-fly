@@ -30,22 +30,37 @@
   });
   showEasy();
 
-  /** A link from the owner, /story#pass=..., saves a pass: orders with it do not count towards the five a day. */
-  function keepPass(event) {
-    if (!location.hash.startsWith("#pass=")) return;
-    const given = location.hash.slice("#pass=".length);
-    history.replaceState(null, "", location.pathname + location.search); // so nobody copies it with the address
-    if (!/^[\w-]+$/.test(given)) return void ($("sending").textContent = "This link has no valid pass. Copy it again.");
-    try {
-      localStorage.setItem("pass", given);
-      // Opened in a page that was already closed for the day.
-      $("sending").textContent = "The pass is saved in this browser." + (event && send.disabled ? " Reload the page to order." : "");
-    } catch { $("sending").textContent = "This browser saves nothing, so it cannot keep the pass."; }
+  /** A link from devices.py, /story#device=..., makes this browser one of the owner's. It works once. */
+  function openLink(event) {
+    if (!location.hash.startsWith("#device=")) return;
+    const code = location.hash.slice("#device=".length);
+    history.replaceState(null, "", location.pathname + location.search);
+    // One at a time, also in two tabs, or an old link that is refused takes the secret of the good one with it.
+    if (navigator.locks) navigator.locks.request("device", () => addDevice(code, event)); else addDevice(code, event);
   }
-  addEventListener("hashchange", keepPass);
-  keepPass();
-  const pass = () => { // game.js sends it too
-    try { return { "X-Order-Pass": localStorage.getItem("pass") || "" }; } catch { return {}; } // storage blocked
+  async function addDevice(code, event) {
+    const say = (text) => { $("sending").textContent = text; };
+    let before, secret;
+    try { // first, so a browser that saves nothing does not use the link up
+      before = localStorage.getItem("device");
+      secret = before || [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("device", secret);
+    } catch { return say("This browser saves nothing, so it cannot be added. The link still works in another one."); }
+    try {
+      await api("device", { method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json" }, body: JSON.stringify({ code, secret }) });
+      // The second one is for a page that was already closed for the day.
+      say("This browser is added. " + (event && send.disabled ? "Reload the page." : "Its orders do not count towards the five a day."));
+    } catch (error) {
+      if (!("gone" in error)) return say("The connection dropped. Open the link again.");
+      if (!before) localStorage.removeItem("device");
+      say(error.message);
+    }
+  }
+  addEventListener("hashchange", openLink);
+  openLink();
+  try { localStorage.removeItem("pass"); } catch { /* storage blocked */ } // from before each device had its own link
+  const device = () => { // game.js sends it too
+    try { return { "X-Order-Device": localStorage.getItem("device") || "" }; } catch { return {}; } // storage blocked
   };
 
   const NO_CREDIT = "nod is out of credit and can't write new cases for now.";
@@ -205,7 +220,7 @@
   /** Orders a case and remembers it. It takes the place of `old`, a failed one, once the server has accepted it. */
   async function request(choices, old) {
     const job = await api("new", {
-      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...pass() },
+      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...device() },
       body: JSON.stringify(choices),
     });
     following = job.id;

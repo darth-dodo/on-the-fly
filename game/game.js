@@ -615,6 +615,7 @@
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
   // A release that is about Flynn can have "flynn": a pose, and what it says when tapped. Then no suspect stands there.
+  // "suspect", an id from cast.py, picks who stands there. Without either it is whoever is next.
   const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
   const EXCUSES = [
     "I was nowhere near VERSION.",
@@ -630,6 +631,16 @@
   ];
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
+    {
+      "version": "0.15.0", "name": "The Queen's Necklace",
+      "suspect": "meenal",
+      "lines": [
+        "Six new mysteries from a very busy city by the Arabian Sea and its neighbour with the lakes. Mind the crowd.",
+        "A new soundtrack for the small hours: low saxophone, congas, and nobody with a good reason to be out.",
+        "The chase shows all five stops, and a Help button brings Flynn back. Flynn was hoping you would ask.",
+        "All mysteries has shelves, best stories first. The result page is about half as long. The excuses are not."
+      ]
+    },
     {
       "version": "0.14.0", "name": "The Chief's Badge",
       "flynn": { "pose": "read", "says": "I have a page of my own now. I read it twice. No further questions." },
@@ -762,20 +773,20 @@
     if (served) knowsRelease();
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, lines, flynn }, at) => {
+      WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         return el("section", {},
           el("h2", {}, name),
           el("p", {}, "Case " + version + ", closed"),
-          served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse)), // counted from the first release, so everyone keeps their place
+          served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
           el("ul", {}, lines.map((line) => el("li", {}, line))));
       })));
   }
 
   /** A suspect who happens to stand next to a release. Nothing on the page says that they can be tapped. */
-  function bystander(number, version, excuse) {
-    const one = people[number % people.length];
+  function bystander(number, version, excuse, chosen) {
+    const one = people.find(({ id }) => id === chosen) || people[number % people.length];
     const button = el("button", { type: "button", class: "bystander", onclick: () => look((face + 1) % FACES.length) }, picture("faces-" + one.id, ""));
     let face;
     function look(next) {

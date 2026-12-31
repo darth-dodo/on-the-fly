@@ -45,9 +45,9 @@
     "fits": {"Mumbai": [1, 3], "Victoria": [1, 3], "Muscat": [null, 3]}
   },
   {
-    "id": "honolulu-fishing", "case": "1798374116488", "leg": 4, "broken": "fits both",
-    "clues": {"2": {"says": "They packed a fishing rod, and said that there would be water close to any hotel. I sell trombones."}},
-    "fits": {"Honolulu": [1, 2], "Manila": [null, 2], "Bangkok": [1, 2]}
+    "id": "honolulu-island", "case": "1798374116488", "leg": 4, "broken": "fits both",
+    "clues": {"2": {"says": "They wanted to go to bed on an island tonight. I said most people here do."}},
+    "fits": {"Honolulu": [1, 2], "Manila": [null, 2], "Kyoto": [1, 2]}
   },
   {
     "id": "teufelsberg-green", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 3, "broken": "fits both",

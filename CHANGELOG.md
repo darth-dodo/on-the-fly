@@ -7,6 +7,29 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.18.0] The Vanishing Seconds - 2026-12-31
+
+<img src="game/assets/thief-nabil.jpg" width="160" alt="Nabil Fanous, one of the suspects">
+
+An audit of what made the game slow to open, and the fixes for it.
+
+### Changed
+- Pictures are about half the size, so pages load faster, most of all on phones (#390)
+- A link to a case shows its first picture sooner (#390)
+- Music and fonts come from a place near the player, since the Cloudflare Worker of 0.17.0 is deployed (#383)
+- The preview of onthefly.cc in a chat says "Free to play", and no longer mentions the browser (#406)
+
+### Fixed
+- The footer no longer jumps while a page loads (#390)
+- A link to a case waits when the server is just starting, and says so if it does not answer, instead of showing the home page (#390)
+
+### Removed
+- The address /api/most-played, which the game no longer used (#390)
+
+### Internal
+- The Safari tests share two computers, and a slow download of their system packages is tried again (#390)
+- The record on pictures from Cloudflare has the speed after the deploy, and the skill `deploy-worker` what its first use taught (#407)
+
 ## [0.17.0] The Unfinished Chase - 2026-12-31
 
 <img src="game/assets/thief-evaristo.jpg" width="160" alt="Evaristo Luz, one of the suspects">
@@ -29,7 +52,7 @@ Small things that got in the way, and a few that were missing.
 - The horse of Kala Ghoda has no rider, like the statue that stands there today (#394)
 
 ### Internal
-- Cloudflare sends the pictures, music and fonts from a place near the player (#383)
+- The Cloudflare Worker can send pictures, music and fonts from a place near the player, once it is deployed (#383)
 - A skill, `deploy-worker`, deploys the Cloudflare Worker with checks before and after (#383)
 - A failed site check says which status code came back, and whether Cloudflare refused it (#404)
 
@@ -503,7 +526,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.14.0...v0.15.0

@@ -663,6 +663,14 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.18.0", "name": "The Vanishing Seconds",
+      "lines": [
+        "Pictures are about half the size, so the game opens faster, most of all on a phone. The thief asked us not to.",
+        "A link to a case shows its first picture sooner. If our server is still waking up, the page waits for it.",
+        "The footer no longer jumps while a page loads. It was nervous. We had a word."
+      ]
+    },
+    {
       "version": "0.17.0", "name": "The Unfinished Chase",
       "lines": [
         "If your phone reloads the page during a chase, you can continue where you were. The thief hoped otherwise.",

@@ -118,4 +118,17 @@ One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `ev
 - **The one failure was about money,** as was one of the clues that needed a second try. The clue said "the same money as here", but the solver is not told where the witness stands.
 - **The same question often gets the same joke.** All 4 clues about a flag come from somebody who paints faces, all 3 about trams are about bicycle wheels in rails, and all 4 about culture speak of a whole year as the star or showcase of the continent. No leg shows this, but a player of several stories would see it. A person still has to judge it.
 - **Clashes with real life: 3 of 19,** by a model's opinion. In all three the table says otherwise, for example that clocks in Salzburg show the same time as in Paris.
-- **Changed since, and not measured yet:** the writer may no longer say "the same as here", and it is shown the clues that other stories have about the same question, with the order to find another job, object and joke. A second run would show whether that helps, for about 30 cents.
+
+**A second run the same day, 33 cents,** on the same 20 legs. The writer may no longer say "the same as here". It is shown the clues that the puzzles before have for the same question, with the order to find another job, object and joke.
+
+| | First run | Second run |
+|---|---|---|
+| Fair legs | 19 of 20 | 18 of 20 |
+| Clues that passed at the first try | 34 of 40 | 37 of 40 |
+| Witnesses of the 4 clues about a flag | 4 who paint faces | One who paints faces, a pharmacist, a maths tutor, a kite maker |
+| Clashes with real life | 3 of 19 | 0 of 20 |
+
+- **The jokes differ much more, and the rule is still met.** One leg more or less in 20 is chance. [The result](../evals/results/2026-12-31T082159-clues.json) holds every clue.
+- **The clues about money stay alike:** all 4 say that euros from elsewhere are fine at the next stop.
+- **Both unfair legs had passed the first look of the solver** and failed the last one. Their clues need a second step: the colours of a flag, or whether Berlin and Paris have the same time.
+- **Still open:** a person has to judge the fun, and nod's own tables come next.

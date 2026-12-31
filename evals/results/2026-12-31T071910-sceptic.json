@@ -1,0 +1,512 @@
+{
+  "date": "2026-12-31T07:19:10+00:00",
+  "commit": "1981c79 with changes",
+  "limit": 0.2,
+  "cost": 0.1536,
+  "note": "Only the rows where a route was named or a call failed. The other 53 named nothing. One more row belonged to a story that was deleted since. The cost counts 5 cents for the call that timed out, because nobody knows its price.",
+  "examples": [
+    {
+      "id": "Lamplight Harmonium, 1",
+      "named": [
+        "Zaveri Bazaar"
+      ],
+      "kept": [
+        "Zaveri Bazaar"
+      ],
+      "looks": {
+        "Zaveri Bazaar": {
+          "facts": [
+            "Zaveri Bazaar jewellers buy old gold ornaments for resale.",
+            "Zaveri Bazaar's crowded jewellery lanes are narrow."
+          ],
+          "second": [
+            {
+              "asks": "A previously owned item, requested from a seller who sells only new goods.",
+              "against": "Most bazaar shops focus on new jewellery; old-gold resale is not universal.",
+              "fits": true
+            },
+            {
+              "asks": "Two people carrying bags passing in a lane, possible only if one squeezes in.",
+              "against": "Lane widths vary, and broader market routes allow easier two-way pedestrian movement.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "Ember Tortoise, 3",
+      "named": [
+        "Hanoi"
+      ],
+      "kept": [
+        "Hanoi"
+      ],
+      "looks": {
+        "Hanoi": {
+          "facts": [
+            "Hosted 2003 Southeast Asian Games, including gold-medal ceremonies.",
+            "Vietnamese chopsticks are commonly made from wood or bamboo."
+          ],
+          "second": [
+            {
+              "asks": "Did the city host anthem-accompanied medal ceremonies awarding genuine gold medals?",
+              "against": "SEA Games gold medals are not necessarily solid-gold objects.",
+              "fits": true
+            },
+            {
+              "asks": "Are chopsticks used there commonly made from wood or bamboo rather than metal?",
+              "against": "Metal chopsticks are also used in Vietnam, though wood and bamboo are common.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "Ember Tortoise, 4",
+      "named": [
+        "Bangkok"
+      ],
+      "kept": [
+        "Bangkok"
+      ],
+      "looks": {
+        "Bangkok": {
+          "facts": [
+            "The Grand Palace contains several historic royal throne halls.",
+            "Tokyo has no direct train to Bangkok; travel requires crossing water."
+          ],
+          "second": [
+            {
+              "asks": "Whether Bangkok offers a viewable throne, rather than just a folding chair and vanilla cone.",
+              "against": "Some Grand Palace throne halls may close during royal ceremonies, limiting visitor access.",
+              "fits": true
+            },
+            {
+              "asks": "Whether a train from Tokyo reaches Bangkok without needing to float across water.",
+              "against": "Bangkok has rail service, but no continuous rail connection reaches Tokyo across the sea.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "Weeping Orchard Triptych, 3",
+      "named": [
+        "San José"
+      ],
+      "kept": [
+        "San José"
+      ],
+      "looks": {
+        "San José": {
+          "facts": [
+            "UNESCO designated San José a City of Music in 2023.",
+            "Costa Rica declared independence in 1821, before practical bulbs."
+          ],
+          "second": [
+            {
+              "asks": "A city internationally recognized for music; the speaker whistles, and listeners respond politely.",
+              "against": "UNESCO's designation recognizes the city's music ecosystem, not individual tunes.",
+              "fits": true
+            },
+            {
+              "asks": "A nation self-ruled before bulb ownership; someone then asks for the speaker's torch.",
+              "against": "Early electric-light experiments predated 1821; the clue's ownership threshold is less precise.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "Mopane Honeycomb Hunt, 3",
+      "named": null,
+      "kept": null,
+      "looks": {},
+      "problem": "TimeoutError('The read operation timed out')"
+    },
+    {
+      "id": "planted, Freetown",
+      "named": [
+        "Freetown"
+      ],
+      "kept": [
+        "Freetown"
+      ],
+      "looks": {
+        "Freetown": {
+          "facts": [
+            "Sierra Leone’s official language is English; tax forms use English.",
+            "Freetown stays on GMT year-round and does not observe daylight saving."
+          ],
+          "second": [
+            {
+              "asks": "Whether an English-speaking newcomer can manage without a phrasebook and understand tax forms.",
+              "against": "Krio is Freetown’s everyday lingua franca; official English does not guarantee effortless English conversation.",
+              "fits": true
+            },
+            {
+              "asks": "Whether its January clock matches London and stays unchanged all year.",
+              "against": "London switches to BST in summer, so an unchanged watch will no longer show London time.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Suva",
+      "named": [
+        "Suva"
+      ],
+      "kept": [],
+      "looks": {
+        "Suva": {
+          "facts": [
+            "Fiji's Indo-Fijian community celebrates Diwali widely, including Suva.",
+            "Suva is a major seaport with fishing and working vessels."
+          ],
+          "second": [
+            {
+              "asks": "Whether Diwali lights up the whole town, rather than being celebrated by some residents.",
+              "against": "Suva's diverse population means widespread Diwali celebrations do not establish townwide lighting.",
+              "fits": false
+            },
+            {
+              "asks": "Whether someone there continually needs boat help, with spare nets suggesting fishing work.",
+              "against": "Active port and fishing vessels do not establish anyone continually needs extra help aboard.",
+              "fits": false
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Roseau",
+      "named": [
+        "Roseau"
+      ],
+      "kept": [
+        "Roseau"
+      ],
+      "looks": {
+        "Roseau": {
+          "facts": [
+            "Dominica is a small, rugged, mountainous island with extensive hiking.",
+            "Sovereign Dominica issues stamps and uses East Caribbean dollars."
+          ],
+          "second": [
+            {
+              "asks": "A small island where walking boots suit hikes, with terrain rising steeply rather than stretching lengthwise.",
+              "against": "Roseau sits on a coastal plain; the island's mountains and hiking trails are outside town.",
+              "fits": true
+            },
+            {
+              "asks": "A sovereign stamp-issuing country using a non-euro currency.",
+              "against": "Roseau is a city, not a sovereign country; Dominica issues stamps and uses East Caribbean dollars.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Beijing",
+      "named": [
+        "Beijing"
+      ],
+      "kept": [],
+      "looks": {
+        "Beijing": {
+          "facts": [
+            "Beijing hosted 2008 Olympics, where gold-medal ceremonies featured anthems.",
+            "Chinese chopsticks are commonly made from wood or bamboo."
+          ],
+          "second": [
+            {
+              "asks": "Did it award real-gold medals on a podium while an anthem played?",
+              "against": "Beijing 2008 gold medals were silver with gold plating and jade, not solid gold.",
+              "fits": false
+            },
+            {
+              "asks": "Were eating chopsticks commonly used there made from trees, not forged metal?",
+              "against": "Bamboo is grass, not a tree; some Beijing chopsticks are metal or plastic.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Helsinki",
+      "named": [
+        "Helsinki"
+      ],
+      "kept": [],
+      "looks": {
+        "Helsinki": {
+          "facts": [
+            "Street-running trams ring bells to warn pedestrians.",
+            "December sunsets are around 3 p.m., before many school returns."
+          ],
+          "second": [
+            {
+              "asks": "A city with street-center rails, bells telling people to move, and locals who ignore those bells.",
+              "against": "Helsinki tram bells warn pedestrians; that does not establish that locals generally ignore them.",
+              "fits": false
+            },
+            {
+              "asks": "A place where December darkness arrives before children return home from school.",
+              "against": "Early-December Helsinki sunsets are closer to 4 p.m.; roughly 3 p.m. applies near solstice.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Iquique",
+      "named": [
+        "Iquique"
+      ],
+      "kept": [],
+      "looks": {
+        "Iquique": {
+          "facts": [
+            "Iquique is a major Pacific surfing destination with dependable waves.",
+            "Iquique is exceptionally arid, so an umbrella is rarely useful."
+          ],
+          "second": [
+            {
+              "asks": "A surfboard-wax destination with lodging close enough to hear waves from bed.",
+              "against": "Iquique’s surf reputation does not establish lodging where waves are audible from bed.",
+              "fits": false
+            },
+            {
+              "asks": "A stop where travelers leave an umbrella, expecting the next city to find it useless.",
+              "against": "Iquique’s aridity says nothing about whether the next city would laugh at an umbrella.",
+              "fits": false
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Koblenz",
+      "named": [
+        "Koblenz"
+      ],
+      "kept": [
+        "Koblenz"
+      ],
+      "looks": {
+        "Koblenz": {
+          "facts": [
+            "Germany uses euros; French and Italian euro coins circulate there.",
+            "The Rhine and Moselle meet at Koblenz’s Deutsches Eck."
+          ],
+          "second": [
+            {
+              "asks": "Whether coins from Paris and Rome are accepted at the next stop too.",
+              "against": "No substantial counterfact: French and Italian euro coins are accepted in Germany.",
+              "fits": true
+            },
+            {
+              "asks": "A map spot marked by an arrow where two rivers meet.",
+              "against": "No substantial counterfact: the Rhine and Moselle meet at Koblenz’s Deutsches Eck.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Ouagadougou",
+      "named": [
+        "Ouagadougou"
+      ],
+      "kept": [],
+      "looks": {
+        "Ouagadougou": {
+          "facts": [
+            "Landlocked Burkina Faso has freshwater fish from rivers.",
+            "Burkina Faso was French-ruled; baguettes are common in Ouagadougou."
+          ],
+          "second": [
+            {
+              "asks": "Whether fishmongers in landlocked Burkina Faso sell river fish in Ouagadougou.",
+              "against": "Burkina imports fish too; river fish occurring nationally doesn't prove Ouagadougou vendors sell it.",
+              "fits": false
+            },
+            {
+              "asks": "Whether crisp baguettes are available for breakfast in Ouagadougou, with French colonial history.",
+              "against": "French colonial history and common baguettes don't guarantee a crisp loaf at breakfast.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Singapore",
+      "named": [
+        "Singapore"
+      ],
+      "kept": [],
+      "looks": {
+        "Singapore": {
+          "facts": [
+            "Singapore is an island city-state surrounded by water.",
+            "Singapore drives on the left."
+          ],
+          "second": [
+            {
+              "asks": "A landmass surrounded by water, large enough to sleep on rather than a kitchen floor.",
+              "against": "Singapore is an island city-state, so no strong contrary fact applies.",
+              "fits": true
+            },
+            {
+              "asks": "A place where all-morning left-side scooter practice cost milk and two regulars.",
+              "against": "Hanoi keeps right; Singapore’s left-hand rule proves none of the described morning or losses.",
+              "fits": false
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Seoul",
+      "named": [
+        "Seoul"
+      ],
+      "kept": [],
+      "looks": {
+        "Seoul": {
+          "facts": [
+            "KTX trains from Seoul operate at roughly 300 km/h.",
+            "Gyeongbokgung ceased serving Seoul's royal court under Japanese rule."
+          ],
+          "second": [
+            {
+              "asks": "Does a train here keep a lunchbox warm while traveling nearly 300 km/h?",
+              "against": "KTX reaches roughly 300 km/h, but that alone does not establish lunchbox warmth.",
+              "fits": false
+            },
+            {
+              "asks": "Is there a former royal palace here whose royal occupants left long ago?",
+              "against": "Gyeongbokgung stopped being a royal residence in 1896, before Japanese rule began in 1910.",
+              "fits": false
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Copacabana, Bolivia",
+      "named": [
+        "Copacabana, Bolivia"
+      ],
+      "kept": [
+        "Copacabana, Bolivia"
+      ],
+      "looks": {
+        "Copacabana, Bolivia": {
+          "facts": [
+            "Copacabana sits beside vast Lake Titicaca, with boat trips.",
+            "Steep steps climb Calvario hill at high-altitude Copacabana."
+          ],
+          "second": [
+            {
+              "asks": "A town with boats and water stretching far into view.",
+              "against": "Lake Titicaca is broad, but shorelines and islands interrupt some views.",
+              "fits": true
+            },
+            {
+              "asks": "Steep stairs that cause exertion, with high-altitude thin air.",
+              "against": "The climb is steep and high, but it won’t leave everyone breathless.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Cartagena",
+      "named": [
+        "Cartagena"
+      ],
+      "kept": [
+        "Cartagena"
+      ],
+      "looks": {
+        "Cartagena": {
+          "facts": [
+            "Cartagena has Caribbean-facing hotels along its waterfront.",
+            "Cartagena’s walled historic centre remains at its founding site."
+          ],
+          "second": [
+            {
+              "asks": "Which sunny coastal place has a hotel with a view of the waves?",
+              "against": "Much of the historic waterfront faces sheltered bay water; open-sea views are concentrated in Bocagrande.",
+              "fits": true
+            },
+            {
+              "asks": "Which place’s old town has stayed at its founding site rather than relocating?",
+              "against": "The precise 1533 founding spot is not a single modern address; the historic core occupies Calamarí.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    },
+    {
+      "id": "planted, Nassau",
+      "named": [
+        "Nassau"
+      ],
+      "kept": [
+        "Nassau"
+      ],
+      "looks": {
+        "Nassau": {
+          "facts": [
+            "Nassau is on New Providence, an island surrounded by sea.",
+            "English settlers established Charles Town, Nassau's predecessor."
+          ],
+          "second": [
+            {
+              "asks": "A place surrounded by sea, unreachable from Campeche by road, explaining the speaker’s transport job?",
+              "against": "Nassau has roads and a bridge to Paradise Island, though no mainland road connection.",
+              "fits": true
+            },
+            {
+              "asks": "A port founded by people who spoke English?",
+              "against": "Charles Town was destroyed by Spanish forces and later rebuilt before becoming Nassau.",
+              "fits": true
+            }
+          ]
+        }
+      },
+      "problem": null
+    }
+  ]
+}

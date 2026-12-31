@@ -5,7 +5,7 @@
 - [x] 1.1 A route named after an airport is refused (#285). Check: a test, and no public story has one
 - [ ] 1.2 The list of mistakes that people found, with where each is caught now
 - [x] 1.3 After a yes for the cost: `clashes` on about 10 wrong routes that people judged, half of them fine. Check: how many it finds, and how often it is wrong. The result goes into `docs/experiments.md`
-- [ ] 1.4 After a yes for the cost: the sceptic with a second look at what it names, on new stories. Check: it finds most, and false alarms are rare. Only then does it go into the game
+- [x] 1.4 After a yes for the cost: the sceptic with a second look at what it names, on new stories. Check: it finds most, and false alarms are rare. Only then does it go into the game. Result on 31 December 2026: it finds 1 of 4 in the stories and 6 of 15 planted ones, with false alarms in 3 of 14 stories, so it stays out (`docs/experiments.md`)
 
 ## 2. The table and the choice
 

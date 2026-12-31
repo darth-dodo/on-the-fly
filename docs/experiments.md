@@ -54,3 +54,25 @@ The live records of 31 December 2026, no AI, no cost. Since 28 December, 12:00 U
 - **The sceptic cannot refuse stories yet.** 5 false alarms in 7 stories would stop good ones. In 3 of the 5, its own fact speaks against the clue. The other 2 can be argued, so the person may have been too strict there.
 - **The sample is small:** one run, 6 real cases, and one judge who could also be wrong.
 - **Next:** a second look at only the routes that the sceptic names, tried on new stories, because these ones shaped the idea.
+
+### With a second look, on new stories
+
+31 December 2026, one run, about 10 cents plus one call that timed out. `evals/sceptic.py` asks `openai/gpt-6-luna` twice: the first look is the sceptic from above, which now also knows where the witnesses speak. The second look sees only the routes that the first one named, and tries to clear them. The stories were 14 public ones that it had not seen.
+
+| | First look | After the second look |
+|---|---|---|
+| Found, of 4 in the stories that fit both clues | 1 | 1 |
+| Found, of 15 that fit both clues and were planted for this test | 13 | 6 |
+| Named, of 4 that can be argued | 0 | 0 |
+| Named, of 104 in the stories that were judged as fine | 4 | 3 |
+| Stories with a false alarm, of 14 | 4 | 3 |
+
+**The rule, written before the run:** it goes into the game if it finds two thirds of the routes that fit, in the stories and among the planted ones, with a false alarm in at most 1 story in 10. **Verdict: not good enough.**
+
+- **The second look makes it worse.** It cleared 7 routes that do fit, and only 1 false alarm. It takes the jokes literally: a fast train "does not establish lunchbox warmth", so Seoul was cleared.
+- **The first look finds the obvious ones.** The planted routes fit by a plain fact, such as Singapore for "an island that drives on the left". Of the 4 that nod's stories really had, it missed Punta Arenas, Mahé and Lausanne.
+- **One of the 3 false alarms rests on an invented fact:** San José as a City of Music. [It is a City of Design](https://observador.cr/unesco-declara-a-san-jose-como-ciudad-creativa-del-diseno/). The other two, Zaveri Bazaar and Hanoi, can be argued. Without those two, the verdict is the same.
+- **The answer key is weak.** Claude judged the routes before the run, mostly from general knowledge, and no person has checked them. The 4 real cases are few.
+- **Next:** no sceptic in the game. A mistake like this is easier to prevent than to find, so the table in [the plan](../openspec/changes/code-builds-the-puzzle/proposal.md) comes first. Another wording of the second look needs new examples, because these ones have now been seen.
+
+One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `evals/sceptic.json`. [The result](../evals/results/2026-12-31T071910-sceptic.json) holds the rows where a route was named or a call failed.

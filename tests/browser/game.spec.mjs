@@ -2184,7 +2184,7 @@ const askWho = (page, what) => page.locator(".witness button", { hasText: what }
 test("on a phone, one clue is enough to be led to the routes, where the clue stands again", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem("tour", '["ask","go","files"]'));
+  await page.addInitScript(() => localStorage.setItem("tour", '["ask","go","files","warrant","clock"]'));
   await takeTheCase(page);
   const onward = page.getByRole("button", { name: "Choose the next city" });
   await expect(page.getByText("Start with someone who knows the way.")).toBeVisible();
@@ -2215,7 +2215,7 @@ for (const [width, scheme, easy] of [[390, "light"], [320, "dark", "on"], [1280,
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: scheme });
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript((on) => {
-      localStorage.setItem("tour", JSON.stringify(["ask", "go", "files"]));
+      localStorage.setItem("tour", JSON.stringify(["ask", "go", "files", "warrant", "clock"]));
       if (on) localStorage.setItem("easy", on);
     }, easy);
     const call = page.getByRole("button", { name: "Stuck? Phone the bureau" });
@@ -2268,7 +2268,7 @@ for (const width of [390, 1280]) {
     await expect(page.locator(".nod-note, .lit")).toHaveCount(0);
     expect(await page.evaluate(() => globalThis.document.documentElement.style.scrollPaddingBottom)).toBe("");
     await askWho(page, "Saw the thief");
-    await expect(flynnSays(page)).toContainText("Flynn, 3 of 3"); // the tour goes on
+    await expect(flynnSays(page)).toContainText("Flynn, 3 of 5"); // the tour goes on
   });
 }
 
@@ -2298,11 +2298,12 @@ for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [
       if (width > 340) expect(await note.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
       expect(await cutText(page), where).toEqual([]);
       expect(await hardToRead(page), where).toEqual([]);
+      if (where === "warrant") return; // a part of the suspect files, so it covers nothing
       const [{ y, height: tall }, top] = [await page.locator(".lit").last().boundingBox(), (await note.boundingBox()).y];
       if (width < 860 && where !== "ask") expect(y + tall, "the note does not cover what it is about").toBeLessThanOrEqual(top);
     };
     await takeTheCase(page);
-    await expect(note).toContainText("Flynn, 1 of 3");
+    await expect(note).toContainText("Flynn, 1 of 5");
     await reads("ask");
     await note.getByRole("button", { name: "Got it" }).click();
     await expect(note).toHaveCount(0);
@@ -2317,12 +2318,29 @@ for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [
     await expect(page.getByRole("heading", { name: "Where did the thief go next?" })).toBeInViewport({ ratio: 1 });
 
     await askWho(page, "Saw the thief");
-    await expect(note).toContainText("Flynn, 3 of 3");
-    await expect(note.getByRole("button", { name: "Skip the tour" })).toHaveCount(0); // nothing is left to skip
+    await expect(note).toContainText("Flynn, 3 of 5");
     await reads("files");
     await note.getByRole("button", { name: "Show me the suspects" }).click();
-    await expect(page.getByRole("dialog", { name: "Suspect files" })).toBeVisible();
-    await page.getByRole("button", { name: "Done" }).click();
+    const files = page.getByRole("dialog", { name: "Suspect files" });
+    await expect(files).toContainText("Flynn, 4 of 5");
+    await expect(note).toContainText("Your warrant names the suspect you will arrest");
+    await reads("warrant");
+    await note.getByRole("button", { name: "Got it" }).click();
+    await expect(note).toHaveCount(0);
+    await expect(files).toBeVisible();
+    await files.getByRole("radio").last().check();
+    await expect(files.getByRole("button", { name: "Done" }), "the way out stays in view").toBeInViewport({ ratio: 1 });
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-tour-${width}-${height}-last-suspect.png` });
+    await files.getByRole("button", { name: "Done" }).click();
+
+    await expect(note).toContainText("Flynn, 5 of 5");
+    await expect(note).toContainText("Take all the time you need to think.");
+    await expect(page.locator("#live")).toContainText("Flynn says: Take all the time");
+    await expect(page.locator(".clock")).toHaveClass(/lit/);
+    await expect(note.getByRole("button", { name: "Skip the tour" })).toHaveCount(0); // nothing is left to skip
+    await reads("clock");
+    await note.getByRole("button", { name: "Got it" }).click();
+    await expect(page.locator(".lit")).toHaveCount(0);
     await askWho(page, "Knows the way");
     await expect(page.locator(".asked")).toHaveCount(3);
     await expect(note).toHaveCount(0);
@@ -2333,6 +2351,25 @@ for (const [width, height, easy] of [[390, 844], [320, 568], [320, 640, "on"], [
     await expect(note).toHaveCount(0);
   });
 }
+
+test("whoever never opens the suspect files hears about the clock at the second stop, and about the warrant when they do", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await takeTheCase(page);
+  await askWho(page, "Knows the way");
+  await page.locator(".board li button", { hasText: "Budapest" }).click();
+  await expect(flynnSays(page)).toContainText("Flynn, 3 of 5");
+  await expect(flynnSays(page)).toContainText("The clock at the top is the time in the story");
+  await flynnSays(page).getByRole("button", { name: "Got it" }).click();
+  await page.getByRole("button", { name: "Suspect files" }).click();
+  await expect(flynnSays(page)).toContainText("Flynn, 4 of 5");
+  await flynnSays(page).getByRole("button", { name: "Skip the tour" }).click();
+  await expect(page.getByRole("dialog", { name: "Suspect files" })).toContainText("Pick the name for your warrant.");
+  await page.getByRole("button", { name: "Done" }).click();
+  await askWho(page, "Saw the thief");
+  await expect(page.locator(".asked")).toHaveCount(1);
+  await expect(flynnSays(page)).toHaveCount(0);
+});
 
 test("Flynn's note stays after a look at the suspects, and the Tab key never leads behind it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -2346,7 +2383,7 @@ test("Flynn's note stays after a look at the suspects, and the Tab key never lea
     await page.getByRole("button", { name: "Done" }).click();
     await expect(page.locator(".nod-note:not([data-old])")).toHaveCount(1); // the page is drawn again a moment after the dialog has closed
     await expect(page.locator("#open-files")).toBeFocused();
-    await expect(flynnSays(page)).toContainText("Flynn, 1 of 3");
+    await expect(flynnSays(page)).toContainText("Flynn, 1 of 5");
     await page.getByRole("heading", { level: 1 }).focus();
     for (let press = 1; press <= 10; press++) {
       await page.keyboard.press("Tab");

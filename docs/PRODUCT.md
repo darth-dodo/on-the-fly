@@ -32,7 +32,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
 | `/mysteries`, "All mysteries" | Every public case, with your best rank for each. Search by title and place, a menu of places and "Not solved yet" narrow the list. "Sort" offers "A bit of everywhere" (the default: the newest unsolved case from each place, first worldwide, then the continents, Mumbai and Berlin, then the other unsolved ones, and solved ones last), "Newest", "Most played" (only while the server can tell) and "Easiest first". Above them, the cases this browser ordered |
-| `/suspects`, "The suspects" | All 20 suspects by name. Linked at the top of "All mysteries", never during a chase |
+| `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery, also for the private ones you ordered or finished a chase in. The postcard of its first place is there for everyone, the others once you have reached those places in a finished chase, together with Flynn's line. It says how many are missing, never which places. Linked from "All mysteries" and the ending |
@@ -132,7 +132,7 @@ A new case never has the thief of the case before it, and nod is told not to ste
 
 Nobody marks their own work. nod writes, and others decide:
 
-- **Our code** picks five of 20 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
+- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
 - **A model from another company** gets the clues about the next place and the guidebook, without the answer. For every clue that fits a route it must quote the fact that says so.
 - **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes the witness's job, if the problem is a word in the job. Everything else goes back to nod. If only clues are still wrong after that, they are reworded up to three more times, and the case must then pass the second AI twice. If it is still unfair, it is thrown away.
 - **One exception:** after the last repair, a wrong route that fits no clue at all does not cost the case, at any stop. A player can still solve that leg, only more easily. If a repair makes such a draft worse, the earlier draft is used.

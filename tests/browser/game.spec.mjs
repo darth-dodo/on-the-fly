@@ -3245,14 +3245,14 @@ test("the offline game has the panel, but only the trio", async ({ page }) => {
 const main = (page) => page.locator("main");
 const heading1 = (page) => page.getByRole("heading", { level: 1 });
 
-test("all 20 suspects can be met from All mysteries, and each leads to a mystery", async ({ page }) => {
+test("all 22 suspects can be met from All mysteries, and each leads to a mystery", async ({ page }) => {
   await page.goto("/mysteries");
   await page.getByRole("link", { name: "Meet the suspects" }).click();
   await expect(page).toHaveURL("/suspects");
   await expect(page).toHaveTitle("The suspects | On the Fly");
   await expect(heading1(page)).toBeFocused();
   const names = await page.locator(".people h2").allTextContents();
-  expect(names).toHaveLength(20);
+  expect(names).toHaveLength(22);
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
 
   await page.getByRole("link", { name: "Kojo Reinke" }).press("Enter");

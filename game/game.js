@@ -333,7 +333,7 @@
   const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
   const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
-  const people = JSON.parse(document.getElementById("people").textContent); // all 20, from cast.py
+  const people = JSON.parse(document.getElementById("people").textContent); // all 22, from cast.py
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
   let mine = []; // what the server says about the cases this browser ordered, newest first
   let timer; // a screen has at most one, and show() stops it

@@ -1619,7 +1619,7 @@ def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 10 + 20
+    assert len(words) == 10 + 22
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",
@@ -1635,7 +1635,7 @@ def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
         re.search(r'<script type="application/json" id="people">(.*?)</script>', page)[1]
     )
     assert told == CAST
-    assert len(told) == 20
+    assert len(told) == 22
     seen = {"id", "name", "home", "hair", "hobby", "food", "accessory", "blurb"}
     assert all(set(one) == seen for one in told)
 

@@ -48,7 +48,7 @@ OWN_WORDS = {
         "The postcards",
         "Postcards from every mystery. Finish a chase, and every place you reached leaves you one.",
     ),
-    "/suspects": ("The suspects", "Meet the 20 suspects of On the Fly. All of them have an alibi."),
+    "/suspects": ("The suspects", "Meet the 22 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
         "Take it home",
         "The five soundtracks of On the Fly to download, free and in CD quality.",

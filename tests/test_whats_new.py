@@ -37,6 +37,16 @@ def test_the_lines_are_few_and_short():
             assert not re.search("[\u2013\u2014]", line), line
 
 
+def test_flynn_has_a_picture_and_a_short_line():
+    beside = [one["flynn"] for one in RELEASES if "flynn" in one]
+    assert beside
+    for one in beside:
+        assert (ROOT / f"game/assets/flynn-{one['pose']}.jpg").is_file()
+        assert f'{one["pose"]}: "' in re.search(r"const POSES = {(.*?)}", CODE)[1]
+        assert 0 < len(one["says"]) <= 80
+        assert not re.search("[\u2013\u2014]", one["says"])
+
+
 def test_no_line_gives_a_case_away():
     files = [settings.HERE / "case.js", settings.HERE / "case-2.js", *settings.CASES.glob("*.json")]
     cases = [c for c in map(check_case.load, files) if "cities" in c]
@@ -44,5 +54,6 @@ def test_no_line_gives_a_case_away():
     secret = {one["name"] for one in CAST}
     for c in cases:
         secret |= {one["name"] for one in c["suspects"] + c["cities"]}
-    text = " ".join(line for one in RELEASES for line in [one["name"], *one["lines"]])
+    said = [[one["name"], *one["lines"], one.get("flynn", {}).get("says", "")] for one in RELEASES]
+    text = " ".join(line for lines in said for line in lines)
     assert not [name for name in secret if re.search(rf"\b{re.escape(name)}\b", text, re.I)]

@@ -312,6 +312,16 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(suspect).toHaveAccessibleName("Ines Quill, smiling");
   await expect(excuse).toBeEmpty();
 
+  const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
+  const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
+  await flynn.click();
+  await expect(inBlack.getByRole("status")).toHaveText("\u201cAn android in black? Never met one. Nice coat, though.\u201d");
+  await expect.poll(() => flynn.locator("img").evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  const [square, whole] = [await flynn.boundingBox(), await flynn.locator("img").boundingBox()];
+  expect(whole.width).toBeCloseTo(square.width, 0); // one picture, not a strip of three faces
+  await flynn.press("Enter");
+  await expect(inBlack.getByRole("status")).toBeEmpty();
+
   await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
   const [name, closed] = [await releases.last().getByRole("heading").boundingBox(), await releases.last().getByText("Case 0.1.0, closed").boundingBox()];
   expect(closed.x).toBe(name.x); // it does not slide into the empty place of the face

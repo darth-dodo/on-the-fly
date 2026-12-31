@@ -2418,6 +2418,33 @@ for (const [width, height, easy] of [[390, 844], [320, 568, "on"], [1280, 800]])
   });
 }
 
+for (const [width, easy] of [[390], [320, "on"], [1280]]) {
+  test(`the trail shows how many of the five stops are left, ${width} px`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((on) => { localStorage.setItem("tour", '["ask","go","files","warrant","clock"]'); if (on) localStorage.setItem("easy", on); }, easy);
+    await takeTheCase(page);
+    const cities = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities.map(({ name, flights }) => ({ name, flights })), TITLE);
+    const strip = page.getByRole("navigation", { name: "Trail so far" });
+    const stop = async (n, wrong = 0) => {
+      await expect(strip).toContainText(`Stop ${n} of 5`);
+      await expect(strip.locator("li")).toHaveCount(5 + wrong); // a wrong turn is no stop of the five
+      await expect(strip.locator(".later")).toHaveCount(Math.max(0, 4 - n));
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-trail-${width}-${n}-${wrong}.png` });
+      expect(await cutText(page)).toEqual([]);
+    };
+    await stop(1);
+    const wrong = cities[0].flights.find((flight) => flight.name !== cities[1].name);
+    await page.locator(".board li button", { hasText: wrong.name }).click();
+    await page.getByRole("button", { name: "Pick up the trail" }).click();
+    await stop(1, 1);
+    for (const n of [2, 3, 4, 5]) {
+      await page.locator(".board li button", { hasText: cities[n - 1].name }).click();
+      await stop(n, 1);
+    }
+  });
+}
+
 test("at the last stop, Help leaves out the routes, and it takes the place of a note that is open", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await takeTheCase(page);

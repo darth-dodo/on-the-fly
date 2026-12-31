@@ -65,6 +65,7 @@ At the first stop, one line under "Witnesses" says what to do next. In a first c
 - **Beat the buyer.** The thief meets a buyer at a fixed time. Be there first and you catch both. Come later and only the buyer gets away: you can still catch the thief until the deadline.
 - The buyer can always be beaten: take no wrong turn, ask everyone who saw the thief, and skip some of those who know the way. Someone who questions all of them is always too late, even without the local gossip at the last stop.
 - A choice that would miss the buyer or the deadline says so before you make it.
+- The trail under the clock says "Stop 2 of 5" and shows a dot for each stop that is left, so a player can plan the time.
 - Near the meeting and near the deadline, the clock turns red and the music gets faster.
 
 ### Twists

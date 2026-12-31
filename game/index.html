@@ -302,7 +302,7 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .days span::before { content: ""; display: inline-block; }
 
 /* Trail: a string of stops */
-.trail-strip { max-width: 1280px; margin: auto; padding: 14px 24px 0; }
+.trail-strip { display: flex; gap: 24px; max-width: 1280px; margin: auto; padding: 14px 24px 0; }
 .trail { display: flex; flex-wrap: wrap; row-gap: 10px; }
 .trail li { position: relative; padding: 16px 28px 0 0; }
 .trail li::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; border-top: 2px dashed currentColor; }
@@ -315,7 +315,9 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .trail small { font-size: .95rem; }
 .trail .wrong b { text-decoration: line-through; font-weight: 400; }
 .trail .wrong::after { border-radius: 0; background: var(--brick); }
-.trail .next::after { background: var(--ground); }
+.trail :is(.next, .later)::after { background: var(--ground); }
+.trail .later { width: 42px; padding-right: 0; }
+.trail-strip p { margin: 0; font: 700 1rem/16px var(--poster); white-space: nowrap; }
 
 /* Desk */
 .desk {
@@ -492,7 +494,8 @@ h1 small { white-space: nowrap; }
   .left strong { font-size: 1.35rem; }
   .left span { display: block; line-height: 1.2; }
   .bar { grid-column: 1 / -1; }
-  .trail-strip { padding: 12px 14px 0; }
+  .trail-strip { display: block; padding: 12px 14px 0; }
+  .trail-strip p { margin-bottom: 6px; }
   .desk { display: block; padding: 12px 14px 32px; }
   .desk > * + * { margin-top: 18px; }
   .desk .poster .picture { aspect-ratio: 3 / 1; }

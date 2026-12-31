@@ -44,3 +44,5 @@ Wrong pictures can be drawn again, about 1 cent each: `python3 game/make_art.py 
 `python3 .claude/skills/publish-case/case.py --publish <folder>`
 
 It checks that the case is on the public list. It refuses if the case is not the one you checked. `--undo <folder>` takes it back.
+
+The case now waits on the last shelf of "All mysteries", "Fresh from nod". Once it is in the repo, say where you would place it, and add its id to `SHELVES` in `game/game.js` after a yes. The best story of a shelf comes first.

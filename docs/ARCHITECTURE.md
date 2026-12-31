@@ -491,7 +491,7 @@ To switch it off, remove the file and restart the service. To change the secret,
 1. On the Sprite: `(umask 077; openssl rand -hex 32 > /home/sprite/order-pass)`. No restart is needed.
 2. Open `https://onthefly.cc/story#pass=` with that value behind it, once in each browser. The page saves it and takes it out of the address. A browser never sends what follows `#`, so the link is in no log. The browser's history still has it: delete it there on a computer that others use. The page does not check the value: a wrong one only shows at the sixth order.
 
-To replace it, do the same again: the old pass ends at once, in every browser. To end it for all, remove the file. Safari [deletes what a page saved](https://webkit.org/tracking-prevention/) after seven days without using the site, and then the link has to be opened again.
+The skill `order-pass` does the first step, gives the link again for another browser, and ends a pass. A new pass ends the old one at once, in every browser. Without the file nobody has one. Safari [deletes what a page saved](https://webkit.org/tracking-prevention/) after seven days without using the site, and then the link has to be opened again.
 
 ## Where the money goes
 

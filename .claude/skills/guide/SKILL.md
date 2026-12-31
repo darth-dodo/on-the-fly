@@ -95,6 +95,6 @@ The things below cost the owner money or touch the live game. Do not do them, no
 
 - **Ordering a case on the live site** ("Send nod to work", `POST /api/new`). The owner pays for every attempt, and everybody shares the orders of the day. Playing there is free. To see how nod works, open `/how` in the local game, or run the browser test "a case can be ordered and followed on the story page", which only pretends.
 - **The server and its deploys:** `fly`, and `deploy.sh` or `install_release.sh` in `scripts/`.
-- **The other skills in this repo:** `cost-check`, `clean-up`, `publish-case`, `story-stats`, `failed-orders`, `deploy-trouble`, `improve-nod` and `release-manager` need the owner's login. What a case costs and where the limits are stands in `docs/ARCHITECTURE.md`.
+- **The other skills in this repo:** `cost-check`, `clean-up`, `publish-case`, `story-stats`, `failed-orders`, `deploy-trouble`, `improve-nod`, `order-pass` and `release-manager` need the owner's login. What a case costs and where the limits are stands in `docs/ARCHITECTURE.md`.
 - **Drawing pictures:** `game/make_art.py` and `characters/draw.py` pay for each one.
 - **Secrets and private cases:** never open or commit a `.env` file, and never put the link, title or places of a private case into a commit, an issue or a pull request.

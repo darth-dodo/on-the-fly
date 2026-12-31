@@ -703,9 +703,12 @@ These are the commands that worked on 31 December 2026, with `fly` 0.5.43. This 
 |---|---|
 | `make check` | Linting, types, page and workflow checks, then all Python and JavaScript tests |
 | `make browser` | Plays whole cases in Chromium and WebKit, on the server and in the offline file, and orders pretend cases. Fails on any console error, failed request or request to another site |
+| `make lighthouse` | Checks with [Lighthouse](https://github.com/GoogleChrome/lighthouse) whether everybody can use the pages, and how the main ones load on a phone. Needs Chrome, or `CHROME_PATH` |
 | `make secrets` | Searches the branch and its history for keys. Needs Docker |
 
-GitHub runs all three on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+GitHub runs all four on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+
+Lighthouse asks for all 100 points for accessibility on 12 pages, on the first note of Flynn, in a chase and in the suspect files, each in light and dark. Its rules find missing names, weak contrast and the like, not everything that a person with a screen reader would. The five main pages also have limits for size, for how far things jump, for best practices and for search engines. The speed is only shown, in the summary of the job, because it depends on the computer: a slow one must not hold up a deploy. `tests/lighthouse.mjs` has the limits, and its full reports are kept for 7 days. Like the browser tests it asks a local server, never the live site.
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 

@@ -6,8 +6,11 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@stylistic/eslint-plugin": "6.1.1",
+    "chrome-launcher": "1.2.3",
     "eslint": "10.17.0",
     "globals": "17.15.1",
-    "html-validate": "11.30.0"
+    "html-validate": "11.30.0",
+    "lighthouse": "13.9.1",
+    "puppeteer-core": "26.3.0"
   }
 }

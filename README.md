@@ -127,6 +127,7 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 - [Decision records](docs/adr/README.md): why it is built this way, and what lost
 - [Making cases cheaper](docs/reports/2026-12-cheaper-cases.md): where nod's money went, with the measurements
 - [Moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md): how we split the work, and what the tests found
+- [The stories, ranked](docs/reports/2026-12-stories-ranked.md): which ones are good, why, and which texts to fix
 - [Experiments with nod's brief](docs/experiments.md): what we tried to get better first drafts, also what lost
 - [DESIGN.md](docs/DESIGN.md): how it looks, and why
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md)

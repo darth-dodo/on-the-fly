@@ -374,3 +374,35 @@ test("the postcards kept for a case are never more than it has, and broken data 
     assert.equal(G.placesReached(C, kept, true), 3); // solved, so all of them
   }
 });
+
+const story = (id, more) => ({ id, cities: [{ id: "a" }], ...more });
+
+test("no mystery stands on two shelves, and a case without a story leaves no gap", () => {
+  const ids = G.SHELVES.flatMap(([, , on]) => [...on]);
+  assert.equal(new Set(ids).size, ids.length);
+  const [london, last] = [ids[0], ids.at(-1)].map((id) => story(id));
+  assert.equal(G.shelve([last, london]).map((shelf) => shelf.name).join(), "Start here,Jewels and paintings");
+});
+
+test("every mystery is on the page once, and the ones on no shelf come last, newest first", () => {
+  const files = readdirSync(new URL("../game/cases", import.meta.url)).filter((name) => name.endsWith(".json"));
+  const cases = files.map((name) => story(name.slice(0, -5)));
+  const shelves = G.shelve([...cases, story("old", { made: 1 }), story("new", { made: 2 })]);
+  const shown = shelves.flatMap((shelf) => shelf.cases.map((one) => one.id));
+  assert.equal(shown.length, files.length + 2);
+  assert.equal(new Set(shown).size, shown.length);
+  assert.equal(shown.slice(-2).join(), "new,old");
+  assert.equal(shelves.at(-1).name, "Fresh from nod");
+});
+
+test("the next case follows the shelf, goes on with the next one, and skips what is solved", () => {
+  const [first, second] = G.SHELVES.map(([, , on]) => [...on].map((id) => story(id)));
+  const cases = [...second, ...first]; // the server's order does not matter
+  const after = (one, solved = []) => G.nextCase(cases, one, (other) => solved.includes(other));
+  assert.equal(after(first[0]), first[1]);
+  assert.equal(after(first[0], [first[1]]), first[2]);
+  assert.equal(after(first.at(-1)), second[0]);
+  assert.equal(after(second.at(-1)), first[0]); // from the start again
+  assert.equal(after(story("private")), first[0]);
+  assert.equal(after(first[0], cases), undefined);
+});

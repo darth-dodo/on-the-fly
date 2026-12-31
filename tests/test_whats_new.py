@@ -47,6 +47,13 @@ def test_flynn_has_a_picture_and_a_short_line():
         assert not re.search("[\u2013\u2014]", one["says"])
 
 
+def test_a_chosen_suspect_is_one_of_the_cast():
+    chosen = [one["suspect"] for one in RELEASES if "suspect" in one]
+    assert chosen
+    assert set(chosen) <= {one["id"] for one in CAST}
+    assert not [one["version"] for one in RELEASES if "suspect" in one and "flynn" in one]
+
+
 def test_no_line_gives_a_case_away():
     files = [settings.HERE / "case.js", settings.HERE / "case-2.js", *settings.CASES.glob("*.json")]
     cases = [c for c in map(check_case.load, files) if "cities" in c]

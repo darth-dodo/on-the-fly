@@ -558,6 +558,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.12.0", "name": "The Android in Black",
+      "lines": [
+        "Meet Flynn, the detective at the desk. Black coat, black hat, and an android. The seam at the neck gives it away.",
+        "Flynn explains your first chase in three short notes. Stuck? Phone the bureau, once per chase. It costs you time.",
+        "Lost the thief? See which clue did not fit and where your time went. The thief has declined to comment.",
+        "nod writes in three moods. Officially. Those who like it Noir, and insist, may find otherwise."
+      ]
+    },
+    {
       "version": "0.11.0", "name": "The Raised Eyebrow",
       "lines": [
         "An \"Aa\" button makes every page easier to read, with a plain font, more space and no shouting in capitals.",

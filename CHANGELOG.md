@@ -7,6 +7,36 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.12.0] The Android in Black - 2026-12-31
+
+<img src="game/assets/flynn-wave.jpg" width="160" alt="Flynn, a mustard yellow android in a black hat and trench coat, waves">
+
+Flynn, an android in a black coat, is the detective of the game. It shows new players around, takes one call in each chase, and a lost chase now explains itself.
+
+### Added
+- Meet Flynn, the detective of the game, an android in a black coat and hat who shows new players around (#332)
+- In a first chase, Flynn explains the witnesses, the routes and the suspects in three short notes, which you can skip (#327)
+- Stuck on a clue? Phone the bureau once in each chase, and Flynn marks the fact to compare, for two hours of your time (#334)
+- After a lost chase, "Where the trail went cold" shows which clue did not fit, where your time went and how the clues worked (#320)
+- A fourth mood hides on the order page. Whoever likes it dark, and says so more than once, will find it (#337)
+- A settings panel with five soundtracks to choose from, from the jazz trio to synth noir (#339)
+
+### Changed
+- nod no longer has a drawing. The ending thanks it, and How it works links to it (#332)
+- The routes ask "Where did the thief go next?" and say what to do, and on a phone a button leads to them, with your clues right above (#327)
+- Dark mode is now in the settings panel, no longer a button of its own in the header (#339)
+
+### Fixed
+- In The Sealed Tamarind Broth and The Tidewater Sextant, no wrong route fits both clues in real life any more (#320)
+- The word "false" no longer stands at the bottom of a chase before the first clue about the route (#334)
+- In a first chase, a call to the bureau closes Flynn's open note, which dimmed the answer (#338)
+
+### Internal
+- The browser test of nod's notes waits until the page is drawn again after the suspect files (#327)
+- The browser test of nod's notes no longer depends on a fast browser, and waits for Safari's engine to scroll (#330, #333)
+- Two test suites that run at the same time no longer take each other's port (#334)
+- The scripts that make the new soundtracks are in `music/` (#339)
+
 ## [0.11.0] The Raised Eyebrow - 2026-12-30
 
 A button makes every page easier to read, and the chase follows dark mode. The suspects answer when tapped, the result page is calmer, and a new mystery crosses Africa.
@@ -348,7 +378,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.8.0...v0.9.0

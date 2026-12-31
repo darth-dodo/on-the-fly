@@ -1211,8 +1211,7 @@ test("a link adds this browser, leaves the address bar, and every order says whi
   await expect(page).toHaveURL(/case=/);
   expect(devices).toEqual(["", mine]);
 
-  // "Try again" on the list of mysteries orders too.
-  await page.unroute("**/api/job/*");
+  // "Try again" on the list of mysteries orders too. The newest route wins, so the open page never asks without an answer.
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "failed", reason: "unfair", players: "any", place: "world", loot: "any", subject: "any", mood: "dry" } }));
   await page.goto("/mysteries");
   await page.getByRole("button", { name: "Try again" }).first().click();
@@ -1922,11 +1921,12 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai"]);
+    "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai Thane"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
-  await expect(found).toHaveText(`1 of ${count} mysteries, Mumbai`);
+  const inMumbai = (await (await page.request.get("/api/cases")).json()).filter((one) => one.order?.place === "mumbai").length;
+  await expect(found).toHaveText(`${inMumbai} of ${count} mysteries, Mumbai`);
   await where.selectOption("Berlin");
   await expect(found).toHaveText(`3 of ${count} mysteries, Berlin`);
   await expect(titles).toHaveCount(3);
@@ -1969,6 +1969,10 @@ test("all mysteries can be sorted, together with search and filters, and the ord
   let answer;
   const asked = new Promise((resolve) => { answer = resolve; });
   await page.route("**/api/most-played", async (route) => { await asked; return route.fulfill({ json: ["london", OWL] }); });
+  await page.route("**/api/cases", async (route) => { // only one story from Mumbai, so that a new one does not move the others
+    const cases = await (await route.fetch()).json();
+    return route.fulfill({ json: cases.filter((one) => one.order?.place !== "mumbai" || one.title === "The Lamplight Harmonium") });
+  });
   await page.goto("/mysteries");
   const { search, where, sort, all, titles } = filters(page);
   const liars = ["The Tin Cuckoo Caper", "The Tidewater Sextant"];
@@ -2702,6 +2706,7 @@ test("the new pages fit a phone, and the footer says who made what", async ({ pa
     const footer = page.locator("footer");
     await expect(footer.getByRole("link", { name: "Hack-mas 2026" })).toHaveAttribute("href", "https://fly.io/hackmas/");
     await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/darth-dodo/on-the-fly");
+    await expect(footer).not.toContainText("nod"); // How it works says who writes the cases
   }
   await page.goto("/");
   await expect(play(page)).toBeInViewport();

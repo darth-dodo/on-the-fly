@@ -1,0 +1,450 @@
+{
+  "title": "The Ninefold Tanpura Affair",
+  "stolen": "The Ninefold Tanpura, an invented string instrument that hums when the sea wind rises",
+  "briefing": "The Ninefold Tanpura has vanished from a music shop in Kala Ghoda. It has nine strings and plays one note, and the owner says you get used to it. Follow the trail across Mumbai and work out where the thief goes next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "meenal",
+  "cities": [
+    {
+      "id": "kalaghoda",
+      "name": "Kala Ghoda",
+      "country": "Mumbai",
+      "arrival": "You reach the art district, where the galleries are open and the music shop has one empty stand.",
+      "scene": "A tree-lined art precinct street with the Kala Ghoda statue in the middle.",
+      "witnesses": [
+        {
+          "role": "Gallery attendant",
+          "hours": 2,
+          "says": "Black hair, and no opinion about the paintings. They only asked which way the wind was blowing.",
+          "kind": "person",
+          "trait": "hair"
+        },
+        {
+          "role": "Bookseller",
+          "hours": 3,
+          "says": "They leafed through my books on medieval cathedrals and said their next stop had borrowed those same pointed arches.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "churchgatestation"
+            ]
+          }
+        },
+        {
+          "role": "Cabbie",
+          "hours": 4,
+          "says": "They wanted to hear whistles, wheels and a late arrival being announced. I said I can do all three from this seat.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "rajabaitower"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "victoriaterminustoday",
+          "name": "Chhatrapati Shivaji Maharaj Terminus",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "A Gothic building with a stone dome",
+            "Trains come and go here all day",
+            "Named after a king"
+          ]
+        },
+        {
+          "to": "rajabaitower",
+          "name": "Rajabai Tower",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "A Gothic tower beside a library",
+            "Students pass below it all day",
+            "Named after the mother of its donor"
+          ],
+          "wrongLine": "The pointed arches are here. But the only thing that ever arrives is a student, and nobody announces that."
+        },
+        {
+          "to": "churchgatestation",
+          "name": "Churchgate station",
+          "country": "Mumbai",
+          "hours": 22,
+          "facts": [
+            "A plain office block from the 1950s",
+            "Trains come and go here all day",
+            "Named after a gate in a wall that is gone"
+          ],
+          "wrongLine": "All the wheels and late arrivals you could want. But it is a plain office block from the 1950s, and no cathedral would lend it an arch."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The station opened in 1888. It mixes Gothic Revival with Indian forms, and it is still a busy terminus.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+        }
+      ]
+    },
+    {
+      "id": "victoriaterminustoday",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "country": "Mumbai",
+      "arrival": "You stand under the great dome, where every announcement echoes twice and is understood once.",
+      "scene": "A grand Gothic railway station facade with domes and arches in the evening light.",
+      "witnesses": [
+        {
+          "role": "Tea seller",
+          "hours": 2,
+          "says": "They practised sitting still in the dark for three hours. I said here we call that a power cut.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "marinedrive"
+            ]
+          }
+        },
+        {
+          "role": "Newspaper seller",
+          "hours": 3,
+          "says": "They ate popcorn on the steps, one piece at a time. It took them two late trains.",
+          "kind": "person",
+          "trait": "food"
+        },
+        {
+          "role": "Porter",
+          "hours": 4,
+          "says": "They wanted a front with curves and stripes, from the days when even toasters were built to look fast.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "phoenixmills"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "to": "regalcinematoday",
+          "name": "Regal Cinema",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "Films on one big screen",
+            "Opened in 1933 in the Art Deco style",
+            "Had cooled air when that was a novelty"
+          ]
+        },
+        {
+          "to": "phoenixmills",
+          "name": "Phoenix Mills",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "Films on many screens, inside a mall",
+            "An old cotton mill with new glass around it",
+            "A tall chimney is left from the old days"
+          ],
+          "wrongLine": "You can sit in the dark for three hours here too. But it is an old mill with a mall inside, and nothing about it looks like a fast toaster."
+        },
+        {
+          "to": "marinedrive",
+          "name": "Marine Drive",
+          "country": "Mumbai",
+          "hours": 22,
+          "facts": [
+            "An evening walk beside the bay",
+            "A long row of Art Deco houses",
+            "The ground below it was won from the sea"
+          ],
+          "wrongLine": "Curves and stripes, house after house. But people come here to walk by the bay, and nobody turns the lights off."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Regal Cinema in Colaba is an Art Deco cinema that opened in 1933.",
+          "url": "https://en.wikipedia.org/wiki/Regal_Cinema"
+        }
+      ]
+    },
+    {
+      "id": "regalcinematoday",
+      "name": "Regal Cinema",
+      "country": "Mumbai",
+      "arrival": "You step into the foyer of the old picture house, where the carpet has seen every film twice.",
+      "scene": "An art deco cinema front with a tall marquee on a busy street.",
+      "witnesses": [
+        {
+          "role": "Usher",
+          "hours": 2,
+          "says": "They scoffed at our screen and said they wanted actors in the flesh, fluffed speeches and all.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "powailake"
+            ]
+          }
+        },
+        {
+          "role": "Sweet shop owner",
+          "hours": 3,
+          "says": "They hoped to go home on three wheels. Not from here, I said. This far down, every cab has four.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "royaloperahouse"
+            ]
+          }
+        },
+        {
+          "role": "Ticket clerk",
+          "hours": 4,
+          "says": "They brought their knitting and finished a sleeve before the interval. It was not a short sleeve.",
+          "kind": "person",
+          "trait": "hobby"
+        }
+      ],
+      "flights": [
+        {
+          "to": "prithvitheatre",
+          "name": "Prithvi Theatre",
+          "country": "Mumbai",
+          "hours": 10,
+          "facts": [
+            "Plays on a small stage, with 200 seats",
+            "In the suburbs, where auto rickshaws wait outside",
+            "Opened in 1978"
+          ]
+        },
+        {
+          "to": "royaloperahouse",
+          "name": "Royal Opera House",
+          "country": "Mumbai",
+          "hours": 16,
+          "facts": [
+            "Concerts and plays under golden balconies",
+            "In the south, where auto rickshaws may not go",
+            "Opened in 1911"
+          ],
+          "wrongLine": "Plenty of people in the flesh here, and golden balconies to watch them from. But this is the south of the city, and nothing on three wheels may come this far."
+        },
+        {
+          "to": "powailake",
+          "name": "Powai Lake",
+          "country": "Mumbai",
+          "hours": 18,
+          "facts": [
+            "A lake with crocodiles and a path",
+            "In the suburbs, where auto rickshaws wait outside",
+            "Made with a dam in 1891"
+          ],
+          "wrongLine": "You could go home on three wheels. But the only performers here are crocodiles, and they never fluff a line."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Prithvi Theatre in Juhu opened in 1978. It has 200 seats and puts on plays every day except Monday.",
+          "url": "https://en.wikipedia.org/wiki/Prithvi_Theatre"
+        }
+      ]
+    },
+    {
+      "id": "prithvitheatre",
+      "name": "Prithvi Theatre",
+      "country": "Mumbai",
+      "arrival": "You find the little theatre among the palms, where the cafe is full of people who are about to be famous.",
+      "scene": "A low, modern theatre building with a small open courtyard and palm trees.",
+      "witnesses": [
+        {
+          "role": "Stage hand",
+          "hours": 2,
+          "says": "They wanted socks without holes, because the next place has everyone leave their shoes at the door. We only had pirate boots.",
+          "kind": "place",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sewrimudflats"
+            ]
+          }
+        },
+        {
+          "role": "Box office clerk",
+          "hours": 3,
+          "says": "They asked me for a tide table. Turn up at the wrong hour, they said, and the sea has closed the place.",
+          "kind": "place",
+          "points": {
+            "fact": 1,
+            "out": [
+              "siddhivinayak"
+            ]
+          }
+        },
+        {
+          "role": "Cafe cook",
+          "hours": 4,
+          "says": "Black hair, tied back with a guitar string. They drank a lime soda and left before the applause.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [
+        {
+          "to": "hajialidargah",
+          "name": "Haji Ali Dargah",
+          "country": "Mumbai",
+          "hours": 8,
+          "facts": [
+            "The tomb of a saint, open to every faith",
+            "On a small island, with one low path to it",
+            "Built in 1431"
+          ]
+        },
+        {
+          "to": "siddhivinayak",
+          "name": "Siddhivinayak Temple",
+          "country": "Mumbai",
+          "hours": 14,
+          "facts": [
+            "A temple to Ganesha, open to all",
+            "On a busy street, reached by bus or cab",
+            "Built in 1801"
+          ],
+          "wrongLine": "You would need the good socks here as well. But it stands on a busy street, and the only tide is the traffic."
+        },
+        {
+          "to": "sewrimudflats",
+          "name": "Sewri mudflats",
+          "country": "Mumbai",
+          "hours": 20,
+          "facts": [
+            "A muddy shore full of flamingos in winter",
+            "Birds feed here when the water is out",
+            "Next to an old harbour jetty"
+          ],
+          "wrongLine": "The tide does decide everything here. But it is a shore full of flamingos, and nobody asks them to take off their shoes."
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Haji Ali Dargah is the tomb of a Sufi saint on a small island. The path to it goes under water at high tide.",
+          "url": "https://en.wikipedia.org/wiki/Haji_Ali_Dargah"
+        }
+      ]
+    },
+    {
+      "id": "hajialidargah",
+      "name": "Haji Ali Dargah",
+      "country": "Mumbai",
+      "arrival": "You walk out along the path with the sea on both sides, and the white domes come slowly closer.",
+      "scene": "A white domed shrine on a small island with a long causeway to the shore.",
+      "witnesses": [
+        {
+          "role": "Fruit seller",
+          "hours": 2,
+          "says": "They bought one orange and sat down to wait for the wind. That was a minute ago. The peel is still here.",
+          "kind": "place"
+        },
+        {
+          "role": "Taxi driver",
+          "hours": 3,
+          "says": "They paid me at the end of the road and walked out along the path. Nobody has come back since. There is only one way.",
+          "kind": "place"
+        },
+        {
+          "role": "Bangle seller",
+          "hours": 4,
+          "says": "Black hair, blown about by the wind. They bought nothing, but they listened very politely.",
+          "kind": "person",
+          "trait": "hair"
+        }
+      ],
+      "flights": [],
+      "learned": [
+        {
+          "fact": "Haji Ali Dargah is an islet shrine reached by a causeway",
+          "url": "https://en.wikipedia.org/wiki/Haji_Ali_Dargah"
+        }
+      ]
+    }
+  ],
+  "win": "You catch the thief where the path meets the sea, with the Ninefold Tanpura across their knees. The wind rises, the strings hum, and for a moment nobody wants to be the one to end it.",
+  "lose": "The thief is gone, and the Ninefold Tanpura with them. The music shop is very quiet now. The neighbours have sent flowers.",
+  "wrongWarrant": "You arrest a person who was only listening to the waves. They hum all the way to the station, and it is not even the right note.",
+  "note": "I spent the morning on old picture houses and small stages. I have now read about more curtains than anyone in this bureau.",
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    }
+  ],
+  "id": "c8a52570-0118-4d7b-9eab-5a87290c8467",
+  "made": 1798711985197,
+  "order": {
+    "place": "mumbai",
+    "loot": "instrument",
+    "subject": "art",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I transcribed the tanpura's entire repertoire. It fits on one very long mmmm."
+}

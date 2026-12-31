@@ -36,10 +36,10 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/one-day-in-mumbai`, for example | One shelf of "All mysteries" with only its stories, for a link to it. Each shelf we fill by hand has such a page, and "Share" on it and beside its line in the list. "Share" sends a dare, the link and what the site is. The heading in the list leads there. "Fresh from nod" has none, because what stands on it changes |
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
-| `/vesper`, "Vesper" | Who Flynn's rival is, in seven poses, and how Vesper mode works. Linked from "The suspects", Flynn's page and the briefing, once Vesper mode is open. |
+| `/vesper`, "Vesper" | Who Flynn's rival is, in seven poses, and how Vesper mode works. Linked from "The suspects", Flynn's page and the briefing of a case with Vesper mode |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Linked from "All mysteries" and the ending |
-| `/take-home`, "The soundtrack" | The ten soundtracks, by mood and with their covers, to play and to download as MP3 files with their covers, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
+| `/take-home`, "The soundtrack" | The ten soundtracks, by mood and with their covers, to play and to download as MP3 files, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
@@ -73,7 +73,7 @@ At the first stop, one line under "Witnesses" says what to do next. In a first c
 
 ### Vesper mode (beta)
 
-A harder way to play any case, for a player who has solved one. "Play against Vesper" stands under the briefing. The buyer is Vesper, and at the second, third and fourth stop Vesper makes one move against you. A note says what it is before you choose anything. It answers how you played the stop before:
+A harder way to play a case again. Once you have solved a case as chief inspector, "Play against Vesper" stands under its briefing. The buyer is Vesper, and at the second, third and fourth stop Vesper makes one move against you. A note says what it is before you choose anything. It answers how you played the stop before:
 
 | How you played it | What Vesper does here |
 |---|---|

@@ -550,6 +550,7 @@
   const saved = () => { try { return { ...JSON.parse(localStorage.getItem("ranks")) }; } catch { return {}; } };
   let best = saved();
   const rankOf = (one) => RANKS[best[keyOf(one)]];
+  const isMastered = (one) => best[keyOf(one)] === RANKS.length - 1; // solved as chief inspector, which opens Vesper mode for this case
   function keepRank(one, got) {
     best = { ...best, ...saved() }; // another tab may have added one
     if (rankOf(one) && best[keyOf(one)] >= got) return;
@@ -803,7 +804,7 @@
       "version": "0.20.0", "name": "From Vesper, with Love",
       "vesper": { "pose": "envelope", "says": "For you, darling. Do take your time opening it." },
       "lines": [
-        "Solve a case, and you can play against Vesper, the buyer. Charming, and always a step ahead. Still in beta.",
+        "Solve a case as chief inspector, then play it against Vesper, the buyer. Charming, and a step ahead. Still in beta.",
         "Vesper warns a witness, hurries the meeting or cuts your line to Flynn. It depends on how you play. Nothing personal.",
         "A daily mystery: one case a day, the same for everyone. Share how it went without giving the thief away.",
         "Vesper brought two tracks of music, and the soundtrack now has covers and is sorted by mood. Vesper insisted."
@@ -1242,7 +1243,8 @@
   }
 
   function vesperScreen() {
-    const solved = Object.keys({ ...best, ...saved() }).length > 0;
+    best = { ...best, ...saved() };
+    const mastered = Object.values(best).includes(RANKS.length - 1);
     androidPage({
       id: "vesper", name: "Vesper", answered: VESPER_ANSWERED, duties: VESPER_DUTIES, day: "How Vesper plays",
       looks: "Vesper, a cream android with a navy bob, a cream streak in the hair and a navy coat, holds up an envelope",
@@ -1258,7 +1260,7 @@
     },
     el("h2", {}, "Play against Vesper"),
     el("p", {}, "In Vesper mode, a beta, the buyer fights back. Vesper answers how you play with a move at three stops, but never changes a clue. " +
-        (solved ? "You have solved a case, so every briefing offers it." : "Solve your first case, and every briefing offers it.")),
+        (mastered ? "Every case you have solved as chief inspector offers it on its briefing." : "Solve a case as chief inspector, and its briefing offers it.")),
     el("p", {}, el("a", { href: addressOf("mysteries") }, "Choose a case")));
   }
 
@@ -1667,8 +1669,8 @@
               clockText(C, C.hoursAllowed) + "."),
             !kept && el("div", { class: "buttons" },
               el("button", { class: "primary", onclick: begin }, "Take the case")))),
-        // For players who have solved a case, so a first chase has one way to begin. Not before the daily mystery has counted: it is the same for everyone.
-        Object.keys(best).length > 0 && !isOpen && el("section", { class: "vesper-mode" },
+        // Only for a case this player has solved as chief inspector. Not before the daily mystery has counted: it is the same for everyone.
+        isMastered(C) && !isOpen && el("section", { class: "vesper-mode" },
           picture("vesper", "Vesper, an android with a navy bob, a cream streak in the hair and a raised eyebrow, holds up an envelope"),
           el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
           el("p", {}, "The buyer has a name: ", el("a", { href: addressOf("vesper") }, "Vesper"), ", an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
@@ -2403,7 +2405,7 @@
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
               : buyer + " walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
             solved && state.vesper?.length > 0 && el("div", { class: "vesper" }, picture("vesper-" + (late ? "wave" : "laugh"), ""), el("p", {}, "Vesper made " + state.vesper.length + (state.vesper.length === 1 ? " move" : " moves") + ", and you beat " + (beaten || "none") + ". " + (late ? "\u201cNext time, do hurry.\u201d" : "\u201cOh, well played, detective.\u201d"))),
-            solved && !state.vesper && !late && el("p", {}, "Too easy? \u201cPlay again\u201d also lets you play against Vesper, a new mode in beta."),
+            solved && !state.vesper && !late && isMastered(C) && el("p", {}, "Too easy? \u201cPlay again\u201d also lets you play against Vesper, a new mode in beta."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
             counts && el("p", { class: "result" }, el("b", {}, "Daily mystery, " + dayText(daily.day)), marksRow(daily.marks), dailyWords({ ...daily, rank: 0 })), // the rank stands right above
             familiar && el("p", {}, person.name.split(" ")[0] + " is a suspect in the next case too."),

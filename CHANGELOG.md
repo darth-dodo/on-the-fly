@@ -14,15 +14,17 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 The buyer has a name, a face and plans of their own. And there is one mystery a day for everyone.
 
 ### Added
-- Vesper mode, in beta. After your first solved case you can play any case against Vesper, the buyer, who answers how you play with a move at three stops (#417)
+- Vesper mode, in beta. Solve a case as chief inspector, and you can play it against Vesper, the buyer, who answers how you play with a move at three stops (#417, #424)
 - Vesper has a face: an android with a cream streak in the hair, in seven poses, and Flynn can frown too (#417)
 - Vesper has a page, like Flynn, and answers questions there, more or less (#417)
 - A daily mystery, the same for everyone, with a result to share that gives nothing away (#418)
-- Two soundtracks for Vesper, "Vesper dreams" and "Nothing personal", to play in a chase and to download (#424)
+- Two soundtracks about Vesper: "Vesper dreams", slow and hypnotic, and "Nothing personal", where the beat drops. Both can be downloaded with a cover (#424)
 
 ### Changed
 - Haroon Attarwala stands beside Wish You Were Here on the What's new page (#422)
-- "Take it home" is now called "The soundtrack". It shows the covers and sorts the tracks by mood, in groups that fold (#424)
+- Ordered mysteries for the world and the continents take their route from a table of 314 checked places, so far fewer of them are thrown away. In our tests, 25 of 25 became a story, against 9 of 20 live orders before (#421)
+- "Take it home" is now called "The soundtrack", and shows the covers. There and in "Settings", the tracks stand under three moods that fold (#424)
+- "Dark mode" stands above the music in "Settings" (#424)
 
 ### Fixed
 - When nod marks a wrong route of an ordered mystery as the way to the next stop, our code puts that right (#422)
@@ -30,7 +32,7 @@ The buyer has a name, a face and plans of their own. And there is one mystery a 
 
 ### Internal
 - Vesper mode is offered on today's daily mystery only after the first finished chase, which is the one that counts (#422)
-- Our own code can build the route and its clues from a table of checked places, to have fewer ordered mysteries thrown away. It is switched off until its test is done (#421)
+- The check with Lighthouse gives Chrome more time to start (#424)
 
 ## [0.19.0] Wish You Were Here - 2026-12-31
 

@@ -313,7 +313,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(excuse).toBeEmpty();
 
   const necklace = releases.filter({ has: page.getByRole("heading", { name: "The Queen's Necklace" }) }); // here the suspect was chosen
-  await expect(necklace.getByRole("button")).toHaveAccessibleName("Meenal Karkera, smiling");
+  await expect(necklace.getByRole("button")).toHaveAccessibleName("Revathi Natarajan, smiling");
 
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });

@@ -633,7 +633,7 @@
   const WHATS_NEW = [
     {
       "version": "0.15.0", "name": "The Queen's Necklace",
-      "suspect": "meenal",
+      "suspect": "revathi",
       "lines": [
         "Six new mysteries from a very busy city by the Arabian Sea and its neighbour with the lakes. Mind the crowd.",
         "A new soundtrack for the small hours: low saxophone, congas, and nobody with a good reason to be out.",

@@ -2,22 +2,50 @@
 waves and noise. The recorded instruments are in samples.py. Time is in seconds, and notes are MIDI numbers."""
 
 import subprocess
+from pathlib import Path
 
 import numpy as np
 
 SR = 44100
-ROUNDS = 2  # how often a FLAC file plays its tune
+ROUNDS = 2  # how often a file to take home plays its tune
 rng = np.random.default_rng(7)  # always the same dice, so the same script gives the same file
-# The FLAC files, and the title a music player shows
+ASSETS = Path(__file__).parents[1] / "game/assets"
+COVERS = Path(__file__).with_name("covers")
+# The files to take home in the order of the page, and what a music player shows: title, genre, beats a minute and a line about it
 TITLES = {
-    "trio": "Jazz trio",
-    "noir": "Synth noir",
-    "trumpet": "Midnight trumpet",
-    "space": "See you, space detective",
-    "marine": "Marine Drive, midnight",
-    "clock": "Ticking clock",
-    "heels": "On their heels",
-    "bombay": "Bombay 1974",
+    "trio": ("Jazz trio", "Jazz", 84, "Bass, vibraphone and brushes."),
+    "noir": ("Synth noir", "Synthwave", 54, "Neon, wet streets and a lonely synthesizer."),
+    "trumpet": ("Midnight trumpet", "Jazz", 52, "Slow, dark jazz with a muted trumpet."),
+    "space": (
+        "See you, space detective",
+        "Jazz",
+        67,
+        "Slow, smooth jazz with a saxophone, under the stars.",
+    ),
+    "marine": (
+        "Marine Drive, midnight",
+        "Jazz",
+        81,
+        "Bombay noir by the sea, with a low saxophone, an electric guitar and congas.",
+    ),
+    "clock": (
+        "Ticking clock",
+        "Soundtrack",
+        132,
+        "A thriller for an orchestra: a quiet search, and then a chase.",
+    ),
+    "heels": (
+        "On their heels",
+        "Soundtrack",
+        140,
+        "A fast chase with double bass, bongos and brass.",
+    ),
+    "bombay": (
+        "Bombay 1974",
+        "Bollywood",
+        143,
+        "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.",
+    ),
 }
 # What the licences of the recordings ask for: CREDITS.md
 BAND = "Band: FluidR3 by Frank Wen, MIT licence."
@@ -228,29 +256,46 @@ def hall(secs, dark):
 
 
 def take_home(pcm, file):
-    """A FLAC to keep, from ROUNDS loops in a row: exactly as long as they are, so the end fits the start.
+    """An MP3 to keep, from ROUNDS loops in a row: exactly as long as they are, so the end fits the start.
     Many players pause for a moment before they repeat a file. So the music takes a breath there: it fades in the last
     quarter of a second, and a pause in silence is not heard as a stumble. The join in the middle has no pause and stays as it is."""
     pcm = pcm.astype(float)
     breath, start = SR // 4, SR // 500
     pcm[-breath:] *= np.cos(np.linspace(0, np.pi / 2, breath))[:, None] ** 2
     pcm[:start] *= np.linspace(0, 1, start)[:, None]
+    encode(pcm.round().astype("<i2").tobytes(), file)
+
+
+def encode(sound, file):
+    """The MP3 with its cover and the facts about the track, for a music player."""
     name = file.stem.removeprefix("take-home-")
-    words = ["-metadata", f"title={TITLES[name]}", "-metadata", "album=On the Fly"]
-    if credit := CREDITS.get(name):
-        words += ["-metadata", f"comment={credit}"]
-    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]
-    flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
+    title, genre, tempo, about = TITLES[name]
+    facts = {
+        "title": title,
+        "artist": "On the Fly",
+        "album_artist": "On the Fly",
+        "album": "On the Fly (Original Game Soundtrack)",
+        "track": f"{list(TITLES).index(name) + 1}/{len(TITLES)}",
+        "date": 2026,
+        "genre": genre,
+        "TBPM": tempo,
+        "comment": " ".join(filter(None, (about, CREDITS.get(name)))),
+    }
+    words = [word for fact in facts.items() for word in ("-metadata", "{}={}".format(*fact))]
+    raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-", "-i", str(COVERS / f"{name}.jpg")]
+    mp3 = ["-map", "0:a", "-c:a", "libmp3lame", "-b:a", "320k", "-id3v2_version", "3"]
+    cover = ["-map", "1:v", "-c:v", "copy", "-metadata:s:v", "comment=Cover (front)"]
+    exact = ["-flags:a", "+bitexact", "-fflags", "+bitexact"]
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],
-        input=pcm.round().astype("<i2").tobytes(),
+        ["ffmpeg", "-y", "-loglevel", "error", *raw, *mp3, *cover, *words, *exact, str(file)],
+        input=sound,
         check=True,
     )
 
 
 def write(pcm, file, channels, rate):
     """score.js loops the part between the first and the last half second, so nobody hears where the MP3 starts or ends."""
-    if file.suffix == ".flac":
+    if file.stem.startswith("take-home-"):
         take_home(np.tile(pcm, (ROUNDS, 1)), file)
         return
     raw = ["-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-"]

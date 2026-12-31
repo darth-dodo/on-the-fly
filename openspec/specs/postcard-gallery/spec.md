@@ -8,11 +8,11 @@ The postcards a player earned stay with them, and the ones they have not earned 
 
 ### Requirement: One gallery for all mysteries
 
-The site SHALL show at `/postcards` a row for each mystery of "All mysteries", with the postcard of its first place for everyone.
+The site SHALL show at `/postcards` a row for each mystery with a finished chase, and below them one shelf, "Still to collect", with the other mysteries of "All mysteries", each with the postcard of its first place for everyone.
 
 #### Scenario: A first visit
 - **WHEN** a visitor who has never played opens the gallery
-- **THEN** each mystery shows the postcard of its first place, the line "1 of 5 postcards" and a link to play it
+- **THEN** the shelf shows for each mystery the postcard of its first place and its title, which is a link to play it
 
 #### Scenario: A link from when they were called posters
 - **WHEN** somebody opens `/posters`
@@ -24,7 +24,7 @@ The gallery SHALL show the postcards of the places reached, and Flynn's line, on
 
 #### Scenario: Given up at the third stop
 - **WHEN** a player gives up at the third stop and opens the gallery
-- **THEN** that mystery shows three postcards and Flynn's line, and says "3 of 5 postcards"
+- **THEN** that mystery shows three postcards and Flynn's line, and says "2 missing" with a link to play it
 
 #### Scenario: A shorter chase later
 - **WHEN** a player who has all five postcards of a mystery plays it again and gives up at the first stop

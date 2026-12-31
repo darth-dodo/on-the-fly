@@ -16,7 +16,7 @@ Live since 31 December 2026. Written afterwards, on the same day, from [#336](ht
 
 **Changed on 31 December 2026: recordings of single notes are allowed.** The first version of a sixth soundtrack, "Marine Drive, midnight", followed the rules above, and the owner turned it down. They wanted a smoky saxophone, and one made from sine waves does not sound like one. So this track uses recorded notes with a free licence (CC BY 3.0 and MIT), and the owner agreed. The tune is still our own, and a script still makes it.
 
-- **What it costs:** the site must name whose recordings they are. `/take-home`, the FLAC file and [`music/CREDITS.md`](../../music/CREDITS.md) do.
+- **What it costs:** the site must name whose recordings they are. `/take-home`, the MP3 file and [`music/CREDITS.md`](../../music/CREDITS.md) do.
 - **Not covered:** recorded tunes, loops and songs, and other licences. Those would be a new decision.
 
 Two changes came right after it: "After hours" went out, because it was "Midnight trumpet" with another instrument, and three fast tracks for a chase came in. That makes eight, and more would make the panel long.

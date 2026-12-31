@@ -33,7 +33,7 @@ const STOPS = ["stop2", "stop3", "stop4", "stop5"];
 const expectWords = (counted, words) => expect.poll(() => counted.map((one) => one.what).sort()).toEqual([...words].sort());
 
 test("a shared link has a title, a text and a picture", async ({ page }) => {
-  for (const path of ["/", "/story"]) {
+  for (const path of ["/", "/story", "/flynn", "/take-home"]) {
     await page.goto(path);
     const meta = (name) => page.locator(`meta[property="${name}"]`).getAttribute("content");
     expect(await meta("og:title")).toBeTruthy();

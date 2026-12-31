@@ -133,7 +133,7 @@ All of them are made with `game/make_art.py`, which holds the shared style and t
 | Place in a case | 3:2 | As in `game/CONTRACT.md`, with nobody in the foreground |
 | Suspect | Square | As in `game/CONTRACT.md` |
 
-A shared link to a case shows the picture of its first stop. The picture for every other link, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. It is a screenshot of a small page, so its words are real text in our fonts and not painted.
+A shared link to a case shows the picture of its first stop. The usual picture for other links, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. "Take it home" has `share-take-home.jpg` in the same size: on teal, a record slides out of a sleeve with the Mumbai night on it. Both are screenshots of a small page, so their words are real text in our fonts and not painted. A suspect has their portrait, and Flynn the desk. `PICTURES` in `game/onthefly/web/pages.py` lists them.
 
 In the big city pictures there is one small figure, seen from behind: long navy coat, brimmed hat, small brick red bag, long shadow falling towards us.
 

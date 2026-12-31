@@ -129,7 +129,7 @@ PICTURES = {
         "share-take-home.jpg",
         1200,
         630,
-        "A record slides out of a sleeve with Mumbai at night on it, next to the words: Take the music home.",
+        "A record slides out of a sleeve with Berlin at night on it, next to the words: Take the music home.",
     ),
     **{
         "/" + one["id"]: (

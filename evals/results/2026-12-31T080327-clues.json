@@ -1,0 +1,852 @@
+{
+  "date": "2026-12-31T08:03:27+00:00",
+  "commit": "852f440",
+  "models": [
+    "anthropic/claude-sonnet-5.6, medium",
+    "openai/gpt-6-luna, high",
+    "openai/gpt-6-luna, medium"
+  ],
+  "limit": 3.0,
+  "cost": 0.29762,
+  "stopped": "",
+  "examples": [
+    {
+      "id": "1.1 Innsbruck to Porto",
+      "asks": [
+        "north",
+        "football"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Patient map shop owner",
+            "says": "They spun my globe, put one finger on New York, slid it straight across the ocean and said, \"Same height as this.\" Then left fingerprints."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Sports scarf seller",
+            "says": "They bought a scarf and said the fans at their next stop still boast that their local team was once crowned champions of the whole continent."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Patient map shop owner",
+          "says": "They spun my globe, put one finger on New York, slid it straight across the ocean and said, \"Same height as this.\" Then left fingerprints."
+        },
+        {
+          "role": "Sports scarf seller",
+          "says": "They bought a scarf and said the fans at their next stop still boast that their local team was once crowned champions of the whole continent."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "1.2 Porto to Rotterdam",
+      "asks": [
+        "romans",
+        "trams"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Costume shop owner",
+            "says": "He cancelled his toga order. Where he's going, he said, the first neighbours moved in centuries after togas went out of fashion."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Bicycle repairer",
+            "says": "They asked how to cycle across rails sunk into the roadway without flying over the handlebars. I suggested walking. They took that personally."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Costume shop owner",
+          "says": "He cancelled his toga order. Where he's going, he said, the first neighbours moved in centuries after togas went out of fashion."
+        },
+        {
+          "role": "Bicycle repairer",
+          "says": "They asked how to cycle across rails sunk into the roadway without flying over the handlebars. I suggested walking. They took that personally."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "1.3 Rotterdam to Vienna",
+      "asks": [
+        "money",
+        "capital"
+      ],
+      "clashes": [
+        "Salzburg"
+      ],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Cheese stall owner",
+            "says": "They asked whether the leftover coins from my till would buy coffee at their next stop. I said certainly. They seemed thrilled to skip the exchange counter."
+          },
+          "wrong": [
+            "A solver says that it does not fit Vienna.",
+            "A solver says that it does not fit Salzburg."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Grumpy dry cleaner",
+            "says": "They had me press their best suit. At the next stop, they said, the whole nation's government works just around the corner. As if ministers check creases."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 1,
+          "words": {
+            "role": "Snubbed tulip seller",
+            "says": "I suggested they spend their last coins on my tulips before leaving. \"Why rush?\" they said. \"Shopkeepers at my next stop take exactly the same money.\""
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Snubbed tulip seller",
+          "says": "I suggested they spend their last coins on my tulips before leaving. \"Why rush?\" they said. \"Shopkeepers at my next stop take exactly the same money.\""
+        },
+        {
+          "role": "Grumpy dry cleaner",
+          "says": "They had me press their best suit. At the next stop, they said, the whole nation's government works just around the corner. As if ministers check creases."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "1.4 Vienna to Gothenburg",
+      "asks": [
+        "size",
+        "flag"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Disguise shop clerk",
+            "says": "They bought a false moustache, but called it optional: among more than half a million strangers, who'd spot one shifty face?"
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Football face painter",
+            "says": "\"For cheering like a local at my next stop,\" they said, and ordered one upright stripe and one level stripe, meeting, on each cheek. I'd hoped for a tiger."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Disguise shop clerk",
+          "says": "They bought a false moustache, but called it optional: among more than half a million strangers, who'd spot one shifty face?"
+        },
+        {
+          "role": "Football face painter",
+          "says": "\"For cheering like a local at my next stop,\" they said, and ordered one upright stripe and one level stripe, meeting, on each cheek. I'd hoped for a tiger."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.1 Thessaloniki to Glasgow",
+      "asks": [
+        "culture",
+        "north"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Gallery ticket clerk",
+            "says": "He skipped our queue, saying his next city once spent a whole year as the continent's official star for the arts. Some cities never stop mentioning it."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Pharmacy assistant",
+            "says": "They bought a sleep mask. Where they're headed, they said, June skies never get properly dark, and the birds start gossiping absurdly early."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Gallery ticket clerk",
+          "says": "He skipped our queue, saying his next city once spent a whole year as the continent's official star for the arts. Some cities never stop mentioning it."
+        },
+        {
+          "role": "Pharmacy assistant",
+          "says": "They bought a sleep mask. Where they're headed, they said, June skies never get properly dark, and the birds start gossiping absurdly early."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.2 Glasgow to Rotterdam",
+      "asks": [
+        "crown",
+        "songs"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Wry costume shop owner",
+            "says": "They put back my toy crown. Said where they're going, someone wears a real one, inherited from a parent, and waving is part of the job."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Weary stage equipment hirer",
+            "says": "They wanted a wind machine. Said their next city once threw that glittery televised night where nations award each other twelve points."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Wry costume shop owner",
+          "says": "They put back my toy crown. Said where they're going, someone wears a real one, inherited from a parent, and waving is part of the job."
+        },
+        {
+          "role": "Weary stage equipment hirer",
+          "says": "They wanted a wind machine. Said their next city once threw that glittery televised night where nations award each other twelve points."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.3 Rotterdam to Basel",
+      "asks": [
+        "flag",
+        "trams"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Market face painter",
+            "says": "They had me practise a big plus sign on their cheek. Said at the next stop's national football matches, they'd blend right in."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Bicycle repairer",
+            "says": "They asked how to keep a front wheel from getting wedged in rails set into the road. Where they're headed, apparently, that's a daily hazard."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Market face painter",
+          "says": "They had me practise a big plus sign on their cheek. Said at the next stop's national football matches, they'd blend right in."
+        },
+        {
+          "role": "Bicycle repairer",
+          "says": "They asked how to keep a front wheel from getting wedged in rails set into the road. Where they're headed, apparently, that's a daily hazard."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "2.4 Basel to Salzburg",
+      "asks": [
+        "heritage",
+        "size"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Tired postcard seller",
+            "says": "They bought my pyramids postcard and said their next city also has something UNESCO wants preserved forever. I suggested my knees. No sale."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Chatty stadium steward",
+            "says": "They gazed round our stands and reckoned two arenas holding eighty thousand each could seat every single resident of their next destination, babies included."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Tired postcard seller",
+          "says": "They bought my pyramids postcard and said their next city also has something UNESCO wants preserved forever. I suggested my knees. No sale."
+        },
+        {
+          "role": "Chatty stadium steward",
+          "says": "They gazed round our stands and reckoned two arenas holding eighty thousand each could seat every single resident of their next destination, babies included."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "3.1 Ghent to Porto",
+      "asks": [
+        "heritage",
+        "clock"
+      ],
+      "clashes": [
+        "Salzburg"
+      ],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Demolition contractor, between jobs",
+            "says": "They asked whether I'd ever flattened anything UNESCO protects, then warned me to park my bulldozer carefully where they're headed next. I only do garages."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Sleepy café waiter",
+            "says": "Before leaving, they wound their wristwatch back sixty minutes and bragged about the bonus lie-in. I tried it on my boss. No luck."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Demolition contractor, between jobs",
+          "says": "They asked whether I'd ever flattened anything UNESCO protects, then warned me to park my bulldozer carefully where they're headed next. I only do garages."
+        },
+        {
+          "role": "Sleepy café waiter",
+          "says": "Before leaving, they wound their wristwatch back sixty minutes and bragged about the bonus lie-in. I tried it on my boss. No luck."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "3.2 Porto to Rotterdam",
+      "asks": [
+        "money",
+        "crown"
+      ],
+      "clashes": null,
+      "problems": [
+        "A solver says that it does not fit Rotterdam.",
+        "A solver says that it does not fit Innsbruck."
+      ],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Unimpressed newsstand owner",
+            "says": "They counted their leftover change and pocketed every coin. Where they're headed, apparently, it buys coffee just as well. No tip for me, naturally."
+          },
+          "wrong": [
+            "A solver says that it does not fit Rotterdam.",
+            "A solver says that it does not fit Innsbruck."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Patient dance teacher",
+            "says": "They begged me to teach them a proper curtsey, in case royalty at their next stop popped out for milk. Their knees filed a complaint."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 1,
+          "words": {
+            "role": "Chatty taxi driver",
+            "says": "I suggested a stop to change money. They laughed: the very notes and coins they handed me would do nicely at the next place. There went my detour."
+          },
+          "wrong": [
+            "A solver says that it does not fit Rotterdam.",
+            "A solver says that it does not fit Innsbruck."
+          ]
+        },
+        {
+          "clue": 1,
+          "words": {
+            "role": "Bored exchange booth clerk",
+            "says": "They swapped nothing. The cash that bought their coffee this morning, they said, will buy tomorrow's coffee at the next stop too. Goodbye, my commission."
+          },
+          "wrong": [
+            "A solver says that it does not fit Rotterdam.",
+            "A solver says that it does not fit Innsbruck."
+          ]
+        }
+      ],
+      "result": "unfair"
+    },
+    {
+      "id": "3.3 Rotterdam to Thessaloniki",
+      "asks": [
+        "culture",
+        "flag"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Flea market mug seller",
+            "says": "They haggled over an old festival mug, then said their next stop also once spent a whole year as the continent's official showcase for the arts."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Street face painter",
+            "says": "They wanted match-day cheeks for their next stop. Stripes wouldn't do: the national colours there needed a big plus sign. Fussy, for a fugitive."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Flea market mug seller",
+          "says": "They haggled over an old festival mug, then said their next stop also once spent a whole year as the continent's official showcase for the arts."
+        },
+        {
+          "role": "Street face painter",
+          "says": "They wanted match-day cheeks for their next stop. Stripes wouldn't do: the national colours there needed a big plus sign. Fussy, for a fugitive."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "3.4 Thessaloniki to Lucerne",
+      "asks": [
+        "north",
+        "romans"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Weary globe seller",
+            "says": "They spun my globe, tapped barely past halfway from the equator up to the top pole, said \"next stop,\" and left greasy fingerprints. No sale."
+          },
+          "wrong": [
+            "A solver says that it does not fit Lucerne."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Costume shop assistant",
+            "says": "They put back the toga. Said nobody ever wore one to market where they're headed, because the town turned up centuries too late."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 1,
+          "words": {
+            "role": "Retired geography teacher",
+            "says": "They said their next stop is roughly as far from the equator as from the pole. Finally, someone who listened in class, and it's a crook."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Retired geography teacher",
+          "says": "They said their next stop is roughly as far from the equator as from the pole. Finally, someone who listened in class, and it's a crook."
+        },
+        {
+          "role": "Costume shop assistant",
+          "says": "They put back the toga. Said nobody ever wore one to market where they're headed, because the town turned up centuries too late."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.1 Basel to Gothenburg",
+      "asks": [
+        "flag",
+        "height"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Weekend face painter",
+            "says": "They wanted to blend in with home fans at the next stop, so I painted their cheek with a big plus sign. They sat almost still."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Gloomy lift repairer",
+            "says": "They reckoned that from the roof of a twenty-storey block on the beach, you'd still be looking down on the streets where they're headed."
+          },
+          "wrong": [
+            "A solver says that it does not fit Gothenburg.",
+            "A solver says that it fits Geneva.",
+            "A solver says that it does not fit Florence."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Weary mountain guide",
+            "says": "They cancelled my altitude training. Where they're headed, they said, the streets are hardly any higher than a beach, so why suffer?"
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Weekend face painter",
+          "says": "They wanted to blend in with home fans at the next stop, so I painted their cheek with a big plus sign. They sat almost still."
+        },
+        {
+          "role": "Weary mountain guide",
+          "says": "They cancelled my altitude training. Where they're headed, they said, the streets are hardly any higher than a beach, so why suffer?"
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.2 Gothenburg to Rotterdam",
+      "asks": [
+        "culture",
+        "songs"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Stationery shop owner",
+            "says": "They bought a year planner. Said their next stop once got twelve whole months as our continent's official showcase for the arts, and probably still mentions it."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Hairdresser with a hairbrush",
+            "says": "They grabbed it as a microphone, awarded my salon twelve points, and said their next stop once threw that whole glittery, key-changing party itself."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Stationery shop owner",
+          "says": "They bought a year planner. Said their next stop once got twelve whole months as our continent's official showcase for the arts, and probably still mentions it."
+        },
+        {
+          "role": "Hairdresser with a hairbrush",
+          "says": "They grabbed it as a microphone, awarded my salon twelve points, and said their next stop once threw that whole glittery, key-changing party itself."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.3 Rotterdam to Prague",
+      "asks": [
+        "heritage",
+        "party"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Demolition crane operator",
+            "says": "They asked what I'm allowed to knock down. Where they're headed, they said, UNESCO itself would complain if anyone swung a wrecking ball at the old centre."
+          },
+          "wrong": [
+            "A solver says that it does not fit Prague.",
+            "A solver says that it does not fit Lyon."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Greengrocer with sticky floors",
+            "says": "They bought a Halloween pumpkin and asked for a little flag too. Where they're headed, the big patriotic holiday falls that same month. I only sell vegetables."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 1,
+          "words": {
+            "role": "Souvenir stall holder",
+            "says": "They asked for a fridge magnet with the UNESCO emblem. Their next stop has somewhere on that famous list, they said. My windmill magnets were deeply offended."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Souvenir stall holder",
+          "says": "They asked for a fridge magnet with the UNESCO emblem. Their next stop has somewhere on that famous list, they said. My windmill magnets were deeply offended."
+        },
+        {
+          "role": "Greengrocer with sticky floors",
+          "says": "They bought a Halloween pumpkin and asked for a little flag too. Where they're headed, the big patriotic holiday falls that same month. I only sell vegetables."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "4.4 Prague to Porto",
+      "asks": [
+        "money",
+        "water"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Currency exchange clerk",
+            "says": "They snubbed my excellent rate, saying the leftover coins from a Rome weekend would buy coffee at the next stop just fine."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Souvenir stall owner",
+            "says": "They bought binoculars to watch big ships slip over the horizon from the beach. I suggested a hat too. Salty wind shows no mercy."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Currency exchange clerk",
+          "says": "They snubbed my excellent rate, saying the leftover coins from a Rome weekend would buy coffee at the next stop just fine."
+        },
+        {
+          "role": "Souvenir stall owner",
+          "says": "They bought binoculars to watch big ships slip over the horizon from the beach. I suggested a hat too. Salty wind shows no mercy."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.1 Gdynia to Innsbruck",
+      "asks": [
+        "height",
+        "trams"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Quayside souvenir seller",
+            "says": "They bought a little Eiffel Tower and said that, at their next stop, even the pavements sit higher over the ocean than the real one's tip."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Bike rental clerk",
+            "says": "They swapped skinny tyres for fat ones. Where they're going, rails are set into the road, and they've already gone over the handlebars once."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Quayside souvenir seller",
+          "says": "They bought a little Eiffel Tower and said that, at their next stop, even the pavements sit higher over the ocean than the real one's tip."
+        },
+        {
+          "role": "Bike rental clerk",
+          "says": "They swapped skinny tyres for fat ones. Where they're going, rails are set into the road, and they've already gone over the handlebars once."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.2 Innsbruck to Glasgow",
+      "asks": [
+        "culture",
+        "crown"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Gallery cloakroom attendant",
+            "says": "They said their next stop once spent a whole year as the continent's official showcase for the arts. Apparently it still brings it up. I would too."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Patient dance teacher",
+            "says": "They made me teach them to curtsy, just in case a real queen or king wandered past at their next stop. Their knees have since complained."
+          },
+          "wrong": [
+            "no clue repeats a fact or names a line: Innsbruck, Somebody: \"king\" is in the clue and also in the name or facts of Glasgow and Gothenburg. The player should reason, not compare words. Say one of them differently."
+          ]
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Gossipy hat shop owner",
+            "says": "They bought their fanciest hat, in case a real princess opens a supermarket at their next stop. Apparently, over there, that can actually happen."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Gallery cloakroom attendant",
+          "says": "They said their next stop once spent a whole year as the continent's official showcase for the arts. Apparently it still brings it up. I would too."
+        },
+        {
+          "role": "Gossipy hat shop owner",
+          "says": "They bought their fanciest hat, in case a real princess opens a supermarket at their next stop. Apparently, over there, that can actually happen."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.3 Glasgow to Vienna",
+      "asks": [
+        "coast",
+        "money"
+      ],
+      "clashes": [],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Chip shop owner",
+            "says": "They left a tide table on my counter. Where they're headed, they said, you'd need to cross a border just to paddle in the sea."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Bureau de change clerk",
+            "says": "They marched straight past my rates. Said the leftover notes from a Dublin weekend would buy supper at the next stop. My commission wept."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Chip shop owner",
+          "says": "They left a tide table on my counter. Where they're headed, they said, you'd need to cross a border just to paddle in the sea."
+        },
+        {
+          "role": "Bureau de change clerk",
+          "says": "They marched straight past my rates. Said the leftover notes from a Dublin weekend would buy supper at the next stop. My commission wept."
+        }
+      ],
+      "result": "fair"
+    },
+    {
+      "id": "5.4 Vienna to Lyon",
+      "asks": [
+        "party",
+        "language"
+      ],
+      "clashes": [
+        "Ghent"
+      ],
+      "problems": [],
+      "tries": [
+        {
+          "clue": 1,
+          "words": {
+            "role": "Sparkler seller with singed eyebrows",
+            "says": "They bought sparklers for the country's big birthday, held the same month Americans light theirs. I advised practising away from my stall."
+          },
+          "wrong": []
+        },
+        {
+          "clue": 2,
+          "words": {
+            "role": "Weary waiter with keen ears",
+            "says": "They rehearsed \"bonjour\" and \"merci\" over one coffee for an hour. Said they'd need both all day at the next stop. My tip got neither."
+          },
+          "wrong": []
+        }
+      ],
+      "clues": [
+        {
+          "role": "Sparkler seller with singed eyebrows",
+          "says": "They bought sparklers for the country's big birthday, held the same month Americans light theirs. I advised practising away from my stall."
+        },
+        {
+          "role": "Weary waiter with keen ears",
+          "says": "They rehearsed \"bonjour\" and \"merci\" over one coffee for an hour. Said they'd need both all day at the next stop. My tip got neither."
+        }
+      ],
+      "result": "fair"
+    }
+  ]
+}

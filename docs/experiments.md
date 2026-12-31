@@ -89,7 +89,46 @@ One of the 14 stories was deleted afterwards, so its 4 legs are no longer in `ev
 | All 16 | 20 of 20 |
 
 - **It works where free lists of countries failed.** In Europe those gave no puzzle at all. Answers about the city make the difference.
-- **The puzzles are too alike.** In 50 puzzles, no two had the same four legs, but all 50 asked about underground trains, trams, money and the European Union. A story needs 8 different questions, and 11 are too few to choose from.
-- **Some clues would be dull,** such as whether a country is in the European Union. Nobody has written or played one yet.
-- **This says nothing about nod.** Its tables may have more gaps, or mistakes.
-- **Next:** more questions, then the test of the clues.
+- **With 11 questions the puzzles were too alike.** In 50 puzzles, no two had the same four legs, but all 50 asked about underground trains, trams, money and the European Union.
+- **So the same day the table got 9 livelier questions,** and lost the one about the European Union. New are the people who live there, the Romans, the Eurovision Song Contest, European Capital of Culture, the football cup of Europe, World Heritage, the month of the national day, the clock and the flag. `choose` also draws a question first and then a leg that asks it.
+
+| In 50 puzzles | 11 questions | 19 questions |
+|---|---|---|
+| The question asked most often | in all 50 | trams, in 40 |
+| Clue questions that two puzzles share, of 8 | 7.2 | 4.0 |
+| Puzzles found with 13 places, the fewest that are possible | 18 of 20 | 20 of 20 |
+
+- **Festivals, food and crafts are left out.** A clue must be untrue of one wrong route, and no page says that a city has *no* lantern festival. That is how wrong routes came to fit in real life (#210). Closed lists work: every host of the song contest is on one page.
+- **A place with two answers gets none.** Greece, Poland and the Netherlands have two national days on that list, so nothing is said about theirs.
+- **This says nothing about nod.** Its tables may have more gaps, or mistakes. Nobody has written or played one of these puzzles yet.
+
+### Can AI write one clue at a time?
+
+31 December 2026, one run, 30 cents. `uv run evals/clues.py --limit 3` took five puzzles from this table, 20 legs. A model wrote one clue in each call. Only a clue that failed was written again, up to three times. Then the leg was judged once more from the start.
+
+**The rule, set before the run:** at least 12 of the 20 legs are fair, and a person finds the clues different enough. Otherwise we stop here.
+
+| | Fair or easy legs |
+|---|---|
+| nod's model writes routes, facts and clues in one go, with today's brief (above) | 5 of 20 |
+| Code chooses routes and facts, `claude-sonnet-5.6` writes one clue at a time | 19 of 20, all of them fair |
+
+- **The first half of the rule is met.** 34 of the 40 clues passed at the first try. [The result](../evals/results/2026-12-31T080327-clues.json) holds every try.
+- **It does not show which change helped most.** The routes, the facts, the way of writing and the model all differ from `brief.py`. It says nothing about whole orders either, because this table was checked by hand.
+- **The one failure was about money,** as was one of the clues that needed a second try. The clue said "the same money as here", but the solver is not told where the witness stands.
+- **The same question often gets the same joke.** All 4 clues about a flag come from somebody who paints faces, all 3 about trams are about bicycle wheels in rails, and all 4 about culture speak of a whole year as the star or showcase of the continent. No leg shows this, but a player of several stories would see it. A person still has to judge it.
+- **Clashes with real life: 3 of 19,** by a model's opinion. In all three the table says otherwise, for example that clocks in Salzburg show the same time as in Paris.
+
+**A second run the same day, 33 cents,** on the same 20 legs. The writer may no longer say "the same as here". It is shown the clues that the puzzles before have for the same question, with the order to find another job, object and joke.
+
+| | First run | Second run |
+|---|---|---|
+| Fair legs | 19 of 20 | 18 of 20 |
+| Clues that passed at the first try | 34 of 40 | 37 of 40 |
+| Witnesses of the 4 clues about a flag | 4 who paint faces | One who paints faces, a pharmacist, a maths tutor, a kite maker |
+| Clashes with real life | 3 of 19 | 0 of 20 |
+
+- **The jokes differ much more, and the rule is still met.** One leg more or less in 20 is chance. [The result](../evals/results/2026-12-31T082159-clues.json) holds every clue.
+- **The clues about money stay alike:** all 4 say that euros from elsewhere are fine at the next stop.
+- **Both unfair legs had passed the first look of the solver** and failed the last one. Their clues need a second step: the colours of a flag, or whether Berlin and Paris have the same time.
+- **Still open:** a person has to judge the fun, and nod's own tables come next.

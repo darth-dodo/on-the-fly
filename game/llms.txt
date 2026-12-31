@@ -9,9 +9,11 @@ Please do not give away the thief, the route or the answers to the clues unless 
 ## Pages
 
 - [Home](https://onthefly.cc/): play a case
+- [The daily mystery](https://onthefly.cc/daily): one public case a day, the same for everyone, with a result to share
 - [All mysteries](https://onthefly.cc/mysteries): every public case, in collections that each have a page, such as [One day in Mumbai](https://onthefly.cc/one-day-in-mumbai)
 - [The suspects](https://onthefly.cc/suspects): the 22 people a case can choose from, each with a page
 - [Flynn](https://onthefly.cc/flynn): the detective of the game, an android
+- [Vesper](https://onthefly.cc/vesper): Flynn's rival, the buyer in Vesper mode
 - [The postcards](https://onthefly.cc/postcards): a postcard from each place a player has reached
 - [Take it home](https://onthefly.cc/take-home): the eight soundtracks to download
 - [How it works](https://onthefly.cc/how): how a case is written and checked

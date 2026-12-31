@@ -21,7 +21,6 @@ KEEP = {
     "image/jpeg": A_DAY,
     "image/webp": A_DAY,
     "audio/mpeg": A_DAY,
-    "audio/flac": A_DAY,
     "font/woff2": A_DAY,
     HTML: "no-store",
 }

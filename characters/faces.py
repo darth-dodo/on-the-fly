@@ -1,4 +1,5 @@
-"""Cuts the three faces out of each suspect's sheet, and six poses and the home screen icon out of Flynn's.
+"""Cuts the three faces out of each suspect's sheet, six poses each out of Flynn's and Vesper's,
+and the home screen icon. The frown of each is a picture of its own.
 
 Usage: uv run --with pillow --with numpy python characters/faces.py
 """
@@ -18,6 +19,14 @@ POSES = {
     "think": 347,
     "phone": 993,
 }  # where each begins on Flynn's sheet, from the left
+VESPER = {
+    "envelope": 40,
+    "hush": 352,
+    "watch": 646,
+    "cord": 985,
+    "laugh": 1306,
+    "wave": 1640,
+}  # the same for Vesper, whose poses are 300 wide
 HOME_ICON = (361, 42, 511, 192)  # the face of the front pose on Flynn's sheet
 
 
@@ -55,7 +64,17 @@ if __name__ == "__main__":
     flynn.crop(HOME_ICON).resize((180, 180), Image.Resampling.LANCZOS).save(
         FOLDER.parent / "game/assets/home-icon.jpg", quality=92
     )
+    vesper = Image.open(FOLDER / "vesper.jpg").convert("RGB")
+    for pose, left in VESPER.items():
+        vesper.crop((left, 846, left + 300, 1296)).save(
+            FOLDER.parent / f"game/assets/vesper-{pose}.jpg", quality=82
+        )
+    for name, size in {"flynn": (288, 450), "vesper": (300, 450)}.items():  # drawn later, by itself
+        frown = Image.open(FOLDER / f"{name}-frown.jpg").convert("RGB")
+        frown.resize(size, Image.Resampling.LANCZOS).save(
+            FOLDER.parent / f"game/assets/{name}-frown.jpg", quality=82
+        )
     for path in sorted(FOLDER.glob("*.jpg")):
-        if "flynn" not in path.stem:
+        if not path.stem.startswith(("flynn", "vesper")):
             to = FOLDER.parent / "game/assets" / f"faces-{path.stem}.jpg"
             strip(Image.open(path).convert("RGB")).save(to, quality=82)

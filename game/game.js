@@ -6,12 +6,13 @@
 
   // ---------- Rules ----------
 
-  function newGame(c) {
+  function newGame(c, vesper = false) {
     return {
       city: 0,
       hours: 0,
       status: "playing", // playing | won | wrongWarrant | timeout | gaveUp
       warrant: null,
+      vesper: vesper ? [] : null, // Vesper mode: what Vesper did at each stop, { city, kind, witness, beaten }. Otherwise null
       call: null, // the one call to the bureau: { city, witness, hours }, both as numbers
       accused: null, // the witness named as the liar, like in `asked`
       asked: [], // "cityId:witnessIndex"
@@ -51,19 +52,66 @@
   // When the thief meets the buyer: time for the right route, everyone who saw the thief, and most questions about the way.
   // So it can always be reached, and never after asking everyone useful. Gossip at the last stop gives no time,
   // or skipping it would be enough. Late is no loss: the thief can still be caught.
-  function meeting(c) {
+  // In Vesper mode it moves: a rush brings it forward, and every move the player beats pushes it back a little.
+  function meeting(c, s) {
+    const moved = (s?.vesper ?? []).reduce((sum, move) => sum + (move.beaten ? WON_BACK : 0) - (move.kind === "rush" ? GRIP : 0), 0);
     const asking = (cities, saw) => cities.flatMap((city) => city.witnesses).filter((w) => (w.kind === "person") === saw)
       .reduce((sum, w) => sum + w.hours, 0);
     const travel = c.cities.slice(0, -1).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
-    return travel + asking(c.cities, true) + Math.floor(asking(c.cities.slice(0, -1), false) * 0.8);
+    return moved + travel + asking(c.cities, true) + Math.floor(asking(c.cities.slice(0, -1), false) * 0.8);
   }
 
   function isLate(c, s) {
-    return s.hours > meeting(c);
+    return s.hours > meeting(c, s);
+  }
+
+  // ---------- Vesper mode ----------
+  // Vesper is the buyer and answers how the player left the last stop, by these fixed rules. No AI, and no chance.
+  // A move costs time or takes the phone away. It never touches a clue, a fact, a route or the deadline.
+
+  const GRIP = 2; // hours, or steps of a chase inside one city, that a move costs
+  const WON_BACK = 1; // of them, for leaving a stop by the right route at the first try
+
+  /** What Vesper does at this stop, or undefined. */
+  const vesperHere = (s) => s.vesper?.find((move) => move.city === s.city);
+
+  /** What a question costs now: more, if Vesper got to this witness first. */
+  function askHours(c, s, index, city = s.city) {
+    const warned = s.vesper?.some((move) => move.city === city && move.kind === "hush" && move.witness === index);
+    return c.cities[city].witnesses[index].hours + (warned ? GRIP : 0);
+  }
+
+  /** The least time that still leads to the buyer: the right way, everyone who saw the thief, and one who knows the way at each stop. */
+  function leastLeft(c, s) {
+    return c.cities.slice(s.city).reduce((sum, city, i) => {
+      const next = c.cities[s.city + i + 1];
+      const hours = (kind) => city.witnesses.filter((w) => (w.kind === "person") === (kind === "person")).map((w) => w.hours);
+      return sum + hours("person").reduce((a, b) => a + b, 0) + (next ? city.flights.find((f) => f.to === next.id).hours + Math.min(...hours("place")) : 0);
+    }, 0);
+  }
+
+  /** The move for the stop just reached. `before` is the chase as it was at the stop the player left. */
+  function vesperMove(c, before, s) {
+    const { witnesses } = c.cities[s.city];
+    const lostWay = before.tried.some((key) => key.startsWith(c.cities[before.city].id + ":"));
+    const askedAll = c.cities[before.city].witnesses.every((_, index) => wasAsked(c, before, index));
+    if (lostWay && !s.call && witnesses.some((w) => w.points)) return { city: s.city, kind: "cut" };
+    // A rush may never be what makes the player late, so it needs room.
+    if (!askedAll && s.hours + leastLeft(c, s) + GRIP <= meeting(c, s)) return { city: s.city, kind: "rush" };
+    const way = witnesses.map((w, index) => ({ ...w, index })).filter((w) => w.kind !== "person"); // never one who saw the thief: that could look like a hint at the liar
+    return { city: s.city, kind: "hush", witness: way.reduce((a, b) => b.hours < a.hours ? b : a).index };
+  }
+
+  /** After the right route: the move at the stop left behind may be beaten, and then comes the next one. Not at the last stop, nor when the buyer has gone. */
+  function vesperTurn(c, before, s) {
+    if (!s.vesper || isLate(c, s)) return s;
+    const clean = !before.tried.some((key) => key.startsWith(c.cities[before.city].id + ":"));
+    const next = { ...s, vesper: s.vesper.map((move) => move.city === before.city ? { ...move, beaten: clean } : move) };
+    return next.city === c.cities.length - 1 ? next : { ...next, vesper: [...next.vesper, vesperMove(c, before, next)] };
   }
 
   function isUrgent(c, s) {
-    return hoursLeft(c, s) <= 24 || (!isLate(c, s) && meeting(c) - s.hours <= 12);
+    return hoursLeft(c, s) <= 24 || (!isLate(c, s) && meeting(c, s) - s.hours <= 12);
   }
 
   function spend(c, s, hours) {
@@ -84,7 +132,7 @@
     const witness = city.witnesses[index];
     if (s.status !== "playing" || !witness || wasAsked(c, s, index)) return s;
     return {
-      ...spend(c, s, witness.hours),
+      ...spend(c, s, askHours(c, s, index)),
       asked: [...s.asked, city.id + ":" + index],
       notes: [...s.notes, { city: city.name, role: witness.role, says: witness.says }],
     };
@@ -94,7 +142,7 @@
 
   /** The witness whose clue the bureau can help with now, or -1. Only one the player has heard, and only if its fact rules out a route still open. */
   function helpable(c, s) {
-    if (s.status !== "playing" || s.call) return -1;
+    if (s.status !== "playing" || s.call || vesperHere(s)?.kind === "cut") return -1;
     return c.cities[s.city].witnesses.findIndex((w, index) => wasAsked(c, s, index) && w.points?.out.some((to) => !wasTried(c, s, to)));
   }
 
@@ -119,12 +167,13 @@
     const next = spend(c, s, flight.hours);
     if (next.status === "timeout") return next;
     const wrong = c.cities[s.city + 1].id !== to;
-    return {
+    const after = {
       ...next,
       city: wrong ? s.city : s.city + 1,
       tried: wrong ? [...s.tried, city.id + ":" + to] : s.tried,
       trail: [...s.trail, { name: flight.name, at: next.hours, wrong }],
     };
+    return wrong ? after : vesperTurn(c, s, after);
   }
 
   // Decoy hours in the case file cover both ways. Showing them would make the right flight the odd one out.
@@ -263,7 +312,7 @@
     }, 0);
     const wrong = total(s.tried, (city, to) => city.flights.find((f) => f.to === to));
     const right = c.cities.slice(0, s.city).reduce((sum, city, i) => sum + city.flights.find((f) => f.to === c.cities[i + 1].id).hours, 0);
-    const asked = total(s.asked, (city, index) => city.witnesses[index]);
+    const asked = total(s.asked, (city, index) => ({ hours: askHours(c, s, Number(index), c.cities.indexOf(city)) }));
     const call = s.call?.hours ?? 0;
     const questions = Math.min(asked, s.hours - wrong - right - call); // the deadline can end a question too
     return { questions, call, wrong, right, cut: s.hours - wrong - right - call - questions };
@@ -360,6 +409,76 @@
   /** The next case with this suspect in it, in the same order. Whether they did it there is never looked at, or the choice would tell. */
   const familiarCase = (cases, now, isSolved, id) => nextCase(cases, now, (one) => isSolved(one) || !one.suspects.some((other) => other.id === id));
 
+  // The daily mystery: one public case for each day, the same for everyone. The first is for FIRST_DAY, and after the last the list
+  // starts again. Picked by hand, so two days in a row never come from one shelf. A new case goes to the end: anywhere else, or
+  // after the first round, it moves the days to other cases. An id without a story is skipped.
+  const FIRST_DAY = Date.UTC(2027, 0, 1) / 864e5;
+  const DAILY = [
+    "010dc617-74a2-47e5-8e08-9434d75a7df5", // The Lamplight Harmonium
+    "lisbon",
+    "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
+    "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc", // The Tin Cuckoo Caper
+    "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
+    "c8a52570-0118-4d7b-9eab-5a87290c8467", // The Ninefold Tanpura Affair
+    "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
+    "e8de8a69-6f50-4121-ba20-45bb62d8ec23", // The Velvet Metronome
+    "b0a24465-b05b-5dab-92af-b1f5ea6563ae", // The Thirteenth Chutney
+    "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
+    "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
+    "c4d70e72-b177-4a5e-a8e9-5a8dfa25b066", // The Monsoon Barometer
+    "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
+    "london",
+    "24358577-a8ce-4de6-9980-c898c9a1debb", // The Lantern Over Sion Lane
+    "1798374116488", // The Ember Tortoise
+    "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+    "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
+    "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
+    "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
+    "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
+    "1798369295620", // The Case of the Glass Astrolabe
+    "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
+    "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
+    "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
+    "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
+    "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+  ];
+
+  /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */
+  const dayOf = (date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+  const dayText = (day) => new Date(day * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+  function dailyCase(cases, day) {
+    const all = DAILY.length;
+    const from = (((day - FIRST_DAY) % all) + all) % all; // also for a clock that is behind
+    return [...DAILY.slice(from), ...DAILY.slice(0, from)].map((id) => cases.find((one) => keyOf(one) === id)).find(Boolean);
+  }
+
+  /** A finished chase as one mark for each stop. The last is for the arrest. It names no place and no suspect. */
+  function marksOf(c, s) {
+    const legs = c.cities.slice(0, -1).map((city, i) => i >= s.city ? "never" : s.tried.some((key) => key.startsWith(city.id + ":")) ? "detour" : "right");
+    return [...legs, s.status === "won" ? (isLate(c, s) ? "detour" : "right") : s.status === "wrongWarrant" ? "wrong" : "never"];
+  }
+
+  /** What to keep of the daily mystery after this chase. The first finished one of a day counts, so a later one changes nothing. */
+  function dailyResult(c, s, day, last) {
+    if (last?.day >= day) return last;
+    const got = rank(c, s);
+    return { day, marks: marksOf(c, s), rank: got, streak: got ? (last?.day === day - 1 ? last.streak : 0) + 1 : 0 };
+  }
+
+  /** The result in words. */
+  function dailyWords({ marks, rank: got, streak }) {
+    const detours = marks.slice(0, -1).filter((mark) => mark === "detour").length;
+    return [
+      { right: "Thief and buyer caught", detour: "Thief caught, buyer gone", wrong: "Wrong name on the warrant", never: "The thief got away" }[marks.at(-1)],
+      detours ? detours + (detours === 1 ? " stop" : " stops") + " with a wrong turn" : "no wrong turn",
+    ].join(", ") + "." + (got ? " " + RANKS[got] + "." : "") + (streak > 1 ? " " + streak + " days in a row." : "");
+  }
+
+  const SQUARES = { right: "\u{1F7E9}", detour: "\u{1F7E8}", wrong: "\u{1F7E5}", never: "\u2B1B" };
+  const dailyText = (c, result) => "Daily mystery, " + dayText(result.day) + "\n" + c.title + "\n" +
+    result.marks.map((mark) => SQUARES[mark]).join("") + "\n" + dailyWords(result) + (result.rank === 3 ? " Can you match it?" : " Can you beat it?");
+
   /** A short code for what a chase is about. It changes with the clues, the routes, the suspects or the times. */
   function printOf(c) {
     const text = JSON.stringify([c.cities, c.suspects, c.thief, c.twist, c.startDay, c.startHour, c.hoursAllowed, unit(c)]);
@@ -375,7 +494,7 @@
   }
 
   globalThis.Game = {
-    keep, resume, newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase,
+    keep, resume, newGame, GRIP, WON_BACK, vesperHere, askHours, leastLeft, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase, DAILY, FIRST_DAY, dayOf, dailyCase, dailyResult, dailyWords, dailyText,
   };
 
   if (typeof document === "undefined") return;
@@ -453,6 +572,23 @@
     places[keyOf(one)] = got;
     try { localStorage.setItem("posters", JSON.stringify(places)); } catch { /* not remembered */ }
   }
+
+  // The result of the last daily mystery: { day, marks, rank, streak }
+  let lastDaily = null;
+  function keptDaily() {
+    try {
+      const kept = JSON.parse(localStorage.getItem("daily"));
+      if (Number.isInteger(kept?.day) && Array.isArray(kept.marks)) lastDaily = kept;
+    } catch { /* storage blocked: only this page remembers */ }
+    return lastDaily;
+  }
+  function keepDaily(result) {
+    lastDaily = result;
+    try { localStorage.setItem("daily", JSON.stringify(result)); } catch { /* not remembered */ }
+  }
+  const today = () => dayOf(new Date());
+  /** Only with the server: without it most cases are missing, and the day would get another one than everywhere else. */
+  const todaysCase = () => served && online ? dailyCase(publicCases(), today()) : undefined;
 
   // The last unfinished chase, because a phone loads the page again after a while in the background.
   const keptChase = () => { try { return JSON.parse(localStorage.getItem("chase")); } catch { return null; } };
@@ -567,7 +703,8 @@
       el("main", { class: "hero" },
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
-          el("div", { class: "ways" }, play, askNod({ class: "cta quiet" }, "Have nod write yours"))),
+          el("div", { class: "ways" }, play, askNod({ class: "cta quiet" }, "Have nod write yours")),
+          served && el("p", { class: "today" }, el("a", { href: addressOf("daily") }, "Today's mystery"), ": the same one for everyone")),
         // Pressing it also stops the changing, so a player can stay with a city.
         el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
           views, tag, el("span", { class: "sr" }, " Show the next place"))));
@@ -616,9 +753,9 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
-        "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
+        "How often each case is started, how far chases get, how they end and with which rank, whether the player spots the liar, and how often Vesper mode is played and Vesper is caught. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
         "We keep what you chose from the lists, also who is playing, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
@@ -645,7 +782,7 @@
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
-  // A release that is about Flynn can have "flynn": a pose, and what it says when tapped. Then no suspect stands there.
+  // A release that is about Flynn or Vesper can have "flynn" or "vesper": a pose, and what it says when tapped. Then no suspect stands there.
   // "suspect", an id from cast.py, picks who stands there. Without either it is whoever is next.
   const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
   const EXCUSES = [
@@ -662,6 +799,23 @@
   ];
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
+    {
+      "version": "0.20.0", "name": "From Vesper, with Love",
+      "vesper": { "pose": "envelope", "says": "For you, darling. Do take your time opening it." },
+      "lines": [
+        "Solve a case, and you can play against Vesper, the buyer. Charming, and always a step ahead. Still in beta.",
+        "Vesper warns a witness, hurries the meeting or cuts your line to Flynn. It depends on how you play. Nothing personal.",
+        "A daily mystery: one case a day, the same for everyone. Share how it went without giving the thief away."
+      ]
+    },
+    {
+      "version": "0.19.0", "name": "Wish You Were Here", "suspect": "haroon",
+      "lines": [
+        "Every track you take home now has a cover, for the shelf of your music player. Dust jacket not included.",
+        "Downloads are MP3s with proper names, such as \"On the Fly - Bombay 1974.mp3\". Flynn is proud of the filing.",
+        "The postcards page shows yours first. Mysteries you have not played wait together on one shelf, trying not to stare."
+      ]
+    },
     {
       "version": "0.18.0", "name": "Ten Seconds to Midnight",
       "lines": [
@@ -837,7 +991,7 @@
     if (served) knowsRelease();
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
-      WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
+      WHATS_NEW.map(({ version, name, lines, flynn, vesper, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         const list = el("ul", { id: "release-" + version, hidden: at > 0 }, lines.map((line) => el("li", {}, line))); // only the newest is open at first
         const toggle = el("button", { type: "button", "aria-expanded": String(!at), "aria-controls": list.id,
@@ -845,7 +999,7 @@
         return el("section", {},
           el("h2", {}, toggle),
           el("p", {}, "Case " + version + ", closed"),
-          served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
+          served && (flynn ? androidBeside("flynn", flynn, excuse) : vesper ? androidBeside("vesper", vesper, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
           list);
       })));
@@ -869,10 +1023,10 @@
 
   const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone", tired: "tired" }; // the flynn- pictures
 
-  /** Flynn next to a release. Like the suspects, but it has no excuse to make: one tap and it talks, the next and it stops. */
-  function flynnBeside({ pose, says }, excuse) {
-    return el("button", { type: "button", class: "bystander flynn", "aria-label": "Flynn, " + POSES[pose],
-      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture("flynn-" + pose, ""));
+  /** Flynn or Vesper next to a release. Like the suspects, but without an excuse to make: one tap and it talks, the next and it stops. */
+  function androidBeside(who, { pose, says }, excuse) {
+    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with an " + pose,
+      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture(who + "-" + pose, ""));
   }
 
   function step(file, alt, heading, ...text) {
@@ -944,7 +1098,7 @@
     const byName = [...people].sort((a, b) => a.name.localeCompare(b.name));
     show("suspects", el("main", { class: "page" },
       el("h1", {}, "The suspects"),
-      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two. The one with the questions is ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
+      el("p", { class: "meet" }, "Every new case picks five of these " + people.length + ". All of them have an alibi, and some have two. The one with the questions is ", el("a", { href: addressOf("flynn") }, "Flynn"), ", and the one with the money is ", el("a", { href: addressOf("vesper") }, "Vesper"), "."),
       el("ul", { class: "tiles people" }, byName.map((one) => el("li", {},
         el("a", { href: addressOf(one.id) }, picture("thief-" + one.id, ""), el("h2", {}, one.name)))))));
   }
@@ -1008,75 +1162,134 @@
     ["wave", "Question Flynn"],
     ["think", "\u201cI ask the questions here.\u201d"],
     ["phone", "\u201cSorry, I have to take this.\u201d"],
+    ["frown", "\u201cVesper said what?\u201d"],
     ["tired", "\u201cNo further questions.\u201d"]
   ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
     ["type", "Typing", "Reports, with two fingers. An android could use ten."],
-    ["wave", "Waving", "In your first chase, Flynn meets you at the first stop."],
     ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
     ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
     ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
+    ["frown", "Frowning", "Vesper was faster. Flynn would rather not talk about it."],
     ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
   ];
 
-  function flynnScreen() {
-    document.title = "Flynn | On the Fly";
-    const says = el("span", {}, ANSWERED[0][1]);
-    const views = ANSWERED.map(([pose], i) => {
-      const view = picture("flynn-" + pose, i ? "" : "Flynn, a mustard yellow android in a black hat and a black trench coat, waves");
+  // The same for Vesper, with the vesper- pictures
+  const VESPER_ANSWERED = [
+    ["envelope", "Question Vesper"],
+    ["hush", "\u201cNot so loud, darling.\u201d"],
+    ["watch", "\u201cIs that the time? I have a meeting.\u201d"],
+    ["frown", "\u201cThat is a very personal question.\u201d"],
+    ["laugh", "\u201cYou thought I would confess?\u201d"],
+    ["wave", "\u201cGive my love to Flynn.\u201d"]
+  ];
+  const VESPER_DUTIES = [
+    ["hush", "Asking for silence", "You question everybody? Vesper has a word with a witness first."],
+    ["watch", "Checking the time", "You skip somebody? The meeting is suddenly earlier."],
+    ["cord", "Fixing the phone", "You take a wrong turn? The line to Flynn is dead. How strange."],
+    ["frown", "Frowning", "You found the right route at once. Vesper had other plans."],
+    ["laugh", "Caught", "It happens. Vesper is the first to applaud."],
+    ["wave", "Leaving", "You came too late. Vesper never waits, but always waves."]
+  ];
+
+  /** The page of an android of ours: a picture that answers when tapped, facts, and six poses. */
+  function androidPage({ id, name, looks, answered, line, facts, day, duties }, ...rest) {
+    document.title = name + " | On the Fly";
+    const says = el("span", {}, answered[0][1]);
+    const views = answered.map(([pose], i) => {
+      const view = picture(id + "-" + pose, i ? "" : looks);
       view.hidden = i > 0;
       return view;
     });
     let at = 0;
     const answer = () => {
-      at = (at + 1) % ANSWERED.length;
-      const [pose, words] = ANSWERED[at];
+      at = (at + 1) % answered.length;
+      const [pose, words] = answered[at];
       views.forEach((view, i) => { view.hidden = i !== at; });
       says.textContent = words;
-      live.textContent = "Flynn, " + POSES[pose] + (at ? ": " + words : "");
+      live.textContent = name + ", " + (duties.find(([one]) => one === pose)?.[1].toLowerCase() ?? POSES[pose] ?? "smiling") + (at ? ": " + words : "");
     };
-    const facts = {
-      Job: "Detective at the desk",
-      Works: "At the bureau, day and night",
-      Wears: "Black hat, black trench coat, red tie",
-      Secret: "A fine seam at the neck. Flynn is an android",
-      Alibi: "Never needed one"
-    };
-    show("flynn", el("main", { class: "page" },
+    show(id, el("main", { class: "page" },
       el("div", { class: "person" },
         el("button", { type: "button", class: "questioned", onclick: answer }, views, says),
         el("div", {},
-          el("h1", {}, "Flynn"),
-          el("p", {}, "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you."),
-          el("dl", {}, Object.entries(facts).map(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])))),
-      el("h2", {}, "A day at the bureau"),
-      el("ul", { class: "tiles duties" }, DUTIES.map(([pose, name, text]) => el("li", {}, picture("flynn-" + pose, ""), el("h3", {}, name), el("p", {}, text)))),
-      el("h2", {}, "Who writes the cases?"),
-      el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."),
+          el("h1", {}, name),
+          el("p", {}, line),
+          el("dl", {}, Object.entries(facts).map(([fact, value]) => [el("dt", {}, fact), el("dd", {}, value)])))),
+      el("h2", {}, day),
+      el("ul", { class: "tiles duties" }, duties.map(([pose, title, text]) => el("li", {}, picture(id + "-" + pose, ""), el("h3", {}, title), el("p", {}, text)))),
+      ...rest,
       el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 
-  /** Every mystery with the postcards this browser has earned. Of the others it tells only how many there are. */
+  function flynnScreen() {
+    androidPage({
+      id: "flynn", name: "Flynn", answered: ANSWERED, duties: DUTIES, day: "A day at the bureau",
+      looks: "Flynn, a mustard yellow android in a black hat and a black trench coat, waves",
+      line: "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you.",
+      facts: {
+        Job: "Detective at the desk",
+        Works: "At the bureau, day and night",
+        Wears: "Black hat, black trench coat, red tie",
+        Secret: "A fine seam at the neck. Flynn is an android",
+        Rival: el("a", { href: addressOf("vesper") }, "Vesper"),
+        Alibi: "Never needed one"
+      }
+    },
+    el("h2", {}, "Who writes the cases?"),
+    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."));
+  }
+
+  function vesperScreen() {
+    const solved = Object.keys({ ...best, ...saved() }).length > 0;
+    androidPage({
+      id: "vesper", name: "Vesper", answered: VESPER_ANSWERED, duties: VESPER_DUTIES, day: "How Vesper plays",
+      looks: "Vesper, a cream android with a navy bob, a cream streak in the hair and a navy coat, holds up an envelope",
+      line: "The buyer every thief wants to meet. Charming, amused, and usually gone when you arrive.",
+      facts: {
+        Job: "Buys what others steal",
+        Works: "In the evening, by appointment",
+        Wears: "Navy coat, mustard lining, one gold star",
+        Secret: "A fine seam at the neck. Vesper is an android too",
+        Rival: el("a", { href: addressOf("flynn") }, "Flynn"),
+        Alibi: "Several, all of them lovely"
+      }
+    },
+    el("h2", {}, "Play against Vesper"),
+    el("p", {}, "In Vesper mode, a beta, the buyer fights back. Vesper answers how you play with a move at three stops, but never changes a clue. " +
+        (solved ? "You have solved a case, so every briefing offers it." : "Solve your first case, and every briefing offers it.")),
+    el("p", {}, el("a", { href: addressOf("mysteries") }, "Choose a case")));
+  }
+
+  /** A row for each mystery with postcards this browser has earned. The others share one shelf, each with its first place. */
   function postcardsScreen() {
     document.title = "The postcards | On the Fly";
     best = { ...best, ...saved() };
     readPlaces();
-    const row = (one) => {
-      const got = reachedIn(one), all = one.cities.length;
-      // The first place is no secret: the briefing names it
-      return el("section", { class: "gallery" },
-        el("h2", {}, one.title),
-        el("p", {}, Math.max(got, 1) + " of " + all + " postcards. ",
-          el("a", { href: addressOf(keyOf(one)) }, got === all ? "Play again" : "Play", el("span", { class: "sr" }, " " + one.title))),
-        el("ul", {}, one.cities.slice(0, Math.max(got, 1)).map((city) => {
-          const view = picture("card-" + city.id, "");
-          const item = el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, cityPostcard(city)) }, view, city.name));
-          view.firstChild.addEventListener("error", () => item.remove());
-          return item;
-        }), got > 0 && el("li", {}, el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, quipPostcard(one)) },
-          el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"), "Says Flynn"))));
+    const card = (one, postcard, view) => el("button", { type: "button", onclick: (event) => openPostcard(event.currentTarget, one, postcard) }, view, postcard[0]);
+    const cityCard = (one, city) => {
+      const view = picture("card-" + city.id, "");
+      const button = card(one, cityPostcard(city), view);
+      view.firstChild.addEventListener("error", () => button.parentNode.remove());
+      return button;
     };
+    const flynnCard = (one) => card(one, quipPostcard(one),
+      el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"));
+    const row = (one) => {
+      const got = reachedIn(one), left = one.cities.length - got;
+      return el("section", { class: "gallery" },
+        el("div", {}, el("h2", {}, one.title),
+          left > 0 && el("p", {}, left + " missing. ", el("a", { href: addressOf(keyOf(one)) }, "Play", el("span", { class: "sr" }, " " + one.title)))),
+        el("ul", {}, one.cities.slice(0, got).map((city) => el("li", {}, cityCard(one, city))), el("li", {}, flynnCard(one))));
+    };
+    const mysteries = (number) => number + (number === 1 ? " mystery" : " mysteries");
+    // The first place is no secret: the briefing names it
+    const shelf = (cases) => el("section", { class: "gallery to-collect" },
+      el("div", {}, el("h2", {}, "Still to collect"), el("p", {}, mysteries(cases.length) + ". The first postcard is on the house.")),
+      el("ul", {}, cases.map((one) => el("li", {}, cityCard(one, one.cities[0]),
+        el("a", { href: addressOf(keyOf(one)) }, el("span", { class: "sr" }, "Play "), one.title)))));
     const absent = el("p", { hidden: !served || online }, "Some postcards may be missing here, because our server does not answer. Please try again in a moment.");
+    const intro = el("p", { class: "meet" });
     const list = el("div");
     let drawn = "";
     const draw = () => {
@@ -1085,13 +1298,14 @@
       const now = cases.map(keyOf).join();
       if (now === drawn) return; // whoever reads it keeps their place
       drawn = now;
-      list.replaceChildren(...cases.filter(reachedIn).map(row), el("div", { class: "unplayed" }, cases.filter((one) => !reachedIn(one)).map(row)));
+      const played = cases.filter(reachedIn), others = cases.filter((one) => !reachedIn(one));
+      intro.textContent = played.length
+        ? played.reduce((sum, one) => sum + reachedIn(one), 0) + " collected, from " + mysteries(played.length) + "."
+        : "Finish a chase, or give it up, and every place you reached leaves you a postcard.";
+      list.replaceChildren(...played.map(row), ...(others.length ? [shelf(others)] : []));
     };
     draw();
-    show("postcards", el("main", { class: "page" },
-      el("h1", {}, "The postcards"),
-      el("p", { class: "meet" }, "Finish a chase, or give it up, and every place you reached leaves you a postcard. The first one of each mystery is on the house."),
-      absent, list));
+    show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), intro, absent, list));
     redraw = draw;
     // Cases that were played from somebody else's link are not in any list
     const others = Object.keys(places).filter((id) => served && isId(id) && !CASES.some((one) => keyOf(one) === id));
@@ -1111,7 +1325,7 @@
 
   // The soundtracks as files to keep, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.0, noir: 8.6, trumpet: 11.4, space: 6.4, marine: 12.1, clock: 7.5, heels: 9.8, bombay: 10.8 };
+  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1 };
 
   function takeHomeScreen() {
     document.title = "Take it home | On the Fly";
@@ -1121,7 +1335,7 @@
       return { id, name, button, item: el("li", {},
         el("div", {}, el("h2", {}, name), el("p", {}, about)),
         el("div", {}, button,
-          el("a", { href: TAKE_HOME + id + ".flac", download: "on-the-fly-" + name.toLowerCase().replace(/[^a-z]+/g, "-") + ".flac" }, "Download", el("span", { class: "sr" }, " " + name), " (FLAC, " + MEGABYTES[id] + " MB)"))) };
+          el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)"))) };
     });
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "Take it home"),
@@ -1188,7 +1402,7 @@
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
         served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
-        el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
+        el("p", { class: "meet" }, todaysCase() && el("a", { href: addressOf("daily") }, "Today's mystery"), el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
         results, shelves.map((shelf) => shelf.section)),
@@ -1225,6 +1439,41 @@
       el("p", { class: "rest-of-them" }, el("a", { href: addressOf("mysteries") }, "See all " + publicCases().length + " mysteries"))));
   }
 
+  /** One square for each stop. The words beside it say the same. */
+  const marksRow = (marks) => el("span", { class: "marks", "aria-hidden": "true" }, marks.map((mark) => el("i", { class: mark })));
+  const shareDaily = (one, result) => (event) => send(event.currentTarget, { text: dailyText(one, result), url: linkTo("daily") });
+
+  function dailyScreen() {
+    const one = todaysCase();
+    if (!one) { if (served && !online) lostScreen(); else mysteriesScreen(); return; }
+    const day = today();
+    const kept = keptDaily();
+    const result = kept?.day === day && kept;
+    best = { ...best, ...saved() };
+    document.title = "The daily mystery | On the Fly";
+    show("daily", el("main", { class: "page" },
+      el("h1", {}, "The daily mystery"),
+      el("p", { class: "meet" }, dayText(day) + ". One mystery a day, the same for everyone. The next one comes at midnight."),
+      el("div", { class: "person" },
+        picture("city-" + one.cities[0].id, ""),
+        el("div", {},
+          el("h2", {}, one.title),
+          result ? [
+            el("p", {}, marksRow(result.marks), dailyWords(result)),
+            el("div", { class: "buttons" },
+              el("button", { type: "button", class: "cta", onclick: shareDaily(one, result) }, "Share your result"),
+              el("a", { href: addressOf(keyOf(one)) }, "Play again")),
+            el("p", { class: "small" }, "Playing again does not change today's result."),
+          ] : [
+            el("p", {}, one.briefing),
+            el("p", {}, "Your first finished chase today counts, and then you can share how it went. It gives nothing away." +
+              (rankOf(one) ? " You have solved this one before, so you know more than most." : "")),
+            el("div", { class: "buttons" }, el("a", { class: "cta", href: addressOf(keyOf(one)) }, "Take today's case")),
+          ])),
+      el("p", { class: "rest-of-them" }, el("a", { href: addressOf("mysteries") }, "See all " + publicCases().length + " mysteries"))));
+    timer = setInterval(() => { if (today() !== day) dailyScreen(); }, 30_000); // midnight
+  }
+
   const linkTo = (id) => new URL(id, location.href).href;
 
   async function copy(button, text) {
@@ -1253,7 +1502,7 @@
   /** Never names the thief: the friend still has to find out. */
   function share({ currentTarget }) {
     const text = state.status === "won"
-      ? "Case closed: I solved " + C.title + (isLate(C, state) ? ", but the buyer got away" : " and caught the buyer too") + ". My rank: " + RANKS[rank(C, state)] + ". Can you " + (rank(C, state) === 3 ? "match it?" : "beat it?")
+      ? "Case closed: I solved " + C.title + (isLate(C, state) ? ", but " + buyerName() + " got away" : " and caught " + buyerName() + " too") + ". My rank: " + RANKS[rank(C, state)] + ". Can you " + (rank(C, state) === 3 ? "match it?" : "beat it?")
       : "The thief in " + C.title + " got away from me. Can you catch them?";
     return send(currentTarget, { text, url: linkTo(keyOf(C)) });
   }
@@ -1388,7 +1637,10 @@
     document.title = C.title + " | On the Fly";
     const twist = TWISTS[C.twist];
     const kept = resume(C, keptChase());
-    const begin = () => { state = newGame(C); counted.clear(); count("started"); cityScreen(); };
+    const isOpen = todaysCase() === C && keptDaily()?.day !== today(); // today's daily mystery, not finished yet
+    // The day it starts on counts, also when it ends after midnight
+    const begin = () => { state = { ...newGame(C), daily: todaysCase() === C ? today() : null }; counted.clear(); count("started"); cityScreen(); };
+    const beginVesper = () => { state = newGame(C, true); counted.clear(); count("started"); count("vesper"); cityScreen(); };
     const goOn = () => { state = kept; counted.clear(); cityScreen(); }; // it was counted when it started
     show("title",
       el("main", { class: "home" },
@@ -1403,13 +1655,21 @@
                 el("button", { onclick: begin }, "Start over"))),
             el("p", { class: "stolen" }, "Stolen: " + C.stolen),
             el("p", {}, C.briefing),
+            isOpen && el("p", {}, el("b", {}, "This is today's daily mystery."), " Your first finished chase counts."),
             twist && el("p", {}, twist),
             el("p", { class: "deadline" },
-              (kept ? "" : "It is " + clockText(C, 0) + ". ") + "The thief meets a buyer on " + clockText(C, meeting(C)) +
+              (kept ? "" : "It is " + clockText(C, 0) + ". ") + "The thief meets " + (kept?.vesper ? "Vesper, the buyer," : "a buyer") + " on " + clockText(C, meeting(C, kept)) +
               ". Be there by then and you catch them both. Come later and you can still catch the thief, until the trail goes cold on " +
               clockText(C, C.hoursAllowed) + "."),
             !kept && el("div", { class: "buttons" },
               el("button", { class: "primary", onclick: begin }, "Take the case")))),
+        // For players who have solved a case, so a first chase has one way to begin. Not before the daily mystery has counted: it is the same for everyone.
+        Object.keys(best).length > 0 && !isOpen && el("section", { class: "vesper-mode" },
+          picture("vesper", "Vesper, an android with a navy bob, a cream streak in the hair and a raised eyebrow, holds up an envelope"),
+          el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
+          el("p", {}, "The buyer has a name: ", el("a", { href: addressOf("vesper") }, "Vesper"), ", an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
+          el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold."),
+          el("button", { onclick: beginVesper }, kept ? "Start over against Vesper" : "Play against Vesper")),
         el("section", {},
           el("h2", {}, "How to play"),
           el("ol", { class: "howto" },
@@ -1433,13 +1693,13 @@
     return el("header", { class: "clock" + (urgent ? " urgent" : "") },
       el("p", { class: "now" }, clockText(C, state.hours)),
       el("p", { class: "left" },
-        el("strong", {}, hoursText(late ? left : meeting(C) - state.hours)), " ",
-        el("span", {}, late ? "left, buyer gone" : "to the buyer")),
+        el("strong", {}, hoursText(late ? left : meeting(C, state) - state.hours)), " ",
+        el("span", {}, late ? (state.vesper ? "left, Vesper gone" : "left, buyer gone") : "to " + buyerName())),
       el("div", { class: "bar", "aria-hidden": "true" },
         el("div", { class: "track" },
           el("i", { class: "used", style: "width:" + percent(state.hours) }),
           el("i", { class: "ghost", style: "left:" + percent(state.hours) }),
-          el("i", { class: "buyer", style: "left:" + percent(meeting(C)) })),
+          el("i", { class: "buyer", style: "left:" + percent(meeting(C, state)) })),
         el("div", { class: "days" }, days)));
   }
 
@@ -1455,11 +1715,41 @@
   function costLabel(hours) {
     return el("span", { class: "cost" }, hoursText(hours),
       hours >= hoursLeft(C, state) ? el("em", {}, " Past the deadline")
-        : !isLate(C, state) && state.hours + hours > meeting(C) && el("em", {}, " Misses the buyer"));
+        : !isLate(C, state) && state.hours + hours > meeting(C, state) && el("em", {}, " Misses " + buyerName()));
   }
 
-  const buyerText = (s = state) => isLate(C, s) ? "The buyer is gone, but you still have " + hoursText(hoursLeft(C, s)) + " to catch the thief."
-    : hoursText(meeting(C) - s.hours) + " to the buyer.";
+  const buyerName = (s = state) => s.vesper ? "Vesper" : "the buyer";
+  const buyerText = (s = state) => isLate(C, s) ? (s.vesper ? "Vesper" : "The buyer") + " is gone, but you still have " + hoursText(hoursLeft(C, s)) + " to catch the thief."
+    : hoursText(meeting(C, s) - s.hours) + " to " + buyerName(s) + ".";
+
+  // What Vesper writes, one line for each stop where there is a move. Fixed texts, so they never hint at anything.
+  const NOTES_FROM_VESPER = {
+    hush: ["You ask everybody everything. I asked first.", "Such a thorough detective. I had a word ahead of you.", "People here have become shy. I wonder why."],
+    rush: ["You travel light. So do I.", "You skipped someone. I skipped lunch.", "I never liked waiting. Let us say earlier."],
+    cut: ["You looked lost. Nobody will be picking up.", "Wrong turn? Do not call Flynn about it.", "The line is quiet tonight. You are welcome."],
+  };
+  /** What Vesper has just done: the note, and what it means for the player in plain words. */
+  function vesperNews() {
+    if (!state.vesper || state.city === 0) return null;
+    const move = vesperHere(state);
+    if (isLate(C, state) && !move) return { pose: "wave", effect: "Vesper did not wait for you. You can still catch the thief." };
+    const won = state.vesper.find((one) => one.city === state.city - 1)?.beaten && "The right route at the first try: you win back " + hoursText(WON_BACK) + ".";
+    if (!move) return { won, pose: won ? "frown" : "envelope", effect: "The thief is here, and Vesper is on the way. There are no more moves." };
+    const now = clockText(C, meeting(C, state));
+    return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
+      hush: () => "Vesper warned a witness, the " + inText(C.cities[state.city].witnesses[move.witness].role) + ". That question takes " + hoursText(GRIP) + " longer.",
+      rush: () => "The meeting is " + hoursText(GRIP) + " earlier. It is now on " + now + ".",
+      cut: () => "You cannot phone the bureau at this stop.",
+    }[move.kind]() };
+  }
+  function vesperNote() {
+    const move = vesperNews();
+    return move && el("section", { class: "vesper", "aria-label": "Vesper" },
+      picture("vesper-" + move.pose, ""),
+      el("div", {},
+        move.says && [el("h2", {}, "A note from Vesper"), el("blockquote", {}, move.says)],
+        el("p", {}, move.won && move.won + " ", el("b", {}, move.effect))));
+  }
 
   function trailList() {
     return el("ol", { class: "trail" },
@@ -1488,9 +1778,9 @@
         el("b", {}, witness.role), el("blockquote", {}, witness.says));
     }
     return el("li", { class: "witness" },
-      el("button", { ...costPreview(witness.hours), onclick: () => onAsk(index) },
+      el("button", { ...costPreview(askHours(C, state, index)), onclick: () => onAsk(index) },
         el("span", {}, el("small", {}, witness.kind === "person" ? "Saw the thief" : canArrest(C, state) ? "Local gossip" : "Knows the way"), el("b", {}, witness.role)),
-        costLabel(witness.hours)));
+        costLabel(askHours(C, state, index))));
   }
 
   function flightRow(flight) {
@@ -1524,7 +1814,8 @@
   }
 
   // "At least", because an easy leg can have two routes that do not fit.
-  const tipText = ({ role, line }) => "Start with the " + (/\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase()) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
+  const inText = (role) => /\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase();
+  const tipText = ({ role, line }) => "Start with the " + inText(role) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
 
   function onPhone() {
     state = phone(C, state);
@@ -1607,7 +1898,7 @@
     const kinds = helpNotes(), kind = kinds[at], last = at === kinds.length - 1;
     openNote?.clear();
     keepNotes(...Object.keys(NOTES)); // or one of them would come again by itself
-    const lit = { ask: ".actions > section", go: ".board", clock: ".clock" }[kind] || ".warrant";
+    const lit = { ask: ".ask-around", go: ".board", clock: ".clock" }[kind] || ".warrant";
     const text = AGAIN[kind] || NOTES[kind].text;
     const close = () => { openNote.clear(); openNote = null; watchRoutes(); help.focus({ preventScroll: true }); };
     const note = noteCard(kind, at + 1, close, last ? close : () => helpNote(at + 1), { text, button: () => last ? "Got it" : "Next", total: kinds.length });
@@ -1658,7 +1949,8 @@
           el("h1", {}, city.name, " ", el("small", {}, city.country)),
           el("p", {}, city.arrival)),
         el("div", { class: "actions" },
-          el("section", {},
+          vesperNote(),
+          el("section", { class: "ask-around" },
             el("h2", {}, "Witnesses"),
             state.city === 0 && el("p", { class: "steer" }, clues.length ? "Got a clue? Compare it with the " + placesWord() + " below." : "Start with someone who knows the way."),
             el("ul", { class: "witnesses" }, city.witnesses.map(witnessCard))),
@@ -1726,8 +2018,13 @@
       state = fly(C, before, flight.to); // only now, so neither the clock nor the music tells how it went
       if (state.status === "timeout") endScreen();
       else if (state.city === before.city) wrongScreen(flight);
-      else { count("stop" + (state.city + 1)); cityScreen(); }
+      else { count("stop" + (state.city + 1)); cityScreen(); sayVesper(); }
     });
+  }
+
+  function sayVesper() {
+    const move = vesperNews();
+    if (move) setTimeout(() => { live.textContent = [move.says && "A note from Vesper: " + move.says, move.won, move.effect].filter(Boolean).join(" "); }, 100);
   }
 
   // The same for a right and a wrong turn: it may not show where the player is going.
@@ -1767,6 +2064,7 @@
         el("p", {}, flight.wrongLine),
         el("p", {}, "There and back cost you " + hoursText(flight.hours) + ". You are back in " + home + " on " +
           clockText(C, state.hours) + ". " + buyerText()),
+        state.vesper && !isLate(C, state) && el("div", { class: "vesper" }, picture("flynn-frown", ""), el("p", {}, el("b", {}, "Flynn: "), "\u201cVesper will enjoy that one. Let us not make it a habit.\u201d")),
         el("button", { class: "primary", onclick: () => cityScreen() }, "Pick up the trail in " + home)));
   }
 
@@ -2065,6 +2363,10 @@
       timeout: ["Out of time", C.lose],
       gaveUp: ["The trail went cold", "You close the notebook and go home. The thief would like to thank you, but left no address."],
     }[state.status];
+    const before = keptDaily();
+    const daily = state.daily && dailyResult(C, state, state.daily, before);
+    const counts = daily && daily !== before; // not a second try
+    if (counts) keepDaily(daily);
     const person = ["won", "wrongWarrant"].includes(state.status) && suspect(state.warrant);
     const facts = earnedFacts(C, state);
     const solved = state.status === "won";
@@ -2073,13 +2375,16 @@
       keepRank(C, rank(C, state));
       count("rank" + rank(C, state));
       if (!late) count("buyer");
+      if (!late && state.vesper) count("vesperCaught");
     }
     const familiar = solved && familiarCase(publicCases(), C, rankOf, person.id); // after a loss it could tell who did it
     const next = familiar || nextCase(publicCases(), C, rankOf);
     const again = el("button", { class: !solved && "cta", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "cta", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");
-    const spare = meeting(C) - state.hours;
+    const spare = meeting(C, state) - state.hours;
+    const buyer = state.vesper ? "Vesper" : "The buyer";
+    const beaten = state.vesper?.filter((move) => move.beaten).length;
     const liar = liarText(C, state.status);
     const lie = liar && C.cities.flatMap((city) => city.witnesses).find((w) => w.lie);
     show("end",
@@ -2090,14 +2395,17 @@
           el("div", {},
             el("h1", {}, heading),
             el("p", {}, text),
-            solved && el("p", {}, el("b", {}, late ? "The buyer got away. " : "You got both. "), late
+            solved && el("p", {}, el("b", {}, late ? buyer + " got away. " : "You got both. "), late
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
-              : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
+              : buyer + " walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
+            solved && state.vesper?.length > 0 && el("div", { class: "vesper" }, picture("vesper-" + (late ? "wave" : "laugh"), ""), el("p", {}, "Vesper made " + state.vesper.length + (state.vesper.length === 1 ? " move" : " moves") + ", and you beat " + (beaten || "none") + ". " + (late ? "\u201cNext time, do hurry.\u201d" : "\u201cOh, well played, detective.\u201d"))),
+            solved && !state.vesper && !late && el("p", {}, "Too easy? \u201cPlay again\u201d also lets you play against Vesper, a new mode in beta."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
+            counts && el("p", { class: "result" }, el("b", {}, "Daily mystery, " + dayText(daily.day)), marksRow(daily.marks), dailyWords({ ...daily, rank: 0 })), // the rank stands right above
             familiar && el("p", {}, person.name.split(" ")[0] + " is a suspect in the next case too."),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
-              served && el("button", { onclick: share }, "Share")))),
+              served && el("button", { onclick: counts ? shareDaily(C, daily) : share }, "Share")))),
         C.order?.mood === "space" && el("p", { class: "signoff" }, "See you, space detective."),
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
@@ -2141,7 +2449,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {
@@ -2160,6 +2468,7 @@
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); count("opened", opened, keyOf(found)); } else if (page() === "mysteries") mysteriesScreen();
     else if (page() === "postcards") postcardsScreen();
+    else if (page() === "daily") dailyScreen();
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
     else if (shelfAt()) shelfScreen(shelfAt());
@@ -2185,6 +2494,9 @@
     } else if (page() === "postcards") {
       document.title = "The postcards | On the Fly";
       show("postcards", el("main", { class: "page wait" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
+    } else if (page() === "daily") {
+      document.title = "The daily mystery | On the Fly";
+      show("daily", el("main", { class: "page wait" }, el("h1", {}, "The daily mystery"), el("p", {}, "Loading the cases...")));
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
       show("suspects", el("main", { class: "page wait" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
@@ -2207,7 +2519,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id), ...SHELVES.map(([shelf]) => shelfPage(shelf))].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", "postcards", "daily", ...Object.keys(still), ...people.map((one) => one.id), ...SHELVES.map(([shelf]) => shelfPage(shelf))].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }

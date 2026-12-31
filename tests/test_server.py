@@ -669,6 +669,51 @@ def test_witnesses_differ_and_are_not_tied_to_a_day(case, roles, shown):
         assert [w["role"] for w in witnesses] == shown
 
 
+def all_lead_to_the_next_stop(case):
+    """7 of 21 orders on 31 December 2026 were lost like this: the names were right, but no `to` was."""
+    bad = copy.deepcopy(case)
+    for city, following in check_case.legs(bad):
+        for f in city["flights"]:
+            f["to"] = following["id"]
+    return bad
+
+
+def test_a_wrong_route_marked_as_the_way_to_the_next_stop_is_put_right(case, monkeypatch):
+    bad = all_lead_to_the_next_stop(case)
+    assert len(write(monkeypatch, [bad])) == 1  # nod is not asked to repair it
+    assert book.jobs[99]["status"] == "done"
+    for city, following in check_case.legs(bad):
+        [right] = [f for f in city["flights"] if f["to"] == following["id"]]
+        assert right["name"] == following["name"]
+
+
+def test_a_wrong_route_that_fits_both_clues_is_refused_after_its_mark_is_put_right(
+    case, monkeypatch
+):
+    def all_fit(c):
+        said = answers(c)
+        for leg, (city, _) in zip(said, check_case.legs(c), strict=True):
+            leg["fits"] = {f["name"]: f["facts"][:2] for f in city["flights"]}
+        return said
+
+    monkeypatch.setattr(solving, "solve", all_fit)
+    problems = checks.problems_with(all_lead_to_the_next_stop(case), {})
+    assert len(problems) == 8  # both wrong routes of each leg
+    assert all("fits both place clues" in p for p in problems)
+    assert not checks.forgivable(problems)
+
+
+@pytest.mark.parametrize("how_many", [0, 2])
+def test_a_mark_stays_when_the_names_do_not_show_the_right_route(case, how_many):
+    bad = all_lead_to_the_next_stop(case)
+    city, following = check_case.legs(bad)[0]
+    for n, f in enumerate(city["flights"]):
+        f["name"] = following["name"] if n < how_many else f"Elsewhere {'abc'[n]}"
+    checks.tidy(bad)
+    assert {f["to"] for f in city["flights"]} == {following["id"]}
+    assert any("have the same `to`" in p for p in check_case.failures(bad))
+
+
 def test_only_a_role_that_clashes_is_changed_and_its_words_stay(case, monkeypatch):
     bad = by_a_gardener(case)
     [clash] = check_case.failures(bad)
@@ -1504,7 +1549,6 @@ def test_a_page_never_runs_with_the_scripts_of_an_older_version(ask, monkeypatch
         ("/assets/share.jpg", "public, max-age=86400"),
         ("/assets/music-noir.mp3", "public, max-age=86400"),
         ("/assets/font-jost.woff2", "public, max-age=86400"),
-        ("/assets/take-home-trio.flac", "public, max-age=86400"),
     ],
 )
 def test_a_browser_never_keeps_a_page_because_it_would_run_with_newer_scripts(ask, path, keep):
@@ -1628,6 +1672,7 @@ def test_each_suspect_has_a_page_with_a_preview_of_its_own(ask):
     assert "<title>The suspects | On the Fly</title>" in ask("/suspects")[1].decode()
     assert "<title>The postcards | On the Fly</title>" in ask("/postcards")[1].decode()
     assert "<title>Take it home | On the Fly</title>" in ask("/take-home")[1].decode()
+    assert "<title>The daily mystery | On the Fly</title>" in ask("/daily")[1].decode()
     assert ask("/moriarty")[0] == 404
 
 
@@ -1666,6 +1711,12 @@ def test_flynn_has_a_page_with_a_preview_of_its_own(ask):
     assert page[page.index("<link") :] == home[home.index("<link") :]  # the same game
 
 
+def test_vesper_has_a_page_with_a_preview_of_its_own(ask):
+    page = ask("/vesper")[1].decode()
+    assert "<title>Vesper | On the Fly</title>" in page
+    assert '<meta property="og:image" content="https://onthefly.cc/assets/vesper.jpg">' in page
+
+
 def test_the_music_has_a_preview_of_its_own(ask):
     page = ask("/take-home")[1].decode()
     assert '<meta property="og:url" content="https://onthefly.cc/take-home">' in page
@@ -1678,7 +1729,7 @@ def test_the_music_has_a_preview_of_its_own(ask):
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 10 + 22 + len(pages.SHELVES)
+    assert len(words) == 12 + 22 + len(pages.SHELVES)
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",
@@ -1702,13 +1753,44 @@ def test_the_page_carries_who_the_suspects_are_and_nothing_about_cases(ask):
 def test_the_page_to_take_music_home_tells_the_size_of_each_file():
     code = (settings.HERE / "game.js").read_text(encoding="utf-8")
     told = re.search(r"const MEGABYTES = \{(.*?)\};", code)[1]
-    files = settings.HERE.glob("assets/take-home-*.flac")
+    files = settings.HERE.glob("assets/take-home-*.mp3")
     sizes = {file.stem.removeprefix("take-home-"): file.stat().st_size / 1e6 for file in files}
     assert {name: float(size) for name, size in re.findall(r"(\w+): ([\d.]+)", told)} == {
         name: round(size, 1) for name, size in sizes.items()
     }
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
     assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
+
+
+def id3_parts(file):
+    """What an MP3 tells a music player, before its sound: a dict from the name of each part to its content."""
+    data = file.read_bytes()
+    assert data[:4] == b"ID3\x03", file.name  # version 2.3, which every player reads
+    end = 10 + sum(byte << shift for byte, shift in zip(data[6:10], (21, 14, 7, 0), strict=True))
+    parts, at = {}, 10
+    while at < end and data[at]:
+        size = int.from_bytes(data[at + 4 : at + 8], "big")
+        parts[data[at : at + 4].decode()] = data[at + 10 : at + 10 + size]
+        at += 10 + size
+    return parts
+
+
+def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
+    score = (settings.HERE / "score.js").read_text(encoding="utf-8")
+    names = re.findall(r'^    (\w+): \{ name: "([^"]+)"', score, re.M)
+    for number, (track, title) in enumerate(names, 1):
+        parts = id3_parts(settings.HERE / f"assets/take-home-{track}.mp3")
+        cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()
+        assert parts["APIC"].endswith(cover), track
+        facts = {
+            name: part[1:].rstrip(b"\0").decode() for name, part in parts.items() if name[0] == "T"
+        }
+        assert (facts["TIT2"], facts["TPE1"]) == (title, "On the Fly")
+        assert facts["TALB"] == "On the Fly (Original Game Soundtrack)"
+        assert facts["TRCK"] == f"{number}/{len(names)}"
+        # Whose recordings a track uses: music/CREDITS.md
+        about = parts.get("COMM", b"") + parts.get("TXXX", b"")
+        assert (b"CC BY 3.0" in about) == (track in ("marine", "heels", "bombay"))
 
 
 def test_the_sitemap_names_every_page(ask):
@@ -1890,7 +1972,6 @@ def test_text_is_compressed_for_browsers_that_ask(ask, case, path):
     [
         ("how-write.jpg", "image/jpeg"),
         ("music-noir.mp3", "audio/mpeg"),
-        ("take-home-trio.flac", "audio/flac"),
         ("font-jost.woff2", "font/woff2"),
     ],
 )
@@ -2113,11 +2194,12 @@ def test_plays_are_only_numbers_and_the_report_keeps_private_cases_private(ask, 
     )
     assert words.split() == [
         *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
-        *("gaveUp", "rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure", "case"),
+        *("gaveUp", "rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure"),
+        *("vesper", "vesperCaught", "case"),
     ]
-    assert public.split() == ["2", *"1" * 15, "The", "public", "case"]
-    assert private.split() == ["2", *"0" * 6, "1", *"0" * 8, "All", "private", "cases"]
-    assert lisbon.split()[:16] == ["1", *"0" * 15]
+    assert public.split() == ["2", *"1" * 17, "The", "public", "case"]
+    assert private.split() == ["2", *"0" * 6, "1", *"0" * 10, "All", "private", "cases"]
+    assert lisbon.split()[:18] == ["1", *"0" * 17]
     assert public.index("The public") == private.index("All private") == words.index("case")
     assert "The link case" not in said
     assert not any(one in said for one in ids.values())

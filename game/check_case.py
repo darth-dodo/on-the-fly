@@ -318,7 +318,11 @@ def three_flights_per_leg_exactly_one_correct(c):
     for city, following in legs(c):
         name, flights = city["id"], city["flights"]
         need(len(flights) == 3, f"{name}: three flights")
-        need(len({f["to"] for f in flights}) == 3, f"{name}: flights differ")
+        need(
+            len({f["to"] for f in flights}) == 3,
+            f"{name}: two options have the same `to`. Only the right one leads to {following['id']}, "
+            "and the `to` of a wrong one is the id of the place in its own `name`",
+        )
         need(sum(f["to"] == following["id"] for f in flights) == 1, f"{name}: one correct flight")
         for f in flights:
             text(f["name"], f"{name} flight name")

@@ -227,6 +227,7 @@ def end(cases, case_id, result):
 PLAYS = (
     *("started", "stop2", "stop3", "stop4", "stop5", "won", "wrongWarrant", "timeout"),
     *("gaveUp", "rank1", "rank2", "rank3", "buyer", "liar", "honest", "unsure"),
+    *("vesper", "vesperCaught"),  # a chase in Vesper mode, and one that caught Vesper
 )
 
 

@@ -14,7 +14,6 @@ from onthefly.shared import settings
 TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
-    ".flac": "audio/flac",
     ".jpg": "image/jpeg",
     ".mp3": "audio/mpeg",
     ".webp": "image/webp",
@@ -65,6 +64,7 @@ SHELVES = {
 
 PAGES = {
     "/": "index.html",
+    "/daily": "index.html",
     "/flynn": "index.html",
     "/how": "index.html",
     "/mysteries": "index.html",
@@ -73,6 +73,7 @@ PAGES = {
     "/story": "story.html",
     "/suspects": "index.html",
     "/take-home": "index.html",
+    "/vesper": "index.html",
     "/whats-new": "index.html",
     **{"/" + one["id"]: "index.html" for one in CAST},
     **dict.fromkeys(SHELVES, "index.html"),
@@ -84,6 +85,11 @@ SITE = "https://onthefly.cc"
 ABOUT = "A detective game with mysteries written by an AI agent."
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
+    "/daily": (
+        "The daily mystery",
+        "One mystery a day, the same for everyone. Catch the thief, then compare how it went. "
+        + ABOUT,
+    ),
     "/flynn": (
         "Flynn",
         "Meet Flynn, the detective of On the Fly. Black hat, black trench coat, and an android.",
@@ -97,12 +103,22 @@ OWN_WORDS = {
         "Take it home",
         "Smoky jazz, noir, thrillers and a 70s Bollywood chase: eight soundtracks from a detective game, free to keep.",
     ),
+    "/vesper": (
+        "Vesper",
+        "Meet Vesper, the rival of Flynn in On the Fly. Charming, an android, and always a step ahead.",
+    ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
     **{url: (name, f"{line} {ABOUT}") for url, (name, line, *_) in SHELVES.items()},
 }
 # Their pictures in link previews: file, width, height and what it shows. The others have share.jpg.
 PICTURES = {
+    "/vesper": (
+        "vesper.jpg",
+        1000,
+        664,
+        "Vesper, a cream android with a navy bob and a cream streak in the hair, holds up an envelope",
+    ),
     "/flynn": (
         "how-write.jpg",
         900,
@@ -130,7 +146,7 @@ PICTURES = {
     },
 }
 PUBLIC = re.compile(
-    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|webp|mp3|flac|woff2)|(?:robots|llms|sitemap)\.txt"
+    r"(?:index|story)\.html|(?:game|score|settings|story|error|case(?:-2)?)\.js|assets/[a-z-]+\.(?:jpg|webp|mp3|woff2)|(?:robots|llms|sitemap)\.txt"
 )
 # The words of error.html: heading, text, main button, second link. An empty address loads the same page again.
 WRONG_ADDRESS = {

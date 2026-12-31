@@ -421,6 +421,57 @@ test("every mystery is on the page once, and the ones on no shelf come last, new
   assert.equal(shelves.at(-1).name, "Fresh from nod");
 });
 
+const days = (n) => G.FIRST_DAY + n;
+
+test("every mystery on a shelf has a day, and two days in a row never share a shelf", () => {
+  const shelfOf = (id) => G.SHELVES.findIndex(([, , ids]) => ids.includes(id));
+  assert.deepEqual([...G.DAILY].sort(), G.SHELVES.flatMap(([, , ids]) => [...ids]).sort());
+  G.DAILY.forEach((id, i) => assert.notEqual(shelfOf(id), shelfOf(G.DAILY[(i + 1) % G.DAILY.length]), id));
+});
+
+test("a day has one mystery, whatever the order of the cases, and after the last the list starts again", () => {
+  const cases = [...G.DAILY].map((id) => story(id));
+  const on = (all, n) => G.dailyCase(all, days(n)).id;
+  assert.equal(on(cases, 0), G.DAILY[0]);
+  assert.equal(on([...cases].reverse(), 5), G.DAILY[5]);
+  assert.equal(on(cases, G.DAILY.length), G.DAILY[0]);
+  assert.equal(on(cases, -1), G.DAILY.at(-1)); // a clock that is behind
+  assert.equal(on(cases.filter((one) => one.id !== G.DAILY[5]), 5), G.DAILY[6]); // taken off the site
+  assert.equal(on([...cases, story("new")], 3), G.DAILY[3]);
+  assert.equal(G.dailyCase([], days(0)), undefined);
+});
+
+test("a new day comes at the player's own midnight", () => {
+  assert.equal(G.dayOf(new Date(2027, 0, 1, 23, 59)), days(0));
+  assert.equal(G.dayOf(new Date(2027, 0, 2, 0, 0)), days(1));
+});
+
+test("the result of the day has one mark for each stop, and names no place and nobody", () => {
+  const marks = (s) => [...G.dailyResult(C, s, days(0)).marks].join();
+  const won = G.arrest(C, G.setWarrant(C, atEnd(), "x"));
+  assert.equal(marks(won), "right,right,right");
+  assert.equal(marks({ ...won, hours: C.hoursAllowed - 1 }), "right,right,detour"); // the buyer is gone
+  assert.equal(marks(G.arrest(C, G.setWarrant(C, atEnd(), "y"))), "right,right,wrong");
+  const detour = G.fly(C, G.fly(C, start(), "n"), "b");
+  assert.equal(marks(G.giveUp(detour)), "detour,never,never");
+  const text = G.dailyText({ ...C, title: "A title" }, G.dailyResult(C, G.giveUp(detour), days(0)));
+  assert.equal(text, "Daily mystery, 1 January 2027\nA title\n\u{1F7E8}\u2B1B\u2B1B\nThe thief got away, 1 stop with a wrong turn. Can you beat it?");
+});
+
+test("the first finished chase of a day counts, and days in a row are only solved ones", () => {
+  const won = G.arrest(C, G.setWarrant(C, atEnd(), "x"));
+  const lost = G.giveUp(start());
+  const one = G.dailyResult(C, won, days(0));
+  assert.equal(one.streak, 1);
+  assert.equal(G.dailyResult(C, lost, days(0), one), one);
+  assert.equal(G.dailyResult(C, won, days(-1), one), one); // yesterday's, finished late
+  const two = G.dailyResult(C, won, days(1), one);
+  assert.equal(two.streak, 2);
+  assert.match(G.dailyWords(two), / 2 days in a row\.$/);
+  assert.equal(G.dailyResult(C, won, days(3), two).streak, 1);
+  assert.equal(G.dailyResult(C, lost, days(2), two).streak, 0);
+});
+
 test("the next case follows the shelf, goes on with the next one, and skips what is solved", () => {
   const [first, second] = G.SHELVES.map(([, , on]) => [...on].map((id) => story(id)));
   const cases = [...second, ...first]; // the server's order does not matter
@@ -455,4 +506,81 @@ test("a familiar case gives no thief away: another thief in any public story cha
   const real = suggested(read((one) => one.thief));
   assert.ok(real.some(Boolean));
   for (const i of [0, 1, 2, 3, 4]) assert.deepEqual(suggested(read((one) => one.suspects[i].id)), real);
+});
+
+// Vesper mode, on a case with four stops, so that Vesper has two moves.
+const V = (() => {
+  const points = { fact: 0, out: ["n"] };
+  const people = [
+    { role: "Baker", kind: "place", hours: 3, says: "", points }, { role: "Nurse", kind: "place", hours: 2, says: "", points },
+    { role: "Clerk", kind: "person", trait: "hair", hours: 2, says: "" }];
+  const city = (id, to) => ({ id, name: id, witnesses: people, learned: [], flights: to ? [{ to: "n", name: "N", hours: 20 }, { to, name: to, hours: 10 }] : [] });
+  return { ...C, cities: [city("a", "b"), city("b", "c"), city("c", "d"), city("d")] };
+})();
+const askAll = (s) => [0, 1, 2].reduce((now, index) => G.ask(V, now, index), s);
+const moveAt = (s) => G.vesperHere(s)?.kind;
+
+test("Vesper makes no move in an ordinary chase, nor at the first and the last stop", () => {
+  assert.equal(G.fly(V, G.newGame(V), "b").vesper, null);
+  let s = G.newGame(V, true);
+  assert.equal(moveAt(s), undefined);
+  for (const to of ["b", "c", "d"]) s = G.fly(V, s, to);
+  assert.equal(moveAt(s), undefined);
+  assert.equal(s.vesper.length, 2);
+});
+
+test("Vesper answers how the last stop was played", () => {
+  const s = G.newGame(V, true);
+  assert.equal(moveAt(G.fly(V, G.ask(V, s, 0), "b")), "rush"); // skipped someone
+  assert.equal(moveAt(G.fly(V, askAll(s), "b")), "hush");
+  const big = { ...V, cities: V.cities.map((city) => ({ ...city, witnesses: city.witnesses.map((w) => ({ ...w, hours: w.hours * 6 })) })) };
+  const lost = G.fly(big, G.fly(big, G.newGame(big, true), "n"), "b"); // slow witnesses leave time after a wrong turn
+  assert.equal(moveAt(lost), "cut");
+  assert.equal(G.helpable(big, G.ask(big, lost, 0)), -1);
+});
+
+test("a rush brings the meeting forward, and the right route at once wins a part back", () => {
+  const rushed = G.fly(V, G.newGame(V, true), "b");
+  assert.equal(G.meeting(V, rushed), G.meeting(V) - G.GRIP);
+  const won = G.fly(V, askAll(rushed), "c"); // asked all, so the next move is no rush
+  assert.equal(G.meeting(V, won), G.meeting(V) - G.GRIP + G.WON_BACK);
+});
+
+test("a warned witness takes longer, is never one who saw the thief, and counts in where the time went", () => {
+  const s = G.fly(V, askAll(G.newGame(V, true)), "b");
+  assert.equal(G.vesperHere(s).witness, 1);
+  assert.equal(G.askHours(V, s, 1), 2 + G.GRIP);
+  assert.equal(G.askHours(V, s, 0), 3);
+  const asked = G.ask(V, s, 1);
+  assert.equal(asked.hours - s.hours, 2 + G.GRIP);
+  assert.equal(G.timeSpent(V, asked).questions, 7 + 2 + G.GRIP);
+});
+
+test("once Vesper is gone there are no more moves, and Vesper does not come back", () => {
+  let s = ["n", "b", "n", "c"].reduce((now, to) => G.fly(V, now, to), G.newGame(V, true));
+  assert.equal(G.isLate(V, s), true);
+  assert.equal(s.vesper.length, 1);
+  s = G.fly(V, s, "d");
+  assert.equal(G.isLate(V, s), true);
+});
+
+// Every way to play without a wrong turn, asking everyone who saw the thief: with one who knows the way at each stop
+// Vesper can always be caught, and with all of them never.
+test("in every case of the repo Vesper can be caught, and no move makes the player late", () => {
+  const files = readdirSync(new URL("../game/cases/", import.meta.url)).filter((name) => name.endsWith(".json"));
+  for (const c of files.map((name) => JSON.parse(readFileSync(new URL("../game/cases/" + name, import.meta.url), "utf8")))) {
+    const play = (s, choices) => {
+      const people = c.cities[s.city].witnesses;
+      const all = people.map((_, index) => index), saw = all.filter((index) => people[index].kind === "person"), way = all.filter((index) => !saw.includes(index));
+      if (G.canArrest(c, s)) return assert.equal(G.isLate(c, saw.reduce((now, index) => G.ask(c, now, index), s)), choices === "all", c.title);
+      for (const some of choices === "all" ? [way] : way.map((index) => [index])) {
+        const before = [...saw, ...some].reduce((now, index) => G.ask(c, now, index), s);
+        const after = G.fly(c, before, c.cities[s.city + 1].id);
+        if (G.isLate(c, after)) assert.ok(after.hours > G.meeting(c, before), c.title); // the trip, not the move
+        play(after, choices);
+      }
+    };
+    play(G.newGame(c, true), "one");
+    play(G.newGame(c, true), "all");
+  }
 });

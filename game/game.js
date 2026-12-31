@@ -632,6 +632,16 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.16.0", "name": "उस टैक्सी का पीछा करो! (Follow That Taxi!)",
+      "suspect": "bhavesh",
+      "lines": [
+        "Three fast soundtracks for a chase: a ticking orchestra, a small band in a hurry, and an old Hindi film.",
+        "Each one gets more nervous when your time runs short. It is not judging you. It is only counting.",
+        "Music to take home now loops. Put it on repeat, and the end meets the start again, like most suspects.",
+        "After hours has left the band. It was Midnight trumpet in a different coat, and we have witnesses."
+      ]
+    },
+    {
       "version": "0.15.0", "name": "The Queen's Necklace",
       "suspect": "revathi",
       "lines": [
@@ -768,6 +778,11 @@
     }
   ];
 
+  /** Hindi in a text gets its language, so that a screen reader says it right. */
+  function marked(text) {
+    return text.split(/([\u0900-\u097f][\u0900-\u097f !]*)/).map((part) => /^[\u0900-\u097f]/.test(part) ? el("span", { lang: "hi" }, part) : part);
+  }
+
   function whatsNewScreen() {
     document.title = "What's new | On the Fly";
     if (served) knowsRelease();
@@ -776,7 +791,7 @@
       WHATS_NEW.map(({ version, name, lines, flynn, suspect: chosen }, at) => {
         const excuse = el("p", { class: "excuse", role: "status" });
         return el("section", {},
-          el("h2", {}, name),
+          el("h2", {}, marked(name)),
           el("p", {}, "Case " + version + ", closed"),
           served && (flynn ? flynnBeside(flynn, excuse) : bystander(WHATS_NEW.length - 1 - at, version, excuse, chosen)), // counted from the first release, so everyone keeps their place
           excuse,
@@ -1262,7 +1277,7 @@
     onBar = job?.id;
     const top = app.getBoundingClientRect().top;
     news.hidden = !job;
-    const line = job && el("p", {}, text(job));
+    const line = job && el("p", {}, marked(text(job)));
     news.replaceChildren(...(job ? [el("div", {},
       line,
       el("span", {}, job.release ? el("a", { href: addressOf("whats-new") }, "See what's new")

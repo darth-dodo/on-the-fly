@@ -2723,7 +2723,10 @@ test("each page has a normal address: links, Back, reload and old links", async 
   const heading = page.getByRole("heading", { level: 1 });
   let loads = 0;
   page.on("domcontentloaded", () => { loads += 1; });
-  await page.goto("/");
+  await page.goto("/mysteries");
+  await expect(page.locator(".tiles li").first()).toBeVisible(); // before the cases are known, a link loads its page
+  await page.getByRole("link", { name: "On the Fly", exact: true }).click();
+  await expect(heading).toContainText("You catch the thief");
   await page.getByRole("link", { name: "How it works" }).click();
   await expect(page).toHaveURL("/how");
   await page.getByRole("link", { name: "All mysteries" }).click();

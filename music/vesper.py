@@ -1,4 +1,4 @@
-"""Vesper's two tracks, slow and hypnotic, both in C minor: "What Vesper dreams", 67 beats a minute, and "Nothing personal",
+"""Vesper's two tracks, slow and hypnotic, both in C minor: "Vesper dreams", 67 beats a minute, and "Nothing personal",
 71 beats a minute, with a beat that drops. Each has 20 bars, and five notes that circle in a bar of sixteen."""
 
 import numpy as np
@@ -156,7 +156,7 @@ def silk(x, rate):
     return np.stack([(x[0] + 0.6 * ears[0]) * (1 + pan), (x[1] + 0.6 * ears[1]) * (1 - pan)])
 
 
-# ---------- What Vesper dreams: bars 0 to 3 the circle, 4 to 9 a voice, 10 to 13 saxophone, 14 to 19 the voice again ----------
+# ---------- Vesper dreams: bars 0 to 3 the circle, 4 to 9 a voice, 10 to 13 saxophone, 14 to 19 the voice again ----------
 
 BARS = 20
 DREAM = 0.9  # seconds for a beat

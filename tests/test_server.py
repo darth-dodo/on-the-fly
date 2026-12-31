@@ -1759,7 +1759,7 @@ def test_the_page_to_take_music_home_tells_the_size_of_each_file():
         name: round(size, 1) for name, size in sizes.items()
     }
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
-    assert set(sizes) == set(re.findall(r"^    (\w+): \{ name: ", score, re.M))
+    assert set(sizes) == set(re.findall(r"^    (\w+): \{ mood: ", score, re.M))
 
 
 def id3_parts(file):
@@ -1777,7 +1777,8 @@ def id3_parts(file):
 
 def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
-    names = re.findall(r'^    (\w+): \{ name: "([^"]+)"', score, re.M)
+    names = re.findall(r'^    (\w+): \{ mood: "[^"]+", name: "([^"]+)"', score, re.M)
+    assert names
     for number, (track, title) in enumerate(names, 1):
         parts = id3_parts(settings.HERE / f"assets/take-home-{track}.mp3")
         cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()

@@ -39,7 +39,7 @@
     clock: { mood: "On the chase", name: "Ticking clock", about: "A thriller for an orchestra: a quiet search, and then a chase.", files: ["clock", "clock-hurry"], seconds: 47.32, level: 0.43 },
     heels: { mood: "On the chase", name: "On their heels", about: "A fast chase with double bass, bongos and brass.", files: ["heels", "heels-hurry"], seconds: 48.16, level: 0.43 },
     bombay: { mood: "On the chase", name: "Bombay 1974", about: "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.", files: ["bombay", "bombay-hurry"], seconds: 47.04, level: 0.43 },
-    dreams: { mood: "Dark and hypnotic", name: "What Vesper dreams", about: "Slow and hypnotic: five notes that circle, a voice and a far saxophone.", files: ["dreams", "dreams-hurry"], seconds: 72, level: 0.33 },
+    dreams: { mood: "Dark and hypnotic", name: "Vesper dreams", about: "Slow and hypnotic: five notes that circle, a voice and a far saxophone.", files: ["dreams", "dreams-hurry"], seconds: 72, level: 0.33 },
     personal: { mood: "Dark and hypnotic", name: "Nothing personal", about: "Vesper is on the hunt: slow steps, and then the beat drops.", files: ["personal", "personal-hurry"], seconds: 67.2, level: 0.46 },
   };
   const LAYERS = { calm: [0.8, 0], chase: [1, 0.7], urgent: [1, 1.8] }; // how loud the tune and the second layer are

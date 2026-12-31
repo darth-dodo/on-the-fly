@@ -1325,7 +1325,7 @@
 
   // The soundtracks as files to keep, with small covers, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 6.0, personal: 5.7 };
+  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 5.9, personal: 5.6 };
 
   function takeHomeScreen() {
     document.title = "The soundtrack | On the Fly";
@@ -1335,7 +1335,7 @@
       const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
       rows.push({ id, name, button });
       return el("li", {},
-        el("img", { src: TAKE_HOME + id + ".jpg", alt: "", width: 240, height: 240 }),
+        el("img", { src: TAKE_HOME + id + ".webp", alt: "", width: 240, height: 240 }),
         el("div", {}, el("h3", {}, name), el("p", {}, about)),
         el("div", {}, button,
           el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)")));

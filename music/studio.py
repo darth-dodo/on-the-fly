@@ -47,7 +47,7 @@ TITLES = {
         "A chase from an old Hindi film: wah guitar, bongos, brass and racing violins.",
     ),
     "dreams": (
-        "What Vesper dreams",
+        "Vesper dreams",
         "Downtempo",
         67,
         "Slow and hypnotic: five notes that circle, a voice and a far saxophone.",

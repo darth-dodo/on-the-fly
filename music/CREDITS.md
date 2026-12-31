@@ -8,7 +8,7 @@ Six soundtracks are our own tunes, played with recordings of single notes. The o
 | "Ticking clock" | `*-clock*` | `chase.py` | Only the sound font |
 | "On their heels" | `*-heels*` | `chase.py` | Saxophone, electric guitar and the sound font |
 | "Bombay 1974" | `*-bombay*` | `bollywood.py` | Electric guitar, flute and the sound font |
-| "What Vesper dreams" | `*-dreams*` | `vesper.py` | Saxophone and the sound font |
+| "Vesper dreams" | `*-dreams*` | `vesper.py` | Saxophone and the sound font |
 | "Nothing personal" | `*-personal*` | `vesper.py` | Saxophone and the sound font |
 
 ## Saxophone, electric guitar and flute

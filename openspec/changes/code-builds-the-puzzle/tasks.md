@@ -7,17 +7,23 @@
 - [x] 1.3 After a yes for the cost: `clashes` on about 10 wrong routes that people judged, half of them fine. Check: how many it finds, and how often it is wrong. The result goes into `docs/experiments.md`
 - [x] 1.4 After a yes for the cost: the sceptic with a second look at what it names, on new stories. Check: it finds most, and false alarms are rare. Only then does it go into the game. Result on 31 December 2026: it finds 1 of 4 in the stories and 6 of 15 planted ones, with false alarms in 3 of 14 stories, so it stays out (`docs/experiments.md`)
 
-## 2. The table and the choice
+## 2. The choice, without AI
 
-- [ ] 2.1 After trial 1: compare its result with this plan, and stop here if wrong routes that fit no clue are nearly gone
-- [ ] 2.2 `choose` picks four legs from a table, or says which place is missing. Check: tests for each row of the rule in `design.md`, without AI
-- [ ] 2.3 After a yes for the cost: 10 tables by nod, half with helpers. Check: how many give four legs, quotes that hold, cost, minutes
+- [ ] 2.1 A table made by hand from facts of the public stories, about 15 places
+- [ ] 2.2 `choose` picks four legs and the fact behind each clue, or says which answer is missing. Check: tests for each row of the rule in `design.md`
 
-## 3. The words
+## 3. The clues
 
-- [ ] 3.1 After a yes for the cost: clues for 20 chosen legs. Check: more than today's 5 of 20 pass, and a person reads them for sameness
+- [ ] 3.1 A writer for one clue, judged alone, with three tries. Check: tests with an invented AI
+- [ ] 3.2 After a yes for the cost: both clues for 20 chosen legs, with a limit of $3. Check: at least 12 of 20 legs pass, against 5 of 20 today, and a person reads them for sameness. Fewer: stop here
 
-## 4. On real orders
+## 4. The tables
 
-- [ ] 4.1 A trial on every second order, with the rule for its verdict in the log before it starts
-- [ ] 4.2 A decision record, and the documents, if it is kept
+- [ ] 4.1 Does nod on our server have `delegate`, and what does a helper get to see?
+- [ ] 4.2 Code opens the page of an answer and looks for its quote. Check: tests
+- [ ] 4.3 After a yes for the cost: 10 tables by nod, half with helpers. Check: how many give four legs, quotes that hold, cost, minutes
+
+## 5. On real orders
+
+- [ ] 5.1 A trial on every second order, after trial 1 has ended, with the rule for its verdict in the log before it starts
+- [ ] 5.2 A decision record, and the documents, if it is kept

@@ -14,6 +14,19 @@ This is the grid of #170. Today the brief asks for it and nobody can check it, b
 
 **"Different" needs a gap.** 2,200 m and 2,400 m are the same, 100 m and 2,200 m are different, 900 m is neither. Each question has its own rule for this. Values in between count as not known.
 
+## One clue
+
+Code hands the writer one row: the question, the answer of the next stop, the wrong route with the same answer and the one with another.
+
+| Judged by | A clue is good when |
+|---|---|
+| Rules | It names no place and repeats no telling word of a fact |
+| Solver | It fits the next stop and the wrong route that shares the answer, and not the other one |
+
+- **Judged alone, then together.** Each clue is judged by itself first, which is cheap to repeat. The finished story still goes through all rules and the solver, as today.
+- **Three tries.** Then code takes the next best fact, or another wrong route, and says so in the records.
+- **The fact on the board and the clue come from the same answer,** so a clue can no longer be about something that is not on the board.
+
 ## Who does what
 
 | Step | By | Why |
@@ -21,8 +34,9 @@ This is the grid of #170. Today the brief asks for it and nobody can check it, b
 | Propose about 15 places for the order | nod | It knows what suits a wish such as "history", code does not |
 | Fill in the rows | nod, or its helpers | It can read the web |
 | Check each quote against its page | Code | Nobody marks their own work (decision record 0002) |
-| Pick stops, wrong routes and questions | Code | It is counting |
-| Write witnesses, briefing and endings | A model, in small calls | The small repair works like that today |
+| Pick stops, wrong routes, questions and the fact behind each clue | Code | It is counting |
+| Write each clue | A model, one small call for each | A bad one is written again without touching the others |
+| Write briefing, person clues and endings | A model, in small calls | The small repair works like that today |
 | Judge the words | Rules and solver, as today | |
 
 ## Lost

@@ -671,7 +671,7 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 
 | Command | What it measures | Cost |
 |---|---|---|
-| `uv run evals/repairs.py --limit 0.60` | Of 17 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 34 cents, estimated and not measured yet |
+| `uv run evals/repairs.py --limit 0.60` | Of 16 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 32 cents, estimated and not measured yet |
 | `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.

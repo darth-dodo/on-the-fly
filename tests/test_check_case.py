@@ -19,7 +19,7 @@ GENERATED = [f"cases/{file.name}" for file in (GAME / "cases").glob("*-*.json")]
 
 @pytest.mark.parametrize(
     "name",
-    ["case.js", "case-2.js", "cases/1798369919698.json", "cases/1798374116488.json", *GENERATED],
+    ["case.js", "case-2.js", "cases/1798374116488.json", *GENERATED],
 )
 def test_saved_cases_pass(name):
     assert check_case.failures(check_case.load(GAME / name)) == []

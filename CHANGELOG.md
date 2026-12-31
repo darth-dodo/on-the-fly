@@ -29,7 +29,7 @@ Small things that got in the way, and a few that were missing.
 - The horse of Kala Ghoda has no rider, like the statue that stands there today (#394)
 
 ### Internal
-- The Cloudflare Worker can send pictures, music and fonts from a place near the player, once it is deployed (#383)
+- Cloudflare sends the pictures, music and fonts from a place near the player (#383)
 - A skill, `deploy-worker`, deploys the Cloudflare Worker with checks before and after (#383)
 - A failed site check says which status code came back, and whether Cloudflare refused it (#404)
 

@@ -514,7 +514,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -669,6 +669,7 @@
 
   function whatsNewScreen() {
     document.title = "What's new | On the Fly";
+    if (served) knowsRelease();
     show("whats-new", el("main", { class: "page" },
       el("h1", {}, "What's new"),
       WHATS_NEW.map(({ version, name, lines, flynn }, at) => {
@@ -1083,18 +1084,34 @@
     try { return !busy(job) && !!localStorage.getItem("waiting-" + job.id); } catch { return false; }
   };
 
+  let started = false; // a new release waits until the cases are known, because a finished one comes first
+  let beenHere = false; // before this page. From before the game remembered releases, anything it kept will do
+  try { beenHere = localStorage.length > 0; } catch { /* storage blocked */ }
+  /** Remembers that this browser knows the newest release: it was told, it is on "What's new", or this is its first visit. */
+  const knowsRelease = () => { try { localStorage.setItem("release", WHATS_NEW[0].version); } catch { /* storage blocked */ } };
+  if (served && !beenHere) knowsRelease();
+  /** The newest release, if this browser has not been told about it. One that knows a release this page does not is ahead of it. */
+  function newRelease() {
+    if (!served || !started) return;
+    try {
+      const known = localStorage.getItem("release");
+      if (known ? WHATS_NEW.findIndex((one) => one.version === known) > 0 : beenHere) return { id: "release", release: WHATS_NEW[0].name };
+    } catch { /* storage blocked: it could not be closed for good */ }
+  }
+
   const said = new Set(); // read out once, however many screens the bar stays for
-  let onBar; // the case on the bar
-  /** Says which cases are ready or have failed, but never during a chase. */
+  let onBar; // the case on the bar, or "release"
+  /** Says which cases are ready or have failed, and then that there is a new release, but never during a chase. */
   function tell() {
     const screen = document.body.dataset.screen;
-    const found = ["city", "travel", "wrong", "liar"].includes(screen) ? [] : mine.filter(isNews);
-    const text = (job) => job.status === "done" ? "Your case is ready: " + job.title : "Your case could not be written";
-    const fresh = found.filter((job) => !said.has(job.id));
-    fresh.forEach((job) => said.add(job.id));
+    const chase = ["city", "travel", "wrong", "liar"].includes(screen);
+    const found = chase ? [] : mine.filter(isNews);
+    const text = (job) => job.release ? "New release: " + job.release : job.status === "done" ? "Your case is ready: " + job.title : "Your case could not be written";
+    // "All mysteries" already shows the cases in the list. One at a time, and a second one does not replace the first.
+    const job = (screen === "mysteries" ? undefined : found.find((one) => one.id === onBar) || found[0]) || (chase ? undefined : newRelease());
+    const fresh = [...new Set([...found, job])].filter((one) => one && !said.has(one.id));
+    fresh.forEach((one) => said.add(one.id));
     if (fresh.length) live.textContent = fresh.map(text).join(". ");
-    // "All mysteries" already shows it in the list. One at a time, and a second one does not replace the first.
-    const job = screen === "mysteries" ? undefined : found.find((one) => one.id === onBar) || found[0];
     if (job?.id === onBar) return;
     onBar = job?.id;
     const top = app.getBoundingClientRect().top;
@@ -1102,10 +1119,11 @@
     const line = job && el("p", {}, text(job));
     news.replaceChildren(...(job ? [el("div", {},
       line,
-      el("span", {}, job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
+      el("span", {}, job.release ? el("a", { href: addressOf("whats-new") }, "See what's new")
+        : job.status === "done" ? el("a", { href: addressOf(job.id), onclick: () => { if (!served && page() === job.id) route(); } }, "Play") // the address may not change
         : el("button", { type: "button", class: "main", onclick: () => tryAgain(job, line, true) }, "Try again"),
       el("button", { type: "button", onclick: () => {
-        setWaiting(job.id, false);
+        if (job.release) knowsRelease(); else setWaiting(job.id, false);
         tell();
         app.querySelector("h1").focus({ preventScroll: true });
       } }, "Close")))] : []));
@@ -1844,9 +1862,11 @@
   }
   // Links work once the cases are known, so a late answer cannot interrupt a chase.
   const start = () => {
+    started = true;
     addEventListener(served ? "popstate" : "hashchange", route);
     if (served) document.addEventListener("click", follow);
     if (!still[page()] || document.body.dataset.screen !== page()) route(); // someone may be reading it already
+    else tell();
   };
 
   /** A plain click on a link to a page of the game changes the page without loading it, so the music plays on. */

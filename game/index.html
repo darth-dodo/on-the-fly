@@ -83,8 +83,9 @@ h1:focus { outline: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
 body:not([data-screen=home], [data-screen=mysteries], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=postcards], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
 
-/* An ordered case is ready, or has failed */
-#news { background: var(--navy); color: var(--cream); }
+/* An ordered case is ready or has failed, or there is a new release. It stays in view while the page moves. */
+#news { position: sticky; top: 0; z-index: 2; background: var(--navy); color: var(--cream); border-bottom: 2px solid var(--cream); }
+html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 #news div { max-width: 1180px; margin: auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 #news span { display: flex; gap: 12px; }
 #news p { flex: 1 1 240px; overflow-wrap: anywhere; font: 700 18px/1.3 var(--poster); }
@@ -552,7 +553,7 @@ h1 small { white-space: nowrap; }
   <button id="easy" class="icon" type="button" aria-pressed="false">Easier to read</button>
   <button id="settings" class="icon" type="button" aria-haspopup="dialog">Settings</button>
 </header>
-<section id="news" aria-label="News about your case" hidden></section>
+<section id="news" aria-label="News" hidden></section>
 <div id="app"></div>
 <footer class="foot">
   <span><a href="https://github.com/n8n-io/nod">nod</a> is the open source agent from <a href="https://n8n.io">n8n</a></span>

@@ -72,9 +72,8 @@ def problems_with(c, theme, plan=None):
     return verdict(c, theme, strayed)
 
 
-def verdict(c, theme, strayed=()):
-    """What the rules and the solver say about a draft that is ready to play. Changes nothing a player sees:
-    the solver only notes which fact each clue rests on."""
+def broken_rules(c, theme, strayed=()):
+    """What our own rules say about a draft that is ready to play. Costs nothing."""
     failed = [*strayed, *failures(c)]
     if "countries" in theme:
         failed += continents.off_the_continent(c, theme)
@@ -90,6 +89,13 @@ def verdict(c, theme, strayed=()):
                 f"The player asked for a chase {where}: use at least {continents.COUNTRIES} countries."
             )
         )
+    return failed
+
+
+def verdict(c, theme, strayed=()):
+    """What the rules and the solver say about a draft that is ready to play. Changes nothing a player sees:
+    the solver only notes which fact each clue rests on."""
+    failed = broken_rules(c, theme, strayed)
     progress.at("solve")
     # nod gets few repairs, so it needs the solver's problems together with the failed rules.
     try:

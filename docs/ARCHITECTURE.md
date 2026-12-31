@@ -200,6 +200,17 @@ sequenceDiagram
 - **What it costs.** A small call cost 4.4 cents on average in the live records, and 9 at most, so about 30 cents at most for a case that would be lost. The others are not touched.
 - **Whether it helps** is counted: "last chance: saved" and "last chance: lost" in `records.py`. The rule for keeping it is in [the experiments](experiments.md).
 
+#### When our code builds the route
+
+With `PUZZLE_ENGINE=table`, orders for the world or a continent go another way (`engine.py`). Chases inside Berlin or Mumbai and in space stay with the way above, because nobody has made a table of places there. It is off by default.
+
+1. **Code chooses the route** from [`game/atlas.json`](../game/atlas.json), a table of places with answers that a page of Wikipedia confirms. `choosing.py` takes only legs where each wrong route shares one answer with the next stop and is known to miss the other. Places of the latest stories rest.
+2. **A model words one clue at a time** (`one_clue.py`), and the solver judges each leg alone. After three tries for a clue the leg gets another route from the table.
+3. **nod researches the five stops** and writes the story around them: the stolen object, arrivals, a fact with its source, the witnesses who saw the thief, and the endings (`brief-table.md`). It never sees the clues or the wrong routes, so it cannot break them.
+4. **The whole case is judged** by the same rules and the same solver as any other. Only what failed is written again, up to six looks (`ROUNDS`): a clue of ours, or nod's story in one small call. That call also writes the story when nod saved nothing.
+
+The route is saved with the job, so a restart keeps it, and `/api/job` never shows it. If the table gives no route, nod builds it as before. Every such case passes the same checks, so this engine cannot let an unfair case through.
+
 ## 3. The life of a case
 
 An order becomes a **job**: a small record of how far its case is. It has a `status`, and while it is running, a `step`. Any step can fail.
@@ -649,7 +660,7 @@ All `POST` calls need the header `X-New-Case: 1`. Every call except `/health` ca
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `PUZZLE_ENGINE` (`nod`, or `table` for [routes built by our code](#when-our-code-builds-the-route)), `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
 | `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on), `KEEP` (`off`: no copy of the home page and the list of cases) |
@@ -726,8 +737,9 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | `uv run evals/repairs.py --limit 0.60` | Of 16 legs of public cases with clues broken on purpose, how many the small repair makes fair again, makes only playable, or gives up on | About 32 cents, estimated and not measured yet |
 | `uv run evals/brief.py --limit 0.40` | How many of 20 single legs that nod's model writes by the clue rules of the brief are fair, and how many wrong routes fit no clue | About 20 cents |
 | `uv run evals/sceptic.py --limit 0.20` | How many wrong routes that fit both clues in real life a sceptic finds, and how often it names one that is fine. The game does not use it | About 14 cents |
-| `uv run evals/clues.py --limit 0.60` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`). The game does not use it | About 30 cents |
+| `uv run evals/clues.py --limit 0.60` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`) | About 30 cents |
 | `uv run evals/tables.py --limit 1.50` | From how many of 4 tables that nod fills in code can choose a fair puzzle, and how many of nod's answers are on the page it names (`writing/tables.py`). The game does not use it. It needs a nod on this computer | About $1.20, a guess and not measured yet |
+| `uv run evals/orders.py --limit 9` | How many of 20 whole orders become a story when our code builds the route, from the order to the last check, without pictures. It needs a nod on this computer | About $7, a guess before the first run |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** in the first two is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.
@@ -745,6 +757,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 |---|---|
 | What can a player choose? | `onthefly/orders/menu.py`: `PLACES`, `LOOT`, `SUBJECTS`, `MOODS`, `PLAYERS`. The form is in `story.html` |
 | What is nod told? | `brief.md`, filled in by `write_brief`, or the brief on trial (`trial.py`). How well its clue rules work: `evals/brief.py`. Themes are in `themes/` |
+| Who builds the route? | nod, or with `PUZZLE_ENGINE=table` our code: `onthefly/writing/engine.py`, `onthefly/fairness/choosing.py`, `atlas.json` |
 | What are the steps of writing a case? | `onthefly/writing/`: `make_case` in `pipeline.py`, then `problems_with` in `checks.py` |
 | How do we talk to nod? | `onthefly/writing/talk.py`: `nod_login`, `ask_nod`, `read_case` |
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |

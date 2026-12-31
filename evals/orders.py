@@ -1,0 +1,156 @@
+"""How many orders become a story when our code builds the route? The last test before players get the new engine.
+
+uv run evals/orders.py                        shows what a run costs. Calls nobody
+uv run evals/orders.py --limit 9              writes 20 stories, starts none that could go over that many dollars
+uv run evals/orders.py --limit 1 --orders 2   the first two only
+uv run evals/orders.py --limit 9 --engine nod    the same orders the way nod does it alone
+
+It talks to the nod on this computer (`run-nod.sh`), never to the one of the live game. Each story goes the whole way
+of an order but for the pictures. The cost is what the OpenRouter key has used in that time, so nothing else may use
+the key meanwhile. The stories stay in a folder of their own outside the repo. The report names no clue."""
+
+import shutil
+import tempfile
+import time
+import uuid
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
+
+import common
+import records
+from onthefly.orders import book, menu
+from onthefly.shared import settings
+from onthefly.writing import pictures, pipeline
+from tables import used
+
+EACH = 0.35  # dollars for one story: a guess before the first run
+AT_ONCE = 2
+REST = ("africa", "world", "europe", "asia", "south-america", "world", "africa", "north-america")
+WHERE = [
+    *("world", "europe", "asia", "africa", "north-america", "south-america", "oceania"),
+    *("world", "europe", "asia", *REST, "oceania", "europe"),
+]
+
+
+def turn(choices, n):
+    names = [name for name in choices if name != "space"]
+    return names[n % len(names)]
+
+
+EXAMPLES = [
+    {
+        "id": f"{n + 1}. {place}",
+        "order": {
+            "place": place,
+            "loot": turn(menu.LOOT, n),
+            "subject": turn(menu.SUBJECTS, n),
+            "mood": turn(menu.MOODS, n),
+            "players": turn(menu.PLAYERS, n),
+        },
+    }
+    for n, place in enumerate(WHERE)
+]
+
+
+def story(example):
+    """Writes one story. Its row says how it ended and what was wrong on the way, by kind."""
+    case_id, since = str(uuid.uuid4()), time.time()
+    order = menu.Order(**example["order"]).private()
+    book.change(case_id, status="running", since=since, **order)
+    records.begin(settings.CASES, case_id, order)
+    pipeline.make_case(case_id, order)
+    job = book.jobs[case_id]
+    with records.opened(settings.CASES) as db:
+        steps = db.execute(
+            "SELECT kind, what FROM steps WHERE attempt = ? AND kind != 'doing'", (case_id,)
+        ).fetchall()
+        drafts: dict[int, list] = {}
+        for draft, problem in db.execute(
+            "SELECT draft, problem FROM problems WHERE attempt = ? ORDER BY rowid", (case_id,)
+        ):
+            drafts.setdefault(draft, []).append(records.kind(problem))
+    return {
+        **example,
+        "result": "story" if job["status"] == "done" else job.get("reason", "error"),
+        "minutes": round((time.time() - since) / 60, 1),
+        "repairs": [what for kind, what in steps if kind == "repair"],
+        "problems": list(drafts.values()),
+    }
+
+
+def run_all(examples, limit, folder):
+    settings.CASES = folder
+    pictures.paint = lambda *_: None  # they cost money and say nothing about the puzzle
+    start = used()
+
+    def one(example):
+        spent = used() - start
+        if spent + EACH * AT_ONCE > limit:
+            return {**example, "result": "not run", "spent": round(spent, 2)}
+        row = story(example)
+        print(line(row), f"${used() - start:.2f} so far", flush=True)
+        return row
+
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        rows = list(pool.map(one, examples))
+    time.sleep(20)  # OpenRouter counts the last calls a little later
+    return {
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "commit": common.version(),
+        "engine": settings.ENGINE,
+        "limit": limit,
+        "cost": round(used() - start, 4),
+        "examples": rows,
+    }
+
+
+def line(row):
+    return (
+        f"{row['result']:8} {row['id']}, {row.get('minutes', 0)} minutes, "
+        f"{len(row.get('repairs', ()))} repairs"
+    )
+
+
+def summary(report):
+    rows = report["examples"]
+    counts = Counter(row["result"] for row in rows)
+    ran = len(rows) - counts["not run"]
+    times = sorted(row["minutes"] for row in rows if row["result"] == "story")
+    return "\n".join(
+        [
+            *map(line, rows),
+            "",
+            f"{counts['story']} of {ran} orders became a story, engine {report['engine']}",
+            *(f"  {n} {result}" for result, n in counts.items() if result != "story"),
+            f"Minutes: {times[len(times) // 2]} in the middle, {times[-1]} at most"
+            if times
+            else "",
+            f"Cost: ${report['cost']:.2f}. Commit: {report['commit']}",
+        ]
+    )
+
+
+def main(argv=None):
+    parser = common.parser_for("Writes whole stories and counts how many pass.")
+    parser.add_argument("--orders", type=int, default=20, help="how many, 20 unless you say so")
+    parser.add_argument("--start", type=int, default=1, help="the first order to run")
+    parser.add_argument("--engine", choices=("table", "nod"), default="table")
+    said = parser.parse_args(argv)
+    chosen = EXAMPLES[said.start - 1 :][: said.orders]
+    if common.may_run(parser, said.limit, chosen, EACH):
+        settings.ENGINE = said.engine
+        folder = Path(tempfile.gettempdir()) / f"stories-{datetime.now(UTC):%Y%m%dT%H%M%S}"
+        folder.mkdir()
+        # The stories of the site, so that the new ones avoid their places and jokes
+        for file in (common.ROOT / "game/cases").glob("*.json"):
+            shutil.copy(file, folder)
+        print(f"Stories: {folder}", flush=True)
+        report = run_all(chosen, said.limit, folder)
+        print("\n" + summary(report))
+        common.save(report, "orders")
+
+
+if __name__ == "__main__":
+    main()

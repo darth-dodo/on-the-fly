@@ -65,7 +65,7 @@
             "Where Livingstone's 1856 crossing ended.",
             "Seaport and capital of Zambezia Province."
           ],
-          "wrongLine": "The current clue fits its river mouth, but no fact gives spray or falls, so the spray clue rules it out."
+          "wrongLine": "There is a river close by, so the fishing rod fits. But it reaches the sea without falling off anything, and your seat stays dry."
         },
         {
           "to": "saintlouissenegal",
@@ -77,7 +77,7 @@
             "Former capital of French Senegal until 1902.",
             "A city in northwest Senegal."
           ],
-          "wrongLine": "The current clue fits its river mouth, but no fact gives spray or falls, so the spray clue rules it out."
+          "wrongLine": "A big river runs right past, so the fishing rod fits. But it is a calm one here, and nobody needs a guide to get wet."
         }
       ],
       "learned": [
@@ -160,7 +160,7 @@
             "Second-largest city in the Lake Victoria Basin.",
             "Third-largest city in Kenya."
           ],
-          "wrongLine": "The boat clue fits its lake, but its facts show no visitor trade, so the travel clue rules it out."
+          "wrongLine": "Boats and fresh water, so the insect spray fits. But this is a working city on a lake, not a crowd of sightseers, and a stranger with a camera gets noticed."
         },
         {
           "to": "lalibela",
@@ -172,7 +172,7 @@
             "Tourist site for its rock-cut churches.",
             "Holy town for some Christians."
           ],
-          "wrongLine": "The travel clue fits its tourist site, but no fact puts it on water, so the boat clue rules it out."
+          "wrongLine": "Visitors come from everywhere for the churches in the rock, so one more camera fits. But there is no boat to take out, and the insect spray stays shut."
         }
       ],
       "learned": [
@@ -246,7 +246,7 @@
             "Stone Town is a UNESCO World Heritage Site.",
             "A semi-autonomous region of Tanzania."
           ],
-          "wrongLine": "The salt water clue fits its ocean, but its UNESCO fact gives no old walls guarding a harbour, so the walls clue rules it out."
+          "wrongLine": "Salt water all around, so the swimming trunks fit. But its old fort is about three hundred years old, which is too young for the walls they asked about."
         },
         {
           "to": "walvisbay",
@@ -258,7 +258,7 @@
             "Largest coastal city in Namibia.",
             "Second-largest city in Namibia."
           ],
-          "wrongLine": "The salt water clue fits its bay, but no fact gives old walls, so the walls clue rules it out."
+          "wrongLine": "The bay is salty enough for any swimming trunks. But there are no thick old walls here, and the only ones keeping watch are the birds."
         }
       ],
       "learned": [
@@ -353,7 +353,7 @@
             "Capital and largest city of Kenya.",
             "Population 5.6 million as of 2026."
           ],
-          "wrongLine": "The money-and-government clue fits its capital role, but no fact puts it on an island, so the land clue rules it out."
+          "wrongLine": "The ministers squabble here too, so the receipt fits. But it is far from the sea, and anyone can follow on foot with dry socks."
         }
       ],
       "learned": [

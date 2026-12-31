@@ -26,3 +26,6 @@ game/venv.txt
 .wrangler/
 # Filled by each deploy of the Worker
 cloudflare/public/
+
+# Recordings that music/samples.py loads
+music/samples/

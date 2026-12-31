@@ -1331,7 +1331,7 @@
     document.title = "The soundtrack | On the Fly";
     const score = globalThis.Score; // missing in a browser that cannot make music
     const rows = [];
-    const lists = (score?.moods || []).flatMap(([mood, tracks]) => [el("h2", {}, mood), el("ul", { class: "tracks" }, tracks.map(([id, { name, about }]) => {
+    const lists = (score?.moods || []).map(([mood, tracks]) => el("details", { class: "mood", open: true }, el("summary", {}, el("h2", {}, mood)), el("ul", { class: "tracks" }, tracks.map(([id, { name, about }]) => {
       const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
       rows.push({ id, name, button });
       return el("li", {},
@@ -1339,7 +1339,7 @@
         el("div", {}, el("h3", {}, name), el("p", {}, about)),
         el("div", {}, button,
           el("a", { href: TAKE_HOME + id + ".mp3", download: "On the Fly - " + name + ".mp3" }, "Download", el("span", { class: "sr" }, " " + name), " (MP3, " + MEGABYTES[id] + " MB)")));
-    }))]);
+    }))));
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "The soundtrack"),
       el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),

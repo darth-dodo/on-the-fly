@@ -3559,9 +3559,11 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.getByRole("radio")).toHaveCount(10);
+    await expect(panel.locator("[name=track]")).toHaveCount(10);
+    await expect(panel.getByRole("radio")).toHaveCount(4); // the group of the chosen track is open, the others are not
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
-    await expect(panel.getByRole("group", { name: "Dark and hypnotic" }).getByRole("radio")).toHaveCount(3);
+    await panel.getByText("Dark and hypnotic").click();
+    await expect(panel.getByRole("radio")).toHaveCount(7);
     await expect(playing).not.toBeChecked();
     expect(loaded).toEqual([]);
 
@@ -3606,6 +3608,10 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
     await expect(page.locator(".tracks li")).toHaveCount(10);
     await expect(page.locator("main h2")).toHaveText(["Slow and smoky", "Dark and hypnotic", "On the chase"]);
+    await page.locator("main").getByText("On the chase").click();
+    await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
+    await page.locator("main").getByText("On the chase").click();
+    await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
     for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");

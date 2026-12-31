@@ -19,7 +19,7 @@
     try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
   } });
   const choices = (score?.moods || []).map(([mood, tracks]) =>
-    el("div", { role: "group", ariaLabel: mood }, el("h3", {}, mood), ...tracks.map(([id, { name, about }]) =>
+    el("details", {}, el("summary", {}, el("h3", {}, mood)), ...tracks.map(([id, { name, about }]) =>
       option(el("input", { type: "radio", name: "track", value: id, onchange: () => score.choose(id) }), name, about))));
   // Not during a chase, because one misplaced tap must not end it
   const home = choices.length > 1 && el("p", {}, el("a", { href: "take-home", onclick: () => panel.close("left") }, "Download the music"));
@@ -49,7 +49,11 @@
   }
   if (score) score.onchange = show;
 
-  button.addEventListener("click", () => { show(); panel.returnValue = ""; panel.showModal(); });
+  button.addEventListener("click", () => {
+    show();
+    for (const group of choices) group.open = Boolean(group.querySelector(":checked")); // the others stay closed, so that the panel fits a phone
+    panel.returnValue = ""; panel.showModal();
+  });
   panel.addEventListener("close", () => panel.returnValue || button.focus({ preventScroll: true })); // Safari does not do it after a click
   addEventListener("popstate", () => panel.close());
 })();

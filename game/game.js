@@ -666,6 +666,7 @@
       "version": "0.18.0", "name": "Ten Seconds to Midnight",
       "lines": [
         "Pictures are about half the size, so the game opens faster, most of all on a phone. The thief asked us not to.",
+        "The home page opens at once, even when our server is asleep. The thief sleeps less.",
         "A link to a case shows its first picture sooner. If our server is still waking up, the page waits for it.",
         "The footer no longer jumps while a page loads. It was nervous. We had a word."
       ]

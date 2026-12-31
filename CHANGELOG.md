@@ -15,6 +15,7 @@ An audit of what made the game slow to open, and the fixes for it.
 
 ### Changed
 - Pictures are about half the size, so pages load faster, most of all on phones (#390)
+- The home page opens at once, even when the server is asleep, after the first visitor in each part of the world (#390)
 - A link to a case shows its first picture sooner (#390)
 - Music and fonts come from a place near the player, since the Cloudflare Worker of 0.17.0 is deployed (#383)
 - The preview of onthefly.cc in a chat says "Free to play", and no longer mentions the browser (#406)
@@ -27,6 +28,7 @@ An audit of what made the game slow to open, and the fixes for it.
 - The address /api/most-played, which the game no longer used (#390)
 
 ### Internal
+- The Cloudflare Worker keeps the home page, its scripts and the list of public cases for a while (#390)
 - The Safari tests share two computers, and a slow download of their system packages is tried again (#390)
 - The record on pictures from Cloudflare has the speed after the deploy, and the skill `deploy-worker` what its first use taught (#407)
 

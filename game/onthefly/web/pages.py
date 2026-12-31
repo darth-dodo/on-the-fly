@@ -51,7 +51,7 @@ OWN_WORDS = {
     "/suspects": ("The suspects", "Meet the 20 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
         "Take it home",
-        "The six soundtracks of On the Fly to download, free and in CD quality.",
+        "The eight soundtracks of On the Fly to download, free and in CD quality.",
     ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},

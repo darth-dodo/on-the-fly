@@ -1,1 +1,2 @@
-Added: a sixth soundtrack, "Marine Drive, midnight", Bombay noir with a low saxophone, an electric guitar and congas. You can download it, too
+Added: three fast soundtracks for a chase. "Ticking clock" is a thriller for an orchestra, "On their heels" is for a small band, and "Bombay 1974" sounds like an old Hindi film. You can download them, too
+Removed: the soundtrack "After hours". It was "Midnight trumpet" with another instrument

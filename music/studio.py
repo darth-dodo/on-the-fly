@@ -12,14 +12,24 @@ TITLES = {
     "trio": "Jazz trio",
     "noir": "Synth noir",
     "trumpet": "Midnight trumpet",
-    "vibes": "After hours",
     "space": "See you, space detective",
     "marine": "Marine Drive, midnight",
+    "clock": "Ticking clock",
+    "heels": "On their heels",
+    "bombay": "Bombay 1974",
 }
-CREDIT = (
-    "Saxophone and guitar by Karoryfer, flute from VSO2, both from tonejs-instruments by Nicholaus P. Brosowsky, "
-    "CC BY 3.0, https://creativecommons.org/licenses/by/3.0/, changed. Band: FluidR3 by Frank Wen, MIT licence."
+# What the licences of the recordings ask for: CREDITS.md
+BAND = "Band: FluidR3 by Frank Wen, MIT licence."
+CC_BY = (
+    "both from tonejs-instruments by Nicholaus P. Brosowsky, CC BY 3.0, "
+    "https://creativecommons.org/licenses/by/3.0/, changed."
 )
+CREDITS = {
+    "marine": f"Saxophone and guitar by Karoryfer, flute from VSO2, {CC_BY} {BAND}",
+    "clock": BAND,
+    "heels": f"Saxophone and guitar by Karoryfer, {CC_BY} {BAND}",
+    "bombay": f"Guitar by Karoryfer, flute from VSO2, {CC_BY} {BAND}",
+}
 
 
 def hz(m):
@@ -53,6 +63,22 @@ class Loop:
             for bus, g in zip((self.dry, self.wet, self.echo), buses, strict=True):
                 if g:
                     np.add.at(bus[c], where, x * side * g)
+
+
+def place(M, x, level, room, chord=False):
+    """A player for the whole loop, at a fixed loudness in dB. room: from left to right, and how far away.
+    chord: it plays the last chord of a FLAC file."""
+    pan, wet = room
+    x = x * 10 ** (level / 20) / np.sqrt((x**2).mean())
+    starts = [
+        M.loop * i for i in range(M.rounds or 1)
+    ]  # not again for the last chord, as M.add does
+    if chord:
+        starts = [M.loop * M.rounds] if M.rounds else []
+    a = (pan + 1) * np.pi / 4
+    if starts:
+        M.put(x[0] * np.cos(a) * 2**0.5, starts, -1, (1, wet, 0))
+        M.put(x[1] * np.sin(a) * 2**0.5, starts, 1, (1, wet, 0))
 
 
 def env(n, a, r, curve=1.0):
@@ -234,8 +260,8 @@ def write(pcm, file, channels, rate):
             "-metadata",
             "album=On the Fly",
         ]
-        if file.stem == "take-home-marine":
-            words += ["-metadata", f"comment={CREDIT}"]  # the licence of the recordings asks for it
+        if credit := CREDITS.get(file.stem.removeprefix("take-home-")):
+            words += ["-metadata", f"comment={credit}"]
         flac = ["-c:a", "flac", "-compression_level", "8", *words, "-flags:a", "+bitexact"]
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", *raw, *flac, "-fflags", "+bitexact", str(file)],

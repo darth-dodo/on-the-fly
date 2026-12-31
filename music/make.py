@@ -1,4 +1,4 @@
-"""Makes the soundtracks in game/assets again. Takes about two minutes, and needs ffmpeg.
+"""Makes the soundtracks in game/assets again. Takes about three minutes. What it needs: README.md.
 Usage: uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py [folder] [track...]
 With "flac" as the folder it makes the files that players can download, take-home-*.flac."""
 
@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import bollywood
+import chase
 import jazz
 import marine
 import noir
@@ -17,12 +19,17 @@ TRACKS = {
     "noir": noir.tune,
     "noir-hurry": noir.hurry,
     "trumpet": jazz.trumpet_tune,
-    "vibes": jazz.vibes_tune,
     "jazz-hurry": jazz.hurry,
     "space": space.tune,
     "space-hurry": space.hurry,
     "marine": marine.tune,
     "marine-hurry": marine.hurry,
+    "clock": chase.clock,
+    "clock-hurry": chase.clock_hurry,
+    "heels": chase.heels,
+    "heels-hurry": chase.heels_hurry,
+    "bombay": bollywood.tune,
+    "bombay-hurry": bollywood.hurry,
 }
 ROUNDS = 2  # how often a FLAC file plays its tune before it ends
 

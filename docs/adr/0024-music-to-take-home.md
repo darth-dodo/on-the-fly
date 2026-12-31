@@ -12,4 +12,4 @@ Not live yet: it goes live with the pull request that adds this file.
 
 **Consequences:** each deploy uploads about 40 MB more, on top of 26, and the repo keeps every version of a file for good. So a file is made again only for a good reason.
 
-Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly/issues/354). A sixth file came later and adds 12.5 MB.
+Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly/issues/354). Four more files came later, and one of the first five went out. Together the eight are about 72 MB.

@@ -1,6 +1,13 @@
 # Whose recordings these are
 
-"Marine Drive, midnight" (`music-marine.mp3`, `music-marine-hurry.mp3` and `take-home-marine.flac` in `game/assets`) is our own tune, played by `music/marine.py` with recordings of single notes. The other soundtracks use no recordings.
+Four soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
+
+| Soundtrack | Files | Script | Recordings |
+|---|---|---|---|
+| "Marine Drive, midnight" | `*-marine*` | `marine.py` | All below |
+| "Ticking clock" | `*-clock*` | `chase.py` | Only the sound font |
+| "On their heels" | `*-heels*` | `chase.py` | Saxophone, electric guitar and the sound font |
+| "Bombay 1974" | `*-bombay*` | `bollywood.py` | Electric guitar, flute and the sound font |
 
 ## Saxophone, electric guitar and flute
 

@@ -176,12 +176,12 @@ sequenceDiagram
 **The checks**
 
 - **Code does what code is good at.** AI is poor at arithmetic, so `balance_hours` sets the travel times, as near to nod's as the [time rules](#the-rules-of-a-fair-case) allow. A trip is always 5 to 13 units one way, which are hours on a world tour. nod is asked for cities far apart, because short hops take longer in the game than in life. `tidy` fixes harmless slips, such as a hyphen in an id. It also gives two witnesses in one place different roles ("Second baker") and takes days out of a role, because the clock may show another one. The few repairs are then spent on clues.
-- **Rules and solver report together.** `problems_with` collects both lists, because there are only two repairs. The solver is skipped when the draft has no usable shape or times. Each problem is a sentence for nod that also carries data for our code (`Problem`): the place clues whose words cause it, and its kind where code decides differently.
+- **Rules and solver report together.** `problems_with` collects both lists, because there are few repairs. The solver is skipped when the draft has no usable shape or times. Each problem is a sentence for nod that also carries data for our code (`Problem`): the place clues whose words cause it, and its kind where code decides differently.
 - **The solver's slips are not nod's.** An inexact quote, a cut answer or a timeout gets a second question (`objections`). If that fails too, real problems still go to repair. Without any, the case stops with `error`: nod cannot repair the solver, and an unsolved case must never count as fair.
 
 **The repairs**
 
-- **Two in all** (`REPAIRS`), whoever makes them. `repaired` decides who does.
+- **Two in all** (`REPAIRS`), whoever makes them. `repaired` decides who does. A case that would be thrown away after them may get [a last chance](#the-last-chance).
 - **A bad clue does not need an agent.** If every problem is about the words of place clues, `rewrite` asks a model once, with the legs, their facts and the objections, but without web access.
   - Code takes over only the new words of those clues, and a new role (the witness's job, such as "Hotel clerk") only where a word of the role is the problem. The facts on the board and the sources in `learned` stay as they were.
   - Each new text is checked on its own (`slips`). What is missing or breaks a coded rule gets one second try, with the objections, and the rest is kept. Refused texts are in the server's log.
@@ -189,6 +189,15 @@ sequenceDiagram
   - Code cannot check that a new clue claims nothing beyond the facts. The prompt demands it, and the solver only counts a clue that leads to a fact on the board.
 - **Then nod.** If the solver still objects after a small repair, nod makes the next one. It is told the new words, because its own file still has the old ones.
 - **One kind of objection does not cost a case.** After the last repair, decoys that fit no clue are let through, on any leg (`forgivable`). Until then it is a problem like the others. When nothing else is wrong, both repairs can be small calls, and nod is asked only if one is refused. The last draft that would be let through is kept, and used if a later repair fails or makes things worse. The records count how often this happens.
+
+#### The last chance
+
+`last_chance` runs when the two repairs are used up and the case would be thrown away. 18 of 23 such cases between 28 and 31 December 2026 had only bad clues left.
+
+- **Only for clues.** Every problem must be about the words of place clues. Then the small call rewords them, up to three times (`LAST_TRIES`). It ends as soon as that call gives up.
+- **The solver looks twice.** It can be wrong, and more tries are more chances for an unfair case to be lucky. So a case is saved only if it passes two looks in a row.
+- **What it costs.** A small call cost 4.4 cents on average in the live records, and 9 at most, so about 30 cents at most for a case that would be lost. The others are not touched.
+- **Whether it helps** is counted: "last chance: saved" and "last chance: lost" in `records.py`. The rule for keeping it is in [the experiments](experiments.md).
 
 ## 3. The life of a case
 
@@ -213,7 +222,7 @@ stateDiagram-v2
     failed --> [*]
 ```
 
-A failed job gives one of three reasons: `unfair` (there were still problems after two repairs), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes for one answer).
+A failed job gives one of three reasons: `unfair` (there were still problems after two repairs and the last chance), `credit` (the OpenRouter money ran out) or `error` (anything else, such as nod taking over 15 minutes for one answer).
 
 `change` saves every step to `game/cases/queue`, so a restart loses no orders. When it is read again, the model `Job` checks each entry, and one that is damaged costs only itself. nod is a separate program and keeps writing while the game restarts. `carry_on` hands the running cases to the writers first, then the queued ones, and `make_case` decides where to pick up:
 
@@ -484,7 +493,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 |---|---|---|
 | Writing | `anthropic/claude-haiku-5.5` | Nearly all of it. A call with 100,000 tokens or more costs five times as much per token |
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
-| Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | About 1 cent a leg. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
+| Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | 4.4 cents a call on average, in 57 live calls up to 31 December 2026. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
 | The line on Flynn's postcard | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 5 a case. A place that has a picture keeps it |
 

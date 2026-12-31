@@ -12,6 +12,7 @@ from onthefly.shared import ai, journal, sentry, settings
 from onthefly.writing import checks, progress, talk, trial
 
 REPAIRS = 2  # chances to fix an unfair draft before the case is thrown away
+LAST_TRIES = 3  # more small calls after that, when only the words of place clues are wrong
 
 
 def blamed(c, problems):
@@ -262,4 +263,39 @@ def repaired(c, file, session, theme, plan):
         if kept and not checks.forgivable(problems):
             journal.log("an earlier draft is used")
             return kept
+        if not checks.forgivable(problems):
+            return last_chance(c, problems, theme)
+    return c, problems
+
+
+def last_chance(c, problems, theme):
+    """Rewords bad place clues up to LAST_TRIES times before the case is thrown away. Returns it and what is still wrong.
+
+    The solver looks twice at a case that is saved here: it can be wrong, and more tries are more chances to be lucky."""
+    tries = 0
+    saved = False
+    while tries < LAST_TRIES and not saved:
+        todo = [p for p in problems if p.kind != NO_ANSWER]
+        if not blamed(c, todo):
+            break
+        tries += 1
+        progress.at("repair")
+        try:
+            better, _ = rewrite(c, todo)
+            if not better:
+                break
+            found = checks.verdict(better, theme)
+            if checks.forgivable(found):
+                found = checks.verdict(better, theme)
+        except Exception as error:  # the case was lost before this began, so it still is
+            traceback.print_exc()
+            sentry.report(error)
+            break
+        c, problems, saved = better, found, checks.forgivable(found)
+        if not saved:
+            journal.log(f"last chance, try {tries}:", problems)
+            journal.record(records.unfair_draft, journal.writing.case, problems)
+    if tries:
+        end = records.SAVED if saved else records.LOST
+        journal.record(records.step, journal.writing.case, "repair", f"{end}, try {tries}")
     return c, problems

@@ -92,6 +92,8 @@ LET_THROUGH = (
     "let through: a wrong route fits no clue"  # a step of a case that is fair all the same
 )
 
+SAVED, LOST = "last chance: saved", "last chance: lost"  # how many tries it took comes after these
+
 
 def begin(cases, case_id, order):
     with opened(cases) as db:
@@ -584,11 +586,20 @@ def report(cases):
         (let_through,) = db.execute(
             "SELECT COUNT(*) FROM steps WHERE what = ?", (LET_THROUGH,)
         ).fetchone()
+        last = {
+            end: db.execute(
+                "SELECT COUNT(*) FROM steps WHERE what LIKE ?", (end + "%",)
+            ).fetchone()[0]
+            for end in (SAVED, LOST)
+        }
     yield f"{len(attempts)} attempts"
     for result, count in Counter(a[5] for a in attempts).most_common():
         yield f"{count:4}  {result}"
     if let_through:
         yield f"{let_through:4}  {LET_THROUGH}"
+    for end, count in last.items():
+        if count:
+            yield f"{count:4}  {end}"
     if found:
         yield "\nProblems, by the number of attempts that had them"
         for name, count in Counter(name for _, name in found).most_common():

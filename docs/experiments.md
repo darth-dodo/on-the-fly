@@ -26,6 +26,20 @@ A person also reads the stories of trial 1 that pass, for wrong routes that fit 
 - **It cannot decide alone.** After #211 went live, 2 of 8 orders passed, and 7 of 8 before it ([#242](https://github.com/darth-dodo/on-the-fly/issues/242)). This test does not find #211 worse. So it is no filter: real orders decide.
 - **Whether the advice helps is open.** Its run ended after 15 legs, because the computer slept. On those 15, wrong routes that fit no clue were 10 of 30 with the advice and 5 of 30 without it.
 
+## Does one more rewording save stories?
+
+The live records of 31 December 2026, no AI, no cost. Since 28 December, 12:00 UTC, 29 of 55 finished orders became a story and 23 were unfair.
+
+| Repair, when only the words of clues were bad | Fixed the draft |
+|---|---|
+| The small call | 15 of 35, and it gave up 14 more times |
+| nod | 11 of 29 |
+
+- **What sinks a story is a clue that misses the next stop.** It was in the last draft of 25 of 32 unfair orders. A wrong route that fits no clue, which trial 1 counts, never sinks one alone.
+- **18 of the 23 had only bad clues left** when their two repairs were used up. They now get [a last chance](ARCHITECTURE.md#the-last-chance).
+- **The rule, written before it starts:** after 10 stories with a last chance, keep it if at least 4 were saved. Otherwise replace the options of the bad stop instead. It applies to both briefs, so trial 1 stays a fair comparison.
+- **One gap:** a draft without recorded problems counts as fixed.
+
 ## Can AI find wrong routes that fit in real life?
 
 29 December 2026, one run, 4 cents. We gave `openai/gpt-6-luna` 56 wrong routes from 7 stories that a person had judged first. Two ways to ask: the question that the cheap test uses today (`clashes`), and a sceptic that must name a real fact for each clue before it judges.

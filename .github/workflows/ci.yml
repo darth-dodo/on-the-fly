@@ -86,6 +86,8 @@ jobs:
             sudo env "PATH=$PATH" timeout -k 5 120 npx playwright install-deps "$BROWSER" && exit 0
             echo "Try $try was too slow or failed"
             sudo dpkg --configure -a
+            # the copy near GitHub's computers is the slow one, so the next try asks Ubuntu's own server
+            sudo grep -rl azure.archive.ubuntu.com /etc/apt | xargs -r sudo sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'
           done
           exit 1
         env:

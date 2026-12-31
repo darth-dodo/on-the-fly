@@ -360,6 +360,76 @@
   /** The next case with this suspect in it, in the same order. Whether they did it there is never looked at, or the choice would tell. */
   const familiarCase = (cases, now, isSolved, id) => nextCase(cases, now, (one) => isSolved(one) || !one.suspects.some((other) => other.id === id));
 
+  // The daily mystery: one public case for each day, the same for everyone. The first is for FIRST_DAY, and after the last the list
+  // starts again. Picked by hand, so two days in a row never come from one shelf. A new case goes to the end: anywhere else, or
+  // after the first round, it moves the days to other cases. An id without a story is skipped.
+  const FIRST_DAY = Date.UTC(2027, 0, 1) / 864e5;
+  const DAILY = [
+    "010dc617-74a2-47e5-8e08-9434d75a7df5", // The Lamplight Harmonium
+    "lisbon",
+    "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
+    "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc", // The Tin Cuckoo Caper
+    "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
+    "c8a52570-0118-4d7b-9eab-5a87290c8467", // The Ninefold Tanpura Affair
+    "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
+    "e8de8a69-6f50-4121-ba20-45bb62d8ec23", // The Velvet Metronome
+    "b0a24465-b05b-5dab-92af-b1f5ea6563ae", // The Thirteenth Chutney
+    "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
+    "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
+    "c4d70e72-b177-4a5e-a8e9-5a8dfa25b066", // The Monsoon Barometer
+    "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
+    "london",
+    "24358577-a8ce-4de6-9980-c898c9a1debb", // The Lantern Over Sion Lane
+    "1798374116488", // The Ember Tortoise
+    "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+    "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
+    "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
+    "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
+    "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
+    "1798369295620", // The Case of the Glass Astrolabe
+    "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
+    "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
+    "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
+    "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
+    "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+  ];
+
+  /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */
+  const dayOf = (date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+  const dayText = (day) => new Date(day * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+  function dailyCase(cases, day) {
+    const all = DAILY.length;
+    const from = (((day - FIRST_DAY) % all) + all) % all; // also for a clock that is behind
+    return [...DAILY.slice(from), ...DAILY.slice(0, from)].map((id) => cases.find((one) => keyOf(one) === id)).find(Boolean);
+  }
+
+  /** A finished chase as one mark for each stop. The last is for the arrest. It names no place and no suspect. */
+  function marksOf(c, s) {
+    const legs = c.cities.slice(0, -1).map((city, i) => i >= s.city ? "never" : s.tried.some((key) => key.startsWith(city.id + ":")) ? "detour" : "right");
+    return [...legs, s.status === "won" ? (isLate(c, s) ? "detour" : "right") : s.status === "wrongWarrant" ? "wrong" : "never"];
+  }
+
+  /** What to keep of the daily mystery after this chase. The first finished one of a day counts, so a later one changes nothing. */
+  function dailyResult(c, s, day, last) {
+    if (last?.day >= day) return last;
+    const got = rank(c, s);
+    return { day, marks: marksOf(c, s), rank: got, streak: got ? (last?.day === day - 1 ? last.streak : 0) + 1 : 0 };
+  }
+
+  /** The result in words. */
+  function dailyWords({ marks, rank: got, streak }) {
+    const detours = marks.slice(0, -1).filter((mark) => mark === "detour").length;
+    return [
+      { right: "Thief and buyer caught", detour: "Thief caught, buyer gone", wrong: "Wrong name on the warrant", never: "The thief got away" }[marks.at(-1)],
+      detours ? detours + (detours === 1 ? " stop" : " stops") + " with a wrong turn" : "no wrong turn",
+    ].join(", ") + "." + (got ? " " + RANKS[got] + "." : "") + (streak > 1 ? " " + streak + " days in a row." : "");
+  }
+
+  const SQUARES = { right: "\u{1F7E9}", detour: "\u{1F7E8}", wrong: "\u{1F7E5}", never: "\u2B1B" };
+  const dailyText = (c, result) => "Daily mystery, " + dayText(result.day) + "\n" + c.title + "\n" +
+    result.marks.map((mark) => SQUARES[mark]).join("") + "\n" + dailyWords(result) + (result.rank === 3 ? " Can you match it?" : " Can you beat it?");
+
   /** A short code for what a chase is about. It changes with the clues, the routes, the suspects or the times. */
   function printOf(c) {
     const text = JSON.stringify([c.cities, c.suspects, c.thief, c.twist, c.startDay, c.startHour, c.hoursAllowed, unit(c)]);
@@ -375,7 +445,7 @@
   }
 
   globalThis.Game = {
-    keep, resume, newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase,
+    keep, resume, newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase, familiarCase, DAILY, FIRST_DAY, dayOf, dailyCase, dailyResult, dailyWords, dailyText,
   };
 
   if (typeof document === "undefined") return;
@@ -452,6 +522,23 @@
     places[keyOf(one)] = got;
     try { localStorage.setItem("posters", JSON.stringify(places)); } catch { /* not remembered */ }
   }
+
+  // The result of the last daily mystery: { day, marks, rank, streak }
+  let lastDaily = null;
+  function keptDaily() {
+    try {
+      const kept = JSON.parse(localStorage.getItem("daily"));
+      if (Number.isInteger(kept?.day) && Array.isArray(kept.marks)) lastDaily = kept;
+    } catch { /* storage blocked: only this page remembers */ }
+    return lastDaily;
+  }
+  function keepDaily(result) {
+    lastDaily = result;
+    try { localStorage.setItem("daily", JSON.stringify(result)); } catch { /* not remembered */ }
+  }
+  const today = () => dayOf(new Date());
+  /** Only with the server: without it most cases are missing, and the day would get another one than everywhere else. */
+  const todaysCase = () => served && online ? dailyCase(publicCases(), today()) : undefined;
 
   // The last unfinished chase, because a phone loads the page again after a while in the background.
   const keptChase = () => { try { return JSON.parse(localStorage.getItem("chase")); } catch { return null; } };
@@ -566,7 +653,8 @@
       el("main", { class: "hero" },
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
-          el("div", { class: "ways" }, play, askNod({ class: "cta quiet" }, "Have nod write yours"))),
+          el("div", { class: "ways" }, play, askNod({ class: "cta quiet" }, "Have nod write yours")),
+          served && el("p", { class: "today" }, el("a", { href: addressOf("daily") }, "Today's mystery"), ": the same one for everyone")),
         // Pressing it also stops the changing, so a player can stay with a city.
         el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },
           views, tag, el("span", { class: "sr" }, " Show the next place"))));
@@ -615,7 +703,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, and whether the player spots the liar. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played."),
       ...part("When you order a case",
@@ -1174,7 +1262,7 @@
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
         solved > 0 && el("p", { class: "solved" }, solved + " of " + chosen.length + " solved"),
-        el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
+        el("p", { class: "meet" }, todaysCase() && el("a", { href: addressOf("daily") }, "Today's mystery"), el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
         results, shelves.map((shelf) => shelf.section)),
@@ -1209,6 +1297,41 @@
       el("p", { class: "buttons" }, shareShelf(shelf, "")),
       el("ul", { class: "tiles" }, shelf.cases.map((one) => tileOf(one))),
       el("p", { class: "rest-of-them" }, el("a", { href: addressOf("mysteries") }, "See all " + publicCases().length + " mysteries"))));
+  }
+
+  /** One square for each stop. The words beside it say the same. */
+  const marksRow = (marks) => el("span", { class: "marks", "aria-hidden": "true" }, marks.map((mark) => el("i", { class: mark })));
+  const shareDaily = (one, result) => (event) => send(event.currentTarget, { text: dailyText(one, result), url: linkTo("daily") });
+
+  function dailyScreen() {
+    const one = todaysCase();
+    if (!one) { mysteriesScreen(); return; } // the server did not answer
+    const day = today();
+    const kept = keptDaily();
+    const result = kept?.day === day && kept;
+    best = { ...best, ...saved() };
+    document.title = "The daily mystery | On the Fly";
+    show("daily", el("main", { class: "page" },
+      el("h1", {}, "The daily mystery"),
+      el("p", { class: "meet" }, dayText(day) + ". One mystery a day, the same for everyone. The next one comes at midnight."),
+      el("div", { class: "person" },
+        picture("city-" + one.cities[0].id, ""),
+        el("div", {},
+          el("h2", {}, one.title),
+          result ? [
+            el("p", {}, marksRow(result.marks), dailyWords(result)),
+            el("div", { class: "buttons" },
+              el("button", { type: "button", class: "cta", onclick: shareDaily(one, result) }, "Share your result"),
+              el("a", { href: addressOf(keyOf(one)) }, "Play again")),
+            el("p", { class: "small" }, "Playing again does not change today's result."),
+          ] : [
+            el("p", {}, one.briefing),
+            el("p", {}, "Your first finished chase today counts, and then you can share how it went. It gives nothing away." +
+              (rankOf(one) ? " You have solved this one before, so you know more than most." : "")),
+            el("div", { class: "buttons" }, el("a", { class: "cta", href: addressOf(keyOf(one)) }, "Take today's case")),
+          ])),
+      el("p", { class: "rest-of-them" }, el("a", { href: addressOf("mysteries") }, "See all " + publicCases().length + " mysteries"))));
+    timer = setInterval(() => { if (today() !== day) dailyScreen(); }, 30_000); // midnight
   }
 
   const linkTo = (id) => new URL(id, location.href).href;
@@ -1374,7 +1497,9 @@
     document.title = C.title + " | On the Fly";
     const twist = TWISTS[C.twist];
     const kept = resume(C, keptChase());
-    const begin = () => { state = newGame(C); counted.clear(); count("started"); cityScreen(); };
+    const isToday = todaysCase() === C;
+    // The day it starts on counts, also when it ends after midnight
+    const begin = () => { state = { ...newGame(C), daily: todaysCase() === C ? today() : null }; counted.clear(); count("started"); cityScreen(); };
     const goOn = () => { state = kept; counted.clear(); cityScreen(); }; // it was counted when it started
     show("title",
       el("main", { class: "home" },
@@ -1389,6 +1514,7 @@
                 el("button", { onclick: begin }, "Start over"))),
             el("p", { class: "stolen" }, "Stolen: " + C.stolen),
             el("p", {}, C.briefing),
+            isToday && keptDaily()?.day !== today() && el("p", {}, el("b", {}, "This is today's daily mystery."), " Your first finished chase counts."),
             twist && el("p", {}, twist),
             el("p", { class: "deadline" },
               (kept ? "" : "It is " + clockText(C, 0) + ". ") + "The thief meets a buyer on " + clockText(C, meeting(C)) +
@@ -2047,6 +2173,10 @@
       timeout: ["Out of time", C.lose],
       gaveUp: ["The trail went cold", "You close the notebook and go home. The thief would like to thank you, but left no address."],
     }[state.status];
+    const before = keptDaily();
+    const daily = state.daily && dailyResult(C, state, state.daily, before);
+    const counts = daily && daily !== before; // not a second try
+    if (counts) keepDaily(daily);
     const person = ["won", "wrongWarrant"].includes(state.status) && suspect(state.warrant);
     const facts = earnedFacts(C, state);
     const solved = state.status === "won";
@@ -2076,10 +2206,11 @@
               ? "You were " + hoursText(-spare) + " late for the meeting, but the thief was still there."
               : "The buyer walked in " + (spare ? hoursText(spare) + " later" : "right behind you") + ", and straight into your arms."),
             solved && el("p", { class: "rank" }, el("b", {}, RANKS[rank(C, state)]), " ", rankHint(C, state)),
+            counts && el("p", { class: "result" }, el("b", {}, "Daily mystery, " + dayText(daily.day)), marksRow(daily.marks), dailyWords({ ...daily, rank: 0 })), // the rank stands right above
             familiar && el("p", {}, person.name.split(" ")[0] + " is a suspect in the next case too."),
             el("div", { class: "buttons" },
               solved ? [onward, again] : [again, onward],
-              served && el("button", { onclick: share }, "Share")))),
+              served && el("button", { onclick: counts ? shareDaily(C, daily) : share }, "Share")))),
         C.order?.mood === "space" && el("p", { class: "signoff" }, "See you, space detective."),
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
@@ -2142,6 +2273,7 @@
     const found = CASES.find((one) => keyOf(one) === page());
     if (found) { C = found; setWaiting(keyOf(found), false); titleScreen(); count("opened", opened, keyOf(found)); } else if (page() === "mysteries") mysteriesScreen();
     else if (page() === "postcards") postcardsScreen();
+    else if (page() === "daily") dailyScreen();
     else if (still[page()]) still[page()]();
     else if (personAt()) suspectScreen(personAt());
     else if (shelfAt()) shelfScreen(shelfAt());
@@ -2157,6 +2289,9 @@
     } else if (page() === "postcards") {
       document.title = "The postcards | On the Fly";
       show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), el("p", {}, "Loading the cases...")));
+    } else if (page() === "daily") {
+      document.title = "The daily mystery | On the Fly";
+      show("daily", el("main", { class: "page" }, el("h1", {}, "The daily mystery"), el("p", {}, "Loading the cases...")));
     } else if (personAt()) {
       document.title = personAt().name + " | On the Fly";
       show("suspects", el("main", { class: "page" }, el("h1", {}, personAt().name), el("p", {}, "One moment...")));
@@ -2179,7 +2314,7 @@
     const link = event.target.closest("a");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const [, name] = link.origin === location.origin && !link.search && link.pathname.match(/^\/([\w-]*)$/) || [];
-    if (name === undefined || !(["", "mysteries", "postcards", ...Object.keys(still), ...people.map((one) => one.id), ...SHELVES.map(([shelf]) => shelfPage(shelf))].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
+    if (name === undefined || !(["", "mysteries", "postcards", "daily", ...Object.keys(still), ...people.map((one) => one.id), ...SHELVES.map(([shelf]) => shelfPage(shelf))].includes(name) || CASES.some((one) => keyOf(one) === name))) return;
     event.preventDefault();
     go(name || "home");
   }

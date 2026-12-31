@@ -64,6 +64,7 @@ SHELVES = {
 
 PAGES = {
     "/": "index.html",
+    "/daily": "index.html",
     "/flynn": "index.html",
     "/how": "index.html",
     "/mysteries": "index.html",
@@ -83,6 +84,11 @@ SITE = "https://onthefly.cc"
 ABOUT = "A detective game with mysteries written by an AI agent."
 # Pages of index.html with a title and a description of their own, for search engines and link previews.
 OWN_WORDS = {
+    "/daily": (
+        "The daily mystery",
+        "One mystery a day, the same for everyone. Catch the thief, then compare how it went. "
+        + ABOUT,
+    ),
     "/flynn": (
         "Flynn",
         "Meet Flynn, the detective of On the Fly. Black hat, black trench coat, and an android.",

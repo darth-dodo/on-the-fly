@@ -345,6 +345,7 @@ test("the privacy page names everything the browser keeps", () => {
     ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     chase: "your last unfinished chase",
+    daily: "your result of the last daily mystery and how many days in a row you solved it",
     ordered: "links to the cases you ordered", following: "links to the cases you ordered", "waiting-": "links to the cases you ordered",
     device: "a secret code, if the person who runs the site gave you a link that adds your browser",
   };
@@ -359,6 +360,69 @@ test("the offline game holds the portrait of every suspect, and none of the face
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
+});
+
+const onDay = (page, day) => page.clock.setFixedTime(new Date(day + "T12:00:00"));
+
+test("the daily mystery is the same for everyone, and its first finished chase gives a result to share", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
+  await onDay(page, "2027-01-02");
+  await page.goto("/");
+  await casesAreHere(page);
+  await page.getByRole("link", { name: "Today's mystery" }).click();
+  await expect(page).toHaveURL("/daily");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The daily mystery");
+  await expect(page.getByText("2 January 2027")).toBeVisible();
+  const title = "The Case of the Silent Nightingale";
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(title);
+  await page.getByRole("link", { name: "Take today's case" }).click();
+  await expect(page.getByText("This is today's daily mystery.")).toBeVisible();
+  await freshStart(page).click();
+  await followTheThief(page, await page.evaluate((name) => globalThis.CASES.find((one) => one.title === name), title));
+
+  await expect(page.locator(".result")).toContainText("Daily mystery, 2 January 2027");
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  const sent = await page.evaluate(() => globalThis.sent);
+  expect(new URL(sent.url).pathname).toBe("/daily");
+  expect(sent.text).toContain("Daily mystery, 2 January 2027\n" + title + "\n\u{1F7E9}\u{1F7E9}\u{1F7E9}\u{1F7E9}\u{1F7E9}\nThief and buyer caught, no wrong turn.");
+
+  // A second try changes nothing, and is shared like any other chase
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText("This is today's daily mystery.")).toHaveCount(0);
+  await freshStart(page).click();
+  await giveUp(page).click();
+  await reallyGiveUp(page).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
+  await expect(page.locator(".result")).toHaveCount(0);
+
+  await page.goto("/daily");
+  await expect(page.getByText("Thief and buyer caught, no wrong turn.")).toBeVisible();
+  await expect(page.locator(".marks .right")).toHaveCount(5);
+  await page.getByRole("button", { name: "Share your result" }).click();
+  expect((await page.evaluate(() => globalThis.sent)).text).toBe(sent.text);
+
+  await onDay(page, "2027-01-03");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("The Tidewater Sextant");
+  await expect(page.getByRole("link", { name: "Take today's case" })).toBeVisible();
+});
+
+test("a daily mystery that ends after midnight counts for the day it started on", async ({ page }) => {
+  await onDay(page, "2027-01-02");
+  await page.goto("/lisbon");
+  await freshStart(page).click();
+  await onDay(page, "2027-01-03");
+  await giveUp(page).click();
+  await reallyGiveUp(page).press("Enter");
+  await expect(page.locator(".result")).toContainText("Daily mystery, 2 January 2027");
+  await expect(page.locator(".result")).toContainText("The thief got away");
+});
+
+test("without the server there is no daily mystery, because it could be the wrong one", async ({ page }) => {
+  await onDay(page, "2027-01-01");
+  await page.route("**/api/cases", (route) => route.fulfill({ body: "not JSON" }));
+  await page.goto("/daily");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All mysteries");
 });
 
 test("a case can be ordered and followed on the story page", async ({ page }) => {
@@ -1751,7 +1815,8 @@ test("the home page has one main button and a quieter one, and nothing moves whe
     expect(await spots()).toEqual(before);
     for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
     await expect(order).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(page.locator(".pitch a")).toHaveCount(2); // nothing else competes
+    await expect(page.locator(".pitch .ways a")).toHaveCount(2); // nothing else competes
+    await expect(page.locator(".pitch > p a")).toHaveText(["Today's mystery"]); // one quiet line below them
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("link", { name: "Have nod write yours" }).click();

@@ -421,6 +421,57 @@ test("every mystery is on the page once, and the ones on no shelf come last, new
   assert.equal(shelves.at(-1).name, "Fresh from nod");
 });
 
+const days = (n) => G.FIRST_DAY + n;
+
+test("every mystery on a shelf has a day, and two days in a row never share a shelf", () => {
+  const shelfOf = (id) => G.SHELVES.findIndex(([, , ids]) => ids.includes(id));
+  assert.deepEqual([...G.DAILY].sort(), G.SHELVES.flatMap(([, , ids]) => [...ids]).sort());
+  G.DAILY.forEach((id, i) => assert.notEqual(shelfOf(id), shelfOf(G.DAILY[(i + 1) % G.DAILY.length]), id));
+});
+
+test("a day has one mystery, whatever the order of the cases, and after the last the list starts again", () => {
+  const cases = [...G.DAILY].map((id) => story(id));
+  const on = (all, n) => G.dailyCase(all, days(n)).id;
+  assert.equal(on(cases, 0), G.DAILY[0]);
+  assert.equal(on([...cases].reverse(), 5), G.DAILY[5]);
+  assert.equal(on(cases, G.DAILY.length), G.DAILY[0]);
+  assert.equal(on(cases, -1), G.DAILY.at(-1)); // a clock that is behind
+  assert.equal(on(cases.filter((one) => one.id !== G.DAILY[5]), 5), G.DAILY[6]); // taken off the site
+  assert.equal(on([...cases, story("new")], 3), G.DAILY[3]);
+  assert.equal(G.dailyCase([], days(0)), undefined);
+});
+
+test("a new day comes at the player's own midnight", () => {
+  assert.equal(G.dayOf(new Date(2027, 0, 1, 23, 59)), days(0));
+  assert.equal(G.dayOf(new Date(2027, 0, 2, 0, 0)), days(1));
+});
+
+test("the result of the day has one mark for each stop, and names no place and nobody", () => {
+  const marks = (s) => [...G.dailyResult(C, s, days(0)).marks].join();
+  const won = G.arrest(C, G.setWarrant(C, atEnd(), "x"));
+  assert.equal(marks(won), "right,right,right");
+  assert.equal(marks({ ...won, hours: C.hoursAllowed - 1 }), "right,right,detour"); // the buyer is gone
+  assert.equal(marks(G.arrest(C, G.setWarrant(C, atEnd(), "y"))), "right,right,wrong");
+  const detour = G.fly(C, G.fly(C, start(), "n"), "b");
+  assert.equal(marks(G.giveUp(detour)), "detour,never,never");
+  const text = G.dailyText({ ...C, title: "A title" }, G.dailyResult(C, G.giveUp(detour), days(0)));
+  assert.equal(text, "Daily mystery, 1 January 2027\nA title\n\u{1F7E8}\u2B1B\u2B1B\nThe thief got away, 1 stop with a wrong turn. Can you beat it?");
+});
+
+test("the first finished chase of a day counts, and days in a row are only solved ones", () => {
+  const won = G.arrest(C, G.setWarrant(C, atEnd(), "x"));
+  const lost = G.giveUp(start());
+  const one = G.dailyResult(C, won, days(0));
+  assert.equal(one.streak, 1);
+  assert.equal(G.dailyResult(C, lost, days(0), one), one);
+  assert.equal(G.dailyResult(C, won, days(-1), one), one); // yesterday's, finished late
+  const two = G.dailyResult(C, won, days(1), one);
+  assert.equal(two.streak, 2);
+  assert.match(G.dailyWords(two), / 2 days in a row\.$/);
+  assert.equal(G.dailyResult(C, won, days(3), two).streak, 1);
+  assert.equal(G.dailyResult(C, lost, days(2), two).streak, 0);
+});
+
 test("the next case follows the shelf, goes on with the next one, and skips what is solved", () => {
   const [first, second] = G.SHELVES.map(([, , on]) => [...on].map((id) => story(id)));
   const cases = [...second, ...first]; // the server's order does not matter

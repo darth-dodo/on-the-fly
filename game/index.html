@@ -172,6 +172,19 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .yours li > span { display: flex; gap: 12px; }
 .yours h3 { font-size: 21px; }
 .yours li :is(a, button) { min-height: 44px; padding: 8px 16px; display: inline-flex; align-items: center; color: inherit; background: none; border: 2px solid var(--line); border-radius: 2px; }
+/* A shelf is one row: five on a laptop, and on a phone a row to swipe, but not with easier reading */
+.shelf, .filters ~ section { margin-top: 56px; }
+.shelf > h2, .filters ~ section > h2 { margin-bottom: 6px; font-size: clamp(26px, 3vw, 36px); }
+.filters + section > h2 { margin-bottom: 22px; }
+.shelf > p { margin-bottom: 22px; font-size: 19px; }
+.shelf .tiles { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 32px 20px; }
+.shelf .tiles h3 { font-size: 20px; }
+.shelf .tiles p { font-size: 16px; }
+.tiles .lies { margin-top: 4px; font-weight: 700; }
+@media (max-width: 700px) {
+  :root:not([data-easy]) .shelf .tiles { margin-right: -24px; padding: 4px 24px 8px 4px; margin-left: -4px; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 4px; }
+  :root:not([data-easy]) .shelf .tiles li { flex: 0 0 76%; scroll-snap-align: start; }
+}
 .filters { margin-bottom: 32px; display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
 .filters div { flex: 1 1 170px; }
 .filters div:first-child { flex: 2 1 300px; }
@@ -231,8 +244,8 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .faces { position: relative; max-width: 900px; margin-bottom: 56px; aspect-ratio: 3; }
 .faces::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% / 3 - 4px), var(--ground) 0 calc(100% / 3 + 4px), transparent 0 calc(200% / 3 - 4px), var(--ground) 0 calc(200% / 3 + 4px), transparent 0); } /* gaps between the three */
 [data-screen=flynn] .questioned { max-width: 340px; }
-[data-screen=flynn] .questioned .picture { aspect-ratio: 34 / 77; }
-[data-screen=flynn] .questioned img { width: 300%; max-width: none; object-position: top; transform: translateX(calc(var(--side, 0) * -100% / 3)); }
+[data-screen=flynn] .questioned .picture { aspect-ratio: 288 / 450; }
+[data-screen=flynn] .questioned img { object-position: top; }
 .duties { margin-bottom: 56px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 36px 20px; }
 .duties .picture { aspect-ratio: 288 / 450; }
 [data-screen=flynn] .page > p { max-width: 40em; }

@@ -291,8 +291,71 @@
     return plain(typed).split(/\s+/).every((word) => plain(text).includes(word));
   }
 
+  // The shelves of "All mysteries", picked by hand: the best shelf first, and on it the best story first.
+  // A story that is on none of them waits on the last shelf. An id without a story is left out.
+  const SHELVES = [
+    ["Start here", "Three good first chases around the world. Every witness tells the truth.", [
+      "london", "lisbon",
+      "e8de8a69-6f50-4121-ba20-45bb62d8ec23", // The Velvet Metronome
+    ]],
+    ["One day in Mumbai", "One city, five stops, and a thief who knows the trains.", [
+      "010dc617-74a2-47e5-8e08-9434d75a7df5", // The Lamplight Harmonium
+      "c8a52570-0118-4d7b-9eab-5a87290c8467", // The Ninefold Tanpura Affair
+      "b0a24465-b05b-5dab-92af-b1f5ea6563ae", // The Thirteenth Chutney
+      "c4d70e72-b177-4a5e-a8e9-5a8dfa25b066", // The Monsoon Barometer
+      "24358577-a8ce-4de6-9980-c898c9a1debb", // The Lantern Over Sion Lane
+      "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
+      "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
+    ]],
+    ["Odd things to steal", "A sextant, a soup, a tortoise and an astrolabe. The buyers have questions too.", [
+      "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
+      "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
+      "1798374116488", // The Ember Tortoise
+      "1798369295620", // The Case of the Glass Astrolabe
+    ]],
+    ["One day in Berlin", "One city, five stops. Bring a ticket.", [
+      "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc", // The Tin Cuckoo Caper
+      "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
+      "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
+    ]],
+    ["The missing orchestra", "Five instruments, five continents. Nobody has offered to play them.", [
+      "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
+      "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
+      "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
+      "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
+      "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
+    ]],
+    ["Jewels and paintings", "The classics. Small, valuable and gone.", [
+      "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
+      "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+      "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
+      "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+      "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
+    ]],
+  ];
+
+  const keyOf = (one) => String(one.id || one.cities[0].id);
+  const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
+
+  /** The cases on their shelves, without the empty ones: { name, line, cases }. */
+  function shelve(cases) {
+    const known = SHELVES.flatMap(([, , ids]) => ids);
+    const fresh = cases.filter((one) => !known.includes(keyOf(one))).sort((a, b) => madeAt(b) - madeAt(a));
+    return [
+      ...SHELVES.map(([name, line, ids]) => ({ name, line, cases: ids.flatMap((id) => cases.filter((one) => keyOf(one) === id)) })),
+      { name: "Fresh from nod", line: "Newly written, and not on a shelf of their own yet.", cases: fresh },
+    ].filter((shelf) => shelf.cases.length);
+  }
+
+  /** The case to play after this one: along its shelf, then the next shelves, then from the start. */
+  function nextCase(cases, now, isSolved) {
+    const all = shelve(cases).flatMap((shelf) => shelf.cases);
+    const at = all.indexOf(now); // -1 for a private case, which starts at the first shelf
+    return [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].find((one) => !isSolved(one));
+  }
+
   globalThis.Game = {
-    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached,
+    newGame, clockText, isNight, spanText, hoursLeft, meeting, isLate, isUrgent, wasAsked, wasTried, ask, CALL, helpable, phone, tipHere, fly, oneWayHours, board, setWarrant, canArrest, arrest, giveUp, earnedFacts, reached, lettering, TWISTS, heard, accuse, liarVerdict, liarText, against, timeSpent, solvedLegs, RANKS, rank, rankHint, finds, placesReached, SHELVES, shelve, nextCase,
   };
 
   if (typeof document === "undefined") return;
@@ -331,7 +394,6 @@
   // On the site a page has an address of its own, such as /lisbon. A file on disk only has the part after #.
   const served = location.protocol.startsWith("http");
   const addressOf = (name) => served ? (name === "home" ? "./" : name) : "#" + name;
-  const keyOf = (one) => String(one.id || one.cities[0].id);
   let C = CASES.at(-1);
   const people = JSON.parse(document.getElementById("people").textContent); // all 20, from cast.py
   let online = served; // nod can only be asked when the server answers. It nearly always does, so nothing waits for it
@@ -727,7 +789,7 @@
     return button;
   }
 
-  const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone" }; // the flynn- pictures
+  const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone", tired: "tired" }; // the flynn- pictures
 
   /** Flynn next to a release. Like the suspects, but it has no excuse to make: one tap and it talks, the next and it stops. */
   function flynnBeside({ pose, says }, excuse) {
@@ -750,32 +812,13 @@
   const ANY = { typed: "", place: "", unsolved: false };
   let sought = ANY; // what the player looks for on "All mysteries". Never saved or sent
 
-  // The orders of "All mysteries": the words in the menu, and what puts a case first when it is low. Then the newest comes first.
-  const ORDERS = {
-    everywhere: ["A bit of everywhere", (one, firsts) => rankOf(one) ? Infinity : firsts.indexOf(one) + 1 || 99],
-    newest: ["Newest", () => 0],
-    played: ["Most played", (one) => played.indexOf(keyOf(one)) + 1 || Infinity], // nobody played the others
-    easiest: ["Easiest first", (one) => one.cities.some((city) => city.witnesses.some((w) => w.lie)) ? 1 : 0],
-  };
-  let order = "everywhere"; // kept like `sought`
-  let played = []; // ids, the most played first. Empty until the server has told
-  const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
-
-  /** The search, filters and order above the tiles. Each tile has its case, its item in the list and whereOf(). */
+  /** The search and filters above the shelves. Each tile has its case, its item in the list and whereOf(). arrange(true) puts what fits in one list. */
   function filters(tiles, solved, arrange) {
     const typed = el("input", { id: "typed", type: "search", autocomplete: "off", oninput: () => look({ typed: typed.value }) });
     const options = (group) => [...new Set(tiles.filter((tile) => tile.group === group).map((tile) => tile.place))].sort().map((name) => el("option", { value: name }, name));
     const place = el("select", { id: "place", onchange: () => look({ place: place.value }) },
       el("option", { value: "" }, "All places"), options(""),
       ["Continents", "Cities"].map((group) => tiles.some((tile) => tile.group === group) && el("optgroup", { label: group }, options(group))));
-    const option = (name) => el("option", { value: name, selected: name === order }, ORDERS[name][0]);
-    const sort = el("select", { id: "sort", onchange: () => { order = sort.value; arrange(); } },
-      Object.keys(ORDERS).filter((name) => name !== "played" || played.length).map(option));
-    if (online && !played.length) api("most-played").then((ids) => {
-      if (!ids.length) return;
-      played = ids;
-      sort.options[1].after(option("played"));
-    }).catch(() => {}); // then the choice is not there
     const unsolved = solved > 0 && el("button", { type: "button", onclick: () => look({ unsolved: !sought.unsolved }) }, "Not solved yet");
     const found = el("p", { class: "found", role: "status", tabindex: "-1" });
     const all = el("button", { type: "button", onclick: () => { sought = ANY; fill(); found.focus({ preventScroll: true }); } }, "Show all mysteries");
@@ -787,6 +830,7 @@
         item.hidden = !(finds(one.title + " " + line, sought.typed) && [ANY.place, tile.place].includes(sought.place) && !(sought.unsolved && rankOf(one)));
       }
       const left = tiles.filter((tile) => !tile.item.hidden).length;
+      arrange(Object.keys(ANY).some((key) => sought[key] !== ANY[key]), left);
       all.hidden = left > 0;
       // With the place, or a screen reader hears nothing when the next place has as many
       const text = !left ? "No mystery fits that." + (sought.unsolved ? "" : " The thief would be pleased.")
@@ -802,7 +846,6 @@
     return el("div", { class: "filters", role: "search" },
       el("div", {}, el("label", { for: "typed" }, "Search"), typed),
       el("div", {}, el("label", { for: "place" }, "Where?"), place),
-      el("div", {}, el("label", { for: "sort" }, "Sort"), sort),
       unsolved, found, all);
   }
 
@@ -814,6 +857,7 @@
       picture("card-" + one.cities[0].id, ""),
       el(heading, {}, one.title),
       el("p", {}, whereOf(one).line),
+      one.cities.some((city) => city.witnesses.some((w) => w.lie)) && el("p", { class: "lies" }, "Somebody lies"), // the briefing says so too
       rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one))));
 
   // Nothing on the next two pages may depend on who the thief of a case is, also not for a solved one.
@@ -882,7 +926,12 @@
   }
 
   // Everything here is a line of our own. How Flynn looks is in characters/README.md.
-  const TURNS = ["Question Flynn", "\u201cI ask the questions here.\u201d", "\u201cNo further questions.\u201d"]; // from the front, the side and the back
+  const ANSWERED = [ // the flynn- picture and what Flynn says with that face, one after the other
+    ["wave", "Question Flynn"],
+    ["think", "\u201cI ask the questions here.\u201d"],
+    ["phone", "\u201cSorry, I have to take this.\u201d"],
+    ["tired", "\u201cNo further questions.\u201d"]
+  ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
     ["type", "Typing", "Reports, with two fingers. An android could use ten."],
     ["wave", "Waving", "In your first chase, Flynn meets you at the first stop."],
@@ -894,14 +943,19 @@
 
   function flynnScreen() {
     document.title = "Flynn | On the Fly";
-    const says = el("span", {}, TURNS[0]);
-    const view = picture("flynn-turn", "Flynn from head to toe: a mustard yellow android in a black hat, a long black trench coat and red shoes");
-    let side = 0;
-    const turn = () => {
-      side = (side + 1) % TURNS.length;
-      view.style.setProperty("--side", side);
-      says.textContent = TURNS[side];
-      live.textContent = "Flynn, from the " + ["front", "side", "back"][side] + (side ? ": " + TURNS[side] : "");
+    const says = el("span", {}, ANSWERED[0][1]);
+    const views = ANSWERED.map(([pose], i) => {
+      const view = picture("flynn-" + pose, i ? "" : "Flynn, a mustard yellow android in a black hat and a black trench coat, waves");
+      view.hidden = i > 0;
+      return view;
+    });
+    let at = 0;
+    const answer = () => {
+      at = (at + 1) % ANSWERED.length;
+      const [pose, words] = ANSWERED[at];
+      views.forEach((view, i) => { view.hidden = i !== at; });
+      says.textContent = words;
+      live.textContent = "Flynn, " + POSES[pose] + (at ? ": " + words : "");
     };
     const facts = {
       Job: "Detective at the desk",
@@ -912,7 +966,7 @@
     };
     show("flynn", el("main", { class: "page" },
       el("div", { class: "person" },
-        el("button", { type: "button", class: "questioned", onclick: turn }, view, says),
+        el("button", { type: "button", class: "questioned", onclick: answer }, views, says),
         el("div", {},
           el("h1", {}, "Flynn"),
           el("p", {}, "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you."),
@@ -1033,17 +1087,22 @@
       if (row) (was.isConnected ? was : next?.item.querySelector("a, button"))?.focus({ preventScroll: true });
     };
     draw();
-    const tiles = chosen.map((one) => ({ one, ...whereOf(one), item: tileOf(one) }));
-    const grid = el("ul", { class: "tiles" });
-    const arrange = () => {
-      const first = ORDERS[order][1];
-      tiles.sort((a, b) => madeAt(b.one) - madeAt(a.one));
-      // From each place the newest one that is not solved
-      const firsts = ["Worldwide", ...Object.values(PLACES)].map((place) => tiles.find((tile) => tile.place === place && !rankOf(tile.one))?.one);
-      tiles.sort((a, b) => first(a.one, firsts) - first(b.one, firsts) || 0); // equal ones stay newest first
-      grid.append(...tiles.map((tile) => tile.item));
+    const shelves = shelve(chosen).map(({ name, line, cases }) => {
+      const tiles = cases.map((one) => ({ one, ...whereOf(one), item: tileOf(one, "h3") }));
+      const row = el("ul", { class: "tiles" }, tiles.map((tile) => tile.item));
+      return { tiles, row, section: el("section", { class: "shelf" }, el("h2", {}, name), el("p", {}, line), row) };
+    });
+    const tiles = shelves.flatMap((shelf) => shelf.tiles);
+    const fitting = el("ul", { class: "tiles" });
+    const results = el("section", { hidden: true }, el("h2", {}, "What fits"), fitting);
+    /** On the shelves, or in one list while somebody looks for something. */
+    const arrange = (looking, left) => {
+      results.hidden = !looking || !left;
+      for (const shelf of shelves) {
+        shelf.section.hidden = looking;
+        (looking ? fitting : shelf.row).append(...shelf.tiles.map((tile) => tile.item));
+      }
     };
-    arrange();
     show("mysteries",
       el("main", { class: "page" },
         el("h1", {}, "All mysteries"),
@@ -1051,7 +1110,7 @@
         el("p", { class: "meet" }, el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
         tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
-        grid),
+        results, shelves.map((shelf) => shelf.section)),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },
           el("h2", {}, "Played them all? nod can write another."),
@@ -1081,7 +1140,7 @@
     await copy(currentTarget, text + " " + url);
   }
 
-  // The names in the menu of story.html. "All mysteries" starts with one case from each, in this order
+  // The names in the menu of story.html
   const PLACES = {
     africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
     mumbai: "Mumbai", berlin: "Berlin", space: "Earth and space", // the last one is hidden there, see story.js
@@ -1880,8 +1939,7 @@
       count("rank" + rank(C, state));
       if (!late) count("buyer");
     }
-    const at = CASES.indexOf(C);
-    const next = [...CASES.slice(at + 1), ...CASES.slice(0, at)].find((one) => one.order?.who !== "link" && !rankOf(one));
+    const next = nextCase(publicCases(), C, rankOf);
     const again = el("button", { class: !solved && "cta", onclick: titleScreen }, "Play again");
     const onward = el("button", { class: solved && "cta", onclick: () => { go(next ? keyOf(next) : "mysteries"); } },
       next ? "Next case" : "All mysteries");

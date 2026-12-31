@@ -727,7 +727,7 @@
     return button;
   }
 
-  const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone" }; // the flynn- pictures
+  const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone", tired: "tired" }; // the flynn- pictures
 
   /** Flynn next to a release. Like the suspects, but it has no excuse to make: one tap and it talks, the next and it stops. */
   function flynnBeside({ pose, says }, excuse) {
@@ -882,7 +882,12 @@
   }
 
   // Everything here is a line of our own. How Flynn looks is in characters/README.md.
-  const TURNS = ["Question Flynn", "\u201cI ask the questions here.\u201d", "\u201cNo further questions.\u201d"]; // from the front, the side and the back
+  const ANSWERED = [ // the flynn- picture and what Flynn says with that face, one after the other
+    ["wave", "Question Flynn"],
+    ["think", "\u201cI ask the questions here.\u201d"],
+    ["phone", "\u201cSorry, I have to take this.\u201d"],
+    ["tired", "\u201cNo further questions.\u201d"]
+  ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
     ["type", "Typing", "Reports, with two fingers. An android could use ten."],
     ["wave", "Waving", "In your first chase, Flynn meets you at the first stop."],
@@ -894,14 +899,19 @@
 
   function flynnScreen() {
     document.title = "Flynn | On the Fly";
-    const says = el("span", {}, TURNS[0]);
-    const view = picture("flynn-turn", "Flynn from head to toe: a mustard yellow android in a black hat, a long black trench coat and red shoes");
-    let side = 0;
-    const turn = () => {
-      side = (side + 1) % TURNS.length;
-      view.style.setProperty("--side", side);
-      says.textContent = TURNS[side];
-      live.textContent = "Flynn, from the " + ["front", "side", "back"][side] + (side ? ": " + TURNS[side] : "");
+    const says = el("span", {}, ANSWERED[0][1]);
+    const views = ANSWERED.map(([pose], i) => {
+      const view = picture("flynn-" + pose, i ? "" : "Flynn, a mustard yellow android in a black hat and a black trench coat, waves");
+      view.hidden = i > 0;
+      return view;
+    });
+    let at = 0;
+    const answer = () => {
+      at = (at + 1) % ANSWERED.length;
+      const [pose, words] = ANSWERED[at];
+      views.forEach((view, i) => { view.hidden = i !== at; });
+      says.textContent = words;
+      live.textContent = "Flynn, " + POSES[pose] + (at ? ": " + words : "");
     };
     const facts = {
       Job: "Detective at the desk",
@@ -912,7 +922,7 @@
     };
     show("flynn", el("main", { class: "page" },
       el("div", { class: "person" },
-        el("button", { type: "button", class: "questioned", onclick: turn }, view, says),
+        el("button", { type: "button", class: "questioned", onclick: answer }, views, says),
         el("div", {},
           el("h1", {}, "Flynn"),
           el("p", {}, "The detective of this game. Kind, patient, and always one raised eyebrow ahead of you."),

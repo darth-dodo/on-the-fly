@@ -229,8 +229,8 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .faces { position: relative; max-width: 900px; margin-bottom: 56px; aspect-ratio: 3; }
 .faces::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% / 3 - 4px), var(--ground) 0 calc(100% / 3 + 4px), transparent 0 calc(200% / 3 - 4px), var(--ground) 0 calc(200% / 3 + 4px), transparent 0); } /* gaps between the three */
 [data-screen=flynn] .questioned { max-width: 340px; }
-[data-screen=flynn] .questioned .picture { aspect-ratio: 34 / 77; }
-[data-screen=flynn] .questioned img { width: 300%; max-width: none; object-position: top; transform: translateX(calc(var(--side, 0) * -100% / 3)); }
+[data-screen=flynn] .questioned .picture { aspect-ratio: 288 / 450; }
+[data-screen=flynn] .questioned img { object-position: top; }
 .duties { margin-bottom: 56px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 36px 20px; }
 .duties .picture { aspect-ratio: 288 / 450; }
 [data-screen=flynn] .page > p { max-width: 40em; }

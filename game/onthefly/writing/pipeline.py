@@ -4,6 +4,7 @@ import json
 import threading
 import time
 import traceback
+from typing import NamedTuple
 
 import records
 from check_case import load
@@ -15,6 +16,7 @@ from onthefly.shared import ai, files, journal, outside, sentry, settings
 from onthefly.writing import (
     briefing,
     checks,
+    engine,
     live_view,
     pictures,
     planning,
@@ -24,6 +26,18 @@ from onthefly.writing import (
     talk,
     trial,
 )
+
+
+class Errand(NamedTuple):
+    """What both ways of writing a case need. `sent` means that nod got its brief before a restart."""
+
+    case_id: str
+    order: dict
+    session: dict
+    file: str
+    known: list
+    plan: dict | None
+    sent: bool
 
 
 def make_case(case_id, order):
@@ -63,23 +77,18 @@ def make_case(case_id, order):
             args=(session, case_id, finished),
             daemon=True,
         ).start()
-        brief = ""
-        if not sent:
-            used = trial.choose(case_id).read_bytes()
-            # A brief may leave the advice out, to try whether it helps
-            warned = (b"{{LESSONS}}" in used and journal.record(records.lessons)) or []
-            brief = briefing.write_brief(file, order, known, plan, warned)
-            release = settings.COMMIT and settings.COMMIT[:7]
-            journal.record(records.written_with, case_id, release, used, warned)
-        c = talk.ask_nod(session, brief, file, sent)
-        progress.at("check")
-        c, problems = repairing.repaired(c, file, session, theme, plan)
+        way = by_nod
+        if book.jobs[case_id].get("route") or (not sent and engine.runs(order)):
+            way = by_table
+        c, problems = way(Errand(case_id, order, session, file, known, plan, sent))
         if problems:
             if not checks.forgivable(problems):
                 return progress.fail("unfair")
             journal.record(records.step, case_id, "repair", LET_THROUGH)
         c.update(id=case_id, made=int(time.time() * 1000), note=briefing.clean_note(c), order=order)
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
+        if book.jobs[case_id].get("route"):
+            book.change(case_id, route=None)  # it is in the draft now, and the queue stays small
         # Saved before and after this call: a restart during it costs only the line
         c["quip"] = quip.quip_for(c, order, known)
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
@@ -91,6 +100,50 @@ def make_case(case_id, order):
         with book.starting:  # the Sprite must stay awake for the others
             if not book.with_status("running", "queued"):
                 outside.keep_awake("--release")
+
+
+def by_nod(errand):
+    """nod chooses the route and writes everything, and we repair it. Returns the case and what is still wrong with it."""
+    case_id, order, session, file, known, plan, sent = errand
+    brief = ""
+    if not sent:
+        used = trial.choose(case_id).read_bytes()
+        # A brief may leave the advice out, to try whether it helps
+        warned = (b"{{LESSONS}}" in used and journal.record(records.lessons)) or []
+        brief = briefing.write_brief(file, order, known, plan, warned)
+        journal.record(records.written_with, case_id, release(), used, warned)
+    c = talk.ask_nod(session, brief, file, sent)
+    progress.at("check")
+    return repairing.repaired(c, file, session, menu.PLACES[order["place"]], plan)
+
+
+def by_table(errand):
+    """Our code builds the route first, and nod writes the story around it. Returns the same as `by_nod`."""
+    case_id, order, session, file, known, plan, sent = errand
+    route = book.jobs[case_id].get("route")
+    if not route:
+        used = (settings.HERE / engine.BRIEF).read_bytes()
+        journal.record(records.written_with, case_id, release(), used)
+        try:
+            route = engine.route_for(order, known, plan)
+        except engine.NoRoute as error:
+            journal.log("no route from the table, so nod builds it:", error)
+            sentry.report(error)
+            return by_nod(errand)
+        book.change(case_id, route=route)
+    brief = engine.write_brief(file, order, known, plan, route["case"])
+    try:
+        draft = talk.ask_nod(session, brief, file, sent)
+    except (talk.NotSaved, talk.BrokenFile, talk.TooSlow) as error:
+        # The route is fair already, so the story is not lost: a small call writes it.
+        journal.log("nod wrote no story:", repr(error))
+        draft = None
+    progress.at("check")
+    return engine.finished(draft, route, order, brief, known)
+
+
+def release():
+    return settings.COMMIT and settings.COMMIT[:7]
 
 
 def stopped(case_id, error):

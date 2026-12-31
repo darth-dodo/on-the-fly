@@ -11,6 +11,9 @@ OPENROUTER = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1
 SOLVER = os.environ.get("SOLVER_MODEL", "openai/gpt-6-luna")
 REPAIRER = os.environ.get("REPAIR_MODEL", "anthropic/claude-sonnet-5.6")
 
+# Who builds the route and its clues: "nod", or "table" for our code with the places in atlas.json. Needs no deploy to go back.
+ENGINE = os.environ.get("PUZZLE_ENGINE", "nod")
+
 
 # Written by scripts/deploy.sh.
 COMMIT = (HERE / "commit.txt").read_text().strip() if (HERE / "commit.txt").exists() else None

@@ -43,6 +43,13 @@ def subject_wish(subject):
     )
 
 
+def gang_text(plan):
+    return "\n".join(
+        f"{s['id']}, {s['name']}: " + ", ".join(f"{t} {s[t]}" for t in TRAITS)
+        for s in (PEOPLE[name] for name in plan["suspects"])
+    )
+
+
 def write_brief(file, order, known, plan, warned=()):
     """`warned` are the kinds of problems it warns of, from records.lessons."""
     theme = menu.PLACES[order["place"]].get("brief")
@@ -75,10 +82,7 @@ def write_brief(file, order, known, plan, warned=()):
         "Nothing else is known about the players, so never guess or invent anything about them."
         + "\n",
         "THIEF": plan["thief"],
-        "GANG": "\n".join(
-            f"{s['id']}, {s['name']}: " + ", ".join(f"{t} {s[t]}" for t in TRAITS)
-            for s in (PEOPLE[name] for name in plan["suspects"])
-        ),
+        "GANG": gang_text(plan),
         "CLUES": planning.plan_text(plan),
         "LIES": ", ".join(f'"{word}"' for word in LIE_WORDS),
         "STOLEN": ", ".join(c["stolen"] for c in known),

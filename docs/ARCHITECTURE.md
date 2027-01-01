@@ -536,7 +536,7 @@ devices remove phone   # that device has the limit of five again. The others kee
 
 ### Only people order
 
-`onthefly/orders/person.py` asks Cloudflare's [Turnstile](https://developers.cloudflare.com/turnstile/) whether a person sent an order ([ADR 0034](adr/0034-turnstile-for-orders.md)). Only an order needs it. The page loads it after the click, sends the answer as `X-Person`, and the server asks Cloudflare about it. Without a clear yes, also when Cloudflare does not answer, nothing is ordered. "Try again" in the list of cases leads to the page of that case, where the check can run. Devices of the owner skip it.
+`onthefly/orders/person.py` asks Cloudflare's [Turnstile](https://developers.cloudflare.com/turnstile/) whether a person sent an order ([ADR 0034](adr/0034-turnstile-for-orders.md)). Only an order needs it. The page loads it after the click, sends the answer as `X-Person`, and the server asks Cloudflare about it. The answer must also come from an order (`action`) at onthefly.cc (`hostname`). Without a clear yes, also when Cloudflare does not answer, nothing is ordered. "Try again" in the list of cases leads to the page of that case, where the check can run. Devices of the owner skip it.
 
 **Switching it on.** Without its keys every order passes, as before.
 

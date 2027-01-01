@@ -126,7 +126,7 @@ OWN_WORDS = {
     ),
     "/tour": (
         "The tour",
-        "Flynn shows you around On the Fly, in under two minutes. " + ABOUT,
+        "Flynn shows you around On the Fly, in a short video. " + ABOUT,
     ),
     "/vesper": (
         "Vesper",

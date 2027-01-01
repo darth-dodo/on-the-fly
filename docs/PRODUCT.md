@@ -41,7 +41,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Each row and the shelf can be folded, and a search, a place menu and "Some missing" narrow the page. Linked from "All mysteries" and the ending |
 | `/take-home`, "The soundtrack" | The eleven soundtracks, the title track first and then by mood, and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
-| `/tour`, "The tour" | A video of just under two minutes in which Flynn shows the game. Linked at the top of "How it works", and it links back there and to "Why nod". This is the address for posts about the game |
+| `/tour`, "The tour" | A short video in which Flynn shows the game. Linked at the top of "How it works", and it links back there and to "Why nod". This is the address for posts about the game |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 

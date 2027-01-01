@@ -780,7 +780,7 @@
       el("section", { class: "band" },
         el("div", { class: "page" },
           el("h1", {}, "How it works"),
-          served && el("p", { class: "meet" }, el("a", { href: addressOf("tour") }, "Watch the tour"), ", two minutes with Flynn"),
+          served && el("p", { class: "meet" }, el("a", { href: addressOf("tour") }, "Watch the tour"), ", a short video with Flynn"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
               "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web and writes a story around five of them. ", el("a", { href: addressOf("why-nod") }, "Why nod?"), " The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
@@ -1561,7 +1561,7 @@
     const absent = el("p", { hidden: true }, "The video did not load. Please try again in a moment.");
     show("tour", el("main", { class: "page" },
       el("h1", {}, "The tour"),
-      el("p", { class: "meet" }, "Flynn shows you around: the suspects, the witnesses, nod and the postcards. It takes just under two minutes, with sound."),
+      el("p", { class: "meet" }, "Flynn shows you around the game. Turn the sound on, Flynn has a lot to say."),
       // Nothing of the video loads before it is pressed. The music of the game stops, or both would play at once.
       el("video", {
         src: TOUR, poster: "assets/share-tour.webp", controls: true, playsInline: true, preload: "none", width: 1200, height: 675, "aria-label": "The tour of On the Fly",

@@ -231,6 +231,59 @@ esac
     assert sprite.restarts() == (2 if live else 1)
 
 
+class Turnstile(BaseHTTPRequestHandler):
+    """Cloudflare, which knows one secret key."""
+
+    def log_message(self, *_):
+        pass
+
+    def do_POST(self):
+        asked = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        known = asked == "secret=right&response=none"
+        self.send_response(200)
+        self.end_headers()
+        error = "invalid-input-response" if known else "invalid-input-secret"
+        self.wfile.write(json.dumps({"success": False, "error-codes": [error]}).encode())
+
+
+def test_a_deploy_switches_the_check_for_people_on_and_off(sprite):
+    cloudflare = ThreadingHTTPServer(("127.0.0.1", 0), Turnstile)
+    threading.Thread(target=cloudflare.serve_forever, daemon=True).start()
+    there = f"http://127.0.0.1:{cloudflare.server_port}"
+    file = sprite.home / "turnstile"
+
+    def deploy(value, where=there):
+        sprite.commit()
+        sprite.env.update(TURNSTILE_SITE="site", TURNSTILE_VERIFY=where)
+        return sprite.deploy(TURNSTILE_SECRET=value)
+
+    def check():
+        with urllib.request.urlopen(sprite.site + "/api/job", timeout=5) as reply:
+            return json.load(reply).get("check")
+
+    try:
+        done = deploy("wrong")
+        assert done.returncode == 1
+        assert "Nothing was changed" in done.stdout
+        assert (sprite.version(), file.exists()) == (sprite.first, False)
+
+        done = deploy("right\n")
+        assert done.returncode == 0, done.stdout + done.stderr
+        assert "right" not in done.stdout + done.stderr
+        assert (file.read_text().split(), file.stat().st_mode & 0o777) == (["site", "right"], 0o600)
+        assert check() == "site"
+
+        assert deploy("").returncode == 0  # a deploy without the key leaves it as it is
+        assert check() == "site"
+        assert deploy("off").returncode == 0
+        assert check() is None
+        assert deploy("right", "http://127.0.0.1:9").returncode == 0  # Cloudflare is away
+        assert check() == "site"
+    finally:
+        cloudflare.shutdown()
+        cloudflare.server_close()
+
+
 def test_the_old_folder_is_renamed_and_later_deploys_still_work(sprite):
     second = sprite.commit()
     assert sprite.deploy().returncode == 0

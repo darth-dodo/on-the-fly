@@ -246,6 +246,7 @@ def plan_case(name, game, nod):
         f"  folders of nod: {len(folders)}",
         "In the records stay its choices, result, cost, plays, when it was opened and started, and the kinds of its problems.",
         "The server's log and nod's own database can still quote it.",
+        "The daily backups have it for up to 30 more days. To end that sooner, run the workflow backup.yml with 'Start afresh'.",
     ]
     if orders(cases).get(case_id, {}).get("status") == "done":
         said.append("Its order, with the title, leaves the queue after a restart on another day.")

@@ -829,7 +829,7 @@
         "Our server can tell ", el("a", { href: "https://sentry.io/privacy/" }, "Sentry"),
         " about an error, so that we hear of it: what kind it was, where in our code, when, in which version of the game, and at which stage of which case. For the case it gets only the first 8 characters of its code, which are not enough to open it. Never the text of the case, your choices, your internet address or anything else about you."),
       ...part("How long it stays",
-        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
+        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. So that an accident does not lose the cases, we can copy them once a day, with their pictures and our records, to a private store at Cloudflare. Nobody can open it with a link. Each copy stays there for up to 30 days, so a deleted case is gone from there after that time, or sooner if you ask for it. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
@@ -854,8 +854,18 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.24.0", "name": "Dial V for Vesper",
+      "vesper": { "pose": "cord", "says": ["You rang, darling?", "Do not hang up. I already did."] },
+      "lines": [
+        "The phone rings. Flynn picks up, and for the first time you can hear it. Turn the sound on.",
+        "Somebody else is on the line. Vesper has a voice too, and uses it to be a step ahead. A computer made both.",
+        "We traced the call to one of 14 cities. They take turns on the home page now.",
+        "Vesper suggests we meet. You pick the city: one simple question now decides where your story starts."
+      ]
+    },
+    {
       "version": "0.23.0", "name": "Grand Theft Atlas",
-      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "I have narrowed it down to Earth."] },
+      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "They took the atlas. I know the way by heart."] },
       "lines": [
         "It starts in your city, if it is one of our 314. Somebody has just left with the atlas.",
         "The crime looks familiar. Ask for one inspired by a real theft, over 100 years old, and win to read what happened.",
@@ -932,7 +942,7 @@
       "lines": [
         "Six new mysteries from a very busy city by the Arabian Sea and its neighbour with the lakes. Mind the crowd.",
         "A new soundtrack for the small hours: low saxophone, congas, and nobody with a good reason to be out.",
-        "The chase shows all five stops, and a Help button brings Flynn back. Flynn was hoping you would ask.",
+        "The chase shows all five stops, and a Help button brings Flynn back. Flynn has the answer ready.",
         "All mysteries has shelves, best stories first. The result page is about half as long. The excuses are not."
       ]
     },
@@ -940,7 +950,7 @@
       "version": "0.14.0", "name": "The Chief's Badge",
       "flynn": { "pose": "read", "says": "I have a page of my own now. I read it twice. No further questions." },
       "lines": [
-        "Flynn has a page now, and you can question the detective. It goes about as well as you would expect.",
+        "Flynn has a page now, and you can question the detective. So far, nobody has got a confession.",
         "Missed a release? The game tells you once, then lets it go. Unlike the detective.",
         "The news that your ordered case is ready stays in view while you scroll. You can run, but it follows.",
         "The Chief gives out badges now. We asked for one too. The Chief is still thinking about it."
@@ -980,13 +990,13 @@
         "Meet all 20 suspects: smiling, surprised and annoyed. Each of them has an excellent alibi.",
         "Five new mysteries: one each through Europe, Asia, Oceania, North America and South America.",
         "A gallery keeps the postcards from the places you reach. The first one of each mystery already hangs there.",
-        "One more postcard at the end of a chase, with a line from nod. nod thinks it is funny."
+        "One more postcard at the end of a chase, with a line from nod. Best read aloud."
       ]
     },
     {
       "version": "0.9.0", "name": "The Usual Questions",
       "lines": [
-        "Ordering a case now takes one question: who is playing? nod would have preferred forty.",
+        "Ordering a case now takes one question: who is playing? nod works out the rest.",
         "Three new mysteries: South America, Oceania and North America. The thieves have been collecting air miles.",
         "All mysteries starts with a bit of everywhere, and you can sort it by newest, most played or easiest.",
         "The music plays on while you brief nod, and there is a button to stop it."
@@ -1109,7 +1119,7 @@
   function androidBeside(who, { pose, says }, excuse) {
     const lines = [says].flat();
     let taps = 0;
-    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with an " + pose,
+    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with " + (pose === "envelope" ? "an " : "a ") + pose,
       onclick: () => { const line = lines[taps++ % (lines.length + 1)]; excuse.textContent = line ? "\u201c" + line + "\u201d" : ""; } }, picture(who + "-" + pose, ""));
   }
 
@@ -1261,7 +1271,7 @@
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
   }
 
-  // Everything here is a line of our own. How Flynn looks is in characters/README.md.
+  // Everything here is a line of our own. How Flynn looks is in characters/README.md. Flynn is confident, sharp and dry.
   const ANSWERED = [ // the flynn- picture and what Flynn says with that face, one after the other
     ["wave", "Question Flynn"],
     ["think", "\u201cI ask the questions here.\u201d"],
@@ -1270,11 +1280,11 @@
     ["tired", "\u201cNo further questions.\u201d"]
   ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
-    ["type", "Typing", "Reports, with two fingers. An android could use ten."],
+    ["type", "Typing", "The report. Finished before the thief has unpacked."],
     ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
     ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
     ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
-    ["frown", "Frowning", "Vesper was faster. Flynn would rather not talk about it."],
+    ["frown", "Frowning", "Vesper is one step ahead. Flynn already knows which step."],
     ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
   ];
 
@@ -1343,7 +1353,7 @@
       }
     },
     el("h2", {}, "Who writes the cases?"),
-    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we. ", el("a", { href: addressOf("why-nod") }, "Why we chose nod")));
+    el("p", {}, "Flynn brings the answers, and nod brings the mysteries. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we. ", el("a", { href: addressOf("why-nod") }, "Why we chose nod")));
   }
 
   // Every sentence must be true: check it when somebody else takes over a part of a case, or nod gets a new one. nod is never drawn (docs/adr/0022), so the pictures are abstract.

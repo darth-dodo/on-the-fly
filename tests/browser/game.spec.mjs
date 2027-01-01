@@ -369,6 +369,10 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await withLove.getByRole("button", { name: "Vesper, with an envelope" }).click();
   await expect(withLove.getByRole("status")).toHaveText("\u201cFor you, darling. Do take your time opening it.\u201d");
 
+  const dial = releases.filter({ has: page.getByRole("heading", { name: "Dial V for Vesper" }) });
+  await dial.getByRole("button", { name: "Vesper, with a cord" }).click();
+  await expect(dial.getByRole("status")).toHaveText("\u201cYou rang, darling?\u201d");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();
@@ -380,7 +384,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(inBlack.getByRole("status")).toBeEmpty();
 
   const atlas = releases.filter({ has: page.getByRole("heading", { name: "Grand Theft Atlas" }) }); // two lines, one for each tap
-  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cI have narrowed it down to Earth.\u201d", ""]) {
+  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cThey took the atlas. I know the way by heart.\u201d", ""]) {
     await atlas.getByRole("button", { name: "Flynn, reading" }).click();
     await expect(atlas.getByRole("status")).toHaveText(line);
   }
@@ -415,6 +419,12 @@ test("the offline game holds the portrait of every suspect, and none of the face
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
+});
+
+test("the offline game holds the fonts with their licences", () => {
+  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
+  for (const font of ["Jost", "Courier Prime"]) expect(packed).toContain(`The ${font} Project Authors`);
+  expect(packed.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
 });
 
 test("a mystery with a cover of its own shows it instead of its first place", async ({ page }) => {
@@ -935,7 +945,7 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
-  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
+  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It asked for my autograph.");
   for (const [width, columns] of [[1280, 6], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
     const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
@@ -2745,6 +2755,7 @@ test("the city stays still when the device asks for less motion", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/");
+  await casesAreHere(page); // or the clock below also runs out the 10 seconds the server has to answer, and only Lisbon is built in
   await expect(play(page)).toHaveText("Play the Berlin case");
   await page.clock.runFor(20_000);
   await expect(play(page)).toHaveText("Play the Berlin case");

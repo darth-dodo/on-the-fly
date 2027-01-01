@@ -263,16 +263,19 @@ section:has(> [hidden]) .bystander { width: 64px; }
 .credits a { color: inherit; }
 :is(.tracks, .mood + p) a { display: inline-block; padding: 10px 0; color: inherit; font-size: 18px; }
 @media (max-width: 860px) { .tracks li { grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; } .tracks div:last-child { grid-column: 1 / -1; } }
-.gallery { margin-top: 44px; }
-.gallery > div { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
-.gallery h2 { font-size: clamp(23px, 2.6vw, 30px); }
+.gallery { margin-top: 20px; }
+.gallery[open] { margin-bottom: 36px; }
+.gallery summary { padding: 9px 0; font-size: clamp(23px, 2.6vw, 30px); cursor: pointer; }
+.gallery h2 { display: inline; font-size: 1em; }
+.gallery summary span { margin-left: 16px; font-size: 18px; white-space: nowrap; }
+.gallery summary + p { margin-bottom: 8px; }
 .gallery ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 18px; }
 .gallery button { width: 100%; padding: 0; color: inherit; background: none; border: 0; font: 700 17px/1.25 var(--poster); text-align: left; }
 .gallery button:hover { text-decoration: underline; }
 .gallery button:hover > :first-child { outline: 3px solid var(--line); }
 .gallery :is(.picture, .quip) { width: 100%; margin-bottom: 8px; aspect-ratio: 1; }
 .gallery li a { display: block; min-height: 44px; padding: 4px 0; color: inherit; font-size: 16px; line-height: 1.3; }
-.gallery + .to-collect { margin-top: 56px; padding-top: 36px; border-top: 2px solid var(--line); }
+.gallery + .to-collect { margin-top: 36px; padding-top: 24px; border-top: 2px solid var(--line); }
 [data-screen=postcards] #app { overflow-x: clip; } /* where a scrollbar takes room, the shelf would be a little too wide */
 :root:not([data-easy]) .to-collect ul { position: relative; margin: 0 calc((100% - 100vw) / 2) 0 -4px; padding: 4px 24px 12px 4px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 168px; overflow-x: auto; }
 .quip { padding: 10px; display: flex; align-items: center; font: 700 14px/1.2 var(--poster); }

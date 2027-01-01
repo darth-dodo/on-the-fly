@@ -1,0 +1,494 @@
+{
+  "title": "The Case of the Sealed Kulfi Recipe",
+  "stolen": "The Sealed Kulfi Recipe of Bandstand Lane, a closely guarded card for a pistachio kulfi, kept in a wax-sealed envelope.",
+  "briefing": "The bureau's cabinet in Colaba has been opened, and a sealed kulfi recipe is missing. You have until 19:40 to follow the trail through five stops across Mumbai.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "omkar",
+  "cities": [
+    {
+      "id": "stthomascathedral",
+      "name": "St. Thomas Cathedral",
+      "country": "Mumbai",
+      "arrival": "You step into the quiet courtyard of Saint Thomas Cathedral, where the old stone walls have stood for more than three hundred years.",
+      "scene": "The cathedral's stone front and arched entrance, seen from the street with people walking past.",
+      "witnesses": [
+        {
+          "says": "They wanted a date with whoever their next stop celebrates. An immortal lady with temples and worshippers, they said. I told them: out of your league.",
+          "role": "Weary dating agency matchmaker",
+          "kind": "place",
+          "hours": 2,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bangangatank"
+            ]
+          }
+        },
+        {
+          "role": "Bookbinder on a lunch break",
+          "says": "Black hair, neat as a pin. They lined up my pens on the counter by colour, then put each one back exactly where it had been.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "For the railway they're riding next, they wanted its initial on their cap. I stitched an M, turned it upside down, and charged for two letters.",
+          "role": "Thrifty cap embroiderer",
+          "kind": "place",
+          "hours": 4,
+          "about": "trains",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kalbadevi"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Jogeshwari Caves",
+          "country": "Mumbai",
+          "facts": [
+            "Named after a goddess",
+            "Nearest trains run on the Western and Harbour Lines",
+            "About 24 kilometres from the Gateway of India"
+          ],
+          "to": "jogeshwaricaves",
+          "hours": 5
+        },
+        {
+          "name": "Kalbadevi",
+          "country": "Mumbai",
+          "facts": [
+            "Named after a goddess",
+            "Nearest trains run on the Central and Harbour Lines",
+            "About 4 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "A date with an immortal suits a place named after a goddess. Your upside-down M does not: the nearest trains here run on the Central and Harbour Lines.",
+          "to": "kalbadevi",
+          "hours": 12
+        },
+        {
+          "name": "Banganga Tank",
+          "country": "Mumbai",
+          "facts": [
+            "Named after an arrow in a legend",
+            "Nearest trains run on the Western Line",
+            "About 5 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Your upside-down M sits nicely beside the Western Line. The immortal date does not: this place is named after an arrow in a legend, which rarely accepts dinner invitations.",
+          "to": "bangangatank",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Jogeshwari Caves: Named after a goddess.",
+          "url": "https://en.wikipedia.org/wiki/Jogeshwari_Caves"
+        },
+        {
+          "fact": "Jogeshwari Caves: Nearest trains run on the Western and Harbour Lines.",
+          "url": "https://en.wikipedia.org/wiki/Jogeshwari_railway_station"
+        },
+        {
+          "fact": "Historian Walter Spink called the sixth-century Jogeshwari Caves the earliest major cave temple in India, and the largest by total length.",
+          "url": "https://en.wikipedia.org/wiki/Jogeshwari_Caves"
+        }
+      ]
+    },
+    {
+      "id": "jogeshwaricaves",
+      "name": "Jogeshwari Caves",
+      "country": "Mumbai",
+      "arrival": "A long flight of steps leads you into a cool, pillared hall, where the carvings have been keeping still since the sixth century.",
+      "scene": "Carved pillars and sculpted panels inside a cave temple hall, with a flight of steps at the entrance.",
+      "witnesses": [
+        {
+          "says": "They bought my loudest alarm clock. Their new neighbours, they said, rise early for the long ride into the city centre. I nearly woke up.",
+          "role": "Drowsy alarm clock seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "part",
+          "points": {
+            "fact": 0,
+            "out": [
+              "marinedrive"
+            ]
+          }
+        },
+        {
+          "says": "They had me glue both soles. Tonight, they said, they'd stroll up and down beside crashing waves, and a flapping shoe would spoil their air of mystery.",
+          "role": "Grumpy street cobbler",
+          "kind": "place",
+          "hours": 3,
+          "about": "do",
+          "points": {
+            "fact": 1,
+            "out": [
+              "aareycolony"
+            ]
+          }
+        },
+        {
+          "role": "Ticket clerk at the bus stand",
+          "says": "Black hair under a grey cap. They gave a small dog a biscuit from my tray and asked if it was allowed, then left before I answered.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Carter Road",
+          "country": "Mumbai",
+          "facts": [
+            "Out in the suburbs",
+            "People come for a walk by the water",
+            "Opened in 2002"
+          ],
+          "to": "carterroad",
+          "hours": 11
+        },
+        {
+          "name": "Aarey Colony",
+          "country": "Mumbai",
+          "facts": [
+            "Out in the suburbs",
+            "Leopards and cows live there",
+            "Founded in 1949"
+          ],
+          "wrongLine": "Your loud alarm clock suits a place out in the suburbs. The stroll beside crashing waves does not: here you get leopards and cows, neither famous for surf.",
+          "to": "aareycolony",
+          "hours": 12
+        },
+        {
+          "name": "Marine Drive",
+          "country": "Mumbai",
+          "facts": [
+            "In the old city, in the south",
+            "People come for a walk by the water",
+            "Built in 1940"
+          ],
+          "wrongLine": "People walk by the water here, so your glued soles feel at home. The alarm clock does not: this is the old city, in the south, not some far-off bed needing early escape.",
+          "to": "marinedrive",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Carter Road: Out in the suburbs.",
+          "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
+        },
+        {
+          "fact": "Carter Road: People come for a walk by the water.",
+          "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
+        },
+        {
+          "fact": "The Carter Road Promenade only opened to the public in January 2002, and in 2008 the road was renamed after a Bollywood music director.",
+          "url": "https://en.wikipedia.org/wiki/Carter_Road_Promenade"
+        }
+      ]
+    },
+    {
+      "id": "carterroad",
+      "name": "Carter Road",
+      "country": "Mumbai",
+      "arrival": "Carter Road's seafront walkway runs beside the Arabian Sea, and the wind off the water is already pulling at your jacket.",
+      "scene": "A long seafront promenade with the Arabian Sea on one side and a low sea wall.",
+      "witnesses": [
+        {
+          "role": "Kite repair man",
+          "says": "They hummed an opera aria while tying my kite string into a neat knot, then bowed to the kite before they left.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 2
+        },
+        {
+          "says": "They bought my battered Robinson Crusoe. Long ago, they said, their next stop would have suited that castaway perfectly. Today Crusoe would just get stuck in traffic.",
+          "role": "Secondhand bookseller",
+          "kind": "place",
+          "hours": 3,
+          "about": "was",
+          "points": {
+            "fact": 0,
+            "out": [
+              "mahalaxmi"
+            ]
+          }
+        },
+        {
+          "says": "They bought a ship's telescope to look for the far shore from their next stop. There isn't one, I said. Good, they said, then nobody is looking back.",
+          "role": "Practical scrap dealer",
+          "kind": "place",
+          "hours": 4,
+          "about": "shore",
+          "points": {
+            "fact": 1,
+            "out": [
+              "mazgaon"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Juhu",
+          "country": "Mumbai",
+          "facts": [
+            "Once an island of its own",
+            "Faces the open sea in the west",
+            "Out in the suburbs"
+          ],
+          "to": "juhu",
+          "hours": 6
+        },
+        {
+          "name": "Mazgaon",
+          "country": "Mumbai",
+          "facts": [
+            "Once an island of its own",
+            "Faces the harbour in the east",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Crusoe approves, since this was once an island of its own. Your telescope does not: this place faces the harbour in the east, where the far shore can look straight back.",
+          "to": "mazgaon",
+          "hours": 16
+        },
+        {
+          "name": "Mahalaxmi Racecourse",
+          "country": "Mumbai",
+          "facts": [
+            "Once a marsh",
+            "Faces the open sea in the west",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your telescope is happy here, facing the open sea in the west, with no far shore. Crusoe is not: this was once a marsh, and castaways generally insist on an island.",
+          "to": "mahalaxmi",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Juhu: Once an island of its own.",
+          "url": "https://en.wikipedia.org/wiki/Juhu"
+        },
+        {
+          "fact": "Juhu: Faces the open sea in the west.",
+          "url": "https://en.wikipedia.org/wiki/Juhu"
+        },
+        {
+          "fact": "In the nineteenth century, Juhu was still an island, a long and narrow stretch of land.",
+          "url": "https://en.wikipedia.org/wiki/Juhu"
+        }
+      ]
+    },
+    {
+      "id": "juhu",
+      "name": "Juhu",
+      "country": "Mumbai",
+      "arrival": "Juhu's wide beach stretches out in front of you, with the sea on one side and the city's noise on the other.",
+      "scene": "A wide sandy beach at the edge of the sea, with people and a few boats near the water.",
+      "witnesses": [
+        {
+          "says": "They challenged me to a hundred-metre sprint. Their next stop, they panted, is about that wide and a bit over twice as long. I stayed seated.",
+          "role": "Unimpressed school sports coach",
+          "kind": "place",
+          "hours": 2,
+          "about": "size",
+          "points": {
+            "fact": 0,
+            "out": [
+              "azadmaidan"
+            ]
+          }
+        },
+        {
+          "role": "Umbrella repairer",
+          "says": "Green gloves on, they balanced my broken umbrella on one finger for a full minute, then thanked it politely and walked off.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3,
+          "lie": "green gloves"
+        },
+        {
+          "says": "They wanted their cricket whites made stain-proof. At the next stop, they said, they'll dive about on the grass until someone lets them bat.",
+          "role": "Long-suffering laundry owner",
+          "kind": "place",
+          "hours": 4,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "crawfordmarkettoday"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Cross Maidan",
+          "country": "Mumbai",
+          "facts": [
+            "Covers about 2.3 hectares",
+            "A large playing field",
+            "Nearest trains run on the Western Line"
+          ],
+          "to": "crossmaidan",
+          "hours": 13
+        },
+        {
+          "name": "Crawford Market",
+          "country": "Mumbai",
+          "facts": [
+            "Covers about 2.2 hectares",
+            "A market hall",
+            "Nearest trains run on the Central and Harbour Lines"
+          ],
+          "wrongLine": "About 2.2 hectares suits your breathless sprinter's measurements nicely. The cricket whites do not: this is a market hall, where diving about for grass stains would end badly.",
+          "to": "crawfordmarkettoday",
+          "hours": 20
+        },
+        {
+          "name": "Azad Maidan",
+          "country": "Mumbai",
+          "facts": [
+            "Covers about 10 hectares",
+            "A large playing field",
+            "Nearest trains run on the Central and Harbour Lines"
+          ],
+          "wrongLine": "A large playing field is ideal for grass-stained cricket whites. The sprint measurements are not: about 10 hectares is far more than a hundred metres by two hundred and a bit.",
+          "to": "azadmaidan",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Cross Maidan: Covers about 2.3 hectares.",
+          "url": "https://en.wikipedia.org/wiki/Cross_Maidan"
+        },
+        {
+          "fact": "Cross Maidan: A large playing field.",
+          "url": "https://en.wikipedia.org/wiki/Cross_Maidan"
+        },
+        {
+          "fact": "The ground was once called the Parade Ground, and its name comes from an old stone cross built under Portuguese rule in the 16th century.",
+          "url": "https://en.wikipedia.org/wiki/Cross_Maidan"
+        }
+      ]
+    },
+    {
+      "id": "crossmaidan",
+      "name": "Cross Maidan",
+      "country": "Mumbai",
+      "arrival": "Cross Maidan opens up in front of you, a vast open field where cricket pitches stretch away under the sky.",
+      "scene": "A large open field with cricket pitches and trees at its edge, seen from a footpath.",
+      "witnesses": [
+        {
+          "says": "The one you want is still close by. Check the bench near the trees, they have not walked far.",
+          "role": "Cricket scorekeeper",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They passed my cart a minute ago at a slow walk, not a run. Keep your eyes on the path to the field.",
+          "role": "Cricket ball seller",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Juice bar cashier",
+          "says": "They ate pastries on the bench and brushed every flake into a paper bag, then folded the bag into four, very neatly.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the thief at Cross Maidan with the sealed recipe still in their bag. The bureau's cafe owner sends a pastry over to celebrate.",
+  "lose": "Time runs out at 19:40, and the recipe is gone for good. The cafe owner keeps a cup of tea warm for you anyway.",
+  "wrongWarrant": "You arrest the wrong suspect at Cross Maidan, and the recipe is never recovered. The case closes there, and the real thief walks away.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "note": "The cathedral dates took some checking, since two different years pulled in different directions. The caves were my favourite page, full of stone and very old pillars.",
+  "id": "45f4d4a3-ea6c-470d-97ed-a863001a7939",
+  "made": 1798827141269,
+  "order": {
+    "place": "mumbai",
+    "loot": "recipe",
+    "subject": "history",
+    "mood": "dry",
+    "players": "solo",
+    "who": "public"
+  },
+  "quip": "To understand kulfi, I sat perfectly still all morning. I'm nearly set.",
+  "diary": [
+    "I told my neighbours I make kulfi from a family recipe. They want proof, hence the envelope. At St. Thomas Cathedral, among solemn marble memorials, I calmed myself by sorting pens by colour, then put them back. Strictly a one item criminal.",
+    "Jogeshwari Caves are ancient, rock cut and blessedly free of neighbours. My grey cap fooled everyone except a small dog, whose silence cost one biscuit from a stranger's tray. I asked if bribery was allowed and left before the ruling.",
+    "Carter Road offers sea air, excellent for a guilty conscience. Mine hummed an aria. I knotted somebody's kite string beautifully, then bowed to the kite, my first audience all week that never requested dessert.",
+    "Let the record show that at Juhu I was retying my bow tie. The sea breeze had views on it. A fugitive may lack a plan, pistachios and any talent with milk, but never symmetry.",
+    "You, detective, are pretending not to watch me across Cross Maidan. I shall finish these pastries and bag every flake, folded in four. The envelope is still sealed, since opening it seemed rude. Do you, by any chance, make kulfi?"
+  ],
+  "cover": "coveribhaalmlnfbiaeokkpam"
+}

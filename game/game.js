@@ -364,9 +364,10 @@
       "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
       "c613561b-d46a-46d9-9b26-32b8a8598707", // The Case of the Chowpatty Sitar Bell
       "a1e58c1d-092f-4e1b-ba38-be2c964f8795", // The Case of the Dadar Shed Ticket Punch
+      "45f4d4a3-ea6c-470d-97ed-a863001a7939", // The Case of the Sealed Kulfi Recipe
+      "2bad7808-dc52-4e95-bf09-86f0d1b66dc3", // The Case of the Amber Lantern Tear
     ]],
-    ["Odd things to steal", "A sextant, a soup, a recipe, a spindle and a tortoise. The buyers have questions too.", [
-      "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
+    ["Odd things to steal", "A soup, a recipe, a spindle and a tortoise. The buyers have questions too.", [
       "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
       "81dc5d24-d772-40e1-97b2-2df2f04970ab", // The Frostmoss Recipe
       "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", // The Hollow Moonstone Spindle
@@ -378,7 +379,8 @@
       "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
       "d4b81370-7071-4ed3-a6ae-e1ed44d790ea", // The Case of the Pallasstrasse Glockenspiel
       "fc3b8f0b-b34f-463d-a013-b1f1ed39848c", // The Case of the Spreewald Moonbrooch
-      "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
+      "b8b2da25-8871-4729-bada-494fa85b7ef3", // The Case of the Gaslit Heron Study
+      "b4778b5a-1645-4ca4-8570-7db1b44fb622", // The Case of the Kreuzberg Cinnamon Dumpling Recipe
     ]],
     ["The missing orchestra", "One instrument. Nobody has offered to play it.", [
       "1d829d49-3581-4dab-93aa-2335411e61e0", // The Ashwood Mbira
@@ -388,13 +390,16 @@
       "a6b75ed3-a5cd-4a99-becf-a0f964db2a36", // The Sunken Bell Locket
       "36743a21-fa6d-4743-84ee-9e78e8c15a78", // The Ferrous Starling
       "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
-      "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
     ]],
     ["Nowhere on Earth", "Real places, real facts, no breathable air.", [
-      "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
     ]],
     ["Explore more mysteries", "More chases, for when the others are solved.", [
+      "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+      "be8f2d78-fce3-4b87-8fe1-7702b0ccd692", // The Case of the Foghorn Zither of Mahim Creek
       "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+      "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
+      "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
+      "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
       "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
       "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
       "1798369295620", // The Case of the Glass Astrolabe
@@ -469,13 +474,13 @@
     "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
     "36743a21-fa6d-4743-84ee-9e78e8c15a78", // The Ferrous Starling
     "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
-    "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
+    "45f4d4a3-ea6c-470d-97ed-a863001a7939", // The Case of the Sealed Kulfi Recipe
     "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
     "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", // The Hollow Moonstone Spindle
     "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
     "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
     "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
-    "b025d183-5bcb-4891-982a-3c1b1a6d9de0", // The Worn Copper Panel
+    "2bad7808-dc52-4e95-bf09-86f0d1b66dc3", // The Case of the Amber Lantern Tear
     "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
     "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e", // The Undercroft Pearl Thimble
     "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
@@ -487,10 +492,15 @@
     "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
     "bb628a17-c43b-405f-8bae-8eec09f38465", // The Case of the Marzipan Ledger
     "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
-    "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
+    "b8b2da25-8871-4729-bada-494fa85b7ef3", // The Case of the Gaslit Heron Study
     "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
-    "a1e58c1d-092f-4e1b-ba38-be2c964f8795", // The Case of the Dadar Shed Ticket Punch
     "fc3b8f0b-b34f-463d-a013-b1f1ed39848c", // The Case of the Spreewald Moonbrooch
+    "a1e58c1d-092f-4e1b-ba38-be2c964f8795", // The Case of the Dadar Shed Ticket Punch
+    "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
+    "b4778b5a-1645-4ca4-8570-7db1b44fb622", // The Case of the Kreuzberg Cinnamon Dumpling Recipe
+    "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
+    "b025d183-5bcb-4891-982a-3c1b1a6d9de0", // The Worn Copper Panel
+    "be8f2d78-fce3-4b87-8fe1-7702b0ccd692", // The Case of the Foghorn Zither of Mahim Creek
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */

@@ -1,0 +1,494 @@
+{
+  "title": "The Case of the Foghorn Zither of Mahim Creek",
+  "stolen": "The Foghorn Zither of Mahim Creek, an invented brass zither that hums whenever a ferry sounds its horn.",
+  "briefing": "A zither that hums on cue has gone missing, and the trail starts at a quiet reservoir near the forest. You have until 19:40 to follow the witnesses across the city, so keep your notebook handy and your questions polite.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ifeoma",
+  "cities": [
+    {
+      "id": "viharlake",
+      "name": "Vihar Lake",
+      "country": "Mumbai",
+      "arrival": "The lake is still and wide, and it has been holding water since 1860.",
+      "scene": "A wide lake ringed by forest hills, with trees reflected in the water.",
+      "witnesses": [
+        {
+          "says": "They bought tracing paper. Whoever first drew up their next stop, they said, was born and raised in this country. Then they traced a cat. Badly.",
+          "role": "Patient stationery seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "maker",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sionfort"
+            ]
+          }
+        },
+        {
+          "role": "Bus timetable printer",
+          "says": "They hummed a few notes of opera while unwrapping a sandwich, then folded the foil into a tiny cello.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3,
+          "lie": "opera"
+        },
+        {
+          "says": "They borrowed my compass, marched off where the needle's tail pointed, and said they wanted the part where this whole metropolis began. My compass never returned.",
+          "role": "Trusting amateur birdwatcher",
+          "kind": "place",
+          "hours": 4,
+          "about": "part",
+          "points": {
+            "fact": 1,
+            "out": [
+              "prithvitheatre"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Eros Cinema",
+          "country": "Mumbai",
+          "facts": [
+            "Designed by an Indian architect",
+            "In the old city, in the south",
+            "On the UNESCO World Heritage list"
+          ],
+          "to": "eroscinema",
+          "hours": 9
+        },
+        {
+          "name": "Prithvi Theatre",
+          "country": "Mumbai",
+          "facts": [
+            "Designed by an Indian architect",
+            "Out in the suburbs",
+            "Not on the UNESCO World Heritage list"
+          ],
+          "wrongLine": "Your tracing paper suits a place designed by an Indian architect. Your compass does not: this is out in the suburbs, hardly where the metropolis began.",
+          "to": "prithvitheatre",
+          "hours": 12
+        },
+        {
+          "name": "Sion Fort",
+          "country": "Mumbai",
+          "facts": [
+            "Built by the British",
+            "In the old city, in the south",
+            "Not on the UNESCO World Heritage list"
+          ],
+          "wrongLine": "Your compass behaves: this is the old city, in the south. Your tracing paper sulks, since this place was built by the British.",
+          "to": "sionfort",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Eros Cinema: Designed by an Indian architect.",
+          "url": "https://en.wikipedia.org/wiki/Eros_Cinema"
+        },
+        {
+          "fact": "Eros Cinema: In the old city, in the south.",
+          "url": "https://en.wikipedia.org/wiki/Eros_Cinema"
+        },
+        {
+          "fact": "Eros Cinema closed in April 2017 and reopened in February 2024, after almost seven years dark.",
+          "url": "https://en.wikipedia.org/wiki/Eros_Cinema"
+        }
+      ]
+    },
+    {
+      "id": "eroscinema",
+      "name": "Eros Cinema",
+      "country": "Mumbai",
+      "arrival": "The Art Deco cinema at Churchgate has reopened after years shut, and its curved façade is ready to be admired.",
+      "scene": "A curved Art Deco cinema façade on a Churchgate street with a busy pavement in front.",
+      "witnesses": [
+        {
+          "says": "They bought earplugs. Where they're headed, roosters wake you and everyone knows your business, yet tower blocks and traffic jams are just round the corner.",
+          "role": "Weary night-shift pharmacist",
+          "kind": "place",
+          "hours": 2,
+          "about": "kind",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sewrifort"
+            ]
+          }
+        },
+        {
+          "says": "When the film's ship finally reached a sheltered place to dock, they leapt up, announced their railway was named after one of those, and trod on me.",
+          "role": "Long-suffering cinema usher",
+          "kind": "place",
+          "hours": 3,
+          "about": "trains",
+          "points": {
+            "fact": 1,
+            "out": [
+              "khotachiwadi"
+            ]
+          }
+        },
+        {
+          "role": "Pavement bookbinder",
+          "says": "They sat knitting one row of wool in the ticket queue, then tucked the ball under their arm.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Khar Danda",
+          "country": "Mumbai",
+          "facts": [
+            "A fishing village inside the city",
+            "Nearest trains run on the Western and Harbour Lines",
+            "Out in the suburbs"
+          ],
+          "to": "khardanda",
+          "hours": 5
+        },
+        {
+          "name": "Khotachiwadi",
+          "country": "Mumbai",
+          "facts": [
+            "A village inside the city",
+            "Nearest trains run on the Western Line",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your earplugs are justified in a village inside the city. The sheltered-place railway is not: the nearest trains run on the Western Line.",
+          "to": "khotachiwadi",
+          "hours": 20
+        },
+        {
+          "name": "Sewri Fort",
+          "country": "Mumbai",
+          "facts": [
+            "A fort",
+            "Nearest trains run on the Harbour Line",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your sheltered-place railway arrives nicely, as the nearest trains run on the Harbour Line. Your rooster earplugs are wasted: this is a fort, not a village.",
+          "to": "sewrifort",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Khar Danda: A fishing village inside the city.",
+          "url": "https://en.wikipedia.org/wiki/Khar_Danda"
+        },
+        {
+          "fact": "Khar Danda: Nearest trains run on the Western and Harbour Lines.",
+          "url": "https://en.wikipedia.org/wiki/Khar_Road_railway_station"
+        },
+        {
+          "fact": "Long ago, villagers and Portuguese sailors built a beacon on a reef off Khar Danda, and it still warns boats today.",
+          "url": "https://en.wikipedia.org/wiki/Khar_Danda"
+        }
+      ]
+    },
+    {
+      "id": "khardanda",
+      "name": "Khar Danda",
+      "country": "Mumbai",
+      "arrival": "Khar Danda is a fishing village tucked among modern towers, where the Koli community still lives.",
+      "scene": "A narrow lane of small houses and fishing boats at the edge of the sea, with tall flats behind.",
+      "witnesses": [
+        {
+          "role": "Fish market weigher",
+          "says": "They were knitting on the pavement, and at every kerb they stopped to count the stitches out loud.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 2
+        },
+        {
+          "says": "They sneered at my drainpipe. Where they're headed, apparently, rainwater gets spat out by stone monsters, like on the grandest old churches in France.",
+          "role": "Offended local plumber",
+          "kind": "place",
+          "hours": 3,
+          "about": "style",
+          "points": {
+            "fact": 0,
+            "out": [
+              "csmvs"
+            ]
+          }
+        },
+        {
+          "says": "They hurt their back practising deep bows. Their next stop honours someone of royal blood, they said, and manners matter. I prescribed a nod.",
+          "role": "Physiotherapist with a full diary",
+          "kind": "place",
+          "hours": 4,
+          "about": "named",
+          "points": {
+            "fact": 1,
+            "out": [
+              "rajabaitower"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Chhatrapati Shivaji Maharaj Terminus",
+          "country": "Mumbai",
+          "facts": [
+            "Built like a Gothic cathedral",
+            "Named after a king",
+            "Nearest trains run on the Central and Harbour Lines"
+          ],
+          "to": "victoriaterminustoday",
+          "hours": 11
+        },
+        {
+          "name": "Rajabai Tower",
+          "country": "Mumbai",
+          "facts": [
+            "Built like a Gothic cathedral",
+            "Named after the mother of a rich broker",
+            "Nearest trains run on the Western Line"
+          ],
+          "wrongLine": "Your stone monsters feel at home on something built like a Gothic cathedral. Your deep bows flop: this is named after a rich broker's mother, not royalty.",
+          "to": "rajabaitower",
+          "hours": 20
+        },
+        {
+          "name": "Prince of Wales Museum",
+          "country": "Mumbai",
+          "facts": [
+            "Mixes Indian domes and arches with European plans",
+            "First named after a visiting prince",
+            "Nearest trains run on the Western Line"
+          ],
+          "wrongLine": "Your deep bow is welcome, as this was first named after a visiting prince. Your stone monsters are not: here, Indian domes and arches mix with European plans.",
+          "to": "csmvs",
+          "hours": 26
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Chhatrapati Shivaji Maharaj Terminus: Built like a Gothic cathedral.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+        },
+        {
+          "fact": "Chhatrapati Shivaji Maharaj Terminus: Named after a king.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+        },
+        {
+          "fact": "The station was finished in 1887 and opened to the public on 20 May 1888.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Maharaj_Terminus"
+        }
+      ]
+    },
+    {
+      "id": "victoriaterminustoday",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "country": "Mumbai",
+      "arrival": "This grand station's domes and stone arches look down on platforms that have been busy since 1888.",
+      "scene": "A towering domed Gothic station frontage with crowds at the entrance.",
+      "witnesses": [
+        {
+          "says": "They said that early tomorrow, gazing at nothing but open water, their shadow would stretch out in front of them. Lovely. My bill also stretches.",
+          "role": "Unpaid shoe shiner",
+          "kind": "place",
+          "hours": 2,
+          "about": "shore",
+          "points": {
+            "fact": 0,
+            "out": [
+              "elephanta"
+            ]
+          }
+        },
+        {
+          "role": "Lost-property clerk",
+          "says": "They bought a jar of pickles at the stall and carried it onto the train like a passenger with a ticket.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They bragged that something at their next stop is officially a treasure of all humanity, like Egypt's pyramids. They still haggled over my tea.",
+          "role": "Weary tea seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "unesco",
+          "points": {
+            "fact": 1,
+            "out": [
+              "bandrafort"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Marine Drive",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the open sea in the west",
+            "Some of its houses are World Heritage",
+            "About 3 kilometres from the Gateway of India"
+          ],
+          "to": "marinedrive",
+          "hours": 11
+        },
+        {
+          "name": "Bandra Fort",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the open sea in the west",
+            "Not on the UNESCO World Heritage list",
+            "About 13 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Your long shadow suits a spot facing the open sea in the west. Your treasure of all humanity does not: this fort is not on the UNESCO list.",
+          "to": "bandrafort",
+          "hours": 20
+        },
+        {
+          "name": "Elephanta Island",
+          "country": "Mumbai",
+          "facts": [
+            "Lies in the harbour in the east",
+            "On the UNESCO World Heritage list",
+            "About 11 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Your treasure of all humanity checks out: this is on the UNESCO list. Your shadow over open water does not, since this island lies in the eastern harbour.",
+          "to": "elephanta",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Marine Drive: Faces the open sea in the west.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        },
+        {
+          "fact": "Marine Drive: Some of its houses are World Heritage.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        },
+        {
+          "fact": "Marine Drive is a three-kilometre curved road along the bay, built in 1940 and nicknamed the Queen's Necklace.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        }
+      ]
+    },
+    {
+      "id": "marinedrive",
+      "name": "Marine Drive",
+      "country": "Mumbai",
+      "arrival": "Called the Queen's Necklace, this curved seafront promenade hugs the bay and invites you to slow down.",
+      "scene": "A curved seafront promenade with a stone sea wall, lamp posts and a line of tall buildings behind.",
+      "witnesses": [
+        {
+          "says": "I saw them five minutes ago, heading towards the lamp posts. They're still close by.",
+          "role": "Railing painter",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They asked me which way the wind was blowing, then walked straight past my stall. They're close.",
+          "role": "Kite stall owner",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Taxi driver between fares",
+          "says": "They wore a bow tie and retied it calmly in my car window's reflection, very neat.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught the thief at the bay with the zither still in their bag, and the witnesses will talk about it for weeks.",
+  "lose": "Time ran out at the bay, the Foghorn Zither was gone, and you were left with a very long walk home.",
+  "wrongWarrant": "You arrested the wrong person on Marine Drive, who now insists the zither was never theirs. The case is closed, and there is no second try.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "bhavesh",
+      "name": "Bhavesh Kapasi",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "red scarf",
+      "blurb": "Offers you a discount on your own umbrella."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "note": "I enjoyed the lake's 1856 start date. Finding one clean fact for the fish village took the longest, since most pages talk about other things.",
+  "id": "be8f2d78-fce3-4b87-8fe1-7702b0ccd692",
+  "made": 1798826181105,
+  "order": {
+    "place": "mumbai",
+    "loot": "instrument",
+    "subject": "history",
+    "mood": "dry",
+    "players": "friends",
+    "who": "public"
+  },
+  "quip": "I can identify forty ferry horns by ear. Number twelve is showing off.",
+  "diary": [
+    "I took the zither because a ferry honked as I finished my scarf, and it hummed. Eleven years of knitting, and finally, applause. At Vihar Lake I cast on something to keep my admirer warm. So far it fits a cucumber.",
+    "Queues are the only honest part of cinema: you know how they end. At Eros Cinema I knitted exactly one row, then tucked the wool under my arm. A thrilling picture, that row. I hear the sequel is purl.",
+    "Khar Danda has kerbs, and every one wants my full attention. I stopped at each and counted stitches aloud. Forty two, forty three, forty two. Somewhere behind me the zither's cosy is developing what experts call an elbow.",
+    "Nerves call for pickles. I bought one jar at Chhatrapati Shivaji Maharaj Terminus and carried it onto the train with great ceremony. It behaved beautifully, looked out of nobody's way, and was the only one of us not sweating vinegar.",
+    "Marine Drive. I retied my bow tie in a car window and saw the detective behind my blond hair, holding a notebook. Fair enough. I shall hand over the zither politely, then ask everyone to supper. Bring forks. I have pickles."
+  ],
+  "cover": "coverpfhidomhjjjmhdpnghen"
+}

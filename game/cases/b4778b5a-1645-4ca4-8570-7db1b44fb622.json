@@ -1,0 +1,493 @@
+{
+  "title": "The Case of the Kreuzberg Cinnamon Dumpling Recipe",
+  "stolen": "The Kreuzberg Cinnamon Dumpling Recipe",
+  "briefing": "The Kreuzberg Cinnamon Dumpling Recipe has gone missing from a locked tin in the bureau's kitchen. You have until 19:40 to follow the trail across Berlin and find out who took it.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "casper",
+  "cities": [
+    {
+      "id": "kulturbrauerei",
+      "name": "Kulturbrauerei",
+      "country": "Berlin",
+      "arrival": "The old brewery courtyards are quiet, and the old brick still looks like it remembers a long day of work.",
+      "scene": "An old brick brewery with a cobbled courtyard.",
+      "witnesses": [
+        {
+          "says": "They rehearsed before my colour charts: hands behind back, head tilted, one long \"hmm\". At the next stop, they said, the colours come in gold frames.",
+          "role": "Weary paint shop clerk",
+          "kind": "place",
+          "hours": 2,
+          "about": "do",
+          "points": {
+            "fact": 0,
+            "out": [
+              "gorlitzerpark"
+            ]
+          }
+        },
+        {
+          "role": "Night bus conductor",
+          "says": "They lined up six chillies on my windowsill, biggest to smallest, and nodded at each one as if introducing them.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They wanted a haircut fit for a beach holiday. Where they're headed, they said, people could always fly off to Spain, Wall or no Wall. I just trimmed the fringe.",
+          "role": "Blunt barber",
+          "kind": "place",
+          "hours": 4,
+          "about": "wall",
+          "points": {
+            "fact": 1,
+            "out": [
+              "museumisland"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Grunewald Hunting Lodge",
+          "country": "Berlin",
+          "facts": [
+            "People come to look at art",
+            "In the former West Berlin",
+            "Outside the railway ring around the inner city"
+          ],
+          "to": "jagdschloss",
+          "hours": 6
+        },
+        {
+          "name": "Museum Island",
+          "country": "Berlin",
+          "facts": [
+            "People come to look at art",
+            "In the former East Berlin",
+            "Inside the railway ring around the inner city"
+          ],
+          "wrongLine": "Your rehearsed \"hmm\" suits a place where people come to look at art. The holiday haircut does not: this is former East Berlin, where a beach week in Spain was not on offer.",
+          "to": "museumisland",
+          "hours": 14
+        },
+        {
+          "name": "Görlitzer Park",
+          "country": "Berlin",
+          "facts": [
+            "Children come to pet the animals",
+            "In the former West Berlin",
+            "Inside the railway ring around the inner city"
+          ],
+          "wrongLine": "Your holiday haircut is fine in former West Berlin. The gold frames do not: children come here to pet animals, which rarely rehearse a thoughtful \"hmm\".",
+          "to": "gorlitzerpark",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Grunewald Hunting Lodge: People come to look at art.",
+          "url": "https://en.wikipedia.org/wiki/Jagdschloss_Grunewald"
+        },
+        {
+          "fact": "Grunewald Hunting Lodge: In the former West Berlin.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
+        },
+        {
+          "fact": "In 1709 the lodge's builders filled in its moat and added three pleasure and fishing cottages by the lake.",
+          "url": "https://en.wikipedia.org/wiki/Jagdschloss_Grunewald"
+        }
+      ]
+    },
+    {
+      "id": "jagdschloss",
+      "name": "Grunewald Hunting Lodge",
+      "country": "Berlin",
+      "arrival": "The lodge sits by the lake in the forest, and the water is so still that it could be a painting.",
+      "scene": "A white Renaissance hunting lodge with two square towers on its lake side, beside a forest lake.",
+      "witnesses": [
+        {
+          "says": "They ordered venison, then said princes at their next stop never queued for it. They fetched their own, on horseback, with dogs.",
+          "role": "Unimpressed local butcher",
+          "kind": "place",
+          "hours": 2,
+          "about": "was",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lustgarten"
+            ]
+          }
+        },
+        {
+          "says": "They bought a frisbee. At the next stop, they said, there's no ceiling to hit and no vases to smash, only picnickers to apologise to.",
+          "role": "Hopeful toy shop owner",
+          "kind": "place",
+          "hours": 3,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kopenickpalace"
+            ]
+          }
+        },
+        {
+          "role": "Dog walker with three dogs",
+          "says": "They spent ten minutes sailing a paper boat across a puddle by the car park, then watched it sink with great calm.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Tiergarten",
+          "country": "Berlin",
+          "facts": [
+            "Rulers once hunted deer there",
+            "A park",
+            "In the former West Berlin"
+          ],
+          "to": "tiergarten",
+          "hours": 8
+        },
+        {
+          "name": "Köpenick Palace",
+          "country": "Berlin",
+          "facts": [
+            "Once a hunting lodge",
+            "A palace",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "Your venison feels at home in a former hunting lodge. The frisbee does not: this is a palace, where ceilings and vases tend to object.",
+          "to": "kopenickpalace",
+          "hours": 26
+        },
+        {
+          "name": "Lustgarten",
+          "country": "Berlin",
+          "facts": [
+            "Once a kitchen garden",
+            "A park",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "Your frisbee is welcome: this is a park. The venison hunted on horseback is not, since this was once a kitchen garden, and cabbages offer poor sport.",
+          "to": "lustgarten",
+          "hours": 22
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Tiergarten: Rulers once hunted deer there.",
+          "url": "https://en.wikipedia.org/wiki/Tiergarten_(park)"
+        },
+        {
+          "fact": "Tiergarten: A park.",
+          "url": "https://en.wikipedia.org/wiki/Tiergarten_(park)"
+        },
+        {
+          "fact": "The park began as a hunting area for the Electors of Brandenburg, whose forests were perfect for hunting deer.",
+          "url": "https://en.wikipedia.org/wiki/Tiergarten_(park)"
+        }
+      ]
+    },
+    {
+      "id": "tiergarten",
+      "name": "Tiergarten",
+      "country": "Berlin",
+      "arrival": "The park is wide and green, and the benches are full of people who have decided to be unhurried.",
+      "scene": "A wide tree-lined park path with a pond and old stone statues.",
+      "witnesses": [
+        {
+          "role": "Bicycle helmet salesman",
+          "says": "Silver hair under a sun hat, they hung a tiny umbrella off their bicycle helmet and asked a squirrel for directions.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They sniffed at my widest front door. Their next stop, they said, is called after a far bigger one, where carts once rolled into town. Rude.",
+          "role": "Door salesman",
+          "kind": "place",
+          "hours": 3,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nollendorfplatz"
+            ]
+          }
+        },
+        {
+          "says": "They called their next destination a split-level bargain for travellers: catch one ride up among the pigeons, another down beside the cellars.",
+          "role": "Retired estate agent",
+          "kind": "place",
+          "hours": 4,
+          "about": "rides",
+          "points": {
+            "fact": 1,
+            "out": [
+              "frankfurtertor"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Kottbusser Tor",
+          "country": "Berlin",
+          "facts": [
+            "Named after an old city gate",
+            "Trains stop both above and below the street",
+            "A railway station"
+          ],
+          "to": "kottbussertor",
+          "hours": 8
+        },
+        {
+          "name": "Frankfurter Tor",
+          "country": "Berlin",
+          "facts": [
+            "Named after an old city gate",
+            "Trains stop under the ground",
+            "A public square"
+          ],
+          "wrongLine": "Your wide front door fits a place named after an old city gate. The split-level bargain does not: trains here stop under the ground, leaving the pigeons without a ride.",
+          "to": "frankfurtertor",
+          "hours": 14
+        },
+        {
+          "name": "Nollendorfplatz",
+          "country": "Berlin",
+          "facts": [
+            "Named after a village in Czechia",
+            "Trains stop both above and below the street",
+            "A public square"
+          ],
+          "wrongLine": "Your pigeons and cellars are satisfied: trains stop both above and below the street. The bigger front door is not, as this place is named after a village in Czechia.",
+          "to": "nollendorfplatz",
+          "hours": 10
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kottbusser Tor: Named after an old city gate.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
+        },
+        {
+          "fact": "Kottbusser Tor: Trains stop both above and below the street.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
+        },
+        {
+          "fact": "The gate was flanked by an occupied toll house and a guard post.",
+          "url": "https://de.wikipedia.org/wiki/Kottbusser_Tor"
+        }
+      ]
+    },
+    {
+      "id": "kottbussertor",
+      "name": "Kottbusser Tor",
+      "country": "Berlin",
+      "arrival": "The station is loud with trains, and the square is full of people who seem to know exactly where they are going.",
+      "scene": "A busy urban station square under an elevated train line, with people crossing in every direction.",
+      "witnesses": [
+        {
+          "says": "They pocketed a twig from my flowerbed. At their next stop, they said, they'd drop it in and watch the current carry it away.",
+          "role": "Gardener short one twig",
+          "kind": "place",
+          "hours": 2,
+          "about": "water",
+          "points": {
+            "fact": 0,
+            "out": [
+              "strandbadwannsee"
+            ]
+          }
+        },
+        {
+          "role": "Street accordion player",
+          "says": "Silver hair flattened by rain, they opened an umbrella politely on the escalator and waited for the ticket machine to agree.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They honked every old horn on my stall, then said, \"Where I'm going dates from when motor cars were a novelty that still terrified horses.\"",
+          "role": "Half-deaf junk dealer",
+          "kind": "place",
+          "hours": 4,
+          "about": "built",
+          "points": {
+            "fact": 1,
+            "out": [
+              "spandaucitadel"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Oberbaum Bridge",
+          "country": "Berlin",
+          "facts": [
+            "Crosses a river",
+            "Opened in 1896",
+            "About 5 kilometres from the Brandenburg Gate"
+          ],
+          "to": "oberbaum",
+          "hours": 11
+        },
+        {
+          "name": "Spandau Citadel",
+          "country": "Berlin",
+          "facts": [
+            "On an island near two rivers",
+            "Finished in 1594",
+            "About 12 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Your twig can ride a current, with this island near two rivers. The antique horns cannot honk for a place finished in 1594, long before motor cars scared any horse.",
+          "to": "spandaucitadel",
+          "hours": 20
+        },
+        {
+          "name": "Wannsee Lido",
+          "country": "Berlin",
+          "facts": [
+            "On the shore of a lake",
+            "Opened in 1907",
+            "About 16 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Your old horns are in tune with a place opened in 1907. The twig is not: this is a lake shore, and it was promised a current to carry it away.",
+          "to": "strandbadwannsee",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Oberbaum Bridge: Crosses a river.",
+          "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
+        },
+        {
+          "fact": "Oberbaum Bridge: Opened in 1896.",
+          "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
+        },
+        {
+          "fact": "Since 1998 the bridge has been the yearly site of a vegetable battle between residents of Friedrichshain and Kreuzberg.",
+          "url": "https://de.wikipedia.org/wiki/Oberbaumbr%C3%BCcke"
+        }
+      ]
+    },
+    {
+      "id": "oberbaum",
+      "name": "Oberbaum Bridge",
+      "country": "Berlin",
+      "arrival": "The bridge is long and cold, and somewhere below, the river keeps its own quiet time.",
+      "scene": "A double-deck red-brick bridge over a river with a tower at each end.",
+      "witnesses": [
+        {
+          "says": "They walked past me on the bridge a minute ago, heading for the tram stop. Hurry, I think.",
+          "role": "Kiosk cashier",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "I saw them near the pier a moment ago, and they looked almost calm about it.",
+          "role": "Pedal boat hirer",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Boat tour guide",
+          "says": "They ate chillies one at a time from a paper bag, counting the seeds onto a napkin with great care.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch the thief on the bridge, red-handed and smelling faintly of cinnamon. The recipe goes home to its tin, and tomorrow's dumplings will taste exactly as they should.",
+  "lose": "The clock strikes 19:40 and the recipe is still gone. The bureau's dumplings go on without it, and you go home for a very late soup.",
+  "wrongWarrant": "You arrest the wrong person at the last stop. They are released with a warm apology and a strong coffee, and the real trail goes cold.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Knows every harbour and owes money in most of them."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "note": "I enjoyed the brewery story, but one stop would not give me a food fact at first, so I had to dig a little further.",
+  "id": "b4778b5a-1645-4ca4-8570-7db1b44fb622",
+  "made": 1798823629206,
+  "order": {
+    "place": "berlin",
+    "loot": "recipe",
+    "subject": "food",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "Cinnamon is tree bark. I have since been eyeing my desk hungrily.",
+  "diary": [
+    "I took the recipe because I told my sailing club I could bake, and they believed me. Reckless of them. At the Kulturbrauerei, an old brewery, I rehearsed serving dinner to six chillies. The smallest already wants seconds.",
+    "Grunewald Hunting Lodge is very handsome, and the only thing I hunted there was courage. I folded my shopping list into a boat and sailed it across a puddle. It sank calmly. I blame the eggs.",
+    "Squirrels, it turns out, are hopeless with directions. I only wanted the way out of Tiergarten to some cinnamon, and my helmet umbrella was clearly pointing nowhere. The squirrel suggested a tree. Typical local bias.",
+    "Rain has flattened my silver hair, and a detective has noticed the rest of me. At Kottbusser Tor I opened my umbrella politely on the escalator, to seem innocent, and waited for the ticket machine to agree. Still undecided.",
+    "Oberbaum Bridge, all red brick and towers, is a fine place to be caught. I am counting chilli seeds for courage. The recipe is in my red scarf. I shall surrender it nobly, then ask whether arresting officers knead."
+  ],
+  "cover": "covercpmagjhfkdcogmlekjom"
+}

@@ -1,0 +1,493 @@
+{
+  "title": "The Case of the Gaslit Heron Study",
+  "stolen": "The Gaslit Heron Study, an invented small oil painting of a heron standing in lamplight",
+  "briefing": "The Gaslit Heron Study has left its hook in the Bureau's back room, and nobody saw it go. Follow the trail across Berlin from nine in the morning until twenty to eight in the evening.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "kojo",
+  "cities": [
+    {
+      "id": "lubars",
+      "name": "Lübars",
+      "country": "Berlin",
+      "arrival": "The village green is quiet, the creek at the edge of the village moves slowly, and someone has already been asking questions here.",
+      "scene": "A grassy village green with old farmhouses and wooden fences around it.",
+      "witnesses": [
+        {
+          "says": "They eyed my confiscated spray cans. Where they're going, they said, people could once stroll right up to the Wall and paint it. I shuddered.",
+          "role": "Weary graffiti cleaner",
+          "kind": "place",
+          "hours": 2,
+          "about": "wall",
+          "points": {
+            "fact": 0,
+            "out": [
+              "wasserturm"
+            ]
+          }
+        },
+        {
+          "role": "Village bus driver",
+          "says": "They bought pastries from the van, then balanced one on a fence post and argued with a goat about it.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They borrowed my tape measure. Where they're going, something made of no flesh at all has earned a local nickname for its figure.",
+          "role": "Tailor with a tape measure",
+          "kind": "place",
+          "hours": 4,
+          "about": "nick",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kadewe"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Radio Tower",
+          "country": "Berlin",
+          "facts": [
+            "In the former West Berlin",
+            "Berliners call it the lanky lad",
+            "About 7 kilometres from the Brandenburg Gate"
+          ],
+          "to": "funkturm",
+          "hours": 13
+        },
+        {
+          "name": "KaDeWe",
+          "country": "Berlin",
+          "facts": [
+            "In the former West Berlin",
+            "Everybody shortens its long name",
+            "About 3 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Your spray cans feel at home in the former West Berlin. But this place's famous nickname merely shortens its long name, so your tape measure and its talk of figures can go.",
+          "to": "kadewe",
+          "hours": 18
+        },
+        {
+          "name": "Water Tower",
+          "country": "Berlin",
+          "facts": [
+            "In the former East Berlin",
+            "Berliners call it Fat Hermann",
+            "About 3 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Your tape measure approves, since Berliners call this tower Fat Hermann. Your spray cans sulk: this is the former East Berlin, the wrong side for strolling up to paint the Wall.",
+          "to": "wasserturm",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Radio Tower: In the former West Berlin.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
+        },
+        {
+          "fact": "Radio Tower: Berliners call it the lanky lad.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Radio_Tower"
+        },
+        {
+          "fact": "Its base covers only about 20 square metres, so for its height it is far narrower than the Eiffel Tower.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Radio_Tower"
+        }
+      ]
+    },
+    {
+      "id": "funkturm",
+      "name": "Radio Tower",
+      "country": "Berlin",
+      "arrival": "The steel tower rises straight out of the fairground, and its base is smaller than you would expect.",
+      "scene": "A tall steel lattice tower with a restaurant a third of the way up and a viewing deck near the top, seen from the fairground.",
+      "witnesses": [
+        {
+          "says": "Waving a million-euro jackpot ticket, they swore that at one euro per square metre, it would buy their whole next stop, with plenty left over.",
+          "role": "Cheerful lottery ticket seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "size",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tierparkberlin"
+            ]
+          }
+        },
+        {
+          "says": "They demanded rock 'n' roll lessons, because their next stop started welcoming visitors when that music was brand new. My hips may never recover.",
+          "role": "Weary dance teacher",
+          "kind": "place",
+          "hours": 3,
+          "about": "built",
+          "points": {
+            "fact": 1,
+            "out": [
+              "pfaueninsel"
+            ]
+          }
+        },
+        {
+          "role": "Parcel delivery cyclist",
+          "says": "They took pastries from the paper bag, hummed under their breath, then retied one shoelace twice because they liked the bow.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Hasenheide",
+          "country": "Berlin",
+          "facts": [
+            "Covers about 50 hectares",
+            "A public park since 1954",
+            "Inside the railway ring around the inner city"
+          ],
+          "to": "hasenheide",
+          "hours": 9
+        },
+        {
+          "name": "Peacock Island",
+          "country": "Berlin",
+          "facts": [
+            "Covers about 67 hectares",
+            "Its little castle was finished in 1797",
+            "Outside the railway ring around the inner city"
+          ],
+          "wrongLine": "Your jackpot ticket covers these 67 hectares with change to spare. But the little castle here was finished in 1797, rather early for your rock 'n' roll lessons.",
+          "to": "pfaueninsel",
+          "hours": 20
+        },
+        {
+          "name": "Tierpark Berlin",
+          "country": "Berlin",
+          "facts": [
+            "Covers about 160 hectares",
+            "Opened in 1955",
+            "Outside the railway ring around the inner city"
+          ],
+          "wrongLine": "Your rock 'n' roll hips fit a place opened in 1955. Your jackpot ticket, however, buys 100 hectares, and this spot sprawls over about 160. Start saving.",
+          "to": "tierparkberlin",
+          "hours": 26
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Hasenheide: Covers about 50 hectares.",
+          "url": "https://en.wikipedia.org/wiki/Volkspark_Hasenheide"
+        },
+        {
+          "fact": "Hasenheide: A public park since 1954.",
+          "url": "https://en.wikipedia.org/wiki/Volkspark_Hasenheide"
+        },
+        {
+          "fact": "The park takes its name from a rabbit enclosure that existed there from 1678, when a ruler of Brandenburg hunted in the area.",
+          "url": "https://en.wikipedia.org/wiki/Hasenheide"
+        }
+      ]
+    },
+    {
+      "id": "hasenheide",
+      "name": "Hasenheide",
+      "country": "Berlin",
+      "arrival": "Under the old trees the grass runs wide, and the hill rises higher than you expected.",
+      "scene": "A grassy hill rising among tall trees in a large park, with a few walkers on a gravel path.",
+      "witnesses": [
+        {
+          "role": "Dog walker with three leads",
+          "says": "Black hair tied back, they coaxed a squirrel onto a bench and then lost a staring contest with it.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They tried on a helmet and refused the crown. Their next stop's name, they said, salutes the battlefield, not the throne. No deposit, naturally.",
+          "role": "Costume hire assistant",
+          "kind": "place",
+          "hours": 3,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "alexanderplatz"
+            ]
+          }
+        },
+        {
+          "says": "They asked me for clean socks. I sell ice cream. Off they went to find racks of clothes, fitting rooms and a queue for the till.",
+          "role": "Baffled ice cream seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "do",
+          "points": {
+            "fact": 1,
+            "out": [
+              "gendarmenmarkt"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Hermannplatz",
+          "country": "Berlin",
+          "facts": [
+            "Named after an ancient warrior",
+            "A place to go shopping",
+            "In the former West Berlin"
+          ],
+          "to": "hermannplatz",
+          "hours": 5
+        },
+        {
+          "name": "Gendarmenmarkt",
+          "country": "Berlin",
+          "facts": [
+            "Named after a regiment of horsemen",
+            "People come for concerts",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "Your helmet salutes a place named after a regiment of horsemen. Your sock shopping does not: people come here for concerts, where bare ankles must fend for themselves.",
+          "to": "gendarmenmarkt",
+          "hours": 16
+        },
+        {
+          "name": "Alexanderplatz",
+          "country": "Berlin",
+          "facts": [
+            "Named after a Russian tsar",
+            "A place to go shopping",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "Your sock hunt fits a place to go shopping. Your helmet does not: this square is named after a Russian tsar, which is rather a lot of throne for a battlefield salute.",
+          "to": "alexanderplatz",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Hermannplatz: Named after an ancient warrior.",
+          "url": "https://en.wikipedia.org/wiki/Hermannplatz"
+        },
+        {
+          "fact": "Hermannplatz: A place to go shopping.",
+          "url": "https://en.wikipedia.org/wiki/Hermannplatz"
+        },
+        {
+          "fact": "A transformer station on Hermannstraße, designed by Alfred Grenander in 1927 and 1928, is protected as an architectural monument.",
+          "url": "https://en.wikipedia.org/wiki/Hermannplatz"
+        }
+      ]
+    },
+    {
+      "id": "hermannplatz",
+      "name": "Hermannplatz",
+      "country": "Berlin",
+      "arrival": "Buses, market stalls and people with somewhere to be all share this square, and the old department store watches over them.",
+      "scene": "A wide city square with a large department store facade and buses stopping in front of it.",
+      "witnesses": [
+        {
+          "says": "They chatted with my mole puppet. At their next stop, they promised it, you can catch a ride without ever leaving mole territory.",
+          "role": "Puppet maker with sharp tongue",
+          "kind": "place",
+          "hours": 2,
+          "about": "rides",
+          "points": {
+            "fact": 0,
+            "out": [
+              "schlesischestor"
+            ]
+          }
+        },
+        {
+          "role": "Newspaper kiosk clerk",
+          "says": "They ate pastries with a pigeon on each shoulder, which they seemed to have arranged in advance.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They bought one rose for a farewell. At the next stop, they'll trot beside a carriage window, waving, until they run out of platform.",
+          "role": "Sentimental flower seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "wittenbergplatz"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Central Station",
+          "country": "Berlin",
+          "facts": [
+            "Trains stop both above and below the street",
+            "A railway station",
+            "Opened in 2006"
+          ],
+          "to": "hauptbahnhof",
+          "hours": 9
+        },
+        {
+          "name": "Wittenbergplatz",
+          "country": "Berlin",
+          "facts": [
+            "Trains stop under the ground",
+            "A public square",
+            "Laid out in 1892"
+          ],
+          "wrongLine": "Your mole puppet nods: trains stop under the ground here. But your farewell rose wants a railway station, and you are standing in a public square.",
+          "to": "wittenbergplatz",
+          "hours": 14
+        },
+        {
+          "name": "Schlesisches Tor",
+          "country": "Berlin",
+          "facts": [
+            "Trains stop high above the street",
+            "A railway station",
+            "Opened in 1902"
+          ],
+          "wrongLine": "Your farewell rose suits a railway station. Your mole puppet objects: trains here stop high above the street, which is no territory for a mole.",
+          "to": "schlesischestor",
+          "hours": 10
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Central Station: Trains stop both above and below the street.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
+        },
+        {
+          "fact": "Central Station: A railway station.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
+        },
+        {
+          "fact": "The main station was built on the site of the old Lehrter Bahnhof, which was demolished in 1957 while a small S-Bahn stop on the site survived.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
+        }
+      ]
+    },
+    {
+      "id": "hauptbahnhof",
+      "name": "Central Station",
+      "country": "Berlin",
+      "arrival": "Glass and steel roofs cover the platforms, and every announcement echoes off them.",
+      "scene": "A long glass and steel station hall with trains waiting beside the platforms.",
+      "witnesses": [
+        {
+          "says": "The thief was standing by these lockers a few minutes ago, and I think they are still close by.",
+          "role": "Lost property clerk",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "I heard quick footsteps near the stairs not long ago. The thief is close by, so check the stairs first.",
+          "role": "Sandwich board painter",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Ticket machine repairer",
+          "says": "Knitting a scarf on a platform bench, they tied the unfinished end to a bollard so the train could not leave without it.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught the thief at the last stop, and the Gaslit Heron Study is back on its hook before the Bureau closes. The lamplight in the heron's picture has never looked so steady.",
+  "lose": "Time ran out at twenty to eight, and the painting was gone into the night. The Bureau has put a small lamp on the empty hook and hopes for a better day.",
+  "wrongWarrant": "You arrested the wrong person at the last stop, who was only carrying a tin of tea and a folded map. The case closes there, with no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "note": "I enjoyed the lamplit heron and the cold platform benches. The village dates checked out quickly, but the station history took longer than I wanted.",
+  "id": "b8b2da25-8871-4729-bada-494fa85b7ef3",
+  "made": 1798823321383,
+  "order": {
+    "place": "berlin",
+    "loot": "painting",
+    "subject": "art",
+    "mood": "noir",
+    "players": "family",
+    "who": "public"
+  },
+  "quip": "I tilted my desk lamp for atmosphere. Now the paperclip has a past.",
+  "diary": [
+    "Nobody in that back room ever offered the heron a chair. One leg, all night. So I am giving it a day out. At Lübars I balanced a pastry on a fence post, and a goat claimed ownership without any paperwork.",
+    "The Radio Tower offers a fugitive nowhere to lurk. I hummed over my paper bag of pastries, acting natural, and tied one shoelace twice. The first bow was good. The second belongs in a gallery.",
+    "Hasenheide is where I tied back my black hair and coaxed a squirrel onto a bench to meet the heron. It stared. I blinked. Across the path, someone took notes. I assume the squirrel has hired a detective.",
+    "Two pigeons, one per shoulder, payable in pastry: that was the arrangement at Hermannplatz. They were meant to hide my face from the detective, who keeps turning up. I ate calmly. As disguises go, it was mostly pigeon.",
+    "The detective is strolling down my platform at Central Station. The heron looked chilly, so I am finishing its scarf, tied to a bollard so no train can leave without it. I shall come quietly. Kindly arrest the bollard."
+  ],
+  "cover": "coveronmlfjkdnafninoiekio"
+}

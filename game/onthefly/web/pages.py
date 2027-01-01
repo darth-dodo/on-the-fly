@@ -45,9 +45,9 @@ SHELVES = {
     ),
     "/odd-things-to-steal": (
         "Odd things to steal",
-        "A sextant, a soup, a recipe, a spindle and a tortoise. The buyers have questions too.",
-        "ghent",
-        "Ghent",
+        "A soup, a recipe, a spindle and a tortoise. The buyers have questions too.",
+        "kandy",
+        "Kandy",
     ),
     "/one-day-in-berlin": (
         "One day in Berlin",
@@ -76,8 +76,8 @@ SHELVES = {
     "/explore-more-mysteries": (
         "Explore more mysteries",
         "More chases, for when the others are solved.",
-        "argyreplain",
-        "Argyre Plain",
+        "sanfrancisco",
+        "San Francisco",
     ),
 }
 

@@ -1,0 +1,493 @@
+{
+  "title": "The Case of the Amber Lantern Tear",
+  "stolen": "The Amber Lantern Tear of Kala Lane, an invented teardrop pendant of pale amber glass that glows faintly when the lights go out.",
+  "briefing": "Dear detective, the Amber Lantern Tear vanished from the bureau's strongroom during the night, and nobody heard a thing. The trail runs through five places in Mumbai, from nine in the morning until twenty to eight in the evening, so keep your shoes comfortable and your chai hot.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "ifeoma",
+  "cities": [
+    {
+      "id": "augustkrantimaidan",
+      "name": "August Kranti Maidan",
+      "country": "Mumbai",
+      "arrival": "The grass here sits on top of an old water tank, and that tank is still down there in the dark, quietly holding its water.",
+      "scene": "A wide green maidan beside a busy road, with a few tall trees and a cricket match in the morning light.",
+      "witnesses": [
+        {
+          "says": "They asked for the railway named after where the sun sets, to reach their next stop. I sell coconuts. Apparently I also do directions.",
+          "role": "A weary coconut seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "trains",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bhaudajiladmuseum"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket clerk",
+          "says": "Blond hair under a paper crown, they patted a jackfruit for luck and asked it to wait while they checked the timetable.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They scoffed at my reprints. Wherever they're off to next, they said, everything else of its kind around there came along afterwards.",
+          "role": "A fussy stamp collector",
+          "kind": "place",
+          "hours": 4,
+          "about": "record",
+          "points": {
+            "fact": 1,
+            "out": [
+              "nehrusciencecentre"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Watson's Hotel",
+          "country": "Mumbai",
+          "facts": [
+            "Nearest trains run on the Western Line",
+            "The oldest cast iron building in India",
+            "Once a grand hotel"
+          ],
+          "to": "watsonshotel",
+          "hours": 7
+        },
+        {
+          "name": "Nehru Science Centre",
+          "country": "Mumbai",
+          "facts": [
+            "Nearest trains run on the Western Line",
+            "The largest hands-on museum in India",
+            "A museum where you may touch everything"
+          ],
+          "wrongLine": "Your western railway works: nearest trains run on the Western Line. But being India's largest hands-on museum is about size, not arriving before all the others. Big is not early.",
+          "to": "nehrusciencecentre",
+          "hours": 16
+        },
+        {
+          "name": "Bhau Daji Lad Museum",
+          "country": "Mumbai",
+          "facts": [
+            "Nearest trains run on the Central Line",
+            "The oldest museum in the city",
+            "A museum"
+          ],
+          "wrongLine": "Arriving before all the others fits: this is the city's oldest museum. Your sunset-named railway does not, since nearest trains run on the Central Line. The coconuts remain unimpressed.",
+          "to": "bhaudajiladmuseum",
+          "hours": 10
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Watson's Hotel: Nearest trains run on the Western Line.",
+          "url": "https://en.wikipedia.org/wiki/Churchgate_railway_station"
+        },
+        {
+          "fact": "Watson's Hotel: The oldest cast iron building in India.",
+          "url": "https://en.wikipedia.org/wiki/Watson's_Hotel"
+        },
+        {
+          "fact": "Its iron frame was made in Derby, England, and uses larger pieces than the frame of London's Crystal Palace.",
+          "url": "https://en.wikipedia.org/wiki/Watson%27s_Hotel"
+        }
+      ]
+    },
+    {
+      "id": "watsonshotel",
+      "name": "Watson's Hotel",
+      "country": "Mumbai",
+      "arrival": "This grand old hotel was assembled here from iron pieces cast in England, like a very large and very heavy kit.",
+      "scene": "A tall five-storey colonial facade with a red stone base and rows of tall windows on a busy street.",
+      "witnesses": [
+        {
+          "says": "They borrowed my folding stool, promising themselves an evening watching the sun sink straight into endless water. The stool, I suspect, sank too.",
+          "role": "A weary umbrella mender",
+          "kind": "place",
+          "hours": 2,
+          "about": "shore",
+          "points": {
+            "fact": 0,
+            "out": [
+              "mazgaon"
+            ]
+          }
+        },
+        {
+          "says": "They tore my map, kept only what was already streets in their great-grandparents' day, and said their next stop was on that scrap. I charged double.",
+          "role": "A ruffled map seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "part",
+          "points": {
+            "fact": 1,
+            "out": [
+              "juhu"
+            ]
+          }
+        },
+        {
+          "role": "Tea stall owner",
+          "says": "Blond hair wet from the monsoon, they rinsed their umbrella in my tea kettle, then apologised to the kettle.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Mahalaxmi Racecourse",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the open sea in the west",
+            "In the old city, in the south",
+            "Once a marsh"
+          ],
+          "to": "mahalaxmi",
+          "hours": 10
+        },
+        {
+          "name": "Juhu",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the open sea in the west",
+            "Out in the suburbs",
+            "Once an island of its own"
+          ],
+          "wrongLine": "Your sunset over endless water works, with open sea to the west. Streets from great-grandparents' days do not: this is out in the suburbs. The torn map wants a refund.",
+          "to": "juhu",
+          "hours": 18
+        },
+        {
+          "name": "Mazgaon",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the harbour in the east",
+            "In the old city, in the south",
+            "Once an island of its own"
+          ],
+          "wrongLine": "Your old streets fit: this is the old city, in the south. But the harbour faces east, so watching the sun sink into endless water here requires a very confused sun.",
+          "to": "mazgaon",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Mahalaxmi Racecourse: Faces the open sea in the west.",
+          "url": "https://en.wikipedia.org/wiki/Mahalaxmi_Racecourse"
+        },
+        {
+          "fact": "Mahalaxmi Racecourse: In the old city, in the south.",
+          "url": "https://en.wikipedia.org/wiki/Mumbai_City_district"
+        },
+        {
+          "fact": "The racecourse was built in 1883, and its grandstands were modelled in 1922 on a design from Randwick Racecourse in Sydney.",
+          "url": "https://en.wikipedia.org/wiki/Mahalaxmi_Racecourse"
+        }
+      ]
+    },
+    {
+      "id": "mahalaxmi",
+      "name": "Mahalaxmi Racecourse",
+      "country": "Mumbai",
+      "arrival": "Horses race here on land that looks straight out over the sea, which is the best view in the city for a losing bet.",
+      "scene": "A green racecourse with a long grandstand, horses on the track and the sea glimmering behind the trees.",
+      "witnesses": [
+        {
+          "role": "Cycle repair shop owner",
+          "says": "They stood my bicycle on its end to look at the wheel, then tucked a jar of pickles under the seat and left it there.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 2
+        },
+        {
+          "says": "They launched a paper plane over my stable. As it stands today, they said, their next stop has had about as many birthdays as real planes: a century, give or take.",
+          "role": "Sneezing horse groom",
+          "kind": "place",
+          "hours": 3,
+          "about": "built",
+          "points": {
+            "fact": 0,
+            "out": [
+              "afghanchurch"
+            ]
+          }
+        },
+        {
+          "says": "They wouldn't bet a single rupee. Said their money was promised to the collection plate at the next stop. My horse needed it more.",
+          "role": "Bored betting clerk",
+          "kind": "place",
+          "hours": 4,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "haffkineinstitute"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Mount Mary Church",
+          "country": "Mumbai",
+          "facts": [
+            "Today's church is about 100 years old",
+            "A church on a hill",
+            "Out in the suburbs"
+          ],
+          "to": "mountmary",
+          "hours": 8
+        },
+        {
+          "name": "Haffkine Institute",
+          "country": "Mumbai",
+          "facts": [
+            "Founded in 1899",
+            "A laboratory",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your paper plane approves, since this was founded in 1899: a century, give or take. But this is a laboratory, which is a poor home for a collection plate. Keep your rupees away from the test tubes.",
+          "to": "haffkineinstitute",
+          "hours": 20
+        },
+        {
+          "name": "Afghan Church",
+          "country": "Mumbai",
+          "facts": [
+            "Opened in 1858",
+            "A church",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your collection plate fits nicely in a church. But this one opened in 1858, more than a century and a half ago. Paper planes will not close that gap.",
+          "to": "afghanchurch",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Mount Mary Church: Today's church is about 100 years old.",
+          "url": "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_the_Mount,_Bandra"
+        },
+        {
+          "fact": "Mount Mary Church: A church on a hill.",
+          "url": "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_the_Mount,_Bandra"
+        },
+        {
+          "fact": "The basilica stands on a hillock about 80 metres above sea level and overlooks the Arabian Sea.",
+          "url": "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_the_Mount,_Bandra"
+        }
+      ]
+    },
+    {
+      "id": "mountmary",
+      "name": "Mount Mary Church",
+      "country": "Mumbai",
+      "arrival": "The climb up this hill, about eighty metres above the sea, is worth every step just for the breeze that meets you at the top.",
+      "scene": "A hilltop church with a long flight of steps climbing to its front door and the sea visible behind it.",
+      "witnesses": [
+        {
+          "says": "They swung a flat wooden bat beside my stall, with three sticks planted behind them. My candles never stood a chance.",
+          "role": "Candle seller, visibly rattled",
+          "kind": "place",
+          "hours": 2,
+          "about": "do",
+          "points": {
+            "fact": 0,
+            "out": [
+              "libertycinema"
+            ]
+          }
+        },
+        {
+          "role": "Bangle seller at the steps",
+          "says": "Pickles wrapped in newspaper, they sat on the church wall and folded the paper into a small swan before eating.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They shuffled in wearing joke handcuffs. As I snipped them off, they cheered, \"This wonderful feeling is exactly what my next stop is called!\"",
+          "role": "Locksmith, still slightly puzzled",
+          "kind": "place",
+          "hours": 4,
+          "about": "named",
+          "points": {
+            "fact": 1,
+            "out": [
+              "shivajipark"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Azad Maidan",
+          "country": "Mumbai",
+          "facts": [
+            "People come to play cricket",
+            "Its name means freedom",
+            "About 2 kilometres from the Gateway of India"
+          ],
+          "to": "azadmaidan",
+          "hours": 9
+        },
+        {
+          "name": "Shivaji Park",
+          "country": "Mumbai",
+          "facts": [
+            "People come to play cricket",
+            "Named after a king",
+            "About 12 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Your flat bat and three sticks belong here, where people come to play cricket. A king's name, however, is hardly the feeling of slipping off handcuffs. Royalty rarely feels like release.",
+          "to": "shivajipark",
+          "hours": 12
+        },
+        {
+          "name": "Liberty Cinema",
+          "country": "Mumbai",
+          "facts": [
+            "People come to see films",
+            "Named after freedom",
+            "Built in 1947"
+          ],
+          "wrongLine": "Your joyful escape from handcuffs fits a place named after freedom. The flat bat and three sticks do not, since people come here to see films. Please stop swinging in the aisles.",
+          "to": "libertycinema",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Azad Maidan: People come to play cricket.",
+          "url": "https://en.wikipedia.org/wiki/Azad_Maidan"
+        },
+        {
+          "fact": "Azad Maidan: Its name means freedom.",
+          "url": "https://en.wikipedia.org/wiki/Azad_Maidan"
+        },
+        {
+          "fact": "The ground covers about 25 acres in a triangle, and its name, Azad, means liberty in Persian.",
+          "url": "https://en.wikipedia.org/wiki/Azad_Maidan"
+        }
+      ]
+    },
+    {
+      "id": "azadmaidan",
+      "name": "Azad Maidan",
+      "country": "Mumbai",
+      "arrival": "This triangle of grass hosts cricket pitches, protest meetings and political rallies, all on the same stretch of ground.",
+      "scene": "A wide flat green ground with cricket nets and tall old buildings standing around its edge.",
+      "witnesses": [
+        {
+          "says": "They handed in a lost umbrella this morning, hummed while filling in the form, and are still close by, I would wager.",
+          "role": "Lost property officer",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Someone asked me for directions to the sea a few minutes ago. They are still nearby, so keep your eyes open.",
+          "role": "Fruit cart vendor",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Ticket counter clerk",
+          "says": "Bow tie perfectly straight, they asked the price of a mango lassi, then balanced the straw on their nose while they waited.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught them at the last stop, and the Amber Lantern Tear is safe in its velvet box. The bureau's kettle has never been so pleased with anyone.",
+  "lose": "The clock ran out before you found them, and the tear slipped away into the evening. The bureau will make a fresh pot of tea and try again another day.",
+  "wrongWarrant": "You arrested the wrong person at the last stop, and they were furious but very polite about it. The Amber Lantern Tear is still out there somewhere, and there is no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "bhavesh",
+      "name": "Bhavesh Kapasi",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "red scarf",
+      "blurb": "Offers you a discount on your own umbrella."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "note": "I enjoyed the old engineering details most, and I lost time to one date that refused to match. My tea went cold twice while I checked the sources again.",
+  "id": "2bad7808-dc52-4e95-bf09-86f0d1b66dc3",
+  "made": 1798823181842,
+  "order": {
+    "place": "mumbai",
+    "loot": "jewel",
+    "subject": "science",
+    "mood": "cosy",
+    "players": "solo",
+    "who": "public"
+  },
+  "quip": "It is officially a tear, so I have issued it a tiny handkerchief.",
+  "diary": [
+    "I took the Amber Lantern Tear because power cuts keep interrupting my knitting, and it glows. One sleeve to go, then back it goes. Meanwhile, paper crown on, I've patted a jackfruit for luck and asked my new accomplice to wait while I check the timetable.",
+    "Monsoon: one, my blond hair: nil. Watson's Hotel has a proud cast iron frame; my umbrella has mud. I rinsed it in somebody's tea kettle, then apologised sincerely. The kettle took it calmly, having clearly been through worse, possibly soup.",
+    "Bicycles and I should never meet. At Mahalaxmi Racecourse I bumped one, stood it on end and inspected the wheel for injuries. Finding none, I still tucked a jar of pickles under the seat, as compensation for its emotional dill.",
+    "Lunch on the wall at Mount Mary Church: pickles, wrapped in newspaper. I folded the paper into a small swan before eating, because one should have company. The swan disapproves of my crime, and smells powerfully of vinegar.",
+    "Someone at Azad Maidan is pretending not to watch me, detectively. My bow tie is perfectly straight, the sleeve is finished, and the Tear is ready to go home. I've asked the price of a mango lassi. Until arrested, I shall remain dignified, beneath this nose-balanced straw."
+  ],
+  "cover": "coveralfajojjanphbeikkfcm"
+}

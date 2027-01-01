@@ -30,6 +30,6 @@ It needs `ffmpeg`, and for the recorded instruments `fluidsynth` and its sound f
   python3 music/album.py /tmp
   npx wrangler r2 object put on-the-fly-files/on-the-fly-soundtrack.zip --remote --file /tmp/on-the-fly-soundtrack.zip \
     --content-type application/zip --cache-control "public, max-age=86400" \
-    --content-disposition 'attachment; filename="On the Fly (Original Game Soundtrack).zip"'
+    --content-disposition 'attachment; filename="On the Fly - The Soundtrack.zip"'
   ```
 - **After a change:** the page shows the size of each file, from `MEGABYTES` in `game/game.js`. A test compares them.

@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ASSETS = Path(__file__).parents[1] / "game/assets"
-ALBUM = "On the Fly (Original Game Soundtrack)"
+ALBUM = "On the Fly - The Soundtrack"  # the folder in the zip
 ZIP = "on-the-fly-soundtrack.zip"
 STORY = {
     "trio": "A quiet day at the bureau.",

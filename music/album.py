@@ -13,6 +13,7 @@ ASSETS = Path(__file__).parents[1] / "game/assets"
 ALBUM = "On the Fly - The Soundtrack"  # the folder in the zip
 ZIP = "on-the-fly-soundtrack.zip"
 STORY = {
+    "title": "The whole case in a minute and a half.",
     "trio": "A quiet day at the bureau.",
     "trumpet": "Night falls, and something is missing.",
     "marine": "Flynn follows the trail to Mumbai.",

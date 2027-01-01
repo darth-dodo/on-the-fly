@@ -1,9 +1,10 @@
 # Whose recordings these are
 
-Six soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
+Seven soundtracks are our own tunes, played with recordings of single notes. The others use no recordings. The files are in `game/assets`.
 
 | Soundtrack | Files | Script | Recordings |
 |---|---|---|---|
+| "On the Fly", the title track | `*-title*` | `title.py` | Only the sound font |
 | "Marine Drive, midnight" | `*-marine*` | `marine.py` | Saxophone, electric guitar, flute and the sound font |
 | "Ticking clock" | `*-clock*` | `chase.py` | Only the sound font |
 | "On their heels" | `*-heels*` | `chase.py` | Saxophone, electric guitar and the sound font |

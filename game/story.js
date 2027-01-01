@@ -485,7 +485,7 @@
     pickPanel.showModal();
   });
   $("shut").addEventListener("click", () => pickPanel.close());
-  pickPanel.addEventListener("close", () => $("begin").focus()); // Safari does not do it after a click
+  pickPanel.addEventListener("close", () => { if (document.activeElement === document.body) $("begin").focus(); }); // Safari does not do it after a click. Somebody fast may be further on already
   async function loadStarts() {
     if (cities.length) return;
     try { takeCities(await api("starts")); } catch { /* asked again when the choices are opened again */ }

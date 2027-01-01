@@ -369,6 +369,10 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await withLove.getByRole("button", { name: "Vesper, with an envelope" }).click();
   await expect(withLove.getByRole("status")).toHaveText("\u201cFor you, darling. Do take your time opening it.\u201d");
 
+  const dial = releases.filter({ has: page.getByRole("heading", { name: "Dial V for Vesper" }) });
+  await dial.getByRole("button", { name: "Vesper, with a cord" }).click();
+  await expect(dial.getByRole("status")).toHaveText("\u201cYou rang, darling?\u201d");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();
@@ -525,6 +529,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await startPanel(page).getByRole("button", { name: "Anywhere in Europe" }).click();
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
+  await expect(send(page)).toBeEnabled();
   await page.keyboard.press("Enter"); // sends these choices
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page.locator("#note")).toContainText("2 ahead of yours");

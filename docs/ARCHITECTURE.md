@@ -547,10 +547,11 @@ devices remove phone   # that device has the limit of five again. The others kee
 **Switching it on.** Without its keys every order passes, as before.
 
 1. In the Cloudflare dashboard, under Turnstile, add a widget: mode "Managed", hostname `onthefly.cc`.
-2. On the Sprite, write its site key and its secret key, one on each line, to `/home/sprite/turnstile`, readable only by its owner. Restart the service `http`.
-3. Order a case in a private window. `GET /api/job` has the site key as `check`.
+2. Write its site key into `.github/workflows/ci.yml`, as `TURNSTILE_SITE`. On GitHub, save its secret key as the secret `TURNSTILE_SECRET` of the environment `production`.
+3. The next deploy asks Cloudflare whether it knows the secret key, and writes both to `/home/sprite/turnstile`, readable only by its owner. With a wrong key it stops before it changes anything.
+4. Order a case in a private window. `GET /api/job` has the site key as `check`.
 
-To switch it off, remove the file and restart the service. Orders work only at `onthefly.cc` while it is on, because the widget knows no other address.
+To switch it off, set `TURNSTILE_SECRET` to `off` and deploy again. At once: remove the file and restart the service `http`, but the next deploy writes it again. Deleting the secret on GitHub changes nothing on the Sprite. Orders work only at `onthefly.cc` while it is on, because the widget knows no other address.
 
 ### A private address for the Sprite
 

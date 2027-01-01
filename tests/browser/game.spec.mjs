@@ -369,6 +369,10 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await withLove.getByRole("button", { name: "Vesper, with an envelope" }).click();
   await expect(withLove.getByRole("status")).toHaveText("\u201cFor you, darling. Do take your time opening it.\u201d");
 
+  const dial = releases.filter({ has: page.getByRole("heading", { name: "Dial V for Vesper" }) });
+  await dial.getByRole("button", { name: "Vesper, with a cord" }).click();
+  await expect(dial.getByRole("status")).toHaveText("\u201cYou rang, darling?\u201d");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();

@@ -852,6 +852,16 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.24.0", "name": "Dial V for Vesper",
+      "vesper": { "pose": "cord", "says": ["You rang, darling?", "Do not hang up. I already did."] },
+      "lines": [
+        "The phone rings. Flynn picks up, and for the first time you can hear it. Turn the sound on.",
+        "Somebody else is on the line. Vesper has a voice too, and uses it to be a step ahead. A computer made both.",
+        "We traced the call to one of 14 cities. They take turns on the home page now.",
+        "Stay on the line and tell us where you are. One question now finds the city where your story starts."
+      ]
+    },
+    {
       "version": "0.23.0", "name": "Grand Theft Atlas",
       "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "I have narrowed it down to Earth."] },
       "lines": [
@@ -1107,7 +1117,7 @@
   function androidBeside(who, { pose, says }, excuse) {
     const lines = [says].flat();
     let taps = 0;
-    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with an " + pose,
+    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with " + (pose === "envelope" ? "an " : "a ") + pose,
       onclick: () => { const line = lines[taps++ % (lines.length + 1)]; excuse.textContent = line ? "\u201c" + line + "\u201d" : ""; } }, picture(who + "-" + pose, ""));
   }
 

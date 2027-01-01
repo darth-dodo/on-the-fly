@@ -185,3 +185,11 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 **On the live site, until 1 January 2027, 10:45 in Berlin:** 2 orders, and both became a story, in 3.0 and 4.3 minutes with pictures, for 11 and 14 cents without them. That is too few to prove anything. The next look comes after 20.
 
 **No more sums with time zones, 1 January 2027.** Abhishek wanted clues from which people learn something. The question about the clock is gone from the table, so 24 questions are left, and a rule refuses such a clue or fact from nod too. It is also gone from `evals/places.json`, so `evals/clues.py` now chooses other legs than in the two runs above. No order has been written with this yet.
+
+### And inside Berlin and Mumbai?
+
+Not run yet, because it costs money. `uv run evals/orders.py --limit 3 --cities` takes ten orders all the way, five for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. At 13 to 18 cents a story that is about $1.70. No pictures, and nothing touches the live game.
+
+**Before any money, 1 January 2027:** code chose 14 routes in a row for each city, each after the stories before it, and none broke a free rule.
+
+**The rule, written before the run:** at 9 of 10 or more, both cities may go live this way. At 8, we look at what failed first. At 7 or fewer, or when one city loses two, that city stays with the old way (take `table` out of its theme). Claude also reads all the stories for dull or odd clues, for words that fit a world tour but no city, and for facts that are wrong, and says so here.

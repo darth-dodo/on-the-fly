@@ -208,7 +208,6 @@ def test_a_case_begins_where_none_did_or_where_it_is_longest_ago():
         free = [
             name
             for name in names
-            if name not in in_legs
-            and choosing.countries(EUROPE, name, puzzle.legs) >= choosing.COUNTRIES
+            if name not in in_legs and choosing.travels(EUROPE, name, puzzle.legs)
         ]
         assert puzzle.start == free[0]

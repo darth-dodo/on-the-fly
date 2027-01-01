@@ -116,18 +116,19 @@ def test_every_region_gives_a_route_that_breaks_no_rule(region):
     assert not checks.broken_rules(c, menu.PLACES[region])
 
 
-TABLES = [atlas.whole("world"), atlas.whole("deep-space")]
+CITIES = ["berlin", "mumbai"]
+TABLES = {name: atlas.whole(name) for name in ("world", "deep-space", *CITIES)}
 
 
 def test_no_place_has_a_fact_about_time_zones():
     """Code builds clues from these facts, and a sum teaches nobody anything about a place."""
-    facts = [a["fact"] for t in TABLES for p in t["places"] for a in p["answers"].values()]
+    facts = [a["fact"] for t in TABLES.values() for p in t["places"] for a in p["answers"].values()]
     assert facts
     assert [fact for fact in facts if TIME_ZONE.search(fact)] == []
 
 
 def test_no_two_places_share_a_picture():
-    ids = [engine.id_of(p) for table in TABLES for p in table["places"]]
+    ids = [engine.id_of(p) for table in TABLES.values() for p in table["places"]]
     assert len(set(ids)) == len(ids)
 
 
@@ -144,7 +145,7 @@ def test_each_part_of_space_has_postcards_under_the_names_of_its_places(region):
             assert (make_art.OUT / f"{file}.webp").is_file()
 
 
-@pytest.mark.parametrize("table", TABLES, ids=["Earth", "space"])
+@pytest.mark.parametrize("table", TABLES.values(), ids=TABLES)
 def test_the_table_has_an_answer_and_a_source_for_each_fact(table):
     questions = table["questions"]
     for p in table["places"]:
@@ -157,7 +158,7 @@ def test_the_table_has_an_answer_and_a_source_for_each_fact(table):
 
 
 def test_the_table_only_names_countries_that_can_be_ordered():
-    for region in REGIONS[1:]:
+    for region in [name for name in REGIONS if "countries" in menu.PLACES[name]]:
         assert {p["country"] for p in atlas.region(region)} <= {*menu.PLACES[region]["countries"]}
 
 
@@ -368,7 +369,8 @@ def test_players_get_the_table_unless_it_is_switched_off(monkeypatch):
     assert not engine.runs(ORDER)
     monkeypatch.setattr(settings, "ENGINE", "table")
     assert engine.runs(ORDER)
-    assert not engine.runs({**ORDER, "place": "berlin"})
+    assert engine.runs({**ORDER, "place": "berlin"})
+    assert not engine.runs({**ORDER, "place": "space"})
 
 
 def test_the_eval_takes_an_order_all_the_way(models, monkeypatch, tmp_path):
@@ -405,6 +407,18 @@ def test_the_eval_can_order_each_part_of_space(monkeypatch, capsys):
         assert engine.runs(menu.Order(**one["order"]).model_dump())
     orders.main(["--space"])  # without a limit it only says the price
     assert "3 examples" in capsys.readouterr().out
+
+
+def test_the_eval_can_order_the_chases_inside_a_city(monkeypatch, capsys):
+    monkeypatch.setattr(settings, "ENGINE", "table")
+    assert sorted(one["order"]["place"] for one in orders.CITIES) == [
+        *CITIES[:1] * 5,
+        *CITIES[1:] * 5,
+    ]
+    for one in orders.CITIES:
+        assert engine.runs(menu.Order(**one["order"]).model_dump())
+    orders.main(["--cities"])
+    assert "10 examples" in capsys.readouterr().out
 
 
 def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_path):
@@ -548,3 +562,96 @@ def test_a_chase_around_the_mediterranean_stays_near_that_sea():
     near = {entry["name"] for entry in atlas.region("mediterranean")}
     assert {"Marseille", "Alexandria", "Tunis", "Athens"} <= near
     assert not near & {"Paris", "Strasbourg", "Bilbao", "Aswan", "Casablanca"}
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_a_chase_inside_a_city_says_so_to_everyone_who_writes_for_it(models, city):
+    order, theme = {**ORDER, "place": city}, menu.PLACES[city]
+    plan = planning.new_plan([], city)
+    route = engine.route_for(order, [], plan)
+    brief = engine.write_brief("f", order, [], plan, route["case"])
+    c, problems = engine.finished(story(plan, route["case"]), route_json(route), order, brief, [])
+    assert not problems
+    assert {one["country"] for one in c["cities"]} == {city.title()}
+    assert (c["unitMinutes"], c["setting"]) == (5, theme["set"]["setting"])
+    assert theme["storyteller"] in brief
+    clues = [prompt for task, prompt in models.asked if task == "clue"]
+    assert clues
+    assert all(c["setting"] in prompt and "never flies" in prompt for prompt in clues)
+    [turns] = [prompt for task, prompt in models.asked if task == "wrong turns"]
+    assert "crossed the city" in turns
+    assert "flown" not in turns
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_trips_inside_a_city_last_longer_when_the_way_is_longer(city):
+    places = [p for p in atlas.whole(city)["places"] if "at" in p]
+    steps = {engine.far(places[0], other, in_a_city=True) for other in places[1:]}
+    assert min(steps) == 5  # what the rules for a fair clock take, in steps of five minutes
+    assert 8 < max(steps) <= 13
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_places_inside_a_city_rest_for_two_stories_of_that_city(city):
+    def told(name, setting):
+        return {"cities": [{"name": name, "flights": []}]} | (
+            {"setting": setting} if setting else {}
+        )
+
+    here = menu.PLACES[city]["set"]["setting"]
+    known = [told("A", here), told("B", here), told("C", here), *[told("D", None)] * 9]
+    assert engine.used_places(known, city) == {"B", "C"}
+    assert engine.used_places(known) == {"D"}
+
+
+@pytest.mark.usefixtures("models")
+def test_a_city_story_still_comes_when_nothing_works_without_the_resting_places(monkeypatch):
+    """Code picks among 70 places. Once the places of two stories rest, those left are nearly the same in each try."""
+    tired = []
+    some, choose = atlas.some, choosing.choose
+
+    def noted(place, resting=(), *rest):
+        tired.append(set(resting))
+        return some(place, resting, *rest)
+
+    monkeypatch.setattr(atlas, "some", noted)
+    monkeypatch.setattr(choosing, "choose", lambda *a, **k: None if tired[-1] else choose(*a, **k))
+    monkeypatch.setattr(engine, "used_places", lambda *_: {"Juhu"})
+    plan = planning.new_plan([], "mumbai")
+    assert engine.route_for({**ORDER, "place": "mumbai"}, [], plan)
+    assert tired == [{"Juhu"}] * 3 + [set()]
+
+
+@pytest.mark.usefixtures("models")
+@pytest.mark.parametrize("city", CITIES)
+def test_a_livelier_line_may_name_the_city_of_the_chase(monkeypatch, city):
+    plan = planning.new_plan([], city)
+    c = engine.route_for({**ORDER, "place": city}, [], plan)["case"]
+    line = f"{city.title()} is large, and this is another corner of it."
+    lines = json.dumps({f"{i}.{n}": line for i in range(1, 5) for n in (1, 2)})
+    monkeypatch.setattr(ai, "chat", lambda *_, **__: (lines, 0))
+    engine.wrong_lines(c)
+    assert [f["wrongLine"] for leg, _ in legs(c) for f in leg["flights"] if "wrongLine" in f] == [
+        line
+    ] * 8
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_the_table_of_a_city_keeps_to_its_rules(city):
+    table = atlas.whole(city)
+    assert table["countries"] == 1
+    assert {(p["country"], *p["in"]) for p in table["places"]} == {(city.title(), city)}
+    assert len({p["name"] for p in table["places"]}) == len(table["places"])
+    for p in table["places"]:
+        for question, answer in p["answers"].items():
+            rule = table["questions"][question]
+            # A number is compared, anything else has to be a word that another place can share
+            assert all(isinstance(v, int | float) == ("same" in rule) for v in answer["is"]), p[
+                "name"
+            ]
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_most_samples_of_a_city_give_a_fair_route(city):
+    tables = [atlas.some(city, seed=n) for n in range(6)]
+    assert sum(bool(choosing.choose(table, seed=1)) for table in tables) >= 4

@@ -43,6 +43,7 @@ BRIEF = "brief-table.md"
 SWAPS = 6  # other legs to try when nobody can word the clues of one
 ROUNDS = 6  # looks at the finished story, each after what the last one found was written again
 RECENT = 8  # stories whose places rest
+IN_A_CITY = 2  # the same for a chase inside one city, which has fewer places
 IN_SPACE = 9  # hours between two places that have no spot on a map of Earth
 ENDINGS = ("win", "lose", "wrongWarrant")
 # Words that fit many titles and many stolen objects, so they do not show that both are about the same one
@@ -68,16 +69,24 @@ def runs(order):
     return settings.ENGINE == "table" and atlas.covers(order["place"])
 
 
+def city_of(place):
+    """The theme of a chase inside one city, or None."""
+    theme = menu.PLACES[place]
+    return theme if "storyteller" in theme else None
+
+
 # The route
 
 
-def far(one, other):
-    """Rough hours of a flight between two places. Nobody can know them for space, so there each trip is as long."""
+def far(one, other, in_a_city=False):
+    """Rough hours of a flight between two places. Nobody can know them for space, so there each trip is as long.
+    Inside a city they are steps of five minutes by train or bus, with the walk and the wait."""
     if "at" not in one or "at" not in other:
         return IN_SPACE
     (a, b), (c, d) = ([math.radians(x) for x in p["at"]] for p in (one, other))
     around = math.sin(a) * math.sin(c) + math.cos(a) * math.cos(c) * math.cos(b - d)
-    return round(math.acos(max(-1.0, min(1.0, around))) * 6371 / 800) + 1
+    km = math.acos(max(-1.0, min(1.0, around))) * 6371
+    return min(13, 5 + round(km / 2)) if in_a_city else round(km / 800) + 1
 
 
 def id_of(entry):
@@ -90,9 +99,11 @@ def flights(table, puzzle, n):
     places = {p["name"]: p for p in table["places"]}
     leg = puzzle.legs[n]
     here = places[puzzle.start if n == 0 else puzzle.legs[n - 1].stop]
+    in_a_city = table.get("countries") == 1
     return [
-        {**route, "to": id_of(places[route["name"]]), "hours": far(here, places[route["name"]])}
+        {**route, "to": id_of(there), "hours": far(here, there, in_a_city)}
         for route in choosing.board(table, leg)
+        for there in [places[route["name"]]]
     ]
 
 
@@ -152,10 +163,14 @@ def blank(table, puzzle, plan):
     return flight_hours.balance_hours(c)
 
 
-def used_places(known):
+def used_places(known, place="world"):
+    """The places of the latest stories. A chase inside a city looks only at the last ones inside the same city."""
+    latest = known[-RECENT:]
+    if inside := city_of(place):
+        latest = [c for c in known if c.get("setting") == inside["set"]["setting"]][-IN_A_CITY:]
     return {
         name
-        for c in known[-RECENT:]
+        for c in latest
         for city in c["cities"]
         for name in (city["name"], *(f["name"] for f in city["flights"]))
     }
@@ -244,8 +259,10 @@ def words_for(route, todo, known, same_stop=False, stuck=()):
 def route_for(order, known, plan):
     """A fair route with its clues, ready to be saved with the job."""
     start = order.get("start")
-    for _ in range(5):
-        table = atlas.some(order["place"], used_places(known), (start,) if start else ())
+    for n in range(5):
+        # A city may have no fair route without the places that rest, so the last tries take any of them
+        tired = used_places(known, order["place"]) if n < 3 else ()
+        table = atlas.some(order["place"], tired, (start,) if start else ())
         if puzzle := choosing.choose(
             table,
             liked=atlas.liked(order["subject"], order["place"]),
@@ -273,7 +290,7 @@ def opened(saved, order, known):
         ),
     )
     keep = {start, *(name for leg in puzzle.legs for name in (leg.stop, *leg.routes))}
-    table = atlas.some(order["place"], used_places(known), keep)
+    table = atlas.some(order["place"], used_places(known, order["place"]), keep)
     return Route(copy.deepcopy(saved["case"]), puzzle, table)
 
 
@@ -281,11 +298,12 @@ def opened(saved, order, known):
 
 
 def write_brief(file, order, known, plan, c):
-    subject = order["subject"]
+    subject, inside = order["subject"], city_of(order["place"])
     wish = [
         f"The stops are in space, not on Earth. Wherever a rule says city, read place. {menu.LIFE}"
         if c.get("space")
         else "",
+        inside["storyteller"] if inside else "",
         menu.LOOT[order["loot"]],
         f"Subject: {subject}. Choose the `fact` and the `arrival` of every stop from {menu.SUBJECTS[subject]}."
         if menu.SUBJECTS[subject]
@@ -443,8 +461,11 @@ def wrong_lines(c):
                 "this clue does not fit": clues[1 - n],
                 "for this reason": route["facts"][1 - n],
             }
+    wrong = "flown to the wrong " + ("place in space" if c.get("space") else "city")
+    if c.get("setting"):
+        wrong = "crossed the city to the wrong place. Nobody flies"
     prompt = (
-        f"In a detective game the player has flown to the wrong {'place in space' if c.get('space') else 'city'}. Write what they read there, for each case below: one or two "
+        f"In a detective game the player has {wrong}. Write what they read there, for each case below: one or two "
         "short sentences, 35 words at most in total, with dry humour. Say which clue fits this place and which one does not, "
         "and why, only by the facts given. Speak of the clue by its content, never of `the first clue`. Add no other fact. "
         "Write to the player as `you`. Never say where the thief really went, and never write he, she, man or woman.\n"
@@ -471,7 +492,7 @@ def wrong_lines(c):
                 and 0 < sentences(line) <= 3
                 and not GENDER.search(line)
                 and following["name"].lower() not in line.lower()
-                and following["country"].lower() not in line.lower()
+                and (c.get("setting") or following["country"].lower() not in line.lower())
                 and not any(trait in line.lower() for trait in traits)
                 and not any(PEOPLE[s["id"]]["name"].lower() in line.lower() for s in c["suspects"])
             ):

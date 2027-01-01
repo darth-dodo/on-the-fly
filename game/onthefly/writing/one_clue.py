@@ -63,6 +63,12 @@ def prompt(c, i, n, before, used=()):
             else ""
         )
         + (f"\nAll these places are in space. {menu.LIFE}\n" if c.get("space") else "")
+        + (
+            f"\nAll these places are in one city: {c['setting']} The thief goes there by train, bus or on foot and never flies, "
+            "so leave out airports, passports, foreign money and time zones.\n"
+            if c.get("setting")
+            else ""
+        )
         + "\n"
         "More rules for a clue:\n"
         + repairing.clue_rules()

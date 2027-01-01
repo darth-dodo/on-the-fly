@@ -14,6 +14,11 @@ CODE = (ROOT / "game/game.js").read_text(encoding="utf-8")
 RELEASES = json.loads(re.search(r"const WHATS_NEW = (\[.*?\n  \]);", CODE, re.S)[1])
 
 
+def spoken(one):
+    """What Flynn or Vesper says: one line, or a list with one for each tap."""
+    return [one["says"]] if isinstance(one["says"], str) else one["says"]
+
+
 def test_the_newest_release_has_an_entry():
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     newest = RELEASES[0]["version"]
@@ -45,8 +50,9 @@ def test_flynn_and_vesper_have_a_picture_and_a_short_line():
         assert (
             who == "vesper" or f'{one["pose"]}: "' in re.search(r"const POSES = {(.*?)}", CODE)[1]
         )
-        assert 0 < len(one["says"]) <= 80
-        assert not re.search("[\u2013\u2014]", one["says"])
+        for line in spoken(one):
+            assert 0 < len(line) <= 80
+            assert not re.search("[\u2013\u2014]", line)
 
 
 def test_a_chosen_suspect_is_one_of_the_cast():
@@ -69,7 +75,7 @@ def test_no_line_gives_a_case_away():
         [
             one["name"],
             *one["lines"],
-            *(one.get(who, {}).get("says", "") for who in ("flynn", "vesper")),
+            *(line for who in ("flynn", "vesper") if who in one for line in spoken(one[who])),
         ]
         for one in RELEASES
     ]

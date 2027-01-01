@@ -834,7 +834,7 @@
   }
 
   // For players, not a copy of CHANGELOG.md. Written as JSON, because tests/test_whats_new.py reads it.
-  // A release that is about Flynn or Vesper can have "flynn" or "vesper": a pose, and what it says when tapped. Then no suspect stands there.
+  // A release that is about Flynn or Vesper can have "flynn" or "vesper": a pose, and what it says when tapped: one line, or a list with one for each tap. Then no suspect stands there.
   // "suspect", an id from cast.py, picks who stands there. Without either it is whoever is next.
   const FACES = ["smiling", "surprised", "annoyed"]; // from left to right in each faces- picture
   const EXCUSES = [
@@ -852,12 +852,12 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
-      "version": "0.23.0", "name": "Once Upon a Crime",
-      "flynn": { "pose": "read", "says": "I have read it twice. For evidence." },
+      "version": "0.23.0", "name": "Grand Theft Atlas",
+      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "I have narrowed it down to Earth."] },
       "lines": [
-        "Win a new case and read the thief's diary: the same chase from the other side, with better excuses.",
-        "Choose the city where your story starts, from 314. Yours may be among them. So may the thief.",
-        "Ask for a story inspired by a real theft, and read after a win what happened. We only borrow crimes over 100 years old."
+        "It starts in your city, if it is one of our 314. Somebody has just left with the atlas.",
+        "The crime looks familiar. Ask for one inspired by a real theft, over 100 years old, and win to read what happened.",
+        "The thief finally comments. Win a new case and read the diary: the same chase from the other side, with better excuses."
       ]
     },
     {
@@ -1103,10 +1103,12 @@
 
   const POSES = { wave: "waving", think: "thinking", read: "reading", phone: "on the phone", tired: "tired" }; // the flynn- pictures
 
-  /** Flynn or Vesper next to a release. Like the suspects, but without an excuse to make: one tap and it talks, the next and it stops. */
+  /** Flynn or Vesper next to a release. Like the suspects, but without an excuse to make: one tap and it talks, the next and it stops. With several lines, each tap brings the next. */
   function androidBeside(who, { pose, says }, excuse) {
+    const lines = [says].flat();
+    let taps = 0;
     return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with an " + pose,
-      onclick: () => { excuse.textContent = excuse.textContent ? "" : "\u201c" + says + "\u201d"; } }, picture(who + "-" + pose, ""));
+      onclick: () => { const line = lines[taps++ % (lines.length + 1)]; excuse.textContent = line ? "\u201c" + line + "\u201d" : ""; } }, picture(who + "-" + pose, ""));
   }
 
   function step(file, alt, heading, ...text) {

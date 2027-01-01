@@ -379,6 +379,12 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await flynn.press("Enter");
   await expect(inBlack.getByRole("status")).toBeEmpty();
 
+  const atlas = releases.filter({ has: page.getByRole("heading", { name: "Grand Theft Atlas" }) }); // two lines, one for each tap
+  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cI have narrowed it down to Earth.\u201d", ""]) {
+    await atlas.getByRole("button", { name: "Flynn, reading" }).click();
+    await expect(atlas.getByRole("status")).toHaveText(line);
+  }
+
   await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
   const [name, closed] = [await releases.last().getByRole("heading").boundingBox(), await releases.last().getByText("Case 0.1.0, closed").boundingBox()];
   expect(closed.x).toBe(name.x); // it does not slide into the empty place of the face
@@ -1499,14 +1505,29 @@ test("an order carries Cloudflare's answer, and the check is gone afterwards", a
   await expect(page.getByText("Cloudflare", { exact: true })).toHaveCount(0);
 });
 
-test("when Cloudflare's check fails nothing is ordered, and the page says so", async ({ page }) => {
-  const orders = await openForOrders(page, { id: "1", status: "queued", ahead: 0 });
-  await withCheck(page, 'options["error-callback"]("300010")');
+for (const [why, says, code] of [
+  ["for good", 'options["error-callback"]("110200")', "110200"],
+  ["three times", '{ for (let i = 0; i < 3; i++) options["error-callback"]("300010"); }', "300010"],
+]) {
+  test(`when Cloudflare's check fails ${why} nothing is ordered, and the page says so`, async ({ page }) => {
+    const orders = await openForOrders(page, { id: "1", status: "queued", ahead: 0 });
+    await withCheck(page, says);
+    await page.goto("/story");
+    await send(page).click();
+    await expect(page.locator("#problem")).toContainText(`(code ${code}), so nothing was ordered`);
+    await expect(send(page)).toBeEnabled();
+    expect(orders).toEqual([]);
+  });
+}
+
+test("a check that fails once and then asks for a click still leads to an order", async ({ page }) => {
+  await openForOrders(page, { id: "1", status: "queued", ahead: 0, says: "In the tray." });
+  await withCheck(page, '{ options["error-callback"]("600010"); options["before-interactive-callback"](); place.onclick = () => options.callback("a person"); }');
   await page.goto("/story");
   await send(page).click();
-  await expect(page.locator("#problem")).toContainText("nothing was ordered");
-  await expect(send(page)).toBeEnabled();
-  expect(orders).toEqual([]);
+  await expect(page.getByText("confirm here that you are a person")).toBeInViewport();
+  await page.getByText("Cloudflare", { exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
 });
 
 test("a source in a case that nobody has looked at is a link only when it leads to Wikipedia", async ({ page }) => {

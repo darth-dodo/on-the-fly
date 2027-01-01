@@ -7,7 +7,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.23.0] Once Upon a Crime - 2027-01-01
+## [0.23.0] Grand Theft Atlas - 2027-01-01
 
 <img src="game/assets/flynn-read.jpg" width="240" alt="Flynn, the android detective in a hat and a coat, smiles over an open book">
 
@@ -30,6 +30,7 @@ Choose where a story starts, base it on a real theft, and read the thief's diary
 - A skill, `rate-and-merge`, rates every story before it goes public, puts it at its rank among the 30 best and moves the lowest one to "Explore more mysteries" (#446)
 - The ratings of all 38 public stories stand in one file, and a test fails for a story without one (#446)
 - The order page can ask Cloudflare Turnstile whether a person orders, and accepts only answers from onthefly.cc itself (#447, #451)
+- A deploy puts the keys of the check for people on the server (#456)
 - The server stops reading a request that is longer than it may be (#447)
 - Browsers remember to open the site only with https (#447)
 - The Worker and the deploys can send a token to the Sprite (#447)

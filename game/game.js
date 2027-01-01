@@ -1394,7 +1394,7 @@
       el("h2", {}, "When you order a case"),
       el("ul", { class: "tiles" }, [
         ["It takes your wishes", "Who is playing, what was stolen, what the facts are about and the mood: you choose, and nod fits the story to it."],
-        ["It looks for a real theft", "If you want one, nod searches for a famous theft from over 100 years ago in which nobody was badly hurt. If another AI can confirm it, you read what really happened after you win."],
+        ["It looks for a real theft", "If you want one, an AI searches for a famous theft from over 100 years ago in which nobody was badly hurt. If another AI can confirm it, nod gets it for the story, and you read what really happened after you win."],
         ["It lets you watch", "While nod works, you see live when it searches, reads or thinks. You can open its thoughts too, but they spoil the case."]
       ].map(([heading, text]) => el("li", {}, el("h3", {}, heading), el("p", {}, text)))),
       el("h2", {}, "Why an agent, and not only a model?"),
@@ -2639,7 +2639,7 @@
             C.real && [el("h3", {}, C.real.like ? `A real ${C.real.like} like this one` : "The real case behind it"),
               C.real.title && el("p", { class: "name" }, C.real.title),
               el("p", {}, C.real.text), sourceLink(C.real.url)],
-            !C.real && C.order?.theft && el("p", {}, "You asked for a real theft. nod found none that we could confirm, so this one is all invented."),
+            !C.real && C.order?.theft && el("p", {}, "You asked for a real theft. We found none that we could confirm, so this one is all invented."),
             el("h3", {}, "What was true in this chase"),
             factList(firsts),
             others.length > 0 && el("details", {}, el("summary", {}, others.length === 1 ? "Show one more fact" : `Show ${others.length} more facts`), factList(others))),

@@ -40,6 +40,7 @@ class Errand(NamedTuple):
     known: list
     plan: dict | None
     sent: bool
+    theft: dict | None = None  # the real one that inspires the story
 
 
 def make_case(case_id, order):
@@ -79,17 +80,19 @@ def make_case(case_id, order):
             args=(session, case_id, finished),
             daemon=True,
         ).start()
+        theft = theft_for(case_id, order, known, sent)
         way = by_nod
         if book.jobs[case_id].get("route") or (not sent and engine.runs(order)):
             way = by_table
-        c, problems = way(Errand(case_id, order, session, file, known, plan, sent))
+        c, problems = way(Errand(case_id, order, session, file, known, plan, sent, theft))
         if problems:
             if not checks.forgivable(problems):
                 return progress.fail("unfair")
             journal.record(records.step, case_id, "repair", LET_THROUGH)
-        # nod may claim a real theft. It waits outside the case until somebody has looked at it, also over a restart.
-        claim = c.pop("real", None)
         c.pop("diary", None)
+        c.pop("real", None)  # only ours has proof
+        if theft:
+            c["real"] = theft
         c.update(id=case_id, made=int(time.time() * 1000), note=briefing.clean_note(c), order=order)
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         if book.jobs[case_id].get("route"):
@@ -100,7 +103,7 @@ def make_case(case_id, order):
             [
                 lambda: quip.quip_for(c, order, known),
                 lambda: diary.diary_for(c, order),
-                lambda: real_theft.found(claim, order, c, known),
+                lambda: None if theft else real_theft.like(c, order, thefts_taken(known)),
             ],
         )
         if real:
@@ -116,15 +119,30 @@ def make_case(case_id, order):
                 outside.keep_awake("--release")
 
 
+def thefts_taken(known):
+    """The pages about thefts that other stories use, also those that are being written."""
+    others = [book.jobs[case_id] for case_id in book.with_status("running")]
+    return real_theft.used_in([*known, *others])
+
+
+def theft_for(case_id, order, known, sent):
+    """The real theft that inspires the story, if the order asks for one. Saved with the job, because nod gets it only once.
+
+    Empty if none was found, or if nod got its brief from a version that left the search to nod."""
+    if order.get("theft") and not sent and "real" not in book.jobs[case_id]:
+        book.change(case_id, real=real_theft.before(order, thefts_taken(known)) or {})
+    return book.jobs[case_id].get("real")
+
+
 def by_nod(errand):
     """nod chooses the route and writes everything, and we repair it. Returns the case and what is still wrong with it."""
-    case_id, order, session, file, known, plan, sent = errand
+    case_id, order, session, file, known, plan, sent, theft = errand
     brief = ""
     if not sent:
         used = trial.choose(case_id).read_bytes()
         # A brief may leave the advice out, to try whether it helps
         warned = (b"{{LESSONS}}" in used and journal.record(records.lessons)) or []
-        brief = briefing.write_brief(file, order, known, plan, warned)
+        brief = briefing.write_brief(file, {**order, "real": theft}, known, plan, warned)
         journal.record(records.written_with, case_id, release(), used, warned)
     c = talk.ask_nod(session, brief, file, sent)
     progress.at("check")
@@ -133,7 +151,7 @@ def by_nod(errand):
 
 def by_table(errand):
     """Our code builds the route first, and nod writes the story around it. Returns the same as `by_nod`."""
-    case_id, order, session, file, known, plan, sent = errand
+    case_id, order, session, file, known, plan, sent, theft = errand
     route = book.jobs[case_id].get("route")
     if not route:
         used = (settings.HERE / engine.BRIEF).read_bytes()
@@ -145,7 +163,7 @@ def by_table(errand):
             sentry.report(error)
             return by_nod(errand)
         book.change(case_id, route=route)
-    brief = engine.write_brief(file, order, known, plan, route["case"])
+    brief = engine.write_brief(file, {**order, "real": theft}, known, plan, route["case"])
     try:
         draft = talk.ask_nod(session, brief, file, sent)
     except (talk.NotSaved, talk.BrokenFile, talk.TooSlow) as error:

@@ -826,7 +826,7 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
 }
 
 for (const [name, order, real, says] of [
-  ["was not found", { theft: "real" }, undefined, "You asked for a real theft. nod found none that we could confirm, so this one is all invented."],
+  ["was not found", { theft: "real" }, undefined, "You asked for a real theft. We found none that we could confirm, so this one is all invented."],
   ["was found", { theft: "real" }, { text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "The real case behind it"],
   ["only resembles the story", { theft: "real" }, { like: "case", text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "A real case like this one"],
   ["was not ordered", {}, undefined, null],

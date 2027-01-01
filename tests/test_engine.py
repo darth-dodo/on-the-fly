@@ -197,35 +197,19 @@ def test_a_chase_begins_in_the_city_that_was_ordered_and_never_comes_back(plan, 
 
 
 @pytest.mark.usefixtures("models")
-def test_a_real_theft_is_asked_for_only_when_it_was_ordered_and_never_twice(plan):
-    order = {**ORDER, "theft": "real"}
-    used = "https://en.wikipedia.org/wiki/An_old_theft"
+def test_nod_gets_the_real_theft_that_we_confirmed(plan):
+    theft = {
+        "text": "In 1871 somebody stole a spoon.",
+        "url": "https://en.wikipedia.org/wiki/Spoon",
+    }
     route = engine.route_for(ORDER, [], plan)
-    older = {**route["case"], "title": "Older", "stolen": "A spoon", "real": {"url": used}}
     for brief in (
-        lambda o, known: engine.write_brief("f", o, known, plan, route["case"]),
-        lambda o, known: briefing.write_brief("f", o, known, plan),
+        lambda **real: engine.write_brief("f", {**ORDER, **real}, [], plan, route["case"]),
+        lambda **real: briefing.write_brief("f", {**ORDER, **real}, [], plan),
     ):
-        assert "real theft" not in brief(ORDER, [])
-        assert used in brief(order, [older])
-    # nod saves exactly the fields of the list, so a wish that stands only above it gets lost
-    fields = [
-        engine.write_brief("f", o, [], plan, route["case"]).split("JSON SHAPE")[1].split("RULES")[0]
-        for o in (ORDER, order)
-    ]
-    assert ['"real"' in one for one in fields] == [False, True]
-    told = engine.told(route["case"], story(plan, route["case"], real={"year": 1871}))
-    assert told["real"] == {"year": 1871}
-
-
-def test_a_repair_keeps_what_nod_read_about_a_real_theft(monkeypatch):
-    """The small call opens no page, so it can only lose or spoil it."""
-    monkeypatch.setattr(
-        ai, "chat", lambda *_, **_more: ('{"title": "New", "real": {"year": 1}}', 0)
-    )
-    monkeypatch.setattr(journal, "record", lambda *_: None)
-    monkeypatch.setattr(journal.writing, "case", "x", raising=False)
-    assert engine.mend({"real": {"year": 1871}}, "", ["title: wrong"])["real"] == {"year": 1871}
+        assert "real theft" not in brief()
+        assert "real theft" not in brief(real={})
+        assert theft["text"] in brief(real=theft)
 
 
 def test_nod_hears_which_city_was_ordered_when_it_builds_the_route(plan):

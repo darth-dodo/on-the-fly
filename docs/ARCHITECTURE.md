@@ -288,7 +288,7 @@ classDiagram
         note? : text from nod, or null
         quip? : line on Flynn's postcard, or null
         diary? : one text for each stop, or null
-        real? : text and url of an old theft
+        real? : text and url of an old theft, and title and like
         twist? : classic, late or liar
         made? : time in milliseconds
         unitMinutes? : number
@@ -365,7 +365,7 @@ classDiagram
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia. The Mediterranean is in the same file, as a region of 15 countries on three continents. In our table only the cities near that sea belong to it, not all of France or Egypt.
 - **`quip`** is the line on Flynn's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
 - **`diary`** is what the thief wrote at each stop, shown after a win. `diary_for` asks for it in one small call once a case has passed, and once more if it breaks a rule: one entry for each stop, no gender, no trait or name of another suspect, no later stop, and no word about a lie. Where a witness lied, the call gets the truth instead. Nothing else checks that it agrees with the clues.
-- **`real`** is the old theft behind the story, if the order asked for one ([ADR 0035](adr/0035-a-real-theft-needs-proof.md)). nod names it in its draft with a page of Wikipedia and a quote. `make_case` takes that out of the case before it is saved for the first time, and `checked` in `real_theft.py` only puts the text and the link back when the quote is on the page, the year is at least 100 years ago and a second AI says that the page supports the text.
+- **`real`** is the old theft behind the story, if the order asked for one ([ADR 0035](adr/0035-a-real-theft-needs-proof.md)). nod names it in its draft with a page of Wikipedia and a quote. `make_case` takes that out of the case before it is saved for the first time, and `checked` in `real_theft.py` only puts the text and the link back when the quote is on the page, the year is at least 100 years ago and a second AI says that the page supports the text. Twelve public stories have a `real` that was written by hand from its Wikipedia page. No real case inspired them, so they also carry `like`, which is `case` or `mystery`, and the ending says "A real case like this one". `title` is its name with the year.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 

@@ -17,3 +17,4 @@ So nod also gives the page of Wikipedia, the year and a quote. Our server opens 
 - Some players ask for a real theft and read nothing about one at the end.
 - One more small call for each order with this wish. Orders without it cost the same as before.
 - The second AI can be wrong too. It reads only the part of the page around the quote.
+- Twelve public stories that no real theft inspired got a real case by hand in January 2027, each from its Wikipedia page. The ending calls it "A real case like this one", never the case behind the story. Three of them are mysteries in which nothing was stolen.

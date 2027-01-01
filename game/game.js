@@ -2568,9 +2568,15 @@
     if (counts) keepDaily(daily);
     const person = ["won", "wrongWarrant"].includes(state.status) && suspect(state.warrant);
     const facts = earnedFacts(C, state);
+    const firsts = C.cities.map((city) => city.learned[0]).filter((f) => facts.includes(f)).slice(0, 3); // one each from three stops
+    const others = facts.filter((f) => !firsts.includes(f));
     const sourceOf = (url) => "Source: " + new URL(url).hostname.replace(/^www\./, "");
     // nod chose the source, and a page it read could have steered it. In a case that nobody has looked at, only Wikipedia is a link.
     const isSafe = (url) => C.order?.who !== "link" || /^https:\/\/([a-z-]+\.)?wikipedia\.org\//.test(url);
+    const sourceLink = (url) => isSafe(url)
+      ? el("a", { href: url, target: "_blank", rel: "noopener" }, sourceOf(url), el("span", { class: "sr" }, " (opens in a new tab)"))
+      : el("span", {}, sourceOf(url));
+    const factList = (some) => el("ul", { class: "facts" }, some.map((f) => el("li", {}, f.fact + " ", sourceLink(f.url))));
     const solved = state.status === "won";
     const late = isLate(C, state);
     if (solved) {
@@ -2612,11 +2618,16 @@
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
         el("div", { class: "rest" }, postcardRow(), el("div", { class: "folds" },
+          solved && el("section", { class: "truth" }, el("h2", {}, "The true story"),
+            // `like`: a case or a mystery that did not inspire this story. Nothing may say that it did.
+            C.real && [el("h3", {}, C.real.like ? `A real ${C.real.like} like this one` : "The real case behind it"),
+              C.real.title && el("p", { class: "name" }, C.real.title),
+              el("p", {}, C.real.text), sourceLink(C.real.url)],
+            el("h3", {}, "What was true in this chase"),
+            factList(firsts),
+            others.length > 0 && el("details", {}, el("summary", {}, others.length === 1 ? "Show one more fact" : `Show ${others.length} more facts`), factList(others))),
           solved && C.diary && el("details", { class: "diary" }, el("summary", {}, "The thief's diary"),
             C.diary.map((entry, n) => [el("h2", {}, C.cities[n].name), el("p", {}, entry)])),
-          solved && C.real && el("details", {}, el("summary", {}, "The real case behind it"),
-            el("p", {}, C.real.text),
-            el("p", {}, el("a", { href: C.real.url, target: "_blank", rel: "noopener" }, sourceOf(C.real.url), el("span", { class: "sr" }, " (opens in a new tab)")))),
           liar && el("details", { class: "lie" }, el("summary", {}, liarVerdict(C, state)),
             el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
             el("p", {}, liar)),
@@ -2626,13 +2637,8 @@
             trailList(),
             el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
             C.note && [el("h2", {}, "A note from nod"), el("blockquote", {}, el("p", {}, C.note))],
-            el("h2", {}, "What the clues were built on"),
-            facts.length
-              ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
-                isSafe(f.url)
-                  ? el("a", { href: f.url, target: "_blank", rel: "noopener" }, sourceOf(f.url), el("span", { class: "sr" }, " (opens in a new tab)"))
-                  : el("span", {}, sourceOf(f.url)))))
-              : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
+            !solved && [el("h2", {}, "What the clues were built on"),
+              facts.length ? factList(facts) : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues.")],
             C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."),
             C.space && el("p", {}, "The places and the facts are real. Only the people who live there are made up. Please do not book.")),
           el("p", { class: "thanks" }, "Our new cases are written with nod, an AI agent by n8n. " + (C.invented ? "This one makes up two places in deep space. " : "") + "Thank you, nod. ", askNod({}, "Have nod write one for you"))))));

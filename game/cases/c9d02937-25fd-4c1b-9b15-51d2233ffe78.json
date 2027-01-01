@@ -464,6 +464,12 @@
       "blurb": "Answers every question with a slightly better question."
     }
   ],
+  "real": {
+    "like": "case",
+    "title": "The silkworm smugglers, about 552",
+    "text": "Around the year 552 two monks promised Emperor Justinian to bring silkworms from the East. They smuggled out eggs or very young larvae, hidden in their bamboo canes. The whole trip took about two years. Soon there were silk factories in Constantinople, and the secret was out.",
+    "url": "https://en.wikipedia.org/wiki/Smuggling_of_silkworm_eggs_into_the_Byzantine_Empire"
+  },
   "id": "c9d02937-25fd-4c1b-9b15-51d2233ffe78",
   "made": 1798472662773,
   "order": {

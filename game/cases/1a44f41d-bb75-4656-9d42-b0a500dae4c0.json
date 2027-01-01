@@ -435,6 +435,12 @@
     "wrongPicture": "city-wrongberlin",
     "wrongAlt": "A quiet Berlin underground platform"
   },
+  "real": {
+    "like": "case",
+    "title": "The Captain of Köpenick, 1906",
+    "text": "In October 1906 Wilhelm Voigt, just out of prison, put on a second-hand captain's uniform and told passing soldiers to follow him. They took the train to Köpenick, east of Berlin, and occupied the city hall. Voigt had the mayor arrested, took 4,002 marks and left a receipt. Two years later the Kaiser pardoned him.",
+    "url": "https://en.wikipedia.org/wiki/Wilhelm_Voigt"
+  },
   "id": "1a44f41d-bb75-4656-9d42-b0a500dae4c0",
   "made": 1798385195032,
   "order": {

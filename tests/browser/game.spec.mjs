@@ -400,7 +400,7 @@ test("the privacy page names everything the browser keeps", () => {
   const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
   const code = ["game.js", "story.js", "score.js", "settings.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
-    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
+    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", heard: "whether you hear the music, the voices or both", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     chase: "your last unfinished chase",
     daily: "your result of the last daily mystery and how many days in a row you solved it",
@@ -806,12 +806,15 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
     await expect(page.getByRole("button", { name: "Next case" })).toBeInViewport({ ratio: 1 });
     if (right && !hours) await expect(page.locator(".rank")).toBeInViewport({ ratio: 1 });
 
-    expect(await page.evaluate(() => globalThis.document.documentElement.scrollHeight), "the page stays short").toBeLessThan(844 * 2.3);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollHeight), "the page stays short").toBeLessThan(844 * (right && !hours ? 3.3 : 2.3)); // a win has the true story too
     await expect(page.getByRole("button", { name: /postcard with Flynn's line/ })).toBeVisible();
+    const won = right && !hours;
     const facts = page.getByRole("heading", { name: "What the clues were built on" });
+    await expect(page.getByRole("heading", { name: "The true story" })).toHaveCount(won ? 1 : 0);
     await expect(facts).toBeHidden();
     await page.locator("summary", { hasText: "How the case was built" }).press("Enter");
-    await expect(facts).toBeVisible();
+    await expect(facts).toHaveCount(won ? 0 : 1);
+    if (!won) await expect(facts).toBeVisible();
     await expect(page.getByRole("heading", { name: "Your route" })).toBeVisible();
     for (const mode of ["light", "dark"]) {
       await page.getByRole("button", { name: "Settings" }).click();
@@ -911,14 +914,16 @@ test("only a win shows the thief's diary and the real case behind the story", as
     one.real = { text: "In 1871 somebody stole a silver spoon.", url: "https://en.wikipedia.org/wiki/An_old_theft" };
     return one.cities.map((city) => city.name);
   }, TITLE);
-  const [diary, real] = ["The thief's diary", "The real case behind it"].map((name) => page.locator("details", { has: page.getByText(name, { exact: true }) }));
+  const diary = page.locator("details", { has: page.getByText("The thief's diary", { exact: true }) });
+  const real = page.locator(".truth");
   await arrest(page, TITLE);
   await expect(diary.getByText("Entry 1")).toBeHidden();
   await diary.locator("summary").press("Enter");
   await expect(diary.locator("h2")).toHaveText(entries);
   await expect(diary.getByText("Entry 5 <b>of mine</b>.")).toBeVisible();
-  await real.locator("summary").press("Enter");
-  await expect(real.getByRole("link")).toHaveAttribute("href", "https://en.wikipedia.org/wiki/An_old_theft");
+  await expect(real.getByRole("heading", { name: "The real case behind it" })).toBeVisible();
+  await expect(real.getByText("In 1871 somebody stole a silver spoon.")).toBeVisible();
+  await expect(real.getByRole("link").first()).toHaveAttribute("href", "https://en.wikipedia.org/wiki/An_old_theft");
   if (process.env.SHOTS) await page.locator(".folds").screenshot({ path: `${process.env.SHOTS}/ending.png` });
   await page.getByRole("button", { name: "Play again" }).click();
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -927,6 +932,30 @@ test("only a win shows the thief's diary and the real case behind the story", as
   await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
   for (const part of [diary, real]) await expect(part).toHaveCount(0);
 });
+
+for (const like of ["case", "mystery"]) {
+  test(`a real ${like} that did not inspire the story is never called the one behind it, and every fact is one step away`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/london");
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+    const facts = await page.evaluate(([title, kind]) => {
+      const one = globalThis.CASES.find((c) => c.title === title);
+      one.real = { like: kind, title: "The Spoon, 1871", text: "Somebody stole a spoon.", url: "https://en.wikipedia.org/wiki/Spoon" };
+      return one.cities.flatMap((city) => city.learned.map((f) => f.fact));
+    }, [TITLE, like]);
+    await arrest(page, TITLE);
+    const truth = page.locator(".truth");
+    await expect(truth.getByRole("heading", { name: `A real ${like} like this one` })).toBeVisible();
+    await expect(truth.getByText("The Spoon, 1871")).toBeVisible();
+    await expect(page.getByText("The real case behind it")).toHaveCount(0);
+    await expect(truth.locator(".facts li").filter({ visible: true })).toHaveCount(3);
+    await truth.locator("summary").press("Enter");
+    await expect(truth.locator(".facts li").filter({ visible: true })).toHaveCount(facts.length);
+    const [cards, story] = await Promise.all([page.locator(".postcards"), truth].map((part) => part.boundingBox()));
+    expect(cards.y, "the postcards come first").toBeLessThan(story.y);
+  });
+}
 
 test("after a win, or when nothing was solved, there is no guide", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -3997,6 +4026,42 @@ test("Vesper speaks on the page and at a stop, but only with the sound on", asyn
   await page.locator(".board li button", { hasText: second }).click();
   await expect(page.locator(".vesper blockquote")).toHaveText("You travel light. So do I.");
   await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200], ["/assets/voice-vesper-rush-a.mp3", 200]]);
+});
+
+test("music and voices have a switch each, and the sound button turns on what was chosen", async ({ page }) => {
+  const loaded = [];
+  page.on("response", (answer) => answer.url().endsWith(".mp3") && loaded.push(new URL(answer.url()).pathname));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/vesper");
+  const music = page.getByRole("checkbox", { name: "Play music" }), voices = page.getByRole("checkbox", { name: "Play voices" });
+  const sound = page.locator("#sound"), portrait = main(page).getByRole("button");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await voices.check();
+  await expect(music).not.toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(sound).toHaveText("Sound: on");
+  await portrait.click();
+  await expect.poll(() => loaded).toEqual(["/assets/voice-vesper-page-hush.mp3"]);
+
+  await page.reload(); // the choice is remembered
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(voices).toBeChecked();
+  await expect(music).not.toBeChecked();
+  await music.check();
+  await expect(voices).toBeChecked();
+  await voices.uncheck();
+  await expect(music).toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(sound).toHaveText("Sound: on");
+  await portrait.click();
+  await expect(portrait).toContainText("Not so loud");
+  await sound.click();
+  await expect(sound).toHaveText("Sound: off");
+  await sound.click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(music).toBeChecked();
+  await expect(voices).not.toBeChecked();
+  expect(loaded).toHaveLength(1);
 });
 
 test("Flynn speaks each note of a first chase, on the phone and on the page, and stops when a note is closed", async ({ page }) => {

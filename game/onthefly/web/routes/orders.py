@@ -14,7 +14,7 @@ from hide import hidden
 
 from onthefly import desk
 from onthefly.catalogue import cases
-from onthefly.orders import book, person
+from onthefly.orders import book, menu, person
 from onthefly.shared import ai, settings
 from onthefly.web import answers
 from onthefly.web.dependencies import CaseId, Sent
@@ -33,6 +33,12 @@ SIGN_OF_LIFE = 15  # seconds
 def summary():
     key = person.site_key()  # the page needs it before it can send an order
     return answers.Json({**book.summary(), **({"check": key} if key else {})})
+
+
+@router.api_route("/starts", methods=["GET", "HEAD"])
+def starts():
+    """The cities a case can begin in. The order page asks for them when somebody opens the further choices."""
+    return answers.Json([{"name": name, **city} for name, city in menu.STARTS.items()])
 
 
 # Apart from the job, because the front page must not wait for OpenRouter.

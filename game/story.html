@@ -42,7 +42,7 @@ try { if (localStorage.getItem("easy") === "on") document.documentElement.datase
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--ground); font: 18px/1.45 "Iowan Old Style", Palatino, Georgia, serif; overflow-wrap: break-word; }
 h1, p, ol, fieldset { margin: 0; padding: 0; border: 0; }
-h1, legend, [for=place] { font-family: var(--poster); font-weight: 800; line-height: 1.14; text-wrap: balance; }
+h1, legend, #more [for] { font-family: var(--poster); font-weight: 800; line-height: 1.14; text-wrap: balance; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 a { color: inherit; }
 h1:focus { outline: none; }
@@ -74,7 +74,7 @@ h1:focus { outline: none; }
 .head h1 { font-size: clamp(33px, 4vw, 52px); }
 .head p { max-width: 27em; font-size: 19px; }
 
-legend, [for=place] { display: block; padding: 0; margin-bottom: 8px; font-size: 21px; }
+legend, #more [for] { display: block; padding: 0; margin-bottom: 8px; font-size: 21px; }
 /* The arrow is drawn here, so that it has the colour of the text in both modes */
 select { appearance: none; width: 100%; min-height: 48px; margin: 0; padding: 8px 40px 8px 12px; font: inherit; font-weight: 700; color: var(--ink); background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 20px center / 7px 7px no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 13px center / 7px 7px no-repeat var(--ground); border: 2px solid var(--ink); border-radius: 2px; cursor: pointer; }
 fieldset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; width: 100%; max-width: 440px; }
@@ -189,6 +189,12 @@ summary::-webkit-details-marker { display: none; }
                 </optgroup>
               </select>
             </div>
+            <div id="begins" hidden>
+              <label for="start">Where does it start?</label>
+              <select id="start" name="start">
+                <option value="" selected>Anywhere</option>
+              </select>
+            </div>
             <fieldset>
               <legend>What was stolen?</legend>
               <label><input type="radio" name="loot" value="any" checked>Anything</label>
@@ -196,6 +202,11 @@ summary::-webkit-details-marker { display: none; }
               <label><input type="radio" name="loot" value="painting">A painting</label>
               <label><input type="radio" name="loot" value="instrument">An instrument</label>
               <label><input type="radio" name="loot" value="recipe">A recipe</label>
+            </fieldset>
+            <fieldset>
+              <legend>Inspired by a real theft?</legend>
+              <label><input type="radio" name="theft" value="" checked>No, all invented</label>
+              <label><input type="radio" name="theft" value="real">Yes, an old one</label>
             </fieldset>
             <fieldset>
               <legend>Clues about what?</legend>

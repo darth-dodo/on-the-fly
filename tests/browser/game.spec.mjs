@@ -1499,14 +1499,29 @@ test("an order carries Cloudflare's answer, and the check is gone afterwards", a
   await expect(page.getByText("Cloudflare", { exact: true })).toHaveCount(0);
 });
 
-test("when Cloudflare's check fails nothing is ordered, and the page says so", async ({ page }) => {
-  const orders = await openForOrders(page, { id: "1", status: "queued", ahead: 0 });
-  await withCheck(page, 'options["error-callback"]("300010")');
+for (const [why, says, code] of [
+  ["for good", 'options["error-callback"]("110200")', "110200"],
+  ["three times", '{ for (let i = 0; i < 3; i++) options["error-callback"]("300010"); }', "300010"],
+]) {
+  test(`when Cloudflare's check fails ${why} nothing is ordered, and the page says so`, async ({ page }) => {
+    const orders = await openForOrders(page, { id: "1", status: "queued", ahead: 0 });
+    await withCheck(page, says);
+    await page.goto("/story");
+    await send(page).click();
+    await expect(page.locator("#problem")).toContainText(`(code ${code}), so nothing was ordered`);
+    await expect(send(page)).toBeEnabled();
+    expect(orders).toEqual([]);
+  });
+}
+
+test("a check that fails once and then asks for a click still leads to an order", async ({ page }) => {
+  await openForOrders(page, { id: "1", status: "queued", ahead: 0, says: "In the tray." });
+  await withCheck(page, '{ options["error-callback"]("600010"); options["before-interactive-callback"](); place.onclick = () => options.callback("a person"); }');
   await page.goto("/story");
   await send(page).click();
-  await expect(page.locator("#problem")).toContainText("nothing was ordered");
-  await expect(send(page)).toBeEnabled();
-  expect(orders).toEqual([]);
+  await expect(page.getByText("confirm here that you are a person")).toBeInViewport();
+  await page.getByText("Cloudflare", { exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
 });
 
 test("a source in a case that nobody has looked at is a link only when it leads to Wikipedia", async ({ page }) => {

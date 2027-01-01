@@ -20,6 +20,7 @@ The stories get real: five mysteries begin with a theft that happened, and a win
 - A page that says why nod, what it does in a new case and who does the rest, with abstract pictures (#472)
 
 ### Changed
+- A search for a city that is not in the game says that the bureau has no branch there yet (#481)
 - Music and voices have a switch each in the settings, so you can hear one without the other (#477)
 - The cover of a new story is a dark poster with one clear idea, and no longer an object in front of a skyline (#476)
 - The Sunken Bell Locket has a new cover (#476)

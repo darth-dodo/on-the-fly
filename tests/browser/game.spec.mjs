@@ -1302,7 +1302,7 @@ test("the best rank of a solved case stays after a reload", async ({ page }) => 
   await page.getByRole("radio", { name }).check();
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Arrest " + name }).click();
-  await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, take no wrong turn. Again before the buyer comes.");
+  await expect(page.locator(".rank")).toHaveText("Sharp detective To become chief inspector, beat the buyer again and take no wrong turn.");
   expect(await ranks()).toEqual({ london: 3 });
 
   await page.goto("/mysteries");

@@ -144,7 +144,7 @@ sequenceDiagram
         W->>N: POST /api/messages with the brief
         N->>O: research and write
         W->>N: GET /api/state every 4 s: done?
-        Note over W: read the file,<br/>fix slips, set times,<br/>check 14 rules
+        Note over W: read the file,<br/>fix slips, set times,<br/>check 15 rules
         W->>O: solver: which facts fit the clues?
         opt problems found, at most twice
             alt only the words of place clues
@@ -643,7 +643,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 ## The rules of a fair case
 
-`RULES` in `check_case.py` has 14 rules. Around them, `problems_with` adds the travel times, the plan, the countries and the solver. A saved case is not checked again, so older ones with two facts or none stay playable. The `publish-case` skill does check, and stops at them.
+`RULES` in `check_case.py` has 15 rules. Around them, `problems_with` adds the travel times, the plan, the countries and the solver. A saved case is not checked again, so older ones with two facts or none stay playable. The `publish-case` skill does check, and stops at them.
 
 **Places**
 
@@ -660,6 +660,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - nod often writes the right route first and the facts in the order of the grid. So `board` in `game.js` shows the routes by name, and moves the lines of a leg by the same number of places for all three routes. That number comes from the city's id and position, so a leg always looks the same.
 - Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The clue it misses should be wrong for it in the real world too: nod and the small repair are asked for that, and no code checks it. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
+- No place clue and no fact is about time zones (`TIME_ZONE`): working out what time it is somewhere else is a sum, and teaches nothing. The tables of places have no such question either.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - No route option is named after an airport ("Airport", "International"): once only the wrong ones were ([#285](https://github.com/darth-dodo/on-the-fly/issues/285)). In a chase inside one city an airport may be a stop.
 - Each of the first four places has at least one fact with an https source, unless its clues are about an invented place.

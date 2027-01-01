@@ -108,11 +108,10 @@
       "scene": "A narrow street of old brick townhouses with iron balconies and a streetcar line running down the middle.",
       "witnesses": [
         {
-          "says": "They had me set their watch to match Paris in January. Specifically January. Awfully fussy, for someone glancing over their shoulder.",
-          "role": "Patient watch repairer",
+          "says": "They draped my best bedsheet over one shoulder and practised a speech. Legions once marched about over there, they said, and one should make an effort.",
+          "role": "Patient laundry owner",
           "kind": "place",
           "hours": 2,
-          "about": "clock",
           "points": {
             "fact": 0,
             "out": [
@@ -146,7 +145,7 @@
           "name": "Valletta",
           "country": "Malta",
           "facts": [
-            "Standard time: 1 hour ahead of London",
+            "Its island was once part of the Roman Empire",
             "Traffic drives on the left",
             "A port by the sea"
           ],
@@ -157,11 +156,11 @@
           "name": "Constantine",
           "country": "Algeria",
           "facts": [
-            "Standard time: 1 hour ahead of London",
+            "Named after a Roman emperor",
             "Traffic drives on the right",
             "Lies far from the sea"
           ],
-          "wrongLine": "The January watch fits, with standard time 1 hour ahead of London. But traffic drives on the right, so those clockwise flowerbed laps were rehearsal for somewhere else.",
+          "wrongLine": "The bedsheet fits, as this city is named after a Roman emperor. But traffic drives on the right, so those clockwise flowerbed laps were rehearsal for somewhere else.",
           "to": "constantine",
           "hours": 22
         },
@@ -169,19 +168,19 @@
           "name": "Johannesburg",
           "country": "South Africa",
           "facts": [
-            "Standard time: 2 hours ahead of London",
+            "Founded in a gold rush in 1886",
             "Traffic drives on the left",
             "Lies far from the sea"
           ],
-          "wrongLine": "Traffic drives on the left, so the clockwise petunia trampling fits. But standard time is 2 hours ahead of London, which spoils that fussy January watch.",
+          "wrongLine": "Traffic drives on the left, so the clockwise petunia trampling fits. But this city was born in a gold rush in 1886, far too late for legions and your bedsheet.",
           "to": "johannesburg",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "Valletta: Standard time: 1 hour ahead of London.",
-          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+          "fact": "Malta belonged to the Roman Empire, long before the Knights built Valletta.",
+          "url": "https://en.wikipedia.org/wiki/Malta"
         },
         {
           "fact": "Valletta: Traffic drives on the left.",
@@ -334,7 +333,7 @@
           "facts": [
             "The capital of its country",
             "Has a king or queen",
-            "Standard time: 7 hours ahead of London"
+            "Celebrates its own New Year in April"
           ],
           "to": "phnompenh",
           "hours": 8
@@ -345,7 +344,7 @@
           "facts": [
             "The capital of its country",
             "In a republic",
-            "Standard time: 1 hour ahead of London"
+            "New Year is on 1 January"
           ],
           "wrongLine": "Tunis is a capital, so the smart photo for embassy queues fits. But this is a republic, leaving that hard-won curtsey with no throne to aim at.",
           "to": "tunis",
@@ -357,7 +356,7 @@
           "facts": [
             "Not the capital of its country",
             "Has a king or queen",
-            "Standard time: 1 hour ahead of London"
+            "New Year is on 1 January"
           ],
           "wrongLine": "There is a king or queen, so the creaky curtsey fits. But Antwerp is not its country's capital, so that embassy photo blinked for nothing.",
           "to": "antwerp",

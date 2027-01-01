@@ -1,4 +1,4 @@
-"""The 14 rules every case must pass. Usage: python3 check_case.py [case.js or case.json]"""
+"""The 15 rules every case must pass. Usage: python3 check_case.py [case.js or case.json]"""
 
 import json
 import re
@@ -34,6 +34,13 @@ GENDER = re.compile(r"\b(he|she|him|her|his|hers|himself|herself|man|woman|lady|
 
 # Only the wrong routes were named like this once, so nobody had to read a clue.
 AIRPORT = re.compile(r"airport|a[ée]roport|\binternational\b", re.I)
+
+# A clue about the time in another city is a sum, and teaches nothing. Clues lead to facts, so a fact may not be about it either.
+TIME_ZONE = re.compile(
+    r"\btime[ -]?zones?\b|\bstandard time\b|\bGreenwich\b|\bGMT\b|\bUTC\b|\btime difference\b|\bjet[ -]?lag|"
+    r"\bhours? (ahead|behind)\b(?! schedule)",
+    re.I,
+)
 
 FITS_NOTHING = "a wrong route fits neither clue"
 NO_ANSWER = "the solver's own mistake"
@@ -395,6 +402,27 @@ def no_clue_repeats_a_fact_or_names_a_line(c):
         raise Broken(" ".join(found), clues, roles)
 
 
+def no_clue_or_fact_is_about_time_zones(c):
+    instead = (
+        "Nobody wants to do sums. Take something about the place that is worth telling a friend"
+    )
+    for city, _ in legs(c):
+        for f in city["flights"]:
+            for fact in f.get("facts") or []:
+                need(
+                    not TIME_ZONE.search(fact),
+                    f'{city["name"]}, {f["name"]}: "{fact}" is about time zones. {instead}, and answer the same question for '
+                    "all three options",
+                )
+        for w in place(city):
+            found = TIME_ZONE.search(w["says"])
+            need(
+                not found,
+                f"{city['name']}, {w['role']}: {found and found[0]!r} is about time zones. {instead}",
+                w,
+            )
+
+
 def no_quote_names_the_next_city_its_country_or_a_flight_option(c):
     at_home = (
         len({city["country"] for city in c["cities"]}) == 1
@@ -519,6 +547,7 @@ RULES = [
     three_flights_per_leg_exactly_one_correct,
     three_short_facts_for_every_route_option,
     no_clue_repeats_a_fact_or_names_a_line,
+    no_clue_or_fact_is_about_time_zones,
     no_quote_names_the_next_city_its_country_or_a_flight_option,
     person_clues_agree_with_the_gang_table,
     person_clues_leave_one_suspect_together_never_alone,

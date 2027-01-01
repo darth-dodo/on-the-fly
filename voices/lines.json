@@ -1,6 +1,7 @@
 {
   "vesper": {
-    "model": "flux-nasreen-en",
+    "voice": "Gacrux",
+    "style": "a charming, amused British woman with a low, velvety voice, always a step ahead, unhurried, speaking close to the microphone",
     "lines": {
       "hush-a": "You ask everybody everything. I asked first.",
       "hush-b": "Such a thorough detective. I had a word ahead of you.",
@@ -19,7 +20,8 @@
     }
   },
   "flynn": {
-    "model": "aura-2-draco-en",
+    "voice": "Charon",
+    "style": "a warm, dry, relaxed American detective on a quiet night, one eyebrow raised, unhurried, natural",
     "lines": {
       "note-ask": "These people saw something. Start with one who knows the way. Every question costs time.",
       "note-go-city": "That was a clue about the route. Compare it with the facts of each city, then tap the one that fits.",

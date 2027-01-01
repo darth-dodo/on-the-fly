@@ -27,6 +27,11 @@ router = APIRouter(prefix="/api")
 asking = anyio.CapacityLimiter(5)
 LOOK = 0.5  # seconds between two looks at the new lines
 SIGN_OF_LIFE = 15  # seconds
+# Well known cities on the order page that no public case visits. Their pictures are in the repo, so they give nothing away.
+DRAWN = {
+    ("Buenos Aires", "Argentina"): {"picture": "buenosaires"},
+    ("New York City", "United States"): {"picture": "newyorkcity"},
+}
 
 
 @router.api_route("/job", methods=["GET", "HEAD"])
@@ -38,9 +43,9 @@ def summary():
 @router.api_route("/starts", methods=["GET", "HEAD"])
 def starts():
     """The cities a case can begin in. The order page asks for them when somebody opens the further choices."""
-    # Only pictures from public cases: the others would tell where private ones went
+    # Else only pictures from public cases: the others would tell where private ones went
     built_in = (settings.HERE / "case.js", settings.HERE / "case-2.js")
-    pictures = {
+    pictures = DRAWN | {
         (city["name"], city["country"].replace("Türkiye", "Turkey")): {"picture": city["id"]}
         for case in [*map(cases.load, built_in), *cases.public_cases()]
         for city in case["cities"]

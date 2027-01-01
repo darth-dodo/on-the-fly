@@ -2461,6 +2461,8 @@ def test_the_cities_to_start_in_come_with_the_places_they_suit(ask):
     lisbon = {"name": "Lisbon", "country": "Portugal", "in": ["europe"], "picture": "lisbon"}
     assert cities["Lisbon"] == lisbon
     assert cities["Istanbul"]["picture"] == "istanbul"  # our cases write the country as Türkiye
+    assert cities["Buenos Aires"]["picture"] == "buenosaires"  # well known, and in no public case
+    assert cities["New York City"]["picture"] == "newyorkcity"
     assert "picture" not in cities["Constantine"]
 
 

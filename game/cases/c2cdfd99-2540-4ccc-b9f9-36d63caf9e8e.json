@@ -1,0 +1,490 @@
+{
+  "title": "The Undercroft Pearl Thimble",
+  "stolen": "The Undercroft Pearl Thimble, an invented silver thimble set with a seed pearl",
+  "briefing": "Friends, the Undercroft Pearl Thimble vanished from the vault under the bank, and the only way in was from below. Someone has carried it across the oceans, so follow the trail and keep up.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "fenella",
+  "cities": [
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "country": "Australia",
+      "arrival": "The harbour sparkles under the sun while ferries toot at each other like old friends.",
+      "scene": "The Sydney Harbour Bridge arching over the water at golden hour, with sailboats in the foreground.",
+      "witnesses": [
+        {
+          "says": "They refused my cardboard crown. Where they're heading, they said, someone inherited a genuine one from a parent, and turning up in mine would look like competition.",
+          "role": "Party shop owner",
+          "kind": "place",
+          "hours": 2,
+          "about": "crown",
+          "points": {
+            "fact": 0,
+            "out": [
+              "palikir"
+            ]
+          }
+        },
+        {
+          "role": "Bakery counter clerk",
+          "says": "Their blond hair was tied with a ribbon, and they paid for a sausage roll with a cheque written on a napkin.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They gazed at the five-armed creature stuck to my tank. The national banner at their next stop, they said, has that shape, minus the suckers.",
+          "role": "Aquarium window cleaner",
+          "kind": "place",
+          "hours": 4,
+          "about": "flag",
+          "points": {
+            "fact": 1,
+            "out": [
+              "nukualofa"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Melbourne",
+          "country": "Australia",
+          "facts": [
+            "Has a king or queen",
+            "A star and a cross on the country's flag",
+            "Trams run through the streets"
+          ],
+          "to": "melbourne",
+          "hours": 9
+        },
+        {
+          "name": "Nuku'alofa",
+          "country": "Tonga",
+          "facts": [
+            "Has a king or queen",
+            "A cross on the country's flag",
+            "Has no trams"
+          ],
+          "wrongLine": "Your cardboard crown would indeed face royal competition, since there is a king or queen here. But the flag bears a cross, so your starfish has no national duties.",
+          "to": "nukualofa",
+          "hours": 16
+        },
+        {
+          "name": "Palikir",
+          "country": "Micronesia",
+          "facts": [
+            "In a republic",
+            "A star on the country's flag",
+            "Has no trams"
+          ],
+          "wrongLine": "Your starfish feels at home, with a star on the country's flag. Your cardboard crown does not: this is a republic, so there is no genuine one to inherit.",
+          "to": "palikir",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Melbourne: Has a king or queen.",
+          "url": "https://en.wikipedia.org/wiki/List_of_current_monarchs_of_sovereign_states"
+        },
+        {
+          "fact": "Melbourne: A star and a cross on the country's flag.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_Australia"
+        },
+        {
+          "fact": "The name Melbourne can cover an urban area of 30 local government areas, spread over nearly 10,000 square kilometres.",
+          "url": "https://en.wikipedia.org/wiki/Melbourne"
+        }
+      ]
+    },
+    {
+      "id": "melbourne",
+      "name": "Melbourne",
+      "country": "Australia",
+      "arrival": "Trams rattle past the old shopfronts, and the coffee smells good enough to forgive the weather.",
+      "scene": "Flinders Street Station with its yellow facade and a tram rolling past the entrance.",
+      "witnesses": [
+        {
+          "says": "They asked how far a beginner could swim. Where they're going, every continent lies across the sea, and they distrust boats and planes. I suggested patience.",
+          "role": "Patient swimming instructor",
+          "kind": "place",
+          "hours": 2,
+          "about": "island",
+          "points": {
+            "fact": 0,
+            "out": [
+              "perth"
+            ]
+          }
+        },
+        {
+          "says": "They booked one lesson, just for curtsying. Their next stop has someone with a crown at the very top, and apparently wobbling is rude.",
+          "role": "Ballroom dancing teacher",
+          "kind": "place",
+          "hours": 3,
+          "about": "charles",
+          "points": {
+            "fact": 1,
+            "out": [
+              "koror"
+            ]
+          }
+        },
+        {
+          "role": "Tram ticket inspector",
+          "says": "Round glasses balanced on their nose, they asked the price of a weekly pass, then hurried off before I finished the sum.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Wellington",
+          "country": "New Zealand",
+          "facts": [
+            "Lies on an island",
+            "King Charles is head of state",
+            "The capital of its country"
+          ],
+          "to": "wellington",
+          "hours": 8
+        },
+        {
+          "name": "Koror",
+          "country": "Palau",
+          "facts": [
+            "Lies on an island",
+            "King Charles does not reign here",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "This is an island, so every continent is suitably across the sea. Your curtsy lesson is wasted, however, because King Charles does not reign here.",
+          "to": "koror",
+          "hours": 14
+        },
+        {
+          "name": "Perth",
+          "country": "Australia",
+          "facts": [
+            "Lies on the mainland",
+            "King Charles is head of state",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Wobble carefully, because King Charles is head of state here. But you are on the mainland, so one continent requires no swimming at all, only shoes.",
+          "to": "perth",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Wellington: Lies on an island.",
+          "url": "https://en.wikipedia.org/wiki/Wellington"
+        },
+        {
+          "fact": "Wellington: King Charles is head of state.",
+          "url": "https://en.wikipedia.org/wiki/Commonwealth_realm"
+        },
+        {
+          "fact": "Wellington is the world's windiest city by average wind speed, and also the southernmost capital of a sovereign state.",
+          "url": "https://en.wikipedia.org/wiki/Wellington"
+        }
+      ]
+    },
+    {
+      "id": "wellington",
+      "name": "Wellington",
+      "country": "New Zealand",
+      "arrival": "A cold gust grabs your hat the moment you step off the ferry, and the hills look very pleased about it.",
+      "scene": "Wellington's harbour front with wooden houses climbing the hills above the water.",
+      "witnesses": [
+        {
+          "role": "Laundry shop attendant",
+          "says": "Blond hair pinned up with a pencil. They rushed in, ordered one sock, and paid in a sealed envelope before the dryer stopped.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They hushed my radio. When newsreaders say their next city \"has announced\" something, they explained, it means a whole nation's government. I just wanted music.",
+          "role": "Music-loving taxi driver",
+          "kind": "place",
+          "hours": 3,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "adelaide"
+            ]
+          }
+        },
+        {
+          "says": "They refused air freight for their piano. A ship, they said, can take it right to their next city. The piano looked queasy.",
+          "role": "Weary piano mover",
+          "kind": "place",
+          "hours": 4,
+          "about": "sea",
+          "points": {
+            "fact": 1,
+            "out": [
+              "canberra"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Majuro",
+          "country": "Marshall Islands",
+          "facts": [
+            "The capital of its country",
+            "A port by the sea",
+            "Lies 7 degrees north"
+          ],
+          "to": "majuro",
+          "hours": 8
+        },
+        {
+          "name": "Canberra",
+          "country": "Australia",
+          "facts": [
+            "The capital of its country",
+            "Lies far from the sea",
+            "Lies 35 degrees south"
+          ],
+          "wrongLine": "This is the national capital, so \"has announced\" can indeed mean the whole government. But it lies far from the sea, and your piano's ship would need wheels.",
+          "to": "canberra",
+          "hours": 12
+        },
+        {
+          "name": "Adelaide",
+          "country": "Australia",
+          "facts": [
+            "Not the capital of its country",
+            "A port by the sea",
+            "Lies 35 degrees south"
+          ],
+          "wrongLine": "Your piano may relax: this port by the sea welcomes ships. It is not the national capital, though, so the city's announcements cannot speak for the government.",
+          "to": "adelaide",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Majuro: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Majuro"
+        },
+        {
+          "fact": "Majuro: A port by the sea.",
+          "url": "https://en.wikipedia.org/wiki/Majuro"
+        },
+        {
+          "fact": "Majuro is a coral atoll made of 64 islands, and it encloses a lagoon of 295 square kilometres.",
+          "url": "https://en.wikipedia.org/wiki/Majuro"
+        }
+      ]
+    },
+    {
+      "id": "majuro",
+      "name": "Majuro",
+      "country": "Marshall Islands",
+      "arrival": "The lagoon is so calm and clear that the palm trees seem to be checking their reflections.",
+      "scene": "A long sandy causeway beside a turquoise lagoon, lined with palm trees under a bright sky.",
+      "witnesses": [
+        {
+          "says": "They borrowed my ladle to practise changing gear left-handed. At their next stop, they said, drivers sit on the right. My soup went cold.",
+          "role": "Soup stall cook",
+          "kind": "place",
+          "hours": 2,
+          "about": "side",
+          "points": {
+            "fact": 0,
+            "out": [
+              "portvila"
+            ]
+          }
+        },
+        {
+          "role": "Bicycle repair mechanic",
+          "says": "Blond hair under a straw hat. They tipped me a smooth white stone for fixing a chain, then asked which road leads to the airstrip.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They had me cut a cake into five equal slices. \"Equator to South Pole, ninety degrees,\" they said. \"My next bed is where slice one ends.\"",
+          "role": "Baker of birthday cakes",
+          "kind": "place",
+          "hours": 4,
+          "about": "north",
+          "points": {
+            "fact": 1,
+            "out": [
+              "honiara"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Suva",
+          "country": "Fiji",
+          "facts": [
+            "Traffic drives on the left",
+            "Lies 18 degrees south",
+            "National day is in October"
+          ],
+          "to": "suva",
+          "hours": 9
+        },
+        {
+          "name": "Honiara",
+          "country": "Solomon Islands",
+          "facts": [
+            "Traffic drives on the left",
+            "Lies 9 degrees south",
+            "National day is in July"
+          ],
+          "wrongLine": "Traffic keeps left here, so your ladle practice makes sense. But you are only 9 degrees south, and that first slice of cake runs to 18.",
+          "to": "honiara",
+          "hours": 12
+        },
+        {
+          "name": "Port Vila",
+          "country": "Vanuatu",
+          "facts": [
+            "Traffic drives on the right",
+            "Lies 18 degrees south",
+            "National day is in July"
+          ],
+          "wrongLine": "Your cake is accurate: 18 degrees south is exactly one slice from the equator. But traffic drives on the right here, so your soup suffered for nothing.",
+          "to": "portvila",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Suva: Traffic drives on the left.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Suva: Lies 18 degrees south.",
+          "url": "https://en.wikipedia.org/wiki/Suva"
+        },
+        {
+          "fact": "Suva is the most populous settlement in Fiji and also the country's major port.",
+          "url": "https://en.wikipedia.org/wiki/Suva"
+        }
+      ]
+    },
+    {
+      "id": "suva",
+      "name": "Suva",
+      "country": "Fiji",
+      "arrival": "Fresh fish and frangipani scents drift over the waterfront, and the market noise rises to greet you.",
+      "scene": "A waterfront market with palm trees, fishing boats moored in the harbour and a row of colourful stalls.",
+      "witnesses": [
+        {
+          "says": "The thief is close by. I saw them sit down near the fish stall a minute ago.",
+          "role": "Night ferry deckhand",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Keep calm, the thief is close by. I heard their footsteps behind the fruit crates just now.",
+          "role": "Harbour bench painter",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Flower stall assistant",
+          "says": "They hummed a line of opera while tying a paper rose to their bag, then asked the price of a jasmine garland.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You tap the right shoulder at the harbour, and the whole group cheers as the Undercroft Pearl Thimble rolls out of the bag. Everyone agrees the case was solved with style, and the first round of tea is on the bureau.",
+  "lose": "Time runs out, the last ferry leaves, and the Undercroft Pearl Thimble disappears for good. Your friends groan together and promise to do better on the next case.",
+  "wrongWarrant": "You arrest the wrong person at the harbour, and they are led off, still insisting on their dignity. The thimble is still out there, and there is no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    }
+  ],
+  "note": "I spent an afternoon in a dusty records room, and the ink on my fingers has not come off yet. The ferry timetables were the real villains of this case.",
+  "id": "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e",
+  "made": 1798819335296,
+  "order": {
+    "place": "oceania",
+    "loot": "any",
+    "subject": "history",
+    "mood": "dry",
+    "players": "friends",
+    "start": "Sydney",
+    "theft": "real",
+    "who": "public"
+  },
+  "quip": "I studied the seed pearl closely. I now address all oysters as Madam.",
+  "diary": [
+    "I only meant to borrow it. A button dangles from my opera coat, and ordinary thimbles desert my thumb. Hence the tunnel. In Sydney I tied on a ribbon and bought a sausage roll by cheque, drawn on my finest napkin.",
+    "Melbourne has trams and people willing to do sums. I asked the price of a weekly pass, to look like someone staying put. Then the arithmetic began. I steadied my round glasses on my nose and fled from mathematics.",
+    "Wellington's wind required a pencil through my hair. The thimble needed bedding, so I ordered one sock, slipped over a sealed envelope and left before the dryer stopped. I remain deeply sorry about the other sock.",
+    "Majuro has water showing off on both sides. Under my straw hat, I thanked the chain's rescuer with my smooth white lucky stone and asked for the airstrip road. My luck now belongs to a qualified mechanic.",
+    "Someone at Suva harbour has been reading one timetable for ages. Detective. I hummed bravely, tied a paper rose to my bag and priced a jasmine garland. The button still dangles, but I shall be arrested beautifully overdressed."
+  ],
+  "real": {
+    "title": "The Bank of Australia robbery, 1828",
+    "text": "In September 1828 five men tunnelled through a sewage drain into the vault of the Bank of Australia in Sydney. They stole about 14,000 pounds in notes and coins. It was the first bank robbery in Australia, and nobody noticed until the next day.",
+    "url": "https://en.wikipedia.org/wiki/Bank_of_Australia_robbery"
+  }
+}

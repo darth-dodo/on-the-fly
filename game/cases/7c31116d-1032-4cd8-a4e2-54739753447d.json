@@ -1,0 +1,490 @@
+{
+  "title": "The Empty Hook Study",
+  "stolen": "The Empty Hook Study, a small invented oil painting of a pear on a windowsill.",
+  "briefing": "A small painting vanished from its hook at the gallery, and nobody noticed until the empty hook drew a crowd. You follow the trail through five cities, collecting witnesses, small oddities and a few crooked opinions.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "kojo",
+  "cities": [
+    {
+      "id": "paris",
+      "name": "Paris",
+      "country": "France",
+      "arrival": "Paris is wet, busy, and already pretending it has never heard of you.",
+      "scene": "The Eiffel Tower rising over the Champ de Mars on a grey afternoon.",
+      "witnesses": [
+        {
+          "says": "My pressure cooker got a firm no. At their next stop, they said, an ordinary pot boils water practically as hot as on any beach.",
+          "role": "Cookware stall holder",
+          "kind": "place",
+          "hours": 2,
+          "about": "height",
+          "points": {
+            "fact": 0,
+            "out": [
+              "medellin"
+            ]
+          }
+        },
+        {
+          "role": "Crêpe stand cashier",
+          "says": "Neat black hair. They ordered two hot chocolates at my window, then poured the first into the second and drank it anyway.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They picked my most worthless coin, to squash flat on a rail. No climbing fences, they said: over there, the rails go right past shop doors.",
+          "role": "Fussy coin dealer",
+          "kind": "place",
+          "hours": 4,
+          "about": "trams",
+          "points": {
+            "fact": 1,
+            "out": [
+              "paramaribo"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Bratislava",
+          "country": "Slovakia",
+          "facts": [
+            "Lies 124 metres above the sea",
+            "Trams run through the streets",
+            "Lies 48 degrees north"
+          ],
+          "to": "bratislava",
+          "hours": 11
+        },
+        {
+          "name": "Paramaribo",
+          "country": "Suriname",
+          "facts": [
+            "Lies 3 metres above the sea",
+            "Has no trams",
+            "Lies 6 degrees north"
+          ],
+          "wrongLine": "At 3 metres above the sea, an ordinary pot will do nicely. But there are no trams to flatten your coin, so its worthless figure is safe.",
+          "to": "paramaribo",
+          "hours": 20
+        },
+        {
+          "name": "Medellín",
+          "country": "Colombia",
+          "facts": [
+            "Lies 1,495 metres above the sea",
+            "Trams run through the streets",
+            "Lies 6 degrees north"
+          ],
+          "wrongLine": "Trams run through the streets, so your coin can be flattened without climbing fences. But at 1,495 metres above the sea, your pressure cooker deserved a kinder answer.",
+          "to": "medellin",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Bratislava: Lies 124 metres above the sea.",
+          "url": "https://en.wikipedia.org/wiki/Bratislava"
+        },
+        {
+          "fact": "Bratislava: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Bratislava is the only national capital with land borders to two other sovereign countries.",
+          "url": "https://en.wikipedia.org/wiki/Bratislava"
+        }
+      ]
+    },
+    {
+      "id": "bratislava",
+      "name": "Bratislava",
+      "country": "Slovakia",
+      "arrival": "Bratislava is small enough to cross before your coffee cools, which makes any hurry look faintly silly.",
+      "scene": "The pale old town and the castle on its hill above the Danube, seen from the river.",
+      "witnesses": [
+        {
+          "says": "They bought earplugs. Their next stop is where the whole nation's laws get argued over, and they intend to sleep through every word.",
+          "role": "Yawning pharmacist",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "thessaloniki"
+            ]
+          }
+        },
+        {
+          "says": "They turned down my finest hairdo. Where they're going, they'll commute underground, and the warm wind racing ahead of every train would wreck it.",
+          "role": "Hairdresser with hurt pride",
+          "kind": "place",
+          "hours": 3,
+          "about": "metro",
+          "points": {
+            "fact": 1,
+            "out": [
+              "thimphu"
+            ]
+          }
+        },
+        {
+          "role": "Kiosk cashier",
+          "says": "Knitting in their lap, they tried to pay for a postcard with a bread roll, and looked offended when I declined.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Beijing",
+          "country": "China",
+          "facts": [
+            "The capital of its country",
+            "Has a metro",
+            "Has hosted the Summer Olympics"
+          ],
+          "to": "beijing",
+          "hours": 5
+        },
+        {
+          "name": "Thimphu",
+          "country": "Bhutan",
+          "facts": [
+            "The capital of its country",
+            "Has no metro",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "This is the capital, so the earplugs fit: laws can be slept through here. But there is no metro, leaving your finest hairdo tragically unthreatened.",
+          "to": "thimphu",
+          "hours": 18
+        },
+        {
+          "name": "Thessaloniki",
+          "country": "Greece",
+          "facts": [
+            "Not the capital of its country",
+            "Has a metro",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "There is a metro, ready to ruin your finest hairdo. But this is not the capital, so those earplugs are no use against the nation's lawmaking here.",
+          "to": "thessaloniki",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Beijing: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Beijing"
+        },
+        {
+          "fact": "Beijing: Has a metro.",
+          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+        },
+        {
+          "fact": "Beijing is the world's most populous national capital, with more than 21.8 million residents.",
+          "url": "https://en.wikipedia.org/wiki/Beijing"
+        }
+      ]
+    },
+    {
+      "id": "beijing",
+      "name": "Beijing",
+      "country": "China",
+      "arrival": "Beijing roars at a steady pitch, as if it has never once found a spare minute.",
+      "scene": "The red gate of the Forbidden City under a pale sky, with the wide square in front of it.",
+      "witnesses": [
+        {
+          "role": "Umbrella repairer, street corner",
+          "says": "Black hair in a neat bun. They ordered one pot of tea, then tied the lid of the teapot to its handle with a ribbon.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They had me play the nursery tune about a little twinkler, eleven times, honouring a shape on their next stop's national banner. My piano sulks.",
+          "role": "Hotel lobby pianist",
+          "kind": "place",
+          "hours": 3,
+          "about": "flag",
+          "points": {
+            "fact": 0,
+            "out": [
+              "ushuaia"
+            ]
+          }
+        },
+        {
+          "says": "They built a pretend bus from my chairs and kept hopping off its right side. At their next stop, they said, that's where the pavement waits.",
+          "role": "Folding chair rental man",
+          "kind": "place",
+          "hours": 4,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "auckland"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Amman",
+          "country": "Jordan",
+          "facts": [
+            "A star on the country's flag",
+            "Traffic drives on the right",
+            "Lies on the mainland"
+          ],
+          "to": "amman",
+          "hours": 11
+        },
+        {
+          "name": "Auckland",
+          "country": "New Zealand",
+          "facts": [
+            "A star and a cross on the country's flag",
+            "Traffic drives on the left",
+            "Lies on an island"
+          ],
+          "wrongLine": "The flag has a star, so your sulking piano suffered for something. But traffic drives on the left, so hopping off a bus to the right lands you in it.",
+          "to": "auckland",
+          "hours": 20
+        },
+        {
+          "name": "Ushuaia",
+          "country": "Argentina",
+          "facts": [
+            "The sun on the country's flag",
+            "Traffic drives on the right",
+            "Lies on an island"
+          ],
+          "wrongLine": "Traffic drives on the right, so your chair bus was excellent training. But the flag shows a sun, and your piano did not sulk through eleven renditions about one.",
+          "to": "ushuaia",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Amman: A star on the country's flag.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_Jordan"
+        },
+        {
+          "fact": "Amman: Traffic drives on the right.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Amman was first built on seven hills, and now spans more than nineteen.",
+          "url": "https://en.wikipedia.org/wiki/Amman"
+        }
+      ]
+    },
+    {
+      "id": "amman",
+      "name": "Amman",
+      "country": "Jordan",
+      "arrival": "Amman climbs its hills in layers of pale stone, and every street seems to lead up somewhere unhelpful.",
+      "scene": "The white stone Roman theatre cut into a hillside, seen from the seats above.",
+      "witnesses": [
+        {
+          "says": "They ordered a banner for their next country's birthday, then complained that its month is named after seven but comes ninth. I charge extra for complaints.",
+          "role": "Grumpy sign painter",
+          "kind": "place",
+          "hours": 2,
+          "about": "party",
+          "points": {
+            "fact": 0,
+            "out": [
+              "miami"
+            ]
+          }
+        },
+        {
+          "role": "Juice stand operator",
+          "says": "Knitting a small blue sock, they tipped the shoe shiner with a fistful of stickers and asked for a receipt.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "Their next haircut, they told me, will cost a few paper portraits of George Washington. Frankly, that man's curls could use my scissors first.",
+          "role": "Fussy barber",
+          "kind": "place",
+          "hours": 4,
+          "about": "money",
+          "points": {
+            "fact": 1,
+            "out": [
+              "santiagochile"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "San Salvador",
+          "country": "El Salvador",
+          "facts": [
+            "National day is in September",
+            "Pays in US dollars",
+            "Has no metro"
+          ],
+          "to": "sansalvador",
+          "hours": 11
+        },
+        {
+          "name": "Santiago",
+          "country": "Chile",
+          "facts": [
+            "National day is in September",
+            "Pays in Chilean pesos",
+            "Has a metro"
+          ],
+          "wrongLine": "National day is in September, so the banner fits, complaints and all. But money here is Chilean pesos, so your George Washington portraits will not buy that haircut.",
+          "to": "santiagochile",
+          "hours": 18
+        },
+        {
+          "name": "Miami",
+          "country": "United States",
+          "facts": [
+            "National day is in July",
+            "Pays in US dollars",
+            "Has a metro"
+          ],
+          "wrongLine": "US dollars are spent here, so George Washington can finally fund that haircut. But national day is in July, leaving your September banner awkwardly late or extremely early.",
+          "to": "miami",
+          "hours": 24
+        }
+      ],
+      "learned": [
+        {
+          "fact": "San Salvador: National day is in September.",
+          "url": "https://en.wikipedia.org/wiki/National_day"
+        },
+        {
+          "fact": "San Salvador: Pays in US dollars.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "In 1917 an earthquake damaged the city during an eruption of the nearby volcano, but the lava ran down the far side.",
+          "url": "https://en.wikipedia.org/wiki/San_Salvador"
+        }
+      ]
+    },
+    {
+      "id": "sansalvador",
+      "name": "San Salvador",
+      "country": "El Salvador",
+      "arrival": "San Salvador sits among volcanoes and keeps one eye on the ground, which is a habit you will learn to share.",
+      "scene": "The green cone of the Boquerón volcano rising above the city's lower streets.",
+      "witnesses": [
+        {
+          "says": "They were here a minute ago, so they are still close. Check the benches by the fountain.",
+          "role": "Bakery queue regular",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Someone brushed past my bucket and bought nothing. They are still nearby, so look near the bus stop.",
+          "role": "Fountain cleaner",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Bus ticket seller",
+          "says": "Round glasses pushed up on their forehead. They asked the way to the bakery, then left backwards, very politely.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrest the right person at the fifth stop, and the pear goes back on its hook. The crowd that came for the empty hook gives it a small round of applause, and everyone agrees the case was more fun than the painting.",
+  "lose": "Time runs out, and the painting stays missing. The hook stays empty, and the gallery staff put a small card on it that says back soon.",
+  "wrongWarrant": "You arrest the wrong person, and they are released within the hour with a polite apology. The painting is still missing, and the case closes without a second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "revathi",
+      "name": "Revathi Natarajan",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Always leaves before the applause, and never by the door."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "bhavesh",
+      "name": "Bhavesh Kapasi",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "red scarf",
+      "blurb": "Offers you a discount on your own umbrella."
+    }
+  ],
+  "note": "I spent an afternoon checking old catalogue dates and found one faded page I enjoyed more than my tea. Every source was dry, which suited the mood.",
+  "id": "7c31116d-1032-4cd8-a4e2-54739753447d",
+  "made": 1798819215501,
+  "order": {
+    "place": "world",
+    "loot": "painting",
+    "subject": "art",
+    "mood": "dry",
+    "players": "any",
+    "start": "Paris",
+    "theft": "real",
+    "who": "public"
+  },
+  "quip": "I counted every brushstroke in that pear. Number 212 is showing off.",
+  "diary": [
+    "I took the pear because it looked cold on that windowsill, and galleries frown on knitting. Paris, meanwhile, serves a lovely hot chocolate. I ordered two, combined them, and congratulated myself on having only one: restraint.",
+    "Bratislava has postcards worth interrupting a row for. Mid-stitch, I offered what my free hand found. It was an excellent roll, barely sat on, and the refusal hurt us both. Personally, I would have given change in crumpets.",
+    "Beijing: splendid tea, and someone behind a newspaper who turns no pages. Possibly a detective, possibly a very slow reader. My nerves needed a small task, so I tied the teapot lid to its handle. Nobody escapes on my watch.",
+    "The slow reader has reached Amman. I remain calm, knitting the pear a blue sock, since a pear has only the one foot. Out of coins, I tipped the shoe shiner in stickers and requested a receipt, being scrupulous about my finances.",
+    "Glasses up, I asked for the bakery, then recognised a familiar blur with a notebook. Turning my back seemed rude, so I reversed. Now I await arrest with pastry, painting and finished sock. Please tell the gallery it's washable: thirty degrees, inside out, no pears."
+  ],
+  "real": {
+    "title": "The Mona Lisa, 1911",
+    "text": "In August 1911 the Mona Lisa vanished from the Louvre. The thief, Vincenzo Peruggia, had helped build its glass case. He locked himself in and took it on a day the museum was closed. Two years later he was caught trying to sell it in Florence, and the painting went home.",
+    "url": "https://en.wikipedia.org/wiki/Mona_Lisa"
+  }
+}

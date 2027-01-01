@@ -1,0 +1,489 @@
+{
+  "title": "The Wobbleton Spoon Trophy",
+  "stolen": "The Wobbleton Spoon Trophy, a small silver-plated cup for a spoon race that nobody can quite define",
+  "briefing": "The Wobbleton Spoon Trophy was lent to a shop window for one week, and by morning its velvet cushion was empty. You have five cities, a handful of gentle witnesses and a trail of sticky spoons to follow.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "odette",
+  "cities": [
+    {
+      "id": "coloniadelsacramento",
+      "name": "Colonia del Sacramento",
+      "country": "Uruguay",
+      "arrival": "The ferry drops you on a sunny little peninsula, where cobbled lanes wind past old walls that have seen several flags.",
+      "scene": "Cobbled lanes and a whitewashed lighthouse on a sunny waterfront peninsula.",
+      "witnesses": [
+        {
+          "says": "They photocopied a hundred complaints about potholes. At their next stop, they said, they'd skip the mayor and bother whoever writes laws for the whole nation.",
+          "role": "Weary copy shop clerk",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "mendoza"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket clerk",
+          "says": "They hurried past in green gloves, checking their watch twice, and waved at the gulls as if booking them a seat.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They wanted sunscreen for their left arm only. At the next stop, they explained, they'll be at the wheel, elbow out of the window.",
+          "role": "Amused pharmacist",
+          "kind": "place",
+          "hours": 4,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "paramaribo"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Brasília",
+          "country": "Brazil",
+          "facts": [
+            "The capital of its country",
+            "Traffic drives on the right",
+            "UNESCO calls it a city of design"
+          ],
+          "to": "brasilia",
+          "hours": 7
+        },
+        {
+          "name": "Paramaribo",
+          "country": "Suriname",
+          "facts": [
+            "The capital of its country",
+            "Traffic drives on the left",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "A capital suits your plan to pester national lawmakers about potholes. Traffic here drives on the left, though, so sunscreen for a driver's left arm would be wasted.",
+          "to": "paramaribo",
+          "hours": 18
+        },
+        {
+          "name": "Mendoza",
+          "country": "Argentina",
+          "facts": [
+            "Not the capital of its country",
+            "Traffic drives on the right",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "Traffic drives on the right, so your left elbow may sunbathe at the wheel. This isn't the national capital, however, so your hundred pothole complaints must find other lawmakers.",
+          "to": "mendoza",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Brasília: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Brasília"
+        },
+        {
+          "fact": "Brasília: Traffic drives on the right.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Brasília was laid out in the shape of an airplane, with its long Monumental Axis forming the fuselage.",
+          "url": "https://en.wikipedia.org/wiki/Bras%C3%ADlia"
+        }
+      ]
+    },
+    {
+      "id": "brasilia",
+      "name": "Brasília",
+      "country": "Brazil",
+      "arrival": "Brasília greets you with wide avenues and white towers that look as if they were drawn on a very large sheet of paper.",
+      "scene": "Broad curved avenues and white modernist towers under a big open sky.",
+      "witnesses": [
+        {
+          "says": "They ordered \"Happy Winter Birthday\" in icing, for a June party. I offered to fix the mistake. They said not where they're going.",
+          "role": "Fussy cake decorator",
+          "kind": "place",
+          "hours": 2,
+          "about": "north",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cartagenacolombia"
+            ]
+          }
+        },
+        {
+          "says": "Watching me hang a front door, they remarked that their next city officially stands just about one doorway higher than the ocean. Then they slammed it.",
+          "role": "Chatty door fitter",
+          "kind": "place",
+          "hours": 3,
+          "about": "height",
+          "points": {
+            "fact": 1,
+            "out": [
+              "curitiba"
+            ]
+          }
+        },
+        {
+          "role": "Museum guard",
+          "says": "Green gloves on, they gave up their bench to a toddler and politely said sorry to the pram.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Rio de Janeiro",
+          "country": "Brazil",
+          "facts": [
+            "Lies 23 degrees south",
+            "Lies 2 metres above the sea",
+            "A football club from here has won the Copa Libertadores"
+          ],
+          "to": "riodejaneiro",
+          "hours": 5
+        },
+        {
+          "name": "Curitiba",
+          "country": "Brazil",
+          "facts": [
+            "Lies 25 degrees south",
+            "Lies 935 metres above the sea",
+            "No club from here has won the Copa Libertadores"
+          ],
+          "wrongLine": "At 25 degrees south, your wintry June birthday cake makes perfect sense. But this city lies 935 metres above the sea, which is one extremely tall doorway.",
+          "to": "curitiba",
+          "hours": 16
+        },
+        {
+          "name": "Cartagena",
+          "country": "Colombia",
+          "facts": [
+            "Lies 10 degrees north",
+            "Lies 2 metres above the sea",
+            "No club from here has won the Copa Libertadores"
+          ],
+          "wrongLine": "At 2 metres above the sea, the doorway comparison fits nicely. At 10 degrees north, however, your June \"Happy Winter Birthday\" cake just looks confused.",
+          "to": "cartagenacolombia",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Rio de Janeiro: Lies 23 degrees south.",
+          "url": "https://en.wikipedia.org/wiki/Rio_de_Janeiro"
+        },
+        {
+          "fact": "Rio de Janeiro: Lies 2 metres above the sea.",
+          "url": "https://en.wikipedia.org/wiki/Rio_de_Janeiro"
+        },
+        {
+          "fact": "In 1808 the Portuguese royal family moved to Rio, making it for a time the only European capital outside Europe.",
+          "url": "https://en.wikipedia.org/wiki/Rio_de_Janeiro"
+        }
+      ]
+    },
+    {
+      "id": "riodejaneiro",
+      "name": "Rio de Janeiro",
+      "country": "Brazil",
+      "arrival": "Rio spreads along a wide bay, warm and noisy, and nearly every street seems to end in a view of the water.",
+      "scene": "A curving bay with a sugarloaf peak and a giant statue on a green hill.",
+      "witnesses": [
+        {
+          "role": "Ice cream seller",
+          "says": "Green gloves on, they ordered a lemonade and sipped it slowly while humming a tune about the tide.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 2
+        },
+        {
+          "says": "They ordered a welcome sign showing their next stop's population. Exactly six digits, they insisted. I'd quoted for five, so we had words.",
+          "role": "Fussy sign painter",
+          "kind": "place",
+          "hours": 3,
+          "about": "size",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bogota"
+            ]
+          }
+        },
+        {
+          "says": "They wanted a filling before their next country's big birthday bash, the same month Americans set off fireworks for theirs. Apparently toothache ruins patriotism.",
+          "role": "Weary dentist",
+          "kind": "place",
+          "hours": 4,
+          "about": "party",
+          "points": {
+            "fact": 1,
+            "out": [
+              "cuencaecuador"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Cusco",
+          "country": "Peru",
+          "facts": [
+            "About 430,000 people live there",
+            "National day is in July",
+            "Lies 3,399 metres above the sea"
+          ],
+          "to": "cusco",
+          "hours": 8
+        },
+        {
+          "name": "Cuenca",
+          "country": "Ecuador",
+          "facts": [
+            "About 600,000 people live there",
+            "National day is in August",
+            "Lies 2,560 metres above the sea"
+          ],
+          "wrongLine": "About 600,000 people gives your welcome sign its six digits. National day is in August, though, so that filling needn't be rushed for fireworks month.",
+          "to": "cuencaecuador",
+          "hours": 14
+        },
+        {
+          "name": "Bogotá",
+          "country": "Colombia",
+          "facts": [
+            "About 8 million people live there",
+            "National day is in July",
+            "Lies 2,640 metres above the sea"
+          ],
+          "wrongLine": "A July national day puts your dental deadline in fireworks month. With about 8 million people here, however, your six-digit welcome sign is a digit short.",
+          "to": "bogota",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Cusco: About 430,000 people live there.",
+          "url": "https://en.wikipedia.org/wiki/Cusco"
+        },
+        {
+          "fact": "Cusco: National day is in July.",
+          "url": "https://en.wikipedia.org/wiki/National_day"
+        },
+        {
+          "fact": "Spanish builders used the remaining Inca walls as foundations for new buildings, and much of that Inca stonework survived the 1950 earthquake.",
+          "url": "https://en.wikipedia.org/wiki/Cusco"
+        }
+      ]
+    },
+    {
+      "id": "cusco",
+      "name": "Cusco",
+      "country": "Peru",
+      "arrival": "Cusco's old stone streets sit high in the Andes, and the thin air makes you walk a little slower than you planned.",
+      "scene": "A stone plaza with a colonial church and arched balconies at the foot of green mountains.",
+      "witnesses": [
+        {
+          "says": "They practised balancing without holding on. In the next city, they said, they'd cross town by train, station to station, waving at the traffic jams.",
+          "role": "Patient yoga teacher",
+          "kind": "place",
+          "hours": 2,
+          "about": "metro",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cordobaargentina"
+            ]
+          }
+        },
+        {
+          "role": "Bakery till assistant",
+          "says": "They hummed an opera while tying their shoelace, then asked me the price of a bread roll, very politely.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "They ordered Columbus's flagship in miniature. Apparently the crown that paid for the real one later bossed their next stop around for centuries. Mine just floats.",
+          "role": "Model ship builder",
+          "kind": "place",
+          "hours": 4,
+          "about": "past",
+          "points": {
+            "fact": 1,
+            "out": [
+              "salvadorbrazil"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Medellín",
+          "country": "Colombia",
+          "facts": [
+            "Has a metro",
+            "The country was once ruled from Madrid",
+            "Trams run through the streets"
+          ],
+          "to": "medellin",
+          "hours": 7
+        },
+        {
+          "name": "Salvador",
+          "country": "Brazil",
+          "facts": [
+            "Has a metro",
+            "The country was once ruled from Lisbon",
+            "Has no trams"
+          ],
+          "wrongLine": "There's a metro, so balance away while the traffic jams admire you. The country was once ruled from Lisbon, though, which leaves your miniature Columbus flagship backed by the wrong crown.",
+          "to": "salvadorbrazil",
+          "hours": 16
+        },
+        {
+          "name": "Córdoba",
+          "country": "Argentina",
+          "facts": [
+            "Has no metro",
+            "The country was once ruled from Madrid",
+            "Has no trams"
+          ],
+          "wrongLine": "The country was once ruled from Madrid, so your little Columbus flagship feels at home. There's no metro, however, leaving all that hands-free balancing with nowhere to go.",
+          "to": "cordobaargentina",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Medellín: Has a metro.",
+          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+        },
+        {
+          "fact": "Medellín: The country was once ruled from Madrid.",
+          "url": "https://en.wikipedia.org/wiki/Colombia"
+        },
+        {
+          "fact": "Medellín takes its name from a village in Spain, also called Medellín, which was the birthplace of Hernán Cortés.",
+          "url": "https://en.wikipedia.org/wiki/Medell%C3%ADn"
+        }
+      ]
+    },
+    {
+      "id": "medellin",
+      "name": "Medellín",
+      "country": "Colombia",
+      "arrival": "Medellín's hillsides are dotted with bright houses, and a gondola glides above the rooftops like a slow, happy bird.",
+      "scene": "A hillside neighbourhood with a cable car above colourful houses in a green valley.",
+      "witnesses": [
+        {
+          "says": "The neat one left a minute ago, humming under their breath. They are still close by, I would bet my tea on it.",
+          "role": "Pet shop cashier",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Someone tidy was here just now, asking about the last cable car. They are close by, and the pigeons have noticed too.",
+          "role": "Newspaper kiosk vendor",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Hardware shop assistant",
+          "says": "They ordered a jar of pickles, neatly, and carried the jar out under one arm, like a prize.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the trophy behind a row of spoons in the last shop window, and the whole street cheers as it goes home to its cushion.",
+  "lose": "Time runs out and the trophy is lost for good, though the shopkeeper says it will make a fine story at the next spoon race.",
+  "wrongWarrant": "You arrest the wrong suspect at the last stop, and they are escorted to a bakery to wait while the real trail goes cold. There is no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "revathi",
+      "name": "Revathi Natarajan",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Always leaves before the applause, and never by the door."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Plans nine moves ahead and never leaves a fingerprint."
+    }
+  ],
+  "note": "I enjoyed the old stone foundations in the mountains, though the ferry timetable and I never agreed on a departure time. Writing the cable car was the easy part.",
+  "id": "4f1c83a5-bec2-4419-981d-7a7aa300682c",
+  "made": 1798819390618,
+  "order": {
+    "place": "south-america",
+    "loot": "any",
+    "subject": "any",
+    "mood": "cosy",
+    "players": "family",
+    "theft": "real",
+    "who": "public"
+  },
+  "quip": "I alphabetised my biscuits. The custard creams are appealing the decision.",
+  "diary": [
+    "I took it because, aged seven, I finished a spoon race and the judges are still discussing where. Today I checked my watch twice and invited the gulls to my prize ceremony. Somebody has to clap, even with wings.",
+    "Brasília, and my feet had opinions. I sat down to admire the cup inside my hat, then a toddler needed the bench. I surrendered it, green gloves and all, and apologised to the pram. The pram remains frosty.",
+    "One lemonade, sipped very slowly, while the cup dried in my bag after its bath. Rio heard me hum about the tide so that I seemed carefree. The tune was research. That trophy floats like a nervous dumpling.",
+    "Someone with a notebook is following my sticky spoons. In Cusco I knelt to tie my shoelace and peek, humming opera for courage, then asked the price of a bread roll. Even a tragic lead needs crumbs.",
+    "The notebook has reached Medellín. I have tucked the cup behind a row of spoons in a shop window, and my prize pickle jar under my arm. I shall surrender with dignity, and a certain amount of crunching."
+  ],
+  "real": {
+    "title": "The first FA Cup, 1895",
+    "text": "In September 1895 the first FA Cup was stolen from the window of a shoe shop in Birmingham, while Aston Villa held it. It was never seen again, in spite of a reward of ten pounds. The club was fined 25 pounds to pay for a new one.",
+    "url": "https://en.wikipedia.org/wiki/FA_Cup"
+  }
+}

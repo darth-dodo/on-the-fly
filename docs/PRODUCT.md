@@ -132,15 +132,15 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ## Ordering a case
 
-1. **Order.** Say who is playing and press "Send nod to work". Everything else is optional, under "Choose more". If you never open it, chance picks the place and the mood. Once you have seen it, your order is exactly what it shows.
+1. **Order.** Say who is playing and whether a real theft inspires the story, and press "Send nod to work". Everything else is optional, under "Choose more". If you never open it, chance picks the place and the mood. Once you have seen it, your order is exactly what it shows.
 
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
+   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Where does it start? | Anywhere, anywhere in one continent (Africa, Asia, Europe, North America, Oceania or South America) or around the Mediterranean, one of 314 cities, or only through Berlin or Mumbai |
    | And where does it go? | Only asked after you chose a city: around the world, only in its continent, only around the Mediterranean if it lies there, or for Berlin only through that city |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
-   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
 

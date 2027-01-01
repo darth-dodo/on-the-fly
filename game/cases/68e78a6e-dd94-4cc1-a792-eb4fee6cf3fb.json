@@ -1,0 +1,476 @@
+{
+  "title": "The Hollow Moonstone Spindle",
+  "stolen": "The Hollow Moonstone Spindle, an invented silver spindle with a moonstone core that is said to glow when it is wound.",
+  "briefing": "A hollow moonstone spindle vanished from a collector's shelf in Lagos. The trail runs through five cities, and each one leaves a witness who remembers something small.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "nabil",
+  "cities": [
+    {
+      "id": "lagos",
+      "name": "Lagos",
+      "country": "Nigeria",
+      "arrival": "The harbour air is thick with diesel and frying plantain, and someone is already arguing about the price of a boat ride.",
+      "scene": "A busy lagoon waterfront at dusk, with long wooden canoes, bridge pylons and yellow buses lined up along the road.",
+      "witnesses": [
+        {
+          "says": "They spun my globe, traced a circle one third of the way from the equator to Santa's workshop, and announced, \"My next bed is on this line.\"",
+          "role": "Globe shop owner",
+          "kind": "place",
+          "hours": 2,
+          "about": "north",
+          "points": {
+            "fact": 0,
+            "out": [
+              "manaus"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket clerk",
+          "says": "They wore round glasses, the thin metal kind, and bought a ticket for the slow boat. They asked me to read the timetable aloud twice.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They made me teach them to sew a five-pointed twinkly shape. Apparently the national banner at their next stop isn't complete without one.",
+          "role": "Patient neighbourhood tailor",
+          "kind": "place",
+          "hours": 4,
+          "about": "flag",
+          "points": {
+            "fact": 1,
+            "out": [
+              "cairo"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "New Orleans",
+          "country": "United States",
+          "facts": [
+            "Lies 30 degrees north",
+            "A star on the country's flag",
+            "Trams run through the streets"
+          ],
+          "to": "neworleans",
+          "hours": 12
+        },
+        {
+          "name": "Cairo",
+          "country": "Egypt",
+          "facts": [
+            "Lies 30 degrees north",
+            "A bird on the country's flag",
+            "Has no trams"
+          ],
+          "wrongLine": "Your globe line fits nicely, as Cairo lies 30 degrees north. But the flag here sports a bird, so your twinkly sewing lesson has flown off course.",
+          "to": "cairo",
+          "hours": 10
+        },
+        {
+          "name": "Manaus",
+          "country": "Brazil",
+          "facts": [
+            "Lies 3 degrees south",
+            "A star on the country's flag",
+            "Has no trams"
+          ],
+          "wrongLine": "Your sewing lesson pays off, with a star on the flag here. But Manaus lies 3 degrees south, awkwardly far from that line on the globe.",
+          "to": "manaus",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "New Orleans: Lies 30 degrees north.",
+          "url": "https://en.wikipedia.org/wiki/New_Orleans"
+        },
+        {
+          "fact": "New Orleans: A star on the country's flag.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_the_United_States"
+        },
+        {
+          "fact": "New Orleans is a consolidated city-parish, so the city and Orleans Parish are run as one government.",
+          "url": "https://en.wikipedia.org/wiki/New_Orleans"
+        }
+      ]
+    },
+    {
+      "id": "neworleans",
+      "name": "New Orleans",
+      "country": "United States",
+      "arrival": "Brass music spills out of an open doorway, and a streetcar bell rings for nobody in particular.",
+      "scene": "A narrow street of old brick townhouses with iron balconies and a streetcar line running down the middle.",
+      "witnesses": [
+        {
+          "says": "They had me set their watch to match Paris in January. Specifically January. Awfully fussy, for someone glancing over their shoulder.",
+          "role": "Patient watch repairer",
+          "kind": "place",
+          "hours": 2,
+          "about": "clock",
+          "points": {
+            "fact": 0,
+            "out": [
+              "johannesburg"
+            ]
+          }
+        },
+        {
+          "says": "They kept circling my little flowerbed clockwise. Rehearsing for the roundabouts at the next stop, they said. My petunias have filed a complaint.",
+          "role": "Car park attendant",
+          "kind": "place",
+          "hours": 3,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "constantine"
+            ]
+          }
+        },
+        {
+          "role": "Night pharmacy assistant",
+          "says": "They had blond hair tied in a loose knot, and asked for one lemon drop. They turned the paper bag inside out before they left.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Valletta",
+          "country": "Malta",
+          "facts": [
+            "Standard time: 1 hour ahead of London",
+            "Traffic drives on the left",
+            "A port by the sea"
+          ],
+          "to": "valletta",
+          "hours": 13
+        },
+        {
+          "name": "Constantine",
+          "country": "Algeria",
+          "facts": [
+            "Standard time: 1 hour ahead of London",
+            "Traffic drives on the right",
+            "Lies far from the sea"
+          ],
+          "wrongLine": "The January watch fits, with standard time 1 hour ahead of London. But traffic drives on the right, so those clockwise flowerbed laps were rehearsal for somewhere else.",
+          "to": "constantine",
+          "hours": 22
+        },
+        {
+          "name": "Johannesburg",
+          "country": "South Africa",
+          "facts": [
+            "Standard time: 2 hours ahead of London",
+            "Traffic drives on the left",
+            "Lies far from the sea"
+          ],
+          "wrongLine": "Traffic drives on the left, so the clockwise petunia trampling fits. But standard time is 2 hours ahead of London, which spoils that fussy January watch.",
+          "to": "johannesburg",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Valletta: Standard time: 1 hour ahead of London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "Valletta: Traffic drives on the left.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "At 0.61 square kilometres, Valletta is the smallest capital city in the European Union, and the southernmost capital in Europe.",
+          "url": "https://en.wikipedia.org/wiki/Valletta"
+        }
+      ]
+    },
+    {
+      "id": "valletta",
+      "name": "Valletta",
+      "country": "Malta",
+      "arrival": "Honey-coloured stone steps climb toward a city so small you could cross it before your coffee goes cold.",
+      "scene": "A sunlit limestone street leading up to a baroque city gate, with the deep harbour glinting below.",
+      "witnesses": [
+        {
+          "role": "Museum cloakroom attendant",
+          "says": "Their blond hair was pinned up with a pencil. They left an umbrella with me and asked what the weather was doing today.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They scoffed at my timetable. Where they're headed, they said, trains run beneath the streets and let the traffic jams sit upstairs.",
+          "role": "Grumpy bus driver",
+          "kind": "place",
+          "hours": 3,
+          "about": "metro",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sfax"
+            ]
+          }
+        },
+        {
+          "says": "They practised squiggles from right to left, all joined up, hoping to spot the word for bakery over a doorway. My counter wears the ink.",
+          "role": "Patient stationery seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "script",
+          "points": {
+            "fact": 1,
+            "out": [
+              "yerevan"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Lahore",
+          "country": "Pakistan",
+          "facts": [
+            "Has a metro",
+            "Shop signs are in Arabic letters",
+            "UNESCO calls it a city of literature"
+          ],
+          "to": "lahore",
+          "hours": 7
+        },
+        {
+          "name": "Yerevan",
+          "country": "Armenia",
+          "facts": [
+            "Has a metro",
+            "Shop signs are in Armenian letters",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "Yerevan has a metro, so the underground train talk fits. But shop signs wear Armenian letters, leaving all that joined-up, right-to-left squiggling with nothing to read.",
+          "to": "yerevan",
+          "hours": 16
+        },
+        {
+          "name": "Sfax",
+          "country": "Tunisia",
+          "facts": [
+            "Has no metro",
+            "Shop signs are in Arabic letters",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "Arabic shop signs reward all that right-to-left squiggling. But Sfax has no metro, so your traffic jams must share the upstairs with everything else.",
+          "to": "sfax",
+          "hours": 10
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lahore: Has a metro.",
+          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+        },
+        {
+          "fact": "Lahore: Shop signs are in Arabic letters.",
+          "url": "https://en.wikipedia.org/wiki/List_of_writing_systems"
+        },
+        {
+          "fact": "Lahore is Pakistan's second-largest city after Karachi, and it is considered the cultural centre of the wider Punjab region.",
+          "url": "https://en.wikipedia.org/wiki/Lahore"
+        }
+      ]
+    },
+    {
+      "id": "lahore",
+      "name": "Lahore",
+      "country": "Pakistan",
+      "arrival": "Kite strings tangle across the rooftops, and a radio somewhere keeps playing the same song twice.",
+      "scene": "The rooftops of an old walled city, with a tall minaret and a crowded sky full of paper kites.",
+      "witnesses": [
+        {
+          "says": "They wanted a smart photo for a visa. At their next stop, they boasted, they'd queue at actual embassies, not mere consulates. They blinked anyway.",
+          "role": "Passport photo man",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "antwerp"
+            ]
+          }
+        },
+        {
+          "role": "Kite shop owner",
+          "says": "They wore round glasses and bought a spool of string. They asked me to wrap it twice, very slowly, and then wrap it again.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They made me coach their curtsey for an hour, in case someone over there with a throne invites them in. Their knees still creak.",
+          "role": "Weary dance teacher",
+          "kind": "place",
+          "hours": 4,
+          "about": "crown",
+          "points": {
+            "fact": 1,
+            "out": [
+              "tunis"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Phnom Penh",
+          "country": "Cambodia",
+          "facts": [
+            "The capital of its country",
+            "Has a king or queen",
+            "Standard time: 7 hours ahead of London"
+          ],
+          "to": "phnompenh",
+          "hours": 8
+        },
+        {
+          "name": "Tunis",
+          "country": "Tunisia",
+          "facts": [
+            "The capital of its country",
+            "In a republic",
+            "Standard time: 1 hour ahead of London"
+          ],
+          "wrongLine": "Tunis is a capital, so the smart photo for embassy queues fits. But this is a republic, leaving that hard-won curtsey with no throne to aim at.",
+          "to": "tunis",
+          "hours": 14
+        },
+        {
+          "name": "Antwerp",
+          "country": "Belgium",
+          "facts": [
+            "Not the capital of its country",
+            "Has a king or queen",
+            "Standard time: 1 hour ahead of London"
+          ],
+          "wrongLine": "There is a king or queen, so the creaky curtsey fits. But Antwerp is not its country's capital, so that embassy photo blinked for nothing.",
+          "to": "antwerp",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Phnom Penh: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Phnom_Penh"
+        },
+        {
+          "fact": "Phnom Penh: Has a king or queen.",
+          "url": "https://en.wikipedia.org/wiki/List_of_current_monarchs_of_sovereign_states"
+        },
+        {
+          "fact": "Phnom Penh sits where the Tonlé Sap and Mekong rivers meet, and it is the place where the Bassac River begins.",
+          "url": "https://en.wikipedia.org/wiki/Phnom_Penh"
+        }
+      ]
+    },
+    {
+      "id": "phnompenh",
+      "name": "Phnom Penh",
+      "country": "Cambodia",
+      "arrival": "Two rivers meet at the water's edge, and the riverside cafes are filling with the evening's first clatter of plates.",
+      "scene": "A riverside promenade at sunset, with a gilded royal palace roof and a wide brown river full of small boats.",
+      "witnesses": [
+        {
+          "says": "They were at my stall twenty minutes ago and ordered soup without reading the menu. Keep your eyes on the riverside.",
+          "role": "Night market noodle cook",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They left the hotel only minutes ago, so they cannot be far. The lift still smells of their coffee.",
+          "role": "Hotel lift operator",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Tuk-tuk mechanic",
+          "says": "They had popcorn from a paper cone, one kernel at a time, while watching the boats. Then they asked me to keep the engine running.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrest the right person on the riverside, and the spindle goes back to its collector with a small brass plaque. The bureau sends you a very short letter of thanks.",
+  "lose": "Time runs out, and the spindle disappears onto a night ferry. Nobody on the bank can say which boat it took.",
+  "wrongWarrant": "You arrest the person on the riverside, who had only come out for a bowl of soup. They are furious, and they want a written apology that you cannot give them.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Knows every harbour and owes money in most of them."
+    },
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    }
+  ],
+  "note": null,
+  "id": "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb",
+  "made": 1798753445855,
+  "order": {
+    "place": "world",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I wound it to check the glow. Forty times. For rigour."
+}

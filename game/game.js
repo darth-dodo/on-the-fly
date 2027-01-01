@@ -356,9 +356,11 @@
       "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
       "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
     ]],
-    ["Odd things to steal", "A sextant, a soup, a honeycake, a tortoise and an astrolabe. The buyers have questions too.", [
+    ["Odd things to steal", "A sextant, a soup, a spindle, a tortoise and an astrolabe. The buyers have questions too.", [
       "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
       "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
+      "81dc5d24-d772-40e1-97b2-2df2f04970ab", // The Frostmoss Recipe
+      "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", // The Hollow Moonstone Spindle
       "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
       "1798374116488", // The Ember Tortoise
       "1798369295620", // The Case of the Glass Astrolabe
@@ -368,23 +370,31 @@
       "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
       "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
     ]],
-    ["The missing orchestra", "Five instruments, five continents. Nobody has offered to play them.", [
+    ["The missing orchestra", "Two instruments, three oceans. Nobody has offered to play them.", [
+      "1d829d49-3581-4dab-93aa-2335411e61e0", // The Ashwood Mbira
       "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
-      "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
-      "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
-      "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
-      "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
     ]],
     ["Jewels and paintings", "The classics. Small, valuable and gone.", [
+      "fac9dbe4-c326-455e-ac14-94e992bb5d06", // The Wattle Lark Brooch
+      "a6b75ed3-a5cd-4a99-becf-a0f964db2a36", // The Sunken Bell Locket
+      "36743a21-fa6d-4743-84ee-9e78e8c15a78", // The Ferrous Starling
+      "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
+      "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
       "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
-      "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
-      "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
-      "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
-      "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
     ]],
     ["Nowhere on Earth", "Real places, real facts, no breathable air.", [
       "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
       "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+    ]],
+    ["Explore more mysteries", "More chases, for when the others are solved.", [
+      "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
+      "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
+      "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
+      "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
+      "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+      "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
+      "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
+      "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
     ]],
   ];
 
@@ -433,24 +443,32 @@
     "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
     "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
     "c4d70e72-b177-4a5e-a8e9-5a8dfa25b066", // The Monsoon Barometer
-    "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
+    "1d829d49-3581-4dab-93aa-2335411e61e0", // The Ashwood Mbira
     "london",
     "24358577-a8ce-4de6-9980-c898c9a1debb", // The Lantern Over Sion Lane
     "1798374116488", // The Ember Tortoise
-    "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+    "fac9dbe4-c326-455e-ac14-94e992bb5d06", // The Wattle Lark Brooch
     "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
-    "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
+    "81dc5d24-d772-40e1-97b2-2df2f04970ab", // The Frostmoss Recipe
     "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
-    "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
+    "a6b75ed3-a5cd-4a99-becf-a0f964db2a36", // The Sunken Bell Locket
     "1798369295620", // The Case of the Glass Astrolabe
     "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
-    "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
     "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
-    "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
-    "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+    "36743a21-fa6d-4743-84ee-9e78e8c15a78", // The Ferrous Starling
+    "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
     "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
+    "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
+    "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", // The Hollow Moonstone Spindle
+    "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+    "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
+    "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
     "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
+    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
     "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+    "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */

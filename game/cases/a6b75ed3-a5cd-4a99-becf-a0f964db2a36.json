@@ -1,0 +1,476 @@
+{
+  "title": "The Sunken Bell Locket",
+  "stolen": "The Sunken Bell Locket of Canal Row, an invented silver locket that rings faintly when opened.",
+  "briefing": "Friends, the Sunken Bell Locket has gone missing from a Rio de Janeiro museum, and the trail runs through five cities. Follow the clues, keep up with the thief, and try not to get distracted by the cake shops.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "wilma",
+  "cities": [
+    {
+      "id": "riodejaneiro",
+      "name": "Rio de Janeiro",
+      "country": "Brazil",
+      "arrival": "Warm harbour air and a tram bell greet you as you step into Rio de Janeiro, where the trail is already warm.",
+      "scene": "Sugarloaf Mountain rising above Guanabara Bay, with a red cable car climbing its side.",
+      "witnesses": [
+        {
+          "says": "They binned my free sample. Where they're going, they said, you could walk from border to border and never meet a single tide. My finest work, too.",
+          "role": "Tide table printer",
+          "kind": "place",
+          "hours": 2,
+          "about": "coast",
+          "points": {
+            "fact": 0,
+            "out": [
+              "salta"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket clerk",
+          "says": "I sold a ticket to someone in a bow tie. Neat, quiet, and gone before I had finished admiring it.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They ordered a sign with an upside-down question mark. Where they're going, that habit arrived by galleon and stayed. I charged extra for standing on my head.",
+          "role": "Sign painter",
+          "kind": "place",
+          "hours": 4,
+          "about": "past",
+          "points": {
+            "fact": 1,
+            "out": [
+              "gyumri"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Sucre",
+          "country": "Bolivia",
+          "facts": [
+            "Its country has no coast",
+            "The country was once ruled from Madrid",
+            "The capital of its country"
+          ],
+          "to": "sucre",
+          "hours": 5
+        },
+        {
+          "name": "Gyumri",
+          "country": "Armenia",
+          "facts": [
+            "Its country has no coast",
+            "The country was once ruled from Moscow",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "No tide will trouble you here, as this country has no coast. The upside-down question mark flops, though: the country was once ruled from Moscow.",
+          "to": "gyumri",
+          "hours": 26
+        },
+        {
+          "name": "Salta",
+          "country": "Argentina",
+          "facts": [
+            "Its country has a coast",
+            "The country was once ruled from Madrid",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Your upside-down question mark feels at home, since this country was once ruled from Madrid. The tideless stroll is sunk: the country has a coast.",
+          "to": "salta",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sucre: Its country has no coast.",
+          "url": "https://en.wikipedia.org/wiki/Landlocked_country"
+        },
+        {
+          "fact": "Sucre: The country was once ruled from Madrid.",
+          "url": "https://en.wikipedia.org/wiki/Bolivia"
+        },
+        {
+          "fact": "Sucre was founded in 1538 as Ciudad de la Plata, or City of Silver, a name that still hints at the riches it once handled.",
+          "url": "https://en.wikipedia.org/wiki/Sucre"
+        }
+      ]
+    },
+    {
+      "id": "sucre",
+      "name": "Sucre",
+      "country": "Bolivia",
+      "arrival": "Thin highland air and white walls welcome you to Sucre, where the chase has grown a little breathless.",
+      "scene": "The white colonial facades and bell tower of the cathedral on Sucre's central plaza.",
+      "witnesses": [
+        {
+          "says": "They wanted a number lock with a different code for every resident of their next city. Five dials weren't enough; six left plenty spare.",
+          "role": "A baffled locksmith",
+          "kind": "place",
+          "hours": 2,
+          "about": "size",
+          "points": {
+            "fact": 0,
+            "out": [
+              "dhaka"
+            ]
+          }
+        },
+        {
+          "says": "Rehearsing for their next stop, they cycled straight at me and swerved to their left. I swerved to my right. We met properly.",
+          "role": "Bruised street mime",
+          "kind": "place",
+          "hours": 3,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "washingtondc"
+            ]
+          }
+        },
+        {
+          "role": "Bakery cashier",
+          "says": "The bow tie was the first thing I noticed, and honestly the last thing I remember about them.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Windhoek",
+          "country": "Namibia",
+          "facts": [
+            "About 490,000 people live there",
+            "Traffic drives on the left",
+            "Has no metro"
+          ],
+          "to": "windhoek",
+          "hours": 8
+        },
+        {
+          "name": "Washington, D.C.",
+          "country": "United States",
+          "facts": [
+            "About 690,000 people live there",
+            "Traffic drives on the right",
+            "Has a metro"
+          ],
+          "wrongLine": "About 690,000 people live here, so six dials leave codes to spare. The cyclist swerving left fares worse, because traffic here drives on the right.",
+          "to": "washingtondc",
+          "hours": 18
+        },
+        {
+          "name": "Dhaka",
+          "country": "Bangladesh",
+          "facts": [
+            "About 10.3 million people live there",
+            "Traffic drives on the left",
+            "Has a metro"
+          ],
+          "wrongLine": "Swerving left suits you here, where traffic drives on the left. The six-dial lock gives up: about 10.3 million people live here, too many for its codes.",
+          "to": "dhaka",
+          "hours": 26
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Windhoek: About 490,000 people live there.",
+          "url": "https://en.wikipedia.org/wiki/Windhoek"
+        },
+        {
+          "fact": "Windhoek: Traffic drives on the left.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Windhoek was founded a second time in 1890 by a German army major, after decades of conflict and abandonment had left the town almost empty.",
+          "url": "https://en.wikipedia.org/wiki/Windhoek"
+        }
+      ]
+    },
+    {
+      "id": "windhoek",
+      "name": "Windhoek",
+      "country": "Namibia",
+      "arrival": "A dry breeze off the plateau carries you into Windhoek, where the sky is wide and the streets are quiet.",
+      "scene": "The green copper dome of the Christuskirche church, with the city's low skyline behind it.",
+      "witnesses": [
+        {
+          "role": "Taxi dispatcher",
+          "says": "A bow tie came through my office twice today, once in a hurry and once looking very calm.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 2
+        },
+        {
+          "says": "They wanted a festival haircut. Brussels once crowned their next city queen of the arts for a whole year, apparently. I own one pair of clippers.",
+          "role": "Weary local barber",
+          "kind": "place",
+          "hours": 3,
+          "about": "culture",
+          "points": {
+            "fact": 0,
+            "out": [
+              "yerevan"
+            ]
+          }
+        },
+        {
+          "says": "They wanted their suit pressed for gatecrashing ambassadors' parties. At the next stop, they said, there are real embassies to sneak into, not just consulates.",
+          "role": "Fussy dry cleaner",
+          "kind": "place",
+          "hours": 4,
+          "about": "capital",
+          "points": {
+            "fact": 1,
+            "out": [
+              "istanbul"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Reykjavík",
+          "country": "Iceland",
+          "facts": [
+            "Has been a European Capital of Culture",
+            "The capital of its country",
+            "Lies 64 degrees north"
+          ],
+          "to": "reykjavik",
+          "hours": 9
+        },
+        {
+          "name": "Istanbul",
+          "country": "Turkey",
+          "facts": [
+            "Has been a European Capital of Culture",
+            "Not the capital of its country",
+            "Lies 41 degrees north"
+          ],
+          "wrongLine": "The festival haircut works, as this city has been a European Capital of Culture. The pressed suit's embassy dreams crumple: this is not the country's capital.",
+          "to": "istanbul",
+          "hours": 22
+        },
+        {
+          "name": "Yerevan",
+          "country": "Armenia",
+          "facts": [
+            "Has never been European Capital of Culture",
+            "The capital of its country",
+            "Lies 40 degrees north"
+          ],
+          "wrongLine": "Your pressed suit may gatecrash happily, since this city is its country's capital. The festival haircut was wasted: this city has never been European Capital of Culture.",
+          "to": "yerevan",
+          "hours": 24
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Reykjavík: Has been a European Capital of Culture.",
+          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+        },
+        {
+          "fact": "Reykjavík: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Reykjavík"
+        },
+        {
+          "fact": "Reykjavík's story begins in 874 with a Norse settler, yet the town was not officially founded until 1786 as a trading post.",
+          "url": "https://en.wikipedia.org/wiki/Reykjav%C3%ADk"
+        }
+      ]
+    },
+    {
+      "id": "reykjavik",
+      "name": "Reykjavík",
+      "country": "Iceland",
+      "arrival": "Steam drifts off the hot springs as you arrive in Reykjavík, cold outside but very well organised.",
+      "scene": "The tall concrete tower of Hallgrímskirkja church rising over the colourful roofs of the harbour town.",
+      "witnesses": [
+        {
+          "says": "They pocketed their pulled tooth. Where they're heading next, they said, the tooth fairy leaves the same coins as in Helsinki and Madrid.",
+          "role": "Weary dentist",
+          "kind": "place",
+          "hours": 2,
+          "about": "money",
+          "points": {
+            "fact": 0,
+            "out": [
+              "phnompenh"
+            ]
+          }
+        },
+        {
+          "role": "Hotel night porter",
+          "says": "Silver hair, very neat, checked the lobby clock twice and never once sat down.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They wanted gossip on their next stop's royal family: who inherits the throne, who isn't speaking to whom. I only had fishing monthlies. They bought one, sulking.",
+          "role": "A chatty magazine seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "crown",
+          "points": {
+            "fact": 1,
+            "out": [
+              "salzburg"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Ghent",
+          "country": "Belgium",
+          "facts": [
+            "Pays in euros",
+            "Has a king or queen",
+            "Trams run through the streets"
+          ],
+          "to": "ghent",
+          "hours": 5
+        },
+        {
+          "name": "Salzburg",
+          "country": "Austria",
+          "facts": [
+            "Pays in euros",
+            "In a republic",
+            "Has no trams"
+          ],
+          "wrongLine": "The tooth fairy can oblige, since this place pays in euros. The royal gossip is another matter: you are in a republic, tragically short of heirs.",
+          "to": "salzburg",
+          "hours": 12
+        },
+        {
+          "name": "Phnom Penh",
+          "country": "Cambodia",
+          "facts": [
+            "Pays in Cambodian riels",
+            "Has a king or queen",
+            "Has no trams"
+          ],
+          "wrongLine": "Royal gossip has a home here, where there is a king or queen. The tooth fairy's euros do not, since this place pays in Cambodian riels.",
+          "to": "phnompenh",
+          "hours": 26
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Ghent: Pays in euros.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "Ghent: Has a king or queen.",
+          "url": "https://en.wikipedia.org/wiki/List_of_current_monarchs_of_sovereign_states"
+        },
+        {
+          "fact": "After a revolt in 1539, Emperor Charles V made Ghent's nobles walk barefoot before him with nooses around their necks, which is why locals are called noose bearers.",
+          "url": "https://en.wikipedia.org/wiki/Ghent"
+        }
+      ]
+    },
+    {
+      "id": "ghent",
+      "name": "Ghent",
+      "country": "Belgium",
+      "arrival": "Church bells echo over the canals as you step into Ghent, where the old town seems to be waiting for you.",
+      "scene": "The medieval Gravensteen castle beside the Leie canal, with its towers reflected in the water.",
+      "witnesses": [
+        {
+          "says": "They were leaning on the bridge rail a minute ago. Keep your eyes on the water steps.",
+          "role": "Canal boat guide",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "I saw them turn into the old square. Do not hurry, they are not far away.",
+          "role": "Cathedral night guard",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Second-hand bookshop cashier",
+          "says": "They asked for chess books, then read only the last pages. They like to know who wins, which I found suspicious.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrest the thief on the bridge with the locket in hand, and the friends cheer as if they had solved it all along.",
+  "lose": "Time runs out and the thief slips into the old town. The bureau files the case as unfinished, but the friends agree the chase was great fun.",
+  "wrongWarrant": "You arrest the wrong suspect at the last stop, and they are released with a polite apology. The real thief is gone, and there is no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "bhavesh",
+      "name": "Bhavesh Kapasi",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "red scarf",
+      "blurb": "Offers you a discount on your own umbrella."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    }
+  ],
+  "note": "I spent a whole afternoon checking one old date in a library, and the librarian was kinder than my tea deserved.",
+  "id": "a6b75ed3-a5cd-4a99-becf-a0f964db2a36",
+  "made": 1798750162529,
+  "order": {
+    "place": "world",
+    "loot": "any",
+    "subject": "history",
+    "mood": "dry",
+    "players": "friends",
+    "who": "public"
+  },
+  "quip": "The locket rang, so I answered in my telephone voice. Flawless."
+}

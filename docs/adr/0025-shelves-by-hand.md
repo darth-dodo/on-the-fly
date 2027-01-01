@@ -8,4 +8,4 @@
 - **One ranked list.** It tells players that the lower half is weak.
 - **Keeping "Sort" beside the shelves.** Two orders on one page, and the shelves already do that job. Search and the menu of places stay.
 
-**Consequences:** the order is an opinion, and somebody has to keep it. The ids are in `game.js`, so a new place for a story is a pull request. The page never shows the rank. The ranking and how it was made are in [a report](../reports/2026-12-stories-ranked.md).
+**Consequences:** the order is an opinion, and somebody has to keep it. The ids are in `game.js`, so a new place for a story is a pull request. The page never shows the rank. Since January 2027 the 30 best stand first and the others below them on "Explore more mysteries" ([scores](../reports/2027-01-thirty-stories.md)): hiding them would have broken nothing, but people still play them. The ranking and how it was made are in [a report](../reports/2026-12-stories-ranked.md).

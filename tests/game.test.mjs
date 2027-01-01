@@ -407,7 +407,7 @@ test("no mystery stands on two shelves, and a case without a story leaves no gap
   const ids = G.SHELVES.flatMap(([, , on]) => [...on]);
   assert.equal(new Set(ids).size, ids.length);
   const [first, last] = [ids[0], ids.at(-1)].map((id) => story(id));
-  assert.equal(G.shelve([last, first]).map((shelf) => shelf.name).join(), "Start here,Nowhere on Earth");
+  assert.equal(G.shelve([last, first]).map((shelf) => shelf.name).join(), "Start here,Explore more mysteries");
 });
 
 test("every mystery is on the page once, and the ones on no shelf come last, newest first", () => {

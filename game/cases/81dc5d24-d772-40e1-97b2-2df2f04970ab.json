@@ -1,0 +1,476 @@
+{
+  "title": "The Frostmoss Recipe",
+  "stolen": "The Frostmoss Recipe of Cobalt Wharf, a closely guarded handwritten card for a cold-brewed syrup.",
+  "briefing": "Friends, the Frostmoss Recipe has vanished from its locked tin at Cobalt Wharf. Follow the trail through five cities and catch the thief before the syrup goes cold.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "evaristo",
+  "cities": [
+    {
+      "id": "riga",
+      "name": "Riga",
+      "country": "Latvia",
+      "arrival": "Riga's cobbled lanes smell of old bread and sea air, and the church bells are already warming up.",
+      "scene": "A cobbled old town square at dusk, with a tall church spire and merchant houses lining the street.",
+      "witnesses": [
+        {
+          "says": "They bought a scarf for the Boxing Day match. \"Kick-off's at three in England,\" they said, \"so I'll start shouting at five.\" Pity their new neighbours.",
+          "role": "A hoarse football scarf seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "clock",
+          "points": {
+            "fact": 0,
+            "out": [
+              "cork"
+            ]
+          }
+        },
+        {
+          "role": "Night bus driver",
+          "says": "They bought popcorn from the kiosk by the old quarter, then asked me to wait while they found their change. I waited, out of politeness.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They had me rewire their travel kettle to end in three chunky rectangular prongs, ready for the next stop. Apparently tea cannot wait. My lunch could.",
+          "role": "Weary appliance repairer",
+          "kind": "place",
+          "hours": 4,
+          "about": "plug",
+          "points": {
+            "fact": 1,
+            "out": [
+              "sofia"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Nicosia",
+          "country": "Cyprus",
+          "facts": [
+            "Standard time: 2 hours ahead of London",
+            "Sockets take plugs with three flat pins",
+            "National day is in October"
+          ],
+          "to": "nicosia",
+          "hours": 8
+        },
+        {
+          "name": "Sofia",
+          "country": "Bulgaria",
+          "facts": [
+            "Standard time: 2 hours ahead of London",
+            "Three flat pins do not fit the sockets",
+            "National day is in March"
+          ],
+          "wrongLine": "Shouting at five suits you here, two hours ahead of London. But a plug with three flat pins won't fit these sockets. The kettle sulks.",
+          "to": "sofia",
+          "hours": 14
+        },
+        {
+          "name": "Cork",
+          "country": "Ireland",
+          "facts": [
+            "Has the same standard time as London",
+            "Sockets take plugs with three flat pins",
+            "National day is in March"
+          ],
+          "wrongLine": "Your rewired kettle is in luck, as sockets here take three flat pins. But shouting at five fails: the time matches London's. Very punctual, very wrong.",
+          "to": "cork",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Nicosia: Standard time: 2 hours ahead of London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "Nicosia: Sockets take plugs with three flat pins.",
+          "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+        },
+        {
+          "fact": "Nicosia recorded 46.2 °C on 4 September 2020, the highest temperature ever measured in Cyprus.",
+          "url": "https://en.wikipedia.org/wiki/Nicosia"
+        }
+      ]
+    },
+    {
+      "id": "nicosia",
+      "name": "Nicosia",
+      "country": "Cyprus",
+      "arrival": "Nicosia's old walls soak up the afternoon sun, and every shaded doorway feels like a small mercy.",
+      "scene": "A sunlit open square in an old walled city, with a tall stone column standing at its centre.",
+      "witnesses": [
+        {
+          "says": "They put the bucket and spade back. Where they're going, they said, no city bus gets you to a beach, and sandcastles on carpet cause talk.",
+          "role": "Disappointed toy seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "sea",
+          "points": {
+            "fact": 0,
+            "out": [
+              "marseille"
+            ]
+          }
+        },
+        {
+          "says": "Their next stop, they said, once won an EU title and filled twelve months with concerts and exhibitions. I've juggled for twenty years. Not even a certificate.",
+          "role": "Unimpressed street juggler",
+          "kind": "place",
+          "hours": 3,
+          "about": "culture",
+          "points": {
+            "fact": 1,
+            "out": [
+              "brno"
+            ]
+          }
+        },
+        {
+          "role": "Piano tuner",
+          "says": "Someone at the bench beside me ate popcorn with extra salt while I tuned the old upright. Every crunch was a half step flat.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Brussels",
+          "country": "Belgium",
+          "facts": [
+            "Lies far from the sea",
+            "Has been a European Capital of Culture",
+            "Has a king or queen"
+          ],
+          "to": "brussels",
+          "hours": 5
+        },
+        {
+          "name": "Brno",
+          "country": "Czechia",
+          "facts": [
+            "Lies far from the sea",
+            "Has never been European Capital of Culture",
+            "In a republic"
+          ],
+          "wrongLine": "No city bus to a beach? Certainly, this far from the sea. But you wanted a former European Capital of Culture, and this city has never been one.",
+          "to": "brno",
+          "hours": 14
+        },
+        {
+          "name": "Marseille",
+          "country": "France",
+          "facts": [
+            "A port by the sea",
+            "Has been a European Capital of Culture",
+            "In a republic"
+          ],
+          "wrongLine": "A year as European Capital of Culture fits nicely. But you abandoned the bucket and spade for somewhere beachless by bus, and this is a port by the sea.",
+          "to": "marseille",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Brussels: Lies far from the sea.",
+          "url": "https://en.wikipedia.org/wiki/Brussels"
+        },
+        {
+          "fact": "Brussels: Has been a European Capital of Culture.",
+          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+        },
+        {
+          "fact": "In 1835 the first passenger railway built outside England linked Molenbeek-Saint-Jean with Mechelen.",
+          "url": "https://en.wikipedia.org/wiki/Brussels"
+        }
+      ]
+    },
+    {
+      "id": "brussels",
+      "name": "Brussels",
+      "country": "Belgium",
+      "arrival": "Brussels hums with trams, chatter and the warm smell of waffles drifting from the cafés.",
+      "scene": "A golden medieval town hall facade rising over a busy cobbled square in the early evening.",
+      "witnesses": [
+        {
+          "role": "Hat shop owner",
+          "says": "A customer came in wanting a bow tie, tried three in the mirror and left one behind. I am keeping it for the next visitor.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 2
+        },
+        {
+          "says": "They bought a piggy bank for the next stop. \"It'll be fed the same coins as pigs in Oslo,\" they said. The pig wasn't consulted.",
+          "role": "Toy shop owner",
+          "kind": "place",
+          "hours": 3,
+          "about": "money",
+          "points": {
+            "fact": 0,
+            "out": [
+              "prague"
+            ]
+          }
+        },
+        {
+          "says": "They bought earplugs. Their next hotel window sits just above rails set into the road, they said, and the clanging starts before breakfast. I sold them two pairs.",
+          "role": "Sleepy pharmacy assistant",
+          "kind": "place",
+          "hours": 4,
+          "about": "trams",
+          "points": {
+            "fact": 1,
+            "out": [
+              "troms"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Bergen",
+          "country": "Norway",
+          "facts": [
+            "Pays in Norwegian crowns",
+            "Trams run through the streets",
+            "Has hosted the Eurovision Song Contest"
+          ],
+          "to": "bergen",
+          "hours": 8
+        },
+        {
+          "name": "Tromsø",
+          "country": "Norway",
+          "facts": [
+            "Pays in Norwegian crowns",
+            "Has no trams",
+            "Has never hosted the Eurovision Song Contest"
+          ],
+          "wrongLine": "The piggy bank would dine happily here on Norwegian crowns. But those earplugs were bought against clanging rails, and there are no trams here. Enjoy the unnecessary silence.",
+          "to": "troms",
+          "hours": 14
+        },
+        {
+          "name": "Prague",
+          "country": "Czechia",
+          "facts": [
+            "Pays in Czech crowns",
+            "Trams run through the streets",
+            "Has never hosted the Eurovision Song Contest"
+          ],
+          "wrongLine": "Your earplugs earn their keep here, with trams clanging through the streets. The piggy bank goes hungry, though: people pay in Czech crowns, and pigs in Oslo would not touch them.",
+          "to": "prague",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Bergen: Pays in Norwegian crowns.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "Bergen: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Bergen gets so much rain from orographic lift that it can have more than two months of rainy days in a row.",
+          "url": "https://en.wikipedia.org/wiki/Bergen"
+        }
+      ]
+    },
+    {
+      "id": "bergen",
+      "name": "Bergen",
+      "country": "Norway",
+      "arrival": "Bergen greets you with a fine drizzle and a harbour full of brightly painted wooden houses.",
+      "scene": "Colourful wooden waterfront houses along a harbour, with steep green mountains rising behind them under grey cloud.",
+      "witnesses": [
+        {
+          "says": "They figured everyone in their next city, queuing half a metre apart, would stretch roughly 150 kilometres. I only brought enough rope for twenty metres.",
+          "role": "A weary queue steward",
+          "kind": "place",
+          "hours": 2,
+          "about": "size",
+          "points": {
+            "fact": 0,
+            "out": [
+              "barcelona"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket clerk",
+          "says": "They bought popcorn at the harbour kiosk and asked which boat leaves first. I told them the early one, and they looked pleased.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They wanted a tulip pressed flat as a bookmark. Their next stop holds a United Nations title for books, they said. The tulip hadn't volunteered.",
+          "role": "A protective florist",
+          "kind": "place",
+          "hours": 4,
+          "about": "creative",
+          "points": {
+            "fact": 1,
+            "out": [
+              "sarajevo"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Ljubljana",
+          "country": "Slovenia",
+          "facts": [
+            "About 300,000 people live there",
+            "UNESCO calls it a city of literature",
+            "Has no trams"
+          ],
+          "to": "ljubljana",
+          "hours": 9
+        },
+        {
+          "name": "Sarajevo",
+          "country": "Bosnia and Herzegovina",
+          "facts": [
+            "About 280,000 people live there",
+            "UNESCO calls it a city of film",
+            "Trams run through the streets"
+          ],
+          "wrongLine": "About 280,000 people could indeed queue for roughly 150 kilometres. But the tulip was promised a title for books, and UNESCO calls this a city of film.",
+          "to": "sarajevo",
+          "hours": 16
+        },
+        {
+          "name": "Barcelona",
+          "country": "Spain",
+          "facts": [
+            "About 1.7 million people live there",
+            "UNESCO calls it a city of literature",
+            "Trams run through the streets"
+          ],
+          "wrongLine": "UNESCO calls this a city of literature, so the tulip is booked. But about 1.7 million people live here, far too many for that 150-kilometre queue.",
+          "to": "barcelona",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Ljubljana: About 300,000 people live there.",
+          "url": "https://en.wikipedia.org/wiki/Ljubljana"
+        },
+        {
+          "fact": "Ljubljana: UNESCO calls it a city of literature.",
+          "url": "https://en.wikipedia.org/wiki/City_of_Literature"
+        },
+        {
+          "fact": "Earthquakes have repeatedly devastated Ljubljana, notably in 1511 and 1895.",
+          "url": "https://en.wikipedia.org/wiki/Ljubljana"
+        }
+      ]
+    },
+    {
+      "id": "ljubljana",
+      "name": "Ljubljana",
+      "country": "Slovenia",
+      "arrival": "Ljubljana's old town glows along the river, and the castle on the hill keeps watch over every street.",
+      "scene": "A green-roofed old town beside a river, with a hilltop castle above and a dragon-topped bridge in the foreground.",
+      "witnesses": [
+        {
+          "says": "They were sitting by the window a minute ago. The tea on that table is still warm, so do not wander far.",
+          "role": "Bakery counter clerk",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Walk along the river path. I heard someone whistling a tune I could not place, and it was close.",
+          "role": "Umbrella repair man",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Bookbinder",
+          "says": "They had silver hair under a wool cap and asked me the time twice. I said it was nearly closing, which was true enough.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught Evaristo on the final stop, and the whole group cheers. The Frostmoss Recipe is back in its tin, and the syrup can finally be brewed.",
+  "lose": "Time runs out and the thief slips away with the recipe. You all sit down with warm cocoa and promise to try again next winter.",
+  "wrongWarrant": "The person you arrested had nothing to do with the Frostmoss Recipe, and they are not happy about it. The case closes, and there is no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "revathi",
+      "name": "Revathi Natarajan",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Always leaves before the applause, and never by the door."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    }
+  ],
+  "note": "I spent a happy hour on a fact about a long-ago railway and nearly lost the rain sentence to a spelling fight. The bureau's tea went cold while I checked the sources.",
+  "id": "81dc5d24-d772-40e1-97b2-2df2f04970ab",
+  "made": 1798750488932,
+  "order": {
+    "place": "europe",
+    "loot": "recipe",
+    "subject": "science",
+    "mood": "cosy",
+    "players": "friends",
+    "who": "public"
+  },
+  "quip": "I researched moss so thoroughly that I now face north out of politeness."
+}

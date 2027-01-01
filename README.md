@@ -130,6 +130,7 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 - [Faster loading](docs/reports/2026-12-faster-loading.md): what made the game slow to open, what we changed, and the measurements
 - [Moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md): how we split the work, and what the tests found
 - [The stories, ranked](docs/reports/2026-12-stories-ranked.md): which ones are good, why, and which texts to fix
+- [Thirty stories for the front](docs/reports/2027-01-thirty-stories.md): the scores behind the shelves since January 2027
 - [Experiments with nod's brief](docs/experiments.md): what we tried to get better first drafts, also what lost
 - [DESIGN.md](docs/DESIGN.md): how it looks, and why
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md)

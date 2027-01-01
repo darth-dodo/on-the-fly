@@ -836,9 +836,9 @@
       "version": "0.23.0", "name": "Grand Theft Atlas",
       "flynn": { "pose": "read", "says": "Anyone can steal a car. This took geography." },
       "lines": [
-        "Win a new case and read the thief's diary: the same chase from the other side, with better excuses.",
-        "Choose the city where your story starts, from 314. Yours may be among them. So may the thief.",
-        "Ask for a story inspired by a real theft, and read after a win what happened. We only borrow crimes over 100 years old."
+        "It starts in your city, if it is one of our 314. Somebody has just left with the atlas.",
+        "The crime looks familiar. Ask for one inspired by a real theft, over 100 years old, and win to read what happened.",
+        "Then the thief confesses, at length. Win a new case and read the diary: the same chase, with better excuses."
       ]
     },
     {

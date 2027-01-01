@@ -3924,8 +3924,9 @@ test("the offline game has the suspects, without the faces", async ({ page }) =>
   await expect(page.locator(".people li")).toHaveCount(22);
   await page.getByRole("link", { name: "Bhavesh Kapasi" }).click();
   await expect(heading1(page)).toHaveText("Bhavesh Kapasi");
-  await expect(main(page)).toContainText("No public mystery yet.");
-  await expect(page.locator("main img")).toHaveCount(1);
+  await expect(main(page).getByRole("link", { name: "The Harbour Lantern" })).toBeVisible();
+  await expect(page.locator("main .person img")).toHaveCount(1);
+  await expect(page.getByRole("img", { name: "Bhavesh Kapasi three times" })).toHaveCount(0);
   await expect(page.locator("main a[href=story]")).toHaveCount(0);
 });
 

@@ -3710,6 +3710,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download all ten as one album (ZIP, 50 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
     for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
@@ -3720,7 +3721,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     expect(await hardToRead(page)).toEqual([]);
     expect(await cutText(page)).toEqual([]);
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    for (const target of await page.locator(".tracks :is(a, button)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for (const target of await page.locator(":is(.tracks, .album) :is(a, button)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: "Stop Jazz trio" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: off");
 
@@ -4023,7 +4024,8 @@ test("a new visitor sees the first postcard of each mystery, and nothing about t
   await expect(heading1(page)).toBeFocused();
   const cases = await allCases(page);
   await expect(page.locator(".gallery")).toHaveCount(1);
-  await expect(toCollect(page)).toContainText(cases.length + " mysteries. The first postcard is on the house.");
+  await expect(toCollect(page).locator("summary")).toContainText(cases.length + " mysteries");
+  await expect(toCollect(page)).toContainText("The first postcard is on the house.");
   await expect(page.locator(".gallery li")).toHaveCount(cases.length);
   for (const one of cases) {
     const row = firstOf(page, one.title);
@@ -4056,7 +4058,7 @@ test("the gallery keeps what a chase earned, and a shorter one takes nothing awa
     await expect(heading1(page)).toHaveText("The postcards");
     await expect(row).toContainText("2 missing");
     await expect(page.getByText("3 collected, from 1 mystery.")).toBeVisible();
-    await expect(row.getByRole("link", { name: "Play " + TITLE, exact: true })).toBeVisible();
+    await expect(row.getByRole("link", { name: "Play it again " + TITLE, exact: true })).toBeVisible();
     await expect(firstOf(page, TITLE)).toHaveCount(0);
     await expect(row.locator("li")).toHaveCount(4); // and nod's
     await expect(page.locator(".gallery h2").first()).toHaveText(TITLE); // the started ones come first
@@ -4093,6 +4095,79 @@ test("a case solved before there was a gallery shows all its postcards, and each
     await expect(dialog).toBeHidden();
     await expect(small).toBeFocused();
   }
+});
+
+test("each group of postcards folds, and stays closed after a visit to a case", async ({ page }) => {
+  await page.goto("/how");
+  await keep(page, { posters: '{"london":3,"lisbon":2}' });
+  await page.goto("/postcards");
+  const london = rowOf(page, TITLE), lisbon = rowOf(page, "The Case of the Silent Nightingale");
+  await expect(page.locator(".gallery[open]")).toHaveCount(3);
+  await london.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(london.locator("ul")).toBeHidden();
+  await expect(london).toContainText("2 missing"); // the line of a closed group still says it
+  await toCollect(page).locator("summary").click();
+  await expect(toCollect(page).locator("ul")).toBeHidden();
+  await expect(lisbon.locator("ul")).toBeVisible();
+
+  await lisbon.getByRole("link", { name: /^Play it again/ }).click();
+  await expect(heading1(page)).toHaveText("The Case of the Silent Nightingale");
+  await page.goBack();
+  await expect(lisbon.locator("ul")).toBeVisible();
+  await expect(london.locator("ul")).toBeHidden();
+
+  // A search looks into closed groups too, and leaves them as they were
+  await page.getByRole("searchbox", { name: "Search" }).fill("luggage");
+  await expect(london.locator("ul")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search" }).fill("");
+  await expect(london.locator("ul")).toBeHidden();
+  await london.locator("summary").click();
+  await expect(london.locator("ul")).toBeVisible();
+});
+
+test("search, place and some missing narrow the postcards, and tell of no place that was not reached", async ({ page }) => {
+  await page.goto("/how");
+  await keep(page, { ranks: '{"london":1}', posters: '{"lisbon":3}' });
+  await page.goto("/postcards");
+  await expect(toCollect(page).locator("li").nth(3)).toBeVisible(); // the cases are known
+  const cases = await allCases(page);
+  const count = 5 + 3 + cases.length - 2;
+  const { search, where, found } = filters(page);
+  const missing = page.getByRole("button", { name: "Some missing" });
+  const london = rowOf(page, TITLE), lisbon = rowOf(page, "The Case of the Silent Nightingale");
+  await expect(found).toHaveText(count + " postcards");
+
+  await search.fill("kyoto"); // one postcard of a row, without Flynn's
+  await expect(london.locator("li:visible")).toHaveText(["Kyoto"]);
+  await expect(lisbon).toBeHidden();
+  await search.fill("nightingale"); // a whole row, with Flynn's
+  await expect(lisbon.locator("li:visible")).toHaveCount(4);
+  await expect(found).toHaveText(`3 of ${count} postcards`);
+  const hidden = cases.find((one) => one.title === "The Case of the Silent Nightingale").cities[4].name;
+  await search.fill(hidden);
+  await expect(lisbon).toBeHidden();
+
+  await search.fill("");
+  await missing.click();
+  await expect(missing).toHaveAttribute("aria-pressed", "true");
+  await expect(london).toBeHidden(); // it has all five
+  await expect(lisbon).toBeVisible();
+  await where.selectOption("Berlin");
+  await expect(toCollect(page).locator("li:visible")).toHaveCount(3);
+  await expect(found).toHaveText(`3 of ${count} postcards, Berlin`);
+  await search.fill("nothing like this");
+  await expect(page.locator(".gallery:visible")).toHaveCount(0);
+  await expect(found).toHaveText("No postcard fits that.");
+  await page.getByRole("button", { name: "Show all postcards" }).click();
+  await expect(found).toHaveText(count + " postcards");
+  await expect(found).toBeFocused();
+
+  // "All mysteries" does not look for the same thing
+  await search.fill("kyoto");
+  await page.getByRole("link", { name: "All mysteries" }).first().click();
+  await expect(heading1(page)).toHaveText("All mysteries");
+  await expect(search).toHaveValue("");
 });
 
 test("old links to the posters open the postcards, with the ones earned before", async ({ page }) => {
@@ -4147,7 +4222,7 @@ test("the gallery fits a small phone and a laptop, in light and dark", async ({ 
     await page.evaluate(() => { delete globalThis.document.documentElement.dataset.easy; });
     const lines = page.locator(".quip");
     for (const line of await lines.all()) expect(await line.evaluate((node) => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
-    for (const target of await page.locator(".gallery :is(a, button)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for (const target of await page.locator(".gallery :is(a, button, summary)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await page.locator(".gallery button").first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: /^Download/ })).toBeEnabled();

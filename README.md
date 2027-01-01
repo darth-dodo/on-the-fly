@@ -34,7 +34,7 @@
 
 Something has been stolen, and the thief is on the way to a buyer. Question witnesses, work out where the thief went next, and name one of five suspects before time runs out. In some cases, one witness lies.
 
-<p align="center"><img src="docs/pictures/chase.jpg" width="860" alt="A chase in Lisbon. The clock shows 70 hours to the buyer. A money changer has given a clue, one witness knows the way and one saw the thief, and three departures are on the board"></p>
+<p align="center"><img src="docs/pictures/chase.jpg" width="860" alt="A chase in Lisbon. The clock shows 66 hours to the buyer. A money changer has given a clue, one witness knows the way and one saw the thief. Below them are the first cities to choose from, each with three facts"></p>
 
 Some chases cross the world in five days. Others cross Mumbai or Berlin in one.
 

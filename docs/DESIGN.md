@@ -140,9 +140,19 @@ All of them are made with `game/make_art.py`, which holds the shared style and t
 | Big city picture, dark | Square | Navy night, crescent moon, warm windows, one pool of lamplight |
 | How it works | 3:2 | Late evening, one lamp or spotlight, one clear subject |
 | Place in a case | 3:2 | As in `game/CONTRACT.md`, with nobody in the foreground |
-| Cover of a case | 3:2 | The stolen object, large in the middle, its first place small behind it, nobody in it |
+| Cover of a case | 3:2 | A film noir poster with one idea: the stolen object, lit against a dark, empty field. See below |
 | Place in space | 3:2 | The real place large in the middle, as its facts in `game/atlas-space.json` describe it, and one small station, boat or rocket. In deep space no ground |
 | Suspect | Square | As in `game/CONTRACT.md` |
+
+**A cover is a poster for a crime, not a picture of each word in the title.** `COVER` in `game/make_art.py` tells the painter so. A cover is good when all of these are true:
+
+- **One idea.** You can say it in one sentence, such as "a torch finds the locket, and its shadow is a bell". Light, a shadow, a reflection or what is inside the object carries it.
+- **One hero.** The object is the brightest shape and looks like a real thing of its kind. Nothing else competes, above all no big sun.
+- **Dark and empty.** One flat dark field fills at least half of the picture. No clouds, birds or leaves to fill it.
+- **The place whispers.** The first place is one small outline, far away or through a window.
+- **It works small.** Look at it 160 pixels wide, and cut to 5:2 as on a phone.
+
+The painter finds an idea by itself from the object and the place. For a story that matters, write the idea as a sentence and give it to `make_art.py` in place of the object's name.
 
 A shared link to a case shows its cover, or the picture of its first stop when it has none. The usual picture for other links, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. "The soundtrack" has `share-take-home.jpg` in the same size: on teal, a record slides out of a sleeve with the Berlin night of "Nothing personal" on it. Both are screenshots of a small page, so their words are real text in our fonts and not painted. A suspect has their portrait, and Flynn the desk. `PICTURES` in `game/onthefly/web/pages.py` lists them.
 

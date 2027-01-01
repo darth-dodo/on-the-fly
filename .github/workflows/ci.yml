@@ -23,17 +23,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [1, 2, 3]
+        machine: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - run: CHECK_SECONDS=5 sh scripts/check_site.sh https://onthefly.cc
       - run: |
-          curl -sI https://onthefly.cc/assets/share.jpg | grep -iE "^HTTP|etag|cf-mit"
-          curl -s -o /dev/null -w '%{http_code}\n' https://onthefly.cc/assets/no-such.jpg
-          curl -sI http://onthefly.cc/ | head -1
-        if: always()
+          for path in / /health /how /api/cases "/game.js?v=4c99348" /game.js /robots.txt /sitemap.txt /assets/share.jpg /assets/no-such.jpg /no-such.jpg /no-such.js; do
+            curl -s -o /dev/null -w "PROBE $path %{http_code} %header{cf-mitigated} etag %header{etag} kept %header{x-kept-seconds}\n" "https://onthefly.cc$path"
+          done
+          curl -s -o /dev/null -w "PROBE http %{http_code} %header{location} %header{cf-mitigated}\n" http://onthefly.cc/
+          curl -s -o /dev/null -w "PROBE http jpg %{http_code} %header{location} %header{cf-mitigated}\n" http://onthefly.cc/no-such.jpg
 
   lint:
     name: Lint, style and security

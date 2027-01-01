@@ -2,47 +2,95 @@
 
 <p align="center">
   <b>An AI agent writes the mystery. You catch the thief.</b><br>
-  A detective chase through real places. Free to play.
+  A detective game in your browser, and the world is the map.
 </p>
 
 <p align="center">
   <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
-      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat with a small red bag walks past a brick railway viaduct in Berlin, towards the television tower. The two buttons say: Play the Berlin case, and Have nod write yours">
+      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat with a small red bag walks past a brick railway viaduct in Berlin, towards the television tower. The buttons say: Play the Berlin case, and Have nod write yours. Below them are links to the tour and to today's mystery">
     </picture>
   </a>
 </p>
 
-<h3 align="center"><a href="https://onthefly.cc">Play it now at onthefly.cc</a></h3>
+<h3 align="center">
+  <a href="https://onthefly.cc">Play a case</a> &nbsp;·&nbsp;
+  <a href="https://onthefly.cc/tour">Watch the two minute tour</a> &nbsp;·&nbsp;
+  <a href="https://onthefly.cc/story">Order your own</a>
+</h3>
+
+<p align="center">Free, and no account needed. Made for <a href="https://fly.io/hackmas/">Fly.io Hack-mas 2026</a>.</p>
 
 <p align="center">
-  An AI agent called <a href="https://github.com/n8n-io/nod">nod</a> writes the cases.<br>
-  Our code and an AI model from another company check that each new one is fair.
+  <a href="https://github.com/darth-dodo/on-the-fly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/darth-dodo/on-the-fly/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
+  <a href="https://github.com/darth-dodo/on-the-fly/releases/latest"><img src="https://img.shields.io/github/v/release/darth-dodo/on-the-fly?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="#licence"><img src="https://img.shields.io/badge/code-MIT-a13a2b?style=flat-square" alt="The code has the MIT licence"></a>
 </p>
 
 <p align="center">
-  <a href="docs/PRODUCT.md">The product</a> &nbsp;·&nbsp;
-  <a href="docs/ARCHITECTURE.md">Architecture</a> &nbsp;·&nbsp;
-  <a href="docs/DESIGN.md">Design</a> &nbsp;·&nbsp;
-  <a href="#run-it-locally">Run it locally</a>
+  <a href="#how-it-uses-nod-and-flyio">nod and Fly.io</a> &nbsp;·&nbsp;
+  <a href="#how-a-case-gets-written">How it works</a> &nbsp;·&nbsp;
+  <a href="#does-it-work">Does it work?</a> &nbsp;·&nbsp;
+  <a href="#decisions-and-trade-offs">Decisions</a> &nbsp;·&nbsp;
+  <a href="#run-it-locally">Run it locally</a> &nbsp;·&nbsp;
+  <a href="#read-more">Docs</a>
 </p>
 
-<p align="center">Made for <a href="https://fly.io/hackmas/">Fly.io Hack-mas 2026</a></p>
+## Where did the thief go?
 
-## The game
+You are in Seville, and the thief has just left. Two witnesses know something:
 
-Something has been stolen, and the thief is on the way to a buyer. Question witnesses, work out where the thief went next, and name one of five suspects before time runs out. In some cases, one witness lies.
+> **Night porter:** "They asked for a corkscrew and a map of the hills. One of those is usually enough."
+>
+> **Dockside cook:** "They packed swimming things for a Christmas on the beach, and asked me to keep the turkey light."
+
+| Bordeaux | Cape Town | Luanda |
+|---|---|---|
+| Famous vineyards lie all around | Famous vineyards lie close by | Grew rich on offshore oil |
+| Midsummer falls in June | Midsummer falls in December | Midsummer falls in December |
+| Cars drive on the right | Cars drive on the left | Cars drive on the right |
+
+Only one city fits both clues. You never need to know the place, because the guidebook is open. [Take this case](https://onthefly.cc/1798369295620) to see whether you are right.
+
+Do that four times, work out which of five suspects it was, and make the arrest before time runs out. In some cases, one witness lies.
 
 <p align="center"><img src="docs/pictures/chase.jpg" width="860" alt="A chase in Lisbon. The clock shows 66 hours to the buyer. A money changer has given a clue, one witness knows the way and one saw the thief. Below them are the first cities to choose from, each with three facts"></p>
 
-Some chases cross the world in five days. Others cross Mumbai or Berlin in one.
+## How it uses nod and Fly.io
+
+**An agent like nod needs its own computer to work on. Fly.io gave it one.**
+
+| | In On the Fly |
+|---|---|
+| **The agent** | [nod](https://github.com/n8n-io/nod), n8n's open source agent. For each order it searches the web, opens pages about real places, and writes the story around what it found: the stolen object, the arrivals, the witnesses who saw the thief, and the endings |
+| **The Sprite** | nod is six Docker containers, one of them a web browser. They run on one [Fly Sprite](https://fly.io/sprites) next to the game, so the two share a folder. The Sprite sleeps when nobody plays, and stays awake while a case is being written |
+| **The connector** | OpenRouter. Every AI call for a case goes through it, and the connector adds the key. So the key is never on the machine where the agent reads the open web |
+
+<p align="center">
+  <a href="https://onthefly.cc/tour"><img src="game/assets/share-tour.jpg" width="560" alt="The wall of 22 suspects around the words On the Fly. It leads to the tour"></a><br>
+  <a href="https://onthefly.cc/tour">The tour</a>: two minutes with Flynn, the detective
+</p>
+
+**Short on time?** Watch the tour, then play [today's mystery](https://onthefly.cc/daily), about ten minutes. A new order usually takes two to five.
+
+## What you get
+
+| | |
+|---|---|
+| ✍ **[Your own mystery](https://onthefly.cc/story)** | Choose who is playing, where it starts and the mood. nod writes a new case in a few minutes, while you watch it work |
+| 🔎 **[More than 50 finished ones](https://onthefly.cc/mysteries)** | Around the world in five days, or across Berlin or Mumbai in one |
+| 🗓 **[A daily mystery](https://onthefly.cc/daily)** | The same one for everyone, with a result to share |
+| 🏛 **Real thefts** | Cases inspired by an old theft, with the true story and its source at the end |
+| 🦊 **[Vesper mode](https://onthefly.cc/vesper)** | A rival who makes the chase harder, once you have solved a case perfectly |
+| 📮 **[Postcards](https://onthefly.cc/postcards)** | One to collect from every place you reach |
+| 🎷 **[Eleven soundtracks](https://onthefly.cc/take-home)** | From midnight jazz to old Hindi film chases, all our own, free to download |
 
 <p align="center"><img src="docs/pictures/cities.jpg" width="860" alt="The same figure in Lisbon, Mumbai, Seville, Berlin, Hobart and Kraków, by sunset and by night"></p>
 
-Or [have nod write yours](https://onthefly.cc/story): say who is playing and send nod to work. You can watch it work.
-
 ## How a case gets written
+
+Nobody marks their own work. Everybody does what they are good at:
 
 <table>
   <tr>
@@ -51,7 +99,7 @@ Or [have nod write yours](https://onthefly.cc/story): say who is playing and sen
     <td width="33%"><img src="game/assets/how-solve.jpg" alt="Five dark figures behind glass, and a red bag on the floor"></td>
   </tr>
   <tr>
-    <td valign="top"><b>nod writes it.</b> n8n's open source agent reads about real places on the web and writes a chase through five of them.</td>
+    <td valign="top"><b>It gets planned and written.</b> Our code picks the thief and a fair route. An AI model words the clues about the way. nod researches the five stops and writes the story.</td>
     <td valign="top"><b>Others test it.</b> Code checks 15 rules. Then a model from another company judges the clues without seeing the answer.</td>
     <td valign="top"><b>You solve it.</b> Playing uses no AI at all. The page only reads the finished case.</td>
   </tr>
@@ -59,21 +107,48 @@ Or [have nod write yours](https://onthefly.cc/story): say who is playing and sen
 
 ```mermaid
 flowchart TB
-  you([You order]) --> nod[nod researches<br>and writes]
-  nod --> check{Code and a<br>second AI check}
+  you([You order]) --> plan[Our code picks the thief<br>and a fair route]
+  plan --> clues[A model words the clues<br>about the way, one at a time]
+  clues --> nod[nod researches the stops<br>and writes the story]
+  nod --> check{15 rules in code,<br>then a second AI<br>judges the clues}
   check -- fair --> paint[A third AI<br>paints it]
   paint --> play([Ready to play])
-  check -- "unfair: repair it,<br>at most twice" --> nod
+  check -- unfair --> again[Only what failed<br>is rewritten]
+  again --> check
   check -- still unfair --> bin([Thrown away])
 ```
 
-**It is strict.** Of the first 48 orders on record, up to 29 December 2026, 26 became a case you can play. An attempt cost about 42 cents of AI on average, noted on 27 December 2026.
+The places and the facts behind the clues come from our own tables, built from Wikipedia: 314 cities, 103 places in Berlin and 93 in Mumbai. There is one hidden kind of chase without a table. For that one, nod builds the route too.
 
-**It is not perfect.** The checks catch unfair cases, not dull ones. The older cases were partly edited by hand, and nod did not write the London one.
+## Does it work?
 
-## Why a Sprite
+An order that stays unfair is thrown away, so the number to watch is how many become a case you can play. At first nod had to invent the route, the clues and the story in one go, which is a lot to ask of anyone. Now our code builds the route first, and nod has its hands free for the research and the story.
 
-nod needs a real computer: it runs as six Docker containers, one of them a web browser. A [Fly Sprite](https://fly.io/sprites) runs those next to the game, so the two can share a folder. It sleeps when nobody plays, stays awake while a case is being written, and never holds the key to the AI models.
+| Orders | Kind | Became a case |
+|---|---|---|
+| World and continents, before, 27 to 31 December 2026 | Live | 29 of 53 |
+| World and continents, now, until 1 January 2027, 10:45 in Berlin | Live | 2 of 2, too few to prove anything |
+| World and continents, now | Test | 34 of 35 |
+| Inside Berlin and Mumbai, first test | Test | 7 of 11, so it did not go live |
+| Inside Berlin and Mumbai, after the fixes | Test | 20 of 20 |
+
+- **Test** means whole orders on our own computer, from the order to the last check, without pictures. They cost about 13 to 18 cents of AI each for the world, and about 32 inside a city.
+- **Every run is written down,** also the ones that failed: [the experiments](docs/experiments.md).
+- **Fair is not the same as fun.** The checks catch unfair cases, not dull ones, and a wrong fact can slip through. A person decides what goes on the public shelves, and many of those cases were edited by hand. nod did not write the London one.
+
+Every pull request plays every story in the repo to the end, in Chromium and WebKit, and checks accessibility with Lighthouse.
+
+## Decisions and trade-offs
+
+| Decision | Why | What it costs |
+|---|---|---|
+| [Nobody marks their own work](docs/adr/0002-nobody-marks-their-own-work.md) | A writer is a poor judge of its own clues, so code and a model from another company decide | Good stories are sometimes thrown away |
+| [Code builds the route](docs/adr/0031-code-builds-the-route.md), nod writes the story | A fair puzzle is logic, and a good story needs research and wit | Only places in our tables can be stops, and a mistake in a table reaches players |
+| [Everything on one Sprite](docs/adr/0005-one-machine-and-a-bridge.md) | The agent and the game share a folder, and need no storage or message service between them | If the Sprite is down, so is the game |
+| [Fixed choices, no free text](docs/adr/0010-fixed-choices.md) | A stranger cannot slip instructions to the agent | You cannot name a friend in your case |
+| [Plays are counted, players are not](docs/adr/0011-count-without-tracking.md) | The game needs to know which cases work, not who you are | No accounts, so your ranks stay in one browser |
+
+All of them, with what lost, are in the [decision records](docs/adr/README.md).
 
 ## Run it locally
 
@@ -122,18 +197,18 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 
 ## Read more
 
-- **New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change
-- [PRODUCT.md](docs/PRODUCT.md): what a player can do, the rules, privacy, limits, and what is not built yet
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why, with diagrams, the API, deploys and running the live site
-- [Decision records](docs/adr/README.md): why it is built this way, and what lost
-- [Making cases cheaper](docs/reports/2026-12-cheaper-cases.md): where nod's money went, with the measurements
-- [Faster loading](docs/reports/2026-12-faster-loading.md): what made the game slow to open, what we changed, and the measurements
-- [Moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md): how we split the work, and what the tests found
-- [The stories, ranked](docs/reports/2026-12-stories-ranked.md): which ones are good, why, and which texts to fix
-- [Thirty stories for the front](docs/reports/2027-01-thirty-stories.md): the scores behind the shelves since January 2027
-- [Experiments with nod's brief](docs/experiments.md): what we tried to get better first drafts, also what lost
-- [DESIGN.md](docs/DESIGN.md): how it looks, and why
-- [CHANGELOG.md](CHANGELOG.md): what changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md)
+**New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change.
+
+| Document | For |
+|---|---|
+| [Product](docs/PRODUCT.md) | What a player can do, the rules, privacy, limits, and what is not built yet |
+| [Architecture](docs/ARCHITECTURE.md) | How it works, with diagrams, the API, deploys and running the live site |
+| [Decision records](docs/adr/README.md) | Why it is built this way, and what lost |
+| [Experiments](docs/experiments.md) | What we tried to get fairer cases, with the results |
+| [Design](docs/DESIGN.md) | How it looks, and why |
+| [Changelog](CHANGELOG.md) | What changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md) |
+
+Reports: [making cases cheaper](docs/reports/2026-12-cheaper-cases.md) · [faster loading](docs/reports/2026-12-faster-loading.md) · [moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md) · [the stories, ranked](docs/reports/2026-12-stories-ranked.md) · [thirty stories for the front](docs/reports/2027-01-thirty-stories.md)
 
 ## Licence
 

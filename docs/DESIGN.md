@@ -69,7 +69,7 @@ The "Aa" button in the header works on every page, also during a chase. All text
 ## Layout
 
 - Content is at most 1180 px wide, with 24 px at the sides. The big city picture runs to the edge of the window.
-- It works from 390 px up without sideways scrolling. On a phone everything becomes one column, with the headline and button first and the picture after them.
+- It works from 320 px up without sideways scrolling. On a phone everything becomes one column, with the headline and button first and the picture after them.
 - Flat shapes. Corners are square, or 2 px on buttons. No gradients, no blur, no soft shadows.
 - Leave space empty. Do not fill it.
 

@@ -11,14 +11,14 @@ This is the map of the system: the parts, how they talk, and how to run and chan
 A story is a **case**: one JSON file with five places, the witnesses, the routes and the answer. The two halves of the system only meet at that file:
 
 - **Playing** is plain JavaScript in the browser. It uses no AI and works offline.
-- **Writing** is a pipeline on one small cloud machine. An AI agent researches and writes the case, code checks it, a second AI judges its clues, and a third AI paints it.
+- **Writing** is a pipeline on one small cloud machine. Code picks the thief and the route, an AI agent researches the places and writes the story, code checks it, a second AI judges its clues, and a third AI paints it.
 
 The main idea is that **nobody marks their own work**. The agent that writes a case never decides whether it is fair. Code and a model from another company do, and a case that stays unfair is thrown away.
 
 | Word | Meaning |
 |---|---|
-| nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `game/brief.md`, the player's choices and our plan |
+| nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the stories |
+| Brief | The instructions sent to nod, built from `game/brief-table.md` (or `game/brief.md` when nod builds the route), the player's choices and our plan |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Facts, or the guidebook | Three short facts the player sees about each route |
@@ -99,8 +99,8 @@ nod never runs game code, and the server never runs anything nod wrote.
 | `shared` | Settings, the log, files, calls to other services. Nothing about the game |
 | `orders` | What a player can choose (`menu`), and every order with its place in the line (`book`) |
 | `catalogue` | The finished cases: public, private, hidden, playable |
-| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent. `choosing.py` picks a fair route from a table, which no story uses yet |
-| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order). `one_clue.py` writes the clues for a route from `choosing.py`, which no story uses yet either. Nor does one use `tables.py`, which checks the table of places that nod fills in |
+| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent. `choosing.py` picks a fair route from a table of places (`atlas.py`) |
+| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order). `engine.py` builds the route first and `one_clue.py` writes its clues ([how](#when-our-code-builds-the-route)). No story uses `tables.py`, which checks a table of places that nod fills in |
 | `desk` | Takes an order and hands it to a writer, also after a restart |
 | `web` | Pages, addresses, headers and the API |
 
@@ -117,6 +117,8 @@ The files directly in `game/` stay as they were. The owner's scripts and the bri
 ## 2. Ordering a case
 
 This is what happens after a click on `/story`. The order is answered at once, long before the case exists. The page then learns about progress in two separate ways: it asks, and it listens.
+
+The diagram shows the way in which nod builds the route, which today only "Earth and space" takes, and any order for which a table gives no route. In all others our code builds the route before nod gets its brief, and what fails is written again without nod: [when our code builds the route](#when-our-code-builds-the-route).
 
 ```mermaid
 sequenceDiagram
@@ -577,22 +579,22 @@ While the Sprite's own address is public, a visitor can go around Cloudflare ([#
 
 ## Where the money goes
 
-Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before small repairs and before the bridge asked for the cache. These are the parts of an attempt today:
+Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before small repairs, before the bridge asked for the cache and before our code built the route. In tests of the new way an order cost 13 to 18 cents for the world and about 32 inside Berlin or Mumbai, without pictures ([the tests](experiments.md#do-whole-stories-survive-when-code-builds-the-route)). These are the parts of an attempt:
 
 | Job | Model | Cost |
 |---|---|---|
-| Writing | `anthropic/claude-haiku-5.5` | Nearly all of it. A call with 100,000 tokens or more costs five times as much per token |
+| Writing | `anthropic/claude-haiku-5.5` | Nearly all of it when nod builds the route. How a new order divides is not written down here. A call with 100,000 tokens or more costs five times as much per token |
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
 | Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | 4.4 cents a call on average, in 57 live calls up to 31 December 2026. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
 | The line on Flynn's postcard | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 6 a case: the stops and a cover. A place that has a picture keeps it |
 
 - **What is measured.** The `calls` table has nod's part of each case, and `steps` has each small repair. `records.py` prints both, how much came from the cache and how many calls were long. The solver and the pictures are only in the server's log. More is in [a report](reports/2026-12-cheaper-cases.md).
-- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 26 of 48 orders gave a playable case, up to 29 December 2026.
+- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 26 of 48 live orders gave a playable case, up to 29 December 2026, before our code built the route. In tests since then it was 34 of 35 for the world and the continents, and 20 of 20 for Berlin and Mumbai after a first test with 7 of 11.
 
 These limits hold the spending back:
 
-1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 100 orders a day for the whole site (`PER_DAY`), which is about $42. At that pace the $50 a month of the key last little more than a day. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
+1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 100 orders a day for the whole site (`PER_DAY`), which is about $42 at 42 cents each. At that pace the $50 a month of the key last little more than a day. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
 2. **The credit check:** `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
 3. **Pictures:** $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
 4. **The OpenRouter key:** a monthly limit set at OpenRouter, so no bug here can pass it.
@@ -835,7 +837,7 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | `uv run evals/sceptic.py --limit 0.20` | How many wrong routes that fit both clues in real life a sceptic finds, and how often it names one that is fine. The game does not use it | About 14 cents |
 | `uv run evals/clues.py --limit 0.60` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`) | About 30 cents |
 | `uv run evals/tables.py --limit 1.50` | From how many of 4 tables that nod fills in code can choose a fair puzzle, and how many of nod's answers are on the page it names (`writing/tables.py`). The game does not use it. It needs a nod on this computer | About $1.20, a guess and not measured yet |
-| `uv run evals/orders.py --limit 9` | How many of 20 whole orders become a story when our code builds the route, from the order to the last check, without pictures. It needs a nod on this computer | About $7, a guess before the first run |
+| `uv run evals/orders.py --limit 9` | How many of 20 whole orders become a story when our code builds the route, from the order to the last check, without pictures. It needs a nod on this computer | $2.67 for the first 20, on 31 December 2026. With `--cities`, for Berlin and Mumbai, about $6.50 for 20 |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** in the first two is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.

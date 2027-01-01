@@ -1,7 +1,5 @@
 # The whole soundtrack is a zip in a bucket at Cloudflare
 
-Not live yet: it goes live with the pull request that adds this file.
-
 All tracks are also one zip of about 54 MB. It is in an R2 bucket, `on-the-fly-files`, with the address `files.onthefly.cc`. Everything in that bucket is public. A script makes the zip from the files in the repo, and somebody sends it by hand.
 
 **What lost:**

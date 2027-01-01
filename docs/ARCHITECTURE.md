@@ -765,9 +765,9 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 
 **Switching it on.**
 
-1. At Cloudflare, [make an R2 bucket](https://dash.cloudflare.com/?to=/:account/r2/new). Choose the jurisdiction European Union. Never give it a public address or a domain. Never use the bucket of the soundtrack, because that one is public.
+1. At Cloudflare, open [R2](https://dash.cloudflare.com/?to=/:account/r2/overview) and create a bucket. Choose the jurisdiction European Union. Never give it a public address or a domain. Never use the bucket of the soundtrack, because that one is public.
 2. In the settings of the new bucket, copy the S3 API address, which ends with the name of the bucket.
-3. [Make an API token for R2](https://dash.cloudflare.com/?to=/:account/r2/api-tokens) with Object Read & Write, only for this bucket.
+3. On the same R2 page, under "API Tokens", choose "Manage" and [make a token](https://developers.cloudflare.com/r2/api/tokens/) with Object Read & Write, only for this bucket.
 4. Put three secrets into the environment `production` [on GitHub](https://github.com/darth-dodo/on-the-fly/settings/environments): `BACKUP_URL` (the address of step 2), `BACKUP_KEY_ID` (Access Key ID) and `BACKUP_SECRET` (Secret Access Key).
 5. Run "Back up now", then "Try a restore".
 

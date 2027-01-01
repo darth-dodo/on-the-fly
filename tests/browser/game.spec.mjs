@@ -3442,6 +3442,22 @@ test("a chase among real places in space says at the end what is made up, and ha
   await expect(page.getByText("Only the people who live there are made up.")).toBeVisible();
 });
 
+// Both kinds: among real places in space, and a space bounty on Earth.
+for (const [kind, space, mood, track] of [["in space", true, "funny", "space"], ["with the mood space", undefined, "space", "space"], ["like any other", undefined, "noir", "trio"]]) {
+  test(`a case ${kind} starts with the track ${track}, and a chosen track stays`, async ({ page }) => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const [sample] = await (await page.request.get("/api/cases")).json();
+    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, space, order: { who: "link", mood } } }));
+    await page.goto("/?case=" + id);
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    expect(await page.evaluate(() => globalThis.Score.track)).toBe(track);
+    await page.evaluate(() => localStorage.setItem("track", "marine"));
+    await page.goto("/?case=" + id);
+    await expect(page.getByRole("button", { name: "Take the case" })).toBeVisible();
+    expect(await page.evaluate(() => globalThis.Score.track)).toBe("marine");
+  });
+}
+
 // A twist is shown before the chase, and the liar only after it. SHOTS=folder also saves pictures.
 for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "until the very last stop"], ["classic", "every witness tells the truth"], [undefined, ""]]) {
   test(`a case with ${twist ? "the twist " + twist : "no twist"} says so, and only a liar is explained at the end`, async ({ page }, info) => {

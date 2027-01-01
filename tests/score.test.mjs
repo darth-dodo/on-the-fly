@@ -297,3 +297,43 @@ test("only the last choice plays, and nothing after the music is turned off", as
   await loading();
   assert.equal(off.files.length, 0);
 });
+
+test("a case can bring a track of its own, and the next case has the usual one again", async () => {
+  const p = page();
+  p.Score.suit("space");
+  await loading();
+  assert.deepEqual(p.asked, []); // nothing is loaded while the music is off
+  p.press();
+  await loading();
+  assert.equal(p.Score.track, "space");
+  assert.equal(p.files.length, 2);
+  p.Score.suit("space");
+  await loading();
+  assert.equal(p.files.length, 2); // the next screen of the case does not start it again
+  p.Score.suit();
+  assert.equal(p.Score.track, "trio");
+  assert.ok(p.files.every((file) => file.stopped));
+  assert.ok(p.notes(5) > 0);
+  assert.equal("track" in p.saved, false);
+});
+
+test("music that carries on from another page changes to the track of the case", async () => {
+  const p = page({ saved: { sound: "on" }, from: "https://game.test/" });
+  p.Score.suit("space");
+  await loading();
+  assert.equal(p.files.length, 2);
+});
+
+test("the player's own choice wins over the track of a case", async () => {
+  for (const track of ["noir", "trio"]) {
+    const p = page({ saved: { track } });
+    p.Score.suit("space");
+    assert.equal(p.Score.track, track);
+  }
+  const blocked = () => { throw new Error("blocked"); };
+  const p = page({ storage: { getItem: blocked, setItem: blocked } });
+  p.Score.suit("space");
+  p.Score.choose("trumpet");
+  p.Score.suit("space");
+  assert.equal(p.Score.track, "trumpet");
+});

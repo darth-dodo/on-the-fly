@@ -157,7 +157,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
 5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 
-The story page says that it usually takes five to fifteen minutes. Of the last 25 orders up to 29 December 2026, 23 did, waiting included. The longest took 19.[^record]
+The story page says that it usually takes two to five minutes. On 1 January 2027 the seven orders for the world, a continent or the Mediterranean took 2.6 to 4.9 minutes, waiting and pictures included. Chases inside one city and "Earth and space" are still written the older way: ten orders for Mumbai on 31 December 2026 took 4.8 to 13.8, and nobody ordered Berlin in those three days.[^waits]
 
 When the day's cases are used up or the AI credit runs out, the order button is off and the page says why. If the connection drops during an order, the page warns that a second order could make a second case.
 
@@ -252,4 +252,5 @@ More ideas are in the [open issues](https://github.com/darth-dodo/on-the-fly/iss
 Accounts, leaderboards, multiplayer, saved chases, translations, a case editor, or nod chatting with the player during a chase.
 
 [^record]: `game/records.py` on the live server, read on 29 December 2026. The record starts on 27 December 2026.
+[^waits]: The same record, read on 1 January 2027 at 16:54 in Berlin, for the orders since 30 December 2026.
 [^cost]: Noted in the former `SPEC.md` on 27 December 2026 (#16), from an earlier 12 attempts. 2 of those passed.

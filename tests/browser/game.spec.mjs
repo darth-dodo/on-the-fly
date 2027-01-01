@@ -525,6 +525,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await startPanel(page).getByRole("button", { name: "Anywhere in Europe" }).click();
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
+  await expect(send(page)).toBeEnabled();
   await page.keyboard.press("Enter"); // sends these choices
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page.locator("#note")).toContainText("2 ahead of yours");

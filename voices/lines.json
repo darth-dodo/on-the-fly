@@ -1,0 +1,39 @@
+{
+  "vesper": {
+    "voice": "Gacrux",
+    "style": "a charming, amused British woman with a low, velvety voice, always a step ahead, unhurried, speaking close to the microphone",
+    "lines": {
+      "hush-a": "You ask everybody everything. I asked first.",
+      "hush-b": "Such a thorough detective. I had a word ahead of you.",
+      "hush-c": "People here have become shy. I wonder why.",
+      "rush-a": "You travel light. So do I.",
+      "rush-b": "You skipped someone. I skipped lunch.",
+      "rush-c": "I never liked waiting. Let us say earlier.",
+      "cut-a": "You looked lost. Nobody will be picking up.",
+      "cut-b": "Wrong turn? Do not call Flynn about it.",
+      "cut-c": "The line is quiet tonight. You are welcome.",
+      "page-hush": "Not so loud, darling.",
+      "page-watch": "Is that the time? I have a meeting.",
+      "page-frown": "That is a very personal question.",
+      "page-laugh": "You thought I would confess?",
+      "page-wave": "Give my love to Flynn."
+    }
+  },
+  "flynn": {
+    "voice": "Charon",
+    "style": "a warm, dry, relaxed American detective on a quiet night, one eyebrow raised, unhurried, natural",
+    "lines": {
+      "note-ask": "These people saw something. Start with one who knows the way. Every question costs time.",
+      "note-go-city": "That was a clue about the route. Compare it with the facts of each city, then tap the one that fits.",
+      "note-go-place": "That was a clue about the route. Compare it with the facts of each place, then tap the one that fits.",
+      "note-files": "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.",
+      "note-warrant": "Your warrant names the suspect you will arrest at the last stop. Pick one now or later, and change it as often as you like. Then press Done to go on with the chase.",
+      "note-clock": "Take all the time you need to think. The clock at the top is the time in the story. It moves only when you question a witness, travel or phone the bureau.",
+      "call": "Flynn here. One fact is all you need.",
+      "page-think": "I ask the questions here.",
+      "page-phone": "Sorry, I have to take this.",
+      "page-frown": "Vesper said what?",
+      "page-tired": "No further questions."
+    }
+  }
+}

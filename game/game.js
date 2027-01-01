@@ -654,6 +654,8 @@
     warrant: { art: "flynn-type", text: () => "Your warrant names the suspect you will arrest at the last stop. Pick one now or later, and change it as often as you like. Then press Done to go on with the chase.", button: () => "Got it" },
     clock: { art: "flynn-phone", text: () => "Take all the time you need to think. The clock at the top is the time in the story. It moves only when you question a witness, travel or phone the bureau.", button: () => "Got it" },
   };
+  /** The recording of a note. The oldest cases have no facts to compare, and their note about the route stays silent. */
+  const sayNote = (kind) => (kind !== "go" || hasFacts()) && globalThis.Score?.say("flynn-note-" + kind + (kind === "go" ? "-" + placeWord() : ""));
   // What "Help" says instead, where the note above speaks of a moment that may be long ago.
   const AGAIN = {
     go: () => "A clue about the route leads to the next " + placeWord() + ". " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."),
@@ -810,7 +812,7 @@
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
-        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music and the fonts, and ",
+        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music, the voices and the fonts, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and each time it opens the order page, to ask whether the code still counts. Those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
@@ -1309,6 +1311,7 @@
       const [pose, words] = answered[at];
       views.forEach((view, i) => { view.hidden = i !== at; });
       says.textContent = words;
+      if (at) globalThis.Score?.say(id + "-page-" + pose);
       live.textContent = name + ", " + (duties.find(([one]) => one === pose)?.[1].toLowerCase() ?? POSES[pose] ?? "smiling") + (at ? ": " + words : "");
     };
     show(id, el("main", { class: "page" },
@@ -1321,6 +1324,7 @@
       el("h2", {}, day),
       el("ul", { class: "tiles duties" }, duties.map(([pose, title, text]) => el("li", {}, picture(id + "-" + pose, ""), el("h3", {}, title), el("p", {}, text)))),
       ...rest,
+      served && el("p", {}, "With the sound on, " + name + " speaks. A computer made the voice, with Gemini by Google, and each line was recorded once, so nothing about you goes there."),
       el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 
@@ -1811,7 +1815,8 @@
           picture("vesper", "Vesper, an android with a navy bob, a cream streak in the hair and a raised eyebrow, holds up an envelope"),
           el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
           el("p", {}, "The buyer has a name: ", el("a", { href: addressOf("vesper") }, "Vesper"), ", an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
-          el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold."),
+          el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold." +
+            (served ? " With the sound on, you hear Vesper, in a voice made by a computer." : "")),
           el("button", { onclick: beginVesper }, kept ? "Start over against Vesper" : "Play against Vesper")),
         el("section", {},
           el("h2", {}, "How to play"),
@@ -1879,7 +1884,8 @@
     const won = state.vesper.find((one) => one.city === state.city - 1)?.beaten && "The right route at the first try: you win back " + hoursText(WON_BACK) + ".";
     if (!move) return { won, pose: won ? "frown" : "envelope", effect: "The thief is here, and Vesper is on the way. There are no more moves." };
     const now = clockText(C, meeting(C, state));
-    return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
+    const lines = NOTES_FROM_VESPER[move.kind], n = state.city <= lines.length ? state.city : 1;
+    return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: lines[n - 1], voice: "vesper-" + move.kind + "-" + "abc"[n - 1], effect: {
       hush: () => "Vesper warned a witness, the " + inText(C.cities[state.city].witnesses[move.witness].role) + ". That question takes " + hoursText(GRIP) + " longer.",
       rush: () => "The meeting is " + hoursText(GRIP) + " earlier. It is now on " + now + ".",
       cut: () => "You cannot phone the bureau at this stop.",
@@ -1949,7 +1955,7 @@
     if (tip) {
       return el("div", { class: "bureau", id: "bureau", tabindex: "-1" },
         picture("flynn-phone", ""),
-        el("div", {}, el("h3", {}, "Flynn, on the phone"), el("p", {}, tipText(tip))));
+        el("div", {}, el("h3", {}, "Flynn, on the phone"), el("p", {}, "\u201c" + PICKED_UP + "\u201d"), el("p", {}, tipText(tip))));
     }
     return helpable(C, state) >= 0 && el("button", { class: "call", ...costPreview(CALL), onclick: onPhone },
       el("span", {}, el("b", {}, "Stuck? Phone the bureau"), el("small", {}, "Flynn points at one fact. One call per chase.")),
@@ -1960,17 +1966,19 @@
   const inText = (role) => /\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase();
   const tipText = ({ role, line }) => "Start with the " + inText(role) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
 
+  const PICKED_UP = "Flynn here. One fact is all you need.";
   function onPhone() {
     state = phone(C, state);
     if (state.status === "timeout") return endScreen();
     const scroll = window.scrollY;
     cityScreen(); // without the open note, which would dim the answer
     window.scrollTo(0, scroll);
+    globalThis.Score?.say("flynn-call");
     const answer = document.getElementById("bureau");
     answer.focus({ preventScroll: true });
     watchRoutes(); // the page has moved
     uncover(answer);
-    setTimeout(() => { live.textContent = "Flynn says: " + tipText(tipHere(C, state)) + " It is " + clockText(C, state.hours) + ". " + buyerText(); }, 100);
+    setTimeout(() => { live.textContent = "Flynn says: " + PICKED_UP + " " + tipText(tipHere(C, state)) + " It is " + clockText(C, state.hours) + ". " + buyerText(); }, 100);
   }
 
   /** From the clue to the routes, by the button at the bottom of a phone or by nod's note. */
@@ -1996,14 +2004,15 @@
     text ??= NOTES[kind].text;
     button ??= NOTES[kind].button;
     total ??= Object.keys(NOTES).length;
+    const then = (run) => () => { globalThis.Score?.hush(); run(); };
     return el("section", { class: "nod-note", "aria-label": "Flynn shows you around" },
       picture(art, ""),
       el("div", {},
         el("small", {}, "Flynn, " + number + " of " + total),
         el("p", {}, text()),
         el("div", { class: "ways" },
-          el("button", { class: "primary", type: "button", onclick: next }, button()),
-          number < total && el("button", { class: "skip", type: "button", onclick: () => { keepNotes(...Object.keys(NOTES)); close(); } }, "Skip the tour"))));
+          el("button", { class: "primary", type: "button", onclick: then(next) }, button()),
+          number < total && el("button", { class: "skip", type: "button", onclick: then(() => { keepNotes(...Object.keys(NOTES)); close(); }) }, "Skip the tour"))));
   }
 
   /** Puts a note on the page and lights what it is about. Returns what takes both away. */
@@ -2129,6 +2138,7 @@
     openNote = null;
     if (again?.help >= 0) helpNote(again.help, false); // it stays after a look at the suspects
     const hint = again ? again.kind && nodNote(again) : kind && nodNote({ kind, index: asked });
+    if (hint && !again?.number) sayNote(again?.kind || kind);
     watchRoutes();
     if (kind === "ask") uncover(app.querySelector(".witnesses"));
     if (hint && asked === undefined && !again?.number) { // not again for one that was open before
@@ -2167,6 +2177,7 @@
 
   function sayVesper() {
     const move = vesperNews();
+    if (move?.voice) globalThis.Score?.say(move.voice);
     if (move) setTimeout(() => { live.textContent = [move.says && "A note from Vesper: " + move.says, move.won, move.effect].filter(Boolean).join(" "); }, 100);
   }
 
@@ -2243,6 +2254,7 @@
         el("h2", {}, "Your clues"),
         noteList()));
     files.onclose = () => {
+      globalThis.Score?.hush();
       const scroll = window.scrollY;
       files.replaceChildren();
       const clock = !canArrest(C, state) && !notesShown().includes("clock") && { kind: "clock" };
@@ -2251,6 +2263,7 @@
       document.getElementById(returnTo).focus({ preventScroll: true });
     };
     files.showModal();
+    if (note) sayNote("warrant");
   }
 
   /** Ignores a tap in the first half second: it is the second half of a double click on what was there before. Keys work at once. */

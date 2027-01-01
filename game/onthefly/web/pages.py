@@ -38,7 +38,7 @@ SHELVES = {
     ),
     "/odd-things-to-steal": (
         "Odd things to steal",
-        "A sextant, a soup, a honeycake, a tortoise and an astrolabe. The buyers have questions too.",
+        "A sextant, a soup, a spindle, a tortoise and an astrolabe. The buyers have questions too.",
         "ghent",
         "Ghent",
     ),
@@ -50,21 +50,27 @@ SHELVES = {
     ),
     "/the-missing-orchestra": (
         "The missing orchestra",
-        "Five instruments, five continents. Nobody has offered to play them.",
-        "sydney",
-        "Sydney",
+        "Two instruments, three oceans. Nobody has offered to play them.",
+        "luanda",
+        "Luanda",
     ),
     "/jewels-and-paintings": (
         "Jewels and paintings",
         "The classics. Small, valuable and gone.",
-        "quebeccity",
-        "Quebec City",
+        "auckland",
+        "Auckland",
     ),
     "/nowhere-on-earth": (
         "Nowhere on Earth",
         "Real places, real facts, no breathable air.",
         "smallmagellaniccloud",
         "Small Magellanic Cloud",
+    ),
+    "/explore-more-mysteries": (
+        "Explore more mysteries",
+        "More chases, for when the others are solved.",
+        "kathmandu",
+        "Kathmandu",
     ),
 }
 

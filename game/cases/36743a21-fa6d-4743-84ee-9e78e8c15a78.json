@@ -1,0 +1,477 @@
+{
+  "title": "The Ferrous Starling",
+  "stolen": "The Ferrous Starling, a silver pendant with a blue enamel starling that seems to ruffle its feathers when the room gets quiet.",
+  "briefing": "Welcome, detective, the Bureau has a warm cup of tea waiting for you. A pendant has gone missing from a Belgrade flat, and the trail runs through five cities, so take your time and enjoy the journey.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "wilma",
+  "cities": [
+    {
+      "id": "belgrade",
+      "name": "Belgrade",
+      "country": "Serbia",
+      "arrival": "The rain has just stopped, and the two rivers below the old fortress are running the colour of wet slate.",
+      "scene": "The old fortress walls above the meeting of the Sava and Danube rivers, with boats moored on the water.",
+      "witnesses": [
+        {
+          "says": "They spun my globe, tapped their next stop and bragged it was slightly closer to Santa's Pole than to the Equator. No purchase, naturally.",
+          "role": "Globe seller with patience",
+          "kind": "place",
+          "hours": 2,
+          "about": "north",
+          "points": {
+            "fact": 0,
+            "out": [
+              "porto"
+            ]
+          }
+        },
+        {
+          "role": "Tram conductor",
+          "says": "They asked for extra chillies on their sandwich, then ate every last one with a smile. I have never seen anyone so happy with a sandwich.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "Their order was one replica jersey, from a local team at their next stop that was once crowned champions of the whole continent. They kissed the badge.",
+          "role": "Weary shirt printer",
+          "kind": "place",
+          "hours": 4,
+          "about": "cup",
+          "points": {
+            "fact": 1,
+            "out": [
+              "budapest"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Paris",
+          "country": "France",
+          "facts": [
+            "Lies 49 degrees north",
+            "A football club from here has won the European Cup",
+            "Has hosted the Summer Olympics"
+          ],
+          "to": "paris",
+          "hours": 7
+        },
+        {
+          "name": "Budapest",
+          "country": "Hungary",
+          "facts": [
+            "Lies 47 degrees north",
+            "No club from here has won the European Cup",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "At 47 degrees north, your globe boast checks out: Santa edges it. The champions' jersey does not, as no club from here has won the European Cup.",
+          "to": "budapest",
+          "hours": 16
+        },
+        {
+          "name": "Porto",
+          "country": "Portugal",
+          "facts": [
+            "Lies 41 degrees north",
+            "A football club from here has won the European Cup",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "A football club from here has won the European Cup, so kiss that jersey. But at 41 degrees north, you're snubbing Santa for the Equator.",
+          "to": "porto",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Paris: Lies 49 degrees north.",
+          "url": "https://en.wikipedia.org/wiki/Paris"
+        },
+        {
+          "fact": "Paris: A football club from here has won the European Cup.",
+          "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"
+        },
+        {
+          "fact": "When Paris elected its first independent city council in 1789, it chose as mayor Jean Sylvain Bailly, a working astronomer.",
+          "url": "https://en.wikipedia.org/wiki/Paris"
+        }
+      ]
+    },
+    {
+      "id": "paris",
+      "name": "Paris",
+      "country": "France",
+      "arrival": "Paris smells of warm bread and rain on hot stone, which is a good sign for a detective who needs a sit-down.",
+      "scene": "A wide view of the Seine at dusk with the Eiffel Tower lit up in the distance, and a row of old stone bridges.",
+      "witnesses": [
+        {
+          "says": "Their parting worry: catching a wheel in rails set into the road, then being scolded by a very large, bell-clanging vehicle full of passengers.",
+          "role": "Bicycle repairer",
+          "kind": "place",
+          "hours": 2,
+          "about": "trams",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tirana"
+            ]
+          }
+        },
+        {
+          "says": "They made me set their new digital watch to show thirteen hundred exactly when Big Ben strikes noon. Then they haggled over the strap.",
+          "role": "Patient watch seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "clock",
+          "points": {
+            "fact": 1,
+            "out": [
+              "london"
+            ]
+          }
+        },
+        {
+          "role": "Street accordion player",
+          "says": "They stopped to listen, silver hair falling over one eye, and nodded very slowly, like a clock.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Kraków",
+          "country": "Poland",
+          "facts": [
+            "Trams run through the streets",
+            "Standard time: 1 hour ahead of London",
+            "Has been a European Capital of Culture"
+          ],
+          "to": "krakow",
+          "hours": 7
+        },
+        {
+          "name": "London",
+          "country": "United Kingdom",
+          "facts": [
+            "Trams run through the streets",
+            "Has the same standard time as London",
+            "Has never been European Capital of Culture"
+          ],
+          "wrongLine": "Trams run through these streets, so mind your wheels. But London's standard time is stubbornly London's, so a watch showing thirteen hundred at Big Ben's noon fits elsewhere.",
+          "to": "london",
+          "hours": 16
+        },
+        {
+          "name": "Tirana",
+          "country": "Albania",
+          "facts": [
+            "Has no trams",
+            "Standard time: 1 hour ahead of London",
+            "Has never been European Capital of Culture"
+          ],
+          "wrongLine": "Your watch feels at home: standard time here is an hour ahead of London. The bell-clanging scolding must wait, because Tirana has no trams.",
+          "to": "tirana",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kraków: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Kraków: Standard time: 1 hour ahead of London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "The Jagiellonian Library in Kraków keeps a copy of Nicolaus Copernicus's book De revolutionibus, the work that argued the Earth moves around the Sun.",
+          "url": "https://en.wikipedia.org/wiki/Krak%C3%B3w"
+        }
+      ]
+    },
+    {
+      "id": "krakow",
+      "name": "Kraków",
+      "country": "Poland",
+      "arrival": "The church bells are calling everyone in for supper, and half the windows on the square have a cat looking out of them.",
+      "scene": "The main market square of Kraków's old town, with the twin towers of St Mary's Basilica rising behind the cloth hall.",
+      "witnesses": [
+        {
+          "role": "Library cleaner",
+          "says": "They asked me to point out the oldest maps, with silver hair tucked under a wool hat. I pointed, and they thanked me for the directions to the cafe.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They picked a thin paperback for riding deep beneath the next city, where the only scenery between stations is tunnel wall.",
+          "role": "Bookseller with strong opinions",
+          "kind": "place",
+          "hours": 3,
+          "about": "metro",
+          "points": {
+            "fact": 0,
+            "out": [
+              "salzburg"
+            ]
+          }
+        },
+        {
+          "says": "They returned the snorkel, sighing that where they're headed, even a quick dip in the sea means crossing a border first.",
+          "role": "Snorkel shop assistant",
+          "kind": "place",
+          "hours": 4,
+          "about": "coast",
+          "points": {
+            "fact": 1,
+            "out": [
+              "hamburg"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Prague",
+          "country": "Czechia",
+          "facts": [
+            "Has a metro",
+            "Its country has no coast",
+            "Trams run through the streets"
+          ],
+          "to": "prague",
+          "hours": 6
+        },
+        {
+          "name": "Hamburg",
+          "country": "Germany",
+          "facts": [
+            "Has a metro",
+            "Its country has a coast",
+            "Has no trams"
+          ],
+          "wrongLine": "Hamburg has a metro, so your tunnel paperback is welcome. Your returned snorkel is not convinced: this country has a coast, no border crossing required.",
+          "to": "hamburg",
+          "hours": 10
+        },
+        {
+          "name": "Salzburg",
+          "country": "Austria",
+          "facts": [
+            "Has no metro",
+            "Its country has no coast",
+            "Has no trams"
+          ],
+          "wrongLine": "No coast in this country, so returning the snorkel makes sense. The paperback for tunnel walls does not: Salzburg has no metro to be bored on.",
+          "to": "salzburg",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Prague: Has a metro.",
+          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+        },
+        {
+          "fact": "Prague: Its country has no coast.",
+          "url": "https://en.wikipedia.org/wiki/Landlocked_country"
+        },
+        {
+          "fact": "The Prague astronomical clock was first installed in 1410, and it is the oldest astronomical clock in the world that still works.",
+          "url": "https://en.wikipedia.org/wiki/Prague"
+        }
+      ]
+    },
+    {
+      "id": "prague",
+      "name": "Prague",
+      "country": "Czechia",
+      "arrival": "A clock tower above the square is counting the hours, and the crowd below is in no hurry at all.",
+      "scene": "The astronomical clock on the Old Town Hall tower in Prague's old square, with the carved figures on either side.",
+      "witnesses": [
+        {
+          "says": "They needed a fresh photo for an embassy in the next city. A proper embassy, they sniffed, not some little consulate. Then they blinked.",
+          "role": "Passport photographer",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "seville"
+            ]
+          }
+        },
+        {
+          "role": "Hotel receptionist",
+          "says": "They checked in wearing a crisp bow tie and asked whether the lift went up or down. I said it depends on the day, and they looked pleased.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They reckoned all the locals at their next stop would fill about eight really big football stadiums. I said queuing for the toilets would be murder.",
+          "role": "Bored stadium steward",
+          "kind": "place",
+          "hours": 4,
+          "about": "size",
+          "points": {
+            "fact": 1,
+            "out": [
+              "vienna"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Riga",
+          "country": "Latvia",
+          "facts": [
+            "The capital of its country",
+            "About 590,000 people live there",
+            "Standard time: 2 hours ahead of London"
+          ],
+          "to": "riga",
+          "hours": 8
+        },
+        {
+          "name": "Vienna",
+          "country": "Austria",
+          "facts": [
+            "The capital of its country",
+            "About 2 million people live there",
+            "Standard time: 1 hour ahead of London"
+          ],
+          "wrongLine": "A capital, so your embassy photo has found its level, blink and all. But about 2 million people live here, far too few for eight really big stadiums.",
+          "to": "vienna",
+          "hours": 14
+        },
+        {
+          "name": "Seville",
+          "country": "Spain",
+          "facts": [
+            "Not the capital of its country",
+            "About 700,000 people live there",
+            "Standard time: 1 hour ahead of London"
+          ],
+          "wrongLine": "About 700,000 residents would fill your eight really big stadiums nicely. Your embassy photo is less lucky: Seville is not its country's capital.",
+          "to": "seville",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Riga: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Riga"
+        },
+        {
+          "fact": "Riga: About 590,000 people live there.",
+          "url": "https://en.wikipedia.org/wiki/Riga"
+        },
+        {
+          "fact": "Much of Riga lies only 1 to 10 metres above sea level on a flat, sandy plain, so the city is never far from the water.",
+          "url": "https://en.wikipedia.org/wiki/Riga"
+        }
+      ]
+    },
+    {
+      "id": "riga",
+      "name": "Riga",
+      "country": "Latvia",
+      "arrival": "The wind off the gulf smells of salt, and the lanterns along the old streets are just being lit one by one.",
+      "scene": "The old town canal in Riga with tall merchant houses lining the water and a small bridge in the foreground.",
+      "witnesses": [
+        {
+          "says": "They climbed my stairs a little while ago, and I can still hear them humming. They are close by, so keep your eyes on the harbour.",
+          "role": "Lighthouse keeper",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They bought one white rose and asked me to wrap it in newspaper. They are close by, detective, so do not waste the afternoon.",
+          "role": "Florist",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Museum guard",
+          "says": "They wanted a closer look at the glass cases and came back with a napkin full of chillies. Nobody in this museum has ever been so cheerfully hungry.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the Ferrous Starling tucked inside a tea tin on the last shelf, exactly where the clues said it would be. The Bureau thanks you and sends a biscuit.",
+  "lose": "The clock strikes midnight before you reach the thief, and the pendant is gone for good. The Bureau is sad, but it will make you a fresh pot of tea for the next case.",
+  "wrongWarrant": "You arrest the person on the wrong side of the harbour, and they spend the evening explaining the mistake to a very patient constable. The real thief is long gone, and there is no second try.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    }
+  ],
+  "note": null,
+  "id": "36743a21-fa6d-4743-84ee-9e78e8c15a78",
+  "made": 1798753489836,
+  "order": {
+    "place": "europe",
+    "loot": "jewel",
+    "subject": "science",
+    "mood": "cosy",
+    "players": "solo",
+    "who": "public"
+  },
+  "quip": "I explain my reasoning, the room falls silent, and jewellery gets goosebumps.",
+  "cover": "covermbbcojjbcgcggpcdaeep"
+}

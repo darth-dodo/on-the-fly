@@ -2331,7 +2331,7 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await page.goto("/mysteries");
   const { search, where, all, titles } = filters(page);
   const names = page.locator(".shelf h2");
-  await expect(names).toHaveText(["Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth"]);
+  await expect(names).toHaveText(["Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth", "Explore more mysteries"]);
   await expect(shelfOf(page, "Start here")).toHaveText([TITLE, "The Case of the Silent Nightingale", "The Velvet Metronome"]);
   await expect(shelfOf(page, "One day in Mumbai")).toHaveText(["The Lamplight Harmonium", "The Ninefold Tanpura Affair", "The Thirteenth Chutney", "The Monsoon Barometer", "The Lantern Over Sion Lane", "The Brass Ghost of Ballard Pier", "The First Whistle to Thane"]);
   await expect(shelfOf(page, "One day in Berlin")).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
@@ -2345,7 +2345,7 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await search.fill("nothing like this");
   await expect(fits).toBeHidden(); // no heading above nothing
   await all.click();
-  await expect(page.locator(".shelf:visible")).toHaveCount(7);
+  await expect(page.locator(".shelf:visible")).toHaveCount(8);
   await expect(shelfOf(page, "One day in Berlin")).toHaveCount(3); // back in their places
 });
 
@@ -3925,8 +3925,9 @@ test("the offline game has the suspects, without the faces", async ({ page }) =>
   await expect(page.locator(".people li")).toHaveCount(22);
   await page.getByRole("link", { name: "Bhavesh Kapasi" }).click();
   await expect(heading1(page)).toHaveText("Bhavesh Kapasi");
-  await expect(main(page)).toContainText("No public mystery yet.");
-  await expect(page.locator("main img")).toHaveCount(1);
+  await expect(main(page).getByRole("link", { name: "The Harbour Lantern" })).toBeVisible();
+  await expect(page.locator("main .person img")).toHaveCount(1);
+  await expect(page.getByRole("img", { name: "Bhavesh Kapasi three times" })).toHaveCount(0);
   await expect(page.locator("main a[href=story]")).toHaveCount(0);
 });
 

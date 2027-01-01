@@ -1,0 +1,477 @@
+{
+  "title": "The Harbour Lantern",
+  "stolen": "The Harbour Lantern Study, a small oil painting of a sleeping ferry under moonlight",
+  "briefing": "Your friends at the bureau have a stolen painting and a thief who likes to travel. The trail starts in Koror, so pack a hat, and keep your wits sharp because the thief is always one step ahead.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "bhavesh",
+  "cities": [
+    {
+      "id": "koror",
+      "name": "Koror",
+      "country": "Palau",
+      "arrival": "Koror is a warm island town, and the boats in its harbour are bobbing as if they have been waiting for you all morning.",
+      "scene": "A wooden dock leads toward the limestone cliffs of the Rock Islands, with a few small boats tied up in the clear green water.",
+      "witnesses": [
+        {
+          "says": "They handed back my free tide chart. Where they're headed, they said, checking whether it was right would take hours of driving.",
+          "role": "Kayak rental clerk",
+          "kind": "place",
+          "hours": 2,
+          "about": "sea",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nagasaki"
+            ]
+          }
+        },
+        {
+          "role": "Night ferry cook",
+          "says": "They ordered a jar of pickles with their breakfast and asked me to hold the spoon while they wrote something down.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They reckoned a handful of giant football stadiums could seat everyone in their next city. A dozen would be overdoing it. I dreamed of half-time.",
+          "role": "A hopeful hot dog seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "size",
+          "points": {
+            "fact": 1,
+            "out": [
+              "lilongwe"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Sarajevo",
+          "country": "Bosnia and Herzegovina",
+          "facts": [
+            "Lies far from the sea",
+            "About 280,000 people live there",
+            "Traffic drives on the right"
+          ],
+          "to": "sarajevo",
+          "hours": 13
+        },
+        {
+          "name": "Lilongwe",
+          "country": "Malawi",
+          "facts": [
+            "Lies far from the sea",
+            "About 1.3 million people live there",
+            "Traffic drives on the left"
+          ],
+          "wrongLine": "Your tide chart would need a long drive here, far from the sea. But about 1.3 million people would never squeeze into a handful of stadiums.",
+          "to": "lilongwe",
+          "hours": 20
+        },
+        {
+          "name": "Nagasaki",
+          "country": "Japan",
+          "facts": [
+            "A port by the sea",
+            "About 390,000 people live there",
+            "Traffic drives on the left"
+          ],
+          "wrongLine": "A handful of giant stadiums could seat this city's 390,000 or so. But checking your tide chart needs no long drive from a seaside port.",
+          "to": "nagasaki",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sarajevo: Lies far from the sea.",
+          "url": "https://en.wikipedia.org/wiki/Sarajevo"
+        },
+        {
+          "fact": "Sarajevo: About 280,000 people live there.",
+          "url": "https://en.wikipedia.org/wiki/Sarajevo"
+        },
+        {
+          "fact": "The Bosna river rises from a spring called Vrelo Bosne, where the water bubbles straight out of the ground near the city.",
+          "url": "https://en.wikipedia.org/wiki/Vrelo_Bosne"
+        }
+      ]
+    },
+    {
+      "id": "sarajevo",
+      "name": "Sarajevo",
+      "country": "Bosnia and Herzegovina",
+      "arrival": "Sarajevo sits in a green valley, and the morning smells of coffee and wood smoke from the cafes along the river.",
+      "scene": "A stone bridge crosses a quiet river beneath hills of pine trees and old red roofs.",
+      "witnesses": [
+        {
+          "says": "They bought a pumpkin for their next country's big birthday bash. It's the same month as Halloween, they argued. I don't argue with paying customers.",
+          "role": "A baffled pumpkin seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "party",
+          "points": {
+            "fact": 0,
+            "out": [
+              "alexandria"
+            ]
+          }
+        },
+        {
+          "says": "They insisted on fat tyres. Thin ones slip into the rails set in the road, they said, and they planned on pedalling all over town.",
+          "role": "A grumpy bicycle mechanic",
+          "kind": "place",
+          "hours": 3,
+          "about": "trams",
+          "points": {
+            "fact": 1,
+            "out": [
+              "nadi"
+            ]
+          }
+        },
+        {
+          "role": "Retired bridge painter",
+          "says": "They spent the whole afternoon by the water playing chess against a pigeon. The pigeon did not play fair, and neither did they.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Berlin",
+          "country": "Germany",
+          "facts": [
+            "National day is in October",
+            "Trams run through the streets",
+            "Has hosted the Summer Olympics"
+          ],
+          "to": "berlin",
+          "hours": 5
+        },
+        {
+          "name": "Nadi",
+          "country": "Fiji",
+          "facts": [
+            "National day is in October",
+            "Has no trams",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "Your pumpkin suits an October national day. But fat tyres seem a lot of caution in a town with no trams and so no tram rails to dodge.",
+          "to": "nadi",
+          "hours": 18
+        },
+        {
+          "name": "Alexandria",
+          "country": "Egypt",
+          "facts": [
+            "National day is in July",
+            "Trams run through the streets",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "Your fat tyres make sense where trams run through the streets. The pumpkin does not: the national day is in July, rather early for Halloween company.",
+          "to": "alexandria",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Berlin: National day is in October.",
+          "url": "https://en.wikipedia.org/wiki/National_day"
+        },
+        {
+          "fact": "Berlin: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Albert Einstein rose to public fame during his years in Berlin, where his work went on to win a Nobel Prize for physics.",
+          "url": "https://en.wikipedia.org/wiki/Berlin"
+        }
+      ]
+    },
+    {
+      "id": "berlin",
+      "name": "Berlin",
+      "country": "Germany",
+      "arrival": "Berlin greets you with bicycle bells and the sound of trams, and the river wind is cold enough to make you wish you had kept your gloves.",
+      "scene": "A broad river runs past grand stone museums on an island, with a tall television tower standing in the distance.",
+      "witnesses": [
+        {
+          "role": "Museum cloakroom attendant",
+          "says": "They handed in a coat and a chess set, then asked where the quietest bench was. I told them the park, which I suspect they had already guessed.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 2
+        },
+        {
+          "says": "They bought waterproof boots, saying that where they're headed, walking straight in any direction eventually gets your socks wet in the sea.",
+          "role": "Weary shoe seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "island",
+          "points": {
+            "fact": 0,
+            "out": [
+              "melbourne"
+            ]
+          }
+        },
+        {
+          "says": "At my kangaroo enclosure, they held up coins. \"Where I'm going next,\" they said, \"these fellows buy lunch.\" My kangaroos have never once offered to pay.",
+          "role": "Patient zookeeper",
+          "kind": "place",
+          "hours": 4,
+          "about": "money",
+          "points": {
+            "fact": 1,
+            "out": [
+              "georgetownpenang"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Funafuti",
+          "country": "Tuvalu",
+          "facts": [
+            "Lies on an island",
+            "Pays in Australian dollars",
+            "The capital of its country"
+          ],
+          "to": "funafuti",
+          "hours": 12
+        },
+        {
+          "name": "George Town",
+          "country": "Malaysia",
+          "facts": [
+            "Lies on an island",
+            "Pays in Malaysian ringgit",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Your waterproof boots suit an island. But coins with kangaroos won't buy lunch where people pay in Malaysian ringgit.",
+          "to": "georgetownpenang",
+          "hours": 26
+        },
+        {
+          "name": "Melbourne",
+          "country": "Australia",
+          "facts": [
+            "Lies on the mainland",
+            "Pays in Australian dollars",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Your kangaroo coins are very welcome, since Australian dollars buy lunch here. But this is the mainland, where walking any direction doesn't guarantee soggy socks.",
+          "to": "melbourne",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Funafuti: Lies on an island.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        },
+        {
+          "fact": "Funafuti: Pays in Australian dollars.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "Scientists once sailed to Funafuti aboard the Albatross to study how coral reefs form on Pacific atolls.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        }
+      ]
+    },
+    {
+      "id": "funafuti",
+      "name": "Funafuti",
+      "country": "Tuvalu",
+      "arrival": "Funafuti is a long thin strip of land with turquoise water on both sides, and the air tastes faintly of salt and coconut.",
+      "scene": "A narrow sandy road runs between palm trees and a lagoon so clear that the reef shows through the water.",
+      "witnesses": [
+        {
+          "says": "They bought a spare watch for their next stop. When Britain's clocks say ten, theirs must say noon. They haggled from breakfast until supper.",
+          "role": "A patient watch seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "clock",
+          "points": {
+            "fact": 0,
+            "out": [
+              "addisababa"
+            ]
+          }
+        },
+        {
+          "role": "Night market cook",
+          "says": "They bought pickles from my stall and paid in small coins, counting each one twice. Very careful, I thought, for someone so cheerful.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They ordered a roundabout cake with every icing car circling anticlockwise, just like at their next stop. Then they ate the one facing the wrong way.",
+          "role": "Fussy cake decorator",
+          "kind": "place",
+          "hours": 4,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "nicosia"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Athens",
+          "country": "Greece",
+          "facts": [
+            "Standard time: 2 hours ahead of London",
+            "Traffic drives on the right",
+            "Has a metro"
+          ],
+          "to": "athens",
+          "hours": 6
+        },
+        {
+          "name": "Nicosia",
+          "country": "Cyprus",
+          "facts": [
+            "Standard time: 2 hours ahead of London",
+            "Traffic drives on the left",
+            "Has no metro"
+          ],
+          "wrongLine": "Your spare watch is spot on, two hours ahead of London. But traffic here drives on the left, so your anticlockwise cake is facing trouble.",
+          "to": "nicosia",
+          "hours": 20
+        },
+        {
+          "name": "Addis Ababa",
+          "country": "Ethiopia",
+          "facts": [
+            "Standard time: 3 hours ahead of London",
+            "Traffic drives on the right",
+            "Has no metro"
+          ],
+          "wrongLine": "Your anticlockwise cake suits traffic that drives on the right. But clocks here run three hours ahead of London, so your noon watch is running behind.",
+          "to": "addisababa",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Athens: Standard time: 2 hours ahead of London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "Athens: Traffic drives on the right.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "A corroded bronze device from a shipwreck near the island of Antikythera, the Antikythera mechanism, is displayed in a museum in Athens.",
+          "url": "https://en.wikipedia.org/wiki/Antikythera_mechanism"
+        }
+      ]
+    },
+    {
+      "id": "athens",
+      "name": "Athens",
+      "country": "Greece",
+      "arrival": "Athens is warm and loud, and the marble of the old city glows gold just before the lamps come on.",
+      "scene": "The white columns of a hilltop temple stand above a sprawling city of pale buildings and busy streets.",
+      "witnesses": [
+        {
+          "says": "They were humming on the steps not ten minutes ago. Someone with a painting under one arm does not blend in, so keep your eyes open.",
+          "role": "Street violinist",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They bought a ticket for the harbour boat, then changed their mind at the gate. They are still nearby, I would bet my last coin on it.",
+          "role": "Ticket kiosk seller",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Bus station porter",
+          "says": "They had blond hair tucked under a grey cap and asked me three times which bus left first. They looked like someone who had already made up their mind.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You spot the thief at the harbour gate, right where the lamps are coming on. The painting is back in its frame, and the bureau sends a warm thank you and a box of honey biscuits.",
+  "lose": "The clock runs out before you reach the harbour. The painting slips away into the evening, and the friends at the bureau agree to try again over a very good dinner.",
+  "wrongWarrant": "You arrest the person at the harbour gate, but they hold up a ticket for the very boat you were watching and walk free. The real thief is already on the water, and there is no second chance tonight.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "bhavesh",
+      "name": "Bhavesh Kapasi",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "red scarf",
+      "blurb": "Offers you a discount on your own umbrella."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    }
+  ],
+  "note": null,
+  "id": "2877a55c-b39e-40bf-8ad4-76b553a1e27d",
+  "made": 1798749571240,
+  "order": {
+    "place": "world",
+    "loot": "painting",
+    "subject": "science",
+    "mood": "cosy",
+    "players": "friends",
+    "who": "public"
+  },
+  "quip": "Out of courtesy to the sleeping ferry, I now deduce in lowercase.",
+  "cover": "coverajoealpilmkoeapgdcnl"
+}

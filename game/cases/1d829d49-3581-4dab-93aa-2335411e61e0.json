@@ -1,0 +1,477 @@
+{
+  "title": "The Ashwood Mbira",
+  "stolen": "The Ashwood Mbira of Tallow Quay",
+  "briefing": "The Ashwood Mbira has walked off its velvet stand, and the bureau wants it back before the concert. Follow the trail through five cities and listen closely to every witness, because the thief always leaves a crumb.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "nabil",
+  "cities": [
+    {
+      "id": "luanda",
+      "name": "Luanda",
+      "country": "Angola",
+      "arrival": "Luanda's waterfront smells of salt, grilled fish and the first coffee of the morning.",
+      "scene": "A bustling Atlantic seafront at dusk, with fishing boats along the quay and a wide promenade curving past the harbour.",
+      "witnesses": [
+        {
+          "says": "Two coats of polish, they demanded. Their next city is where the president goes to work, and you never know who'll offer you a lift.",
+          "role": "Shoe shiner",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "livingstone"
+            ]
+          }
+        },
+        {
+          "role": "Night ferry ticket clerk",
+          "says": "They were eating popcorn from a paper cone while they waited for the last boat. They counted every kernel into a neat row on my counter before eating it.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "During their trim, they rehearsed in Shakespeare's mother tongue, because the government forms at their next stop come written in it. Terribly dramatic.",
+          "role": "Barber with sharp scissors",
+          "kind": "place",
+          "hours": 4,
+          "about": "language",
+          "points": {
+            "fact": 1,
+            "out": [
+              "maputo"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Abuja",
+          "country": "Nigeria",
+          "facts": [
+            "The capital of its country",
+            "The official language is English",
+            "UNESCO calls it a city of literature"
+          ],
+          "to": "abuja",
+          "hours": 9
+        },
+        {
+          "name": "Maputo",
+          "country": "Mozambique",
+          "facts": [
+            "The capital of its country",
+            "The official language is Portuguese",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "The president does go to work in this capital, so bravo. Those English government forms, however, flop: the official language here is Portuguese.",
+          "to": "maputo",
+          "hours": 14
+        },
+        {
+          "name": "Livingstone",
+          "country": "Zambia",
+          "facts": [
+            "Not the capital of its country",
+            "The official language is English",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "Your English government forms are right at home, English being official. The president's workplace is another matter, since this is not the capital. Keep your shoes unpolished.",
+          "to": "livingstone",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Abuja: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Abuja"
+        },
+        {
+          "fact": "Abuja: The official language is English.",
+          "url": "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+        },
+        {
+          "fact": "Abuja's geography is defined by Aso Rock, a 400 metre monolith left behind by water erosion.",
+          "url": "https://en.wikipedia.org/w/index.php?title=Abuja&action=raw"
+        }
+      ]
+    },
+    {
+      "id": "abuja",
+      "name": "Abuja",
+      "country": "Nigeria",
+      "arrival": "Abuja's wide roads and tidy blocks make the whole city look as though it was drawn on graph paper.",
+      "scene": "A broad boulevard leading toward a tall, rocky monolith that rises sharply out of the green plain.",
+      "witnesses": [
+        {
+          "says": "Riding to my top floor, thirtieth of thirty, they remarked that their next town sits nowhere near this far up from the ocean.",
+          "role": "Bored lift mechanic",
+          "kind": "place",
+          "hours": 2,
+          "about": "height",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lusaka"
+            ]
+          }
+        },
+        {
+          "says": "They sold me their phrasebooks. Where they're going, the old colonial bosses spoke English, so they reckon they'll manage. Bold, given their spelling.",
+          "role": "Secondhand bookseller",
+          "kind": "place",
+          "hours": 3,
+          "about": "past",
+          "points": {
+            "fact": 1,
+            "out": [
+              "beira"
+            ]
+          }
+        },
+        {
+          "role": "Florist with hay fever",
+          "says": "They bought a bunch of tulips and asked me to hold a bag of popcorn while they tied the ribbon. They never once looked at the price.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Mombasa",
+          "country": "Kenya",
+          "facts": [
+            "Lies 50 metres above the sea",
+            "The country was once ruled from London",
+            "Standard time: 3 hours ahead of London"
+          ],
+          "to": "mombasa",
+          "hours": 11
+        },
+        {
+          "name": "Beira",
+          "country": "Mozambique",
+          "facts": [
+            "Lies 14 metres above the sea",
+            "The country was once ruled from Lisbon",
+            "Standard time: 2 hours ahead of London"
+          ],
+          "wrongLine": "At 14 metres above the sea, your low-lying town checks out. The English-speaking colonial bosses do not: this country was ruled from Lisbon. Your phrasebook sulks.",
+          "to": "beira",
+          "hours": 14
+        },
+        {
+          "name": "Lusaka",
+          "country": "Zambia",
+          "facts": [
+            "Lies 1,279 metres above the sea",
+            "The country was once ruled from London",
+            "Standard time: 2 hours ahead of London"
+          ],
+          "wrongLine": "English-speaking colonial bosses fit nicely, as this country was ruled from London. A town barely above the ocean does not: you are 1,279 metres up. Breathe.",
+          "to": "lusaka",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Mombasa: Lies 50 metres above the sea.",
+          "url": "https://en.wikipedia.org/wiki/Mombasa"
+        },
+        {
+          "fact": "Mombasa: The country was once ruled from London.",
+          "url": "https://en.wikipedia.org/wiki/Kenya"
+        },
+        {
+          "fact": "Mombasa was the first capital of British East Africa, before the capital was moved inland in 1907.",
+          "url": "https://en.wikipedia.org/wiki/Mombasa"
+        }
+      ]
+    },
+    {
+      "id": "mombasa",
+      "name": "Mombasa",
+      "country": "Kenya",
+      "arrival": "Mombasa's central buildings are painted blue and white, as if the Indian Ocean had moved in for good.",
+      "scene": "A busy harbour with blue and white office blocks rising behind a line of wooden boats moored at the quay.",
+      "witnesses": [
+        {
+          "role": "Ticket office cashier",
+          "says": "They wore round glasses and polished them on a paper napkin before asking for the cheapest ticket. Then they polished them again.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 2
+        },
+        {
+          "says": "They bought one mango, then rehearsed crossing the street: look right first, then left. At the next stop, they said, the order matters.",
+          "role": "Roadside mango seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "side",
+          "points": {
+            "fact": 0,
+            "out": [
+              "lalibela"
+            ]
+          }
+        },
+        {
+          "says": "They wanted their piano sent ahead, then groaned: no ocean freighter can reach that nation, so some neighbour's port must unload it first.",
+          "role": "Cargo booking clerk",
+          "kind": "place",
+          "hours": 4,
+          "about": "coast",
+          "points": {
+            "fact": 1,
+            "out": [
+              "capetown"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Kampala",
+          "country": "Uganda",
+          "facts": [
+            "Traffic drives on the left",
+            "Its country has no coast",
+            "Sockets take plugs with three flat pins"
+          ],
+          "to": "kampala",
+          "hours": 5
+        },
+        {
+          "name": "Cape Town",
+          "country": "South Africa",
+          "facts": [
+            "Traffic drives on the left",
+            "Its country has a coast",
+            "Three flat pins do not fit the sockets"
+          ],
+          "wrongLine": "Look right first: traffic here drives on the left. But the stranded piano makes no sense, since this country has a coast. The freighter is frankly offended.",
+          "to": "capetown",
+          "hours": 16
+        },
+        {
+          "name": "Lalibela",
+          "country": "Ethiopia",
+          "facts": [
+            "Traffic drives on the right",
+            "Its country has no coast",
+            "Three flat pins do not fit the sockets"
+          ],
+          "wrongLine": "Your piano's misery fits, because this country has no coast. Looking right first does not: traffic here drives on the right. Do look both ways.",
+          "to": "lalibela",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kampala: Traffic drives on the left.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Kampala: Its country has no coast.",
+          "url": "https://en.wikipedia.org/wiki/Landlocked_country"
+        },
+        {
+          "fact": "Kampala was originally built on seven hills, although the city has now grown well beyond those seven.",
+          "url": "https://en.wikipedia.org/wiki/Kampala"
+        }
+      ]
+    },
+    {
+      "id": "kampala",
+      "name": "Kampala",
+      "country": "Uganda",
+      "arrival": "Kampala climbs its hills one street at a time, so every errand here comes with a small workout.",
+      "scene": "Green hills dotted with red-roofed houses, with a tall church spire rising above the city in the distance.",
+      "witnesses": [
+        {
+          "says": "They want to watch giant cranes unload cargo ships, then wade into salt water. I suggested doing it in that order, with shoes.",
+          "role": "Chatty boda boda rider",
+          "kind": "place",
+          "hours": 2,
+          "about": "sea",
+          "points": {
+            "fact": 0,
+            "out": [
+              "arusha"
+            ]
+          }
+        },
+        {
+          "role": "Pharmacy counter assistant",
+          "says": "They wore round glasses and asked me to read the label on the cough tin twice, very slowly, then thanked me for the trouble.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "Planning their Boxing Day, they said Liverpool's noon kickoff would come on at fifteen hundred where they're going. Plenty of room for lunch and villainy.",
+          "role": "Football-mad barman",
+          "kind": "place",
+          "hours": 4,
+          "about": "clock",
+          "points": {
+            "fact": 1,
+            "out": [
+              "cotonou"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Dar es Salaam",
+          "country": "Tanzania",
+          "facts": [
+            "A port by the sea",
+            "Standard time: 3 hours ahead of London",
+            "About 7.8 million people live there"
+          ],
+          "to": "daressalaam",
+          "hours": 7
+        },
+        {
+          "name": "Cotonou",
+          "country": "Benin",
+          "facts": [
+            "A port by the sea",
+            "Standard time: 1 hour ahead of London",
+            "About 680,000 people live there"
+          ],
+          "wrongLine": "Cranes and salt water suit this seaside port nicely. The 1500 kickoff for Liverpool's noon match does not: standard time here is only 1 hour ahead of London.",
+          "to": "cotonou",
+          "hours": 12
+        },
+        {
+          "name": "Arusha",
+          "country": "Tanzania",
+          "facts": [
+            "Lies far from the sea",
+            "Standard time: 3 hours ahead of London",
+            "About 620,000 people live there"
+          ],
+          "wrongLine": "Liverpool at 1500 works, with standard time 3 hours ahead of London. Cranes unloading ships beside a paddle do not, as you are far from the sea.",
+          "to": "arusha",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Dar es Salaam: A port by the sea.",
+          "url": "https://en.wikipedia.org/wiki/Dar_es_Salaam"
+        },
+        {
+          "fact": "Dar es Salaam: Standard time: 3 hours ahead of London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "Dar es Salaam is the largest city in East Africa by population, with over 7 million people, and it is still growing fast.",
+          "url": "https://en.wikipedia.org/wiki/Dar_es_Salaam"
+        }
+      ]
+    },
+    {
+      "id": "daressalaam",
+      "name": "Dar es Salaam",
+      "country": "Tanzania",
+      "arrival": "Dar es Salaam hums with traffic, ferry horns and Swahili chatter from every corner of the harbour.",
+      "scene": "A busy waterfront with ferries tied up at the jetty and old colonial buildings lining the shore.",
+      "witnesses": [
+        {
+          "says": "They were here a minute ago and walked off towards the market. Keep your eyes open, because they cannot be far.",
+          "role": "Ferry ticket clerk",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "The thief is close by. I saw them tap a bench twice, as if counting the seconds until somebody noticed.",
+          "role": "Bus conductor at the terminal",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Night watch at the ferry",
+          "says": "Their blond hair was damp from the spray, and they asked me the time three times without once looking at my watch.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught the thief at the last stop, and the Ashwood Mbira is safe on its velvet stand again. Your whole group gets to play the final chord together.",
+  "lose": "Time runs out before you reach the last stop, and the mbira is never found. Your friends agree the next case needs less dawdling and a little more luck.",
+  "wrongWarrant": "You arrested the wrong person at the last stop, and they were very cross about the handcuffs. The mbira is still out there, and there is no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    }
+  ],
+  "note": "I lost a whole afternoon to old trade tables, which the bureau will not pay me back for. My favourite find was a dusty ledger with coffee rings, which I am keeping for a rainy day.",
+  "id": "1d829d49-3581-4dab-93aa-2335411e61e0",
+  "made": 1798753666223,
+  "order": {
+    "place": "africa",
+    "loot": "instrument",
+    "subject": "history",
+    "mood": "dry",
+    "players": "friends",
+    "who": "public"
+  },
+  "quip": "I studied thumb pianos all night. I am now unbearable about thumbs.",
+  "cover": "coverebcefpicjjkfmojgadoh"
+}

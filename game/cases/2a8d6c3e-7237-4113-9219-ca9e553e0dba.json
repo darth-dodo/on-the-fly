@@ -1,0 +1,477 @@
+{
+  "title": "The Salt Meadow Gouache",
+  "stolen": "The Salt Meadow Gouache, a small painting of a wind-bent cypress under a grey sky.",
+  "briefing": "A gouache worth more than your office rent has vanished from a gallery wall. The trail runs through sea fog, a city park full of birds and a hill of old stone, so keep your torch low and your eyes open.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "wilma",
+  "cities": [
+    {
+      "id": "sanfrancisco",
+      "name": "San Francisco",
+      "country": "United States",
+      "arrival": "Fog rolls over the bay as you step off the ferry, and the Victorian houses on the hills look like they have seen worse mornings.",
+      "scene": "The red towers of the Golden Gate Bridge rising out of morning fog above the bay, with a cable car on a steep street in the foreground.",
+      "witnesses": [
+        {
+          "says": "They bought party poppers for New Year's Eve. At their next stop, Big Ben's midnight bongs arrive at seven in the evening. Lightweights.",
+          "role": "A weary party shop clerk",
+          "kind": "place",
+          "hours": 2,
+          "about": "clock",
+          "points": {
+            "fact": 0,
+            "out": [
+              "seattle"
+            ]
+          }
+        },
+        {
+          "role": "Night ferry steward",
+          "says": "Dressed well for a foggy morning. Bow tie, very precise. I noticed because nobody else on the ferry bothers.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They bought anti-rust grease. Where they're going, they said, waves slap the sea wall and the breeze comes ready salted. Their bike looked worried.",
+          "role": "Chatty bicycle mechanic",
+          "kind": "place",
+          "hours": 4,
+          "about": "sea",
+          "points": {
+            "fact": 1,
+            "out": [
+              "quebeccity"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Panama City",
+          "country": "Panama",
+          "facts": [
+            "Standard time: 5 hours behind London",
+            "A port by the sea",
+            "UNESCO calls it a city of gastronomy"
+          ],
+          "to": "panamacity",
+          "hours": 8
+        },
+        {
+          "name": "Quebec City",
+          "country": "Canada",
+          "facts": [
+            "Standard time: 5 hours behind London",
+            "Lies far from the sea",
+            "UNESCO calls it a city of literature"
+          ],
+          "wrongLine": "Party poppers at seven fit: standard time here is five hours behind London. The salty breeze and the waves do not, since you are far from the sea. Your grease can relax.",
+          "to": "quebeccity",
+          "hours": 14
+        },
+        {
+          "name": "Seattle",
+          "country": "United States",
+          "facts": [
+            "Standard time: 8 hours behind London",
+            "A port by the sea",
+            "UNESCO calls it a city of literature"
+          ],
+          "wrongLine": "Your anti-rust grease feels wanted: this is a port by the sea. Midnight bongs at seven do not fit, as standard time here is eight hours behind London. Party postponed.",
+          "to": "seattle",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Panama City: Standard time: 5 hours behind London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "Panama City: A port by the sea.",
+          "url": "https://en.wikipedia.org/wiki/Panama_City"
+        },
+        {
+          "fact": "A nature park inside the city shelters tapirs, pumas and caimans, and birdwatchers come for its trails.",
+          "url": "https://en.wikipedia.org/wiki/Panama_City"
+        }
+      ]
+    },
+    {
+      "id": "panamacity",
+      "name": "Panama City",
+      "country": "Panama",
+      "arrival": "Ships climb through the canal's locks while the towers of the city gleam above the Pacific shore.",
+      "scene": "A cargo ship rising between the concrete walls of a canal lock, with glass towers rising behind the water.",
+      "witnesses": [
+        {
+          "says": "They refused my road-trip bargain. Where they're headed, they said, you can motor for weeks and never reach another country without boarding a boat or plane.",
+          "role": "Used car dealer",
+          "kind": "place",
+          "hours": 2,
+          "about": "island",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sanjosecostarica"
+            ]
+          }
+        },
+        {
+          "says": "Rehearsing for their next stop, they looked left for the nearest cars before stepping off the kerb. Forty times. They never actually crossed.",
+          "role": "School crossing guard",
+          "kind": "place",
+          "hours": 3,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "portofspain"
+            ]
+          }
+        },
+        {
+          "role": "Hat shop assistant",
+          "says": "Silver hair, very neat, and they asked me the price of a panama hat twice. I sold them nothing, but they seemed pleased anyway.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Havana",
+          "country": "Cuba",
+          "facts": [
+            "Lies on an island",
+            "Traffic drives on the right",
+            "Lies 23 degrees north"
+          ],
+          "to": "havana",
+          "hours": 6
+        },
+        {
+          "name": "Port of Spain",
+          "country": "Trinidad and Tobago",
+          "facts": [
+            "Lies on an island",
+            "Traffic drives on the left",
+            "Lies 11 degrees north"
+          ],
+          "wrongLine": "No driving to another country fits, since you are on an island. Looking left for the nearest cars does not, because traffic here drives on the left. Forty rehearsals, wasted.",
+          "to": "portofspain",
+          "hours": 16
+        },
+        {
+          "name": "San José",
+          "country": "Costa Rica",
+          "facts": [
+            "Lies on the mainland",
+            "Traffic drives on the right",
+            "Lies 10 degrees north"
+          ],
+          "wrongLine": "Looking left for cars works nicely, as traffic here drives on the right. Weeks of motoring without reaching another country does not: you are on the mainland. My bargain weeps.",
+          "to": "sanjosecostarica",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Havana: Lies on an island.",
+          "url": "https://en.wikipedia.org/wiki/Havana"
+        },
+        {
+          "fact": "Havana: Traffic drives on the right.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "The first settlement at the mouth of the Mayabeque River failed largely because the land around it was low and swampy.",
+          "url": "https://en.wikipedia.org/wiki/Havana"
+        }
+      ]
+    },
+    {
+      "id": "havana",
+      "name": "Havana",
+      "country": "Cuba",
+      "arrival": "Salt air and faded pastel facades greet you, and the seawall hums with the afternoon traffic.",
+      "scene": "The long seawall of the Malecón at dusk, with waves breaking against the wall and old pastel buildings lined up behind it.",
+      "witnesses": [
+        {
+          "role": "Bookbinder's apprentice",
+          "says": "Chillies on everything, they told me, even the coffee. I called that brave. They said it was a sign of a clear head.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 2
+        },
+        {
+          "says": "They refused my gadget. At their next stop, they said, its needle would barely budge from what it reads on a fishing jetty. Dull purchase.",
+          "role": "Pocket altimeter seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "height",
+          "points": {
+            "fact": 0,
+            "out": [
+              "mexicocity"
+            ]
+          }
+        },
+        {
+          "says": "They rejected my wobbly stool. Their next stop, they said, has United Nations honours for how chairs, posters and streets are shaped. Suddenly they're particular.",
+          "role": "Offended stool maker",
+          "kind": "place",
+          "hours": 4,
+          "about": "creative",
+          "points": {
+            "fact": 1,
+            "out": [
+              "castries"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Montreal",
+          "country": "Canada",
+          "facts": [
+            "Lies 6 metres above the sea",
+            "UNESCO calls it a city of design",
+            "Not the capital of its country"
+          ],
+          "to": "montreal",
+          "hours": 8
+        },
+        {
+          "name": "Castries",
+          "country": "Saint Lucia",
+          "facts": [
+            "Lies 2 metres above the sea",
+            "Not a Creative City of UNESCO",
+            "The capital of its country"
+          ],
+          "wrongLine": "A barely budging gadget needle fits, two metres above the sea. United Nations honours for chairs and posters do not: this is no UNESCO Creative City. Sit wherever you like.",
+          "to": "castries",
+          "hours": 18
+        },
+        {
+          "name": "Mexico City",
+          "country": "Mexico",
+          "facts": [
+            "Lies 2,240 metres above the sea",
+            "UNESCO calls it a city of design",
+            "The capital of its country"
+          ],
+          "wrongLine": "Fussiness about stools fits: UNESCO calls this a city of design. A needle reading much as on a fishing jetty does not, 2,240 metres above the sea. Bring bait anyway.",
+          "to": "mexicocity",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Montreal: Lies 6 metres above the sea.",
+          "url": "https://en.wikipedia.org/wiki/Montreal"
+        },
+        {
+          "fact": "Montreal: UNESCO calls it a city of design.",
+          "url": "https://en.wikipedia.org/wiki/Design_Cities_(UNESCO)"
+        },
+        {
+          "fact": "Mount Royal is a hill of hard igneous rock left behind after the softer rock around it eroded away.",
+          "url": "https://en.wikipedia.org/wiki/Mount_Royal"
+        }
+      ]
+    },
+    {
+      "id": "montreal",
+      "name": "Montreal",
+      "country": "Canada",
+      "arrival": "Cold air bites at the corners, and a hill with a lit cross watches over the city like a patient landlord.",
+      "scene": "A wooded hill rising above a city skyline, with a tall illuminated cross on the summit against a dark evening sky.",
+      "witnesses": [
+        {
+          "says": "They wanted a ring for their next country's birthday bash, in the month when children in New York go back to school. Very thoughtful, until they asked about a five-finger discount.",
+          "role": "Jeweller with doubts",
+          "kind": "place",
+          "hours": 2,
+          "about": "party",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nassau"
+            ]
+          }
+        },
+        {
+          "role": "Bagel shop cashier",
+          "says": "Silver hair under a cap. They bought two bagels and asked whether the shop was open late. Polite, a little nervous, gone before the sesame ran out.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "Checking their pulse, they reckoned one quick hello per heartbeat, nonstop, would greet every local in their next city in about three days. I prescribed rest.",
+          "role": "A deadpan cardiac nurse",
+          "kind": "place",
+          "hours": 4,
+          "about": "size",
+          "points": {
+            "fact": 1,
+            "out": [
+              "managua"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Oaxaca",
+          "country": "Mexico",
+          "facts": [
+            "National day is in September",
+            "About 260,000 people live there",
+            "Lies 1,555 metres above the sea"
+          ],
+          "to": "oaxaca",
+          "hours": 6
+        },
+        {
+          "name": "Managua",
+          "country": "Nicaragua",
+          "facts": [
+            "National day is in September",
+            "About 1.1 million people live there",
+            "Lies 83 metres above the sea"
+          ],
+          "wrongLine": "A back to school birthday fits a September national day, so the ring works here. Greeting everyone in about three days does not, with about 1.1 million people living here. Pace your pulse.",
+          "to": "managua",
+          "hours": 14
+        },
+        {
+          "name": "Nassau",
+          "country": "Bahamas",
+          "facts": [
+            "National day is in July",
+            "About 300,000 people live there",
+            "Lies 10 metres above the sea"
+          ],
+          "wrongLine": "Three days of heartbeat hellos could cover the roughly 300,000 people here. The birthday ring does not fit: national day is in July, when no child in New York is anywhere near a school. Keep your receipt.",
+          "to": "nassau",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Oaxaca: National day is in September.",
+          "url": "https://en.wikipedia.org/wiki/National_day"
+        },
+        {
+          "fact": "Oaxaca: About 260,000 people live there.",
+          "url": "https://en.wikipedia.org/wiki/Oaxaca_City"
+        },
+        {
+          "fact": "The Aztecs named the valley Huaxyacac, a Nahuatl phrase meaning among the huaje trees.",
+          "url": "https://en.wikipedia.org/wiki/Oaxaca_City"
+        }
+      ]
+    },
+    {
+      "id": "oaxaca",
+      "name": "Oaxaca",
+      "country": "Mexico",
+      "arrival": "Thin mountain air and warm afternoon light settle over the square, and the smell of roasting spices drifts from the market.",
+      "scene": "A stone-paved colonial plaza with a cathedral facade, shaded arcades and a busy market stall under warm afternoon light.",
+      "witnesses": [
+        {
+          "says": "They were here a minute ago, I'm sure of it. Check the benches by the fountain before you give up on the trail.",
+          "role": "Taxi driver at the station",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Someone slipped past the fountain not long ago. Keep your torch low and listen for the cathedral bell.",
+          "role": "Night guard at the square",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Chocolate grinder at market",
+          "says": "Chillies from the stall at the back, the usual order. I wrapped a bag for them and they thanked me twice.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrest the right suspect at the last stop. The gouache goes back on its gallery wall, and the owner gives you a small glass of mezcal you did not ask for.",
+  "lose": "Time runs out and the trail goes cold. The painting leaves the country in a crate, and the bureau files your notes under unfinished.",
+  "wrongWarrant": "You arrest the wrong suspect at the last stop, and they are released with an apology. The real thief has already left the square, and there is no second chance.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Knows every harbour and owes money in most of them."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    }
+  ],
+  "note": "I lost an hour to one fact about tapirs and pumas, and I am not sorry. The night shift tea went cold while I checked each page twice.",
+  "id": "2a8d6c3e-7237-4113-9219-ca9e553e0dba",
+  "made": 1798750322649,
+  "order": {
+    "place": "north-america",
+    "loot": "painting",
+    "subject": "nature",
+    "mood": "noir",
+    "players": "solo",
+    "who": "public"
+  },
+  "quip": "I switched off my desk fan. That little cypress has been through enough.",
+  "cover": "coverbceojcopocnbbaacibnm"
+}

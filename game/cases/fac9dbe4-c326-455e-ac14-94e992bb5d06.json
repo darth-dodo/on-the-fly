@@ -1,0 +1,478 @@
+{
+  "title": "The Wattle Lark Brooch",
+  "stolen": "The Wattle Lark Brooch of Paddle Street, an invented jewel in pale green enamel shaped like a songbird.",
+  "briefing": "A brooch shaped like a songbird has gone missing from a Paddle Street shop. Follow the thief across five stops in the Pacific and Australia, and reach them before the clock runs out.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "wilma",
+  "cities": [
+    {
+      "id": "auckland",
+      "name": "Auckland",
+      "country": "New Zealand",
+      "arrival": "The harbour is full of sailboats, and the trail is already colder than your flat white.",
+      "scene": "Auckland's harbour waterfront at dusk, with yachts moored in the foreground and the city towers behind them.",
+      "witnesses": [
+        {
+          "says": "They bought a birthday card for the monarch of the place they're off to, then asked about postage to London. I doubt he'll display it.",
+          "role": "Stationery shop assistant",
+          "kind": "place",
+          "hours": 2,
+          "about": "charles",
+          "points": {
+            "fact": 0,
+            "out": [
+              "apia"
+            ]
+          }
+        },
+        {
+          "role": "Laundry attendant",
+          "says": "They asked whether the opera tickets could be refunded, then left without buying anything. Very suspicious, I thought.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3,
+          "lie": "opera"
+        },
+        {
+          "says": "They asked me to send their piano after them by cargo ship, all the way to the local docks. My spine sent its thanks.",
+          "role": "Piano mover, sore back",
+          "kind": "place",
+          "hours": 4,
+          "about": "sea",
+          "points": {
+            "fact": 1,
+            "out": [
+              "goroka"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Hobart",
+          "country": "Australia",
+          "facts": [
+            "King Charles is head of state",
+            "A port by the sea",
+            "UNESCO calls it a city of literature"
+          ],
+          "to": "hobart",
+          "hours": 9
+        },
+        {
+          "name": "Goroka",
+          "country": "Papua New Guinea",
+          "facts": [
+            "King Charles is head of state",
+            "Lies far from the sea",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "A royal birthday card suits Goroka, where King Charles is head of state. A piano shipped to the local docks does not: you are far from the sea, and so are any docks.",
+          "to": "goroka",
+          "hours": 14
+        },
+        {
+          "name": "Apia",
+          "country": "Samoa",
+          "facts": [
+            "King Charles does not reign here",
+            "A port by the sea",
+            "Not a Creative City of UNESCO"
+          ],
+          "wrongLine": "Your piano would be welcome in Apia, a port by the sea. The monarch's birthday card would not, since King Charles does not reign here.",
+          "to": "apia",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Hobart: King Charles is head of state.",
+          "url": "https://en.wikipedia.org/wiki/Commonwealth_realm"
+        },
+        {
+          "fact": "Hobart: A port by the sea.",
+          "url": "https://en.wikipedia.org/wiki/Hobart"
+        },
+        {
+          "fact": "Hobart's Wrest Point Hotel Casino opened in 1973 as Australia's first legal casino.",
+          "url": "https://en.wikipedia.org/wiki/Hobart"
+        }
+      ]
+    },
+    {
+      "id": "hobart",
+      "name": "Hobart",
+      "country": "Australia",
+      "arrival": "Hobart smells of apples and river mud, and the docks are busier than the map suggested.",
+      "scene": "Hobart's waterfront with Mount Wellington rising behind the Derwent River and old warehouses along the quay.",
+      "witnesses": [
+        {
+          "says": "They bought fancy paper to complain to the prime minister, but no stamp. At the next stop, they'll walk it round to the main office themselves.",
+          "role": "Weary stationery seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "adelaide"
+            ]
+          }
+        },
+        {
+          "says": "They asked how to share the road with something on rails, humming under overhead wires. I suggested letting it go first. It can't swerve.",
+          "role": "Patient driving instructor",
+          "kind": "place",
+          "hours": 3,
+          "about": "trams",
+          "points": {
+            "fact": 1,
+            "out": [
+              "suva"
+            ]
+          }
+        },
+        {
+          "role": "Bookbinder",
+          "says": "They bought a jar of chillies and asked if the lid came off easily. Terribly polite about it, too.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Canberra",
+          "country": "Australia",
+          "facts": [
+            "The capital of its country",
+            "Trams run through the streets",
+            "Lies far from the sea"
+          ],
+          "to": "canberra",
+          "hours": 8
+        },
+        {
+          "name": "Suva",
+          "country": "Fiji",
+          "facts": [
+            "The capital of its country",
+            "Has no trams",
+            "A port by the sea"
+          ],
+          "wrongLine": "Fancy complaint paper for the prime minister suits Suva, the capital of its country. Sharing the road with humming things on rails does not, as you will find no trams here.",
+          "to": "suva",
+          "hours": 18
+        },
+        {
+          "name": "Adelaide",
+          "country": "Australia",
+          "facts": [
+            "Not the capital of its country",
+            "Trams run through the streets",
+            "A port by the sea"
+          ],
+          "wrongLine": "Trams run through Adelaide's streets, so that rail-sharing advice is sound. Hand-delivering a complaint to the prime minister is harder, as this is not the capital of its country.",
+          "to": "adelaide",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Canberra: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Canberra"
+        },
+        {
+          "fact": "Canberra: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Canberra is Australia's largest inland city.",
+          "url": "https://en.wikipedia.org/wiki/Canberra"
+        }
+      ]
+    },
+    {
+      "id": "canberra",
+      "name": "Canberra",
+      "country": "Australia",
+      "arrival": "Canberra is all wide avenues and quiet lawns, and nobody here hurries except the wind.",
+      "scene": "Parliament House on Capital Hill, with green lawns and the flag flying above the entrance.",
+      "witnesses": [
+        {
+          "role": "Bus driver",
+          "says": "They wanted chillies on a sandwich and talked my ear off about bus routes. Good fun, that one.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 2
+        },
+        {
+          "says": "For their next stop, they rehearsed looking right first before stepping off the kerb. Fifteen times. The children were late, but very impressed.",
+          "role": "Lollipop lady",
+          "kind": "place",
+          "hours": 3,
+          "about": "side",
+          "points": {
+            "fact": 0,
+            "out": [
+              "palikir"
+            ]
+          }
+        },
+        {
+          "says": "They ordered biscuits shaped like something on their next stop's national banner: the thing you wish upon at night. I've burnt every pointy tip.",
+          "role": "Biscuit baker",
+          "kind": "place",
+          "hours": 4,
+          "about": "flag",
+          "points": {
+            "fact": 1,
+            "out": [
+              "tarawa"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Darwin",
+          "country": "Australia",
+          "facts": [
+            "Traffic drives on the left",
+            "A star and a cross on the country's flag",
+            "Has a king or queen"
+          ],
+          "to": "darwin",
+          "hours": 8
+        },
+        {
+          "name": "Tarawa",
+          "country": "Kiribati",
+          "facts": [
+            "Traffic drives on the left",
+            "The sun and a bird on the country's flag",
+            "In a republic"
+          ],
+          "wrongLine": "Looking right first will serve you well in Tarawa, where traffic drives on the left. Your star biscuits will not: the country's flag offers a sun and a bird.",
+          "to": "tarawa",
+          "hours": 14
+        },
+        {
+          "name": "Palikir",
+          "country": "Micronesia",
+          "facts": [
+            "Traffic drives on the right",
+            "A star on the country's flag",
+            "In a republic"
+          ],
+          "wrongLine": "Star biscuits suit Palikir, with a star on the country's flag. Looking right first does not, since traffic drives on the right and will arrive from your unrehearsed side.",
+          "to": "palikir",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Darwin: Traffic drives on the left.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Darwin: A star and a cross on the country's flag.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_Australia"
+        },
+        {
+          "fact": "Darwin is the smallest, wettest and most northerly of Australia's capital cities.",
+          "url": "https://en.wikipedia.org/wiki/Darwin,_Northern_Territory"
+        }
+      ]
+    },
+    {
+      "id": "darwin",
+      "name": "Darwin",
+      "country": "Australia",
+      "arrival": "Darwin is hot, damp, and full of people who have never owned a coat.",
+      "scene": "Darwin Waterfront at dusk, with the harbour and palm trees along the promenade.",
+      "witnesses": [
+        {
+          "says": "They dropped a button in my guitar case. Their coins with kangaroos on, they explained, were needed for shopping at the next stop.",
+          "role": "Underpaid street busker",
+          "kind": "place",
+          "hours": 2,
+          "about": "money",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nadi"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket seller",
+          "says": "Their silver hair was tucked under a cap, but I still noticed it in the lamplight. Wonderful, really.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They bought a flag to wave at the next stop's big patriotic bash, held in Halloween's month. I offered a pumpkin costume. They declined, rudely fast.",
+          "role": "Costume shop owner",
+          "kind": "place",
+          "hours": 4,
+          "about": "party",
+          "points": {
+            "fact": 1,
+            "out": [
+              "perth"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Funafuti",
+          "country": "Tuvalu",
+          "facts": [
+            "Pays in Australian dollars",
+            "National day is in October",
+            "The capital of its country"
+          ],
+          "to": "funafuti",
+          "hours": 9
+        },
+        {
+          "name": "Perth",
+          "country": "Australia",
+          "facts": [
+            "Pays in Australian dollars",
+            "National day is in January",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Your kangaroo coins spend nicely in Perth, which pays in Australian dollars. Your flag for an October bash must wait awkwardly, because the national day here is in January.",
+          "to": "perth",
+          "hours": 12
+        },
+        {
+          "name": "Nadi",
+          "country": "Fiji",
+          "facts": [
+            "Pays in Fijian dollars",
+            "National day is in October",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Wave your flag in Nadi, where the national day is in October. Keep your kangaroo coins in your pocket, though: the shops deal in Fijian dollars.",
+          "to": "nadi",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Funafuti: Pays in Australian dollars.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "Funafuti: National day is in October.",
+          "url": "https://en.wikipedia.org/wiki/National_day"
+        },
+        {
+          "fact": "Funafuti's lagoon covers 275 square kilometres, the largest lagoon in Tuvalu.",
+          "url": "https://en.wikipedia.org/wiki/Funafuti"
+        }
+      ]
+    },
+    {
+      "id": "funafuti",
+      "name": "Funafuti",
+      "country": "Tuvalu",
+      "arrival": "Funafuti is a thin ring of coral islands, and the lagoon glitters like a plate of glass.",
+      "scene": "A palm-lined road beside the lagoon on Fongafale islet, with a small church and its white steeple.",
+      "witnesses": [
+        {
+          "says": "They were on the jetty an hour ago, buying postcards. I would wager they are still close by.",
+          "role": "Island boat mechanic",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Keep your eyes on the boats. Someone with a sensible plan asked me about the next crossing five minutes ago.",
+          "role": "Lagoon kayak hirer",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Fishing net mender",
+          "says": "They had a bow tie on and asked me whether the tide times on the noticeboard were right.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught the thief and recovered the brooch. The owner is delighted, the bureau is proud, and the family gets pudding.",
+  "lose": "Time has run out and the thief has slipped away. The brooch is gone for now, but the bureau is ready for the next case.",
+  "wrongWarrant": "You arrested the wrong person on the jetty. They were only buying postcards, and the real thief is still out there.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    }
+  ],
+  "note": null,
+  "id": "fac9dbe4-c326-455e-ac14-94e992bb5d06",
+  "made": 1798749478874,
+  "order": {
+    "place": "oceania",
+    "loot": "jewel",
+    "subject": "any",
+    "mood": "dry",
+    "players": "family",
+    "who": "public"
+  },
+  "quip": "I learned fluent lark. It is mostly arguments about fences.",
+  "cover": "covercbfokgpgemamjafgghmh"
+}

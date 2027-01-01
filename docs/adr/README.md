@@ -41,3 +41,4 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, and 20 to 23 on 31
 - [0033](0033-a-merge-deploys-the-worker.md) A merge deploys the Worker too, after the game
 - [0034](0034-turnstile-for-orders.md) Cloudflare's Turnstile checks that a person orders
 - [0035](0035-a-real-theft-needs-proof.md) A real theft behind a story is shown only with proof from Wikipedia
+- [0036](0036-a-daily-backup-in-r2.md) Ordered stories are copied to a private bucket at Cloudflare once a day

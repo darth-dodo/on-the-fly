@@ -608,6 +608,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | `attempts.db` is damaged | Cases are still written. Records and lessons are missing until the file is deleted |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
+| The daily backup fails | The run is red and GitHub emails. Older copies stay ([what to do](#the-daily-backup)) |
 | Whole site is down | At onthefly.cc the home page can still open from its kept copy. Other pages are the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
 ### Who hears about it
@@ -631,7 +632,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 - **The solver is one opinion.** It can be wrong in both directions. It judges only by the facts on the screen, so it does not notice a fact that is untrue, or a decoy that fits both clues in real life ([#210](https://github.com/darth-dodo/on-the-fly/issues/210)).
 - **A small repair leaves the text of a wrong turn as it was**, so that text can speak of a clue that is gone ([#163](https://github.com/darth-dodo/on-the-fly/issues/163)).
-- **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
+- **Everything is on one machine.** If the Sprite is down, so is the game. Ordered stories have a [daily backup](#the-daily-backup) once its bucket exists. Until then they have none. What was ordered since the last copy is lost in any case, and so are nod's own database and the services' settings, which are not in it.
 - **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture, but for its cover. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite can lose its services.** On 31 December 2026 the Sprite stopped at its monthly spend limit and started again in the middle of a deploy. The saved cases and nod came back by themselves, the game and the bridge did not: `http` had no start command left, and `nod-gateway` was gone. Why is not known. [How to register them again](#if-the-services-are-gone). Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
@@ -744,6 +745,42 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.
 - **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit. Each failed line has the status code and what Cloudflare says about it: a `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused GitHub's machine, not that the game is down.
 
+### The daily backup
+
+`.github/workflows/backup.yml` runs `game/backup.py` on the Sprite once a day. It sends a copy to a private bucket at Cloudflare and keeps 30 days ([ADR 0036](adr/0036-a-daily-backup-in-r2.md)). Without its three secrets it does nothing and says so.
+
+- **In it:** all story files, drafts too, the queue, `cases.db`, `attempts.db`, and the pictures of stops and covers that are not in the repo. Each picture is there once. It is deleted when no day needs it any more.
+- **Not in it:** nod's database and its folders, the keys on the Sprite, the devices with the Chief's badge, the painter's spending record, and the large originals of the pictures.
+- **Each run** reads its own copy back before it deletes anything old. It tries twice, a minute apart, and each request three times.
+- **When it fails,** the run is red and GitHub emails about it, like with the daily check. Older copies stay, and the next day tries again. One missed day needs nothing. After two, look at the log: it has numbers and a reason, never a story. `403` means that the key was deleted or belongs to another bucket.
+- **"More than half of the ordered stories are gone":** it refuses, so that a loss on the server cannot push out the good copies. If they were deleted on purpose, start afresh.
+
+**By hand**, also from a phone: [open the workflow](https://github.com/darth-dodo/on-the-fly/actions/workflows/backup.yml), "Run workflow", and choose.
+
+| Choice | What it does |
+|---|---|
+| Back up now | The same as every day. A second run replaces the copy of today |
+| Try a restore | Brings the newest copy back into a temporary folder on the Sprite, opens every story, both databases and every picture, and deletes the folder. Do this once after switching it on, and after a change to `backup.py` |
+| Start afresh | Makes a new copy and deletes all others. For a player who wants a deleted story gone at once. Until tomorrow's run there is only one copy. A story deleted today has its title in the queue until the game restarts on another day, so wait for that |
+
+**Switching it on.**
+
+1. At Cloudflare, [make an R2 bucket](https://dash.cloudflare.com/?to=/:account/r2/new). Choose the jurisdiction European Union. Never give it a public address or a domain. Never use the bucket of the soundtrack, because that one is public.
+2. In the settings of the new bucket, copy the S3 API address, which ends with the name of the bucket.
+3. [Make an API token for R2](https://dash.cloudflare.com/?to=/:account/r2/api-tokens) with Object Read & Write, only for this bucket.
+4. Put three secrets into the environment `production` [on GitHub](https://github.com/darth-dodo/on-the-fly/settings/environments): `BACKUP_URL` (the address of step 2), `BACKUP_KEY_ID` (Access Key ID) and `BACKUP_SECRET` (Secret Access Key).
+5. Run "Back up now", then "Try a restore".
+
+To switch it off, delete the three secrets, and then the bucket.
+
+**After a loss.** Make a new key for the bucket as in step 3, because nobody can read the old one, and delete it afterwards. With the three values, one on each line, in a file that only you can read:
+
+```sh
+python3 game/backup.py --restore 2027-01-31 restored < keys
+```
+
+It brings that day back into the new folder `restored`, and never writes over the live game. Stop the service `http`, copy the files you need from `restored/cases` and `restored/assets` into `game/cases` and `game/assets` on the Sprite, and start it again. Take `cases.db` from the newest day, even if the stories come from an older one: it knows which stories were hidden or deleted since. A story that somebody had deleted since must not come back.
+
 ### If the services are gone
 
 The site answers 502, and `sprite-env services list` on the Sprite shows no `nod-gateway`, or `http` without a process. A 503 with "Sprite is unavailable" is something else: the Sprite is stopped, for example at its [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits). Raise the limit first, then open the site to start it.
@@ -817,6 +854,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
+| How are ordered stories backed up, and how do they come back? | `backup.py`, started by `scripts/backup.sh` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
 | Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/routes/orders.py`: `live`, `news`. `story.js`: `listen`, `watch` |
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take`, and `keep_orders` for what survives a deploy |

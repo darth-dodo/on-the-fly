@@ -216,7 +216,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 | Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |
 
-The offline file sends nothing. Cases, totals and the times of opening and starting have no end date. The stages, the websites and the costs of nod's calls stay only for the latest 200 orders. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
+The offline file sends nothing. Cases, totals and the times of opening and starting have no end date. The stages, the websites and the costs of nod's calls stay only for the latest 200 orders. Once the daily backup is on, a deleted case stays in it for up to 30 days. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
 
 ## Limits
 

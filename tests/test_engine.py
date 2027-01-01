@@ -65,7 +65,9 @@ def models(monkeypatch):
         n = next(said.numbers)
         words = "Hummed " + " ".join("".join("bdfgklmz"[int(d)] + "u" for d in f"{n:03o}"))
         said.meant[words] = task["the fact of the next stop"] | task["the clue must also fit"]
-        return {"role": "Florist" if n % 2 else "Plumber", "says": words}
+        # By chance, three tries in a row once gave both witnesses the same job, and a test failed about once in 120 runs.
+        taken = task["role of the other witness"]
+        return {"role": "Plumber" if taken == "Florist" else "Florist", "says": words}
 
     def solver(prompt):
         puzzle = json.loads(next(line for line in prompt.split("\n") if line.startswith("[{")))
@@ -190,6 +192,29 @@ def test_only_a_clue_that_the_solver_doubts_is_written_again(models, plan):
     assert not problems
     assert [a == b for a, b in zip(after, before, strict=True)] == [True, True, False, True]
     assert "story" not in tasks(models)
+
+
+@pytest.mark.usefixtures("models")
+def test_a_leg_that_stays_wrong_after_new_words_gets_another_route(plan, monkeypatch):
+    """Once the same idea for a clue was refused in five looks, and the story was lost (1 January 2027)."""
+    route = engine.route_for(ORDER, [], plan)
+
+    def asked(c):
+        return [(f["name"], f["facts"]) for f in c["cities"][2]["flights"]]
+
+    first, seen = asked(route["case"]), []
+
+    def verdict(c, _theme):
+        seen.append(asked(c) == first)
+        return [checks.Problem("No.", [place(c["cities"][2])[0]])] if seen[-1] else []
+
+    monkeypatch.setattr(engine.checks, "verdict", verdict)
+    c, problems = engine.finished(story(plan, route["case"]), route, ORDER, "brief", [])
+    assert not problems
+    assert seen == [True, True, False]  # new words first, then other routes to the same stop
+    assert [city["name"] for city in c["cities"]] == [
+        city["name"] for city in route["case"]["cities"]
+    ]
 
 
 @pytest.mark.usefixtures("models")
@@ -384,6 +409,32 @@ def test_a_title_of_another_story_is_put_right(models, plan):
     c, problems = engine.finished(story(plan, route["case"]), route_json(route), ORDER, "", [old])
     assert not problems
     assert c["title"] == "The Loud Kettle"
+
+
+@pytest.mark.parametrize(
+    ("title", "stolen", "wrong"),
+    [
+        ("The Case of the Tin Whistle", "The Amber Drop Pendant of Plum Row", True),
+        ("The Case of the Salt Recipe", "The Honey Recipe of Plum Row", True),  # only the kind fits
+        ("The Case of the Tin Whistle", "The Amber Drop, a pendant like a tin whistle", True),
+        ("The Humming Kettle", "The Quiet Kettle of Plum Row", False),
+        ("The Lantern-Lark Affair", "The Lantern Larks, an invented painting", False),
+        ("The Case of the Missing Recipe", "The Honey Recipe of Plum Row", False),
+        ("The Quiet Kettle", "", False),  # another rule says that it is missing
+    ],
+)
+def test_a_title_names_what_is_stolen(title, stolen, wrong):
+    assert bool(engine.mistitled({"title": title, "stolen": stolen})) == wrong
+
+
+def test_a_title_about_another_object_is_put_right(models, plan):
+    route = engine.route_for(ORDER, [], plan)
+    models.story = story(plan, route["case"])
+    draft = story(plan, route["case"], title="The Loud Trumpet")
+    c, problems = engine.finished(draft, route_json(route), ORDER, "", [])
+    assert not problems
+    assert c["title"] == "The Quiet Kettle"
+    assert tasks(models).count("story") == 1
 
 
 def test_a_clue_never_calls_the_thief_he_or_she(models, plan, monkeypatch):

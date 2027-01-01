@@ -163,8 +163,23 @@ Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks 
 | The title of another story | 1 | nod's story is put right in a small call |
 | The same job for two witnesses at one stop, "Second a patient dance teacher" | The first 2 | The brief says which jobs are taken, and a small call puts the rest right |
 | The same jokes, above all paying with exact change | 10 of 18 | The brief shows the lines of the last four stories and forbids exact change |
-| A clue that needs knowledge from outside, such as the height of the Eiffel Tower | 3 or 4 | Nothing yet |
+| A clue that needs knowledge from outside, such as the height of the Eiffel Tower | 3 or 4 | Since 1 January 2027 such a clue is written again, see below |
 
 Afterwards code chose 1,152 more routes with the smaller table. None broke a rule. **Five more orders on the corrected version** (`d717322`) all became a story, for $0.62, in 1.6 to 2.9 minutes each. None had a wrong population, a "he" or "she" for the thief, a doubled job, a borrowed title or exact change. One clue again needed knowledge from outside (the birthstone of July), and two stories that were written at the same moment shared a joke. Five are too few to say that these mistakes are gone, so the first live orders are read too.
+
+**All 25 stories compared, 1 January 2027.** Claude read them again side by side, and three changes came out of it:
+
+- **Special knowledge.** 13 clues in 9 stories needed it. Code now finds five of them, those with a birthstone, the latitude of a city or a tropic, or the height of a monument, and turns down none of the 187 clues that are fine. The writer and the solver are told about the rest.
+- **Titles.** Two stories had a title about another object than the stolen one. Only one of them was borrowed from another story, so the check for that missed the second. The new check finds both, and none of the other 23 titles nor those of the public stories.
+- **Dull lines about the thief.** The best ones show one odd act, and most show somebody who buys something politely. The brief now asks for one odd act in every such line.
+
+**The first 10 of the same 20 orders again with these changes, 1 January 2027** (`0f0b5a5`): 9 became a story, for $1.70, in 2.5 minutes in the middle and 4.3 at most. Claude read the 9 and compared them with the 9 of the first run for the same orders. Claude made the changes too, so this is no blind judgement, and 9 are few.
+
+- **Titles:** all 9 name the stolen object, as in 9 of 9 before. The two wrong ones were among the other orders.
+- **Special knowledge:** 2 clues, against 5 before. None is about a birthstone, a latitude, a monument or a brand.
+- **Odd acts:** 30 of 45 lines about the thief show one, against 9 of 45. But in 7 of the 9 stories the thief thanks a thing, such as a gate or a clock, and one line copied the example in the brief. The brief now forbids the first and has another example.
+- **The lost order:** the solver took "look left first" for driving on the left in every look, which is wrong, and the new words kept the same idea. It now hears how left and right go together, and a leg that fails again gets other routes. The fixed solver read four of the refused clues and one opposite clue rightly, each asked once. The order was then written again (`73cdef7`) and became a story, for $0.18, but on a route without such a clue. So no real order has needed the other routes yet.
+
+With that tenth story, 32 of 50 lines about the thief show an odd act, against 9 of 50.
 
 **On the live site, until 1 January 2027, 10:45 in Berlin:** 2 orders, and both became a story, in 3.0 and 4.3 minutes with pictures, for 11 and 14 cents without them. That is too few to prove anything. The next look comes after 20.

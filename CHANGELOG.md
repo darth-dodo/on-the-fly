@@ -17,7 +17,7 @@ Choose where a story starts, hear Flynn and Vesper, and read the thief's diary w
 - Choose the city where your story starts, from 314 cities (#452)
 - A story can be inspired by a real theft, and after a win you read what really happened (#452)
 - After a win in a new case you can read the thief's diary, the same chase from the other side (#452)
-- Flynn and Vesper speak their lines when the sound is on, with voices made by a computer (#453)
+- Flynn and Vesper speak their lines when the sound is on, with voices made by a computer (#454)
 - A check that a person orders a case, by Cloudflare Turnstile (#447)
 - A private way to report a weakness, in SECURITY.md (#447)
 

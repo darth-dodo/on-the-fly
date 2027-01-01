@@ -1042,7 +1042,7 @@
     const { name, country } = one.cities[0];
     if (unit(one) !== 60) return { group: "Cities", place: country.split(",")[0], line: "One day in " + country }; // "Mumbai, 1973" is Mumbai too
     const across = PLACES[one.order?.place];
-    return { group: across && !one.invented ? "Continents and seas" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across.replace("The ", "the ") : "around the world") + ", from " + name };
+    return { group: across && !one.invented && !one.space ? "Continents and seas" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across.replace("The ", "the ").replace("Deep", "deep") : "around the world") + ", from " + name };
   }
 
   const ANY = { typed: "", place: "", unsolved: false };
@@ -1519,7 +1519,8 @@
   const PLACES = {
     africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
     mediterranean: "The Mediterranean",
-    mumbai: "Mumbai", berlin: "Berlin", space: "Earth and space", // the last one is hidden there, see story.js
+    mumbai: "Mumbai", berlin: "Berlin",
+    "inner-planets": "The inner planets", "outer-planets": "The outer planets", "deep-space": "Deep space", space: "Earth and space", // hidden there, see story.js
   };
 
   function yourCase(job) {
@@ -2435,7 +2436,8 @@
                   "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
                   el("span", { class: "sr" }, " (opens in a new tab)")))))
               : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
-            C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book.")),
+            C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."),
+            C.space && el("p", {}, "The places and the facts are real. Only the people who live there are made up. Please do not book.")),
           el("p", { class: "thanks" }, "Our new cases are written with nod, an AI agent by n8n. " + (C.invented ? "This one makes up two places in deep space. " : "") + "Thank you, nod. ", askNod({}, "Have nod write one for you"))))));
   }
 

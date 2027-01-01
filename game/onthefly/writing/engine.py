@@ -32,6 +32,7 @@ BRIEF = "brief-table.md"
 SWAPS = 6  # other legs to try when nobody can word the clues of one
 ROUNDS = 6  # looks at the finished story, each after what the last one found was written again
 RECENT = 8  # stories whose places rest
+IN_SPACE = 9  # hours between two places that have no spot on a map of Earth
 ENDINGS = ("win", "lose", "wrongWarrant")
 
 
@@ -55,7 +56,9 @@ def runs(order):
 
 
 def far(one, other):
-    """Rough hours of a flight between two places."""
+    """Rough hours of a flight between two places. Nobody can know them for space, so there each trip is as long."""
+    if "at" not in one or "at" not in other:
+        return IN_SPACE
     (a, b), (c, d) = ([math.radians(x) for x in p["at"]] for p in (one, other))
     around = math.sin(a) * math.sin(c) + math.cos(a) * math.cos(c) * math.cos(b - d)
     return round(math.acos(max(-1.0, min(1.0, around))) * 6371 / 800) + 1
@@ -219,12 +222,14 @@ def route_for(order, known, plan):
     for _ in range(5):
         table = atlas.some(order["place"], used_places(known))
         if puzzle := choosing.choose(
-            table, liked=atlas.liked(order["subject"]), starts=planning.starts(known)
+            table,
+            liked=atlas.liked(order["subject"], order["place"]),
+            starts=planning.starts(known),
         ):
             break
     else:
         raise NoRoute("no four fair legs in five samples of the table")
-    c = blank(table, puzzle, plan)
+    c = blank(table, puzzle, plan) | menu.PLACES[order["place"]].get("set", {})
     if wrong := failures(c):
         raise NoRoute(f"the route breaks a rule before a word is written: {wrong}")
     done = words_for(Route(c, puzzle, table), list(range(choosing.LEGS)), known)
@@ -252,6 +257,9 @@ def opened(saved, order, known):
 def write_brief(file, order, known, plan, c):
     subject = order["subject"]
     wish = [
+        f"The stops are in space, not on Earth. Wherever a rule says city, read place. {menu.LIFE}"
+        if c.get("space")
+        else "",
         menu.LOOT[order["loot"]],
         f"Subject: {subject}. Choose the `fact` and the `arrival` of every stop from {menu.SUBJECTS[subject]}."
         if menu.SUBJECTS[subject]
@@ -398,7 +406,7 @@ def wrong_lines(c):
                 "for this reason": route["facts"][1 - n],
             }
     prompt = (
-        "In a detective game the player has flown to the wrong city. Write what they read there, for each case below: one or two "
+        f"In a detective game the player has flown to the wrong {'place in space' if c.get('space') else 'city'}. Write what they read there, for each case below: one or two "
         "short sentences, 35 words at most in total, with dry humour. Say which clue fits this place and which one does not, "
         "and why, only by the facts given. Speak of the clue by its content, never of `the first clue`. Add no other fact. "
         "Write to the player as `you`. Never say where the thief really went, and never write he, she, man or woman.\n"

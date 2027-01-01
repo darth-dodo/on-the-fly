@@ -9,6 +9,7 @@ import re
 from check_case import legs, place
 
 from onthefly.fairness import solving
+from onthefly.orders import menu
 from onthefly.shared import ai, settings
 from onthefly.writing import repairing, talk
 
@@ -52,6 +53,7 @@ def prompt(c, i, n, before, used=()):
             if used
             else ""
         )
+        + (f"\nAll these places are in space. {menu.LIFE}\n" if c.get("space") else "")
         + "\n"
         "More rules for a clue:\n"
         + repairing.clue_rules()

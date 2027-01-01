@@ -1,0 +1,61 @@
+{
+  "inner-planets": {
+    "name": "The inner planets",
+    "where": "the inner planets and our Moon",
+    "stop": "a crater, a mountain, a plain or a valley",
+    "country": "the planet it lies on, or The Moon",
+    "countries": [
+      "Mercury",
+      "Venus",
+      "The Moon",
+      "Mars"
+    ]
+  },
+  "outer-planets": {
+    "name": "The outer planets",
+    "where": "the moons of the outer planets",
+    "stop": "a moon",
+    "country": "the planet it circles",
+    "countries": [
+      "Jupiter",
+      "Saturn",
+      "Uranus",
+      "Neptune"
+    ]
+  },
+  "deep-space": {
+    "name": "Deep space",
+    "where": "deep space, far beyond our Sun",
+    "stop": "a star, a nebula, a star cluster or a galaxy",
+    "country": "the constellation it lies in",
+    "countries": [
+      "Andromeda",
+      "Aquarius",
+      "Aquila",
+      "Auriga",
+      "Bootes",
+      "Canes Venatici",
+      "Canis Major",
+      "Carina",
+      "Centaurus",
+      "Cygnus",
+      "Dorado",
+      "Hercules",
+      "Lyra",
+      "Ophiuchus",
+      "Orion",
+      "Pegasus",
+      "Perseus",
+      "Piscis Austrinus",
+      "Sagittarius",
+      "Scorpius",
+      "Serpens",
+      "Taurus",
+      "Triangulum",
+      "Tucana",
+      "Ursa Minor",
+      "Virgo",
+      "Vulpecula"
+    ]
+  }
+}

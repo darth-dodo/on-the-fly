@@ -3382,11 +3382,12 @@ for (const way of ["mouse", "keyboard"]) {
     await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back
     await expect(noir).toBeChecked();
     await space.check();
-    await expect(page.getByLabel("Where?").locator("option:checked")).toHaveText("Earth and space");
+    await expect(page.getByLabel("Where?").locator("option:checked")).toHaveText("The inner planets");
+    await expect(page.getByLabel("Where?").locator("optgroup").last().locator("option")).toHaveText(["The inner planets", "The outer planets", "Deep space", "Earth and space"]);
     await shoot(page, info, "found");
     await send(page).click();
     await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
-    expect(orders).toEqual([{ players: "any", place: "space", loot: "any", subject: "any", mood: "space" }]);
+    expect(orders).toEqual([{ players: "any", place: "inner-planets", loot: "any", subject: "any", mood: "space" }]);
   });
 }
 
@@ -3417,6 +3418,29 @@ for (const mood of ["space", "noir"]) {
     }
   });
 }
+
+test("a chase among real places in space says at the end what is made up, and has its own line on the shelf", async ({ page }) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const [sample] = await (await page.request.get("/api/cases")).json();
+  const far = { ...sample, id, space: true, order: { who: "everyone", mood: "space", place: "deep-space" } };
+  await page.route("**/api/case/*", (route) => route.fulfill({ json: far }));
+  await page.route("**/api/cases", (route) => route.fulfill({ json: [far] }));
+  await page.goto("/mysteries");
+  await expect(page.getByText("Five days across deep space, from " + sample.cities[0].name)).toBeVisible();
+  await page.goto("/?case=" + id);
+  await page.getByRole("button", { name: "Take the case" }).click();
+  for (const next of sample.cities.slice(1)) {
+    await page.locator(".board li button", { hasText: next.name }).click();
+    await page.getByRole("button", { name: "Skip" }).click();
+  }
+  const { name } = sample.suspects.find((one) => one.id === sample.thief);
+  await page.getByRole("button", { name: "Make the arrest" }).click();
+  await page.getByRole("radio", { name }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Arrest " + name }).click();
+  await page.getByText("How the case was built").click();
+  await expect(page.getByText("Only the people who live there are made up.")).toBeVisible();
+});
 
 // A twist is shown before the chase, and the liar only after it. SHOTS=folder also saves pictures.
 for (const [twist, says] of [["liar", "exactly one witness lies"], ["late", "until the very last stop"], ["classic", "every witness tells the truth"], [undefined, ""]]) {

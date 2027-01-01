@@ -3,6 +3,7 @@
 uv run evals/orders.py                        shows what a run costs. Calls nobody
 uv run evals/orders.py --limit 9              writes 20 stories, starts none that could go over that many dollars
 uv run evals/orders.py --limit 1 --orders 2   the first two only
+uv run evals/orders.py --limit 1 --space      one story for each part of space that has a table of places
 uv run evals/orders.py --limit 9 --engine nod    the same orders the way nod does it alone
 
 It talks to the nod on this computer (`run-nod.sh`), never to the one of the live game. Each story goes the whole way
@@ -35,7 +36,7 @@ WHERE = [
 
 
 def turn(choices, n):
-    names = [name for name in choices if name != "space"]
+    names = [name for name in choices if name not in menu.HIDDEN]
     return names[n % len(names)]
 
 
@@ -51,6 +52,21 @@ EXAMPLES = [
         },
     }
     for n, place in enumerate(WHERE)
+]
+
+
+SPACE = [
+    {
+        "id": f"{n}. {place}",
+        "order": {
+            "place": place,
+            "loot": "any",
+            "subject": "any",
+            "mood": "space",
+            "players": "any",
+        },
+    }
+    for n, place in enumerate((name for name in menu.HIDDEN if name != "space"), 1)
 ]
 
 
@@ -137,8 +153,9 @@ def main(argv=None):
     parser.add_argument("--orders", type=int, default=20, help="how many, 20 unless you say so")
     parser.add_argument("--start", type=int, default=1, help="the first order to run")
     parser.add_argument("--engine", choices=("table", "nod"), default="table")
+    parser.add_argument("--space", action="store_true", help="the hidden places instead")
     said = parser.parse_args(argv)
-    chosen = EXAMPLES[said.start - 1 :][: said.orders]
+    chosen = (SPACE if said.space else EXAMPLES)[said.start - 1 :][: said.orders]
     if common.may_run(parser, said.limit, chosen, EACH):
         settings.ENGINE = said.engine
         folder = Path(tempfile.gettempdir()) / f"stories-{datetime.now(UTC):%Y%m%dT%H%M%S}"

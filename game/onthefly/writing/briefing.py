@@ -94,7 +94,7 @@ def write_brief(file, order, known, plan, warned=()):
                     subject_wish(order["subject"]),
                     menu.MOODS[order["mood"]],
                     menu.PLAYERS[order["players"]],
-                    real_theft.wish(order, known),
+                    real_theft.wish(order.get("real")),
                 ),
             )
         )

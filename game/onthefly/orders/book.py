@@ -77,6 +77,7 @@ class Job(menu.Order):
     step: str | None = None
     plan: dict | None = None
     route: dict | None = None  # the case that our code has built so far, before nod's words
+    real: dict | None = None  # the real theft that inspires the story. Empty if none was found
     brief: str | None = None  # its file, if the order is part of a trial
 
 
@@ -123,8 +124,8 @@ def summary():
 def job_of(case_id):
     waiting = with_status("queued")
     ahead = {"ahead": waiting.index(case_id)} if case_id in waiting else {}
-    # The plan and the route are the solution, and which brief it got is our business
-    hidden = ("plan", "brief", "route")
+    # The plan and the route are the solution, the real theft is for the ending, and which brief it got is our business
+    hidden = ("plan", "brief", "route", "real")
     job = {key: value for key, value in jobs[case_id].items() if key not in hidden}
     if job["status"] in ("queued", "running") and "since" in job:  # else its line is saved
         step = job.get("step", "queued")

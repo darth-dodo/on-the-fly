@@ -523,20 +523,35 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
     assert "real" not in saved
 
 
-def test_a_claim_about_a_real_theft_is_only_kept_once_it_was_checked(case, monkeypatch):
-    claim, kept = {"text": "Somebody stole a crown."}, []
+THEFT = {"text": "Somebody stole a crown.", "url": "https://en.wikipedia.org/wiki/Crown"}
 
-    def checked(said, *_):
-        kept.extend(json.loads(f.read_text()) for f in settings.CASES.glob("draft-*.json"))
-        return {"text": said["text"], "url": "https://en.wikipedia.org/wiki/Crown"}
 
-    monkeypatch.setattr(real_theft, "found", checked)
-    write(monkeypatch, [{**case, "real": claim, "diary": ["nod wrote this"]}])
-    assert kept
-    assert not any("real" in c or "diary" in c for c in kept)
+@pytest.mark.parametrize("found", [THEFT, None])
+def test_nod_writes_around_a_real_theft_that_we_found_first(case, monkeypatch, found):
+    """Without one the story is written all the same, and one that only resembles it may end it."""
+    monkeypatch.setitem(ORDER, "theft", "real")
+    monkeypatch.setattr(real_theft, "before", lambda *_: found)
+    monkeypatch.setattr(real_theft, "like", lambda *_: {**THEFT, "like": "case"})
+    sent = write(monkeypatch, [{**case, "real": {"text": "nod made this up"}}])
+    assert (THEFT["text"] in sent[0]) == bool(found)
     [saved] = cases.saved_cases()
-    assert saved["real"] == {**claim, "url": "https://en.wikipedia.org/wiki/Crown"}
-    assert saved["diary"] == DIARY
+    assert saved["real"] == (found or {**THEFT, "like": "case"})
+    [job] = book.jobs
+    assert "real" not in book.job_of(job)
+
+
+def test_a_restart_keeps_the_real_theft_that_nod_got(monkeypatch):
+    searched = []
+    monkeypatch.setattr(real_theft, "before", lambda *_: searched.append(1))
+    order = {**ORDER, "theft": "real"}
+    for job, sent, theft in (
+        ({"real": THEFT}, True, THEFT),
+        ({"real": {}}, False, {}),
+        ({}, True, None),
+    ):
+        monkeypatch.setitem(book.jobs, "a-case", {**order, **job, "status": "running"})
+        assert pipeline.theft_for("a-case", order, [], sent) == theft
+    assert not searched
 
 
 def test_an_accepted_case_is_safe_before_the_call_for_nods_line(case, monkeypatch):

@@ -94,6 +94,7 @@ PAGES = {
     "/take-home": "index.html",
     "/vesper": "index.html",
     "/whats-new": "index.html",
+    "/why-nod": "index.html",
     **{"/" + one["id"]: "index.html" for one in CAST},
     **dict.fromkeys(SHELVES, "index.html"),
 }
@@ -127,6 +128,10 @@ OWN_WORDS = {
         "Meet Vesper, the rival of Flynn in On the Fly. Charming, an android, and always a step ahead.",
     ),
     "/whats-new": ("What's new", "What changed in the game with each release, newest first."),
+    "/why-nod": (
+        "Why nod",
+        "What nod, an open source AI agent by n8n, does for the mysteries of On the Fly, and who does the rest.",
+    ),
     **{"/" + one["id"]: (one["name"], one["blurb"]) for one in CAST},
     **{url: (name, f"{line} {ABOUT}") for url, (name, line, *_) in SHELVES.items()},
 }
@@ -143,6 +148,12 @@ PICTURES = {
         900,
         604,
         "Flynn, a mustard yellow android in a black hat and trench coat, types at a desk at night",
+    ),
+    "/why-nod": (
+        "why-nod-finish.jpg",
+        900,
+        604,
+        "Abstract art: one broad ribbon in navy, teal, cream and brick runs over mustard",
     ),
     "/take-home": (
         "share-take-home.jpg",

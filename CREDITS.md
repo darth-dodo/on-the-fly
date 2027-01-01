@@ -2,6 +2,8 @@
 
 Whose work is in On the Fly, and what each licence asks for. The terms were read on 1 January 2027. This is our reading, not legal advice.
 
+What others may do with our own work is in the README, under [Licence](README.md#licence): the code is MIT, the stories, pictures, characters, voices and music are not.
+
 ## Must be named
 
 Keep these credits wherever the files go.
@@ -20,7 +22,7 @@ Keep these credits wherever the files go.
 ## Made with AI, and we say so
 
 - **Cases:** most are researched and written by [nod](https://github.com/n8n-io/nod), an AI agent by [n8n](https://n8n.io) with the Apache 2.0 licence. The game does not contain its code.
-- **Pictures and covers:** drawn with Meta's Muse Image, through OpenRouter. Some were painted over by hand.
+- **Pictures and covers:** drawn with Meta's Muse Image, through OpenRouter. Some were painted over by hand. The three abstract ones on "Why nod" are drawn by our own script, `scripts/why_nod_art.mjs`.
 - **Voices:** made with Google's Gemini, in our videos and wherever Flynn and Vesper speak. They belong to no person. [Google's rules](https://policies.google.com/terms/generative-ai/use-policy) forbid passing them off as human to deceive.
 - **Code and music scripts:** written with the help of Claude. The tunes are notes in our own scripts, not the output of a music model.
 

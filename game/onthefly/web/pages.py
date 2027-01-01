@@ -31,6 +31,12 @@ SHELVES = {
         "london",
         "London",
     ),
+    "/inspired-by-real-thefts": (
+        "Inspired by real thefts",
+        "Each began with a theft that really happened, over 100 years ago. Win to read the true story.",
+        "sydney",
+        "Sydney",
+    ),
     "/one-day-in-mumbai": (
         "One day in Mumbai",
         "One city, five stops, and a thief who knows the trains.",

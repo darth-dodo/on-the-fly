@@ -538,25 +538,42 @@
   // The cities on the home page: the case's id, or its first stop when it has none. London is left out: nod did not write it.
   // `at` is the part of the picture that stays in view when the sides are cut off.
   // `sunset` and `night` are the two pictures at 20 by 20 pixels, as WebP in base64. They show until the real ones are here.
+  // A city without that pair shows the picture of its first stop in both modes: `city`, at 30 by 20 pixels.
   const HERO = [
-    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%",
-      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADQBQCdASoUABQAPp1GnUslo6KhqAgAsBOJagCdMoS1AaA6oAKGkYk2+mshpjLOktriwvgNnbaAAPzXx6rp3y4aHrR9d5PHGfiGcN1aMf7LmV+hZ907ZpWItUjvjbi5B2riwML5OMPC2f+dQD6rgSNpMYNxe5r0RHlxXRAaFd9RzV7lVgCjdYnwajuOZfNvZxxTXlD/bi47s5E+yDLwlpVviMJOAAAA",
-      night: "UklGRpgAAABXRUJQVlA4IIwAAABQBQCdASoUABQAPp1AmEglpCIhMBgMALATiWMAnTKEdUATAkF0O3dCy6j7x6ZWxX2L1gAA/nkiqHVDQ2N/EZN/v/TMluR1UtDdbSWAdPrRVQQ4rQJSHR2gvONZj4V7Z07UZgBh3Tx2/EbagMhsIdUfepiTdzI/gDOrUWw0S1rJEICJgMSmgJ6ltk4AAA==" },
-    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%",
-      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoUABQAPp1Em0qlo6IhqAqosBOJagCdMoRwMIHz6DAbcsA4zHFdswjpwVdE68E95lXZkAD+4as0bAzozND1zYKtTxRz9Dvqh5xCCxLgDVf4rW1++8gUSgL3JRvd51Q6Dm+p8oJvNKxuOQUNyqc/4nHjo5ZPljDnutsZPr65l1aCKEflVq6RnnM8LEISmwK14rhl5BXUbAw3QBEAJVDB6wAA",
-      night: "UklGRpoAAABXRUJQVlA4II4AAAAwBgCdASoUABQAPp08nEgloyMhMBgMALATiWIAnTKEcDDTtgGSAAKHZz+F2XgVwBMCqNRqhvUSun5AAP7usWMe9J3lTa0K5eCnywkR3yL0DFz4S0TUQkLdRCYd8KJyhIMKttqxNkVdjFJI0bnJjFisIsPjcHbFRmbtfWEWYRE0r9lrAqw3wJVDoEP24YAA" },
-    { id: "1798369295620", name: "Seville", art: "seville", at: "50%",
-      sunset: "UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASoUABQAPpE6mkglo6KhMAwAsBIJbACdMtVBCLb2zMaQN8579XQlKu09qbamRuQHv4AA/vTrUV02lmbaITMuvXwrUKIRkWzVELSwP/hElXRHZYaMG/PsYZpQ9GvrYbKiGCw6d13Ovdm8VINHqIuX3g0wGuPyRbfryCJKeUWcKV4SaUWjQOmvYJD3tMy35+E7H7961dAp/Ky/y1zgphAAAA==",
-      night: "UklGRrwAAABXRUJQVlA4ILAAAACQBQCdASoUABQAPp1Cn0mlo6MhKAqosBOJZgCdMoR1Z9ABqhLDmY2qU/UJvsPEAzSp5KxLAAD+8a8eSr84SAqo1YiHC/UoFLlO5L6dAuxIBVcfxaUlRPRE+QMyIKJFP6yYu8S7SIiDCxYY/+y/AASrtf1gbrSL2vRBuVmDl8eTUs1oFbIlGbShhxYmAiDS5xcdvocswDhYGuP7UyKhY3G+MB3uJubnprBeHFdxeaQAAA==" },
     { id: "9314053b-211d-4f26-899f-dc2f4efa663a", name: "Berlin", art: "berlin", at: "50%",
       sunset: "UklGRsYAAABXRUJQVlA4ILoAAABwBgCdASoUABQAPp1Em0qlo6IhqAqosBOJbACdMoR/gPh0O+l1AACzZTzHdAt+HaI0sakazH+8YbqjKgAA/soKkHz4ucjthExD8TRXImFfUXKnu09drTnDXfMXSOzNee9coTv5ZRZ0Gm7lVlfDd9NOM94rrPdHSzAwVb7G8XgXzJIRhG2/NBCxPuGrbgDp9BZTAo1kPYRIrOVhi6D32iAhJ9RLi2GG5zgdqtPZ9Nqj+LTRX4PHxaMgAAA=",
       night: "UklGRoIAAABXRUJQVlA4IHYAAAAwBQCdASoUABQAPok4lUglI6IhN+gAoBEJZgCdMoSAIHgE6AHOuwq8xHecG0Hy27mAAAD+8VKb6Tat6hjS/ckWAH477fjScPjbGLcUNJoheSt590TnM0jEobs3vIDSSmXNAiLstsHeCJndNym2jZzQApk8oAAA" },
+    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%",
+      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoUABQAPp1Em0qlo6IhqAqosBOJagCdMoRwMIHz6DAbcsA4zHFdswjpwVdE68E95lXZkAD+4as0bAzozND1zYKtTxRz9Dvqh5xCCxLgDVf4rW1++8gUSgL3JRvd51Q6Dm+p8oJvNKxuOQUNyqc/4nHjo5ZPljDnutsZPr65l1aCKEflVq6RnnM8LEISmwK14rhl5BXUbAw3QBEAJVDB6wAA",
+      night: "UklGRpoAAABXRUJQVlA4II4AAAAwBgCdASoUABQAPp08nEgloyMhMBgMALATiWIAnTKEcDDTtgGSAAKHZz+F2XgVwBMCqNRqhvUSun5AAP7usWMe9J3lTa0K5eCnywkR3yL0DFz4S0TUQkLdRCYd8KJyhIMKttqxNkVdjFJI0bnJjFisIsPjcHbFRmbtfWEWYRE0r9lrAqw3wJVDoEP24YAA" },
+    { id: "2a8d6c3e-7237-4113-9219-ca9e553e0dba", name: "San Francisco", art: "sanfrancisco", at: "50%",
+      city: "UklGRkYBAABXRUJQVlA4IDoBAADwBgCdASoeABQAPtFUokuoJKMhsAgBABoJbACdMoR1ZoHhJaaTAgfXOest167d4Du3M8SPpsfuPkzYX//S3IBAAOhf39OWkBvNZ9JyHe6Xc6YcUi1R9wJ3N1AAEl46S3oQIojodG7jhiWRxq7hvBwGtRJKjIj1jVgvTy4fjAGNDcCjBLFWvnnU9ghtUh0z99wyZuoKUje/OivDyl1evuiMqy9atI9T/KLHmciz5O1Ob2wzoNXOniEEuLEbOShIQqbA21IcbM3Oje+bNp7ue/AFuxWnShPN8Cux/+YZgjnbYRyUyb8auYmk9nCeGE+Qrf/wHqAz1wv/CREgu04VtfMbyDVCIqYPgxNWCZ77NETHh/RSpbFkDFXGQ5+ipwJyfbdUw3Hp268SRorzMa4M6OdQb67iBNyBmEQAAA==" },
+    { id: "a6b75ed3-a5cd-4a99-becf-a0f964db2a36", name: "Rio de Janeiro", art: "riodejaneiro", at: "60%",
+      city: "UklGRgoBAABXRUJQVlA4IP4AAACQBQCdASoeABQAPtFWpEuoJKOhsAgBABoJbACdMzB2cxoAFM39ZqjWHCFuG0deIRaLa8zUAAD+6uz5DTWgOo8HDjz+42++rrBlrUjBo250Fx8kPboD2PdT5LcvopdmFjO//OsfEmG/B2HWItCTLaWMJ78G3R/D213PEpjIAUSR9rOlig9itjS4Zlz6TXT8QhOcdFfPi3HdPYiBpyoVfAPkNd8P/zn8Ry9mFKfj8WXEgRlD6x6GEF/94pdBakGSb4DQKgAY3IQGKMs/Fwu1S8TbU3EyOh4RT8RpQzxQ3ZBbbJl5K8E+M9VGv5eCWsloQXs7B5DPE1mxGABqYiwAAA==" },
+    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%",
+      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADQBQCdASoUABQAPp1GnUslo6KhqAgAsBOJagCdMoS1AaA6oAKGkYk2+mshpjLOktriwvgNnbaAAPzXx6rp3y4aHrR9d5PHGfiGcN1aMf7LmV+hZ907ZpWItUjvjbi5B2riwML5OMPC2f+dQD6rgSNpMYNxe5r0RHlxXRAaFd9RzV7lVgCjdYnwajuOZfNvZxxTXlD/bi47s5E+yDLwlpVviMJOAAAA",
+      night: "UklGRpgAAABXRUJQVlA4IIwAAABQBQCdASoUABQAPp1AmEglpCIhMBgMALATiWMAnTKEdUATAkF0O3dCy6j7x6ZWxX2L1gAA/nkiqHVDQ2N/EZN/v/TMluR1UtDdbSWAdPrRVQQ4rQJSHR2gvONZj4V7Z07UZgBh3Tx2/EbagMhsIdUfepiTdzI/gDOrUWw0S1rJEICJgMSmgJ6ltk4AAA==" },
+    { id: "6dc605eb-9449-4cd5-8424-3458414babd1", name: "Sydney", art: "sydney", at: "50%",
+      city: "UklGRiQBAABXRUJQVlA4IBgBAACQBgCdASoeABQAPtFUo0uoJKMhsAgBABoJbACdMoMu0aFeAc9u2wDdAHNlQ6W5hGrmKKqoTDmDBL9SXed8AMtPuwTcFbsXFI6xFCpniQwJqcx4t1DqblGnwhIDpedcGQwng4qkyTUFJG+P+TAPusSAhgHwcnvZhRQSSXIwtcDj11hEcKzNaXhf+dGWLRnlFwmzeEO/KWoB++3eQPtNaO5T/g3D7oVvWDY22WqjJNa+h5TFM1xvY9Mx0p/GvOGeGMNaDr8U57XfRF0g0bV3IAq/olx8+Us5lFpuWzAd29oTjqFw7XU4amFN+XMKxuLGydjUD0YDMu/QXkAn2IM5LlIrfyd3IBtF2tBepPgvok697iBOp8l7AAAA" },
+    { id: "1798369295620", name: "Seville", art: "seville", at: "50%",
+      sunset: "UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASoUABQAPpE6mkglo6KhMAwAsBIJbACdMtVBCLb2zMaQN8579XQlKu09qbamRuQHv4AA/vTrUV02lmbaITMuvXwrUKIRkWzVELSwP/hElXRHZYaMG/PsYZpQ9GvrYbKiGCw6d13Ovdm8VINHqIuX3g0wGuPyRbfryCJKeUWcKV4SaUWjQOmvYJD3tMy35+E7H7961dAp/Ky/y1zgphAAAA==",
+      night: "UklGRrwAAABXRUJQVlA4ILAAAACQBQCdASoUABQAPp1Cn0mlo6MhKAqosBOJZgCdMoR1Z9ABqhLDmY2qU/UJvsPEAzSp5KxLAAD+8a8eSr84SAqo1YiHC/UoFLlO5L6dAuxIBVcfxaUlRPRE+QMyIKJFP6yYu8S7SIiDCxYY/+y/AASrtf1gbrSL2vRBuVmDl8eTUs1oFbIlGbShhxYmAiDS5xcdvocswDhYGuP7UyKhY3G+MB3uJubnprBeHFdxeaQAAA==" },
+    { id: "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", name: "Lagos", art: "lagos", at: "50%",
+      city: "UklGRuAAAABXRUJQVlA4INQAAACQBQCdASoeABQAPtFaqE4oJKQiKAqpABoJbAC7IIrIBtnQDJYlKeYDFWGXJYf4aju1iLlBgAD0TP98YT06bZu64OfLm5fAUNCB1c8Aj+AG91U7Kn0KKdeGiY1rGaPNkMabtGEOyaehDysY23taztiTv1aylx5YrwfSiIDuygRRjxZbFq4Bh8pkpBO1V5WwALhdN2+5w7sWAqaVPTTAaQ5UAQZ7H+zt79J6eljRJPlZfVkSt2Yo18SJnffAV1iQERS/GZmyFNaFSc11bJMm6CetAAAAAA==" },
     { id: "1798374116488", name: "Hobart", art: "hobart", at: "60%",
       sunset: "UklGRrQAAABXRUJQVlA4IKgAAAAwBgCdASoUABQAPp0+nEmloyKhMBgIALATiWoAnTKEf4egb3e2AA6pDBlBWZU1PgxipUSL44Ohki/gAP0BawTE8K4AlN7ABEKeXP1+owpbOCZU4jFS9d9z72vmzuU/FBegOa5LjXeOKaif/Zdsw7edCJmBLfmzP9sjqsv3COCODYFZ8wgIDHWCldXGJayNVdQKzl04i59L+6QVsBzQV/8OJ/XxKss3QAA=",
       night: "UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASoUABQAPp0+mUgloyKhMAgAsBOJagCxHoR1QCWMShoNJubBffR0MrsZJ3qU6AD+9Xv289BizbBicHPnUfaZORvjOvpoxrE/XdmRlT9MF6krwUwQH3BCm1Y9lunoXfXVqXODHdmzLvjLuN9T58xk7qgbH3wNBUxlJ2UZlI7ekOz8iqZLiKibMe+/Uus7hHRMAjSqEHJ9AAA=" },
+    { id: "b6424e9c-999f-4aec-a2e0-50c6148f8f06", name: "Ghent", art: "ghent", at: "50%",
+      city: "UklGRjgBAABXRUJQVlA4ICwBAACwBgCdASoeABQAPtFUokuoJKMhsAgBABoJbACdMoJYBhVR4AdwLhoZRuWK6NBw2TmM8cfGEv5MweRMolq8AAD+eKv1E3ievt5dvMoeiV10J1KS1y/Wme53f5vFPjN1eOCMi54bFRw2g1kfTNi9P13QEFe2N7zn2GSvwBTn/MHJBe3DP5MINoDJ3Nx6zLIe1104gIOUp6q6HzR2174u1g9uhuGp3ZHcnpnvVs8a6I4VCD3IZgSz8JNg2/Apf2bFnfJ/iqmxYZrHxyDvkS9NU1vpVhkucKIRBj7D0bu2+zOTsQIDcIo5sc2CXwgs3WrCPvgSCp5Ei2kJyM5/CvAqM8cEKHMYZEgCk7/j7jY/4NS+nP+l20+gQTW0gdPPcBaNUmHuZG8pyAIZx5rr3AA=" },
     { id: "e8de8a69-6f50-4121-ba20-45bb62d8ec23", name: "Kraków", art: "krakow", at: "35%",
       sunset: "UklGRrQAAABXRUJQVlA4IKgAAABwBQCdASoUABQAPp1EmUolo6IhqA1QsBOJZgCdMoR092AB2SFGXGg/fEhEGO7fQS75vzgAAP7006+Tr42Lbg3Ds04xkgN8f6VrrxS9/3y/THCoZjl79bx7gnt4lY0cV/omowj2Tce60fOlSJfXYkkuk6nDYUqFNzf5xSp8miDWKe/R3S1jkcQ7Rnuwz1wroxKEUQg2BxyW5Qsx90V6bDfRDxQc5eQAAAA=",
       night: "UklGRq4AAABXRUJQVlA4IKIAAACQBQCdASoUABQAPp1CmkklpCKhMBgIALATiWQAnTKEeY9/gdWxY8idnawfHXPwNlWq277igAD+9obRgD+TJw/oa0PfOyBrXKFuMysorZ0qh31e7uW5T43jaN+hzwE7KlUyYwOIVJtRhbdxZtMjLA8eZqnGBPWa6ozciO3jmIsIH7s9PLRS0hCyi2H0rexKdxQZsvjfHapOZxIJDAwAJR3AAAA=" },
+    { id: "c9d02937-25fd-4c1b-9b15-51d2233ffe78", name: "Kandy", art: "kandy", at: "50%",
+      city: "UklGRhIBAABXRUJQVlA4IAYBAAAwBgCdASoeABQAPtFao00oJSMiMBgIAQAaCWwAnTKEfQEAOf/APt22nlhPiOkKZVzKvAVJsqzOwd8AAP55AaGquSlHdE3ZLJmvmq18i+AtOF8yekmC13OqiJmy80bUeHLGnzsNaGU8z2elOee5Y6s5htCWtv+HgWS/yn0DSqztNwz3/pUjLDubtGm7iw0+a1MWe/q/FdST7JcDYO+ozh8GXGyxonoYlDWb+PTpSgosaqnaGaR0ncI7lBzSqmIjojfWTW9CgLCp9m8nxFvzDznxVGyJAPkBpyxnI3Zfk5aVugU0PLDPFdGr9ki3DUs89GpsqFaI92OwPuFggUP0BuAfq9h8QAAA" },
+    { id: "fac9dbe4-c326-455e-ac14-94e992bb5d06", name: "Auckland", art: "auckland", at: "50%",
+      city: "UklGRioBAABXRUJQVlA4IB4BAADQBgCdASoeABQAPtFapE0oJSOiMBgIAQAaCWwAnTMkrKCc89vZPFYdnpEASDpoXdmOPQ0mduIVGN37Ovv3XAAA/qvkqnL9UGMszjCj6u15KYt9vo0Im3kreXML6eLvlENcbe3TvwTFlfOlXVttoHmk8tI0RW3WNYKSpDZVE55uJfr2EIFJwV/7vWdhQ0TmevIfMXk4HvF9Moa380PDtTEHOQbpzVHGhGrXTlPLqArDjpqgSRXfKtsjuOsWAR4KDVj07FPJ1kSKSl0sFGrltNXLORSh5aPmoTqoF/z470HZWnyneyltgbjC+F5GTNG7xoiD6gg6mchJ76Odk41EwLckPGawN0SMpvsuUkgP+FdTBZ8ENZBaIHrVEhPEkAAA" },
+    { id: "81dc5d24-d772-40e1-97b2-2df2f04970ab", name: "Riga", art: "riga", at: "50%",
+      city: "UklGRgIBAABXRUJQVlA4IPYAAACQBgCdASoeABQAPtFepE6oJSMiKAqpABoJbACdMoRwJ9Iqfz/54AYzud1UiUNyAwyZoktpGEV6jTHDlktMAP7U/PFKSmTj1q/GOOVaDpkFC7Vx9XLzKhsT1zkCr0fiH8BPY2Cgyfz1lp8ds+jT8+IPrI7GbSNPQ0OHpNLT8980ElIppD8q8DBXtaw/hnqwKRFJebwiTDgjXc8Dc7bmzu9H8oKc4zBz/tczstvqA0cE57eyUcpu+WhC52rp/Ow6x6nqCv1goDs9piYs/XZykUevWDFQUBc/9oc8QYJZ70Vp5wH20UxEVMriXVrsPFDj7JuGMx3YAAA=" },
   ];
   // On the site a page has an address of its own, such as /lisbon. A file on disk only has the part after #.
   const served = location.protocol.startsWith("http");
@@ -637,6 +654,8 @@
     warrant: { art: "flynn-type", text: () => "Your warrant names the suspect you will arrest at the last stop. Pick one now or later, and change it as often as you like. Then press Done to go on with the chase.", button: () => "Got it" },
     clock: { art: "flynn-phone", text: () => "Take all the time you need to think. The clock at the top is the time in the story. It moves only when you question a witness, travel or phone the bureau.", button: () => "Got it" },
   };
+  /** The recording of a note. The oldest cases have no facts to compare, and their note about the route stays silent. */
+  const sayNote = (kind) => (kind !== "go" || hasFacts()) && globalThis.Score?.say("flynn-note-" + kind + (kind === "go" ? "-" + placeWord() : ""));
   // What "Help" says instead, where the note above speaks of a moment that may be long ago.
   const AGAIN = {
     go: () => "A clue about the route leads to the next " + placeWord() + ". " + (hasFacts() ? "Compare it with the facts of each " + placeWord() + ", then tap the one that fits." : "Find the " + placeWord() + " that fits, and tap it."),
@@ -704,13 +723,15 @@
 
   function homeScreen() {
     document.title = "On the Fly";
-    const cities = HERO.filter((city) => CASES.some((one) => keyOf(one) === city.id));
+    // Until the server answers, only the built-in cases are here. The first city shows anyway, or the picture would change a moment later.
+    const caseOf = (city) => CASES.find((one) => keyOf(one) === city.id);
+    const cities = HERO.filter((city) => !started || caseOf(city));
     const play = el("a", { class: "cta" });
     const tag = el("span", { class: "tag" });
-    const views = cities.map((city) => ["sunset", "night"].map((sky) => {
-      const view = picture(sky + "-" + city.art, "", sky);
+    const views = cities.map((city) => ["sunset", "night", "city"].filter((kind) => city[kind]).map((kind) => {
+      const view = picture(kind + "-" + city.art, "", kind === "city" ? "" : kind);
       view.style.setProperty("--at", city.at);
-      view.style.setProperty("--small", 'url("data:image/webp;base64,' + city[sky] + '")');
+      view.style.setProperty("--small", 'url("data:image/webp;base64,' + city[kind] + '")');
       return view;
     }));
     let at = -1;
@@ -719,7 +740,7 @@
       const city = cities[at];
       play.textContent = "Play the " + city.name + " case";
       play.href = addressOf(city.id);
-      tag.textContent = CASES.find((one) => keyOf(one) === city.id).title;
+      tag.textContent = caseOf(city)?.title || "";
       // A hidden picture is not downloaded, so only this one and the next are fetched.
       views.forEach((pair, i) => pair.forEach((view) => {
         view.hidden &&= i !== at && i !== (at + 1) % cities.length;
@@ -749,9 +770,9 @@
           el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
-              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
+              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web and writes a story around five of them. ", el("a", { href: addressOf("why-nod") }, "Why nod?"), " The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
-              "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
+              "It must solve the case without seeing the answer. If a clue is unfair, it is written again. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
               "Question witnesses, choose where to go next, and name one of five suspects. Be quick: the thief is about to meet a buyer.")))),
       // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
@@ -791,7 +812,7 @@
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
-        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music and the fonts, and ",
+        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music, the voices and the fonts, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and each time it opens the order page, to ask whether the code still counts. Those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
@@ -808,7 +829,7 @@
         "Our server can tell ", el("a", { href: "https://sentry.io/privacy/" }, "Sentry"),
         " about an error, so that we hear of it: what kind it was, where in our code, when, in which version of the game, and at which stage of which case. For the case it gets only the first 8 characters of its code, which are not enough to open it. Never the text of the case, your choices, your internet address or anything else about you."),
       ...part("How long it stays",
-        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
+        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. So that an accident does not lose the cases, we can copy them once a day, with their pictures and our records, to a private store at Cloudflare. Nobody can open it with a link. Each copy stays there for up to 30 days, so a deleted case is gone from there after that time, or sooner if you ask for it. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
@@ -833,8 +854,18 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.24.0", "name": "Dial V for Vesper",
+      "vesper": { "pose": "cord", "says": ["You rang, darling?", "Do not hang up. I already did."] },
+      "lines": [
+        "The phone rings. Flynn picks up, and for the first time you can hear it. Turn the sound on.",
+        "Somebody else is on the line. Vesper has a voice too, and uses it to be a step ahead. A computer made both.",
+        "We traced the call to one of 14 cities. They take turns on the home page now.",
+        "Vesper suggests we meet. You pick the city: one simple question now decides where your story starts."
+      ]
+    },
+    {
       "version": "0.23.0", "name": "Grand Theft Atlas",
-      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "I have narrowed it down to Earth."] },
+      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "They took the atlas. I know the way by heart."] },
       "lines": [
         "It starts in your city, if it is one of our 314. Somebody has just left with the atlas.",
         "The crime looks familiar. Ask for one inspired by a real theft, over 100 years old, and win to read what happened.",
@@ -911,7 +942,7 @@
       "lines": [
         "Six new mysteries from a very busy city by the Arabian Sea and its neighbour with the lakes. Mind the crowd.",
         "A new soundtrack for the small hours: low saxophone, congas, and nobody with a good reason to be out.",
-        "The chase shows all five stops, and a Help button brings Flynn back. Flynn was hoping you would ask.",
+        "The chase shows all five stops, and a Help button brings Flynn back. Flynn has the answer ready.",
         "All mysteries has shelves, best stories first. The result page is about half as long. The excuses are not."
       ]
     },
@@ -919,7 +950,7 @@
       "version": "0.14.0", "name": "The Chief's Badge",
       "flynn": { "pose": "read", "says": "I have a page of my own now. I read it twice. No further questions." },
       "lines": [
-        "Flynn has a page now, and you can question the detective. It goes about as well as you would expect.",
+        "Flynn has a page now, and you can question the detective. So far, nobody has got a confession.",
         "Missed a release? The game tells you once, then lets it go. Unlike the detective.",
         "The news that your ordered case is ready stays in view while you scroll. You can run, but it follows.",
         "The Chief gives out badges now. We asked for one too. The Chief is still thinking about it."
@@ -959,13 +990,13 @@
         "Meet all 20 suspects: smiling, surprised and annoyed. Each of them has an excellent alibi.",
         "Five new mysteries: one each through Europe, Asia, Oceania, North America and South America.",
         "A gallery keeps the postcards from the places you reach. The first one of each mystery already hangs there.",
-        "One more postcard at the end of a chase, with a line from nod. nod thinks it is funny."
+        "One more postcard at the end of a chase, with a line from nod. Best read aloud."
       ]
     },
     {
       "version": "0.9.0", "name": "The Usual Questions",
       "lines": [
-        "Ordering a case now takes one question: who is playing? nod would have preferred forty.",
+        "Ordering a case now takes one question: who is playing? nod works out the rest.",
         "Three new mysteries: South America, Oceania and North America. The thieves have been collecting air miles.",
         "All mysteries starts with a bit of everywhere, and you can sort it by newest, most played or easiest.",
         "The music plays on while you brief nod, and there is a button to stop it."
@@ -1088,7 +1119,7 @@
   function androidBeside(who, { pose, says }, excuse) {
     const lines = [says].flat();
     let taps = 0;
-    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with an " + pose,
+    return el("button", { type: "button", class: "bystander android", "aria-label": who === "flynn" ? "Flynn, " + POSES[pose] : "Vesper, with " + (pose === "envelope" ? "an " : "a ") + pose,
       onclick: () => { const line = lines[taps++ % (lines.length + 1)]; excuse.textContent = line ? "\u201c" + line + "\u201d" : ""; } }, picture(who + "-" + pose, ""));
   }
 
@@ -1240,7 +1271,7 @@
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
   }
 
-  // Everything here is a line of our own. How Flynn looks is in characters/README.md.
+  // Everything here is a line of our own. How Flynn looks is in characters/README.md. Flynn is confident, sharp and dry.
   const ANSWERED = [ // the flynn- picture and what Flynn says with that face, one after the other
     ["wave", "Question Flynn"],
     ["think", "\u201cI ask the questions here.\u201d"],
@@ -1249,11 +1280,11 @@
     ["tired", "\u201cNo further questions.\u201d"]
   ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
-    ["type", "Typing", "Reports, with two fingers. An android could use ten."],
+    ["type", "Typing", "The report. Finished before the thief has unpacked."],
     ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
     ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
     ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
-    ["frown", "Frowning", "Vesper was faster. Flynn would rather not talk about it."],
+    ["frown", "Frowning", "Vesper is one step ahead. Flynn already knows which step."],
     ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
   ];
 
@@ -1290,6 +1321,7 @@
       const [pose, words] = answered[at];
       views.forEach((view, i) => { view.hidden = i !== at; });
       says.textContent = words;
+      if (at) globalThis.Score?.say(id + "-page-" + pose);
       live.textContent = name + ", " + (duties.find(([one]) => one === pose)?.[1].toLowerCase() ?? POSES[pose] ?? "smiling") + (at ? ": " + words : "");
     };
     show(id, el("main", { class: "page" },
@@ -1302,6 +1334,7 @@
       el("h2", {}, day),
       el("ul", { class: "tiles duties" }, duties.map(([pose, title, text]) => el("li", {}, picture(id + "-" + pose, ""), el("h3", {}, title), el("p", {}, text)))),
       ...rest,
+      served && el("p", {}, "With the sound on, " + name + " speaks. A computer made the voice, with Gemini by Google, and each line was recorded once, so nothing about you goes there."),
       el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 
@@ -1320,7 +1353,28 @@
       }
     },
     el("h2", {}, "Who writes the cases?"),
-    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."));
+    el("p", {}, "Flynn brings the answers, and nod brings the mysteries. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we. ", el("a", { href: addressOf("why-nod") }, "Why we chose nod")));
+  }
+
+  // Every sentence must be true: check it when somebody else takes over a part of a case, or nod gets a new one. nod is never drawn (docs/adr/0022), so the pictures are abstract.
+  function whyNodScreen() {
+    document.title = "Why nod | On the Fly";
+    show("why-nod", el("main", { class: "page" },
+      el("h1", {}, "Why nod"),
+      el("p", { class: "lead" }, el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), " is an open source AI agent by n8n. It researches our new cases and writes their stories. Thank you to everyone who builds it."),
+      el("ol", { class: "tiles" },
+        step("why-nod-search", "", "It looks things up",
+          "nod searches the web and opens pages about the real places of a case. For each stop it brings back a surprising fact and the address of the page, so you can check it after the chase."),
+        step("why-nod-write", "", "It writes the story",
+          "The stolen object, the briefing, your arrival at each stop, the witnesses who saw the thief, and the endings: nod writes them around what it has read."),
+        step("why-nod-finish", "", "It finishes the job",
+          "nod gets one long brief. It plans its own steps, reads what it needs and saves the whole story as a file. No person steers it on the way.")),
+      el("h2", {}, "Why an agent, and not only a model?"),
+      el("p", {}, "A model alone writes from what it remembers. nod has a browser and can go and look. It is also open source, so it runs on our own server, with the model we choose."),
+      el("h2", {}, "Who does the rest?"),
+      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
+      el("p", {}, "On the Fly is an independent project. n8n does not run or endorse it."),
+      online && el("p", {}, askNod({ class: "cta" }, "Have nod write yours"))));
   }
 
   function vesperScreen() {
@@ -1792,7 +1846,8 @@
           picture("vesper", "Vesper, an android with a navy bob, a cream streak in the hair and a raised eyebrow, holds up an envelope"),
           el("h2", {}, "Vesper mode ", el("small", {}, "Beta")),
           el("p", {}, "The buyer has a name: ", el("a", { href: addressOf("vesper") }, "Vesper"), ", an android like Flynn, charming and always a step ahead. At three stops Vesper makes a move against you: warns a witness, brings the meeting forward, or cuts your line to Flynn. Which one depends on how you played the stop before."),
-          el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold."),
+          el("p", {}, "Take the right route at the first try and you win back " + hoursText(WON_BACK) + ". Vesper never changes a clue, and the thief can still be caught until the trail goes cold." +
+            (served ? " With the sound on, you hear Vesper, in a voice made by a computer." : "")),
           el("button", { onclick: beginVesper }, kept ? "Start over against Vesper" : "Play against Vesper")),
         el("section", {},
           el("h2", {}, "How to play"),
@@ -1860,7 +1915,8 @@
     const won = state.vesper.find((one) => one.city === state.city - 1)?.beaten && "The right route at the first try: you win back " + hoursText(WON_BACK) + ".";
     if (!move) return { won, pose: won ? "frown" : "envelope", effect: "The thief is here, and Vesper is on the way. There are no more moves." };
     const now = clockText(C, meeting(C, state));
-    return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: NOTES_FROM_VESPER[move.kind][state.city - 1] ?? NOTES_FROM_VESPER[move.kind][0], effect: {
+    const lines = NOTES_FROM_VESPER[move.kind], n = state.city <= lines.length ? state.city : 1;
+    return { won, pose: { hush: "hush", rush: "watch", cut: "cord" }[move.kind], says: lines[n - 1], voice: "vesper-" + move.kind + "-" + "abc"[n - 1], effect: {
       hush: () => "Vesper warned a witness, the " + inText(C.cities[state.city].witnesses[move.witness].role) + ". That question takes " + hoursText(GRIP) + " longer.",
       rush: () => "The meeting is " + hoursText(GRIP) + " earlier. It is now on " + now + ".",
       cut: () => "You cannot phone the bureau at this stop.",
@@ -1930,7 +1986,7 @@
     if (tip) {
       return el("div", { class: "bureau", id: "bureau", tabindex: "-1" },
         picture("flynn-phone", ""),
-        el("div", {}, el("h3", {}, "Flynn, on the phone"), el("p", {}, tipText(tip))));
+        el("div", {}, el("h3", {}, "Flynn, on the phone"), el("p", {}, "\u201c" + PICKED_UP + "\u201d"), el("p", {}, tipText(tip))));
     }
     return helpable(C, state) >= 0 && el("button", { class: "call", ...costPreview(CALL), onclick: onPhone },
       el("span", {}, el("b", {}, "Stuck? Phone the bureau"), el("small", {}, "Flynn points at one fact. One call per chase.")),
@@ -1941,17 +1997,19 @@
   const inText = (role) => /\p{Lu}/u.test(role.slice(1)) ? role : role.toLowerCase();
   const tipText = ({ role, line }) => "Start with the " + inText(role) + ". Compare only the " + ["first", "second", "third"][line] + " fact of each " + placeWord() + ". At least one does not fit.";
 
+  const PICKED_UP = "Flynn here. One fact is all you need.";
   function onPhone() {
     state = phone(C, state);
     if (state.status === "timeout") return endScreen();
     const scroll = window.scrollY;
     cityScreen(); // without the open note, which would dim the answer
     window.scrollTo(0, scroll);
+    globalThis.Score?.say("flynn-call");
     const answer = document.getElementById("bureau");
     answer.focus({ preventScroll: true });
     watchRoutes(); // the page has moved
     uncover(answer);
-    setTimeout(() => { live.textContent = "Flynn says: " + tipText(tipHere(C, state)) + " It is " + clockText(C, state.hours) + ". " + buyerText(); }, 100);
+    setTimeout(() => { live.textContent = "Flynn says: " + PICKED_UP + " " + tipText(tipHere(C, state)) + " It is " + clockText(C, state.hours) + ". " + buyerText(); }, 100);
   }
 
   /** From the clue to the routes, by the button at the bottom of a phone or by nod's note. */
@@ -1977,14 +2035,15 @@
     text ??= NOTES[kind].text;
     button ??= NOTES[kind].button;
     total ??= Object.keys(NOTES).length;
+    const then = (run) => () => { globalThis.Score?.hush(); run(); };
     return el("section", { class: "nod-note", "aria-label": "Flynn shows you around" },
       picture(art, ""),
       el("div", {},
         el("small", {}, "Flynn, " + number + " of " + total),
         el("p", {}, text()),
         el("div", { class: "ways" },
-          el("button", { class: "primary", type: "button", onclick: next }, button()),
-          number < total && el("button", { class: "skip", type: "button", onclick: () => { keepNotes(...Object.keys(NOTES)); close(); } }, "Skip the tour"))));
+          el("button", { class: "primary", type: "button", onclick: then(next) }, button()),
+          number < total && el("button", { class: "skip", type: "button", onclick: then(() => { keepNotes(...Object.keys(NOTES)); close(); }) }, "Skip the tour"))));
   }
 
   /** Puts a note on the page and lights what it is about. Returns what takes both away. */
@@ -2110,6 +2169,7 @@
     openNote = null;
     if (again?.help >= 0) helpNote(again.help, false); // it stays after a look at the suspects
     const hint = again ? again.kind && nodNote(again) : kind && nodNote({ kind, index: asked });
+    if (hint && !again?.number) sayNote(again?.kind || kind);
     watchRoutes();
     if (kind === "ask") uncover(app.querySelector(".witnesses"));
     if (hint && asked === undefined && !again?.number) { // not again for one that was open before
@@ -2148,6 +2208,7 @@
 
   function sayVesper() {
     const move = vesperNews();
+    if (move?.voice) globalThis.Score?.say(move.voice);
     if (move) setTimeout(() => { live.textContent = [move.says && "A note from Vesper: " + move.says, move.won, move.effect].filter(Boolean).join(" "); }, 100);
   }
 
@@ -2224,6 +2285,7 @@
         el("h2", {}, "Your clues"),
         noteList()));
     files.onclose = () => {
+      globalThis.Score?.hush();
       const scroll = window.scrollY;
       files.replaceChildren();
       const clock = !canArrest(C, state) && !notesShown().includes("clock") && { kind: "clock" };
@@ -2232,6 +2294,7 @@
       document.getElementById(returnTo).focus({ preventScroll: true });
     };
     files.showModal();
+    if (note) sayNote("warrant");
   }
 
   /** Ignores a tap in the first half second: it is the second half of a double click on what was there before. Keys work at once. */
@@ -2582,7 +2645,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, "why-nod": whyNodScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

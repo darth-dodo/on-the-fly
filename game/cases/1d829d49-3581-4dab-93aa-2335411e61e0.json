@@ -148,7 +148,7 @@
           "facts": [
             "Lies 50 metres above the sea",
             "The country was once ruled from London",
-            "Standard time: 3 hours ahead of London"
+            "Its old town stands on an island"
           ],
           "to": "mombasa",
           "hours": 11
@@ -159,7 +159,7 @@
           "facts": [
             "Lies 14 metres above the sea",
             "The country was once ruled from Lisbon",
-            "Standard time: 2 hours ahead of London"
+            "Lies on the mainland"
           ],
           "wrongLine": "At 14 metres above the sea, your low-lying town checks out. The English-speaking colonial bosses do not: this country was ruled from Lisbon. Your phrasebook sulks.",
           "to": "beira",
@@ -171,7 +171,7 @@
           "facts": [
             "Lies 1,279 metres above the sea",
             "The country was once ruled from London",
-            "Standard time: 2 hours ahead of London"
+            "Lies on the mainland"
           ],
           "wrongLine": "English-speaking colonial bosses fit nicely, as this country was ruled from London. A town barely above the ocean does not: you are 1,279 metres up. Breathe.",
           "to": "lusaka",
@@ -314,11 +314,10 @@
           "hours": 3
         },
         {
-          "says": "Planning their Boxing Day, they said Liverpool's noon kickoff would come on at fifteen hundred where they're going. Plenty of room for lunch and villainy.",
-          "role": "Football-mad barman",
+          "says": "They bought my only thermal socks, here at the equator. Where they are going, they said, a peak wears snow all year, and they mean to admire it from a bar.",
+          "role": "Puzzled sock seller",
           "kind": "place",
           "hours": 4,
-          "about": "clock",
           "points": {
             "fact": 1,
             "out": [
@@ -333,7 +332,7 @@
           "country": "Tanzania",
           "facts": [
             "A port by the sea",
-            "Standard time: 3 hours ahead of London",
+            "Africa's highest mountain is in its country",
             "About 7.8 million people live there"
           ],
           "to": "daressalaam",
@@ -344,10 +343,10 @@
           "country": "Benin",
           "facts": [
             "A port by the sea",
-            "Standard time: 1 hour ahead of London",
+            "Its country's highest hill is 658 metres",
             "About 680,000 people live there"
           ],
-          "wrongLine": "Cranes and salt water suit this seaside port nicely. The 1500 kickoff for Liverpool's noon match does not: standard time here is only 1 hour ahead of London.",
+          "wrongLine": "Cranes and salt water suit this seaside port nicely. The thermal socks do not: the highest hill in the country is 658 metres, and it has never met a snowflake.",
           "to": "cotonou",
           "hours": 12
         },
@@ -356,10 +355,10 @@
           "country": "Tanzania",
           "facts": [
             "Lies far from the sea",
-            "Standard time: 3 hours ahead of London",
+            "Close to Africa's highest mountain",
             "About 620,000 people live there"
           ],
-          "wrongLine": "Liverpool at 1500 works, with standard time 3 hours ahead of London. Cranes unloading ships beside a paddle do not, as you are far from the sea.",
+          "wrongLine": "The thermal socks fit, with Africa's highest mountain close by. Cranes unloading ships beside a paddle do not, as you are far from the sea.",
           "to": "arusha",
           "hours": 16
         }
@@ -370,8 +369,8 @@
           "url": "https://en.wikipedia.org/wiki/Dar_es_Salaam"
         },
         {
-          "fact": "Dar es Salaam: Standard time: 3 hours ahead of London.",
-          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+          "fact": "Kilimanjaro in Tanzania is the highest mountain in Africa, at 5,895 metres. It has snow and ice at the top, though it stands near the equator.",
+          "url": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro"
         },
         {
           "fact": "Dar es Salaam is the largest city in East Africa by population, with over 7 million people, and it is still growing fast.",
@@ -472,6 +471,6 @@
     "players": "friends",
     "who": "public"
   },
-  "quip": "I studied thumb pianos all night. I am now unbearable about thumbs.",
+  "quip": "I studied thumb pianos all night. By morning they were studying me.",
   "cover": "coverebcefpicjjkfmojgadoh"
 }

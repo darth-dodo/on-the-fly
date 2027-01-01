@@ -1,4 +1,4 @@
-/* The settings panel, for the game and the story page: light or dark, the music and its track. */
+/* The settings panel, for the game and the story page: light or dark, the sound and the soundtrack. */
 (() => {
   "use strict";
 
@@ -31,7 +31,7 @@
     el("form", { method: "dialog" },
       el("div", { className: "panel-head" }, title, el("button", { className: "primary" }, "Done")),
       option(dark, "Dark mode"), // above the music, because that is a long list
-      score && option(music, "Play music"),
+      score && (choices.length > 1 ? option(music, "Play music and voices", "A computer made the voices.") : option(music, "Play music")), // the offline file has no voices
       choices.length > 1 && el("fieldset", {}, el("legend", {}, "Soundtrack"), ...choices),
       home,
       problem));

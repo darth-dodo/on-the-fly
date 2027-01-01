@@ -7,12 +7,12 @@ const code = readFileSync(new URL("../game/score.js", import.meta.url), "utf8");
 
 // A page with a clock that only moves when a test says so.
 function page({ saved = {}, storage, allowed = true, random, from = "", answer = async () => ({ ok: true, arrayBuffer: async () => "sound" }) } = {}) {
-  const contexts = [], starts = [], files = [], asked = [], timers = new Map();
+  const contexts = [], starts = [], files = [], voices = [], asked = [], timers = new Map();
   let id = 0;
   const param = () => ({ value: 0, peak: 0, setValueAtTime() {}, linearRampToValueAtTime(to) { this.peak = to; }, exponentialRampToValueAtTime() {}, setTargetAtTime(to, at) { (this.targets ||= []).push([to, at]); } });
   const node = () => ({ gain: param(), frequency: param(), threshold: param(), ratio: param(), knee: param(), pan: param(),
     connect(to) { this.to = to; }, disconnect() {}, stop() { this.stopped = true; },
-    start(at, offset) { if (this.loop) files.push(Object.assign(this, { at, offset })); else if (at !== undefined) starts.push({ at, level: this.to.gain.peak, midi: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)) }); } });
+    start(at, offset) { if (this.loop) files.push(Object.assign(this, { at, offset })); else if (this.onended) voices.push(Object.assign(this, { at })); else if (at !== undefined) starts.push({ at, level: this.to.gain.peak, midi: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)) }); } });
   class AudioContext {
     state = "suspended"; currentTime = 0; sampleRate = 100;
     constructor() {
@@ -35,7 +35,7 @@ function page({ saved = {}, storage, allowed = true, random, from = "", answer =
   if (random !== undefined) vm.runInContext(`Math.random = () => ${random}`, context);
   vm.runInContext(code, context);
   return {
-    contexts, starts, files, asked, timers, saved, button, document, Score: context.Score,
+    contexts, starts, files, voices, asked, timers, saved, button, document, Score: context.Score,
     allow() { allowed = true; },
     press() { button.on.click(); },
     tick(seconds = 0) {
@@ -336,4 +336,64 @@ test("the player's own choice wins over the track of a case", async () => {
   p.Score.choose("trumpet");
   p.Score.suit("space");
   assert.equal(p.Score.track, "trumpet");
+});
+
+/** How loud the music is under a voice: the part that all of it goes through. */
+const music = (p) => p.files[0].to.to.to.gain.targets?.at(-1)[0] ?? 1;
+
+test("a voice is heard over quieter music, and the music comes back after it", async () => {
+  const p = await chosen();
+  p.Score.scene("city", "playing", false);
+  assert.equal(music(p), 1);
+  await p.Score.say("vesper-hush-a");
+  assert.equal(p.asked.at(-1), "assets/voice-vesper-hush-a.mp3");
+  assert.equal(p.voices.length, 1);
+  assert.ok(music(p) < 0.5);
+  p.Score.scene("city", "playing", false); // a question draws the stop again
+  assert.ok(!p.voices[0].stopped);
+  p.voices[0].onended();
+  assert.equal(music(p), 1);
+});
+
+test("no voice is loaded before the sound is on, or after it is turned off", async () => {
+  const p = page();
+  await p.Score.say("vesper-hush-a");
+  p.press();
+  p.press();
+  await p.Score.say("vesper-hush-a");
+  assert.deepEqual(p.asked, []);
+  assert.equal(p.voices.length, 0);
+});
+
+test("a voice stops with the next line, the next screen and the sound", async () => {
+  const p = await chosen();
+  p.Score.scene("vesper");
+  await Promise.all([p.Score.say("vesper-page-hush"), p.Score.say("vesper-page-watch")]);
+  assert.equal(p.voices.length, 1); // the first was still loading
+  await p.Score.say("vesper-page-frown");
+  assert.ok(p.voices[0].stopped);
+  p.voices[0].onended(); // late, and the music stays quiet for the new one
+  assert.ok(music(p) < 0.5);
+  p.Score.scene("flynn");
+  assert.ok(p.voices[1].stopped);
+  assert.equal(music(p), 1);
+  await p.Score.say("vesper-page-laugh");
+  p.press();
+  assert.ok(p.voices[2].stopped);
+  const late = page();
+  late.press();
+  const line = late.Score.say("vesper-page-wave");
+  late.press();
+  await line;
+  assert.equal(late.voices.length, 0);
+});
+
+test("a voice that does not load leaves the music as it is", async () => {
+  for (const answer of [async () => ({ ok: false }), async () => { throw new Error("offline"); }]) {
+    const p = page({ answer });
+    p.press();
+    await p.Score.say("vesper-hush-a");
+    assert.equal(p.voices.length, 0);
+    assert.ok(p.notes(5) > 0);
+  }
 });

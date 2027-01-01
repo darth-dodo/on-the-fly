@@ -1,4 +1,4 @@
-/* The optional background music. The trio is synthesised with WebAudio, the other tracks are files. Off until the player turns it on. */
+/* The optional background music, and the voices over it. The trio is synthesised with WebAudio, the rest are files. Off until the player turns it on. */
 (function () {
   "use strict";
 
@@ -28,6 +28,7 @@
   };
 
   const MUSIC = "assets/music-"; // scripts/bundle.py empties this: the offline file has only the trio
+  const VOICES = MUSIC.replace("music-", "voice-"); // from voices/record.py. Empty in the offline file as well
   const EDGE = 0.5; // seconds of the loop repeated before and after it in each file, so nobody hears where an MP3 starts or ends
   // What the panel offers. A track from files has its tune, and a second layer for when time is short, of the same length.
   const TRACKS = {
@@ -43,6 +44,7 @@
     dreams: { mood: "Dark and hypnotic", name: "Vesper dreams", about: "Slow and hypnotic: five notes that circle, a voice and a far saxophone.", files: ["dreams", "dreams-hurry"], seconds: 72, level: 0.33 },
     personal: { mood: "Dark and hypnotic", name: "Nothing personal", about: "Vesper is on the hunt: slow steps, and then the beat drops.", files: ["personal", "personal-hurry"], seconds: 67.2, level: 0.46 },
   };
+  const VOICE = 1; // how loud a voice is
   const LAYERS = { calm: [0.8, 0], chase: [1, 0.7], urgent: [1, 1.8] }; // how loud the tune and the second layer are
 
   const button = document.getElementById("sound");
@@ -55,7 +57,9 @@
   if (!picked) track = "trio";
   let loaded = {}, failed = false; // the files of the last chosen track, and whether they could not be loaded
   let sources = [], layers = [], loudness = 0, turn = 0;
-  let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, room, left, ring, bus, timer, sleep, step, next;
+  let voice = null, spoken = 0; // the line that is heard now, and how many were asked for
+  let screen; // the last one that the game drew
+  let ctx, limiter, duck, basses, vibes, drums, tremolo, noise, echo, room, left, ring, bus, timer, sleep, step, next;
 
   const playing = () => on && ctx?.state === "running";
 
@@ -101,6 +105,7 @@
     limiter.threshold.value = -10;
     limiter.ratio.value = 4;
     limiter.connect(gain(0.5, ctx.destination));
+    duck = gain(1, limiter); // all the music goes through it, so a voice can turn it down
     const wobble = ctx.createOscillator();
     wobble.frequency.value = 5;
     tremolo = ctx.createGain();
@@ -252,6 +257,39 @@
     next = at + 3;
   }
 
+  // ---------- The voices ----------
+
+  /** Ends the line that is heard, and one that is still loading. The music comes back. */
+  function hush() {
+    spoken++;
+    if (!voice) return;
+    voice.level.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    voice.source.stop(ctx.currentTime + 0.2);
+    voice = null;
+    duck.gain.setTargetAtTime(1, ctx.currentTime, 0.4);
+  }
+
+  /** Plays a recorded line, but only with the sound on. Whoever calls it also shows the words, so a line that does not load is no loss. */
+  async function say(line) {
+    hush();
+    if (!VOICES || !on || !ctx || document.hidden) return;
+    const mine = spoken;
+    let sound;
+    try {
+      const answer = await fetch(VOICES + line + ".mp3", { signal: AbortSignal.timeout(5_000) }); // later than that it would be out of place
+      if (!answer.ok) return;
+      sound = await ctx.decodeAudioData(await answer.arrayBuffer());
+    } catch { return; }
+    if (mine !== spoken || !playing()) return;
+    const level = gain(VOICE, limiter), source = ctx.createBufferSource();
+    source.buffer = sound;
+    source.connect(level);
+    source.onended = () => { if (voice?.source === source) hush(); };
+    voice = { source, level };
+    duck.gain.setTargetAtTime(0.25, ctx.currentTime, 0.08);
+    source.start(ctx.currentTime + 0.15); // when the music is already quieter
+  }
+
   // ---------- On and off ----------
 
   function freshVibes() {
@@ -277,7 +315,7 @@
   function begin(sounds) {
     silence();
     bus?.disconnect(); // drops notes left over from before a pause
-    bus = gain(0, limiter);
+    bus = gain(0, duck);
     bus.gain.setValueAtTime(0, ctx.currentTime);
     bus.gain.setTargetAtTime(1, ctx.currentTime, 0.1);
     if (room) room.buffer = null; // frees the old echo now, not at the next clean-up
@@ -301,6 +339,7 @@
 
   function stop() {
     if (!ctx) return;
+    hush();
     turn++; // a track that is still loading must not start any more
     clearInterval(timer);
     clearTimeout(sleep);
@@ -361,9 +400,13 @@
       if (on && ctx && !document.hidden) start();
       label();
     },
+    say,
+    hush,
     // Called by the game each time it draws a screen.
     scene(name, status, urgent) {
-      mode = ["home", "mysteries", "shelf", "how", "privacy", "whats-new", "suspects", "flynn", "vesper", "postcards", "daily", "take-home", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
+      if (name !== screen) hush(); // a stop is drawn again after each question, and that is no reason to interrupt
+      screen = name;
+      mode = ["home", "mysteries", "shelf", "how", "privacy", "whats-new", "suspects", "flynn", "vesper", "why-nod", "postcards", "daily", "take-home", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
       if (!playing() || !bus) return;
       mix(ctx.currentTime);
       if (name === "end") flourish(status === "won");

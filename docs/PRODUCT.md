@@ -27,7 +27,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 
 | Page | What it is for |
 |---|---|
-| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
+| Home | Offers one case at a time, with a big picture of its city. It starts in Berlin, and 14 cities take turns. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
@@ -37,13 +37,14 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
 | `/vesper`, "Vesper" | Who Flynn's rival is, in seven poses, and how Vesper mode works. Linked from "The suspects", Flynn's page and the briefing of a case with Vesper mode |
+| `/why-nod`, "Why nod" | What nod does in a new case, why it is an agent and not only a model, and who does the rest. It thanks the people who build nod, and says that n8n does not run or endorse the game. Linked from "How it works" and Flynn's page |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Each row and the shelf can be folded, and a search, a place menu and "Some missing" narrow the page. Linked from "All mysteries" and the ending |
 | `/take-home`, "The soundtrack" | The eleven soundtracks, the title track first and then by mood, and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has ten soundtracks to choose from, and dark mode. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. With the sound on, Flynn and Vesper also speak, in voices made by a computer, and the words stay on the page. "Settings" in the header has ten soundtracks to choose from, and dark mode. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
 
 A wrong address or a failure leads to a page with a way back.
 
@@ -136,14 +137,14 @@ Your browser remembers the best rank for each case. The ending says what the nex
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
-   | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), the Mediterranean, Mumbai, Berlin |
-   | Where does it start? | Anywhere, or one of 314 cities |
+   | Where does it start? | Anywhere, anywhere in one continent (Africa, Asia, Europe, North America, Oceania or South America) or around the Mediterranean, one of 314 cities, or only through Berlin or Mumbai |
+   | And where does it go? | Only asked after you chose a city: around the world, only in its continent, only around the Mediterranean if it lies there, or for Berlin only through that city |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
    | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
 
-   A chosen city is the first stop, and the chase never comes back to it. The two questions about places never contradict each other: if you choose a city outside your continent, the place becomes "Worldwide", and if you choose a place without your city, the start becomes "Anywhere". A chase inside Berlin or Mumbai and one in space have no start to choose.
+   A chosen city is the first stop, and the chase never comes back to it. "Change" opens a panel. You type a city or a country, take one of six well-known cities, or go through a continent, country by country. If you take "Anywhere in Africa", the whole chase stays there. If you then change to another city, the chase stays in the continent only if that city is a part of it. A chase inside Berlin or Mumbai and one in space have no first city to choose.
 
    With a real theft, nod looks for a famous one that is more than 100 years old and in which nobody was hurt. It only inspires the story: the object, the thief and the chase stay invented. After a win you can read what really happened, with a link to Wikipedia. If nod finds none, or we cannot confirm it, the case plays as usual and that part is missing.
 
@@ -157,7 +158,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
 5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 
-The story page says that it usually takes five to fifteen minutes. Of the last 25 orders up to 29 December 2026, 23 did, waiting included. The longest took 19.[^record]
+The story page says that it usually takes two to five minutes. On 1 January 2027 the seven orders for the world, a continent or the Mediterranean took 2.6 to 4.9 minutes, waiting and pictures included. Chases inside one city and "Earth and space" are still written the older way: ten orders for Mumbai on 31 December 2026 took 4.8 to 13.8, and nobody ordered Berlin in those three days.[^waits]
 
 When the day's cases are used up or the AI credit runs out, the order button is off and the page says why. If the connection drops during an order, the page warns that a second order could make a second case.
 
@@ -167,7 +168,7 @@ A new case never has the thief of the case before it, and nod is told not to ste
 
 Nobody marks their own work. nod writes, and others decide:
 
-- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
+- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 15 rules.
 - **A model from another company** gets the clues about the next place and the guidebook, without the answer. For every clue that fits a route it must quote the fact that says so.
 - **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes the witness's job, if the problem is a word in the job. Everything else goes back to nod. If only clues are still wrong after that, they are reworded up to three more times, and the case must then pass the second AI twice. If it is still unfair, it is thrown away.
 - **One exception:** after the last repair, a wrong route that fits no clue at all does not cost the case, at any stop. A player can still solve that leg, only more easily. If a repair makes such a draft worse, the earlier draft is used.
@@ -216,7 +217,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 | Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |
 
-The offline file sends nothing. Cases, totals and the times of opening and starting have no end date. The stages, the websites and the costs of nod's calls stay only for the latest 200 orders. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
+The offline file sends nothing. Cases, totals and the times of opening and starting have no end date. The stages, the websites and the costs of nod's calls stay only for the latest 200 orders. Once the daily backup is on, a deleted case stays in it for up to 30 days. What Cloudflare, Fly.io and the AI companies get, and how to have a case deleted, is on the [privacy page](https://onthefly.cc/privacy).
 
 ## Limits
 
@@ -252,4 +253,5 @@ More ideas are in the [open issues](https://github.com/darth-dodo/on-the-fly/iss
 Accounts, leaderboards, multiplayer, saved chases, translations, a case editor, or nod chatting with the player during a chase.
 
 [^record]: `game/records.py` on the live server, read on 29 December 2026. The record starts on 27 December 2026.
+[^waits]: The same record, read on 1 January 2027 at 16:54 in Berlin, for the orders since 30 December 2026.
 [^cost]: Noted in the former `SPEC.md` on 27 December 2026 (#16), from an earlier 12 attempts. 2 of those passed.

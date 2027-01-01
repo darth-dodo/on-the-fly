@@ -101,7 +101,7 @@ h1:focus { outline: none; }
 :is([data-screen=city], [data-screen=travel], [data-screen=wrong], [data-screen=liar]) #sound { margin-left: auto; }
 #help { min-height: 44px; padding: 10px; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; }
 body:not([data-screen=city]) #help { display: none; }
-body:not([data-screen=home], [data-screen=mysteries], [data-screen=shelf], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=vesper], [data-screen=postcards], [data-screen=daily], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
+body:not([data-screen=home], [data-screen=mysteries], [data-screen=shelf], [data-screen=how], [data-screen=privacy], [data-screen=whats-new], [data-screen=suspects], [data-screen=flynn], [data-screen=vesper], [data-screen=why-nod], [data-screen=postcards], [data-screen=daily], [data-screen=take-home], [data-screen=end], [data-screen=title]) .foot { display: none; }
 
 /* An ordered case is ready or has failed, or there is a new release. It stays in view while the page moves. */
 #news { position: sticky; top: 0; z-index: 2; background: var(--navy); color: var(--cream); border-bottom: 2px solid var(--cream); }
@@ -136,6 +136,7 @@ html:has(#news:not([hidden])) { scroll-padding-top: 170px; }
 .city img { object-position: var(--at) 100%; }
 [data-mode=light] .night, [data-mode=dark] .sunset { display: none; }
 .tag { position: absolute; left: 0; bottom: 0; padding: 10px 18px; background: var(--ground); color: var(--ink); font: 700 17px/1.45 var(--type); }
+.tag:empty { display: none; } /* the title is not known yet */
 .band { background: var(--band); color: var(--cream); --line: var(--cream); }
 .band .page { padding: 72px 24px 76px; }
 .rejected h2 { font-size: clamp(30px, 3.4vw, 42px); margin-bottom: 40px; }
@@ -324,6 +325,12 @@ section:has(> [hidden]) .bystander { width: 64px; }
 :is([data-screen=flynn], [data-screen=vesper]) .page > p + p { margin-top: 20px; }
 :is([data-screen=flynn], [data-screen=vesper]) .page > p a[href^=http] { display: inline; }
 :is([data-screen=suspects], [data-screen=flynn], [data-screen=vesper]) .page > h2 { margin-bottom: 24px; font-size: clamp(26px, 3vw, 36px); }
+[data-screen=why-nod] .page > p { max-width: 40em; font-size: 18px; }
+[data-screen=why-nod] .page > .lead { margin-bottom: 36px; font-size: 20px; }
+[data-screen=why-nod] .page > h2 { margin: 44px 0 12px; font-size: clamp(26px, 3vw, 36px); }
+[data-screen=why-nod] .page > p + p { margin-top: 20px; }
+[data-screen=why-nod] .page p a:not(.cta) { color: inherit; }
+[data-screen=why-nod] .cta { display: inline-flex; align-items: center; }
 .band .page.more { padding: 48px 24px 52px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
 .band .more > h2 { margin: 0; font-size: clamp(26px, 3vw, 36px); }
 

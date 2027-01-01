@@ -1,0 +1,49 @@
+name: Back up the ordered stories
+
+# A failed run is the alarm: GitHub emails about it. The log is public, so backup.py prints only numbers.
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to do
+        type: choice
+        default: Back up now
+        options:
+          - Back up now
+          - Try a restore
+          - Start afresh and delete all older copies
+
+permissions:
+  contents: read
+
+# Two at once could delete each other's pictures.
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master
+        with:
+          version: "0.5.41"
+      - run: |
+          case "$WHAT" in
+            Try*) scripts/backup.sh --try ;;
+            Start*) scripts/backup.sh --afresh ;;
+            *) scripts/backup.sh ;;
+          esac
+        env:
+          WHAT: ${{ inputs.what }}
+          SPRITE_TOKEN: ${{ secrets.SPRITE_TOKEN }}
+          BACKUP_URL: ${{ secrets.BACKUP_URL }}
+          BACKUP_KEY_ID: ${{ secrets.BACKUP_KEY_ID }}
+          BACKUP_SECRET: ${{ secrets.BACKUP_SECRET }}

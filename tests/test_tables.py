@@ -17,7 +17,7 @@ PAGES = {
     "Its population was 319,045 in 2021. Trams run since 1901. Coordinates 40°38'N 22°56'E.",
     WIKI
     + "Norland": "Norland pays with the euro. Traffic drives on the left. Its national day is 21 July. "
-    "Time zone UTC+01:00. It is a landlocked country and a constitutional monarchy.",
+    "It is a landlocked country and a constitutional monarchy.",
     tables.QUESTIONS["trams"]["list"]: "Trams: Riverton, Bergen.",
     tables.QUESTIONS["metro"]["list"]: "Underground trains: Lowford.",
 }
@@ -47,7 +47,6 @@ def checked(question, said, name="Riverton", pages=PAGES):
         ("money", answer("euros", "pays with the euro", "Norland"), "Pays in euros"),
         ("side", answer("left", "drives on the left", "Norland"), "Traffic drives on the left"),
         ("party", answer("July", "national day is 21 July", "Norland"), "National day is in July"),
-        ("clock", answer(1, "Time zone UTC+01:00", "Norland"), "Standard time is 1 hour ahead of London"),
         ("coast", answer("no", "It is a landlocked country", "Norland"), "Its country has no coast"),
         ("crown", answer("yes", "a constitutional monarchy", "Norland"), "In a country with a king or queen"),
     ],
@@ -242,9 +241,6 @@ def full_table():
             ("crown", "a president", "no", "a republic"),
             ("coast", "a coast", "yes", "on the coast"),
             ("coast", "no coast", "no", "is landlocked"),
-            ("clock", "the same as in Paris", 1, "UTC+1"),
-            ("clock", "an hour ahead of Paris", 2, "UTC+2"),
-            ("clock", "an hour behind Paris", 0, "UTC+0"),
         ):
             if place["answers"][q]["is"] == [had]:
                 answers[q] = answer(value, quote, place["name"])

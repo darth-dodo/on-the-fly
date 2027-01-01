@@ -9,7 +9,7 @@
   <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
-      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The two buttons say: Play the Lisbon case, and Have nod write yours">
+      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat with a small red bag walks past a brick railway viaduct in Berlin, towards the television tower. The two buttons say: Play the Berlin case, and Have nod write yours">
     </picture>
   </a>
 </p>
@@ -52,7 +52,7 @@ Or [have nod write yours](https://onthefly.cc/story): say who is playing and sen
   </tr>
   <tr>
     <td valign="top"><b>nod writes it.</b> n8n's open source agent reads about real places on the web and writes a chase through five of them.</td>
-    <td valign="top"><b>Others test it.</b> Code checks 14 rules. Then a model from another company judges the clues without seeing the answer.</td>
+    <td valign="top"><b>Others test it.</b> Code checks 15 rules. Then a model from another company judges the clues without seeing the answer.</td>
     <td valign="top"><b>You solve it.</b> Playing uses no AI at all. The page only reads the finished case.</td>
   </tr>
 </table>
@@ -135,8 +135,16 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 - [DESIGN.md](docs/DESIGN.md): how it looks, and why
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md)
 
+## Licence
+
+**The code** has the [MIT licence](LICENSE): use it, change it and share it, and keep the notice.
+
+**Not under MIT, all rights reserved:** the stories, the pictures and covers, the characters (Flynn, Vesper and the suspects), the recorded voices, and the music, also its tunes in the scripts. You may play the game, and keep and play the music you download. Ask before you use them in something of your own. The work of others keeps its own licence, see [CREDITS.md](CREDITS.md).
+
 ## Credits
 
 Inspired by the mysteries of Dan Brown and Agatha Christie, by the city by city *Noir* books of Akashic Books, by *Where in the World Is Carmen Sandiego?* and by the board game *Scotland Yard*. On the Fly is an independent project, not connected to any of them. Its characters, cases and pictures were made for this game.
 
 Cases are researched and written by [nod](https://github.com/n8n-io/nod), made by [n8n](https://n8n.io). The game runs on [Fly.io Sprites](https://fly.io/sprites).
+
+The tunes are our own. Some are played with recorded notes from [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (CC BY 3.0) and FluidR3 by Frank Wen (MIT). The fonts are Jost and Courier Prime (SIL Open Font License). The pictures were drawn with Meta's Muse. [CREDITS.md](CREDITS.md) names everybody, and says what each licence asks for.

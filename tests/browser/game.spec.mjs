@@ -1274,6 +1274,7 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
     Object.defineProperty(navigator, "share", { value: undefined, writable: true });
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { globalThis.sent = text; } } });
   });
+  await onDay(page, "2027-01-03"); // not a day on which it is the daily mystery, whose result has other words
   await page.goto("/" + HARMONIUM);
   const title = "The Lamplight Harmonium";
   const share = page.getByRole("button", { name: "Share" });

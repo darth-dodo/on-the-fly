@@ -18,6 +18,22 @@ The site SHALL show at `/postcards` a row for each mystery with a finished chase
 - **WHEN** somebody opens `/posters`
 - **THEN** the gallery opens at `/postcards`
 
+### Requirement: The gallery folds and can be searched
+
+Each row and the shelf SHALL fold, and the gallery SHALL have a search, a place menu and, once a row is complete, the button "Some missing". None of it is saved or sent.
+
+#### Scenario: A search for a place
+- **WHEN** a player types a place they have reached
+- **THEN** only the postcards with that name stay, also from groups they had closed
+
+#### Scenario: A search for a place that was not reached
+- **WHEN** a player types a place of a mystery that they have not reached
+- **THEN** the page does not show that mystery
+
+#### Scenario: Some missing
+- **WHEN** a player presses "Some missing"
+- **THEN** the rows with all their postcards are hidden
+
 ### Requirement: Postcards are earned by playing
 
 The gallery SHALL show the postcards of the places reached, and Flynn's line, once a chase has ended in this browser, whatever the ending was.

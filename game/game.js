@@ -1064,44 +1064,47 @@
     return { group: across && !one.invented && !one.space ? "Continents and seas" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across.replace("The ", "the ").replace("Deep", "deep") : "around the world") + ", from " + from };
   }
 
-  const ANY = { typed: "", place: "", unsolved: false };
-  let sought = ANY; // what the player looks for on "All mysteries". Never saved or sent
+  const ANY = { typed: "", place: "", pressed: false };
+  const sought = {}; // what the player looks for on "All mysteries" and on "The postcards". Never saved or sent
 
-  /** The search and filters above the shelves. Each tile has its case, its item in the list and whereOf(). arrange(true) puts what fits in one list. */
-  function filters(tiles, solved, arrange) {
+  /**
+   * The search and filters above a list. `all` and `one` are what it is called, and `button` leaves out the tiles that are `done`.
+   * Each tile has its item in the list, its words for the search, and the place and group of whereOf(). arrange(looking, left) follows.
+   */
+  function filters(tiles, { all, one, button }, arrange) {
     const typed = el("input", { id: "typed", type: "search", autocomplete: "off", oninput: () => look({ typed: typed.value }) });
     const options = (group) => [...new Set(tiles.filter((tile) => tile.group === group).map((tile) => tile.place))].sort().map((name) => el("option", { value: name }, name));
     const place = el("select", { id: "place", onchange: () => look({ place: place.value }) },
       el("option", { value: "" }, "All places"), options(""),
       ["Continents and seas", "Cities"].map((group) => tiles.some((tile) => tile.group === group) && el("optgroup", { label: group }, options(group))));
-    const unsolved = solved > 0 && el("button", { type: "button", onclick: () => look({ unsolved: !sought.unsolved }) }, "Not solved yet");
+    const press = button && el("button", { type: "button", onclick: () => look({ pressed: !sought[all].pressed }) }, button);
     const found = el("p", { class: "found", role: "status", tabindex: "-1" });
-    const all = el("button", { type: "button", onclick: () => { sought = ANY; fill(); found.focus({ preventScroll: true }); } }, "Show all mysteries");
+    const reset = el("button", { type: "button", onclick: () => { sought[all] = ANY; fill(); found.focus({ preventScroll: true }); } }, "Show all " + all);
     function look(change) {
-      sought = { ...sought, ...change };
-      if (unsolved) unsolved.setAttribute("aria-pressed", sought.unsolved);
-      for (const { one, item, line, ...tile } of tiles) {
-        // Only words on the card. Anything else in the case could give it away.
-        item.hidden = !(finds(one.title + " " + line, sought.typed) && [ANY.place, tile.place].includes(sought.place) && !(sought.unsolved && rankOf(one)));
+      const now = sought[all] = { ...ANY, ...sought[all], ...change };
+      if (press) press.setAttribute("aria-pressed", now.pressed);
+      for (const { item, words, done, ...tile } of tiles) {
+        item.hidden = !(finds(words, now.typed) && [ANY.place, tile.place].includes(now.place) && !(now.pressed && done));
       }
       const left = tiles.filter((tile) => !tile.item.hidden).length;
-      arrange(Object.keys(ANY).some((key) => sought[key] !== ANY[key]), left);
-      all.hidden = left > 0;
+      arrange(Object.keys(ANY).some((key) => now[key] !== ANY[key]), left);
+      reset.hidden = left > 0;
       // With the place, or a screen reader hears nothing when the next place has as many
-      const text = !left ? "No mystery fits that." + (sought.unsolved ? "" : " The thief would be pleased.")
-        : (left < tiles.length ? left + " of " : "") + tiles.length + " mysteries" + (sought.place && ", " + sought.place);
+      const text = !left ? "No " + one + " fits that." + (now.pressed ? "" : " The thief would be pleased.")
+        : (left < tiles.length ? left + " of " : "") + tiles.length + " " + all + (now.place && ", " + now.place);
       if (found.textContent !== text) found.textContent = text; // or a screen reader says it again
     }
     function fill() {
-      typed.value = sought.typed;
-      place.value = sought.place;
+      const { [all]: now = ANY } = sought;
+      typed.value = now.typed;
+      place.value = now.place;
       look();
     }
     fill();
     return el("div", { class: "filters", role: "search" },
       el("div", {}, el("label", { for: "typed" }, "Search"), typed),
       el("div", {}, el("label", { for: "place" }, "Where?"), place),
-      unsolved, found, all);
+      press, found, reset);
   }
 
   const publicCases = () => CASES.filter((one) => one.order?.who !== "link");
@@ -1301,7 +1304,9 @@
     el("p", {}, el("a", { href: addressOf("mysteries") }, "Choose a case")));
   }
 
-  /** A row for each mystery with postcards this browser has earned. The others share one shelf, each with its first place. */
+  const folded = new Set(); // the groups of postcards that the player closed. Never saved
+
+  /** A row for each mystery with postcards this browser has earned. The others share one shelf, each with its first place. All of them fold. */
   function postcardsScreen() {
     document.title = "The postcards | On the Fly";
     best = { ...best, ...saved() };
@@ -1315,19 +1320,30 @@
     };
     const flynnCard = (one) => card(one, quipPostcard(one),
       el("span", { class: "quip", style: "background: var(--" + quipColours(one)[0] + "); color: var(--" + quipColours(one)[1] + ")" }, "\u201C" + quip(one) + "\u201D"));
+    /** Looking for something opens every group. Afterwards the closed ones close again. */
+    let looking = false;
+    const group = (id, look, name, note, ...kids) => {
+      const node = el("details", { class: "gallery" + look, open: true },
+        el("summary", { onclick: () => { if (!looking) folded[node.open ? "add" : "delete"](id); } }, el("h2", {}, name), note && el("span", {}, note)), ...kids);
+      return node;
+    };
+    // Only names on the page. A search must not tell of a place that was not reached.
+    const tileFor = (one, city, done, ...more) => ({ ...whereOf(one), words: one.title + " " + city.name, done, item: el("li", {}, cityCard(one, city), ...more) });
     const row = (one) => {
       const got = reachedIn(one), left = one.cities.length - got;
-      return el("section", { class: "gallery" },
-        el("div", {}, el("h2", {}, one.title),
-          left > 0 && el("p", {}, left + " missing. ", el("a", { href: addressOf(keyOf(one)) }, "Play", el("span", { class: "sr" }, " " + one.title)))),
-        el("ul", {}, one.cities.slice(0, got).map((city) => el("li", {}, cityCard(one, city))), el("li", {}, flynnCard(one))));
+      const tiles = one.cities.slice(0, got).map((city) => tileFor(one, city, !left));
+      const flynn = el("li", {}, flynnCard(one)); // it stays with the whole row
+      return { id: keyOf(one), tiles, flynn, node: group(keyOf(one), "", one.title, left > 0 && left + " missing",
+        el("ul", {}, tiles.map((tile) => tile.item), flynn),
+        left > 0 && el("p", {}, el("a", { href: addressOf(keyOf(one)) }, "Play it again", el("span", { class: "sr" }, " " + one.title)))) };
     };
     const mysteries = (number) => number + (number === 1 ? " mystery" : " mysteries");
-    // The first place is no secret: the briefing names it
-    const shelf = (cases) => el("section", { class: "gallery to-collect" },
-      el("div", {}, el("h2", {}, "Still to collect"), el("p", {}, mysteries(cases.length) + ". The first postcard is on the house.")),
-      el("ul", {}, cases.map((one) => el("li", {}, cityCard(one, one.cities[0]),
-        el("a", { href: addressOf(keyOf(one)) }, el("span", { class: "sr" }, "Play "), one.title)))));
+    const shelf = (cases) => {
+      // The first place is no secret: the briefing names it
+      const tiles = cases.map((one) => tileFor(one, one.cities[0], false, el("a", { href: addressOf(keyOf(one)) }, el("span", { class: "sr" }, "Play "), one.title)));
+      return { id: "shelf", tiles, node: group("shelf", " to-collect", "Still to collect", mysteries(cases.length),
+        el("p", {}, "The first postcard is on the house."), el("ul", {}, tiles.map((tile) => tile.item))) };
+    };
     const absent = el("p", { hidden: !served || online }, "Some postcards may be missing here, because our server does not answer. Please try again in a moment.");
     const intro = el("p", { class: "meet" });
     const list = el("div");
@@ -1342,7 +1358,21 @@
       intro.textContent = played.length
         ? played.reduce((sum, one) => sum + reachedIn(one), 0) + " collected, from " + mysteries(played.length) + "."
         : "Finish a chase, or give it up, and every place you reached leaves you a postcard.";
-      list.replaceChildren(...played.map(row), ...(others.length ? [shelf(others)] : []));
+      const groups = [...played.map(row), ...(others.length ? [shelf(others)] : [])];
+      const tiles = groups.flatMap((one) => one.tiles);
+      const arrange = (searching) => {
+        looking = searching;
+        for (const { id, tiles: own, flynn, node } of groups) {
+          node.hidden = own.every((tile) => tile.item.hidden);
+          if (flynn) flynn.hidden = own.some((tile) => tile.item.hidden);
+          node.open = looking || !folded.has(id);
+        }
+      };
+      arrange(false);
+      const was = list.contains(document.activeElement) && document.activeElement.id;
+      list.replaceChildren(...(tiles.length > 3 ? [filters(tiles, { all: "postcards", one: "postcard", button: tiles.some((tile) => tile.done) && "Some missing" }, arrange)] : []),
+        ...groups.map((one) => one.node));
+      if (was) document.getElementById(was)?.focus({ preventScroll: true }); // a late case does not stop anyone who types
     };
     draw();
     show("postcards", el("main", { class: "page" }, el("h1", {}, "The postcards"), intro, absent, list));
@@ -1426,7 +1456,11 @@
     draw();
     const shelves = shelve(chosen).map((shelf) => {
       const { name, line, page: address, cases } = shelf;
-      const tiles = cases.map((one) => ({ one, ...whereOf(one), item: tileOf(one, "h3") }));
+      const tiles = cases.map((one) => {
+        const where = whereOf(one);
+        // Only words on the card. Anything else in the case could give it away.
+        return { ...where, words: one.title + " " + where.line, done: !!rankOf(one), item: tileOf(one, "h3") };
+      });
       const row = el("ul", { class: "tiles" }, tiles.map((tile) => tile.item));
       return { tiles, row, section: el("section", { class: "shelf" + (cases[0].edition ? " beyond" : "") }, el("h2", {}, address ? el("a", { href: addressOf(address) }, name) : name),
         el("p", {}, line, address && shareShelf(shelf)), row) };
@@ -1449,7 +1483,7 @@
         served && !online && el("p", {}, "Some mysteries may be missing here, because our server does not answer. Please try again in a moment."),
         el("p", { class: "meet" }, todaysCase() && el("a", { href: addressOf("daily") }, "Today's mystery"), el("a", { href: addressOf("suspects") }, "Meet the suspects"), el("a", { href: addressOf("postcards") }, "See the postcards")),
         yours,
-        tiles.length > 3 && filters(tiles, solved, arrange), // three fill one row on a laptop, and need no search
+        tiles.length > 3 && filters(tiles, { all: "mysteries", one: "mystery", button: solved > 0 && "Not solved yet" }, arrange), // three fill one row on a laptop, and need no search
         results, shelves.map((shelf) => shelf.section)),
       online && el("section", { class: "band" },
         el("div", { class: "page more" },

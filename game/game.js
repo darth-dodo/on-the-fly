@@ -833,7 +833,7 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
-      "version": "1.0.0", "name": "The Thief's Diary",
+      "version": "0.23.0", "name": "The Thief's Diary",
       "flynn": { "pose": "read", "says": "I have read it twice. For evidence." },
       "lines": [
         "Win a new case and read the thief's diary: the same chase from the other side, with better excuses.",

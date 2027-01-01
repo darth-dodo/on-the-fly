@@ -7,7 +7,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [1.0.0] The Thief's Diary - 2027-01-01
+## [0.23.0] The Thief's Diary - 2027-01-01
 
 <img src="game/assets/flynn-read.jpg" width="240" alt="Flynn, the android detective in a hat and a coat, smiles over an open book">
 
@@ -665,8 +665,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...v1.0.0
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...v0.20.0

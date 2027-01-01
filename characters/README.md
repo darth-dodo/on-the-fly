@@ -45,7 +45,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 - **Always wears:** a navy coat with a tall collar, mustard lining and a belt, a mustard star with four points, navy trousers and brick red shoes. No hat, and never what a suspect is known by. A red hat with a red coat would look like somebody else's character.
 - **Almost human:** a fine seam in front of one ear and a line around the neck, as with Flynn.
 - **Poses:** with an envelope, a finger on the lips (a warned witness), with a pocket watch (an earlier meeting), with a cut telephone cord (no call), laughing (caught), waving goodbye (got away). Frowning, when somebody beats a move, is a picture of its own, `vesper-frown.jpg`.
-- **The drawing:** made with Muse from the first portrait, `game/assets/vesper.jpg`. The sheet is put together from two drawings: the cord and the goodbye come from the first. The eyes with the watch and the cord were painted over by hand, because the model drew two pupils in one eye. The poses are cut by `faces.py`.
+- **The drawing:** made with Muse from the first portrait, `game/assets/vesper.jpg`. The sheet is put together from two drawings: the cord and the goodbye come from the first. The eyes with the watch and the cord were painted over by hand, because the model drew two pupils in one eye. In every picture the upper lid ends in one slim line, painted by hand: a tuft of lashes there, in the same navy as the pupil, looks like a second pupil when the picture is small. Keep it that way in a new picture. The poses are cut by `faces.py`.
 
 ## The suspects
 

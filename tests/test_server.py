@@ -2818,7 +2818,9 @@ def turnstile(monkeypatch):
         asked.append((url, body, timeout))
         if body["response"] == "no connection":
             raise OSError("no connection")
-        return {"success": body["response"] != "a script", "action": body["response"][:5]}, {}
+        answer = body["response"]
+        host = "elsewhere.example" if "elsewhere" in answer else "onthefly.cc"
+        return {"success": answer != "a script", "action": answer[:5], "hostname": host}, {}
 
     monkeypatch.setattr(person, "KEYS", ("the site key", "the secret key"))
     monkeypatch.setattr(person, "outside", SimpleNamespace(call=cloudflare))
@@ -2827,7 +2829,8 @@ def turnstile(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "answer", [None, "", "a script", "other page", "no connection", "x" * 2049]
+    "answer",
+    [None, "", "a script", "other page", "order elsewhere", "no connection", "x" * 2049],
 )
 @pytest.mark.usefixtures("turnstile")
 def test_without_a_yes_from_cloudflare_nothing_is_ordered(ask, answer):

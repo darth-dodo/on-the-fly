@@ -384,7 +384,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(inBlack.getByRole("status")).toBeEmpty();
 
   const atlas = releases.filter({ has: page.getByRole("heading", { name: "Grand Theft Atlas" }) }); // two lines, one for each tap
-  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cI have narrowed it down to Earth.\u201d", ""]) {
+  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cThey took the atlas. I know the way by heart.\u201d", ""]) {
     await atlas.getByRole("button", { name: "Flynn, reading" }).click();
     await expect(atlas.getByRole("status")).toHaveText(line);
   }
@@ -945,7 +945,7 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
-  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
+  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It asked for my autograph.");
   for (const [width, columns] of [[1280, 6], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
     const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));

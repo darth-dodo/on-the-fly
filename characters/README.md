@@ -30,6 +30,7 @@ One picture costs about one US cent and counts towards the $5 cap in `game/make_
 <img src="flynn.jpg" width="640" alt="Flynn from the front, the side and the back, and in six poses">
 
 - **Who:** the detective of the game, an android and our own character. Always "Flynn", and "it", because it is an android. nod is the AI agent that writes the cases. n8n makes it, so we thank it by name and do not draw it.
+- **Talks:** confident, sharp and dry. More in [DESIGN.md](../docs/DESIGN.md#the-idea).
 - **Looks:** a kind, lean mustard face with warm brown eyes, one eyebrow a little raised and an easy smile. Short dark hair that shows under the hat.
 - **Always wears:** a black fedora with a brick red band, a black trench coat with grey lapels and the collar up, a mustard belt buckle, a cream shirt, a thin brick red tie, dark trousers and brick red shoes.
 - **Almost human:** only a fine seam in front of one ear and a line around the neck show that it is an android. Keep them in every picture. It never wears what a suspect is known by: a scarf, a bow tie, round glasses or green gloves.

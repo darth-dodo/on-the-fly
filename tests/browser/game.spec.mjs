@@ -2010,11 +2010,11 @@ const play = (page) => page.getByRole("link", { name: /^Play the .+ case$/ });
 
 test("the home page shows one city after another, and the button plays the one on screen", async ({ page }) => {
   const cities = new Set();
-  page.on("request", (request) => /(sunset|night)-/.test(request.url()) && cities.add(request.url().split("/").at(-1)));
+  page.on("request", (request) => /(sunset|night|city)-/.test(request.url()) && cities.add(request.url().split("/").at(-1)));
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(play(page)).toHaveText("Play the Lisbon case");
-  expect([...cities].sort()).toEqual(["sunset-lisbon.webp", "sunset-mumbai.webp"]); // this one and the next, not all twelve
+  await expect(play(page)).toHaveText("Play the Berlin case");
+  expect([...cities].sort()).toEqual(["sunset-berlin.webp", "sunset-mumbai.webp"]); // this one and the next, not all of them
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
 
@@ -2030,15 +2030,15 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.runFor(9000);
   await expect(play(page)).toHaveText("Play the Mumbai case");
   await page.getByRole("button", { name: "Show the next place" }).click();
-  await expect(play(page)).toHaveText("Play the Seville case");
-  await expect(page.locator(".hero .tag")).toHaveText("The Case of the Glass Astrolabe");
+  await expect(play(page)).toHaveText("Play the San Francisco case");
+  await expect(page.locator(".hero .tag")).toHaveText("The Salt Meadow Gouache");
   await page.locator("h1").focus();
   await page.mouse.move(0, 0);
   await page.clock.runFor(9000);
-  await expect(play(page)).toHaveText("Play the Seville case"); // pressing it also stops the changing
+  await expect(play(page)).toHaveText("Play the San Francisco case"); // pressing it also stops the changing
 
   await play(page).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Glass Astrolabe");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Salt Meadow Gouache");
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });
@@ -2057,9 +2057,9 @@ test("while a city picture loads, the home page shows it blurred", async ({ page
     await small.decode();
     return small.naturalWidth + " " + small.src;
   })));
-  expect(all).toHaveLength(12);
-  expect(new Set(all).size).toBe(12); // each has its own
-  expect(all.filter((one) => !one.startsWith("20 "))).toEqual([]);
+  expect(all).toHaveLength(20); // six cities by sunset and by night, and eight with one picture for both modes
+  expect(new Set(all).size).toBe(20); // each has its own
+  expect(all.filter((one) => !/^[23]0 /.test(one))).toEqual([]);
   arrive();
   await expect.poll(() => view.locator("img").evaluate((img) => img.naturalWidth)).toBeGreaterThan(20);
 });
@@ -2075,8 +2075,12 @@ test("the home page has one main button and a quieter one, and nothing moves whe
     const order = page.getByRole("link", { name: "Have nod write yours" });
     const spots = () => Promise.all([play(page), order].map((one) => one.boundingBox()));
     const before = await spots();
+    await expect(play(page)).toHaveText("Play the Berlin case"); // and not first a built-in one
+    await expect(page.locator(".hero .tag")).toBeHidden();
     answer();
     await casesAreHere(page);
+    await expect(page.locator(".hero .tag")).toHaveText("The Pneumatic Owl Affair");
+    await expect(play(page)).toHaveText("Play the Berlin case");
     expect(await spots()).toEqual(before);
     for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
     await expect(order).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -2091,8 +2095,8 @@ test("the home page has one main button and a quieter one, and nothing moves whe
 test("without the server the home page does not offer to order", async ({ page }) => {
   await page.addInitScript(() => { globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch")); });
   await page.goto("/");
-  await expect(play(page)).toBeVisible();
   await expect(page.getByRole("link", { name: /Have nod write/ })).toHaveCount(0);
+  await expect(play(page)).toHaveText("Play the Lisbon case"); // the one that is built in
 });
 
 // One ordered case whose state the test changes. Nothing reaches the server's queue.
@@ -2673,9 +2677,9 @@ test("the city stays still when the device asks for less motion", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/");
-  await expect(play(page)).toHaveText("Play the Lisbon case");
+  await expect(play(page)).toHaveText("Play the Berlin case");
   await page.clock.runFor(20_000);
-  await expect(play(page)).toHaveText("Play the Lisbon case");
+  await expect(play(page)).toHaveText("Play the Berlin case");
 });
 
 test("light and dark follow the device until someone chooses", async ({ page }) => {

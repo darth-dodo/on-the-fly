@@ -27,7 +27,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 
 | Page | What it is for |
 |---|---|
-| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
+| Home | Offers one case at a time, with a big picture of its city. It starts in Berlin, and 14 cities take turns. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |

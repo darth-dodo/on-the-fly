@@ -9,7 +9,7 @@
   <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
-      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The two buttons say: Play the Lisbon case, and Have nod write yours">
+      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat with a small red bag walks past a brick railway viaduct in Berlin, towards the television tower. The two buttons say: Play the Berlin case, and Have nod write yours">
     </picture>
   </a>
 </p>

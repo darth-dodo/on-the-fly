@@ -6,6 +6,7 @@ import runpy
 from itertools import count
 from types import SimpleNamespace
 
+import make_art
 import orders
 import pytest
 from check_case import failures, legs, place
@@ -119,6 +120,19 @@ TABLES = [atlas.whole("world"), atlas.whole("deep-space")]
 def test_no_two_places_share_a_picture():
     ids = [engine.id_of(p) for table in TABLES for p in table["places"]]
     assert len(set(ids)) == len(ids)
+
+
+@pytest.mark.parametrize("region", ["inner-planets", "outer-planets", "deep-space"])
+def test_each_part_of_space_has_postcards_under_the_names_of_its_places(region):
+    places = {
+        f"city-{engine.id_of(one)}" for one in atlas.whole(region)["places"] if region in one["in"]
+    }
+    painted = places & set(make_art.PROMPTS)
+    assert painted
+    for name in painted:
+        for file in (name, name.replace("city-", "card-")):
+            assert (make_art.OUT / f"{file}.jpg").is_file()
+            assert (make_art.OUT / f"{file}.webp").is_file()
 
 
 @pytest.mark.parametrize("table", TABLES, ids=["Earth", "space"])

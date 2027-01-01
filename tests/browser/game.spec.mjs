@@ -3803,6 +3803,72 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
   });
 }
 
+test("Vesper speaks on the page and at a stop, but only with the sound on", async ({ page }) => {
+  const voices = [];
+  page.on("response", (answer) => answer.url().includes("/assets/voice-") && voices.push([new URL(answer.url()).pathname, answer.status()]));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/vesper");
+  const portrait = main(page).getByRole("button");
+  await portrait.click();
+  await expect(portrait).toContainText("Not so loud");
+  await expect(main(page)).toContainText("A computer made the voice");
+  await page.locator("#sound").click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  expect(voices).toEqual([]);
+  await portrait.click();
+  await expect(portrait).toContainText("Is that the time?");
+  await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200]]);
+
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"london":3}'));
+  await page.goto("/london");
+  await expect(page.locator(".vesper-mode")).toContainText("a voice made by a computer");
+  await page.getByRole("button", { name: "Play against Vesper" }).click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  const second = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities[1].name, TITLE);
+  await page.locator(".board li button", { hasText: second }).click();
+  await expect(page.locator(".vesper blockquote")).toHaveText("You travel light. So do I.");
+  await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200], ["/assets/voice-vesper-rush-a.mp3", 200]]);
+});
+
+test("Flynn speaks each note of a first chase, on the phone and on the page, and stops when a note is closed", async ({ page }) => {
+  const voices = [];
+  page.on("response", (answer) => answer.url().includes("/assets/voice-") && voices.push(new URL(answer.url()).pathname.slice(14, -4)));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await page.locator("#sound").click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect.poll(() => voices).toEqual(["flynn-note-ask"]);
+  await page.evaluate(() => { // counts when a voice is told to stop
+    globalThis.hushed = 0;
+    const { hush } = globalThis.Score;
+    globalThis.Score.hush = () => { globalThis.hushed++; hush(); };
+  });
+  await page.getByRole("button", { name: "Got it" }).click();
+  expect(await page.evaluate(() => globalThis.hushed)).toBe(1);
+  await page.locator(".witness button", { hasText: "Knows the way" }).first().click();
+  await expect.poll(() => voices.at(-1)).toMatch(/^flynn-note-go-(city|place)$/);
+  await page.locator(".nod-note .primary").click();
+  await page.locator(".witness button", { hasText: "Saw the thief" }).first().click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-note-files");
+  await page.locator(".nod-note .primary").click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-note-warrant");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-note-clock");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.getByRole("button", { name: "Phone the bureau" }).click();
+  await expect(page.locator("#bureau")).toContainText("Flynn here. One fact is all you need.");
+  await expect.poll(() => voices.at(-1)).toBe("flynn-call");
+  expect(voices).toHaveLength(6);
+
+  await page.goto("/flynn");
+  await expect(main(page)).toContainText("A computer made the voice");
+  await heading1(page).click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  await main(page).getByRole("button").click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-page-think");
+});
+
 test("a soundtrack that does not load leaves the trio playing, and the panel says so", async ({ page }) => {
   await page.route("**/*.mp3", (route) => route.fulfill({ status: 200, body: "not music" }));
   await page.goto("/");

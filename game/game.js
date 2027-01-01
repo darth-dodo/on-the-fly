@@ -834,7 +834,7 @@
   const WHATS_NEW = [
     {
       "version": "0.23.0", "name": "Grand Theft Atlas",
-      "flynn": { "pose": "read", "says": "Anyone can steal a car. This took geography." },
+      "flynn": { "pose": "read", "says": "Anyone can steal a car. This took geography. I have narrowed it down to Earth." },
       "lines": [
         "It starts in your city, if it is one of our 314. Somebody has just left with the atlas.",
         "The crime looks familiar. Ask for one inspired by a real theft, over 100 years old, and win to read what happened.",

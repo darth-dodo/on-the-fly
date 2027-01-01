@@ -1396,6 +1396,7 @@
   // The soundtracks as files to keep, with small covers, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
   const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 5.9, personal: 5.6 };
+  const ALBUM = "https://files.onthefly.cc/on-the-fly-soundtrack.zip"; // all of them, at Cloudflare. music/album.py makes it
 
   function takeHomeScreen() {
     document.title = "The soundtrack | On the Fly";
@@ -1413,6 +1414,7 @@
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "The soundtrack"),
       el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
+      el("p", { class: "album" }, el("a", { href: ALBUM }, "Download all ten as one album (ZIP, 50 MB)"), " Listen from the first to the last, and they tell the story of a case."),
       ...lists,
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.

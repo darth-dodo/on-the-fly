@@ -59,7 +59,7 @@ def test_every_public_story_in_the_repo_has_a_rating():
         assert all(one[part] in range(1, 6) for part in rate.PARTS)
 
 
-def test_the_front_has_thirty_stories_at_most():
+def test_the_front_is_never_longer_than_its_limit():
     assert len(front()) <= rate.FRONT
 
 
@@ -92,7 +92,7 @@ def test_on_its_shelf_it_stands_behind_the_stories_that_are_as_good(repo):
     assert all(rate.total(scores[one]) < 4.5 for one in ids[at + 1 :])
 
 
-def test_a_weak_story_goes_to_explore_more_and_the_thirty_stay(repo):
+def test_a_weak_story_goes_to_explore_more_and_the_front_stays(repo):
     before = front()
     run(repo, 3, 4, 3, 3, shelf=None)
     assert front() == before
@@ -154,7 +154,7 @@ def test_a_private_story_is_ranked_but_never_written(tmp_path):
 
 
 @pytest.mark.parametrize("shelf", [None, "No such shelf", rate.MORE])
-def test_a_story_in_the_thirty_needs_a_real_shelf(repo, shelf):
+def test_a_story_in_the_front_needs_a_real_shelf(repo, shelf):
     with pytest.raises(SystemExit, match="--shelf"):
         run(repo, 5, 5, 5, 5, shelf=shelf)
 

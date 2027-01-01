@@ -1,11 +1,11 @@
 ---
 name: rate-and-merge
-description: Use before any On the Fly story goes public, when Abhishek asks to rate, score, rank or slot a story, asks which stories are the top 30, or wants a story moved into or out of "Explore more mysteries".
+description: Use before any On the Fly story goes public, when Abhishek asks to rate, score, rank or slot a story, asks which stories are the top 35, or wants a story moved into or out of "Explore more mysteries".
 ---
 
 # Rate and merge
 
-Every public story has a rating. The 30 best stand on the named shelves of "All mysteries", the others under "Explore more mysteries". This skill rates a story, puts it at its rank, and moves number 31 down.
+Every public story has a rating. The 35 best stand on the named shelves of "All mysteries", the others under "Explore more mysteries". This skill rates a story, puts it at its rank, and moves number 36 down.
 
 The ratings are in `ratings.json` beside this file, and a test fails for a public story without one. `python3 .claude/skills/rate-and-merge/rate.py` prints the ranking, and which story has no rating yet, also on the live site. Look at it only after you have scored.
 
@@ -42,11 +42,11 @@ python3 .claude/skills/rate-and-merge/rate.py <case.json> <fun> <fairness> <plac
   --yours <id>=4,5,4,3 --yours <id>=3,4,3,2 --yours <id>=5,5,4,5
 ```
 
-Each `--yours` is one story of `--scale` with your own four scores. This changes nothing. It prints your scores on the scale of the others, which are the ones that count, the rank, and which story moves down. At a tie more fun wins, then the story that is already there. Choose the shelf by what the story is about: a day in one city, an instrument, a jewel or a painting, space, and "Odd things to steal" for the rest. "Start here" is for easy first chases without a liar, so ask before you use it. A story below the 30 needs no `--shelf`.
+Each `--yours` is one story of `--scale` with your own four scores. This changes nothing. It prints your scores on the scale of the others, which are the ones that count, the rank, and which story moves down. At a tie more fun wins, then the story that is already there. Choose the shelf by what the story is about: a day in one city, an instrument, a jewel or a painting, space, and "Odd things to steal" for the rest. "Start here" is for easy first chases without a liar, so ask before you use it. A story below the 35 needs no `--shelf`.
 
 Report without spoilers, with no thief, liar or next stop: the four scores that count with a reason each, yours if they differ, the total, the rank, the shelf, and the story that moves down. Leave out a quote from a clue. One reader's fun is an opinion: say so.
 
-**A close call:** in the trials two readers were a point apart on one story. If the total is within 0.5 of number 30, above or below, say that it is close, and let Abhishek decide with the two stories side by side.
+**A close call:** in the trials two readers were a point apart on one story. If the total is within 0.5 of number 35, above or below, say that it is close, and let Abhishek decide with the two stories side by side.
 
 ## 4. Merge it into the list
 

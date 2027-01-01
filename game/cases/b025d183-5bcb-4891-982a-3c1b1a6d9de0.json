@@ -1,0 +1,490 @@
+{
+  "title": "The Worn Copper Panel",
+  "stolen": "The Worn Copper Panel of Ferrier Lane, an invented small painting of a ferry in a worn frame, with so many copies around that nobody is sure which one is the original.",
+  "briefing": "A small, much loved copper panel has vanished from the Bureau's back room, leaving only a clean patch on the wall. Copies of it hang in a hundred homes, so nobody is quite sure the real one was ever worth the fuss. Follow the trail through five cities before the last ferry sails.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "omkar",
+  "cities": [
+    {
+      "id": "bandarseribegawan",
+      "name": "Bandar Seri Begawan",
+      "country": "Brunei",
+      "arrival": "You step off the water taxi into a city where many houses stand on stilts above the river.",
+      "scene": "The golden domes of the Omar Ali Saifuddien Mosque rising over the water at midday.",
+      "witnesses": [
+        {
+          "says": "They heard me read the Cairo newspaper aloud and begged for lessons, hoping to sound out the names painted above barbers' doors at their next stop.",
+          "role": "Retired newsreader",
+          "kind": "place",
+          "hours": 2,
+          "about": "script",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kathmandu"
+            ]
+          }
+        },
+        {
+          "role": "Breakfast counter cook",
+          "says": "Holding an opera score, they ordered one boiled egg and asked me to time it with a pencil mark on my napkin.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "They barged into my lesson. Name any nation, they said, and these children must answer with one special city. Their next stop is one of those answers.",
+          "role": "Interrupted geography teacher",
+          "kind": "place",
+          "hours": 4,
+          "about": "capital",
+          "points": {
+            "fact": 1,
+            "out": [
+              "karachi"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Doha",
+          "country": "Qatar",
+          "facts": [
+            "Shop signs are in Arabic letters",
+            "The capital of its country",
+            "Traffic drives on the right"
+          ],
+          "to": "doha",
+          "hours": 8
+        },
+        {
+          "name": "Karachi",
+          "country": "Pakistan",
+          "facts": [
+            "Shop signs are in Arabic letters",
+            "Not the capital of its country",
+            "Traffic drives on the left"
+          ],
+          "wrongLine": "The painted names here come in Arabic letters, so that reading lesson suits you nicely. Sadly, Karachi is not its country's capital, so naming a nation will never get schoolchildren to answer with it.",
+          "to": "karachi",
+          "hours": 12
+        },
+        {
+          "name": "Kathmandu",
+          "country": "Nepal",
+          "facts": [
+            "Shop signs are in Devanagari letters",
+            "The capital of its country",
+            "Traffic drives on the left"
+          ],
+          "wrongLine": "Kathmandu is its country's capital, so your schoolchildren can proudly recite it. The barbers' names, however, are painted in Devanagari letters, and no Cairo newspaper will help you with those.",
+          "to": "kathmandu",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Doha: Shop signs are in Arabic letters.",
+          "url": "https://en.wikipedia.org/wiki/List_of_writing_systems"
+        },
+        {
+          "fact": "Doha: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Doha"
+        },
+        {
+          "fact": "Doha was founded in the 1820s as an offshoot of the older settlement of Al Bidda.",
+          "url": "https://en.wikipedia.org/wiki/Doha"
+        }
+      ]
+    },
+    {
+      "id": "doha",
+      "name": "Doha",
+      "country": "Qatar",
+      "arrival": "The sea air smells of salt and the bunting over the old market snaps in the wind.",
+      "scene": "The Museum of Islamic Art standing on its island at the edge of the sea, with the corniche in front.",
+      "witnesses": [
+        {
+          "says": "They booked a lesson on sharing a junction with a train. Over there, they said, it waits at red lights like everyone else. Supposedly.",
+          "role": "Weary driving instructor",
+          "kind": "place",
+          "hours": 2,
+          "about": "trams",
+          "points": {
+            "fact": 0,
+            "out": [
+              "bangkok"
+            ]
+          }
+        },
+        {
+          "says": "They sketched my teapot a better-looking, drip-free spout, uninvited. Apparently the United Nations applauds their next city for exactly that sort of cleverness.",
+          "role": "Miffed teapot seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "creative",
+          "points": {
+            "fact": 1,
+            "out": [
+              "sapporo"
+            ]
+          }
+        },
+        {
+          "role": "Coffee house server",
+          "says": "Bow tie crisp as a fresh envelope, they ordered one mint tea and asked me to keep the window table free.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Dubai",
+          "country": "United Arab Emirates",
+          "facts": [
+            "Trams run through the streets",
+            "UNESCO calls it a city of design",
+            "Sockets take plugs with three flat pins"
+          ],
+          "to": "dubai",
+          "hours": 12
+        },
+        {
+          "name": "Sapporo",
+          "country": "Japan",
+          "facts": [
+            "Trams run through the streets",
+            "UNESCO calls it a city of media arts",
+            "Three flat pins do not fit the sockets"
+          ],
+          "wrongLine": "Your tram lesson pays off, since trams do run through these streets. The teapot praise misses, though: UNESCO calls Sapporo a city of media arts, however drip-free your spout.",
+          "to": "sapporo",
+          "hours": 22
+        },
+        {
+          "name": "Bangkok",
+          "country": "Thailand",
+          "facts": [
+            "Has no trams",
+            "UNESCO calls it a city of design",
+            "Three flat pins do not fit the sockets"
+          ],
+          "wrongLine": "Your teapot sketch belongs here, as UNESCO calls Bangkok a city of design. The junction lesson was wasted, however: there are no trams to wait at your red lights.",
+          "to": "bangkok",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Dubai: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Dubai: UNESCO calls it a city of design.",
+          "url": "https://en.wikipedia.org/wiki/Design_Cities_(UNESCO)"
+        },
+        {
+          "fact": "Extensive land reclamation has added more than 300 kilometres of artificial coastline to Dubai.",
+          "url": "https://en.wikipedia.org/wiki/Dubai"
+        }
+      ]
+    },
+    {
+      "id": "dubai",
+      "name": "Dubai",
+      "country": "United Arab Emirates",
+      "arrival": "The skyline glitters at dusk, and a taxi driver is already asking where you are going.",
+      "scene": "The Burj Khalifa rising above Downtown Dubai with the water of the creek in the foreground.",
+      "witnesses": [
+        {
+          "role": "Hotel lift attendant",
+          "says": "Black hair flying, they asked which lift goes to the rooftop, then took the stairs two at a time.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They counted the little shapes rating our hotel, then said their next stop puts that shape on its national banner. Cheaper than earning five, apparently.",
+          "role": "Proud hotel doorman",
+          "kind": "place",
+          "hours": 3,
+          "about": "flag",
+          "points": {
+            "fact": 0,
+            "out": [
+              "astana"
+            ]
+          }
+        },
+        {
+          "says": "They bought my inflatable whale. Their next nation, they said, hasn't one metre of ocean beach, so any whale there must be brought by hand.",
+          "role": "Toy shop owner",
+          "kind": "place",
+          "hours": 4,
+          "about": "coast",
+          "points": {
+            "fact": 1,
+            "out": [
+              "hue"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Bukhara",
+          "country": "Uzbekistan",
+          "facts": [
+            "A star and a crescent on the country's flag",
+            "Its country has no coast",
+            "About 310,000 people live there"
+          ],
+          "to": "bukhara",
+          "hours": 5
+        },
+        {
+          "name": "Huế",
+          "country": "Vietnam",
+          "facts": [
+            "A star on the country's flag",
+            "Its country has a coast",
+            "About 1.6 million people live there"
+          ],
+          "wrongLine": "The star on this country's flag matches your hotel-rating shapes, at no extra charge. Your inflatable whale is not needed, though: this country has a coast of its own.",
+          "to": "hue",
+          "hours": 16
+        },
+        {
+          "name": "Astana",
+          "country": "Kazakhstan",
+          "facts": [
+            "The sun and a bird on the country's flag",
+            "Its country has no coast",
+            "About 1.7 million people live there"
+          ],
+          "wrongLine": "Your whale really must be carried here, since this country has no coast. The hotel stars are no help, though: its flag shows a sun and a bird.",
+          "to": "astana",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Bukhara: A star and a crescent on the country's flag.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_Uzbekistan"
+        },
+        {
+          "fact": "Bukhara: Its country has no coast.",
+          "url": "https://en.wikipedia.org/wiki/Landlocked_country"
+        },
+        {
+          "fact": "Bukhara has about 140 architectural monuments, and its historic centre is a UNESCO World Heritage Site.",
+          "url": "https://en.wikipedia.org/wiki/Bukhara"
+        }
+      ]
+    },
+    {
+      "id": "bukhara",
+      "name": "Bukhara",
+      "country": "Uzbekistan",
+      "arrival": "Dust and sunlight bounce off old domes, and the streets seem to have been waiting for you.",
+      "scene": "The tall tiled minaret of the Kalon complex against a pale blue sky, with a dome beside it.",
+      "witnesses": [
+        {
+          "says": "Laid flat, they said, their next town's height over the ocean would be under three minutes' stroll. Even my dog might finish it.",
+          "role": "Owner of a lazy dachshund",
+          "kind": "place",
+          "hours": 2,
+          "about": "height",
+          "points": {
+            "fact": 0,
+            "out": [
+              "ankara"
+            ]
+          }
+        },
+        {
+          "role": "Ceramic bowl painter",
+          "says": "Black hair pinned back, they bought a painted bowl, then tapped its base gently to listen for the ring.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They wanted sunscreen for one arm only, the left. At the next stop, they explained, it'll hang out of the window while they steer.",
+          "role": "Pharmacist with little patience",
+          "kind": "place",
+          "hours": 4,
+          "about": "side",
+          "points": {
+            "fact": 1,
+            "out": [
+              "kualalumpur"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Vientiane",
+          "country": "Laos",
+          "facts": [
+            "Lies 174 metres above the sea",
+            "Traffic drives on the right",
+            "Its country has no coast"
+          ],
+          "to": "vientiane",
+          "hours": 7
+        },
+        {
+          "name": "Kuala Lumpur",
+          "country": "Malaysia",
+          "facts": [
+            "Lies 63 metres above the sea",
+            "Traffic drives on the left",
+            "Its country has a coast"
+          ],
+          "wrongLine": "Kuala Lumpur lies 63 metres above the sea, a stroll even your dog might manage. The sunburnt left arm stays indoors, however, because traffic here drives on the left.",
+          "to": "kualalumpur",
+          "hours": 16
+        },
+        {
+          "name": "Ankara",
+          "country": "Turkey",
+          "facts": [
+            "Lies 938 metres above the sea",
+            "Traffic drives on the right",
+            "Its country has a coast"
+          ],
+          "wrongLine": "Traffic here drives on the right, so your left arm may dangle out and sizzle. Ankara lies 938 metres above the sea, though, far beyond a three-minute stroll.",
+          "to": "ankara",
+          "hours": 10
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Vientiane: Lies 174 metres above the sea.",
+          "url": "https://en.wikipedia.org/wiki/Vientiane"
+        },
+        {
+          "fact": "Vientiane: Traffic drives on the right.",
+          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+        },
+        {
+          "fact": "Vientiane's name can mean 'walled city of sandalwood' or 'walled city of the moon', depending on which Lao word you read.",
+          "url": "https://en.wikipedia.org/wiki/Vientiane"
+        }
+      ]
+    },
+    {
+      "id": "vientiane",
+      "name": "Vientiane",
+      "country": "Laos",
+      "arrival": "The wide brown river glints, and a lantern glows over a night market that has just opened.",
+      "scene": "The gold stupa of Pha That Luang glowing in the late afternoon sun, with a few monks walking past.",
+      "witnesses": [
+        {
+          "says": "The thief is close. I saw them walk past the pier a minute ago, moving slowly and hoping nobody noticed.",
+          "role": "Riverside bench painter",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Keep the boats in sight. The thief is nearby, and they have not gone far from the lantern stalls.",
+          "role": "Night market ferry ticket seller",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Sticky rice cook",
+          "says": "Holding an opera ticket stub, they asked the price of one grain, then waved at a passing tuk-tuk.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught the thief at the pier, and the worn copper panel is back on its hook in the Bureau. Everyone agrees it looks better with a crooked frame.",
+  "lose": "The last ferry whistled, the crowd thinned, and the worn copper panel was gone for good. You still got home in time for supper.",
+  "wrongWarrant": "You arrested a person who had nothing to do with it, and they will not forgive you quickly. The case is closed, and the real thief is still out there, waving from the ferry.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Plans nine moves ahead and never leaves a fingerprint."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    }
+  ],
+  "note": "I counted the copies until I lost count, and then I counted them again from the other side. The ferry was late in all of them.",
+  "id": "b025d183-5bcb-4891-982a-3c1b1a6d9de0",
+  "made": 1798819494048,
+  "order": {
+    "place": "asia",
+    "loot": "any",
+    "subject": "art",
+    "mood": "cosy",
+    "players": "any",
+    "theft": "real",
+    "who": "public"
+  },
+  "quip": "I can tell all sixty copies apart. Their painters are frankly alarmed.",
+  "diary": [
+    "I took the little ferry because it has been about to leave for years and never gone anywhere. First outing: breakfast. My egg, timed in napkin pencil, was ready long before the soprano in my score finished dying. Sopranos dawdle.",
+    "Doha has given us a window table and one mint tea. I asked for the table to stay free, then leaned the ferry against the sugar bowl to enjoy the view. No thanks yet. My bow tie, however, is thrilled.",
+    "Lifts are wasted on someone full of cardamom buns. I asked which one reached the rooftop, purely to avoid it, then took the stairs two at a time so the ferry could see for miles. I mostly saw spots.",
+    "Bought the ferry a harbour, namely one painted bowl, and tapped the base. Lovely ring. Over the rim I noticed a detective, terribly absorbed in a teaspoon. Nobody is that fond of cutlery.",
+    "Priced a single grain of sticky rice, waved at a tuk tuk out of sheer manners, and marked this page with my opera stub. Now the detective is coming up the pier. I have saved half the rice. Arresting people must leave one peckish."
+  ],
+  "real": {
+    "title": "Our Lady of Kazan, 1904",
+    "text": "On a June night in 1904 a famous icon, Our Lady of Kazan, was stolen from the convent that had kept it for centuries. The thieves apparently wanted its jewelled gold frame, and the police later recovered that. The thieves first said that they had burnt the icon, but one then said that it was in a monastery in Siberia.",
+    "url": "https://en.wikipedia.org/wiki/Our_Lady_of_Kazan"
+  },
+  "cover": "coveragodbmgogkkldjknikkm"
+}

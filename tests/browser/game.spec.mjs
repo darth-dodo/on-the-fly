@@ -2431,7 +2431,7 @@ test("a city is found by typing, and then the chase can stay in its continent or
     await find.fill(typed);
     await expect(rows).toHaveText(found);
   }
-  await expect(startPanel(page).getByRole("status")).toHaveText("nod has no city with that name. Try its country.");
+  await expect(startPanel(page).getByRole("status")).toHaveText("Our bureau has no branch there yet. Flynn blames the budget. Try its country.");
   await find.fill("holland");
   await expect(rows.first()).toContainText("Netherlands");
   await find.fill("europe");

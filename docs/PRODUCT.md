@@ -31,20 +31,20 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
-| `/mysteries`, "All mysteries" | Every public case on eight shelves that we fill by hand, the best first, with your best rank for each: "Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth", led by a special edition, and "Explore more mysteries" with the ones below the 30 best. Each story has a [rating](../.claude/skills/rate-and-merge/SKILL.md), which the page does not show. A new public case waits on a last shelf, "Fresh from nod". "Somebody lies" marks the cases with a liar. Search by title and place, a menu of places and "Not solved yet" show one list of what fits instead. Above the shelves, the cases this browser ordered |
+| `/mysteries`, "All mysteries" | Every public case on nine shelves that we fill by hand, the best first, with your best rank for each: "Start here", "Inspired by real thefts" with stories that each began with a real theft, "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth", led by a special edition, and "Explore more mysteries" with the ones below the 35 best. Each story has a [rating](../.claude/skills/rate-and-merge/SKILL.md), which the page does not show. A new public case waits on a last shelf, "Fresh from nod". "Somebody lies" marks the cases with a liar. Search by title and place, a menu of places and "Not solved yet" show one list of what fits instead. Above the shelves, the cases this browser ordered |
 | `/daily`, "The daily mystery" | One public case for each day, the same for everyone, and your result of the day. Linked from the home page and "All mysteries". See [below](#the-daily-mystery) |
 | `/one-day-in-mumbai`, for example | One shelf of "All mysteries" with only its stories, for a link to it. Each shelf we fill by hand has such a page, and "Share" on it and beside its line in the list. "Share" sends a dare, the link and what the site is. The heading in the list leads there. "Fresh from nod" has none, because what stands on it changes |
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
 | `/vesper`, "Vesper" | Who Flynn's rival is, in seven poses, and how Vesper mode works. Linked from "The suspects", Flynn's page and the briefing of a case with Vesper mode |
-| `/why-nod`, "Why nod" | What nod does in a new case, why it is an agent and not only a model, and who does the rest. It thanks the people who build nod, and says that n8n does not run or endorse the game. Linked from "How it works" and Flynn's page |
+| `/why-nod`, "Why nod" | What nod does in a new case and for an order, why it is an agent and not only a model, and who does the rest. It thanks the people who build nod, and says that n8n does not run or endorse the game. Linked from "How it works" and Flynn's page |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Each row and the shelf can be folded, and a search, a place menu and "Some missing" narrow the page. Linked from "All mysteries" and the ending |
-| `/take-home`, "The soundtrack" | The ten soundtracks, by mood and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
+| `/take-home`, "The soundtrack" | The eleven soundtracks, the title track first and then by mood, and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. With the sound on, Flynn and Vesper also speak, in voices made by a computer, and the words stay on the page. "Settings" in the header has ten soundtracks to choose from, and dark mode. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. With the sound on, Flynn and Vesper also speak, in voices made by a computer, and the words stay on the page. "Settings" in the header has a switch for the voices and one for the music, eleven soundtracks to choose from, and dark mode. The sound button turns on what was heard last: both, or only one. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
 
 A wrong address or a failure leads to a page with a way back.
 
@@ -132,15 +132,15 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ## Ordering a case
 
-1. **Order.** Say who is playing and press "Send nod to work". Everything else is optional, under "Choose more". If you never open it, chance picks the place and the mood. Once you have seen it, your order is exactly what it shows.
+1. **Order.** Say who is playing and whether a real theft inspires the story, and press "Send nod to work". Everything else is optional, under "Choose more". If you never open it, chance picks the place and the mood. Once you have seen it, your order is exactly what it shows.
 
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
+   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Where does it start? | Anywhere, anywhere in one continent (Africa, Asia, Europe, North America, Oceania or South America) or around the Mediterranean, one of 314 cities, or only through Berlin or Mumbai |
    | And where does it go? | Only asked after you chose a city: around the world, only in its continent, only around the Mediterranean if it lies there, or for Berlin only through that city |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
-   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
 
@@ -210,7 +210,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 
 | Where | What |
 |---|---|
-| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the result of the last daily mystery with the number of days in a row, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
+| Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the result of the last daily mystery with the number of days in a row, the cases you ordered, light or dark, easier reading on or off, sound on or off, whether that means the music, the voices or both, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
 | The server, for each order | The choices, also who is playing and where it starts, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. How often Vesper mode was started, and Vesper caught. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |

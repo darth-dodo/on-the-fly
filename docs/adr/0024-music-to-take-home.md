@@ -21,3 +21,5 @@ Written on 31 December 2026 from [#354](https://github.com/darth-dodo/on-the-fly
 **Changed again on 31 December 2026: MP3 instead of FLAC, with covers and names inside.** From [#414](https://github.com/darth-dodo/on-the-fly/issues/414). The owner wanted a cover and all the facts about a track in a music player, and could not import the FLAC files in Spotify. The MP3 files worked. Both kinds side by side lost, because a player should not have to choose. The files are 38 MB together instead of 71.
 
 **What it costs:** an MP3 leaves out a part of the sound, though hardly anybody hears it at 320 kbit/s. A player that ignores what the file says about its length adds up to 0.05 seconds of silence at the repeat, inside the short breath.
+
+**The title track has an ending, since 1 January 2027.** It tells a whole case, up to the arrest, so its file plays once and is not a loop. In the game it starts again like the others.

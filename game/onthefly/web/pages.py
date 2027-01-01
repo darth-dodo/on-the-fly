@@ -31,6 +31,12 @@ SHELVES = {
         "london",
         "London",
     ),
+    "/inspired-by-real-thefts": (
+        "Inspired by real thefts",
+        "Each began with a theft that really happened, over 100 years ago. Win to read the true story.",
+        "sydney",
+        "Sydney",
+    ),
     "/one-day-in-mumbai": (
         "One day in Mumbai",
         "One city, five stops, and a thief who knows the trains.",
@@ -115,7 +121,7 @@ OWN_WORDS = {
     "/suspects": ("The suspects", "Meet the 22 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
         "The soundtrack",
-        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: ten soundtracks from a detective game, free to keep.",
+        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: eleven soundtracks from a detective game, free to keep.",
     ),
     "/vesper": (
         "Vesper",

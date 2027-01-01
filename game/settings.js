@@ -1,4 +1,4 @@
-/* The settings panel, for the game and the story page: light or dark, the sound and the soundtrack. */
+/* The settings panel, for the game and the story page: light or dark, the voices, the music and the soundtrack. */
 (() => {
   "use strict";
 
@@ -13,7 +13,8 @@
   }
   const option = (input, name, about) => el("label", {}, input, el("span", {}, el("b", {}, name), about && el("small", {}, about)));
 
-  const music = el("input", { type: "checkbox", onchange: () => score.setSound(music.checked) });
+  const music = el("input", { type: "checkbox", onchange: () => score.setMusic(music.checked) });
+  const voices = el("input", { type: "checkbox", onchange: () => score.setVoices(voices.checked) });
   const dark = el("input", { type: "checkbox", onchange: () => {
     look.mode = dark.checked ? "dark" : "light"; // the page sets the first one before anything is drawn
     try { localStorage.setItem("mode", look.mode); } catch { /* not remembered */ }
@@ -31,7 +32,8 @@
     el("form", { method: "dialog" },
       el("div", { className: "panel-head" }, title, el("button", { className: "primary" }, "Done")),
       option(dark, "Dark mode"), // above the music, because that is a long list
-      score && (choices.length > 1 ? option(music, "Play music and voices", "A computer made the voices.") : option(music, "Play music")), // the offline file has no voices
+      score?.speaks && option(voices, "Play voices", "Flynn and Vesper speak. A computer made the voices."), // the offline file has none
+      score && option(music, "Play music"), // right above the soundtracks
       choices.length > 1 && el("fieldset", {}, el("legend", {}, "Soundtrack"), ...choices),
       home,
       problem));
@@ -42,7 +44,8 @@
     dark.checked = look.mode === "dark";
     if (home) home.hidden = ["city", "travel", "wrong", "liar"].includes(document.body.dataset.screen);
     if (!score) return;
-    music.checked = score.on;
+    music.checked = score.music;
+    voices.checked = score.voices;
     for (const radio of panel.querySelectorAll("[name=track]")) radio.checked = radio.value === score.track;
     const words = score.failed ? "This soundtrack could not be loaded, so the jazz trio plays. Choose it again to try once more." : "";
     if (problem.textContent !== words) problem.textContent = words;

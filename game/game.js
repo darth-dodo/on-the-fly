@@ -347,6 +347,13 @@
       "london", "lisbon",
       "e8de8a69-6f50-4121-ba20-45bb62d8ec23", // The Velvet Metronome
     ]],
+    ["Inspired by real thefts", "Each began with a theft that really happened, over 100 years ago. Win to read the true story.", [
+      "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e", // The Undercroft Pearl Thimble
+      "7c31116d-1032-4cd8-a4e2-54739753447d", // The Empty Hook Study
+      "25d9be9f-306c-4243-8b1a-e5db4f556b87", // The Tollhouse Garnet
+      "b025d183-5bcb-4891-982a-3c1b1a6d9de0", // The Worn Copper Panel
+      "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
+    ]],
     ["One day in Mumbai", "One city, five stops, and a thief who knows the trains.", [
       "010dc617-74a2-47e5-8e08-9434d75a7df5", // The Lamplight Harmonium
       "c8a52570-0118-4d7b-9eab-5a87290c8467", // The Ninefold Tanpura Affair
@@ -463,12 +470,17 @@
     "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
     "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
     "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
-    "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "b025d183-5bcb-4891-982a-3c1b1a6d9de0", // The Worn Copper Panel
     "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
-    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e", // The Undercroft Pearl Thimble
     "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
     "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+    "7c31116d-1032-4cd8-a4e2-54739753447d", // The Empty Hook Study
     "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+    "25d9be9f-306c-4243-8b1a-e5db4f556b87", // The Tollhouse Garnet
+    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */
@@ -804,7 +816,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 1 January 2027."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, whether you hear the music, the voices or both, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, whether the player spots the liar, and how often Vesper mode is played and Vesper is caught. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
@@ -1369,10 +1381,16 @@
           "The stolen object, the briefing, your arrival at each stop, the witnesses who saw the thief, and the endings: nod writes them around what it has read."),
         step("why-nod-finish", "", "It finishes the job",
           "nod gets one long brief. It plans its own steps, reads what it needs and saves the whole story as a file. No person steers it on the way.")),
+      el("h2", {}, "When you order a case"),
+      el("ul", { class: "tiles" }, [
+        ["It takes your wishes", "Who is playing, what was stolen, what the facts are about and the mood: you choose, and nod fits the story to it."],
+        ["It looks for a real theft", "If you want one, nod searches for a famous theft from over 100 years ago in which nobody was badly hurt. If another AI can confirm it, you read what really happened after you win."],
+        ["It lets you watch", "While nod works, you see live when it searches, reads or thinks. You can open its thoughts too, but they spoil the case."]
+      ].map(([heading, text]) => el("li", {}, el("h3", {}, heading), el("p", {}, text)))),
       el("h2", {}, "Why an agent, and not only a model?"),
       el("p", {}, "A model alone writes from what it remembers. nod has a browser and can go and look. It is also open source, so it runs on our own server, with the model we choose."),
       el("h2", {}, "Who does the rest?"),
-      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
+      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it and corrects what our checks find. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
       el("p", {}, "On the Fly is an independent project. n8n does not run or endorse it."),
       online && el("p", {}, askNod({ class: "cta" }, "Have nod write yours"))));
   }
@@ -1490,7 +1508,7 @@
 
   // The soundtracks as files to keep, with small covers, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 5.9, personal: 5.6 };
+  const MEGABYTES = { title: 4.0, trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 5.9, personal: 5.6 };
   const ALBUM = "https://files.onthefly.cc/on-the-fly-soundtrack.zip"; // all of them, at Cloudflare. music/album.py makes it
 
   function takeHomeScreen() {
@@ -1498,7 +1516,7 @@
     const score = globalThis.Score; // missing in a browser that cannot make music
     const rows = [];
     const lists = (score?.moods || []).map(([mood, tracks]) => el("details", { class: "mood", open: true }, el("summary", {}, el("h2", {}, mood)), el("ul", { class: "tracks" }, tracks.map(([id, { name, about }]) => {
-      const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
+      const button = el("button", { type: "button", onclick: () => (score.playing && score.track === id ? score.setMusic(false) : score.choose(id)) });
       rows.push({ id, name, button });
       return el("li", {},
         el("img", { src: TAKE_HOME + id + ".webp", alt: "", width: 240, height: 240 }),
@@ -1508,17 +1526,17 @@
     }))));
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "The soundtrack"),
-      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
-      el("p", { class: "album" }, el("a", { href: ALBUM }, "Download all ten as one album (ZIP, 50 MB)"), " Listen from the first to the last, and they tell the story of a case."),
+      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. Only the title track has an ending, because somebody gets arrested. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
+      el("p", { class: "album" }, el("a", { href: ALBUM }, "Download all eleven as one album (ZIP, 54 MB)"), " Listen from the first to the last, and they tell the story of a case."),
       ...lists,
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "All tunes are our own. Six of them are played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
+      el("p", { class: "credits" }, "All tunes are our own. Seven of them are played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));
     redrawMusic = () => rows.forEach(({ id, name, button }) => {
-      const plays = score.on && score.track === id;
+      const plays = score.playing && score.track === id;
       button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
     });
     redrawMusic();

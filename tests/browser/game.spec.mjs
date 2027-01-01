@@ -400,7 +400,7 @@ test("the privacy page names everything the browser keeps", () => {
   const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
   const code = ["game.js", "story.js", "score.js", "settings.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
-    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
+    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", heard: "whether you hear the music, the voices or both", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     chase: "your last unfinished chase",
     daily: "your result of the last daily mystery and how many days in a row you solved it",
@@ -1494,28 +1494,29 @@ async function openForOrders(page, answer) {
   return orders;
 }
 
-test("the order form asks one question, and its button orders one case, also after a double click", async ({ page }) => {
+test("the order form asks two questions, and its button orders one case, also after a double click", async ({ page }) => {
   const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
   await page.addInitScript(() => { Math.random = () => 0.99; });
   for (const [width, height] of [[320, 640], [1280, 800], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/story");
     await expect(send(page)).toBeEnabled();
-    await expect(page.locator("#order").getByRole("group")).toHaveCount(2); // the question, and the closed part
-    await expect(page.locator("#order").getByRole("radio")).toHaveCount(4);
+    await expect(page.locator("#order").getByRole("group")).toHaveCount(3); // the questions, and the closed part
+    await expect(page.locator("#order").getByRole("radio")).toHaveCount(6);
     await expect(page.locator("#order").getByRole("button")).toHaveCount(1);
     await expect(page.getByRole("combobox")).toHaveCount(0);
     if (height > 640) await expect(page.getByText("Choose more")).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("radio", { name: "Family" }).check();
+  await page.getByRole("radio", { name: "Yes, an old one" }).check();
   // Both clicks before the answer: after it, the second would hit the next page and take the focus from its heading.
   await send(page).evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
   // Nobody opened "Choose more", so chance picked the place and the mood.
-  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", theft: "real", subject: "any", mood: "noir" }]);
 });
 
 // A pretend Turnstile. `says` is what Cloudflare would do with this browser.
@@ -2431,7 +2432,7 @@ test("a city is found by typing, and then the chase can stay in its continent or
     await find.fill(typed);
     await expect(rows).toHaveText(found);
   }
-  await expect(startPanel(page).getByRole("status")).toHaveText("nod has no city with that name. Try its country.");
+  await expect(startPanel(page).getByRole("status")).toHaveText("Our bureau has no branch there yet. Flynn blames the budget. Try its country.");
   await find.fill("holland");
   await expect(rows.first()).toContainText("Netherlands");
   await find.fill("europe");
@@ -2594,8 +2595,9 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await page.goto("/mysteries");
   const { search, where, all, titles } = filters(page);
   const names = page.locator(".shelf h2");
-  await expect(names).toHaveText(["Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth", "Explore more mysteries"]);
+  await expect(names).toHaveText(["Start here", "Inspired by real thefts", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth", "Explore more mysteries"]);
   await expect(shelfOf(page, "Start here")).toHaveText([TITLE, "The Case of the Silent Nightingale", "The Velvet Metronome"]);
+  await expect(shelfOf(page, "Inspired by real thefts")).toHaveCount(5);
   await expect(shelfOf(page, "One day in Mumbai")).toHaveText(["The Lamplight Harmonium", "The Ninefold Tanpura Affair", "The Thirteenth Chutney", "The Monsoon Barometer", "The Lantern Over Sion Lane", "The Brass Ghost of Ballard Pier", "The First Whistle to Thane"]);
   await expect(shelfOf(page, "One day in Berlin")).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
 
@@ -2608,7 +2610,7 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await search.fill("nothing like this");
   await expect(fits).toBeHidden(); // no heading above nothing
   await all.click();
-  await expect(page.locator(".shelf:visible")).toHaveCount(8);
+  await expect(page.locator(".shelf:visible")).toHaveCount(9);
   await expect(shelfOf(page, "One day in Berlin")).toHaveCount(3); // back in their places
 });
 
@@ -3923,7 +3925,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.locator("[name=track]")).toHaveCount(10);
+    await expect(panel.locator("[name=track]")).toHaveCount(11);
     await expect(panel.getByRole("radio")).toHaveCount(4); // the group of the chosen track is open, the others are not
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
     await panel.getByText("Dark and hypnotic").click();
@@ -3970,13 +3972,13 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(10);
-    await expect(page.locator("main h2")).toHaveText(["Slow and smoky", "Dark and hypnotic", "On the chase"]);
+    await expect(page.locator(".tracks li")).toHaveCount(11);
+    await expect(page.locator("main h2")).toHaveText(["The title track", "Slow and smoky", "Dark and hypnotic", "On the chase"]);
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Download all ten as one album (ZIP, 50 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
+    await expect(page.getByRole("link", { name: "Download all eleven as one album (ZIP, 54 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
     for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
@@ -4026,6 +4028,42 @@ test("Vesper speaks on the page and at a stop, but only with the sound on", asyn
   await page.locator(".board li button", { hasText: second }).click();
   await expect(page.locator(".vesper blockquote")).toHaveText("You travel light. So do I.");
   await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200], ["/assets/voice-vesper-rush-a.mp3", 200]]);
+});
+
+test("music and voices have a switch each, and the sound button turns on what was chosen", async ({ page }) => {
+  const loaded = [];
+  page.on("response", (answer) => answer.url().endsWith(".mp3") && loaded.push(new URL(answer.url()).pathname));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/vesper");
+  const music = page.getByRole("checkbox", { name: "Play music" }), voices = page.getByRole("checkbox", { name: "Play voices" });
+  const sound = page.locator("#sound"), portrait = main(page).getByRole("button");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await voices.check();
+  await expect(music).not.toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(sound).toHaveText("Sound: on");
+  await portrait.click();
+  await expect.poll(() => loaded).toEqual(["/assets/voice-vesper-page-hush.mp3"]);
+
+  await page.reload(); // the choice is remembered
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(voices).toBeChecked();
+  await expect(music).not.toBeChecked();
+  await music.check();
+  await expect(voices).toBeChecked();
+  await voices.uncheck();
+  await expect(music).toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(sound).toHaveText("Sound: on");
+  await portrait.click();
+  await expect(portrait).toContainText("Not so loud");
+  await sound.click();
+  await expect(sound).toHaveText("Sound: off");
+  await sound.click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(music).toBeChecked();
+  await expect(voices).not.toBeChecked();
+  expect(loaded).toHaveLength(1);
 });
 
 test("Flynn speaks each note of a first chase, on the phone and on the page, and stops when a note is closed", async ({ page }) => {
@@ -4336,7 +4374,8 @@ test("a page says why nod, thanks it by link, and shows only abstract pictures",
   await expect(main(page).getByRole("link", { name: "nod", exact: true })).toHaveAttribute("href", "https://github.com/n8n-io/nod");
   await expect(main(page)).toContainText("n8n does not run or endorse it");
   await expect(main(page).getByRole("link", { name: "Have nod write yours" })).toHaveAttribute("href", "story");
-  await expect(page.locator("main .tiles li")).toHaveCount(3);
+  await expect(page.locator("main ol.tiles li")).toHaveCount(3);
+  for (const name of ["It takes your wishes", "It looks for a real theft", "It lets you watch"]) await expect(main(page).getByRole("heading", { level: 3, name })).toBeVisible();
   for (const image of await page.locator("main img").all()) {
     await expect(image).toHaveAttribute("src", /^assets\/why-nod-/);
     await expect(image).toHaveAttribute("alt", "");

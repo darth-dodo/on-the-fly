@@ -58,6 +58,12 @@ TITLES = {
         71,
         "Vesper is on the hunt: slow steps, and then the beat drops.",
     ),
+    "title": (
+        "On the Fly",
+        "Soundtrack",
+        133,
+        "The title track: a ticking clock, a riff that will not let go, and a chase up to the arrest.",
+    ),
 }
 FIRST = 8  # the files of the first tracks say "1/8" to "8/8". Making all of them again for a "/10" is not worth it
 # What the licences of the recordings ask for: CREDITS.md
@@ -72,6 +78,7 @@ CREDITS = {
     "heels": f"Saxophone and guitar by Karoryfer, {CC_BY} {BAND}",
     "dreams": f"Saxophone by Karoryfer, {CC_BY.removeprefix('both ')} {BAND}",
     "personal": f"Saxophone by Karoryfer, {CC_BY.removeprefix('both ')} {BAND}",
+    "title": BAND,
     "bombay": f"Guitar by Karoryfer, flute from VSO2, {CC_BY} {BAND}",
 }
 
@@ -271,7 +278,8 @@ def hall(secs, dark):
 
 
 def take_home(pcm, file):
-    """An MP3 to keep, from ROUNDS loops in a row: exactly as long as they are, so the end fits the start.
+    """An MP3 to keep, from ROUNDS loops in a row: exactly as long as they are, so the end fits the start. Only the title
+    track comes once, because it has an ending.
     Many players pause for a moment before they repeat a file. So the music takes a breath there: it fades in the last
     quarter of a second, and a pause in silence is not heard as a stumble. The join in the middle has no pause and stays as it is."""
     pcm = pcm.astype(float)

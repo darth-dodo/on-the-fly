@@ -178,6 +178,8 @@ Afterwards code chose 1,152 more routes with the smaller table. None broke a rul
 - **Titles:** all 9 name the stolen object, as in 9 of 9 before. The two wrong ones were among the other orders.
 - **Special knowledge:** 2 clues, against 5 before. None is about a birthstone, a latitude, a monument or a brand.
 - **Odd acts:** 30 of 45 lines about the thief show one, against 9 of 45. But in 7 of the 9 stories the thief thanks a thing, such as a gate or a clock, and one line copied the example in the brief. The brief now forbids the first and has another example.
-- **The lost order:** the solver took "look left first" for driving on the left in every look, which is wrong, and the new words kept the same idea. It now hears how left and right go together, and a leg that fails again gets other routes.
+- **The lost order:** the solver took "look left first" for driving on the left in every look, which is wrong, and the new words kept the same idea. It now hears how left and right go together, and a leg that fails again gets other routes. The fixed solver read four of the refused clues and one opposite clue rightly, each asked once. The order was then written again (`73cdef7`) and became a story, for $0.18, but on a route without such a clue. So no real order has needed the other routes yet.
+
+With that tenth story, 32 of 50 lines about the thief show an odd act, against 9 of 50.
 
 **On the live site, until 1 January 2027, 10:45 in Berlin:** 2 orders, and both became a story, in 3.0 and 4.3 minutes with pictures, for 11 and 14 cents without them. That is too few to prove anything. The next look comes after 20.

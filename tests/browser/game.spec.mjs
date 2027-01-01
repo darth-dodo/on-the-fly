@@ -6,13 +6,31 @@ import worker from "../../cloudflare/worker.mjs";
 // Each day another case is the daily mystery, and then its briefing, its ending and "Share" are different.
 // So every test plays on a day whose mystery no test uses, the Mopane Honeycomb Hunt. onDay() chooses another.
 const QUIET_DAY = new Date("2027-01-21T12:00:00").getTime();
+// Only Date, and it runs on. Playwright's clock also replaces performance.now(), which the game compares with the time of a tap.
+const setDate = async (page, to) => {
+  const shift = ({ ahead, start }) => {
+    const Real = globalThis.Date.real ?? globalThis.Date;
+    globalThis.Date = Real;
+    const since = Real.now() - start;
+    if (since >= 0 && since < 6 * 36e5) return; // page.clock has set that day already
+    globalThis.Date = class extends Real {
+      static real = Real;
+      constructor(...given) { super(...(given.length ? given : [Real.now() + ahead])); }
+      static now() { return Real.now() + ahead; }
+    };
+  };
+  const day = { ahead: to - Date.now(), start: to };
+  await page.addInitScript(shift, day);
+  await page.evaluate(shift, day); // a page that is open already
+};
+const onDay = (page, day) => setDate(page, new Date(day + "T12:00:00").getTime());
 
 // Every test fails on a console error, a script error, a failed request, or a request to anywhere but the test server.
 const test = base.extend({
   // What the game counts. Kept here, so no test reaches the real counters.
   counted: async ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   page: async ({ page, baseURL, counted }, use) => {
-    await page.clock.setSystemTime(QUIET_DAY); // from there the time runs on as usual
+    await setDate(page, QUIET_DAY);
     const problems = [];
     page.on("console", (message) => message.type() === "error" && problems.push("console: " + message.text()));
     page.on("pageerror", (error) => problems.push("script: " + error.message));
@@ -392,8 +410,6 @@ test("the offline game holds the portrait of every suspect, and none of the face
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
 });
-
-const onDay = (page, day) => page.clock.setFixedTime(new Date(day + "T12:00:00"));
 
 test("the daily mystery is the same for everyone, and its first finished chase gives a result to share", async ({ page }) => {
   await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });

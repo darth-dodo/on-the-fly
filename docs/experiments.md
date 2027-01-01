@@ -173,6 +173,11 @@ Afterwards code chose 1,152 more routes with the smaller table. None broke a rul
 - **Titles.** Two stories had a title about another object than the stolen one. Only one of them was borrowed from another story, so the check for that missed the second. The new check finds both, and none of the other 23 titles nor those of the public stories.
 - **Dull lines about the thief.** The best ones show one odd act, and most show somebody who buys something politely. The brief now asks for one odd act in every such line.
 
-Nobody has ordered a story with these changes yet, so what they do to the share of orders that succeed is not known. The stricter solver can cost more tries.
+**The first 10 of the same 20 orders again with these changes, 1 January 2027** (`0f0b5a5`): 9 became a story, for $1.70, in 2.5 minutes in the middle and 4.3 at most. Claude read the 9 and compared them with the 9 of the first run for the same orders. Claude made the changes too, so this is no blind judgement, and 9 are few.
+
+- **Titles:** all 9 name the stolen object, as in 9 of 9 before. The two wrong ones were among the other orders.
+- **Special knowledge:** 2 clues, against 5 before. None is about a birthstone, a latitude, a monument or a brand.
+- **Odd acts:** 30 of 45 lines about the thief show one, against 9 of 45. But in 7 of the 9 stories the thief thanks a thing, such as a gate or a clock, and one line copied the example in the brief. The brief now forbids the first and has another example.
+- **The lost order:** the solver took "look left first" for driving on the left in every look, which is wrong, and the new words kept the same idea. It now hears how left and right go together, and a leg that fails again gets other routes.
 
 **On the live site, until 1 January 2027, 10:45 in Berlin:** 2 orders, and both became a story, in 3.0 and 4.3 minutes with pictures, for 11 and 14 cents without them. That is too few to prove anything. The next look comes after 20.

@@ -174,6 +174,8 @@ def solve(c, strict=False):
         "even if you know that the clue is true there. "
         "Never copy a fact if the way from the clue to it needs something that only people who know the place know, such as a "
         "line number, a district, an opening year, or what used to be there unless a listed fact says it. "
+        "Mind left and right: where traffic drives on the right, the steering wheel is on the left, people on foot look left "
+        "first, and cars overtake on the left. Where it drives on the left, all of that is the other way round. "
         + (STRICT if strict else "")
         + "outside: null for each clue that you copied a fact for. For a clue without any fact, name in a few words what a "
         "player would have to know. "

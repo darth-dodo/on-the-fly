@@ -65,7 +65,9 @@ def models(monkeypatch):
         n = next(said.numbers)
         words = "Hummed " + " ".join("".join("bdfgklmz"[int(d)] + "u" for d in f"{n:03o}"))
         said.meant[words] = task["the fact of the next stop"] | task["the clue must also fit"]
-        return {"role": "Florist" if n % 2 else "Plumber", "says": words}
+        # By chance, three tries in a row once gave both witnesses the same job, and a test failed about once in 120 runs.
+        taken = task["role of the other witness"]
+        return {"role": "Plumber" if taken == "Florist" else "Florist", "says": words}
 
     def solver(prompt):
         puzzle = json.loads(next(line for line in prompt.split("\n") if line.startswith("[{")))
@@ -190,6 +192,29 @@ def test_only_a_clue_that_the_solver_doubts_is_written_again(models, plan):
     assert not problems
     assert [a == b for a, b in zip(after, before, strict=True)] == [True, True, False, True]
     assert "story" not in tasks(models)
+
+
+@pytest.mark.usefixtures("models")
+def test_a_leg_that_stays_wrong_after_new_words_gets_another_route(plan, monkeypatch):
+    """Once the same idea for a clue was refused in five looks, and the story was lost (1 January 2027)."""
+    route = engine.route_for(ORDER, [], plan)
+
+    def asked(c):
+        return [(f["name"], f["facts"]) for f in c["cities"][2]["flights"]]
+
+    first, seen = asked(route["case"]), []
+
+    def verdict(c, _theme):
+        seen.append(asked(c) == first)
+        return [checks.Problem("No.", [place(c["cities"][2])[0]])] if seen[-1] else []
+
+    monkeypatch.setattr(engine.checks, "verdict", verdict)
+    c, problems = engine.finished(story(plan, route["case"]), route, ORDER, "brief", [])
+    assert not problems
+    assert seen == [True, True, False]  # new words first, then other routes to the same stop
+    assert [city["name"] for city in c["cities"]] == [
+        city["name"] for city in route["case"]["cities"]
+    ]
 
 
 @pytest.mark.usefixtures("models")

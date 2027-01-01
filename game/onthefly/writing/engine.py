@@ -193,12 +193,24 @@ def worded(c, n, known):
     return None
 
 
-def words_for(route, todo, known, same_stop=False):
-    """Words the clues of the legs in `todo`. A leg that nobody can word is exchanged for another one from the table.
+def words_for(route, todo, known, same_stop=False, stuck=()):
+    """Words the clues of the legs in `todo`. A leg that nobody can word is exchanged for another one from the table,
+    and one in `stuck` before anybody tries again, if the table has another.
 
     Changes the case of the route, and returns the route with its new puzzle."""
     c, puzzle, table = route
     tried: dict[int, list] = {n: [] for n in range(choosing.LEGS)}
+
+    def exchanged(puzzle, n):
+        """The puzzle with another leg `n`, which is then in the case too. None if the table has no other."""
+        tried[n].append(puzzle.legs[n])
+        if other := choosing.instead(table, puzzle, n, tried[n], same_stop):
+            lay(c, table, other, n)
+            journal.record(records.step, journal.writing.case, "repair", "another route")
+        return other
+
+    for n in stuck:
+        puzzle = exchanged(puzzle, n) or puzzle
     for _ in range(SWAPS + 1):
         results = in_threads(lambda n: worded(c, n, known), todo)
         failed = []
@@ -213,13 +225,9 @@ def words_for(route, todo, known, same_stop=False):
         if len(failed) == choosing.LEGS:  # not the fault of four routes: the AI does not answer
             raise NoRoute("no clue could be worded at all")
         for n in failed:
-            tried[n].append(puzzle.legs[n])
-            other = choosing.instead(table, puzzle, n, tried[n], same_stop)
-            if not other:
+            if not (other := exchanged(puzzle, n)):
                 raise NoRoute(f"leg {n + 1} has no other route")
             puzzle = other
-            lay(c, table, puzzle, n)
-            journal.record(records.step, journal.writing.case, "repair", "another route")
         todo = failed
     raise NoRoute("the clues could not be worded")
 
@@ -475,6 +483,7 @@ def finished(draft, saved, order, brief, known):
     theme = menu.PLACES[order["place"]]
     route = opened(saved, order, known)
     c, problems = route.case, []
+    reworded: set[int] = set()  # legs whose routes are still the same after a rewording
     if same := twins(route.case, draft):
         try:
             draft = mend(draft, brief, same)
@@ -495,7 +504,10 @@ def finished(draft, saved, order, brief, known):
         progress.at("repair")
         todo, rest = ours(c, problems)
         if todo:
-            route = words_for(route, todo, known, same_stop=True)
+            # New words did not help last time, so they would hardly help now. Once the same idea failed five times.
+            stuck = [n for n in todo if n in reworded]
+            route = words_for(route, todo, known, same_stop=True, stuck=stuck)
+            reworded = {*reworded, *todo} - {*stuck}
         if rest:
             try:
                 draft = mend(draft, brief, rest)

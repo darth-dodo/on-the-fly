@@ -9,9 +9,12 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [0.21.0] See You, Space Detective - 2027-01-01
 
+<img src="game/assets/card-horseheadnebula.jpg" width="320" alt="A postcard of the Horsehead Nebula in deep space">
+
 Space has room for more mysteries.
 
 ### Added
+- Postcards from nine places in space, for stories that stop there: Olympus Mons, Tycho Crater, the Maxwell Mountains, Titan, Europa, Enceladus, the Crab Nebula, the Horsehead Nebula and the Andromeda Galaxy (#432)
 - A space case starts with the track "See you, space detective", until you choose a soundtrack yourself (#431)
 - Order a mystery around the Mediterranean, from Tangier to Alexandria (#426)
 - The Sealed Honeycake Recipe of Marrow Alley, a mystery around the Mediterranean and the first public one whose route comes from our own table (#430)

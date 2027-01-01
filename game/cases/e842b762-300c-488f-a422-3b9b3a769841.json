@@ -455,6 +455,12 @@
       "blurb": "Drops a stitch only when telling the truth."
     }
   ],
+  "real": {
+    "like": "case",
+    "title": "The stolen duchess, 1876",
+    "text": "In 1876 Gainsborough's portrait of the Duchess of Devonshire was stolen from a London gallery, three weeks after it had been sold for the highest price ever paid for a painting at auction. The thief, Adam Worth, kept it for himself. In 1901 he gave it back for 25,000 dollars.",
+    "url": "https://en.wikipedia.org/wiki/Portrait_of_Georgiana,_Duchess_of_Devonshire"
+  },
   "id": "e842b762-300c-488f-a422-3b9b3a769841",
   "made": 1798539622963,
   "order": {

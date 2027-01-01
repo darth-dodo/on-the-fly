@@ -468,6 +468,12 @@
     "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back."
   },
   "note": "I spent longer than I should have on the station timetables. Every dome has its own clock, and none of them agree with each other. I found that oddly charming.",
+  "real": {
+    "like": "mystery",
+    "title": "The planet that was not there, 1859",
+    "text": "In 1859 the astronomer Urbain Le Verrier announced a new planet, Vulcan, between Mercury and the Sun. It explained why Mercury did not move as it should. People searched for decades and never confirmed it. In 1915 Einstein's theory of relativity explained Mercury without another planet.",
+    "url": "https://en.wikipedia.org/wiki/Vulcan_(hypothetical_planet)"
+  },
   "id": "1dbead2e-31f2-4b27-a573-c8308ed163a3",
   "made": 1798790448981,
   "order": {

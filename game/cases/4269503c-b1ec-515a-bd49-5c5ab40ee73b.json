@@ -440,6 +440,12 @@
       "blurb": "Can name any hotel by the smell of its lobby."
     }
   ],
+  "real": {
+    "like": "case",
+    "title": "The Great Gold Robbery, 1855",
+    "text": "On 15 May 1855, three boxes of gold were stolen from the guard's van of a train from London to Folkestone. The thieves had copied the keys in wax, and one of them hid in the van. The theft was only discovered when the safes reached Paris.",
+    "url": "https://en.wikipedia.org/wiki/Great_Gold_Robbery"
+  },
   "id": "4269503c-b1ec-515a-bd49-5c5ab40ee73b",
   "made": 1798713300000,
   "order": {

@@ -1575,7 +1575,7 @@
   }
 
   // The video is at Cloudflare like the album, and not in the repo. Its words are on the screen too, so it has no captions of its own.
-  const TOUR = "https://files.onthefly.cc/on-the-fly-tour.mp4";
+  const TOUR = "https://files.onthefly.cc/on-the-fly-tour-2.mp4";
 
   function tourScreen() {
     document.title = "The tour | On the Fly";

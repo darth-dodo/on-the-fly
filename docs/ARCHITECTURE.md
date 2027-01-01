@@ -543,15 +543,16 @@ devices remove phone   # that device has the limit of five again. The others kee
 
 ### Only people order
 
-`onthefly/orders/person.py` asks Cloudflare's [Turnstile](https://developers.cloudflare.com/turnstile/) whether a person sent an order ([ADR 0034](adr/0034-turnstile-for-orders.md)). Only an order needs it. The page loads it after the click, sends the answer as `X-Person`, and the server asks Cloudflare about it. The answer must also come from an order (`action`) at onthefly.cc (`hostname`). Without a clear yes, also when Cloudflare does not answer, nothing is ordered. "Try again" in the list of cases leads to the page of that case, where the check can run. Devices of the owner skip it.
+`onthefly/orders/person.py` asks Cloudflare's [Turnstile](https://developers.cloudflare.com/turnstile/) whether a person sent an order ([ADR 0034](adr/0034-turnstile-for-orders.md)). Only an order needs it. The page loads it after the click, sends the answer as `X-Person`, and the server asks Cloudflare about it. The answer must also come from an order (`action`) at onthefly.cc (`hostname`). Without a clear yes, also when Cloudflare does not answer, nothing is ordered. Cloudflare may try three times, and the page says when a click is needed. If the check fails, its message has [Cloudflare's code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/). "Try again" in the list of cases leads to the page of that case, where the check can run. Devices of the owner skip it.
 
 **Switching it on.** Without its keys every order passes, as before.
 
 1. In the Cloudflare dashboard, under Turnstile, add a widget: mode "Managed", hostname `onthefly.cc`.
-2. On the Sprite, write its site key and its secret key, one on each line, to `/home/sprite/turnstile`, readable only by its owner. Restart the service `http`.
-3. Order a case in a private window. `GET /api/job` has the site key as `check`.
+2. Write its site key into `.github/workflows/ci.yml`, as `TURNSTILE_SITE`. On GitHub, save its secret key as the secret `TURNSTILE_SECRET` of the environment `production`.
+3. The next deploy asks Cloudflare whether it knows the secret key, and writes both to `/home/sprite/turnstile`, readable only by its owner. With a wrong key it stops before it changes anything.
+4. Order a case in a private window. `GET /api/job` has the site key as `check`.
 
-To switch it off, remove the file and restart the service. Orders work only at `onthefly.cc` while it is on, because the widget knows no other address.
+To switch it off, set `TURNSTILE_SECRET` to `off` and deploy again. At once: remove the file and restart the service `http`, but the next deploy writes it again. Deleting the secret on GitHub changes nothing on the Sprite. Orders work only at `onthefly.cc` while it is on, because the widget knows no other address.
 
 ### A private address for the Sprite
 

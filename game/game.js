@@ -1498,7 +1498,7 @@
     const score = globalThis.Score; // missing in a browser that cannot make music
     const rows = [];
     const lists = (score?.moods || []).map(([mood, tracks]) => el("details", { class: "mood", open: true }, el("summary", {}, el("h2", {}, mood)), el("ul", { class: "tracks" }, tracks.map(([id, { name, about }]) => {
-      const button = el("button", { type: "button", onclick: () => (score.music && score.track === id ? score.setMusic(false) : score.choose(id)) });
+      const button = el("button", { type: "button", onclick: () => (score.playing && score.track === id ? score.setMusic(false) : score.choose(id)) });
       rows.push({ id, name, button });
       return el("li", {},
         el("img", { src: TAKE_HOME + id + ".webp", alt: "", width: 240, height: 240 }),
@@ -1518,7 +1518,7 @@
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));
     redrawMusic = () => rows.forEach(({ id, name, button }) => {
-      const plays = score.music && score.track === id;
+      const plays = score.playing && score.track === id;
       button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
     });
     redrawMusic();

@@ -402,8 +402,10 @@
       return [...new Set(all.map(([, { mood }]) => mood))].map((mood) => [mood, all.filter(([, one]) => one.mood === mood)]);
     },
     get track() { return track; },
-    get music() { return playing() && music; },
-    get voices() { return playing() && voices; },
+    // What the player wants. Safari starts the sound a moment after the click, and a switch must not jump back until then.
+    get music() { return on && music; },
+    get voices() { return on && voices; },
+    get playing() { return playing() && music; },
     speaks: Boolean(VOICES),
     get failed() { return failed; },
     setMusic,

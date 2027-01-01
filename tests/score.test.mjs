@@ -466,3 +466,14 @@ test("a chosen track turns the music on and leaves the voices as they are", asyn
   quiet.Score.choose("trio");
   assert.deepEqual([quiet.Score.music, quiet.Score.voices], [true, false]);
 });
+
+test("a switch stays where the player put it while the browser still starts the sound", () => {
+  const p = page({ allowed: false });
+  const seen = [];
+  p.Score.onchange = () => seen.push([p.Score.music, p.Score.voices, p.Score.playing]);
+  p.Score.setVoices(true);
+  p.Score.setMusic(true);
+  assert.deepEqual(seen.map((one) => one.join()), ["false,true,false", "true,true,false"]);
+  p.contexts[0].become("running");
+  assert.equal(p.Score.playing, true);
+});

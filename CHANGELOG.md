@@ -11,9 +11,12 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 <img src="game/assets/card-horseheadnebula.jpg" width="320" alt="A postcard of the Horsehead Nebula in deep space">
 
-Space has room for more mysteries.
+Two mysteries to play in space, and far more places up there to order one.
 
 ### Added
+- A special edition in deep space, The Starlight Bell. The places and their facts are real, and only the people who live there are made up (#433)
+- The collection "Nowhere on Earth", for mysteries in space, with a page to share (#433)
+- A second mystery in space, The Halcyon Locket, among the inner planets and on the Moon (#433)
 - Postcards from nine places in space, for stories that stop there: Olympus Mons, Tycho Crater, the Maxwell Mountains, Titan, Europa, Enceladus, the Crab Nebula, the Horsehead Nebula and the Andromeda Galaxy (#432)
 - A space case starts with the track "See you, space detective", until you choose a soundtrack yourself (#431)
 - Order a mystery around the Mediterranean, from Tangier to Alexandria (#426)

@@ -1,0 +1,21 @@
+{
+  "vesper": {
+    "model": "flux-nasreen-en",
+    "lines": {
+      "hush-1": "You ask everybody everything. I asked first.",
+      "hush-2": "Such a thorough detective. I had a word ahead of you.",
+      "hush-3": "People here have become shy. I wonder why.",
+      "rush-1": "You travel light. So do I.",
+      "rush-2": "You skipped someone. I skipped lunch.",
+      "rush-3": "I never liked waiting. Let us say earlier.",
+      "cut-1": "You looked lost. Nobody will be picking up.",
+      "cut-2": "Wrong turn? Do not call Flynn about it.",
+      "cut-3": "The line is quiet tonight. You are welcome.",
+      "page-hush": "Not so loud, darling.",
+      "page-watch": "Is that the time? I have a meeting.",
+      "page-frown": "That is a very personal question.",
+      "page-laugh": "You thought I would confess?",
+      "page-wave": "Give my love to Flynn."
+    }
+  }
+}

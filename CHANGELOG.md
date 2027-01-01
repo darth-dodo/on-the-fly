@@ -7,6 +7,36 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.23.0] Once Upon a Crime - 2027-01-01
+
+<img src="game/assets/flynn-read.jpg" width="240" alt="Flynn, the android detective in a hat and a coat, smiles over an open book">
+
+Choose where a story starts, base it on a real theft, and read the thief's diary when it is over.
+
+### Added
+- Choose the city where your story starts, from 314 cities (#452)
+- A story can be inspired by a real theft, and after a win you read what really happened (#452)
+- After a win in a new case you can read the thief's diary, the same chase from the other side (#452)
+- A private way to report a weakness, in SECURITY.md (#447)
+
+### Changed
+- nod writes up to 100 cases a day for the whole site. It was 30 (#447)
+- In a case that only you have seen, a source is a link only when it leads to Wikipedia (#447)
+
+### Fixed
+- The five orders a day now count for a whole home, also with IPv6 (#447)
+
+### Internal
+- A skill, `rate-and-merge`, rates every story before it goes public, puts it at its rank among the 30 best and moves the lowest one to "Explore more mysteries" (#446)
+- The ratings of all 38 public stories stand in one file, and a test fails for a story without one (#446)
+- The order page can ask Cloudflare Turnstile whether a person orders, and accepts only answers from onthefly.cc itself (#447, #451)
+- The server stops reading a request that is longer than it may be (#447)
+- Browsers remember to open the site only with https (#447)
+- The Worker and the deploys can send a token to the Sprite (#447)
+- hide.py says how to clear Cloudflare's copy of the list (#447)
+- The deploy uses the environment "production", so its keys can belong to main alone (#447)
+- A repaired package in the tool that deploys the Worker, and the audit looks there too (#447)
+
 ## [0.22.0] Thirty to Catch a Thief - 2027-01-01
 
 <img src="game/assets/card-covercbfokgpgemamjafgghmh.jpg" width="320" alt="The cover of The Wattle Lark Brooch: a pale green brooch shaped like a songbird">
@@ -633,7 +663,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...v0.20.0

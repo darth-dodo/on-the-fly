@@ -379,6 +379,12 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await flynn.press("Enter");
   await expect(inBlack.getByRole("status")).toBeEmpty();
 
+  const atlas = releases.filter({ has: page.getByRole("heading", { name: "Grand Theft Atlas" }) }); // two lines, one for each tap
+  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cI have narrowed it down to Earth.\u201d", ""]) {
+    await atlas.getByRole("button", { name: "Flynn, reading" }).click();
+    await expect(atlas.getByRole("status")).toHaveText(line);
+  }
+
   await page.goto(new URL("../../on-the-fly.html#whats-new", import.meta.url).href); // the offline file has no faces
   const [name, closed] = [await releases.last().getByRole("heading").boundingBox(), await releases.last().getByText("Case 0.1.0, closed").boundingBox()];
   expect(closed.x).toBe(name.x); // it does not slide into the empty place of the face

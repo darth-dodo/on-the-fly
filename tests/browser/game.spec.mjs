@@ -4373,7 +4373,8 @@ test("a page says why nod, thanks it by link, and shows only abstract pictures",
   await expect(main(page).getByRole("link", { name: "nod", exact: true })).toHaveAttribute("href", "https://github.com/n8n-io/nod");
   await expect(main(page)).toContainText("n8n does not run or endorse it");
   await expect(main(page).getByRole("link", { name: "Have nod write yours" })).toHaveAttribute("href", "story");
-  await expect(page.locator("main .tiles li")).toHaveCount(3);
+  await expect(page.locator("main ol.tiles li")).toHaveCount(3);
+  for (const name of ["It takes your wishes", "It looks for a real theft", "It lets you watch"]) await expect(main(page).getByRole("heading", { level: 3, name })).toBeVisible();
   for (const image of await page.locator("main img").all()) {
     await expect(image).toHaveAttribute("src", /^assets\/why-nod-/);
     await expect(image).toHaveAttribute("alt", "");

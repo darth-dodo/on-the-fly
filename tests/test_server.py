@@ -3604,11 +3604,12 @@ def test_a_worldwide_case_stays_worldwide(monkeypatch):
 
 
 CONTINENTS = ("africa", "asia", "europe", "north-america", "oceania", "south-america")
+SEAS = ("mediterranean",)
 IN_EUROPE = ["Portugal", "Spain", "France", "Italy", "Malta"]
 
 
 def test_the_places_are_the_ones_the_page_offers():
-    assert set(menu.PLACES) == {"world", "mumbai", "berlin", "space", *CONTINENTS}
+    assert set(menu.PLACES) == {"world", "mumbai", "berlin", "space", *CONTINENTS, *SEAS}
 
 
 @pytest.fixture

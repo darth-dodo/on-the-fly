@@ -371,3 +371,10 @@ def test_the_numbers_in_the_table_are_possible():
 
 def route_json(route):
     return json.loads(json.dumps(route))
+
+
+def test_a_chase_around_the_mediterranean_stays_near_that_sea():
+    """France and Egypt touch it, and Paris and Aswan do not."""
+    near = {entry["name"] for entry in atlas.region("mediterranean")}
+    assert {"Marseille", "Alexandria", "Tunis", "Athens"} <= near
+    assert not near & {"Paris", "Strasbourg", "Bilbao", "Aswan", "Casablanca"}

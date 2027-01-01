@@ -382,6 +382,10 @@
       "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
       "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
     ]],
+    ["Nowhere on Earth", "Real places, real facts, no breathable air.", [
+      "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
+      "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+    ]],
   ];
 
   /** The picture a mystery is known by. The older ones have no cover of their own and show their first place. */
@@ -444,7 +448,9 @@
     "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
     "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
     "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+    "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
     "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */
@@ -806,6 +812,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.21.0", "name": "See You, Space Detective", "suspect": "wilma",
+      "lines": [
+        "Two mysteries on a new shelf, Nowhere on Earth. Pack light. There is no lost property office up there.",
+        "You can order a chase in space too, if you find out how. Keep asking for Noir. It gets darker, and then there are stars.",
+        "Or stay closer and order one around the Mediterranean. The thief packed sunglasses, which rules out nobody.",
+        "Every new mystery has its own cover and begins somewhere new. The thief was getting comfortable."
+      ]
+    },
+    {
       "version": "0.20.0", "name": "From Vesper, with Love",
       "vesper": { "pose": "envelope", "says": "For you, darling. Do take your time opening it." },
       "lines": [
@@ -1045,7 +1060,8 @@
     const { name, country } = one.cities[0];
     if (unit(one) !== 60) return { group: "Cities", place: country.split(",")[0], line: "One day in " + country }; // "Mumbai, 1973" is Mumbai too
     const across = PLACES[one.order?.place];
-    return { group: across && !one.invented && !one.space ? "Continents and seas" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across.replace("The ", "the ").replace("Deep", "deep") : "around the world") + ", from " + name };
+    const from = one.space && /(Cloud|Cluster|Galaxy|Nebula)$/.test(name) && !name.startsWith("The ") ? "the " + name : name;
+    return { group: across && !one.invented && !one.space ? "Continents and seas" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across.replace("The ", "the ").replace("Deep", "deep") : "around the world") + ", from " + from };
   }
 
   const ANY = { typed: "", place: "", unsolved: false };
@@ -1090,8 +1106,24 @@
 
   const publicCases = () => CASES.filter((one) => one.order?.who !== "link");
 
+  const LABEL = { special: "Special edition" }; // the `edition` of a case
+  const labelOf = (one) => LABEL[one.edition] && el("p", { class: "edition" }, LABEL[one.edition]);
+
+  /** A special edition fills a whole row: a large picture, and beside it how the story begins. */
+  const specialOf = (one, heading) => el("li", { class: "special" },
+    el("a", { href: addressOf(keyOf(one)) },
+      picture("city-" + coverOf(one), ""),
+      el("div", {},
+        labelOf(one),
+        el(heading, {}, one.title),
+        el("p", {}, one.briefing),
+        el("p", {}, whereOf(one).line),
+        one.cities.some((city) => city.witnesses.some((w) => w.lie)) && el("p", { class: "lies" }, "Somebody lies"),
+        rankOf(one) && el("p", { class: "solved" }, "Solved: " + rankOf(one)),
+        el("span", { class: "cta" }, rankOf(one) ? "Play it again" : "Take the case"))));
+
   /** A mystery as a picture with its title. Only what gives nothing away. */
-  const tileOf = (one, heading = "h2") => el("li", {},
+  const tileOf = (one, heading = "h2") => one.edition ? specialOf(one, heading) : el("li", {},
     el("a", { href: addressOf(keyOf(one)) },
       picture("card-" + coverOf(one), ""),
       el(heading, {}, one.title),
@@ -1394,7 +1426,7 @@
       const { name, line, page: address, cases } = shelf;
       const tiles = cases.map((one) => ({ one, ...whereOf(one), item: tileOf(one, "h3") }));
       const row = el("ul", { class: "tiles" }, tiles.map((tile) => tile.item));
-      return { tiles, row, section: el("section", { class: "shelf" }, el("h2", {}, address ? el("a", { href: addressOf(address) }, name) : name),
+      return { tiles, row, section: el("section", { class: "shelf" + (cases[0].edition ? " beyond" : "") }, el("h2", {}, address ? el("a", { href: addressOf(address) }, name) : name),
         el("p", {}, line, address && shareShelf(shelf)), row) };
     });
     const tiles = shelves.flatMap((shelf) => shelf.tiles);
@@ -1428,7 +1460,7 @@
   const shareShelf = ({ name, page, cases }, look = "quiet") => served && el("button", {
     type: "button", class: look,
     onclick: (event) => send(event.currentTarget, {
-      text: `"${name}": ${cases.length} mysteries, and every thief has a head start. Can you catch them all?`,
+      text: `"${name}": ` + (cases.length > 1 ? cases.length + " mysteries, and every thief has a head start. Can you catch them all?" : "one mystery, and the thief has a head start. Can you catch them?"),
       url: linkTo(page),
     }),
   }, "Share", el("span", { class: "sr" }, " " + name));
@@ -1660,6 +1692,7 @@
         el("section", { class: "poster title-poster" },
           picture("city-" + coverOf(C), ""),
           el("div", { class: "title-words" },
+            labelOf(C),
             el("h1", {}, C.title),
             kept && el("div", { class: "kept" },
               el("p", {}, "You are at stop " + (kept.city + 1) + " of " + C.cities.length + ", " + C.cities[kept.city].name + ". It is " + clockText(C, kept.hours) + ". " + buyerText(kept)),

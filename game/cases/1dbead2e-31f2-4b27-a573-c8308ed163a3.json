@@ -1,0 +1,482 @@
+{
+  "title": "The Halcyon Locket",
+  "stolen": "The Halcyon Locket, which hums in the dark",
+  "briefing": "The Halcyon Locket hums a quiet tune whenever the lights go out, and somewhere between Mars and the Sun it is humming now. It vanished from a dock on Mars, and so did whoever took it. You have never missed a ship or lost a bounty, so do not start today.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "evaristo",
+  "cities": [
+    {
+      "id": "argyreplain",
+      "name": "Argyre Plain",
+      "country": "Mars",
+      "arrival": "The red dust settles over the dome gates as you step off the shuttle into Argyre, where the air smells of recycled rain.",
+      "scene": "A wide dusty plain ringed by low hills, with a cluster of domed market halls and a rover parked near the gate.",
+      "witnesses": [
+        {
+          "says": "They returned their werewolf repellent. Their next world goes round the Sun all alone, they said, with nothing circling it to set anyone howling.",
+          "role": "Charm stall keeper",
+          "kind": "place",
+          "hours": 2,
+          "about": "moons",
+          "points": {
+            "fact": 0,
+            "out": [
+              "copernicuscrater"
+            ]
+          }
+        },
+        {
+          "role": "Hydroponics greenhouse technician",
+          "says": "They sat by the charm stall, knitting a grey sleeve, and asked me to hold their tea while they checked the time.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "They bought a star chart and planned to check it against the real thing over lunch, with the sun still blazing away. Optimist, I thought.",
+          "role": "Map shop clerk",
+          "kind": "place",
+          "hours": 4,
+          "about": "sky",
+          "points": {
+            "fact": 1,
+            "out": [
+              "lakshmiplateau"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Beethoven Crater",
+          "country": "Mercury",
+          "facts": [
+            "No moon ever rises",
+            "The sky is black, even by day",
+            "In the southern half of its planet"
+          ],
+          "to": "beethovencrater",
+          "hours": 7
+        },
+        {
+          "name": "Lakshmi Plateau",
+          "country": "Venus",
+          "facts": [
+            "No moon ever rises",
+            "The sky is orange",
+            "In the northern half of its planet"
+          ],
+          "wrongLine": "Your werewolf repellent refund checks out, since no moon ever rises here. Daytime stargazing does not: the sky is orange, so that star chart would sulk until dark.",
+          "to": "lakshmiplateau",
+          "hours": 18
+        },
+        {
+          "name": "Copernicus Crater",
+          "country": "The Moon",
+          "facts": [
+            "The Earth hangs in the sky",
+            "The sky is black, even by day",
+            "In the northern half of the Moon"
+          ],
+          "wrongLine": "Lunchtime stargazing suits this place: the sky is black, even by day. Returning werewolf repellent does not, with the Earth hanging overhead. Something is clearly still circling.",
+          "to": "copernicuscrater",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Beethoven Crater: No moon ever rises.",
+          "url": "https://en.wikipedia.org/wiki/Mercury_(planet)"
+        },
+        {
+          "fact": "Beethoven Crater: The sky is black, even by day.",
+          "url": "https://en.wikipedia.org/wiki/Extraterrestrial_sky"
+        },
+        {
+          "fact": "Beethoven is about 630 km wide, which makes it the third largest crater on Mercury.",
+          "url": "https://en.wikipedia.org/wiki/Beethoven_(crater)"
+        }
+      ]
+    },
+    {
+      "id": "beethovencrater",
+      "name": "Beethoven Crater",
+      "country": "Mercury",
+      "arrival": "The observatory lights brighten as you reach Beethoven, and above the open dome the stars are out, although it is noon.",
+      "scene": "A small observatory with an open dome on a pale plain with craters, under a black sky full of stars.",
+      "witnesses": [
+        {
+          "says": "Back came the climbing boots. At the next stop, they said, the ground just stays flat, off in every direction, until your eyes give up.",
+          "role": "Outdoor shop assistant",
+          "kind": "place",
+          "hours": 2,
+          "about": "kind",
+          "points": {
+            "fact": 0,
+            "out": [
+              "ascraeusmons"
+            ]
+          }
+        },
+        {
+          "says": "Their next stop, they bragged, could be crossed side to side in one long day's drive at motorway speed, with time for lunch.",
+          "role": "Buggy rental clerk",
+          "kind": "place",
+          "hours": 3,
+          "about": "size",
+          "points": {
+            "fact": 1,
+            "out": [
+              "utopiaplain"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket inspector",
+          "says": "They checked their bow tie in the window of the ticket hall twice, then asked for the slowest seat on the platform.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Sea of Crises",
+          "country": "The Moon",
+          "facts": [
+            "A wide plain",
+            "About 556 kilometres across",
+            "You weigh a sixth of your Earth weight"
+          ],
+          "to": "seaofcrises",
+          "hours": 10
+        },
+        {
+          "name": "Utopia Plain",
+          "country": "Mars",
+          "facts": [
+            "A wide plain",
+            "About 3,300 kilometres across",
+            "You weigh about a third of your Earth weight"
+          ],
+          "wrongLine": "Your returned climbing boots make sense on this wide plain. A one-day drive across does not: at about 3,300 kilometres, you would be postponing lunch repeatedly.",
+          "to": "utopiaplain",
+          "hours": 14
+        },
+        {
+          "name": "Ascraeus Mons",
+          "country": "Mars",
+          "facts": [
+            "A volcano",
+            "About 480 kilometres across",
+            "You weigh about a third of your Earth weight"
+          ],
+          "wrongLine": "About 480 kilometres across, so your motorway dash with lunch fits nicely. Returning the climbing boots does not: this is a volcano, not ground that stays obligingly flat.",
+          "to": "ascraeusmons",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sea of Crises: A wide plain.",
+          "url": "https://en.wikipedia.org/wiki/Mare_Crisium"
+        },
+        {
+          "fact": "Sea of Crises: About 556 kilometres across.",
+          "url": "https://en.wikipedia.org/wiki/Mare_Crisium"
+        },
+        {
+          "fact": "Mare Crisium formed when basaltic lava flooded an ancient asteroid impact and filled the basin.",
+          "url": "https://en.wikipedia.org/wiki/Mare_Crisium"
+        }
+      ]
+    },
+    {
+      "id": "seaofcrises",
+      "name": "Sea of Crises",
+      "country": "The Moon",
+      "arrival": "The tram hums quietly across the dark basin, and you arrive at the Sea of Crises with a bag of warm rolls.",
+      "scene": "A flat dark plain with a curving lunar horizon, and a row of low domes lit up along the western edge.",
+      "witnesses": [
+        {
+          "role": "Laundry attendant",
+          "says": "They were knitting a scarf in my queue and hummed each row out loud, then paid me in a sealed tin token.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 2
+        },
+        {
+          "says": "They bought a toy telescope. Their next stop, they said, honours someone who spent whole nights squinting through the grown-up kind.",
+          "role": "Toy shop clerk",
+          "kind": "place",
+          "hours": 3,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "platocrater"
+            ]
+          }
+        },
+        {
+          "says": "They wanted a wall calendar for ticking off each dawn, and seemed delighted that one tick per monthly page would just about cover it.",
+          "role": "Stationery seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "day",
+          "points": {
+            "fact": 1,
+            "out": [
+              "gusevcrater"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Mount Huygens",
+          "country": "The Moon",
+          "facts": [
+            "Named after an astronomer",
+            "Sunrise comes only once every 30 Earth days",
+            "A mountain"
+          ],
+          "to": "mounthuygens",
+          "hours": 9
+        },
+        {
+          "name": "Gusev Crater",
+          "country": "Mars",
+          "facts": [
+            "Named after an astronomer",
+            "A day is a little longer than on Earth",
+            "A crater, made by an impact"
+          ],
+          "wrongLine": "Your toy telescope fits, as this place is named after an astronomer. The calendar does not: a day here is only a little longer than Earth's, so monthly ticking falls badly behind.",
+          "to": "gusevcrater",
+          "hours": 16
+        },
+        {
+          "name": "Plato Crater",
+          "country": "The Moon",
+          "facts": [
+            "Named after a scholar of old",
+            "Sunrise comes only once every 30 Earth days",
+            "A crater, made by an impact"
+          ],
+          "wrongLine": "Your calendar fits: sunrise comes only once every 30 Earth days. The toy telescope does not, since this place honours a scholar of old rather than an astronomer.",
+          "to": "platocrater",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Mount Huygens: Named after an astronomer.",
+          "url": "https://en.wikipedia.org/wiki/Mons_Huygens"
+        },
+        {
+          "fact": "Mount Huygens: Sunrise comes only once every 30 Earth days.",
+          "url": "https://en.wikipedia.org/wiki/Moon"
+        },
+        {
+          "fact": "Mons Huygens rises about 5,300 m from its base and is named after the astronomer who found Saturn's moon Titan.",
+          "url": "https://en.wikipedia.org/wiki/Mons_Huygens"
+        }
+      ]
+    },
+    {
+      "id": "mounthuygens",
+      "name": "Mount Huygens",
+      "country": "The Moon",
+      "arrival": "The lift rises past the mountain slopes, and you step out where the lunar peaks cast long shadows over the dome.",
+      "scene": "A tall grey mountain rising above a dark plain, with a cable lift leading up to a glass station.",
+      "witnesses": [
+        {
+          "says": "They handed back a windproof jacket. Where they are going, they said, there has never been a breeze, and nothing that could make one.",
+          "role": "Coat shop owner",
+          "kind": "place",
+          "hours": 2,
+          "about": "air",
+          "points": {
+            "fact": 0,
+            "out": [
+              "jezerocrater"
+            ]
+          }
+        },
+        {
+          "role": "Bus driver",
+          "says": "Silver hair pinned up with a plastic comb, they asked me to stop the bus twice for the view and thanked me both times.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They bought a trunk for thirty kilos of souvenirs, bragging that hauling it at their next stop would feel like hauling only eleven.",
+          "role": "Luggage shop clerk",
+          "kind": "place",
+          "hours": 4,
+          "about": "weight",
+          "points": {
+            "fact": 1,
+            "out": [
+              "aristarchuscrater"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Raditladi Crater",
+          "country": "Mercury",
+          "facts": [
+            "There is next to no air",
+            "You weigh about a third of your Earth weight",
+            "About 260 kilometres across"
+          ],
+          "to": "raditladicrater",
+          "hours": 7
+        },
+        {
+          "name": "Aristarchus Crater",
+          "country": "The Moon",
+          "facts": [
+            "There is next to no air",
+            "You weigh a sixth of your Earth weight",
+            "About 40 kilometres across"
+          ],
+          "wrongLine": "No need for a windproof jacket here, with next to no air. The trunk's sums fail, since you weigh a sixth here and thirty kilos would feel like five.",
+          "to": "aristarchuscrater",
+          "hours": 16
+        },
+        {
+          "name": "Jezero Crater",
+          "country": "Mars",
+          "facts": [
+            "The air is far too thin to breathe",
+            "You weigh about a third of your Earth weight",
+            "About 45 kilometres across"
+          ],
+          "wrongLine": "Your trunk arithmetic works, as you weigh about a third of your Earth weight here. The jacket does not: the air is far too thin to breathe, but it is still air, and it blows. Dustily.",
+          "to": "jezerocrater",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Raditladi Crater: There is next to no air.",
+          "url": "https://en.wikipedia.org/wiki/Mercury_(planet)"
+        },
+        {
+          "fact": "Raditladi Crater: You weigh about a third of your Earth weight.",
+          "url": "https://en.wikipedia.org/wiki/Mercury_(planet)"
+        },
+        {
+          "fact": "Raditladi is 263 km across, and its floor has rare trough-like cracks that are unusual on Mercury.",
+          "url": "https://en.wikipedia.org/wiki/Raditladi_(crater)"
+        }
+      ]
+    },
+    {
+      "id": "raditladicrater",
+      "name": "Raditladi Crater",
+      "country": "Mercury",
+      "arrival": "The last docking bay hums as you arrive at Raditladi, where the crater ring glows under the station lamps.",
+      "scene": "A deep crater with a smooth, pale floor and cracked ridges, with a lit dock station on the rim.",
+      "witnesses": [
+        {
+          "says": "They were at the bar a minute ago, and the stool is still warm. Something is humming close by, and it is not my piano.",
+          "role": "Night bar pianist",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "The last hatch is still swinging, and the lights flickered when they passed. They are very close, I would say.",
+          "role": "Docking bay mechanic",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Hotel concierge",
+          "says": "Their silver hair was damp from the dome spray. They ordered a black coffee, then asked me which way the last ship had gone.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "The lights go out in the last bay, and a coat begins to hum. You take the locket back and close the cuffs, and the jazz in the bar starts up again.",
+  "lose": "The last ship dims its lights and leaves, humming softly. You order a drink, and nobody in the bar asks where you have been.",
+  "wrongWarrant": "You arrest somebody at the last dock, the lights go out, and nothing hums. They are free to go, and you are left with one very cold drink.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    }
+  ],
+  "space": true,
+  "words": {
+    "departures": "Departures",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back."
+  },
+  "note": "I spent longer than I should have on the station timetables. Every dome has its own clock, and none of them agree with each other. I found that oddly charming.",
+  "id": "1dbead2e-31f2-4b27-a573-c8308ed163a3",
+  "made": 1798790448981,
+  "order": {
+    "place": "inner-planets",
+    "loot": "any",
+    "subject": "any",
+    "mood": "space",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I bought a holster for the bounty hunt. My highlighter has never felt deadlier."
+}

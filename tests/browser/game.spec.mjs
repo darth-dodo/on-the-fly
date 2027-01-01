@@ -635,7 +635,7 @@ test("after a win, the next case has the arrested suspect in it again, and the e
   // The next one on the shelf goes without the thief of this case. A later one has them, as a suspect who did not do it.
   const { caught, left, back } = await page.evaluate(() => {
     const { CASES, Game } = globalThis;
-    const [now, neighbour, familiar] = Game.shelve(CASES).flatMap((shelf) => shelf.cases);
+    const [now, neighbour, familiar] = Game.shelve(CASES).find((shelf) => shelf.name === "Start here").cases;
     const thief = now.suspects.find((one) => one.id === now.thief);
     const others = now.suspects.filter((one) => one !== thief);
     CASES.splice(0, CASES.length, now, neighbour, familiar);
@@ -2283,7 +2283,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents and seas Africa Asia Europe North America Oceania South America The Mediterranean", "Cities Berlin Mumbai Thane"]);
+    "All places", "Deep space", "The inner planets", "Worldwide", "Continents and seas Africa Asia Europe North America Oceania South America The Mediterranean", "Cities Berlin Mumbai Thane"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved, .lies)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
@@ -2331,7 +2331,7 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await page.goto("/mysteries");
   const { search, where, all, titles } = filters(page);
   const names = page.locator(".shelf h2");
-  await expect(names).toHaveText(["Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings"]);
+  await expect(names).toHaveText(["Start here", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth"]);
   await expect(shelfOf(page, "Start here")).toHaveText([TITLE, "The Case of the Silent Nightingale", "The Velvet Metronome"]);
   await expect(shelfOf(page, "One day in Mumbai")).toHaveText(["The Lamplight Harmonium", "The Ninefold Tanpura Affair", "The Thirteenth Chutney", "The Monsoon Barometer", "The Lantern Over Sion Lane", "The Brass Ghost of Ballard Pier", "The First Whistle to Thane"]);
   await expect(shelfOf(page, "One day in Berlin")).toHaveText(["The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Pneumatic Owl Affair"]);
@@ -2345,7 +2345,7 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await search.fill("nothing like this");
   await expect(fits).toBeHidden(); // no heading above nothing
   await all.click();
-  await expect(page.locator(".shelf:visible")).toHaveCount(6);
+  await expect(page.locator(".shelf:visible")).toHaveCount(7);
   await expect(shelfOf(page, "One day in Berlin")).toHaveCount(3); // back in their places
 });
 
@@ -2377,6 +2377,31 @@ test("a shelf can be shared from the list and from its page, with its link and w
     expect(text).toContain('"One day in Mumbai": 7 mysteries');
     expect(text).toContain("written by an AI agent");
   }
+});
+
+test("a special edition fills a row, says so there and on its own page, and a shelf with one story counts properly", async ({ page }) => {
+  await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/mysteries");
+    const special = page.locator(".shelf .special");
+    await expect(special).toHaveCount(1);
+    await expect(special.getByText("Special edition", { exact: true })).toBeVisible();
+    const [tile, row, page_, room] = await special.evaluate((one) => [one.offsetWidth, one.parentElement.clientWidth, globalThis.document.documentElement.scrollWidth, globalThis.innerWidth]);
+    expect(tile).toBeGreaterThan(row * 0.85);
+    expect(page_).toBeLessThanOrEqual(room);
+  }
+  await page.getByRole("button", { name: "Share Nowhere on Earth" }).click();
+  expect(await page.evaluate(() => globalThis.sent.text)).toContain('"Nowhere on Earth": 2 mysteries');
+  await page.route("**/api/cases", async (route) => route.fulfill({ json: (await (await route.fetch()).json()).filter((one) => one.edition || !one.space) }));
+  await page.reload();
+  await page.getByRole("button", { name: "Share Nowhere on Earth" }).click();
+  expect(await page.evaluate(() => globalThis.sent.text)).toContain('"Nowhere on Earth": one mystery');
+  await page.locator(".special a").click();
+  await expect(page.locator(".title-words .edition")).toHaveText("Special edition");
+  await page.goto("/lisbon");
+  await expect(page.locator(".title-words h1")).toBeVisible();
+  await expect(page.locator(".edition")).toHaveCount(0);
 });
 
 test("without a share menu the link of a shelf is copied, and the button says so", async ({ page }) => {
@@ -2420,7 +2445,7 @@ test("a new public mystery waits on the last shelf", async ({ page }) => {
 test("on a phone a shelf is a row to swipe, and the page itself stays still", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/mysteries");
-  const row = page.locator(".shelf .tiles").first();
+  const row = page.locator(".shelf:not(.beyond) .tiles").first(); // the special edition stands alone
   await expect(row).toBeVisible();
   const [tops, inside, room] = await row.evaluate((list) => [new Set([...list.children].map((one) => one.offsetTop)).size, list.scrollWidth, list.clientWidth]);
   expect(tops).toBe(1);

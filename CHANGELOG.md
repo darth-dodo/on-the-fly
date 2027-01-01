@@ -7,6 +7,36 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.21.0] See You, Space Detective - 2027-01-01
+
+<img src="game/assets/card-horseheadnebula.jpg" width="320" alt="A postcard of the Horsehead Nebula in deep space">
+
+Two mysteries to play in space, and far more places up there to order one.
+
+### Added
+- A special edition in deep space, The Starlight Bell. The places and their facts are real, and only the people who live there are made up (#433)
+- The collection "Nowhere on Earth", for mysteries in space, with a page to share (#433)
+- A second mystery in space, The Halcyon Locket, among the inner planets and on the Moon (#433)
+- Postcards from nine places in space, for stories that stop there: Olympus Mons, Tycho Crater, the Maxwell Mountains, Titan, Europa, Enceladus, the Crab Nebula, the Horsehead Nebula and the Andromeda Galaxy (#432)
+- A space case starts with the track "See you, space detective", until you choose a soundtrack yourself (#431)
+- Order a mystery around the Mediterranean, from Tangier to Alexandria (#426)
+- The Sealed Honeycake Recipe of Marrow Alley, a mystery around the Mediterranean and the first public one whose route comes from our own table (#430)
+- Every new mystery gets a cover of its own, with the stolen object in the place where the chase begins (#429)
+
+### Changed
+- The hidden space mood has more places to go: the inner planets, the outer planets and deep space, with real places and real facts. Its bounty hunter is slick now, and no longer broke (#428)
+- New mysteries begin in a place where none began lately (#429)
+- Four mysteries in Mumbai that shared two pictures each have a cover of their own (#429)
+
+### Fixed
+- In a new story, no witness mentions a pastry or a pickle any more when that points to the wrong suspect (#431)
+- Vesper's eyes with the pocket watch and the telephone, and one eye of an annoyed Wilma (#425)
+
+### Internal
+- The tests keep only the files of failed tests from the last run, so they no longer fill the disk (#423)
+- The browser tests play on a fixed day, so the daily mystery of the real day cannot break them (#425)
+- The deploy tests give a new version more time to start, so a busy machine does not fail them (#425)
+
 ## [0.20.0] From Vesper, with Love - 2026-12-31
 
 <img src="game/assets/vesper.jpg" width="320" alt="Vesper, an android with a navy bob and a cream streak in the hair, holds up an envelope">
@@ -577,7 +607,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.17.0...v0.18.0

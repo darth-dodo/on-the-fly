@@ -35,7 +35,7 @@ COVER = (
     "Full bleed flat screen-print illustration, a mid-century film noir mystery poster without words. One single bold idea that reads in one second, "
     "even when the picture is as small as a stamp. Few, very large, simplified shapes with hard edges, flat areas of colour, no outlines, no gradients, "
     "no photorealism. Strictly limited palette: ink navy, brick red, mustard yellow, warm cream, muted teal. Light paper grain. "
-    "The stolen object is the hero: one real, believable thing of its kind, whole, easy to recognise, large and in the centre, the brightest and sharpest shape. "
+    "The stolen object is the hero: one real, believable thing of its kind, whole, easy to recognise, in the centre, between a third and half of the height, the brightest and sharpest shape. "
     "It is lit hard against one large, flat, dark and empty field that fills at least half of the picture. "
     "One thing tells that it is being stolen or holds a secret: its light, its shadow, its reflection, what is inside it or the place where it hangs. "
     "Its name is only a name and may mislead, so draw the kind of thing it is: a painting is a framed picture, never the thing in its title. "

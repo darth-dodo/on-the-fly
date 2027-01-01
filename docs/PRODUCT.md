@@ -157,7 +157,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
 5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 
-The story page says that it usually takes three to five minutes, or five to fifteen if the whole chase stays in Berlin or Mumbai. Once the space mood is found, it adds space. On 1 January 2027 the seven orders for the world, a continent or the Mediterranean took 2.6 to 4.9 minutes, waiting and pictures included. Chases inside one city and "Earth and space" are still written the older way: ten orders for Mumbai on 31 December 2026 took 4.8 to 13.8, and nobody ordered Berlin in those three days.[^waits]
+The story page says that it usually takes two to five minutes. On 1 January 2027 the seven orders for the world, a continent or the Mediterranean took 2.6 to 4.9 minutes, waiting and pictures included. Chases inside one city and "Earth and space" are still written the older way: ten orders for Mumbai on 31 December 2026 took 4.8 to 13.8, and nobody ordered Berlin in those three days.[^waits]
 
 When the day's cases are used up or the AI credit runs out, the order button is off and the page says why. If the connection drops during an order, the page warns that a second order could make a second case.
 

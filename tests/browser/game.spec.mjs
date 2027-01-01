@@ -525,6 +525,7 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await startPanel(page).getByRole("button", { name: "Anywhere in Europe" }).click();
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
+  await expect(send(page)).toBeEnabled();
   await page.keyboard.press("Enter"); // sends these choices
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page.locator("#note")).toContainText("2 ahead of yours");
@@ -3622,10 +3623,8 @@ for (const way of ["mouse", "keyboard"]) {
     await press();
     await press();
     await expect(space).toHaveCount(0);
-    await expect(page.locator("#usual")).toContainText("or five to fifteen if the whole chase stays in Berlin or Mumbai."); // no hint of space
     await press();
     await expect(space).toBeChecked();
-    await expect(page.locator("#usual")).toContainText("stays in Berlin or Mumbai, or goes to space.");
     await expect(page.locator("#found")).toContainText("See you, space detective.");
     for (let n = 0; n < 3; n++) await press();
     await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back

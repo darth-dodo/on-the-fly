@@ -352,7 +352,6 @@
     label.innerHTML = '<input type="radio" name="mood" value="space" id="space">Space';
     $("moods").append(label);
     $("space").checked = true;
-    $("slow").textContent = ", or goes to space"; // not before, or the page would give the find away
     far = FAR;
     begin("inner-planets");
     $("found").textContent = "You found the fourth mood: a bounty hunt in space. Under \"Where does it start?\" you choose how far out it goes. See you, space detective.";
@@ -486,7 +485,7 @@
     pickPanel.showModal();
   });
   $("shut").addEventListener("click", () => pickPanel.close());
-  pickPanel.addEventListener("close", () => $("begin").focus()); // Safari does not do it after a click
+  pickPanel.addEventListener("close", () => { if (document.activeElement === document.body) $("begin").focus(); }); // Safari does not do it after a click. Somebody fast may be further on already
   async function loadStarts() {
     if (cities.length) return;
     try { takeCities(await api("starts")); } catch { /* asked again when the choices are opened again */ }

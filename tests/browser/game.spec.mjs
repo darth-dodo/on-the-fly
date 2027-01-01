@@ -2014,31 +2014,31 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(play(page)).toHaveText("Play the Berlin case");
-  expect([...cities].sort()).toEqual(["city-sanfrancisco.webp", "sunset-berlin.webp"]); // this one and the next, not all of them
+  expect([...cities].sort()).toEqual(["sunset-berlin.webp", "sunset-mumbai.webp"]); // this one and the next, not all of them
   await page.clock.runFor(4100);
-  await expect(play(page)).toHaveText("Play the San Francisco case");
+  await expect(play(page)).toHaveText("Play the Mumbai case");
 
   // It holds still in a hidden tab.
   const hide = (hidden) => page.evaluate((value) => Object.defineProperty(globalThis.document, "hidden", { value, configurable: true }), hidden);
   await hide(true);
   await page.clock.runFor(9000);
-  await expect(play(page)).toHaveText("Play the San Francisco case");
+  await expect(play(page)).toHaveText("Play the Mumbai case");
   await hide(false);
 
   // It holds still for someone about to press the button.
   await play(page).focus();
   await page.clock.runFor(9000);
-  await expect(play(page)).toHaveText("Play the San Francisco case");
-  await page.getByRole("button", { name: "Show the next place" }).click();
   await expect(play(page)).toHaveText("Play the Mumbai case");
-  await expect(page.locator(".hero .tag")).toHaveText("The Lamplight Harmonium");
+  await page.getByRole("button", { name: "Show the next place" }).click();
+  await expect(play(page)).toHaveText("Play the San Francisco case");
+  await expect(page.locator(".hero .tag")).toHaveText("The Salt Meadow Gouache");
   await page.locator("h1").focus();
   await page.mouse.move(0, 0);
   await page.clock.runFor(9000);
-  await expect(play(page)).toHaveText("Play the Mumbai case"); // pressing it also stops the changing
+  await expect(play(page)).toHaveText("Play the San Francisco case"); // pressing it also stops the changing
 
   await play(page).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Lamplight Harmonium");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Salt Meadow Gouache");
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });

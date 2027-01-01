@@ -191,6 +191,13 @@ def test_no_question_is_in_nearly_every_puzzle():
     assert max(asked.values()) < 20
 
 
+def test_a_case_begins_where_the_player_wants():
+    for name in ("Porto", "Vienna"):
+        puzzle = choosing.choose(EUROPE, 3, starts=[name], start=name)
+        assert puzzle.start == name
+        assert name not in {one for leg in puzzle.legs for one in (leg.stop, *leg.routes)}
+
+
 def test_a_case_begins_where_none_did_or_where_it_is_longest_ago():
     first = choosing.choose(EUROPE, 3)
     assert choosing.choose(EUROPE, 3, starts=[first.start]).start != first.start

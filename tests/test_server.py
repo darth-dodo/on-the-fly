@@ -43,12 +43,14 @@ from onthefly.web import app, pages
 from onthefly.writing import (
     briefing,
     checks,
+    diary,
     live_view,
     pictures,
     pipeline,
     planning,
     progress,
     quip,
+    real_theft,
     repairing,
     talk,
     trial,
@@ -58,6 +60,7 @@ from voice import HOLD, LINES, remark
 
 KEEP_AWAKE = outside.keep_awake  # the fixture below replaces both
 QUIP_FOR = quip.quip_for
+DIARY = ["I took it.", "I ran.", "I ate.", "I hid.", "I was caught."]
 GOOD = check_case.load(settings.HERE / "case-2.js")
 ORDER = {
     "place": "world",
@@ -99,6 +102,7 @@ def fresh(monkeypatch, tmp_path, tmp_path_factory):
     monkeypatch.setattr(flight_hours, "TRIES", 30_000)
     monkeypatch.setattr(outside, "keep_awake", lambda *_: None)
     monkeypatch.setattr(quip, "quip_for", lambda *_: "I have tabs.")
+    monkeypatch.setattr(diary, "diary_for", lambda *_: DIARY)
     monkeypatch.setattr(live_view, "follow_nod", lambda *_: None)
     monkeypatch.setattr(planning, "new_plan", lambda *_: PLAN)
     monkeypatch.setattr(live_view, "told", {})
@@ -515,6 +519,24 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
         "I read about trams for an hour.",
     )
     assert saved["quip"] == "I have tabs."
+    assert saved["diary"] == DIARY
+    assert "real" not in saved
+
+
+def test_a_claim_about_a_real_theft_is_only_kept_once_it_was_checked(case, monkeypatch):
+    claim, kept = {"text": "Somebody stole a crown."}, []
+
+    def checked(said, _):
+        kept.extend(json.loads(f.read_text()) for f in settings.CASES.glob("draft-*.json"))
+        return {"text": said["text"], "url": "https://en.wikipedia.org/wiki/Crown"}
+
+    monkeypatch.setattr(real_theft, "checked", checked)
+    write(monkeypatch, [{**case, "real": claim, "diary": ["nod wrote this"]}])
+    assert kept
+    assert not any("real" in c or "diary" in c for c in kept)
+    [saved] = cases.saved_cases()
+    assert saved["real"] == {**claim, "url": "https://en.wikipedia.org/wiki/Crown"}
+    assert saved["diary"] == DIARY
 
 
 def test_an_accepted_case_is_safe_before_the_call_for_nods_line(case, monkeypatch):
@@ -2403,6 +2425,40 @@ def test_starting_a_case(ask, monkeypatch):
     assert "extra" not in json.loads(body)
     desk.writers.shutdown()
     assert started == [(json.loads(body)["id"], ORDER)]
+
+
+def test_an_order_can_name_a_city_to_start_in_and_a_real_theft(ask, monkeypatch):
+    started = []
+    monkeypatch.setattr(pipeline, "make_case", lambda *args: started.append(args))
+    wishes = {"start": "Lisbon", "theft": "real"}
+    status, body, _ = ask("/api/new", {**ORDER, **wishes}, START)
+    assert status == 202
+    assert json.loads(body).items() >= wishes.items()  # "Try again" sends them back
+    assert ask("/api/new", {**ORDER, "start": "", "theft": ""}, START)[0] == 202
+    desk.writers.shutdown()
+    assert [order for _, order in started] == [{**ORDER, **wishes}, ORDER]
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"start": "Atlantis"},
+        {"start": "Lisbon", "place": "asia"},
+        {"start": "Berlin", "place": "berlin"},
+        {"theft": "a bank"},
+        {"start": ["Lisbon"]},
+    ],
+)
+def test_a_wish_that_is_not_on_the_list_is_refused(ask, wrong):
+    assert ask("/api/new", {**ORDER, **wrong}, START)[0] == 400
+
+
+def test_the_cities_to_start_in_come_with_the_places_they_suit(ask):
+    status, body, _ = ask("/api/starts")
+    cities = {city["name"]: city for city in json.loads(body)}
+    assert status == 200
+    assert cities["Lisbon"] == {"name": "Lisbon", "country": "Portugal", "in": ["europe"]}
+    assert all(set(city["in"]) <= set(menu.PLACES) for city in cities.values())
 
 
 def test_an_order_from_a_page_without_who_is_playing_counts_as_no_choice(ask, monkeypatch):

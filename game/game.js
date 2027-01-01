@@ -787,7 +787,7 @@
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, whether the player spots the liar, and how often Vesper mode is played and Vesper is caught. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
-        "We keep what you chose from the lists, also who is playing, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
+        "We keep what you chose from the lists, also who is playing and where it starts, the case, and nod's work on it: its drafts and notes, when, for how long, what went wrong and what it cost. This also goes for a case that fails. You type nothing, and we do not store who ordered it."),
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
@@ -1664,14 +1664,14 @@
     if (sending.has(job.id)) return;
     if (!orderedIds().includes(job.id)) return void refresh(); // another tab did it already
     const say = (text) => { if (line.isConnected) live.textContent = line.textContent = text; };
-    const { players, place, loot, subject, mood } = job;
+    const { players, place, start, loot, theft, subject, mood } = job;
     sending.add(job.id);
     say("Sending your order.");
     let answer;
     try {
       const response = await fetch("api/new", {
         method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...device() },
-        body: JSON.stringify({ players, place, loot, subject, mood }),
+        body: JSON.stringify({ players, place, start, loot, theft, subject, mood }),
       });
       answer = await response.json();
     } catch {
@@ -2535,6 +2535,11 @@
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
         el("div", { class: "rest" }, postcardRow(), el("div", { class: "folds" },
+          solved && C.diary && el("details", { class: "diary" }, el("summary", {}, "The thief's diary"),
+            C.diary.map((entry, n) => [el("h2", {}, C.cities[n].name), el("p", {}, entry)])),
+          solved && C.real && el("details", {}, el("summary", {}, "The real case behind it"),
+            el("p", {}, C.real.text),
+            el("p", {}, el("a", { href: C.real.url, target: "_blank", rel: "noopener" }, sourceOf(C.real.url), el("span", { class: "sr" }, " (opens in a new tab)")))),
           liar && el("details", { class: "lie" }, el("summary", {}, liarVerdict(C, state)),
             el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
             el("p", {}, liar)),

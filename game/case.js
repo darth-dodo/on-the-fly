@@ -1,6 +1,6 @@
 globalThis.CASE = {
   "title": "The Heavy Luggage Affair",
-  "quip": "I translated my deadline into three scripts. It says Tuesday in all of them.",
+  "quip": "I wrote my report in three scripts. It's right in all of them.",
   "stolen": "The Rosetta Stone",
   "briefing": "The Rosetta Stone has vanished from the British Museum, and one of five known thieves has it. Follow the trail, work out who it is, and make the arrest by Sunday at 17:00. Every question and every flight costs hours.",
   "startHour": 9,

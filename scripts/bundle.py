@@ -2,7 +2,7 @@
 import base64,json,pathlib,re,sys
 sys.path.insert(0,'game')
 from cast import CAST
-P=pathlib.Path('game'); h=(P/'index.html').read_text(); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
+P=pathlib.Path('game'); h=(P/'index.html').read_text().replace('  <a href="tour">The tour</a>\n',''); g=(P/'game.js').read_text(); c=(P/'case.js').read_text()
 made=[c for f in sorted((P/'cases').glob('*.json')) if not f.name.startswith('draft-') for c in [json.loads(f.read_text())] if c.get('order',{}).get('who')!='link']
 imgs={f.stem:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (P/'assets').glob('*.webp') if not f.name.startswith(('card-','share','faces-','home-icon','take-home-'))} # the offline file leaves the faces out
 old='src: "assets/" + file + ".webp"'; assert g.count(old)==1

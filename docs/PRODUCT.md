@@ -27,7 +27,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 
 | Page | What it is for |
 |---|---|
-| Home | Offers one case at a time, with a big picture of its city. It starts in Berlin, and 14 cities take turns. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
+| Home | Offers one case at a time, with a big picture of its city. It starts in Berlin, and 14 cities take turns. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to the tour and one to today's mystery |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
@@ -41,7 +41,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Each row and the shelf can be folded, and a search, a place menu and "Some missing" narrow the page. Linked from "All mysteries" and the ending |
 | `/take-home`, "The soundtrack" | The eleven soundtracks, the title track first and then by mood, and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
-| `/tour`, "The tour" | A short video in which Flynn shows the game. Linked at the top of "How it works", and it links back there and to "Why nod". This is the address for posts about the game |
+| `/tour`, "The tour" | A short video in which Flynn shows the game. Linked under the buttons of the home page, at the bottom of every page and at the top of "How it works", and it links back there and to "Why nod". This is the address for posts about the game |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 

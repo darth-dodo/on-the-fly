@@ -7,7 +7,7 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.23.0] Once Upon a Crime - 2027-01-01
+## [0.23.0] Grand Theft Atlas - 2027-01-01
 
 <img src="game/assets/flynn-read.jpg" width="240" alt="Flynn, the android detective in a hat and a coat, smiles over an open book">
 

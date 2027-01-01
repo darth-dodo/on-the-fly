@@ -47,6 +47,11 @@ RECENT = 8  # stories whose places rest
 IN_A_CITY = 2  # the same for a chase inside one city, which has fewer places
 IN_SPACE = 9  # hours between two places that have no spot on a map of Earth
 ENDINGS = ("win", "lose", "wrongWarrant")
+# Questions inside a city whose answer says what kind of place it is, and words in them that say nothing
+GIVES_AWAY = ("kind", "do", "sells", "was")
+TOO_COMMON = telling(
+    "people come see look places old once full city quarter inside beside large small berlin mumbai"
+)
 # Words that fit many titles and many stolen objects, so they do not show that both are about the same one
 ANY_TITLE = telling(
     "case affair caper mystery stolen missing lost recipe painting picture portrait canvas panel study jewel pendant brooch "
@@ -384,6 +389,43 @@ def mistitled(c):
     return []
 
 
+OPENING = ("title", "stolen", "briefing")
+
+
+def named_early(c):
+    """A later stop by its name in what a player reads before the chase. The route would be worth nothing."""
+    return [
+        Problem(f"{key}: it names {city['name']}, a later stop. Write it without any place.")
+        for key in OPENING
+        for city in c["cities"][1:]
+        if re.search(rf"\b{re.escape(city['name'])}\b", c[key], re.I)
+    ]
+
+
+def hinted(c, draft, place):
+    """Words of the opening that say what kind of place a later stop inside a city is, as a stolen film reel says "cinema".
+    nod gets one chance to change them. A hint is a pity, but no reason to lose a story."""
+    if not city_of(place) or not isinstance(draft, dict):
+        return []
+    answers = {p["name"]: p["answers"] for p in atlas.whole(place)["places"]}
+    later = {
+        word
+        for city in c["cities"][1:]
+        for text in (
+            city["name"],
+            *(answers[city["name"]].get(q, {"fact": ""})["fact"] for q in GIVES_AWAY),
+        )
+        for word in telling(text) - TOO_COMMON
+    }
+    found = {key: sorted(telling(words(draft.get(key))) & later) for key in OPENING}
+    return [
+        f"{key}: {', '.join(said)} hints at a later stop, and players read this first. Choose words, and if need be another "
+        "stolen object, that fit none of the stops 2 to 5. `title`, `stolen`, `briefing` and the endings must still agree."
+        for key, said in found.items()
+        if said
+    ]
+
+
 def words(value):
     return value.strip() if isinstance(value, str) else ""
 
@@ -539,7 +581,7 @@ def finished(draft, saved, order, brief, known):
     route = opened(saved, order, known)
     c, problems = route.case, []
     reworded: set[int] = set()  # legs whose routes are still the same after a rewording
-    if same := twins(route.case, draft):
+    if same := [*twins(route.case, draft), *hinted(route.case, draft, order["place"])]:
         try:
             draft = mend(draft, brief, same)
         except Exception as error:  # then the game calls that witness the second one
@@ -547,7 +589,12 @@ def finished(draft, saved, order, brief, known):
     for n in range(1, ROUNDS + 1):
         c = told(route.case, draft)
         # The rules cost nothing, so the solver sees only what has passed them.
-        problems = [*checks.broken_rules(c, theme), *borrowed(c, known), *mistitled(c)]
+        problems = [
+            *checks.broken_rules(c, theme),
+            *borrowed(c, known),
+            *mistitled(c),
+            *named_early(c),
+        ]
         problems = problems or checks.verdict(c, theme)
         if checks.forgivable(problems):
             break

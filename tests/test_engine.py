@@ -612,6 +612,27 @@ def test_a_chase_inside_a_city_says_so_to_everyone_who_writes_for_it(models, cit
     assert "flown" not in turns
 
 
+def test_the_opening_never_names_a_later_stop():
+    c = {"cities": [{"name": "Juhu"}, {"name": "Dadar"}], "stolen": "A bell", "briefing": "Hm."}
+    assert not engine.named_early({**c, "title": "The Juhu Bell"})  # the chase begins there
+    [problem] = engine.named_early({**c, "title": "The Dadar Bell"})
+    assert problem.startswith("title: it names Dadar")
+
+
+def test_an_opening_that_hints_at_a_later_stop_of_a_city_is_changed_once():
+    c = {"cities": [{"name": "Juhu"}, {"name": "Eros Cinema"}]}
+    draft = {
+        "title": "The Cinema Bell",
+        "stolen": "The Plum Bell",
+        "briefing": "People look for it.",
+    }
+    [hint] = engine.hinted(c, draft, "mumbai")
+    assert hint.startswith("title: cinema hints")
+    assert not engine.hinted(c, {**draft, "title": "The Plum Bell"}, "mumbai")
+    assert not engine.hinted(c, draft, "asia")
+    assert not engine.hinted(c, None, "mumbai")
+
+
 @pytest.mark.parametrize("city", CITIES)
 def test_trips_inside_a_city_last_longer_when_the_way_is_longer(city):
     places = [p for p in atlas.whole(city)["places"] if "at" in p]

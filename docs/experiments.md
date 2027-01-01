@@ -207,3 +207,14 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 No story spoke of flying, passports or foreign money, none said "he" or "she" for the thief, and every title named the stolen object.
 
 **The rule for a second run, written before it:** `uv run evals/orders.py --limit 4 --cities --orders 10` takes the first ten orders again, for at most $4. With 9 or 10 stories, ten more orders follow after another yes, and 18 of those 20 clear both cities. With 8 or fewer, nothing goes live and we look at what failed.
+
+**Result of the second run, 1 January 2027 (`48c1db8`): 10 of 10 orders became a story,** five for each city, for $3.01. A story took 4.8 minutes in the middle and 7.8 at most.
+
+- **The fresh route works.** Three orders needed one, and nod never had to build a puzzle. In the first run it had to three times, and failed each time.
+- **No clue needed a date any more,** but 14 of 80 clues about a place still need other knowledge, by Claude's count. It was 14 of 56 before.
+- **Four openings gave something away:** one named the last stop, and three had a stolen object that fits a later stop. A later stop in the title, the object or the briefing now fails a rule. Inside a city, words that say what kind of place comes later are changed once in a small call.
+- **Three wrong facts,** all from nod and none from our tables: a tram that no longer runs and two dates.
+- **The last stop stays dull:** 16 of 20 lines there only say that the thief is near. That is the same everywhere, because the brief asks for it.
+- **Four legs came twice** in ten stories with the same three places.
+
+By the rule, ten more orders follow after another yes. The result files are [the first run](../evals/results/2027-01-01T173759-orders.json) and [the second](../evals/results/2027-01-01T181320-orders.json).

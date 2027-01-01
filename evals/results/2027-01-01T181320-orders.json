@@ -1,0 +1,203 @@
+{
+  "date": "2027-01-01T18:13:20+00:00",
+  "commit": "48c1db8",
+  "engine": "table",
+  "limit": 4.0,
+  "cost": 3.0057,
+  "examples": [
+    {
+      "id": "1. berlin",
+      "order": {
+        "place": "berlin",
+        "loot": "any",
+        "subject": "any",
+        "mood": "dry",
+        "players": "any"
+      },
+      "result": "story",
+      "minutes": 3.0,
+      "repairs": [
+        "let through: a wrong route fits no clue"
+      ],
+      "problems": []
+    },
+    {
+      "id": "2. mumbai",
+      "order": {
+        "place": "mumbai",
+        "loot": "jewel",
+        "subject": "science",
+        "mood": "cosy",
+        "players": "solo"
+      },
+      "result": "story",
+      "minutes": 3.6,
+      "repairs": [
+        "a fresh route"
+      ],
+      "problems": []
+    },
+    {
+      "id": "3. berlin",
+      "order": {
+        "place": "berlin",
+        "loot": "painting",
+        "subject": "art",
+        "mood": "noir",
+        "players": "family"
+      },
+      "result": "story",
+      "minutes": 7.3,
+      "repairs": [
+        "another route",
+        "another route",
+        "let through: a wrong route fits no clue"
+      ],
+      "problems": []
+    },
+    {
+      "id": "4. mumbai",
+      "order": {
+        "place": "mumbai",
+        "loot": "instrument",
+        "subject": "history",
+        "mood": "dry",
+        "players": "friends"
+      },
+      "result": "story",
+      "minutes": 7.8,
+      "repairs": [
+        "a fresh route",
+        "another route",
+        "another route",
+        "another route",
+        "another route"
+      ],
+      "problems": []
+    },
+    {
+      "id": "5. berlin",
+      "order": {
+        "place": "berlin",
+        "loot": "recipe",
+        "subject": "food",
+        "mood": "cosy",
+        "players": "any"
+      },
+      "result": "story",
+      "minutes": 4.7,
+      "repairs": [
+        "a fresh route"
+      ],
+      "problems": [
+        [
+          "solver: does not fit this clue",
+          "solver: fits neither place clue"
+        ]
+      ]
+    },
+    {
+      "id": "6. mumbai",
+      "order": {
+        "place": "mumbai",
+        "loot": "any",
+        "subject": "nature",
+        "mood": "noir",
+        "players": "solo"
+      },
+      "result": "story",
+      "minutes": 5.8,
+      "repairs": [
+        "another route",
+        "another route",
+        "small story call $0.0313",
+        "let through: a wrong route fits no clue"
+      ],
+      "problems": [
+        [
+          "person clues agree with the gang table"
+        ]
+      ]
+    },
+    {
+      "id": "7. berlin",
+      "order": {
+        "place": "berlin",
+        "loot": "jewel",
+        "subject": "any",
+        "mood": "dry",
+        "players": "family"
+      },
+      "result": "story",
+      "minutes": 3.6,
+      "repairs": [],
+      "problems": []
+    },
+    {
+      "id": "8. mumbai",
+      "order": {
+        "place": "mumbai",
+        "loot": "painting",
+        "subject": "science",
+        "mood": "cosy",
+        "players": "friends"
+      },
+      "result": "story",
+      "minutes": 6.3,
+      "repairs": [
+        "another route",
+        "another route"
+      ],
+      "problems": [
+        [
+          "solver: does not fit this clue",
+          "solver: does not fit this clue",
+          "solver: fits neither place clue",
+          "solver: fits neither place clue"
+        ]
+      ]
+    },
+    {
+      "id": "9. berlin",
+      "order": {
+        "place": "berlin",
+        "loot": "instrument",
+        "subject": "art",
+        "mood": "noir",
+        "players": "any"
+      },
+      "result": "story",
+      "minutes": 4.8,
+      "repairs": [],
+      "problems": [
+        [
+          "solver: does not fit this clue",
+          "solver: fits neither place clue"
+        ]
+      ]
+    },
+    {
+      "id": "10. mumbai",
+      "order": {
+        "place": "mumbai",
+        "loot": "recipe",
+        "subject": "history",
+        "mood": "dry",
+        "players": "solo"
+      },
+      "result": "story",
+      "minutes": 4.5,
+      "repairs": [
+        "small story call $0.0333"
+      ],
+      "problems": [
+        [
+          "route arrivals and witnesses"
+        ],
+        [
+          "solver: fits both place clues"
+        ]
+      ]
+    }
+  ]
+}

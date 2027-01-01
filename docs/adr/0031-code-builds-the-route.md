@@ -14,8 +14,10 @@ This goes one step further than [ADR 0004](0004-code-plans-the-thief.md), where 
 
 - **A mistake in the table reaches players**, because the rules and the solver trust it. A person who read the test stories found that 1,600 people lived in Munich. So an answer is in the table only if its page on Wikipedia confirms it, and a population only if a second source is close to it. What is not sure is left out.
 - **The table gets old.** A currency, a population or a cup can change. Nobody updates it by itself.
-- Only places in the table can be stops. There are 314 on Earth and 120 in space (since January 2027), and those of the latest stories rest.
-- Berlin, Mumbai and the chase between Earth and invented places have no table, so nod still builds those puzzles.
-- The trial of the brief gets fewer orders, because only those three places still use it.
+- Only places in the table can be stops. There are 314 on Earth, 120 in space, 103 inside Berlin and 93 inside Mumbai (the last three since January 2027), and those of the latest stories rest.
+- The hidden chase between Earth and invented places has no table, so nod still builds its puzzles. Invented places have no source, so they would need another rule for what is true.
+- The trial of the brief gets fewer orders, because only that chase still uses it.
 
-**The way back:** `PUZZLE_ENGINE=nod` in the environment of the server, without a new version.
+**The way back:** `PUZZLE_ENGINE=nod` in the environment of the server, without a new version. For one city alone, take `table` out of its file in `themes/`.
+
+**Note, January 2027: Berlin and Mumbai have tables of their own.** At first they had none, so nod built those puzzles. The questions of the world do not help inside a city, where everybody pays with the same money. So each city has its own, and every fact comes from a page of Wikipedia. A script looked for the words behind each answer on that page. It worked out the distance to the centre, the side of the railway ring in Berlin and the nearest railway line in Mumbai from coordinates, and left out what is close to a border. The distance, the railway ring in Berlin and the year of a building never carry a clue, because a sum teaches nobody anything and a year needs knowledge from outside. Fewer places share an answer than in the world, so code picks among 85 of them instead of 26, and only the places of the last two stories of that city rest.

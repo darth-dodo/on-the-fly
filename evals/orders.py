@@ -4,6 +4,7 @@ uv run evals/orders.py                        shows what a run costs. Calls nobo
 uv run evals/orders.py --limit 9              writes 20 stories, starts none that could go over that many dollars
 uv run evals/orders.py --limit 1 --orders 2   the first two only
 uv run evals/orders.py --limit 1 --space      one story for each part of space that has a table of places
+uv run evals/orders.py --limit 3.30 --cities  ten stories inside Berlin and ten inside Mumbai
 uv run evals/orders.py --limit 9 --engine nod    the same orders the way nod does it alone
 
 It talks to the nod on this computer (`run-nod.sh`), never to the one of the live game. Each story goes the whole way
@@ -26,7 +27,7 @@ from onthefly.shared import settings
 from onthefly.writing import pictures, pipeline
 from tables import used
 
-EACH = 0.35  # dollars for one story: a guess before the first run
+EACH = 0.5  # dollars for one story at most. With 0.35 two running stories once went 11 cents over the limit
 AT_ONCE = 2
 REST = ("africa", "world", "europe", "asia", "south-america", "world", "africa", "north-america")
 WHERE = [
@@ -67,6 +68,20 @@ SPACE = [
         },
     }
     for n, place in enumerate((name for name in menu.HIDDEN if name != "space"), 1)
+]
+
+CITIES = [
+    {
+        "id": f"{n + 1}. {('berlin', 'mumbai')[n % 2]}",
+        "order": {
+            "place": ("berlin", "mumbai")[n % 2],
+            "loot": turn(menu.LOOT, n),
+            "subject": turn(menu.SUBJECTS, n),
+            "mood": turn(menu.MOODS, n),
+            "players": turn(menu.PLAYERS, n),
+        },
+    }
+    for n in range(20)
 ]
 
 
@@ -153,9 +168,13 @@ def main(argv=None):
     parser.add_argument("--orders", type=int, default=20, help="how many, 20 unless you say so")
     parser.add_argument("--start", type=int, default=1, help="the first order to run")
     parser.add_argument("--engine", choices=("table", "nod"), default="table")
-    parser.add_argument("--space", action="store_true", help="the hidden places instead")
+    other = parser.add_mutually_exclusive_group()
+    other.add_argument("--space", action="store_true", help="the hidden places instead")
+    other.add_argument("--cities", action="store_true", help="Berlin and Mumbai instead")
     said = parser.parse_args(argv)
-    chosen = (SPACE if said.space else EXAMPLES)[said.start - 1 :][: said.orders]
+    chosen = (SPACE if said.space else CITIES if said.cities else EXAMPLES)[said.start - 1 :][
+        : said.orders
+    ]
     if common.may_run(parser, said.limit, chosen, EACH):
         settings.ENGINE = said.engine
         folder = Path(tempfile.gettempdir()) / f"stories-{datetime.now(UTC):%Y%m%dT%H%M%S}"

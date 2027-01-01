@@ -3,7 +3,8 @@
 Stories use it while the switch in shared/settings.py is on. Needs no AI.
 
 A table has `questions` and `places`. An answer lists what is true of the place (`is`) and what is known to be untrue
-(`not`). Everything else is not known, and what is not known never rules a place out."""
+(`not`). Everything else is not known, and what is not known never rules a place out. `countries` is how many the five stops
+need at least, when it is not the usual number."""
 
 import random
 from collections import Counter
@@ -11,7 +12,7 @@ from itertools import combinations
 from typing import NamedTuple
 
 LEGS = 4
-COUNTRIES = 3  # at least, among the five stops
+COUNTRIES = 3  # at least, among the five stops. A table of one city says 1
 TRIES = 1000  # fresh starts, about a second at most
 
 
@@ -123,9 +124,11 @@ def every_leg(table):
     ]
 
 
-def countries(table, start, legs):
+def travels(table, start, legs):
+    """Whether the stops are in enough countries."""
     country = {p["name"]: p["country"] for p in table["places"]}
-    return len({country[name] for name in (start, *(leg.stop for leg in legs))})
+    seen = {country[name] for name in (start, *(leg.stop for leg in legs))}
+    return len(seen) >= table.get("countries", COUNTRIES)
 
 
 def choose(table, seed=None, liked=(), starts=(), start=None):
@@ -153,7 +156,7 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
         if len(legs) < LEGS:
             continue
         wanted = [start] if start else unused
-        if fit := [name for name in wanted if countries(table, name, legs) >= COUNTRIES]:
+        if fit := [name for name in wanted if travels(table, name, legs)]:
             longest = min(last.get(name, -1) for name in fit)
             first = rng.choice([name for name in fit if last.get(name, -1) == longest])
             return Puzzle(first, tuple(legs))
@@ -172,9 +175,7 @@ def instead(table, puzzle, n, tried, same_stop=False):
         if puzzle.start in (leg.stop, *leg.routes) or leg in tried:
             continue
         legs = (*others[:n], leg, *others[n:])
-        if all(together(leg, other) for other in others) and (
-            countries(table, puzzle.start, legs) >= COUNTRIES
-        ):
+        if all(together(leg, other) for other in others) and travels(table, puzzle.start, legs):
             fresh.append(leg)
     same = [leg for leg in fresh if leg.stop == puzzle.legs[n].stop]
     for some in (same,) if same_stop else (same, fresh):

@@ -185,3 +185,42 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 **On the live site, until 1 January 2027, 10:45 in Berlin:** 2 orders, and both became a story, in 3.0 and 4.3 minutes with pictures, for 11 and 14 cents without them. That is too few to prove anything. The next look comes after 20.
 
 **No more sums with time zones, 1 January 2027.** Abhishek wanted clues from which people learn something. The question about the clock is gone from the table, so 24 questions are left, and a rule refuses such a clue or fact from nod too. It is also gone from `evals/places.json`, so `evals/clues.py` now chooses other legs than in the two runs above. No order has been written with this yet.
+
+### And inside Berlin and Mumbai?
+
+`uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.
+
+**Before any money, 1 January 2027:** code chose 14 routes in a row for each city, each after the stories before it, and none broke a free rule.
+
+**The rule, written before the run:** at 18 of 20 or more, both cities may go live this way. Below that, we look at what failed before anything is merged. A city that loses three or more keeps the old way until that is mended (take `table` out of its file in `themes/`). If the money ends sooner, at least nine of ten orders must have become a story. Claude also reads all the stories for dull or odd clues, for words that fit a world tour but no city, and for facts that are wrong, and says so here.
+
+**Result, 1 January 2027 (`000c8e7`): 7 of the 11 orders that started became a story, so it is not good enough.** Berlin had 4 of 6 and Mumbai 3 of 5. The other 9 never started. A story took 3.6 minutes in the middle and 8.6 at most. It cost $3.41: no story started after $2.60, but the two that were running went on. That is 31 cents for each order, lost ones included, not 13.
+
+| What went wrong | How often | What changed after the run |
+|---|---|---|
+| A leg could not be worded and had no other route, so nod built the whole puzzle and failed | 3 of the 4 lost orders | Code tries up to three whole routes first, and picks among 85 places instead of 70, so more legs can be exchanged |
+| The clues for Watson's Hotel never became fair, mostly those about its cast iron | The other lost order | That fact is gone |
+| A clue about a place needs knowledge from outside | 14 of 56: 7 a date, 4 how West Berlin differed from the East, 3 something else | A year never carries a clue inside a city. The facts now say that the Wall ringed the West and that the East was a capital |
+| Liberty Cinema lies in the sea | 1 story | Wikipedia's coordinates are wrong, so the table has none for it |
+| nod names trams or a moat that are long gone, or a material nobody checked | About 4 places | An arrival may name such a thing only if an opened page says it is there now. Nothing checks it |
+
+No story spoke of flying, passports or foreign money, none said "he" or "she" for the thief, and every title named the stolen object.
+
+**The rule for a second run, written before it:** `uv run evals/orders.py --limit 4 --cities --orders 10` takes the first ten orders again, for at most $4. With 9 or 10 stories, ten more orders follow after another yes, and 18 of those 20 clear both cities. With 8 or fewer, nothing goes live and we look at what failed.
+
+**Result of the second run, 1 January 2027 (`48c1db8`): 10 of 10 orders became a story,** five for each city, for $3.01. A story took 4.8 minutes in the middle and 7.8 at most.
+
+- **The fresh route works.** Three orders needed one, and nod never had to build a puzzle. In the first run it had to three times, and failed each time.
+- **No clue needed a date any more,** but 14 of 80 clues about a place still need other knowledge, by Claude's count. It was 14 of 56 before.
+- **Four openings gave something away:** one named the last stop, and three had a stolen object that fits a later stop. A later stop in the title, the object or the briefing now fails a rule. Inside a city, words that say what kind of place comes later are changed once in a small call.
+- **Three wrong facts,** all from nod and none from our tables: a tram that no longer runs and two dates.
+- **The last stop stays dull:** 16 of 20 lines there only say that the thief is near. That is the same everywhere, because the brief asks for it.
+- **Four legs came twice** in ten stories with the same three places.
+
+By the rule, ten more orders follow after another yes. The result files are [the first run](../evals/results/2027-01-01T173759-orders.json) and [the second](../evals/results/2027-01-01T181320-orders.json).
+
+**The last ten orders, 1 January 2027 (`a6ff2a5`): again 10 of 10,** for $3.48, so **20 of 20 since the fixes of the first run, and both cities may go live.** Ten ran before the rule about the opening and ten after it. A story took 4.7 minutes in the middle. One in Mumbai took 12.3, because code had to exchange its legs ten times and start afresh once. [The result](../evals/results/2027-01-01T184501-orders.json).
+
+- **No opening gives a later stop away.** Four drafts did, and the small call changed all four. Claude read them: one sentence became a little odd.
+- **What stays:** about 17 of 80 clues about a place need knowledge from outside. Two facts of nod were wrong and two are doubtful, among them a tram that no longer runs, for the third time. Six sets of the same three places came in two stories each.
+- **What a story costs:** about 32 cents in these 20, against 13 to 18 for the world.

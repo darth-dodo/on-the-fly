@@ -40,11 +40,18 @@ from onthefly.writing import (
 )
 
 BRIEF = "brief-table.md"
+ROUTES = 3  # whole routes to try before nod builds one: in the first test of the cities, that failed 3 times of 3
 SWAPS = 6  # other legs to try when nobody can word the clues of one
 ROUNDS = 6  # looks at the finished story, each after what the last one found was written again
 RECENT = 8  # stories whose places rest
+IN_A_CITY = 2  # the same for a chase inside one city, which has fewer places
 IN_SPACE = 9  # hours between two places that have no spot on a map of Earth
 ENDINGS = ("win", "lose", "wrongWarrant")
+# Questions inside a city whose answer says what kind of place it is, and words in them that say nothing
+GIVES_AWAY = ("kind", "do", "sells", "was")
+TOO_COMMON = telling(
+    "people come see look places old once full city quarter inside beside large small berlin mumbai"
+)
 # Words that fit many titles and many stolen objects, so they do not show that both are about the same one
 ANY_TITLE = telling(
     "case affair caper mystery stolen missing lost recipe painting picture portrait canvas panel study jewel pendant brooch "
@@ -54,6 +61,10 @@ ANY_TITLE = telling(
 
 class NoRoute(Exception):
     """The table gave no fair route."""
+
+
+class NoWords(NoRoute):
+    """No clue of a whole route could be worded. Not the fault of four legs: the AI does not answer."""
 
 
 class Route(NamedTuple):
@@ -68,16 +79,24 @@ def runs(order):
     return settings.ENGINE == "table" and atlas.covers(order["place"])
 
 
+def city_of(place):
+    """The theme of a chase inside one city, or None."""
+    theme = menu.PLACES[place]
+    return theme if "storyteller" in theme else None
+
+
 # The route
 
 
-def far(one, other):
-    """Rough hours of a flight between two places. Nobody can know them for space, so there each trip is as long."""
+def far(one, other, in_a_city=False):
+    """Rough hours of a flight between two places. Nobody can know them for space, so there each trip is as long.
+    Inside a city they are steps of five minutes by train or bus, with the walk and the wait."""
     if "at" not in one or "at" not in other:
         return IN_SPACE
     (a, b), (c, d) = ([math.radians(x) for x in p["at"]] for p in (one, other))
     around = math.sin(a) * math.sin(c) + math.cos(a) * math.cos(c) * math.cos(b - d)
-    return round(math.acos(max(-1.0, min(1.0, around))) * 6371 / 800) + 1
+    km = math.acos(max(-1.0, min(1.0, around))) * 6371
+    return min(13, 5 + round(km / 2)) if in_a_city else round(km / 800) + 1
 
 
 def id_of(entry):
@@ -90,9 +109,11 @@ def flights(table, puzzle, n):
     places = {p["name"]: p for p in table["places"]}
     leg = puzzle.legs[n]
     here = places[puzzle.start if n == 0 else puzzle.legs[n - 1].stop]
+    in_a_city = table.get("countries") == 1
     return [
-        {**route, "to": id_of(places[route["name"]]), "hours": far(here, places[route["name"]])}
+        {**route, "to": id_of(there), "hours": far(here, there, in_a_city)}
         for route in choosing.board(table, leg)
+        for there in [places[route["name"]]]
     ]
 
 
@@ -152,10 +173,14 @@ def blank(table, puzzle, plan):
     return flight_hours.balance_hours(c)
 
 
-def used_places(known):
+def used_places(known, place="world"):
+    """The places of the latest stories. A chase inside a city looks only at the last ones inside the same city."""
+    latest = known[-RECENT:]
+    if inside := city_of(place):
+        latest = [c for c in known if c.get("setting") == inside["set"]["setting"]][-IN_A_CITY:]
     return {
         name
-        for c in known[-RECENT:]
+        for c in latest
         for city in c["cities"]
         for name in (city["name"], *(f["name"] for f in city["flights"]))
     }
@@ -231,8 +256,8 @@ def words_for(route, todo, known, same_stop=False, stuck=()):
                     w.update(role=new["role"], says=new["says"])
         if not failed:
             return Route(c, puzzle, table)
-        if len(failed) == choosing.LEGS:  # not the fault of four routes: the AI does not answer
-            raise NoRoute("no clue could be worded at all")
+        if len(failed) == choosing.LEGS:
+            raise NoWords("no clue could be worded at all")
         for n in failed:
             if not (other := exchanged(puzzle, n)):
                 raise NoRoute(f"leg {n + 1} has no other route")
@@ -242,10 +267,27 @@ def words_for(route, todo, known, same_stop=False, stuck=()):
 
 
 def route_for(order, known, plan):
-    """A fair route with its clues, ready to be saved with the job."""
+    """A fair route with its clues, ready to be saved with the job. Starts afresh when one leg can neither be worded nor
+    exchanged, which costs a few small calls. To hand the order to nod costs more, and most of those stories are lost."""
+    for n in range(1, ROUTES + 1):
+        try:
+            return one_route(order, known, plan)
+        except NoWords:
+            raise
+        except NoRoute as error:
+            journal.log(f"route {n}:", error)
+            if n == ROUTES:
+                raise
+            journal.record(records.step, journal.writing.case, "repair", "a fresh route")
+    raise AssertionError("never reached")
+
+
+def one_route(order, known, plan):
     start = order.get("start")
-    for _ in range(5):
-        table = atlas.some(order["place"], used_places(known), (start,) if start else ())
+    for n in range(8):
+        # A city may have no fair route without the places that rest, so the last tries take any of them
+        tired = used_places(known, order["place"]) if n < 3 else ()
+        table = atlas.some(order["place"], tired, (start,) if start else ())
         if puzzle := choosing.choose(
             table,
             liked=atlas.liked(order["subject"], order["place"]),
@@ -254,7 +296,7 @@ def route_for(order, known, plan):
         ):
             break
     else:
-        raise NoRoute("no four fair legs in five samples of the table")
+        raise NoRoute("no four fair legs in eight samples of the table")
     c = blank(table, puzzle, plan) | menu.PLACES[order["place"]].get("set", {})
     if wrong := failures(c):
         raise NoRoute(f"the route breaks a rule before a word is written: {wrong}")
@@ -273,7 +315,7 @@ def opened(saved, order, known):
         ),
     )
     keep = {start, *(name for leg in puzzle.legs for name in (leg.stop, *leg.routes))}
-    table = atlas.some(order["place"], used_places(known), keep)
+    table = atlas.some(order["place"], used_places(known, order["place"]), keep)
     return Route(copy.deepcopy(saved["case"]), puzzle, table)
 
 
@@ -281,11 +323,12 @@ def opened(saved, order, known):
 
 
 def write_brief(file, order, known, plan, c):
-    subject = order["subject"]
+    subject, inside = order["subject"], city_of(order["place"])
     wish = [
         f"The stops are in space, not on Earth. Wherever a rule says city, read place. {menu.LIFE}"
         if c.get("space")
         else "",
+        inside["storyteller"] if inside else "",
         menu.LOOT[order["loot"]],
         f"Subject: {subject}. Choose the `fact` and the `arrival` of every stop from {menu.SUBJECTS[subject]}."
         if menu.SUBJECTS[subject]
@@ -348,6 +391,43 @@ def mistitled(c):
     if name and title and not any(alike(a, b) for a in title for b in telling(name)):
         return [Problem(f'title: it must name the stolen object, which is "{name}".')]
     return []
+
+
+OPENING = ("title", "stolen", "briefing")
+
+
+def named_early(c):
+    """A later stop by its name in what a player reads before the chase. The route would be worth nothing."""
+    return [
+        Problem(f"{key}: it names {city['name']}, a later stop. Write it without any place.")
+        for key in OPENING
+        for city in c["cities"][1:]
+        if re.search(rf"\b{re.escape(city['name'])}\b", c[key], re.I)
+    ]
+
+
+def hinted(c, draft, place):
+    """Words of the opening that say what kind of place a later stop inside a city is, as a stolen film reel says "cinema".
+    nod gets one chance to change them. A hint is a pity, but no reason to lose a story."""
+    if not city_of(place) or not isinstance(draft, dict):
+        return []
+    answers = {p["name"]: p["answers"] for p in atlas.whole(place)["places"]}
+    later = {
+        word
+        for city in c["cities"][1:]
+        for text in (
+            city["name"],
+            *(answers[city["name"]].get(q, {"fact": ""})["fact"] for q in GIVES_AWAY),
+        )
+        for word in telling(text) - TOO_COMMON
+    }
+    found = {key: sorted(telling(words(draft.get(key))) & later) for key in OPENING}
+    return [
+        f"{key}: {', '.join(said)} hints at a later stop, and players read this first. Choose words, and if need be another "
+        "stolen object, that fit none of the stops 2 to 5. `title`, `stolen`, `briefing` and the endings must still agree."
+        for key, said in found.items()
+        if said
+    ]
 
 
 def words(value):
@@ -451,8 +531,11 @@ def wrong_lines(c):
                 "this clue does not fit": clues[1 - n],
                 "for this reason": route["facts"][1 - n],
             }
+    wrong = "flown to the wrong " + ("place in space" if c.get("space") else "city")
+    if c.get("setting"):
+        wrong = "crossed the city to the wrong place. Nobody flies"
     prompt = (
-        f"In a detective game the player has flown to the wrong {'place in space' if c.get('space') else 'city'}. Write what they read there, for each case below: one or two "
+        f"In a detective game the player has {wrong}. Write what they read there, for each case below: one or two "
         "short sentences, 35 words at most in total, with dry humour. Say which clue fits this place and which one does not, "
         "and why, only by the facts given. Speak of the clue by its content, never of `the first clue`. Add no other fact. "
         "Write to the player as `you`. Never say where the thief really went, and never write he, she, man or woman.\n"
@@ -479,7 +562,7 @@ def wrong_lines(c):
                 and 0 < sentences(line) <= 3
                 and not GENDER.search(line)
                 and following["name"].lower() not in line.lower()
-                and following["country"].lower() not in line.lower()
+                and (c.get("setting") or following["country"].lower() not in line.lower())
                 and not any(trait in line.lower() for trait in traits)
                 and not any(PEOPLE[s["id"]]["name"].lower() in line.lower() for s in c["suspects"])
             ):
@@ -506,7 +589,7 @@ def finished(draft, saved, order, brief, known):
     route = opened(saved, order, known)
     c, problems = route.case, []
     reworded: set[int] = set()  # legs whose routes are still the same after a rewording
-    if same := twins(route.case, draft):
+    if same := [*twins(route.case, draft), *hinted(route.case, draft, order["place"])]:
         try:
             draft = mend(draft, brief, same)
         except Exception as error:  # then the game calls that witness the second one
@@ -514,7 +597,12 @@ def finished(draft, saved, order, brief, known):
     for n in range(1, ROUNDS + 1):
         c = told(route.case, draft)
         # The rules cost nothing, so the solver sees only what has passed them.
-        problems = [*checks.broken_rules(c, theme), *borrowed(c, known), *mistitled(c)]
+        problems = [
+            *checks.broken_rules(c, theme),
+            *borrowed(c, known),
+            *mistitled(c),
+            *named_early(c),
+        ]
         problems = problems or checks.verdict(c, theme)
         if checks.forgivable(problems):
             break

@@ -1,4 +1,5 @@
-"""Our own tables of places with checked answers, from which code builds a route: `atlas.json`, and `atlas-space.json` for space."""
+"""Our own tables of places with checked answers, from which code builds a route: `atlas.json` for the Earth, `atlas-space.json`
+for space, and `atlas-berlin.json` and `atlas-mumbai.json` for the places inside those cities."""
 
 import json
 import random
@@ -10,6 +11,10 @@ from onthefly.shared import settings
 SAMPLE = (
     26  # places for one puzzle: enough for a fair one nearly always, few enough to try every leg
 )
+# Inside a city many questions have no answer for most places, so a puzzle needs more of them. With 26 one try in six worked
+# for Berlin. The more places, the more other legs there are when nobody can word a clue. Fewer than all, so that the next story
+# finds other places.
+IN_A_CITY = 85
 
 
 @cache
@@ -28,8 +33,8 @@ def region(place):
 
 
 def covers(place):
-    """Not the chases inside one city, or between Earth and invented places: nobody has made a table of those."""
-    return place == "world" or "countries" in menu.PLACES[place]
+    """Not the chase between Earth and invented places: nobody has made a table of those."""
+    return place == "world" or not {"table", "countries"}.isdisjoint(menu.PLACES[place])
 
 
 def some(place, tired=(), keep=(), seed=None):
@@ -41,10 +46,9 @@ def some(place, tired=(), keep=(), seed=None):
     others = [p for p in every if p["name"] not in keep]
     rng.shuffle(others)
     others.sort(key=lambda p: p["name"] in tired)
-    return {
-        "questions": whole(place)["questions"],
-        "places": [*kept, *others[: max(0, SAMPLE - len(kept))]],
-    }
+    table = whole(place)
+    size = IN_A_CITY if table.get("countries") == 1 else SAMPLE
+    return {**table, "places": [*kept, *others[: max(0, size - len(kept))]]}
 
 
 def liked(subject, place="world"):

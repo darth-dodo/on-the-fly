@@ -1494,28 +1494,29 @@ async function openForOrders(page, answer) {
   return orders;
 }
 
-test("the order form asks one question, and its button orders one case, also after a double click", async ({ page }) => {
+test("the order form asks two questions, and its button orders one case, also after a double click", async ({ page }) => {
   const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
   await page.addInitScript(() => { Math.random = () => 0.99; });
   for (const [width, height] of [[320, 640], [1280, 800], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/story");
     await expect(send(page)).toBeEnabled();
-    await expect(page.locator("#order").getByRole("group")).toHaveCount(2); // the question, and the closed part
-    await expect(page.locator("#order").getByRole("radio")).toHaveCount(4);
+    await expect(page.locator("#order").getByRole("group")).toHaveCount(3); // the questions, and the closed part
+    await expect(page.locator("#order").getByRole("radio")).toHaveCount(6);
     await expect(page.locator("#order").getByRole("button")).toHaveCount(1);
     await expect(page.getByRole("combobox")).toHaveCount(0);
     if (height > 640) await expect(page.getByText("Choose more")).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("radio", { name: "Family" }).check();
+  await page.getByRole("radio", { name: "Yes, an old one" }).check();
   // Both clicks before the answer: after it, the second would hit the next page and take the focus from its heading.
   await send(page).evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
   // Nobody opened "Choose more", so chance picked the place and the mood.
-  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", theft: "real", subject: "any", mood: "noir" }]);
 });
 
 // A pretend Turnstile. `says` is what Cloudflare would do with this browser.

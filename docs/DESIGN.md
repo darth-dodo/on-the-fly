@@ -137,6 +137,7 @@ All of them are made with `game/make_art.py`, which holds the shared style and t
 | How it works | 3:2 | Late evening, one lamp or spotlight, one clear subject |
 | Place in a case | 3:2 | As in `game/CONTRACT.md`, with nobody in the foreground |
 | Cover of a case | 3:2 | The stolen object, large in the middle, its first place small behind it, nobody in it |
+| Place in space | 3:2 | The real place large in the middle, as its facts in `game/atlas-space.json` describe it, and one small station, boat or rocket. In deep space no ground |
 | Suspect | Square | As in `game/CONTRACT.md` |
 
 A shared link to a case shows its cover, or the picture of its first stop when it has none. The usual picture for other links, `game/assets/share.jpg`, is 1200 by 630 pixels: the Lisbon sunset on the right, and the name and headline on cream on the left. "The soundtrack" has `share-take-home.jpg` in the same size: on teal, a record slides out of a sleeve with the Berlin night of "Nothing personal" on it. Both are screenshots of a small page, so their words are real text in our fonts and not painted. A suspect has their portrait, and Flynn the desk. `PICTURES` in `game/onthefly/web/pages.py` lists them.

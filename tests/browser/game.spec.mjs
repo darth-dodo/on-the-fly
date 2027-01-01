@@ -417,6 +417,12 @@ test("the offline game holds the portrait of every suspect, and none of the face
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
 });
 
+test("the offline game holds the fonts with their licences", () => {
+  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
+  for (const font of ["Jost", "Courier Prime"]) expect(packed).toContain(`The ${font} Project Authors`);
+  expect(packed.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
+});
+
 test("a mystery with a cover of its own shows it instead of its first place", async ({ page }) => {
   const [made, other] = await (await page.request.get("/api/cases")).json();
   await page.route("**/api/cases", (route) => route.fulfill({ json: [{ ...made, cover: "kandy" }, other] })); // any picture that exists

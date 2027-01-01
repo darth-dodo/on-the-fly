@@ -400,7 +400,7 @@ test("the privacy page names everything the browser keeps", () => {
   const read = (name) => readFileSync(new URL("../../game/" + name, import.meta.url), "utf8");
   const code = ["game.js", "story.js", "score.js", "settings.js", "error.js", "index.html", "story.html", "error.html"].map(read).join("\n");
   const words = { // key: what the page calls it
-    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", track: "which soundtrack you chose",
+    ranks: "best rank for each case", posters: "how many of its places you reached", mode: "light or dark mode", easy: "whether easier reading is on", sound: "whether the sound is on", heard: "whether you hear the music, the voices or both", track: "which soundtrack you chose",
     tour: "which of Flynn's notes for new players you have seen", release: "the newest release you were told about",
     chase: "your last unfinished chase",
     daily: "your result of the last daily mystery and how many days in a row you solved it",
@@ -3997,6 +3997,42 @@ test("Vesper speaks on the page and at a stop, but only with the sound on", asyn
   await page.locator(".board li button", { hasText: second }).click();
   await expect(page.locator(".vesper blockquote")).toHaveText("You travel light. So do I.");
   await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200], ["/assets/voice-vesper-rush-a.mp3", 200]]);
+});
+
+test("music and voices have a switch each, and the sound button turns on what was chosen", async ({ page }) => {
+  const loaded = [];
+  page.on("response", (answer) => answer.url().endsWith(".mp3") && loaded.push(new URL(answer.url()).pathname));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/vesper");
+  const music = page.getByRole("checkbox", { name: "Play music" }), voices = page.getByRole("checkbox", { name: "Play voices" });
+  const sound = page.locator("#sound"), portrait = main(page).getByRole("button");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await voices.check();
+  await expect(music).not.toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(sound).toHaveText("Sound: on");
+  await portrait.click();
+  await expect.poll(() => loaded).toEqual(["/assets/voice-vesper-page-hush.mp3"]);
+
+  await page.reload(); // the choice is remembered
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(voices).toBeChecked();
+  await expect(music).not.toBeChecked();
+  await music.check();
+  await expect(voices).toBeChecked();
+  await voices.uncheck();
+  await expect(music).toBeChecked();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(sound).toHaveText("Sound: on");
+  await portrait.click();
+  await expect(portrait).toContainText("Not so loud");
+  await sound.click();
+  await expect(sound).toHaveText("Sound: off");
+  await sound.click();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(music).toBeChecked();
+  await expect(voices).not.toBeChecked();
+  expect(loaded).toHaveLength(1);
 });
 
 test("Flynn speaks each note of a first chase, on the phone and on the page, and stops when a note is closed", async ({ page }) => {

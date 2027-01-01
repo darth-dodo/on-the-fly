@@ -804,7 +804,7 @@
       el("h1", {}, "Privacy, in plain words"),
       el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 1 January 2027."),
       ...part("What stays in your browser",
-        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
+        "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, whether you hear the music, the voices or both, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
         "How often each case is started, how far chases get, how they end and with which rank, whether the player spots the liar, and how often Vesper mode is played and Vesper is caught. We keep these as totals for each case and day. We also save the time, to the minute, when a case is opened and when it is started. Nothing we save says who it was. But a private case may have had just one player, and then these times can show when that person played. We leave out the plays of browsers that the person who runs the site has added, from the moment the order page shows them the badge described below."),
       ...part("When you order a case",
@@ -1498,7 +1498,7 @@
     const score = globalThis.Score; // missing in a browser that cannot make music
     const rows = [];
     const lists = (score?.moods || []).map(([mood, tracks]) => el("details", { class: "mood", open: true }, el("summary", {}, el("h2", {}, mood)), el("ul", { class: "tracks" }, tracks.map(([id, { name, about }]) => {
-      const button = el("button", { type: "button", onclick: () => (score.on && score.track === id ? score.setSound(false) : score.choose(id)) });
+      const button = el("button", { type: "button", onclick: () => (score.music && score.track === id ? score.setMusic(false) : score.choose(id)) });
       rows.push({ id, name, button });
       return el("li", {},
         el("img", { src: TAKE_HOME + id + ".webp", alt: "", width: 240, height: 240 }),
@@ -1518,7 +1518,7 @@
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));
     redrawMusic = () => rows.forEach(({ id, name, button }) => {
-      const plays = score.on && score.track === id;
+      const plays = score.music && score.track === id;
       button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
     });
     redrawMusic();

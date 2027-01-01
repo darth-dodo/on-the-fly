@@ -343,6 +343,7 @@ const music = (p) => p.files[0].to.to.to.gain.targets?.at(-1)[0] ?? 1;
 
 test("a voice is heard over quieter music, and the music comes back after it", async () => {
   const p = await chosen();
+  p.Score.setVoices(true);
   p.Score.scene("city", "playing", false);
   assert.equal(music(p), 1);
   await p.Score.say("vesper-hush-a");
@@ -367,6 +368,7 @@ test("no voice is loaded before the sound is on, or after it is turned off", asy
 
 test("a voice stops with the next line, the next screen and the sound", async () => {
   const p = await chosen();
+  p.Score.setVoices(true);
   p.Score.scene("vesper");
   await Promise.all([p.Score.say("vesper-page-hush"), p.Score.say("vesper-page-watch")]);
   assert.equal(p.voices.length, 1); // the first was still loading
@@ -396,4 +398,71 @@ test("a voice that does not load leaves the music as it is", async () => {
     assert.equal(p.voices.length, 0);
     assert.ok(p.notes(5) > 0);
   }
+});
+
+test("voices without music, and music without voices", async () => {
+  const p = page();
+  p.Score.setVoices(true);
+  assert.equal(p.button.textContent, "Sound: on");
+  assert.deepEqual([p.Score.music, p.Score.voices], [false, true]);
+  assert.equal(p.notes(5), 0);
+  assert.equal(p.contexts[0].state, "running"); // also after the time in which the music would fade
+  p.Score.scene("end", "won", false); // the tune for a win is music too
+  assert.equal(p.notes(5), 0);
+  await p.Score.say("vesper-hush-a");
+  assert.equal(p.voices.length, 1);
+
+  p.Score.setMusic(true);
+  assert.ok(!p.voices[0].stopped); // the music does not interrupt
+  assert.ok(p.notes(5) > 0);
+  p.Score.setMusic(false);
+  assert.ok(!p.voices[0].stopped);
+  p.tick(1);
+  assert.equal(p.notes(5), 0);
+
+  p.Score.setMusic(true);
+  p.Score.setVoices(false);
+  assert.ok(p.voices[0].stopped);
+  await p.Score.say("vesper-hush-b");
+  assert.equal(p.voices.length, 1);
+  assert.ok(p.notes(5) > 0);
+});
+
+test("the voices can be switched without starting the music again", async () => {
+  const p = await chosen();
+  const playing = p.files.length;
+  p.Score.setVoices(true);
+  p.Score.setVoices(false);
+  await Promise.resolve();
+  assert.equal(p.files.length, playing);
+  assert.ok(!p.files[0].stopped);
+});
+
+test("the sound button brings back what was heard, also after a visit, and both after neither", () => {
+  const p = page();
+  p.Score.setVoices(true);
+  p.press();
+  assert.deepEqual([p.Score.music, p.Score.voices], [false, false]);
+  p.press();
+  assert.deepEqual([p.Score.music, p.Score.voices], [false, true]);
+
+  const next = page({ saved: p.saved, from: "https://game.test/" });
+  assert.deepEqual([next.Score.music, next.Score.voices], [false, true]);
+  next.Score.setVoices(false);
+  assert.equal(next.button.textContent, "Sound: off");
+  next.press();
+  assert.deepEqual([next.Score.music, next.Score.voices], [true, true]);
+
+  const before = page({ saved: { sound: "on" }, from: "https://game.test/" }); // from before there were two switches
+  assert.deepEqual([before.Score.music, before.Score.voices], [true, true]);
+});
+
+test("a chosen track turns the music on and leaves the voices as they are", async () => {
+  const p = page();
+  p.Score.setVoices(true);
+  p.Score.choose("trio");
+  assert.deepEqual([p.Score.music, p.Score.voices], [true, true]);
+  const quiet = page();
+  quiet.Score.choose("trio");
+  assert.deepEqual([quiet.Score.music, quiet.Score.voices], [true, false]);
 });

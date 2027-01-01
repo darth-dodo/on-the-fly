@@ -49,6 +49,12 @@
   const button = document.getElementById("sound");
   let on = false; // what the player wants. The browser may still be blocking it.
   try { on = localStorage.getItem("sound") === "on"; } catch { /* storage blocked: start with sound off */ }
+  let music = true, voices = Boolean(VOICES); // the parts that the sound button turns on, never neither
+  try {
+    const heard = localStorage.getItem("heard"); // nothing means both
+    if (VOICES && heard === "voices") music = false;
+    if (heard === "music") voices = false;
+  } catch { /* storage blocked: both */ }
   let mode = "calm";
   let track = null;
   try { track = localStorage.getItem("track"); } catch { /* storage blocked: the trio */ }
@@ -268,10 +274,10 @@
     duck.gain.setTargetAtTime(1, ctx.currentTime, 0.4);
   }
 
-  /** Plays a recorded line, but only with the sound on. Whoever calls it also shows the words, so a line that does not load is no loss. */
+  /** Plays a recorded line, but only with the voices on. Whoever calls it also shows the words, so a line that does not load is no loss. */
   async function say(line) {
     hush();
-    if (!VOICES || !on || !ctx || document.hidden) return;
+    if (!voices || !on || !ctx || document.hidden) return;
     const mine = spoken;
     let sound;
     try {
@@ -301,6 +307,7 @@
     if (!ctx) build();
     clearTimeout(sleep);
     ctx.resume(); // now, because browsers want it during the click
+    if (!music) return stop(true);
     const mine = ++turn;
     if (track === "trio") begin();
     else load(track).then((sounds) => { // until then, what was playing goes on
@@ -336,14 +343,14 @@
     else timer = setInterval(schedule, 25);
   }
 
-  function stop() {
+  function stop(onlyMusic) {
     if (!ctx) return;
-    hush();
+    if (!onlyMusic) hush();
     turn++; // a track that is still loading must not start any more
     clearInterval(timer);
     clearTimeout(sleep);
     bus?.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
-    sleep = setTimeout(() => { silence(); bus?.disconnect(); ctx.suspend(); }, 400);
+    sleep = setTimeout(() => { silence(); bus?.disconnect(); if (!onlyMusic) ctx.suspend(); }, 400);
   }
 
   function setSound(to) {
@@ -353,6 +360,21 @@
     else stop();
     label();
   }
+
+  /** Turns one part on or off and leaves the other as it is. Without both, the sound is off, and its button brings back both. */
+  function setParts(nextMusic, nextVoices) {
+    const was = on && music;
+    const any = nextMusic || nextVoices;
+    music = nextMusic || !any;
+    voices = Boolean(VOICES) && (nextVoices || !any);
+    try { localStorage.setItem("heard", music && voices ? "both" : music ? "music" : "voices"); } catch { /* not remembered */ }
+    if (!voices) hush();
+    if (any && playing() && was === music) label(); // the music plays on, and does not start again
+    else setSound(any);
+  }
+  const setMusic = (to) => setParts(to, on && voices);
+  const setVoices = (to) => setParts(on && music, to);
+
   button.addEventListener("click", () => setSound(!playing()));
 
   // Browsers allow sound only after a click or key press, so a remembered "on" waits for the first one.
@@ -380,16 +402,20 @@
       return [...new Set(all.map(([, { mood }]) => mood))].map((mood) => [mood, all.filter(([, one]) => one.mood === mood)]);
     },
     get track() { return track; },
-    get on() { return playing(); },
+    get music() { return playing() && music; },
+    get voices() { return playing() && voices; },
+    speaks: Boolean(VOICES),
     get failed() { return failed; },
-    setSound,
+    setMusic,
+    setVoices,
     /** Whoever chooses a track wants to hear it, so this also turns the music on. */
     choose(id) {
       track = id;
       picked = true;
       failed = false;
       try { localStorage.setItem("track", track); } catch { /* not remembered */ }
-      setSound(true);
+      if (on && music) start(); // another track, so from its beginning
+      setMusic(true);
     },
     /** The track that fits a case, for players who never chose one. It is not remembered, and does not turn the music on. */
     suit(id = "trio") {
@@ -406,7 +432,7 @@
       if (name !== screen) hush(); // a stop is drawn again after each question, and that is no reason to interrupt
       screen = name;
       mode = ["home", "mysteries", "shelf", "how", "privacy", "whats-new", "suspects", "flynn", "vesper", "why-nod", "postcards", "daily", "take-home", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
-      if (!playing() || !bus) return;
+      if (!playing() || !music || !bus) return;
       mix(ctx.currentTime);
       if (name === "end") flourish(status === "won");
     },

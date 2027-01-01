@@ -8,7 +8,8 @@ With the sound on, Vesper speaks in Vesper mode and on `/vesper`, and Flynn in t
 - **Speech made while somebody plays.** It could also read the clues of every case aloud, but each play would cost money, wait for an answer and send the text of a private case away.
 - **The voice of the browser** (`speechSynthesis`). It is free and needs no files, but sounds different on every device, and not like Vesper.
 - **A narrator for the openings and the cities.** We tried four places. The owner left it out for now.
-- **A switch of its own for the voices.** They follow the sound button, which is off until the player turns it on.
+
+**Music and voices have a switch each** in the settings. They shared one at first, and the owner split it on the day the voices went live. The sound button stays one button for both, off until the player turns it on.
 
 **Consequences:**
 

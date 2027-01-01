@@ -1,67 +1,56 @@
 ---
 name: deploy-worker
-description: Use when Abhishek wants to deploy the Cloudflare Worker of onthefly.cc, after a merge that changed cloudflare/ or game/assets/, when the live site shows an old or a deleted picture, or to take a deploy of the Worker back.
+description: Use when the automatic deploy of the Cloudflare Worker of onthefly.cc failed or did not run, when the live site shows an old or a deleted picture, or when Abhishek wants to deploy the Worker by hand or take a deploy of it back.
 ---
 
 # Deploy the Worker
 
-The Worker passes onthefly.cc on to the game, and Cloudflare sends the pictures, the music and the fonts from the copy that this deploy uploads. A merge does not deploy it. If it breaks, onthefly.cc is down for everybody.
+The Worker passes onthefly.cc on to the game, and Cloudflare sends the pictures, the music and the fonts from the copy that its deploy uploads. A merge deploys it, once the game is live: "The Worker comes last" in `docs/ARCHITECTURE.md` has the steps. If it breaks, onthefly.cc is down for everybody.
 
-It needs a computer where wrangler is signed in to Cloudflare, normally Abhishek's Mac.
+## 1. Look
 
-## 1. Get ready
+```sh
+gh run list --workflow CI --branch main --limit 3
+gh run view <id> --log | grep deploy_worker -A 40       # the last lines say what happened
+curl -s https://onthefly.cc/health                      # the commit of the game
+```
 
-Work in a copy of `main`, so the owner's checkout stays as it is:
+- **"CLOUDFLARE_API_TOKEN is missing":** Abhishek makes the token, as `docs/ARCHITECTURE.md` says. Never ask for it in a message.
+- **"Authentication error":** the token is too old or may do too little. Abhishek makes a new one.
+- **"has no WORKER_SECRET":** without it all players share one limit. "Switching it on" in `docs/ARCHITECTURE.md` has the order.
+- **"stays as it is":** nothing of the Worker changed. An old picture is then in the browser, which keeps it for a day.
+
+## 2. By hand
+
+Only after a yes, and one yes is for one deploy. It needs a computer where wrangler is signed in to Cloudflare, normally Abhishek's Mac. If it is not, Abhishek runs `npx wrangler login`. Work in a copy of `main`, so the owner's checkout stays as it is:
 
 ```sh
 git fetch -q origin main
 git worktree add --detach /tmp/deploy-worker FETCH_HEAD && cd /tmp/deploy-worker
-git rev-parse HEAD; curl -s https://onthefly.cc/health    # must be the same commit
-cd cloudflare
-npx wrangler whoami
-npx wrangler secret list                                  # must name WORKER_SECRET
-npx wrangler deployments list                             # the newest is at the bottom, and is the way back
-npx wrangler deploy --dry-run                             # also fills public/, which the next line counts
-find public/assets -type f | wc -l; git -C .. ls-files game/assets | wc -l    # must be equal
+scripts/deploy_worker.sh
 ```
 
-wrangler says "Read" and a number that is 2 higher than the count. That is right.
+It is the script of the merge, with the same checks and the same way back. From a Mac it also checks the pages, which Cloudflare does not show to GitHub's machines. Afterwards `cd` back and `git worktree remove --force /tmp/deploy-worker`.
 
-Stop and say why if one of these is not right:
-
-- **Another commit at `/health`:** the merge is not live yet. Wait for its deploy, or see `deploy-trouble`.
-- **Not signed in:** Abhishek runs `npx wrangler login` and allows it in the browser. Never ask for a token or a password.
-- **No `WORKER_SECRET`:** without it all players share one limit. "Switching it on" in `docs/ARCHITECTURE.md` has the order.
-
-## 2. Ask, then deploy
-
-Say in one or two sentences what will be new since the last deploy: `git log --oneline --since="<its date>" -- cloudflare game/assets`. One yes is for one deploy. If Abhishek already asked for exactly this one, that is the yes.
+## 3. Look at the home page
 
 ```sh
-npx wrangler deploy
-```
-
-## 3. Look
-
-```sh
-sh ../scripts/check_site.sh https://onthefly.cc
-curl -sI https://onthefly.cc/assets/share.jpg                                       # 200, with an etag
-curl -s -o /dev/null -w '%{http_code}\n' https://onthefly.cc/assets/no-such.jpg     # 404, from the game
-curl -sI http://onthefly.cc/ | head -3                                              # 301 to https
-npx wrangler secret list                                                            # still names WORKER_SECRET
 for i in 1 2; do curl -s -D - https://onthefly.cc/ | grep -iE 'x-kept-seconds|game\.js'; sleep 5; done
 ```
 
-Only Cloudflare's own copy has an `etag`. The game sends none. Give the change a minute before you call it broken. The first request for a picture is slow, the next ones are fast.
+The second time has `x-kept-seconds`, and `game.js?v=` names the first 7 characters of the live commit. The old version can stay there for 10 minutes after a merge.
 
-The last line shows the home page twice. The second time has `x-kept-seconds`, and `game.js?v=` names the first 7 characters of the live commit. After a merge without a deploy of the Worker, the old version can stay there for 10 minutes. If the home page is wrong and everything else is fine, `npx wrangler deploy --var KEEP:off` switches only that copy off.
+## Take it back
 
-**Something is wrong:** run `npx wrangler rollback` at once. It brings back the version before, with its pictures. Then tell Abhishek, and fix the cause in a pull request.
+In `cloudflare/`, after `npm ci --ignore-scripts`:
 
-**All is well:** say what is live, then `cd` back and `git worktree remove --force /tmp/deploy-worker`.
+- **Everything:** `npx wrangler rollback`. It brings back the version before, with its pictures.
+- **Only the copy of the home page:** `npx wrangler deploy --var KEEP:off`, when that page is wrong and everything else is fine.
+
+Then fix the cause in a pull request. The next merge that changes the Worker, or any merge after a rollback, deploys it again, so a bad Worker that is still on `main` comes back.
 
 ## Never
 
 - Never deploy from a branch or with changes that are not merged.
-- Never print, change or delete `WORKER_SECRET`.
+- Never print, change or delete `WORKER_SECRET` or the token.
 - Never change routes, domains or settings in the Cloudflare dashboard as part of this.

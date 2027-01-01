@@ -17,7 +17,7 @@ gh run list --workflow CI --branch main --limit 5
 gh run view <id> --log-failed
 ```
 
-If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that one works, the trouble is at Cloudflare or in the Worker, which no deploy touches. The line of `check_site.sh` then has the status code. A `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused the machine that asked. Its **Security events** show why, by the `cf-ray`.
+If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that one works, the trouble is at Cloudflare or in the Worker. The skill `deploy-worker` has the way back. The line of `check_site.sh` then has the status code. A `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused the machine that asked. Its **Security events** show why, by the `cf-ray`.
 
 ## 2. What the run says
 
@@ -30,6 +30,9 @@ If onthefly.cc fails, check `https://on-the-fly-canvf.sprites.app` too. If that 
 | "A newer version ... is already live" | Two merges finished in the other order | Nothing |
 | "could not be installed" or "does not start", "Nothing was changed" | The old version runs | Read the error above it, fix it in a new pull request |
 | "The previous version is live again" | The new one was unhealthy and was taken back | The same |
+| "The Worker was not deployed", "The Worker was not changed" or "Nothing was changed", after the game went live | The line says why: no token, no secret, or the site did not work before | The game is fine. See the skill `deploy-worker` |
+| "The deploy failed or the new Worker does not work, going back" | The game is live, the Worker and its pictures are the old ones again | Read the lines above it, fix it in a new pull request |
+| "ONTHEFLY.CC DOES NOT WORK" | The old Worker does not work either | Tell Abhishek at once |
 | "THE GAME IS DOWN" | Neither version answers | Tell Abhishek at once |
 
 **Run it again**, only after a yes, because it deploys, and only the newest run on `main`: `gh run rerun <id> --failed`.

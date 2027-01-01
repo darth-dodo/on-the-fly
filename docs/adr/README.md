@@ -38,3 +38,4 @@ Numbers 1 to 16 were written afterwards, on 28 December 2026, and 20 to 23 on 31
 - [0030](0030-code-plays-vesper.md) Our code plays Vesper, not an AI
 - [0031](0031-code-builds-the-route.md) Our code builds the route of an ordered case, and nod writes the story around it
 - [0032](0032-the-album-from-r2.md) The whole soundtrack is a zip in a bucket at Cloudflare
+- [0033](0033-a-merge-deploys-the-worker.md) A merge deploys the Worker too, after the game

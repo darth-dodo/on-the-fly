@@ -468,6 +468,12 @@
     "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back."
   },
   "note": "Spent an hour hunting for a decent desk lamp for the bureau. The shop owner insisted on a short lecture about starlight, and I enjoyed every minute.",
+  "real": {
+    "like": "mystery",
+    "title": "Lexell's Comet, 1770",
+    "text": "In the summer of 1770 a comet passed Earth at only six times the distance of the Moon, closer than any other in recorded history. Anders Johan Lexell worked out that it should return every five and a half years. Nobody has seen it since. Jupiter probably pulled it onto another path.",
+    "url": "https://en.wikipedia.org/wiki/Lexell%27s_Comet"
+  },
   "id": "de6520aa-f2ae-4c44-bf07-cd49273aa11c",
   "made": 1798790832248,
   "order": {

@@ -439,6 +439,12 @@
       "blurb": "Drops a stitch only when telling the truth."
     }
   ],
+  "real": {
+    "like": "case",
+    "title": "The Great Pearl Robbery, 1913",
+    "text": "In July 1913 a necklace of 61 pearls travelled from Paris to London by registered post. Thieves paid the postman to bring them the parcel, took out the pearls and put in sugar lumps. The gang was caught, but without the pearls. Two weeks later a man found most of them in a matchbox in the gutter.",
+    "url": "https://en.wikipedia.org/wiki/Great_Pearl_Robbery"
+  },
   "id": "aaae5e5d-236a-4625-b6a5-28aa205d3190",
   "made": 1798534522745,
   "order": {
@@ -449,5 +455,5 @@
     "players": "any",
     "who": "public"
   },
-  "quip": "I bought a trench coat for the mood. My chair looks incredible."
+  "quip": "I wore the trench coat for the mood. The mood asked for my tailor."
 }

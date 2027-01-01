@@ -770,9 +770,9 @@
           el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
-              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
+              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web and writes a story around five of them. ", el("a", { href: addressOf("why-nod") }, "Why nod?"), " The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
-              "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
+              "It must solve the case without seeing the answer. If a clue is unfair, it is written again. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
               "Question witnesses, choose where to go next, and name one of five suspects. Be quick: the thief is about to meet a buyer.")))),
       // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
@@ -829,7 +829,7 @@
         "Our server can tell ", el("a", { href: "https://sentry.io/privacy/" }, "Sentry"),
         " about an error, so that we hear of it: what kind it was, where in our code, when, in which version of the game, and at which stage of which case. For the case it gets only the first 8 characters of its code, which are not enough to open it. Never the text of the case, your choices, your internet address or anything else about you."),
       ...part("How long it stays",
-        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
+        "Cases, totals and times have no end date. You can ask us to delete a case you ordered. Then its file and the pictures only it uses are removed. So that an accident does not lose the cases, we can copy them once a day, with their pictures and our records, to a private store at Cloudflare. Nobody can open it with a link. Each copy stays there for up to 30 days, so a deleted case is gone from there after that time, or sooner if you ask for it. Our records keep what was chosen, when, what went wrong, what it cost, how often it was played, and when it was opened and started. The server's log and nod's own database can still quote parts of it. The numbers of AI calls at Langfuse have no end date either, and they stay when a case is deleted. Errors at Sentry are gone after 90 days at most."),
       ...part("Ask us",
         "For questions, or to have a case deleted, write to ", el("a", { href: "https://github.com/darth-dodo" }, "@darth-dodo"), " on GitHub: ",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/issues" }, "open an issue"), ". That needs an account there. Issues are public, so leave out the link to your case and anything personal. We will agree there on how you can tell us which case it is.")));
@@ -865,7 +865,7 @@
     },
     {
       "version": "0.23.0", "name": "Grand Theft Atlas",
-      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "I have narrowed it down to Earth."] },
+      "flynn": { "pose": "read", "says": ["Anyone can steal a car. This took geography.", "They took the atlas. I know the way by heart."] },
       "lines": [
         "It starts in your city, if it is one of our 314. Somebody has just left with the atlas.",
         "The crime looks familiar. Ask for one inspired by a real theft, over 100 years old, and win to read what happened.",
@@ -942,7 +942,7 @@
       "lines": [
         "Six new mysteries from a very busy city by the Arabian Sea and its neighbour with the lakes. Mind the crowd.",
         "A new soundtrack for the small hours: low saxophone, congas, and nobody with a good reason to be out.",
-        "The chase shows all five stops, and a Help button brings Flynn back. Flynn was hoping you would ask.",
+        "The chase shows all five stops, and a Help button brings Flynn back. Flynn has the answer ready.",
         "All mysteries has shelves, best stories first. The result page is about half as long. The excuses are not."
       ]
     },
@@ -950,7 +950,7 @@
       "version": "0.14.0", "name": "The Chief's Badge",
       "flynn": { "pose": "read", "says": "I have a page of my own now. I read it twice. No further questions." },
       "lines": [
-        "Flynn has a page now, and you can question the detective. It goes about as well as you would expect.",
+        "Flynn has a page now, and you can question the detective. So far, nobody has got a confession.",
         "Missed a release? The game tells you once, then lets it go. Unlike the detective.",
         "The news that your ordered case is ready stays in view while you scroll. You can run, but it follows.",
         "The Chief gives out badges now. We asked for one too. The Chief is still thinking about it."
@@ -990,13 +990,13 @@
         "Meet all 20 suspects: smiling, surprised and annoyed. Each of them has an excellent alibi.",
         "Five new mysteries: one each through Europe, Asia, Oceania, North America and South America.",
         "A gallery keeps the postcards from the places you reach. The first one of each mystery already hangs there.",
-        "One more postcard at the end of a chase, with a line from nod. nod thinks it is funny."
+        "One more postcard at the end of a chase, with a line from nod. Best read aloud."
       ]
     },
     {
       "version": "0.9.0", "name": "The Usual Questions",
       "lines": [
-        "Ordering a case now takes one question: who is playing? nod would have preferred forty.",
+        "Ordering a case now takes one question: who is playing? nod works out the rest.",
         "Three new mysteries: South America, Oceania and North America. The thieves have been collecting air miles.",
         "All mysteries starts with a bit of everywhere, and you can sort it by newest, most played or easiest.",
         "The music plays on while you brief nod, and there is a button to stop it."
@@ -1271,7 +1271,7 @@
       el("p", {}, el("a", { href: addressOf("suspects") }, "All suspects"))));
   }
 
-  // Everything here is a line of our own. How Flynn looks is in characters/README.md.
+  // Everything here is a line of our own. How Flynn looks is in characters/README.md. Flynn is confident, sharp and dry.
   const ANSWERED = [ // the flynn- picture and what Flynn says with that face, one after the other
     ["wave", "Question Flynn"],
     ["think", "\u201cI ask the questions here.\u201d"],
@@ -1280,11 +1280,11 @@
     ["tired", "\u201cNo further questions.\u201d"]
   ];
   const DUTIES = [ // the flynn- picture, what it is called, and what Flynn does there
-    ["type", "Typing", "Reports, with two fingers. An android could use ten."],
+    ["type", "Typing", "The report. Finished before the thief has unpacked."],
     ["read", "Reading", "The guidebook, again. It has more answers than the witnesses."],
     ["think", "Thinking", "Five suspects, one clue. This is also Flynn's best side."],
     ["phone", "On the phone", "Call the bureau when you are stuck. Once per chase, please."],
-    ["frown", "Frowning", "Vesper was faster. Flynn would rather not talk about it."],
+    ["frown", "Frowning", "Vesper is one step ahead. Flynn already knows which step."],
     ["tired", "Tired", "Somebody arrested the wrong one. Flynn is not naming names."]
   ];
 
@@ -1353,7 +1353,28 @@
       }
     },
     el("h2", {}, "Who writes the cases?"),
-    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."));
+    el("p", {}, "Flynn brings the answers, and nod brings the mysteries. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we. ", el("a", { href: addressOf("why-nod") }, "Why we chose nod")));
+  }
+
+  // Every sentence must be true: check it when somebody else takes over a part of a case, or nod gets a new one. nod is never drawn (docs/adr/0022), so the pictures are abstract.
+  function whyNodScreen() {
+    document.title = "Why nod | On the Fly";
+    show("why-nod", el("main", { class: "page" },
+      el("h1", {}, "Why nod"),
+      el("p", { class: "lead" }, el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), " is an open source AI agent by n8n. It researches our new cases and writes their stories. Thank you to everyone who builds it."),
+      el("ol", { class: "tiles" },
+        step("why-nod-search", "", "It looks things up",
+          "nod searches the web and opens pages about the real places of a case. For each stop it brings back a surprising fact and the address of the page, so you can check it after the chase."),
+        step("why-nod-write", "", "It writes the story",
+          "The stolen object, the briefing, your arrival at each stop, the witnesses who saw the thief, and the endings: nod writes them around what it has read."),
+        step("why-nod-finish", "", "It finishes the job",
+          "nod gets one long brief. It plans its own steps, reads what it needs and saves the whole story as a file. No person steers it on the way.")),
+      el("h2", {}, "Why an agent, and not only a model?"),
+      el("p", {}, "A model alone writes from what it remembers. nod has a browser and can go and look. It is also open source, so it runs on our own server, with the model we choose."),
+      el("h2", {}, "Who does the rest?"),
+      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
+      el("p", {}, "On the Fly is an independent project. n8n does not run or endorse it."),
+      online && el("p", {}, askNod({ class: "cta" }, "Have nod write yours"))));
   }
 
   function vesperScreen() {
@@ -2535,9 +2556,15 @@
     if (counts) keepDaily(daily);
     const person = ["won", "wrongWarrant"].includes(state.status) && suspect(state.warrant);
     const facts = earnedFacts(C, state);
+    const firsts = C.cities.map((city) => city.learned[0]).filter((f) => facts.includes(f)).slice(0, 3); // one each from three stops
+    const others = facts.filter((f) => !firsts.includes(f));
     const sourceOf = (url) => "Source: " + new URL(url).hostname.replace(/^www\./, "");
     // nod chose the source, and a page it read could have steered it. In a case that nobody has looked at, only Wikipedia is a link.
     const isSafe = (url) => C.order?.who !== "link" || /^https:\/\/([a-z-]+\.)?wikipedia\.org\//.test(url);
+    const sourceLink = (url) => isSafe(url)
+      ? el("a", { href: url, target: "_blank", rel: "noopener" }, sourceOf(url), el("span", { class: "sr" }, " (opens in a new tab)"))
+      : el("span", {}, sourceOf(url));
+    const factList = (some) => el("ul", { class: "facts" }, some.map((f) => el("li", {}, f.fact + " ", sourceLink(f.url))));
     const solved = state.status === "won";
     const late = isLate(C, state);
     if (solved) {
@@ -2579,11 +2606,16 @@
         lastNote && el("p", {}, "The last thing you heard, from the " + lastNote.role + ": " + lastNote.says),
         guide(),
         el("div", { class: "rest" }, postcardRow(), el("div", { class: "folds" },
+          solved && el("section", { class: "truth" }, el("h2", {}, "The true story"),
+            // `like`: a case or a mystery that did not inspire this story. Nothing may say that it did.
+            C.real && [el("h3", {}, C.real.like ? `A real ${C.real.like} like this one` : "The real case behind it"),
+              C.real.title && el("p", { class: "name" }, C.real.title),
+              el("p", {}, C.real.text), sourceLink(C.real.url)],
+            el("h3", {}, "What was true in this chase"),
+            factList(firsts),
+            others.length > 0 && el("details", {}, el("summary", {}, others.length === 1 ? "Show one more fact" : `Show ${others.length} more facts`), factList(others))),
           solved && C.diary && el("details", { class: "diary" }, el("summary", {}, "The thief's diary"),
             C.diary.map((entry, n) => [el("h2", {}, C.cities[n].name), el("p", {}, entry)])),
-          solved && C.real && el("details", {}, el("summary", {}, "The real case behind it"),
-            el("p", {}, C.real.text),
-            el("p", {}, el("a", { href: C.real.url, target: "_blank", rel: "noopener" }, sourceOf(C.real.url), el("span", { class: "sr" }, " (opens in a new tab)")))),
           liar && el("details", { class: "lie" }, el("summary", {}, liarVerdict(C, state)),
             el("blockquote", {}, el("span", { class: "sr" }, "The lie: "), el("s", {}, lie.says)),
             el("p", {}, liar)),
@@ -2593,13 +2625,8 @@
             trailList(),
             el("p", { class: "deadline" }, "It is " + clockText(C, state.hours) + "." + (state.status === "timeout" ? " No time left." : "")),
             C.note && [el("h2", {}, "A note from nod"), el("blockquote", {}, el("p", {}, C.note))],
-            el("h2", {}, "What the clues were built on"),
-            facts.length
-              ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
-                isSafe(f.url)
-                  ? el("a", { href: f.url, target: "_blank", rel: "noopener" }, sourceOf(f.url), el("span", { class: "sr" }, " (opens in a new tab)"))
-                  : el("span", {}, sourceOf(f.url)))))
-              : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
+            !solved && [el("h2", {}, "What the clues were built on"),
+              facts.length ? factList(facts) : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues.")],
             C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."),
             C.space && el("p", {}, "The places and the facts are real. Only the people who live there are made up. Please do not book.")),
           el("p", { class: "thanks" }, "Our new cases are written with nod, an AI agent by n8n. " + (C.invented ? "This one makes up two places in deep space. " : "") + "Thank you, nod. ", askNod({}, "Have nod write one for you"))))));
@@ -2624,7 +2651,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, "why-nod": whyNodScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

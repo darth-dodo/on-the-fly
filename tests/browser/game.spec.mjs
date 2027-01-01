@@ -384,7 +384,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(inBlack.getByRole("status")).toBeEmpty();
 
   const atlas = releases.filter({ has: page.getByRole("heading", { name: "Grand Theft Atlas" }) }); // two lines, one for each tap
-  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cI have narrowed it down to Earth.\u201d", ""]) {
+  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cThey took the atlas. I know the way by heart.\u201d", ""]) {
     await atlas.getByRole("button", { name: "Flynn, reading" }).click();
     await expect(atlas.getByRole("status")).toHaveText(line);
   }
@@ -419,6 +419,12 @@ test("the offline game holds the portrait of every suspect, and none of the face
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
+});
+
+test("the offline game holds the fonts with their licences", () => {
+  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
+  for (const font of ["Jost", "Courier Prime"]) expect(packed).toContain(`The ${font} Project Authors`);
+  expect(packed.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
 });
 
 test("a mystery with a cover of its own shows it instead of its first place", async ({ page }) => {
@@ -800,12 +806,15 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
     await expect(page.getByRole("button", { name: "Next case" })).toBeInViewport({ ratio: 1 });
     if (right && !hours) await expect(page.locator(".rank")).toBeInViewport({ ratio: 1 });
 
-    expect(await page.evaluate(() => globalThis.document.documentElement.scrollHeight), "the page stays short").toBeLessThan(844 * 2.3);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollHeight), "the page stays short").toBeLessThan(844 * (right && !hours ? 3.3 : 2.3)); // a win has the true story too
     await expect(page.getByRole("button", { name: /postcard with Flynn's line/ })).toBeVisible();
+    const won = right && !hours;
     const facts = page.getByRole("heading", { name: "What the clues were built on" });
+    await expect(page.getByRole("heading", { name: "The true story" })).toHaveCount(won ? 1 : 0);
     await expect(facts).toBeHidden();
     await page.locator("summary", { hasText: "How the case was built" }).press("Enter");
-    await expect(facts).toBeVisible();
+    await expect(facts).toHaveCount(won ? 0 : 1);
+    if (!won) await expect(facts).toBeVisible();
     await expect(page.getByRole("heading", { name: "Your route" })).toBeVisible();
     for (const mode of ["light", "dark"]) {
       await page.getByRole("button", { name: "Settings" }).click();
@@ -905,14 +914,16 @@ test("only a win shows the thief's diary and the real case behind the story", as
     one.real = { text: "In 1871 somebody stole a silver spoon.", url: "https://en.wikipedia.org/wiki/An_old_theft" };
     return one.cities.map((city) => city.name);
   }, TITLE);
-  const [diary, real] = ["The thief's diary", "The real case behind it"].map((name) => page.locator("details", { has: page.getByText(name, { exact: true }) }));
+  const diary = page.locator("details", { has: page.getByText("The thief's diary", { exact: true }) });
+  const real = page.locator(".truth");
   await arrest(page, TITLE);
   await expect(diary.getByText("Entry 1")).toBeHidden();
   await diary.locator("summary").press("Enter");
   await expect(diary.locator("h2")).toHaveText(entries);
   await expect(diary.getByText("Entry 5 <b>of mine</b>.")).toBeVisible();
-  await real.locator("summary").press("Enter");
-  await expect(real.getByRole("link")).toHaveAttribute("href", "https://en.wikipedia.org/wiki/An_old_theft");
+  await expect(real.getByRole("heading", { name: "The real case behind it" })).toBeVisible();
+  await expect(real.getByText("In 1871 somebody stole a silver spoon.")).toBeVisible();
+  await expect(real.getByRole("link").first()).toHaveAttribute("href", "https://en.wikipedia.org/wiki/An_old_theft");
   if (process.env.SHOTS) await page.locator(".folds").screenshot({ path: `${process.env.SHOTS}/ending.png` });
   await page.getByRole("button", { name: "Play again" }).click();
   await page.getByRole("button", { name: "Take the case" }).click();
@@ -921,6 +932,30 @@ test("only a win shows the thief's diary and the real case behind the story", as
   await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
   for (const part of [diary, real]) await expect(part).toHaveCount(0);
 });
+
+for (const like of ["case", "mystery"]) {
+  test(`a real ${like} that did not inspire the story is never called the one behind it, and every fact is one step away`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/london");
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+    const facts = await page.evaluate(([title, kind]) => {
+      const one = globalThis.CASES.find((c) => c.title === title);
+      one.real = { like: kind, title: "The Spoon, 1871", text: "Somebody stole a spoon.", url: "https://en.wikipedia.org/wiki/Spoon" };
+      return one.cities.flatMap((city) => city.learned.map((f) => f.fact));
+    }, [TITLE, like]);
+    await arrest(page, TITLE);
+    const truth = page.locator(".truth");
+    await expect(truth.getByRole("heading", { name: `A real ${like} like this one` })).toBeVisible();
+    await expect(truth.getByText("The Spoon, 1871")).toBeVisible();
+    await expect(page.getByText("The real case behind it")).toHaveCount(0);
+    await expect(truth.locator(".facts li").filter({ visible: true })).toHaveCount(3);
+    await truth.locator("summary").press("Enter");
+    await expect(truth.locator(".facts li").filter({ visible: true })).toHaveCount(facts.length);
+    const [cards, story] = await Promise.all([page.locator(".postcards"), truth].map((part) => part.boundingBox()));
+    expect(cards.y, "the postcards come first").toBeLessThan(story.y);
+  });
+}
 
 test("after a win, or when nothing was solved, there is no guide", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -939,7 +974,7 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
-  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
+  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It asked for my autograph.");
   for (const [width, columns] of [[1280, 6], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
     const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
@@ -2749,6 +2784,7 @@ test("the city stays still when the device asks for less motion", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/");
+  await casesAreHere(page); // or the clock below also runs out the 10 seconds the server has to answer, and only Lisbon is built in
   await expect(play(page)).toHaveText("Play the Berlin case");
   await page.clock.runFor(20_000);
   await expect(play(page)).toHaveText("Play the Berlin case");
@@ -3256,7 +3292,7 @@ for (const width of [320, 390, 1280]) {
     expect(await cutText(page), "off").toEqual([]); // the third button still fits
     await button.click();
     await page.reload();
-    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "postcards", "take-home", "story"]) {
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "why-nod", "postcards", "take-home", "story"]) {
       await page.goto(path === "home" ? "/" : "/" + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
@@ -4291,6 +4327,32 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
   await expect(heading1(page)).toHaveText("Vesper");
 });
 
+test("a page says why nod, thanks it by link, and shows only abstract pictures", async ({ page }) => {
+  await page.goto("/how");
+  await page.getByRole("link", { name: "Why nod?" }).click();
+  await expect(page).toHaveURL("/why-nod");
+  await expect(page).toHaveTitle("Why nod | On the Fly");
+  await expect(heading1(page)).toBeFocused();
+  await expect(main(page).getByRole("link", { name: "nod", exact: true })).toHaveAttribute("href", "https://github.com/n8n-io/nod");
+  await expect(main(page)).toContainText("n8n does not run or endorse it");
+  await expect(main(page).getByRole("link", { name: "Have nod write yours" })).toHaveAttribute("href", "story");
+  await expect(page.locator("main .tiles li")).toHaveCount(3);
+  for (const image of await page.locator("main img").all()) {
+    await expect(image).toHaveAttribute("src", /^assets\/why-nod-/);
+    await expect(image).toHaveAttribute("alt", "");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    expect(await page.evaluate(() => globalThis.document.querySelector("#app").scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.goto("/flynn");
+  await page.getByRole("link", { name: "Why we chose nod" }).click();
+  await expect(page).toHaveURL("/why-nod");
+});
+
 for (const name of ["flynn", "vesper"]) test(`the page of ${name} fits a small phone and a laptop, in light and dark`, async ({ page }) => {
   for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await page.setViewportSize({ width, height: 844 });
@@ -4612,7 +4674,7 @@ test("How it works says that the cases are written with nod, links to it, and ca
 test("no link has the blue or the purple of the browser", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":3}'));
-  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
+  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/why-nod", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
     await page.goto(path);
     await expect(heading1(page)).toBeVisible();
     expect(await page.locator("a").count(), path).toBeGreaterThan(0);

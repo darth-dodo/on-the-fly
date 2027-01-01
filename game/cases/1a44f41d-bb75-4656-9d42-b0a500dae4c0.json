@@ -1,6 +1,6 @@
 {
   "title": "The Gramophone Lark Affair",
-  "quip": "The Gramophone Lark starts singing at five. I didn't know we had five.",
+  "quip": "The Gramophone Lark starts singing at five. I had finished by four.",
   "stolen": "The Gramophone Lark",
   "briefing": "A brass gramophone horn shaped like a singing lark has gone missing from a Berlin record shop. You have one Tuesday, from 09:00 to 19:40, to follow the thief across five places. Read every witness carefully.",
   "startHour": 9,
@@ -434,6 +434,12 @@
     "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
     "wrongPicture": "city-wrongberlin",
     "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "real": {
+    "like": "case",
+    "title": "The Captain of Köpenick, 1906",
+    "text": "In October 1906 Wilhelm Voigt, just out of prison, put on a second-hand captain's uniform and told passing soldiers to follow him. They took the train to Köpenick, east of Berlin, and occupied the city hall. Voigt had the mayor arrested, took 4,002 marks and left a receipt. Two years later the Kaiser pardoned him.",
+    "url": "https://en.wikipedia.org/wiki/Wilhelm_Voigt"
   },
   "id": "1a44f41d-bb75-4656-9d42-b0a500dae4c0",
   "made": 1798385195032,

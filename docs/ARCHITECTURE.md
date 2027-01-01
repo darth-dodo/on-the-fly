@@ -288,7 +288,7 @@ classDiagram
         note? : text from nod, or null
         quip? : line on Flynn's postcard, or null
         diary? : one text for each stop, or null
-        real? : text and url of an old theft
+        real? : text and url of an old theft, and title and like
         twist? : classic, late or liar
         made? : time in milliseconds
         unitMinutes? : number
@@ -365,7 +365,7 @@ classDiagram
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia. The Mediterranean is in the same file, as a region of 15 countries on three continents. In our table only the cities near that sea belong to it, not all of France or Egypt.
 - **`quip`** is the line on Flynn's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
 - **`diary`** is what the thief wrote at each stop, shown after a win. `diary_for` asks for it in one small call once a case has passed, and once more if it breaks a rule: one entry for each stop, no gender, no trait or name of another suspect, no later stop, and no word about a lie. Where a witness lied, the call gets the truth instead. Nothing else checks that it agrees with the clues.
-- **`real`** is the old theft behind the story, if the order asked for one ([ADR 0035](adr/0035-a-real-theft-needs-proof.md)). nod names it in its draft with a page of Wikipedia and a quote. `make_case` takes that out of the case before it is saved for the first time, and `checked` in `real_theft.py` only puts the text and the link back when the quote is on the page, the year is at least 100 years ago and a second AI says that the page supports the text.
+- **`real`** is the old theft behind the story, if the order asked for one ([ADR 0035](adr/0035-a-real-theft-needs-proof.md)). nod names it in its draft with a page of Wikipedia and a quote. `make_case` takes that out of the case before it is saved for the first time, and `checked` in `real_theft.py` only puts the text and the link back when the quote is on the page, the year is at least 100 years ago and a second AI says that the page supports the text. Twelve public stories have a `real` that was written by hand from its Wikipedia page. No real case inspired them, so they also carry `like`, which is `case` or `mystery`, and the ending says "A real case like this one". `title` is its name with the year.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 
@@ -419,7 +419,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **When the server does not answer.** The list of cases, and a private case in the address, are asked for up to four times within about 7 seconds (`insist`), because a new version takes that long to start. After that the two built-in cases still play, and a link to another case says that it did not open (`lostScreen`).
 - **Pictures.** The page asks for WebP, about half the size. The JPEG of each picture stays, because not every chat app shows a WebP preview, and the server sends it when there is no copy (`instead` in `routes/site.py`), as with older private cases. New pictures get their copy from `make_art.py`.
 - **The cover** of a case shows its stolen object in front of its first stop (`cover_of` in `writing/pictures.py`). It is painted after the stops and kept like a place, as `city-cover…` and `card-cover…`, with a hash of the id for a name. The case gets the field `cover` only when the picture is there. Without it, as in every case from before January 2027, the picture of the first stop is the cover (`coverOf` in `game.js`).
-- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/flynn`, `/vesper`, `/postcards`, `/daily`, `/take-home`, one for each suspect such as `/ines`, one for each shelf such as `/one-day-in-mumbai`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. `/posters`, the first address of the postcards, leads to `/postcards` (`MOVED` in `pages.py`). The offline file has no server, so it uses `#`.
+- **Addresses.** On the site each page has a normal address: `/`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/flynn`, `/vesper`, `/why-nod`, `/postcards`, `/daily`, `/take-home`, one for each suspect such as `/ines`, one for each shelf such as `/one-day-in-mumbai`, and `/lisbon` or an id for a case. The server answers all of them with `index.html`, and `game.js` draws the right page. A click changes the page without loading it, so the music plays on. Old links with `#lisbon` or `?case=lisbon` still work, and the second kind also gets the preview of its case. `/posters`, the first address of the postcards, leads to `/postcards` (`MOVED` in `pages.py`). The offline file has no server, so it uses `#`.
 - **Link previews.** Chat apps read the page's tags without running its scripts, so the server has to fill them in. For the address of a case, `shared` puts in the title, the briefing and the cover, or the picture of the first stop for a case without one, and nothing past that stop. Private cases get this too: whoever has the link may see it. A case whose file is damaged gets the general preview.
 - **Search gives nothing away.** "All mysteries" searches only the title and the line on a card (`filters` in `game.js`), never the rest of the case, which holds the later stops and the thief. What is typed or chosen stays in memory until the page is loaded again. It is not in the address, not saved and not sent.
 - **The shelves** are `SHELVES` in `game.js`: a name, a line and the ids of the cases, in our order. A case on none of them comes last, newest first by `made`, and an id without a public case is skipped. So a case can be published or taken off the site without a change here. To place one, move its id into the list. "Next case" (`nextCase`) follows the same order. After a win it first looks for a case with the arrested suspect in it (`familiarCase`), and never reads who the thief is there: a test swaps the thief of every public case and expects the same choice. Each shelf has a page of its own (`shelfScreen`), whose address is made from its name (`shelfPage`), so a new name breaks the links people have sent. The server needs the names and lines for the link previews and has them again in `SHELVES` in `pages.py`, with the picture of the first stop of the first story. A test fails when the two differ. Why by hand is in [decision 25](adr/0025-shelves-by-hand.md).
@@ -609,6 +609,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | `attempts.db` is damaged | Cases are still written. Records and lessons are missing until the file is deleted |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
+| The daily backup fails | The run is red and GitHub emails. Older copies stay ([what to do](#the-daily-backup)) |
 | Whole site is down | At onthefly.cc the home page can still open from its kept copy. Other pages are the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
 ### Who hears about it
@@ -632,7 +633,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 - **The solver is one opinion.** It can be wrong in both directions. It judges only by the facts on the screen, so it does not notice a fact that is untrue, or a decoy that fits both clues in real life ([#210](https://github.com/darth-dodo/on-the-fly/issues/210)).
 - **A small repair leaves the text of a wrong turn as it was**, so that text can speak of a clue that is gone ([#163](https://github.com/darth-dodo/on-the-fly/issues/163)).
-- **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
+- **Everything is on one machine.** If the Sprite is down, so is the game. Ordered stories have a [daily backup](#the-daily-backup) once its bucket exists. Until then they have none. What was ordered since the last copy is lost in any case, and so are nod's own database and the services' settings, which are not in it.
 - **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture, but for its cover. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite can lose its services.** On 31 December 2026 the Sprite stopped at its monthly spend limit and started again in the middle of a deploy. The saved cases and nod came back by themselves, the game and the bridge did not: `http` had no start command left, and `nod-gateway` was gone. Why is not known. [How to register them again](#if-the-services-are-gone). Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
@@ -690,7 +691,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 | Call | Result |
 |---|---|
-| `GET /`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/flynn`, `/vesper`, `/postcards`, `/daily`, `/take-home`, `/<suspect>`, `/<shelf>`, `/<case>` | The game's page, with the preview tags of that case, that suspect, that shelf, `/suspects`, `/flynn`, `/vesper`, `/postcards`, `/take-home` or `/whats-new` |
+| `GET /`, `/how`, `/privacy`, `/whats-new`, `/mysteries`, `/suspects`, `/flynn`, `/vesper`, `/why-nod`, `/postcards`, `/daily`, `/take-home`, `/<suspect>`, `/<shelf>`, `/<case>` | The game's page, with the preview tags of that case, that suspect, that shelf, `/suspects`, `/flynn`, `/vesper`, `/why-nod`, `/postcards`, `/take-home` or `/whats-new` |
 | `GET /story` | The page for ordering |
 | `GET /health` | `200` and the live commit |
 | `GET /api/cases` | All public generated cases that are not hidden, including answers |
@@ -745,6 +746,42 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.
 - **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit. Each failed line has the status code and what Cloudflare says about it: a `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused GitHub's machine, not that the game is down.
 
+### The daily backup
+
+`.github/workflows/backup.yml` runs `game/backup.py` on the Sprite once a day. It sends a copy to a private bucket at Cloudflare and keeps 30 days ([ADR 0037](adr/0037-a-daily-backup-in-r2.md)). Without its three secrets it does nothing and says so.
+
+- **In it:** all story files, drafts too, the queue, `cases.db`, `attempts.db`, and the pictures of stops and covers that are not in the repo. Each picture is there once. It is deleted when no day needs it any more.
+- **Not in it:** nod's database and its folders, the keys on the Sprite, the devices with the Chief's badge, the painter's spending record, and the large originals of the pictures.
+- **Each run** reads its own copy back before it deletes anything old. It tries twice, a minute apart, and each request three times.
+- **When it fails,** the run is red and GitHub emails about it, like with the daily check. Older copies stay, and the next day tries again. One missed day needs nothing. After two, look at the log: it has numbers and a reason, never a story. `403` means that the key was deleted or belongs to another bucket.
+- **"More than half of the ordered stories are gone":** it refuses, so that a loss on the server cannot push out the good copies. If they were deleted on purpose, start afresh.
+
+**By hand**, also from a phone: [open the workflow](https://github.com/darth-dodo/on-the-fly/actions/workflows/backup.yml), "Run workflow", and choose.
+
+| Choice | What it does |
+|---|---|
+| Back up now | The same as every day. A second run replaces the copy of today |
+| Try a restore | Brings the newest copy back into a temporary folder on the Sprite, opens every story, both databases and every picture, and deletes the folder. Do this once after switching it on, and after a change to `backup.py` |
+| Start afresh | Makes a new copy and deletes all others. For a player who wants a deleted story gone at once. Until tomorrow's run there is only one copy. A story deleted today has its title in the queue until the game restarts on another day, so wait for that |
+
+**Switching it on.**
+
+1. At Cloudflare, open [R2](https://dash.cloudflare.com/?to=/:account/r2/overview) and create a bucket. Choose the jurisdiction European Union. Never give it a public address or a domain. Never use the bucket of the soundtrack, because that one is public.
+2. In the settings of the new bucket, copy the S3 API address, which ends with the name of the bucket.
+3. On the same R2 page, under "API Tokens", choose "Manage" and [make a token](https://developers.cloudflare.com/r2/api/tokens/) with Object Read & Write, only for this bucket.
+4. Put three secrets into the environment `production` [on GitHub](https://github.com/darth-dodo/on-the-fly/settings/environments): `BACKUP_URL` (the address of step 2), `BACKUP_KEY_ID` (Access Key ID) and `BACKUP_SECRET` (Secret Access Key).
+5. Run "Back up now", then "Try a restore".
+
+To switch it off, delete the three secrets, and then the bucket.
+
+**After a loss.** Make a new key for the bucket as in step 3, because nobody can read the old one, and delete it afterwards. With the three values, one on each line, in a file that only you can read:
+
+```sh
+python3 game/backup.py --restore 2027-01-31 restored < keys
+```
+
+It brings that day back into the new folder `restored`, and never writes over the live game. Stop the service `http`, copy the files you need from `restored/cases` and `restored/assets` into `game/cases` and `game/assets` on the Sprite, and start it again. Take `cases.db` from the newest day, even if the stories come from an older one: it knows which stories were hidden or deleted since. A story that somebody had deleted since must not come back.
+
 ### If the services are gone
 
 The site answers 502, and `sprite-env services list` on the Sprite shows no `nod-gateway`, or `http` without a process. A 503 with "Sprite is unavailable" is something else: the Sprite is stopped, for example at its [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits). Raise the limit first, then open the site to start it.
@@ -773,7 +810,7 @@ These are the commands that worked on 31 December 2026, with `fly` 0.5.43. This 
 
 GitHub runs all four on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite, and `tests/test_deploy_worker.py` the one of the Worker against a pretend Cloudflare.
 
-Lighthouse asks for all 100 points for accessibility on 12 pages, on the first note of Flynn, in a chase and in the suspect files, each in light and dark. Its rules find missing names, weak contrast and the like, not everything that a person with a screen reader would. The five main pages also have limits for size, for how far things jump, for best practices and for search engines. The speed is only shown, in the summary of the job, because it depends on the computer: a slow one must not hold up a deploy. `tests/lighthouse.mjs` has the limits, and its full reports are kept for 7 days. Like the browser tests it asks a local server, never the live site.
+Lighthouse asks for all 100 points for accessibility on 13 pages, on the first note of Flynn, in a chase and in the suspect files, each in light and dark. Its rules find missing names, weak contrast and the like, not everything that a person with a screen reader would. The five main pages also have limits for size, for how far things jump, for best practices and for search engines. The speed is only shown, in the summary of the job, because it depends on the computer: a slow one must not hold up a deploy. `tests/lighthouse.mjs` has the limits, and its full reports are kept for 7 days. Like the browser tests it asks a local server, never the live site.
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 
@@ -818,6 +855,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
+| How are ordered stories backed up, and how do they come back? | `backup.py`, started by `scripts/backup.sh` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
 | Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/routes/orders.py`: `live`, `news`. `story.js`: `listen`, `watch` |
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take`, and `keep_orders` for what survives a deploy |

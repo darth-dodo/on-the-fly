@@ -1,6 +1,6 @@
 {
   "title": "The Tidewater Sextant",
-  "quip": "I used the sextant to find my desk. Navigationally, it's mostly mugs.",
+  "quip": "I checked the sextant against my instinct. The sextant was slightly off.",
   "stolen": "The Tidewater Sextant",
   "briefing": "The Tidewater Sextant vanished from a Ghent harbour office overnight. Follow the thief across Europe, one train or flight at a time, and read every witness with care.",
   "startHour": 9,
@@ -473,6 +473,12 @@
       "blurb": "Never raises a voice, only an eyebrow."
     }
   ],
+  "real": {
+    "like": "mystery",
+    "title": "King John's lost jewels, 1216",
+    "text": "In 1216 King John of England is said to have lost much of his baggage, with the crown jewels, while he crossed a tidal estuary. One chronicler wrote of quicksand and whirlpools. The place has never been confirmed, and perhaps he lost only a few pack horses.",
+    "url": "https://en.wikipedia.org/wiki/John,_King_of_England"
+  },
   "id": "b6424e9c-999f-4aec-a2e0-50c6148f8f06",
   "made": 1798399853262,
   "order": {

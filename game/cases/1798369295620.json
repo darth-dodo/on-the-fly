@@ -442,6 +442,12 @@
       "learned": []
     }
   ],
+  "real": {
+    "like": "case",
+    "title": "Saint Anthony, cut out in 1874",
+    "text": "On a November morning in 1874, a sacristan found that thieves had cut Saint Anthony out of a painting by Murillo in Seville Cathedral. Two months later a man offered the piece to a gallery in New York. The owner recognised it, bought it for 250 dollars and told the Spanish consulate. In 1875 it was put back into the painting.",
+    "url": "https://en.wikipedia.org/wiki/The_Vision_of_Saint_Anthony_of_Padua_(Murillo)"
+  },
   "win": "You catch Bruno Vantage at the waterfront with the Glass Astrolabe still in the bag, and the observatory gets its treasure back.",
   "lose": "The thief slips away by boat before dawn, and the Glass Astrolabe is never seen again.",
   "wrongWarrant": "You have arrested the wrong courier, and the real thief is still free.",

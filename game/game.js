@@ -347,6 +347,13 @@
       "london", "lisbon",
       "e8de8a69-6f50-4121-ba20-45bb62d8ec23", // The Velvet Metronome
     ]],
+    ["Inspired by real thefts", "Each began with a theft that really happened, over 100 years ago. Win to read the true story.", [
+      "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e", // The Undercroft Pearl Thimble
+      "7c31116d-1032-4cd8-a4e2-54739753447d", // The Empty Hook Study
+      "25d9be9f-306c-4243-8b1a-e5db4f556b87", // The Tollhouse Garnet
+      "b025d183-5bcb-4891-982a-3c1b1a6d9de0", // The Worn Copper Panel
+      "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
+    ]],
     ["One day in Mumbai", "One city, five stops, and a thief who knows the trains.", [
       "010dc617-74a2-47e5-8e08-9434d75a7df5", // The Lamplight Harmonium
       "c8a52570-0118-4d7b-9eab-5a87290c8467", // The Ninefold Tanpura Affair
@@ -463,12 +470,17 @@
     "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
     "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
     "d5d610d4-735e-49a4-a211-eb8933333610", // The Saltmarsh Concertina of Ruby Bend
-    "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "b025d183-5bcb-4891-982a-3c1b1a6d9de0", // The Worn Copper Panel
     "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
-    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e", // The Undercroft Pearl Thimble
     "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
     "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+    "7c31116d-1032-4cd8-a4e2-54739753447d", // The Empty Hook Study
     "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
+    "25d9be9f-306c-4243-8b1a-e5db4f556b87", // The Tollhouse Garnet
+    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */

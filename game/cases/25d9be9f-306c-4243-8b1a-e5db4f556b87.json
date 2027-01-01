@@ -1,0 +1,491 @@
+{
+  "title": "The Tollhouse Garnet",
+  "stolen": "The Tollhouse Garnet, an invented red garnet set in an iron ring and kept in the safest vault in town.",
+  "briefing": "Nobody at the bureau can say when the Tollhouse Garnet went missing, only that the vault was locked every night. It was the jewel of office in the safest building in town, and now the trail runs through five cities. Find the one who took it before the trail goes cold.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "omkar",
+  "cities": [
+    {
+      "id": "dublin",
+      "name": "Dublin",
+      "country": "Ireland",
+      "arrival": "Rain falls on the old stone walls of Dublin Castle, where a fortress has stood since the days of King John.",
+      "scene": "Dublin Castle's stone towers and walled gardens rising above a wet city street.",
+      "witnesses": [
+        {
+          "says": "They circled their next stop on my wall map, very pleased. It already had the special star, they said, that each nation gives to just one city.",
+          "role": "Squinting map seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "capital",
+          "points": {
+            "fact": 0,
+            "out": [
+              "innsbruck"
+            ]
+          }
+        },
+        {
+          "role": "Hotel lift attendant",
+          "says": "They sang opera to my lift buttons, one note for each floor. Then they took the stairs.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "They wanted small coins to flatten. No trek to a railway line needed, they said: over there, steel wheels roll right past the shop windows.",
+          "role": "Thrifty newsagent",
+          "kind": "place",
+          "hours": 4,
+          "about": "trams",
+          "points": {
+            "fact": 1,
+            "out": [
+              "skopje"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Amsterdam",
+          "country": "Netherlands",
+          "facts": [
+            "The capital of its country",
+            "Trams run through the streets",
+            "Has been a European Capital of Culture"
+          ],
+          "to": "amsterdam",
+          "hours": 5
+        },
+        {
+          "name": "Skopje",
+          "country": "North Macedonia",
+          "facts": [
+            "The capital of its country",
+            "Has no trams",
+            "Has never been European Capital of Culture"
+          ],
+          "wrongLine": "Your special capital star shines here: Skopje runs its country. Those shop window steel wheels, however, are missing, since there are no trams. Your coins remain stubbornly round.",
+          "to": "skopje",
+          "hours": 16
+        },
+        {
+          "name": "Innsbruck",
+          "country": "Austria",
+          "facts": [
+            "Not the capital of its country",
+            "Trams run through the streets",
+            "Has never been European Capital of Culture"
+          ],
+          "wrongLine": "Your coin flattening wheels fit: trams run through these streets. The special star does not, since Innsbruck is not its country's capital. Try not to look disappointed on its behalf.",
+          "to": "innsbruck",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Amsterdam: The capital of its country.",
+          "url": "https://en.wikipedia.org/wiki/Amsterdam"
+        },
+        {
+          "fact": "Amsterdam: Trams run through the streets.",
+          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+        },
+        {
+          "fact": "Amsterdam's palace on the Dam was built as a city hall in the 1650s and only became a royal palace in 1808.",
+          "url": "https://en.wikipedia.org/wiki/Royal_Palace_of_Amsterdam"
+        }
+      ]
+    },
+    {
+      "id": "amsterdam",
+      "name": "Amsterdam",
+      "country": "Netherlands",
+      "arrival": "On the Dam square, a grand stone palace stands where the city once governed itself.",
+      "scene": "The baroque stone facade of a palace on a wide square, with cyclists passing in front.",
+      "witnesses": [
+        {
+          "says": "They grabbed a chipped mug at my stall. \"My next stop,\" they said, \"the year the EU picked it to show off the arts.\" Still wanted a discount.",
+          "role": "Flea market mug seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "culture",
+          "points": {
+            "fact": 0,
+            "out": [
+              "dresden"
+            ]
+          }
+        },
+        {
+          "says": "They bought my biggest shell. Where they're going, they said, holding it to one ear is the only way to hear surf. I didn't haggle.",
+          "role": "Retired shell collector",
+          "kind": "place",
+          "hours": 3,
+          "about": "sea",
+          "points": {
+            "fact": 1,
+            "out": [
+              "liverpool"
+            ]
+          }
+        },
+        {
+          "role": "Canal boat ticket seller",
+          "says": "Bow tie, perfectly straight. They held the door for a pram, then for a cyclist, then for a heron.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Madrid",
+          "country": "Spain",
+          "facts": [
+            "Has been a European Capital of Culture",
+            "Lies far from the sea",
+            "The capital of its country"
+          ],
+          "to": "madrid",
+          "hours": 8
+        },
+        {
+          "name": "Liverpool",
+          "country": "United Kingdom",
+          "facts": [
+            "Has been a European Capital of Culture",
+            "A port by the sea",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "The mug's arty EU year fits: this has been a European Capital of Culture. The shell does not, because this port is by the sea. Your ears can manage unaided.",
+          "to": "liverpool",
+          "hours": 18
+        },
+        {
+          "name": "Dresden",
+          "country": "Germany",
+          "facts": [
+            "Has never been European Capital of Culture",
+            "Lies far from the sea",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Your shell would be useful: Dresden lies far from the sea. The mug's arty EU honour, sadly, is absent, as this city has never been European Capital of Culture.",
+          "to": "dresden",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Madrid: Has been a European Capital of Culture.",
+          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+        },
+        {
+          "fact": "Madrid: Lies far from the sea.",
+          "url": "https://en.wikipedia.org/wiki/Madrid"
+        },
+        {
+          "fact": "The old royal fortress here burned for four days in 1734, and the response was slowed because the warning bells were taken for the call to mass.",
+          "url": "https://en.wikipedia.org/wiki/Royal_Palace_of_Madrid"
+        }
+      ]
+    },
+    {
+      "id": "madrid",
+      "name": "Madrid",
+      "country": "Spain",
+      "arrival": "Pale stone walls rise above formal gardens, on the ground where a fortress stood for centuries.",
+      "scene": "A pale stone palace facade with formal gardens and a wide plaza in front.",
+      "witnesses": [
+        {
+          "role": "Market cloakroom attendant",
+          "says": "They ordered two pastries, introduced them to each other, and ate the taller one first.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 2
+        },
+        {
+          "says": "They jogged round my tables holding a flaming torch aloft. Their next city, they said, once cheered one in before the world's best sprinters chased gold.",
+          "role": "Café waiter with singed napkins",
+          "kind": "place",
+          "hours": 3,
+          "about": "games",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tbilisi"
+            ]
+          }
+        },
+        {
+          "says": "They interrupted my sums to admire the plus sign. At their next stop, apparently, people proudly wave one on the national banner.",
+          "role": "Weary primary school maths teacher",
+          "kind": "place",
+          "hours": 4,
+          "about": "flag",
+          "points": {
+            "fact": 1,
+            "out": [
+              "berlin"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Helsinki",
+          "country": "Finland",
+          "facts": [
+            "Has hosted the Summer Olympics",
+            "A cross on the country's flag",
+            "A port by the sea"
+          ],
+          "to": "helsinki",
+          "hours": 8
+        },
+        {
+          "name": "Berlin",
+          "country": "Germany",
+          "facts": [
+            "Has hosted the Summer Olympics",
+            "No star, sun, bird or cross on its flag",
+            "Lies far from the sea"
+          ],
+          "wrongLine": "The flaming torch fits, since Berlin has hosted the Summer Olympics. The proudly waved plus sign does not: this flag has no star, sun, bird or cross. Subtraction, perhaps.",
+          "to": "berlin",
+          "hours": 18
+        },
+        {
+          "name": "Tbilisi",
+          "country": "Georgia",
+          "facts": [
+            "Has never hosted the Olympics",
+            "A cross on the country's flag",
+            "Lies far from the sea"
+          ],
+          "wrongLine": "Plus signs all round: this country's flag has a cross. The torch cheering for sprinters is another matter, since Tbilisi has never hosted the Olympics. Do stop jogging.",
+          "to": "tbilisi",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Helsinki: Has hosted the Summer Olympics.",
+          "url": "https://en.wikipedia.org/wiki/List_of_Olympic_Games_host_cities"
+        },
+        {
+          "fact": "Helsinki: A cross on the country's flag.",
+          "url": "https://en.wikipedia.org/wiki/Flag_of_Finland"
+        },
+        {
+          "fact": "Helsinki Cathedral was finished in 1852, twelve years after the architect who designed it had died.",
+          "url": "https://en.wikipedia.org/wiki/Senate_Square,_Helsinki"
+        }
+      ]
+    },
+    {
+      "id": "helsinki",
+      "name": "Helsinki",
+      "country": "Finland",
+      "arrival": "A wide square of pale neoclassical buildings opens out, with a cathedral watching over its steps.",
+      "scene": "A white cathedral above wide stone steps, with a statue in a neoclassical square.",
+      "witnesses": [
+        {
+          "says": "Watching my lot sprint from goal to goal on a football pitch, they remarked that one such dash, tipped upright from the ocean, would overshoot their next town.",
+          "role": "Weary athletics coach",
+          "kind": "place",
+          "hours": 2,
+          "about": "height",
+          "points": {
+            "fact": 0,
+            "out": [
+              "graz"
+            ]
+          }
+        },
+        {
+          "role": "Harbour ferry conductor",
+          "says": "They lent their bow tie to a bollard for the whole crossing. I have to say that it suited the bollard.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They refused my jar of old francs and lire. At their next stop, they said, shops want whatever replaced those. My retirement plan has collapsed.",
+          "role": "Flea market stallholder",
+          "kind": "place",
+          "hours": 4,
+          "about": "money",
+          "points": {
+            "fact": 1,
+            "out": [
+              "novisad"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Split",
+          "country": "Croatia",
+          "facts": [
+            "Lies at sea level",
+            "Pays in euros",
+            "Its country has a coast"
+          ],
+          "to": "split",
+          "hours": 5
+        },
+        {
+          "name": "Novi Sad",
+          "country": "Serbia",
+          "facts": [
+            "Lies 80 metres above the sea",
+            "Pays in Serbian dinars",
+            "Its country has no coast"
+          ],
+          "wrongLine": "The upright sprint overshoots nicely: Novi Sad lies just 80 metres above the sea. The money does not fit, since people here pay in Serbian dinars. Your wallet is confused.",
+          "to": "novisad",
+          "hours": 18
+        },
+        {
+          "name": "Graz",
+          "country": "Austria",
+          "facts": [
+            "Lies 353 metres above the sea",
+            "Pays in euros",
+            "Its country has no coast"
+          ],
+          "wrongLine": "Your euros are welcome, so the rejected francs and lire make sense. The upright sprint falls well short, however: Graz lies 353 metres above the sea.",
+          "to": "graz",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Split: Lies at sea level.",
+          "url": "https://en.wikipedia.org/wiki/Split,_Croatia"
+        },
+        {
+          "fact": "Split: Pays in euros.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "Diocletian built this palace as his retirement home, and medieval houses later filled its streets.",
+          "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace"
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "name": "Split",
+      "country": "Croatia",
+      "arrival": "Inside a Roman emperor's old walls, a whole town has grown up between the columns.",
+      "scene": "A colonnaded Roman courtyard with pillars and arches, and a bell tower rising behind it.",
+      "witnesses": [
+        {
+          "says": "They were two streets over a minute ago, and the van's bell went quiet as they passed.",
+          "role": "Ice cream van driver",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "I saw them on the steps just now, so keep your torch handy and your eyes open.",
+          "role": "Hostel night porter",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Pedal boat hirer",
+          "says": "They tipped me with a dried fig, then sang opera at the wind until it turned round.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrest the right person at the last stop. The garnet goes back under glass, and the bureau finally learns when it left.",
+  "lose": "The night ends before you find the trail. The garnet stays gone, and the vault stays quiet, as it has for years.",
+  "wrongWarrant": "You arrest the wrong person at the last stop. They sit in a cell with a cup of tea while the garnet keeps travelling.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "casper",
+      "name": "Casper Dray",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "chillies",
+      "accessory": "red scarf",
+      "blurb": "Knows every harbour and owes money in most of them."
+    },
+    {
+      "id": "omkar",
+      "name": "Omkar Velankar",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Once returned a stolen sofa because the stairs were hard work."
+    }
+  ],
+  "note": "I spent a long evening reading about palace fires and wooden piles. The dull parts turned out to be the most useful.",
+  "id": "25d9be9f-306c-4243-8b1a-e5db4f556b87",
+  "made": 1798819162777,
+  "order": {
+    "place": "europe",
+    "loot": "jewel",
+    "subject": "history",
+    "mood": "noir",
+    "players": "any",
+    "start": "Dublin",
+    "theft": "real",
+    "who": "public"
+  },
+  "quip": "I studied garnets until dawn. My desk lamp now calls me Professor.",
+  "diary": [
+    "I only wanted to hear how the garnet sounds. A vault has splendid echoes, but the audience is poor. In Dublin I auditioned the lift instead. It was flat on the third floor, so I took the stairs out of respect.",
+    "Amsterdam is all doors, and I cannot pass one without holding it. First a pram, then a cyclist, then a heron, who did not say thank you. The garnet sat in my pocket and saw everything. It is a good judge of herons.",
+    "Madrid. I ordered two pastries and introduced them, since they were about to share a stomach. Across the room somebody wrote this down. I ate the taller one first, so that the other could see out of the window.",
+    "The bollard on the Helsinki ferry looked underdressed, so I lent it my bow tie. The person with the notebook is on board too, and has no tie at all. I had only the one. One must choose whom to save.",
+    "Split has an emperor's walls and a wind with no manners. I paid for a pedal boat with my last fig and sang until the wind turned round. Behind it stood the notebook. I shall ask for a cell with an echo."
+  ],
+  "real": {
+    "title": "The Irish Crown Jewels, 1907",
+    "text": "In July 1907 the Irish Crown Jewels were found to be missing from Dublin Castle, four days before a visit by King Edward VII began. The theft has never been solved, and the jewels have never been recovered.",
+    "url": "https://en.wikipedia.org/wiki/Irish_Crown_Jewels"
+  },
+  "cover": "coverpglindpcdaadcanfnene"
+}

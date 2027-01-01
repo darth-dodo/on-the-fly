@@ -1783,7 +1783,7 @@ def test_the_tour_has_a_preview_of_its_own_and_may_load_its_video(ask):
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]
-    assert len(words) == 13 + 22 + len(pages.SHELVES)
+    assert len(words) == 14 + 22 + len(pages.SHELVES)
     assert not {one["id"] for one in CAST} & {
         *records.BUILT_IN,
         "how",

@@ -374,7 +374,8 @@
   const INSIDE = [["berlin", "Berlin"], ["mumbai", "Mumbai", "Bombay"]]; // the whole chase can stay in one of these cities
   const FAR = [["inner-planets", "The inner planets"], ["outer-planets", "The outer planets"], ["deep-space", "Deep space"], ["space", "Earth and space"]];
   const PLACES = ["world", ...REGIONS.map(([id]) => id), ...INSIDE.map(([id]) => id)]; // chance picks from these
-  const SIGHTS = ["Paris", "Kyoto", "Cape Town", "Rio de Janeiro", "New Orleans", "Sydney"]; // one from each continent
+  // At least one from each continent, in rows of three, and each needs a picture. Mumbai is no city to start in, so its chase stays there.
+  const SIGHTS = ["Paris", "London", "Berlin", "New York City", "Mexico City", "New Orleans", "Rio de Janeiro", "Buenos Aires", "Cape Town", "Mumbai", "Kyoto", "Sydney"];
   const ALSO = { "United States": "USA America", "United Kingdom": "UK Great Britain", "United Arab Emirates": "UAE Emirates", Netherlands: "Holland" }; // what people type
   let far = []; // empty until somebody finds them
   let cities = []; // they come when somebody opens the choices. Without them only the larger places can be chosen
@@ -431,7 +432,7 @@
     document.querySelector(".pick-body").scrollTop = 0;
   }
   function drawHome() {
-    const sights = SIGHTS.map((name) => cities.find((city) => city.name === name)).filter((city) => city?.picture);
+    const sights = !cities.length ? [] : SIGHTS.map((name) => cities.find((city) => city.name === name) || { name, picture: INSIDE.find(([, one]) => one === name)?.[0], inside: true }).filter((city) => city.picture);
     const larger = (list) => el("div", { className: "lands" }, ...list.map(([id, name]) => {
       const many = isRegion(id) && cities.filter((city) => city.in.includes(id)).length;
       const one = row(name, many ? many + " cities" : "", () => many ? drawRegion(id, name) : choose(id));
@@ -441,7 +442,7 @@
     drawPanel("Where does it start?", false,
       row("Anywhere", "nod picks the city", () => choose("world")),
       ...(far.length ? [el("h3", {}, "Far out"), larger(far)] : []),
-      ...(sights.length ? [el("h3", {}, "Well known"), el("div", { className: "sights" }, ...sights.map((city) => el("button", { type: "button", onclick: () => choose(null, city) }, photo(city), city.name)))] : []),
+      ...(sights.length ? [el("h3", {}, "Well known"), el("div", { className: "sights" }, ...sights.map((city) => el("button", { type: "button", onclick: () => city.inside ? choose(city.picture) : choose(null, city) }, photo(city), city.name)))] : []),
       el("h3", {}, "Or look around"), larger(REGIONS),
       el("h3", {}, "Or stay in one city"), larger(INSIDE));
   }

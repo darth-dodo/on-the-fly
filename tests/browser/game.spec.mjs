@@ -2518,15 +2518,29 @@ test("the panel leads from a continent to its cities and back, and works with th
   expect(orders).toEqual([{ ...PLAIN, start: "Kyoto" }]);
 });
 
-test("the six well known cities have their pictures, on a phone and on a laptop", async ({ page }) => {
+test("the twelve well known cities have their pictures, on a phone and on a laptop", async ({ page }) => {
   await openChoices(page, 390, 844);
   await begins(page).click();
   const pictures = startPanel(page).locator(".sights img");
-  await expect(pictures).toHaveCount(6);
+  await expect(pictures).toHaveCount(12);
   for (const one of await pictures.all()) await expect.poll(() => one.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
   await startPanel(page).getByRole("button", { name: "Paris" }).click();
   await page.setViewportSize({ width: 1280, height: 800 });
   expect((await begins(page).boundingBox()).height).toBeLessThan(90); // the large picture of the page has a rule of its own
+});
+
+test("Berlin among the well known cities starts a chase around the world, and Mumbai one that stays there", async ({ page }) => {
+  const orders = await openChoices(page);
+  const sight = (name) => startPanel(page).locator(".sights").getByRole("button", { name });
+  await begins(page).click();
+  await sight("Berlin").click();
+  await expect(page.getByRole("radio", { name: "Around the world" })).toBeChecked();
+  await begins(page).click();
+  await sight("Mumbai").click();
+  await expect(begins(page)).toContainText("The whole chase stays there");
+  await expect(page.getByRole("group", { name: "And where does it go?" })).toBeHidden();
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "mumbai" }]);
 });
 
 test("without the list of cities a story can still be ordered, and stay in one part of the world", async ({ page }) => {

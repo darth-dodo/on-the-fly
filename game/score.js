@@ -31,6 +31,7 @@
   const EDGE = 0.5; // seconds of the loop repeated before and after it in each file, so nobody hears where an MP3 starts or ends
   // What the panel offers. A track from files has its tune, and a second layer for when time is short, of the same length.
   const TRACKS = {
+    title: { mood: "The title track", name: "On the Fly", about: "A ticking clock, a riff that will not let go, and a chase up to the arrest.", files: ["title", "title-hurry"], seconds: 88.2, level: 0.43 },
     trio: { mood: "Slow and smoky", name: "Jazz trio", about: "Bass, vibraphone and brushes. Faster when time is short." },
     noir: { mood: "Dark and hypnotic", name: "Synth noir", about: "Neon, wet streets and a lonely synthesizer.", files: ["noir", "noir-hurry"], seconds: 71.1, level: 0.32 },
     trumpet: { mood: "Slow and smoky", name: "Midnight trumpet", about: "Slow, dark jazz with a muted trumpet.", files: ["trumpet", "jazz-hurry"], seconds: 73.8, level: 0.36 },

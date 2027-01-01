@@ -1436,7 +1436,7 @@
 
   // The soundtracks as files to keep, with small covers, and how many megabytes each is. music/make.py makes them.
   const TAKE_HOME = "assets/take-home-";
-  const MEGABYTES = { trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 5.9, personal: 5.6 };
+  const MEGABYTES = { title: 3.9, trio: 4.0, noir: 6.0, trumpet: 6.2, space: 4.8, marine: 5.0, clock: 4.0, heels: 4.1, bombay: 4.1, dreams: 5.9, personal: 5.6 };
   const ALBUM = "https://files.onthefly.cc/on-the-fly-soundtrack.zip"; // all of them, at Cloudflare. music/album.py makes it
 
   function takeHomeScreen() {
@@ -1454,12 +1454,12 @@
     }))));
     show("take-home", el("main", { class: "page" },
       el("h1", {}, "The soundtrack"),
-      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
-      el("p", { class: "album" }, el("a", { href: ALBUM }, "Download all ten as one album (ZIP, 50 MB)"), " Listen from the first to the last, and they tell the story of a case."),
+      el("p", { class: "meet" }, "The music of the game, free to keep. Put a file on repeat, and it goes on and on: its end fits its start. Only the title track has an ending, because somebody gets arrested. \u201cPlay\u201d here also makes a track your soundtrack in the game."),
+      el("p", { class: "album" }, el("a", { href: ALBUM }, "Download all eleven as one album (ZIP, 53 MB)"), " Listen from the first to the last, and they tell the story of a case."),
       ...lists,
       el("p", {}, "Every place you reach in a chase leaves you something to keep, too: ", el("a", { href: addressOf("postcards") }, "see the postcards"), "."),
       // The licence of the recordings asks for this. music/CREDITS.md has all of it.
-      el("p", { class: "credits" }, "All tunes are our own. Six of them are played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
+      el("p", { class: "credits" }, "All tunes are our own. Seven of them are played with recorded notes: saxophone and guitar by Karoryfer and flute from VSO2, out of ",
         el("a", { href: "https://github.com/nbrosowsky/tonejs-instruments" }, "tonejs-instruments"), " by Nicholaus P. Brosowsky (",
         el("a", { href: "https://creativecommons.org/licenses/by/3.0/" }, "CC BY 3.0"), ", changed), and the band from FluidR3 by Frank Wen (",
         el("a", { href: "https://github.com/darth-dodo/on-the-fly/blob/main/music/CREDITS.md" }, "MIT licence"), ").")));

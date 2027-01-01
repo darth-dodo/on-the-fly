@@ -114,7 +114,7 @@ OWN_WORDS = {
     "/suspects": ("The suspects", "Meet the 22 suspects of On the Fly. All of them have an alibi."),
     "/take-home": (
         "The soundtrack",
-        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: ten soundtracks from a detective game, free to keep.",
+        "Smoky jazz, noir, thrillers and a 70s Bollywood chase: eleven soundtracks from a detective game, free to keep.",
     ),
     "/vesper": (
         "Vesper",

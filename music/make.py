@@ -1,4 +1,4 @@
-"""Makes the soundtracks in game/assets again. Takes about three minutes. What it needs: README.md.
+"""Makes the soundtracks in game/assets again. Takes about five minutes. What it needs: README.md.
 Usage: uv run --no-project --with numpy==2.5.3 --with mido==1.3.3 python music/make.py [folder] [track...]
 With "home" as the folder it makes the files that players can download, take-home-*.mp3."""
 
@@ -14,10 +14,13 @@ import marine
 import noir
 import numpy as np
 import space
+import title
 import vesper
 from studio import ASSETS, ROUNDS, TITLES, take_home
 
 TRACKS = {
+    "title": title.tune,
+    "title-hurry": title.hurry,
     "noir": noir.tune,
     "noir-hurry": noir.hurry,
     "trumpet": jazz.trumpet_tune,

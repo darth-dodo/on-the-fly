@@ -1823,6 +1823,7 @@ def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
     score = (settings.HERE / "score.js").read_text(encoding="utf-8")
     names = re.findall(r'^    (\w+): \{ mood: "[^"]+", name: "([^"]+)"', score, re.M)
     assert names
+    names.append(names.pop(0))  # the title track is first on the page, but it came last
     for number, (track, title) in enumerate(names, 1):
         parts = id3_parts(settings.HERE / f"assets/take-home-{track}.mp3")
         cover = (settings.HERE.parent / f"music/covers/{track}.jpg").read_bytes()

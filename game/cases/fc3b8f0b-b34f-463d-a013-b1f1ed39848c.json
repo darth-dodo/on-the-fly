@@ -1,0 +1,493 @@
+{
+  "title": "The Case of the Spreewald Moonbrooch",
+  "stolen": "The Spreewald Moonbrooch, an invented silver brooch with a pale green stone.",
+  "briefing": "Your bureau has lost the Spreewald Moonbrooch, a small silver brooch that was last seen near the palace gardens. Follow the trail across five Berlin stops before 19:40, and choose the right person at the last one.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "evaristo",
+  "cities": [
+    {
+      "id": "schonhausenpalace",
+      "name": "Schönhausen Palace",
+      "country": "Berlin",
+      "arrival": "The palace gardens are quiet this morning, and the Panke runs through them as if it has nowhere better to be.",
+      "scene": "A Baroque palace with its garden front, a long stretch of lawn and tall trees.",
+      "witnesses": [
+        {
+          "says": "They took a \"Hello, my name is\" sticker for a building. Where they're going, locals have apparently nicknamed it after its body shape. Charming.",
+          "role": "A conference organiser with stickers",
+          "kind": "place",
+          "hours": 2,
+          "about": "nick",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kadewe"
+            ]
+          }
+        },
+        {
+          "role": "Ticket inspector on a break",
+          "says": "Bow tie on, they ate their Currywurst with a fork held like a baton, then conducted the sparrows under the bench.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They stood American, British and French toy soldiers together, with Soviet ones all around. \"My next stop, years ago,\" they said. Guess who tidied up.",
+          "role": "A toy shop owner",
+          "kind": "place",
+          "hours": 4,
+          "about": "wall",
+          "points": {
+            "fact": 1,
+            "out": [
+              "wasserturm"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Radio Tower",
+          "country": "Berlin",
+          "facts": [
+            "Berliners call it the lanky lad",
+            "In the former West Berlin, once ringed by the Wall",
+            "About 7 kilometres from the Brandenburg Gate"
+          ],
+          "to": "funkturm",
+          "hours": 7
+        },
+        {
+          "name": "Water Tower",
+          "country": "Berlin",
+          "facts": [
+            "Berliners call it Fat Hermann",
+            "In the former East Berlin, capital of East Germany",
+            "About 3 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Your name-sticker tip fits: Berliners call this tower Fat Hermann. The toy soldiers have marched off course, though, because you're in the former East Berlin.",
+          "to": "wasserturm",
+          "hours": 16
+        },
+        {
+          "name": "KaDeWe",
+          "country": "Berlin",
+          "facts": [
+            "Everybody shortens its long name",
+            "In the former West Berlin, once ringed by the Wall",
+            "About 3 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "The toy soldiers approve: you're in former West Berlin, once ringed by the Wall. The name sticker doesn't, since everybody shortening a long name is no body-shape nickname.",
+          "to": "kadewe",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Radio Tower: Berliners call it the lanky lad.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Radio_Tower"
+        },
+        {
+          "fact": "Radio Tower: In the former West Berlin, once ringed by the Wall.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
+        },
+        {
+          "fact": "Its restaurant sits about 52 metres up, and the lift reaches it in well under a minute.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Radio_Tower"
+        }
+      ]
+    },
+    {
+      "id": "funkturm",
+      "name": "Radio Tower",
+      "country": "Berlin",
+      "arrival": "The tower rises over the western sky, with a restaurant and a lift that carries you up to the view.",
+      "scene": "A steel lattice radio tower with an observation deck, seen from the ground.",
+      "witnesses": [
+        {
+          "says": "They refused my banana-yellow hat. Where they're heading next, they said, some monkey would snatch it and try to peel it.",
+          "role": "Offended hat seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "do",
+          "points": {
+            "fact": 0,
+            "out": [
+              "botanicalgarden"
+            ]
+          }
+        },
+        {
+          "says": "They asked me to quote for tiling their whole next stop: roughly a square, six or seven hundred metres a side. I only do bathrooms.",
+          "role": "Bewildered bathroom tiler",
+          "kind": "place",
+          "hours": 3,
+          "about": "size",
+          "points": {
+            "fact": 1,
+            "out": [
+              "tierparkberlin"
+            ]
+          }
+        },
+        {
+          "role": "Bakery van driver",
+          "says": "Silver hair neat, they bowed to the lift doors as they opened, then waited politely for the doors to bow back.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Berlin Zoo",
+          "country": "Berlin",
+          "facts": [
+            "People come to see animals",
+            "Covers about 35 hectares",
+            "Inside the railway ring around the inner city"
+          ],
+          "to": "berlinzoo",
+          "hours": 7
+        },
+        {
+          "name": "Tierpark Berlin",
+          "country": "Berlin",
+          "facts": [
+            "People come to see animals",
+            "Covers about 160 hectares",
+            "Outside the railway ring around the inner city"
+          ],
+          "wrongLine": "People come here for animals, so the monkey eyeing that banana hat fits. The tiling job doesn't: 160 hectares dwarfs a square six or seven hundred metres a side.",
+          "to": "tierparkberlin",
+          "hours": 24
+        },
+        {
+          "name": "Botanical Garden",
+          "country": "Berlin",
+          "facts": [
+            "People come to see plants",
+            "Covers about 43 hectares",
+            "Outside the railway ring around the inner city"
+          ],
+          "wrongLine": "At about 43 hectares, this suits your tiling quote nicely. The hat-peeling monkey is less convinced, because people come here to see plants.",
+          "to": "botanicalgarden",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Berlin Zoo: People come to see animals.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Zoo"
+        },
+        {
+          "fact": "Berlin Zoo: Covers about 35 hectares.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Zoo"
+        },
+        {
+          "fact": "Regular animal feedings are among the zoo's most famous attractions.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Zoological_Garden"
+        }
+      ]
+    },
+    {
+      "id": "berlinzoo",
+      "name": "Berlin Zoo",
+      "country": "Berlin",
+      "arrival": "The gate smells of roasted chestnuts, and the animals are already waiting for their lunch.",
+      "scene": "The tall elephant gate with its stone pillars and a crowd of visitors.",
+      "witnesses": [
+        {
+          "role": "Sandwich van driver",
+          "says": "Silver hair tied with string, they handed a pretzel through the fence to a goat and whispered its name as if it were a secret.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They handed back my ruler. Useless where they're going, they said: everything there bends smoothly, like the end of a running track.",
+          "role": "Stationery seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "shape",
+          "points": {
+            "fact": 0,
+            "out": [
+              "viktorialuiseplatz"
+            ]
+          }
+        },
+        {
+          "says": "They rehearsed a rousing speech on my balloons. At the next stop, they said, they'd deliver it where towns hold markets and protest marches end up.",
+          "role": "Patient balloon seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "hufeisensiedlung"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Strausberger Platz",
+          "country": "Berlin",
+          "facts": [
+            "Traffic goes round in an oval",
+            "A public square",
+            "In the former East Berlin, capital of East Germany"
+          ],
+          "to": "strausbergerplatz",
+          "hours": 8
+        },
+        {
+          "name": "Hufeisensiedlung",
+          "country": "Berlin",
+          "facts": [
+            "Curves like a horseshoe",
+            "A housing estate",
+            "In the former West Berlin, once ringed by the Wall"
+          ],
+          "wrongLine": "Your returned ruler is right at home: this place curves like a horseshoe. The rousing speech falls flat, since a housing estate isn't where markets and marches belong.",
+          "to": "hufeisensiedlung",
+          "hours": 18
+        },
+        {
+          "name": "Viktoria-Luise-Platz",
+          "country": "Berlin",
+          "facts": [
+            "Has six corners",
+            "A public square",
+            "In the former West Berlin, once ringed by the Wall"
+          ],
+          "wrongLine": "A public square suits your balloon-rehearsed speech beautifully. The rejected ruler disagrees: this place has six corners, which is hardly bending smoothly like a running track.",
+          "to": "viktorialuiseplatz",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Strausberger Platz: Traffic goes round in an oval.",
+          "url": "https://en.wikipedia.org/wiki/Strausberger_Platz"
+        },
+        {
+          "fact": "Strausberger Platz: A public square.",
+          "url": "https://en.wikipedia.org/wiki/Strausberger_Platz"
+        },
+        {
+          "fact": "One of the two tower blocks here, the Haus Berlin, held restaurants, cafés and a bar on its lower and upper floors.",
+          "url": "https://de.wikipedia.org/wiki/Strausberger_Platz"
+        }
+      ]
+    },
+    {
+      "id": "strausbergerplatz",
+      "name": "Strausberger Platz",
+      "country": "Berlin",
+      "arrival": "The square is busy, the cars go round and round, and somebody nearby is selling something that smells of bread.",
+      "scene": "A wide oval roundabout with tall pale buildings around the edge.",
+      "witnesses": [
+        {
+          "says": "They ordered bifocals: top half for carriages pulling in up on a bridge, bottom half for carriages down in a tunnel, all at one stop.",
+          "role": "Patient optician",
+          "kind": "place",
+          "hours": 2,
+          "about": "rides",
+          "points": {
+            "fact": 0,
+            "out": [
+              "pariserplatz"
+            ]
+          }
+        },
+        {
+          "role": "Bike courier on a break",
+          "says": "Silver hair flattened by the wind, they balanced a cherry tomato on a spoon and walked the whole square like a waiter.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They ordered flowers for the mayor of whatever their next stop is called after. No mayor's name, no address. Still, lovely tip.",
+          "role": "Flustered florist",
+          "kind": "place",
+          "hours": 4,
+          "about": "named",
+          "points": {
+            "fact": 1,
+            "out": [
+              "alexanderplatz"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Innsbrucker Platz",
+          "country": "Berlin",
+          "facts": [
+            "Trains stop both above and below the street",
+            "Named after a city in the Alps",
+            "A railway station"
+          ],
+          "to": "innsbruckerplatz",
+          "hours": 8
+        },
+        {
+          "name": "Alexanderplatz",
+          "country": "Berlin",
+          "facts": [
+            "Trains stop both above and below the street",
+            "Named after a Russian tsar",
+            "A public square"
+          ],
+          "wrongLine": "Trains above and below the street: your bifocals are thrilled. The mayoral flowers are wilting, because this place is named after a Russian tsar, and tsars are not mayoral addresses.",
+          "to": "alexanderplatz",
+          "hours": 18
+        },
+        {
+          "name": "Pariser Platz",
+          "country": "Berlin",
+          "facts": [
+            "Trains stop under the ground",
+            "Named after the capital of France",
+            "A public square"
+          ],
+          "wrongLine": "Your mayoral flowers fit, as this square is named after the capital of France. The bifocals feel half wasted: trains here stop under the ground, not up on a bridge.",
+          "to": "pariserplatz",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Innsbrucker Platz: Trains stop both above and below the street.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Innsbrucker_Platz_station"
+        },
+        {
+          "fact": "Innsbrucker Platz: Named after a city in the Alps.",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Innsbrucker_Platz_station"
+        },
+        {
+          "fact": "A discount supermarket once moved into the leftover space by the station.",
+          "url": "https://de.wikipedia.org/wiki/Innsbrucker_Platz"
+        }
+      ]
+    },
+    {
+      "id": "innsbruckerplatz",
+      "name": "Innsbrucker Platz",
+      "country": "Berlin",
+      "arrival": "Your trail ends at a station with one island platform, and the next train is nearly here.",
+      "scene": "An island platform under a busy road, with a staircase leading up to a glass pavilion.",
+      "witnesses": [
+        {
+          "says": "They were standing right here a minute ago, and the bench is still warm.",
+          "role": "Taxi driver at the rank",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Keep your eyes on the stairs. They like to walk slowly and stop for a chat.",
+          "role": "Newsagent at the station steps",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Night shift cleaner",
+          "says": "Knitting a pale green hat on the platform bench, they offered a sandwich to a pigeon and knitted it a tiny collar.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrest the right person at the last stop, and the bureau hands you a cake to celebrate. The Spreewald Moonbrooch is safe.",
+  "lose": "The clock strikes 19:40, the trail goes cold, and the pigeons are very pleased with you.",
+  "wrongWarrant": "You arrested a person at the platform who was only waiting for a friend. They are very cross, and you have no second try.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "kojo",
+      "name": "Kojo Reinke",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Drops a stitch only when telling the truth."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "mina",
+      "name": "Mina Farrow",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "chillies",
+      "accessory": "round glasses",
+      "blurb": "Reads the small print, then steals the document."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "note": "I enjoyed finding the restaurant detail in the tower's history. Food facts were thin on some pages, so one stop needed a stretch.",
+  "id": "fc3b8f0b-b34f-463d-a013-b1f1ed39848c",
+  "made": 1798828525337,
+  "order": {
+    "place": "berlin",
+    "loot": "jewel",
+    "subject": "food",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I ranked forty shades of pale green. Celery has hired a lawyer.",
+  "diary": [
+    "I took the Moonbrooch because my neighbour asked for a hat \"with a bit of sparkle\", and I panic under instructions. Today I celebrated with Currywurst and conducted the sparrows in my best bow tie. Weak section, the sparrows. Forever early. Cheep.",
+    "The Radio Tower is very tall, and I respect that in a building. A popcorn kernel dropped from my bow tie, so I bowed to retrieve it just as the lift opened. Manners then obliged us both. I'm still owed one.",
+    "My hair is up with string because the good wool is spoken for. Shared my pretzel at the Zoo and told the goat my hiding place, which I call Gerald. Naturally I whispered. Goats are terrible gossips, and this one has a beard to stroke.",
+    "Strausberger Platz is windy enough to restyle a person for free. I practised presenting the hat on a spoon, with a cherry tomato playing the brooch. Someone is taking notes behind me. I do hope they're a restaurant critic.",
+    "The detective is coming along the Innsbrucker Platz platform, looking far too thin for this work. The hat is finished, the pigeon has its collar, and I have one sandwich left. I shall offer it before the handcuffs. It's egg."
+  ],
+  "cover": "coverphmcgkefgckgnlhnhgbl"
+}

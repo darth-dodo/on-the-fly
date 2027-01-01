@@ -1,0 +1,494 @@
+{
+  "title": "The Case of the Chowpatty Sitar Bell",
+  "stolen": "The Chowpatty Sitar Bell, an invented brass bell from a Girgaon music stall that rings only when someone hums.",
+  "briefing": "A brass bell that rings only when someone hums has gone missing from a music stall in Girgaon. The trail runs across Mumbai on one long Tuesday, and you have until 19:40 to find the thief.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "perin",
+  "cities": [
+    {
+      "id": "hornimancircle",
+      "name": "Horniman Circle",
+      "country": "Mumbai",
+      "arrival": "Horniman Circle is a small green square in the old Fort district, with office towers standing quietly around its trees.",
+      "scene": "A small oval garden with old shade trees and palm-lined paths, ringed by tall bank buildings.",
+      "witnesses": [
+        {
+          "says": "They wanted posing tips for their next stop, where the models never wear clothes, never say cheese and wander off mid-shot. I only do weddings.",
+          "role": "Fussy wedding photographer",
+          "kind": "place",
+          "hours": 2,
+          "about": "do",
+          "points": {
+            "fact": 0,
+            "out": [
+              "hajialidargah"
+            ]
+          }
+        },
+        {
+          "role": "Bookbinder with paste fingers",
+          "says": "Round glasses on, they tucked a marigold behind one ear and cleaned the lenses with my sleeve.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "They bought my dustiest poster, all saloons and gunslingers, and said their railway route shared its name with that sort of film. Then they tipped an imaginary hat.",
+          "role": "Old film poster seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "trains",
+          "points": {
+            "fact": 1,
+            "out": [
+              "sewri"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Aarey Colony",
+          "country": "Mumbai",
+          "facts": [
+            "Leopards and cows live there",
+            "Nearest trains run on the Western and Harbour Lines",
+            "About 27 kilometres from the Gateway of India"
+          ],
+          "to": "aareycolony",
+          "hours": 11
+        },
+        {
+          "name": "Sewri",
+          "country": "Mumbai",
+          "facts": [
+            "Flamingos come there in winter",
+            "Nearest trains run on the Harbour Line",
+            "About 9 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Your posing tips suit Sewri, where flamingos come in winter. Your cowboy poster does not: the nearest trains run on the Harbour Line, and saloons rarely have harbours.",
+          "to": "sewri",
+          "hours": 16
+        },
+        {
+          "name": "Haji Ali Dargah",
+          "country": "Mumbai",
+          "facts": [
+            "People come to pray",
+            "Nearest trains run on the Western Line",
+            "About 7 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Your cowboy poster fits, since the nearest trains run on the Western Line. The posing tips for unclothed models do not: people come here to pray, so kindly lower the camera.",
+          "to": "hajialidargah",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Aarey Colony: Leopards and cows live there.",
+          "url": "https://en.wikipedia.org/wiki/Aarey_Forest"
+        },
+        {
+          "fact": "Aarey Colony: Nearest trains run on the Western and Harbour Lines.",
+          "url": "https://en.wikipedia.org/wiki/Ram_Mandir_railway_station"
+        },
+        {
+          "fact": "Aarey Colony has at least 86 tree species and 22 bird species, and its leopards are watched by camera traps.",
+          "url": "https://en.wikipedia.org/wiki/Aarey_Forest"
+        }
+      ]
+    },
+    {
+      "id": "aareycolony",
+      "name": "Aarey Colony",
+      "country": "Mumbai",
+      "arrival": "The trees of Aarey Colony close in around you, and the birdsong is louder than the traffic you left behind.",
+      "scene": "A forest path under tall trees, with a dairy shed peeking out at the edge of the clearing.",
+      "witnesses": [
+        {
+          "says": "They hummed “God Save the King” all ride, badly. Apparently the people who first sang that anthem also created the next place on their list.",
+          "role": "Long-suffering rickshaw driver",
+          "kind": "place",
+          "hours": 2,
+          "about": "maker",
+          "points": {
+            "fact": 0,
+            "out": [
+              "tajmahalpalace"
+            ]
+          }
+        },
+        {
+          "says": "Watching me change a bulb, they said that when their next stop was new, electric light was still a marvel. Never once held my ladder.",
+          "role": "Electrician on a wobbly ladder",
+          "kind": "place",
+          "hours": 3,
+          "about": "built",
+          "points": {
+            "fact": 1,
+            "out": [
+              "sionfort"
+            ]
+          }
+        },
+        {
+          "role": "Bus driver on a break",
+          "says": "Silver hair under a sun hat, they folded a bus ticket into a paper crane and set it on my dashboard.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Powai Lake",
+          "country": "Mumbai",
+          "facts": [
+            "Built by the British",
+            "Built in 1891",
+            "Out in the suburbs"
+          ],
+          "to": "powailake",
+          "hours": 5
+        },
+        {
+          "name": "Sion Fort",
+          "country": "Mumbai",
+          "facts": [
+            "Built by the British",
+            "Finished in 1677",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your anthem hummer fits, because the British built this fort. The marvel of electric light does not: it was finished in 1677, so bring your own candle.",
+          "to": "sionfort",
+          "hours": 22
+        },
+        {
+          "name": "Taj Mahal Palace",
+          "country": "Mumbai",
+          "facts": [
+            "Designed by Indian architects",
+            "Opened in 1903",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Your electric marvel fits, since this hotel opened in 1903. The royal anthem does not: Indian architects designed the place, however majestically you hum in the lobby.",
+          "to": "tajmahalpalace",
+          "hours": 26
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Powai Lake: Built by the British.",
+          "url": "https://en.wikipedia.org/wiki/Powai_Lake"
+        },
+        {
+          "fact": "Powai Lake: Built in 1891.",
+          "url": "https://en.wikipedia.org/wiki/Powai_Lake"
+        },
+        {
+          "fact": "Powai Lake is artificial, made in 1891 by damming a stream that flowed into the Mithi River.",
+          "url": "https://en.wikipedia.org/wiki/Powai_Lake"
+        }
+      ]
+    },
+    {
+      "id": "powailake",
+      "name": "Powai Lake",
+      "country": "Mumbai",
+      "arrival": "The lake sits in its hills like a dropped coin, and the breeze carries the smell of wet stone.",
+      "scene": "A wide lake beneath low green hills, with a stone embankment and a few boats on the water.",
+      "witnesses": [
+        {
+          "role": "Laundry van driver",
+          "says": "They ate two pastries in a neat row and brushed each crumb into a paper cup, one at a time.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 2
+        },
+        {
+          "says": "They wanted prawns straight off the boat, before any shopkeeper could get near them. They even brought their own bucket. Optimist.",
+          "role": "Jogger with sharp ears",
+          "kind": "place",
+          "hours": 3,
+          "about": "sells",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kalbadevi"
+            ]
+          }
+        },
+        {
+          "says": "They wanted a haircut to suit downtown, where this city was bustling while everything up north was still countryside. I gave them my grandfather's style.",
+          "role": "A barber with opinions",
+          "kind": "place",
+          "hours": 4,
+          "about": "part",
+          "points": {
+            "fact": 1,
+            "out": [
+              "khardanda"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Ferry Wharf",
+          "country": "Mumbai",
+          "facts": [
+            "Fishermen land their catch there",
+            "In the old city, in the south",
+            "A wharf for ferries"
+          ],
+          "to": "ferrywharf",
+          "hours": 13
+        },
+        {
+          "name": "Khar Danda",
+          "country": "Mumbai",
+          "facts": [
+            "Fishermen land their catch there",
+            "Out in the suburbs",
+            "A fishing village inside the city"
+          ],
+          "wrongLine": "Your prawn bucket is welcome, since fishermen land their catch here. The downtown haircut is not: this is out in the suburbs, however sharp your fringe.",
+          "to": "khardanda",
+          "hours": 20
+        },
+        {
+          "name": "Kalbadevi",
+          "country": "Mumbai",
+          "facts": [
+            "Sells watches, bicycles and steel pots",
+            "In the old city, in the south",
+            "An old and crowded quarter"
+          ],
+          "wrongLine": "Your downtown haircut fits, here in the old city, in the south. The prawns straight off the boat do not: this place sells watches, bicycles and steel pots. Poor bucket.",
+          "to": "kalbadevi",
+          "hours": 22
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Ferry Wharf: Fishermen land their catch there.",
+          "url": "https://en.wikipedia.org/wiki/Ferry_Wharf"
+        },
+        {
+          "fact": "Ferry Wharf: In the old city, in the south.",
+          "url": "https://en.wikipedia.org/wiki/Mumbai_City_district"
+        },
+        {
+          "fact": "Bhaucha Dhakka, the wharf on Thane Creek, is the port where fishermen land their daily catch.",
+          "url": "https://en.wikipedia.org/wiki/Ferry_Wharf"
+        }
+      ]
+    },
+    {
+      "id": "ferrywharf",
+      "name": "Ferry Wharf",
+      "country": "Mumbai",
+      "arrival": "Fishing boats knock against the wharf, and the day's catch is being sorted on the quay.",
+      "scene": "A busy stone wharf with fishing boats tied up alongside a passenger ferry.",
+      "witnesses": [
+        {
+          "says": "They bought a blank lanyard. At the next stop, they said, whole streets are full of desks, so anyone wearing one gets waved inside.",
+          "role": "Chatty lanyard seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "kind",
+          "points": {
+            "fact": 0,
+            "out": [
+              "reayroad"
+            ]
+          }
+        },
+        {
+          "role": "Bus depot dispatcher",
+          "says": "Sitting on a bollard, they ate pastries with a toothpick and counted the boats out loud.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They ordered a stamp saying APPROVED. Their next stop, they explained, honours a bigwig who served the public by signing papers, never by waving swords.",
+          "role": "Rubber stamp maker",
+          "kind": "place",
+          "hours": 4,
+          "about": "named",
+          "points": {
+            "fact": 1,
+            "out": [
+              "ballardestate"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Cuffe Parade",
+          "country": "Mumbai",
+          "facts": [
+            "A quarter of offices and homes",
+            "Named after an official",
+            "Nearest trains run on the Western Line"
+          ],
+          "to": "cuffeparade",
+          "hours": 5
+        },
+        {
+          "name": "Ballard Estate",
+          "country": "Mumbai",
+          "facts": [
+            "A quarter of offices",
+            "Named after an officer",
+            "Nearest trains run on the Central and Harbour Lines"
+          ],
+          "wrongLine": "Your blank lanyard fits nicely in a quarter of offices. The APPROVED stamp does not: this place is named after an officer, not your paper-signing, swordless bigwig. Application rejected.",
+          "to": "ballardestate",
+          "hours": 16
+        },
+        {
+          "name": "Reay Road",
+          "country": "Mumbai",
+          "facts": [
+            "A railway station",
+            "Named after a British governor",
+            "Nearest trains run on the Harbour Line"
+          ],
+          "wrongLine": "Your APPROVED stamp fits, as the name honours a British governor. The blank lanyard does not: this is a railway station, not whole streets of desks. Nobody waves you inside.",
+          "to": "reayroad",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Cuffe Parade: A quarter of offices and homes.",
+          "url": "https://en.wikipedia.org/wiki/Cuffe_Parade"
+        },
+        {
+          "fact": "Cuffe Parade: Named after an official.",
+          "url": "https://en.wikipedia.org/wiki/Cuffe_Parade"
+        },
+        {
+          "fact": "In 2005 residents turned scrubland into a garden, but monsoon seas often washed over it until a sea wall was funded in 2011.",
+          "url": "https://en.wikipedia.org/wiki/Cuffe_Parade"
+        }
+      ]
+    },
+    {
+      "id": "cuffeparade",
+      "name": "Cuffe Parade",
+      "country": "Mumbai",
+      "arrival": "The sea wall is the last thing between the gardens and the waves, and the salt air hits you before the traffic does.",
+      "scene": "A sea-facing promenade with a low wall in the foreground and tall towers rising behind it.",
+      "witnesses": [
+        {
+          "says": "The samosa tray is still warm and the bench is bent under a heavy bag. They cannot be far.",
+          "role": "Kiosk owner by the sea",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Someone left a wheel spinning outside my shop a minute ago. They are somewhere close, I would bet my spanners on it.",
+          "role": "Bicycle repair man",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Kite repairer with glue fingers",
+          "says": "They ate pickles from a paper cone on the sea wall, then folded the paper into a small hat.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4,
+          "lie": "pickles"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You arrested the right person at the sea wall, and the bell is back on its stand in Girgaon, ready to ring at the first hum.",
+  "lose": "Time ran out at 19:40, and the bell is still missing. The stall owner asks you to try again tomorrow.",
+  "wrongWarrant": "You arrested the wrong person at the sea wall, and they were only buying a kite. The real thief walks away with the bell, and the case is closed.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno Vantage",
+      "hair": "black",
+      "hobby": "chess",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Charming, patient, and usually covered in crumbs."
+    },
+    {
+      "id": "bhavesh",
+      "name": "Bhavesh Kapasi",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "red scarf",
+      "blurb": "Offers you a discount on your own umbrella."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "note": "I spent a long afternoon checking dam dates and wharf histories, and enjoyed finding a page that explained how a lake came to be. The sea wall page was the best surprise of the week.",
+  "id": "c613561b-d46a-46d9-9b26-32b8a8598707",
+  "made": 1798823822027,
+  "order": {
+    "place": "mumbai",
+    "loot": "any",
+    "subject": "nature",
+    "mood": "noir",
+    "players": "solo",
+    "who": "public"
+  },
+  "quip": "I have no throat, yet somehow I've been asked to stop humming.",
+  "diary": [
+    "I took the bell because I hum while sailing and nothing ever hums back. At Horniman Circle, marigold behind one ear, I polished my round glasses on a stranger's sleeve. Pleasant garden. Superior sleeve.",
+    "Aarey Colony is so green that my silver hair felt overdressed, even under a sun hat. Someone's dashboard looked lonely, so I folded my bus ticket into a crane and installed a passenger.",
+    "Powai Lake has plenty of water and, thanks to me, no new crumbs. Two pastries stood in a neat row. Every crumb went singly into a paper cup. A thief, yes, but never a litterbug.",
+    "Seventeen boats, counted aloud from a bollard at Ferry Wharf. I ate pastries by toothpick, to spare the bell sticky fingers. Someone is asking about round glasses. I hummed to stay calm, and my bag rang. Traitor.",
+    "Pastries. Whatever anybody saw at Cuffe Parade, that was the true business. The detective is coming over now, looking as though nothing has hummed back all day either. I have saved one pastry. The smaller one."
+  ],
+  "cover": "coverkgknpmpggjbgdeijokob"
+}

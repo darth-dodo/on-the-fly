@@ -362,24 +362,26 @@
       "24358577-a8ce-4de6-9980-c898c9a1debb", // The Lantern Over Sion Lane
       "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
       "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
+      "c613561b-d46a-46d9-9b26-32b8a8598707", // The Case of the Chowpatty Sitar Bell
+      "a1e58c1d-092f-4e1b-ba38-be2c964f8795", // The Case of the Dadar Shed Ticket Punch
     ]],
-    ["Odd things to steal", "A sextant, a soup, a spindle, a tortoise and an astrolabe. The buyers have questions too.", [
+    ["Odd things to steal", "A sextant, a soup, a recipe, a spindle and a tortoise. The buyers have questions too.", [
       "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
       "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
       "81dc5d24-d772-40e1-97b2-2df2f04970ab", // The Frostmoss Recipe
       "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", // The Hollow Moonstone Spindle
-      "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
       "1798374116488", // The Ember Tortoise
-      "1798369295620", // The Case of the Glass Astrolabe
     ]],
     ["One day in Berlin", "One city, five stops. Bring a ticket.", [
+      "bb628a17-c43b-405f-8bae-8eec09f38465", // The Case of the Marzipan Ledger
       "98c1e6ca-62e1-45e9-8f83-0f5acef2dafc", // The Tin Cuckoo Caper
       "1a44f41d-bb75-4656-9d42-b0a500dae4c0", // The Gramophone Lark Affair
+      "d4b81370-7071-4ed3-a6ae-e1ed44d790ea", // The Case of the Pallasstrasse Glockenspiel
+      "fc3b8f0b-b34f-463d-a013-b1f1ed39848c", // The Case of the Spreewald Moonbrooch
       "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
     ]],
-    ["The missing orchestra", "Two instruments, three oceans. Nobody has offered to play them.", [
+    ["The missing orchestra", "One instrument. Nobody has offered to play it.", [
       "1d829d49-3581-4dab-93aa-2335411e61e0", // The Ashwood Mbira
-      "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
     ]],
     ["Jewels and paintings", "The classics. Small, valuable and gone.", [
       "fac9dbe4-c326-455e-ac14-94e992bb5d06", // The Wattle Lark Brooch
@@ -387,13 +389,16 @@
       "36743a21-fa6d-4743-84ee-9e78e8c15a78", // The Ferrous Starling
       "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
       "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
-      "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
     ]],
     ["Nowhere on Earth", "Real places, real facts, no breathable air.", [
       "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
-      "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
     ]],
     ["Explore more mysteries", "More chases, for when the others are solved.", [
+      "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+      "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
+      "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
+      "1798369295620", // The Case of the Glass Astrolabe
+      "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
       "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
       "e26740e3-bbd6-4b98-ac00-c365103ad132", // The Cloudberry Harp of Stern Lane
       "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
@@ -474,13 +479,18 @@
     "f1772cfe-53f0-4f84-872a-091fa813de04", // The Mopane Honeycomb Hunt
     "c2cdfd99-2540-4ccc-b9f9-36d63caf9e8e", // The Undercroft Pearl Thimble
     "e8fe014d-8c2b-42a9-bc6f-b976b2f2b895", // The Tallowwood Charango Trail
-    "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
+    "c613561b-d46a-46d9-9b26-32b8a8598707", // The Case of the Chowpatty Sitar Bell
     "7c31116d-1032-4cd8-a4e2-54739753447d", // The Empty Hook Study
     "1db5253b-f89b-44c9-ad4f-d6a497fa3c48", // The Tidal Opal Brooch of Pampa Row
     "25d9be9f-306c-4243-8b1a-e5db4f556b87", // The Tollhouse Garnet
-    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "d4b81370-7071-4ed3-a6ae-e1ed44d790ea", // The Case of the Pallasstrasse Glockenspiel
     "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
+    "bb628a17-c43b-405f-8bae-8eec09f38465", // The Case of the Marzipan Ledger
+    "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
     "4f1c83a5-bec2-4419-981d-7a7aa300682c", // The Wobbleton Spoon Trophy
+    "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
+    "a1e58c1d-092f-4e1b-ba38-be2c964f8795", // The Case of the Dadar Shed Ticket Punch
+    "fc3b8f0b-b34f-463d-a013-b1f1ed39848c", // The Case of the Spreewald Moonbrooch
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */

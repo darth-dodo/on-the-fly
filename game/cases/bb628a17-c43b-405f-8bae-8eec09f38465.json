@@ -1,0 +1,493 @@
+{
+  "title": "The Case of the Marzipan Ledger",
+  "stolen": "The Marzipan Ledger of Stargarder Street, an invented handwritten recipe book for a honey-almond cake.",
+  "briefing": "A closely guarded honey-almond cake recipe has gone missing from a Berlin bakery's back room. Follow the thief across five places on one Tuesday, from nine in the morning until 19:40, and work out where they go next.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "meenal",
+  "cities": [
+    {
+      "id": "karlmarxallee",
+      "name": "Karl-Marx-Allee",
+      "country": "Berlin",
+      "arrival": "A wide boulevard of pale 1950s and 1960s blocks, with a pavilion restaurant still standing at its heart.",
+      "scene": "A wide tree-lined boulevard with low pavilions and tall apartment blocks on either side.",
+      "witnesses": [
+        {
+          "says": "They called their next stop a onetime island of free enterprise in a communist sea. So I sold them swimming trunks. No refunds.",
+          "role": "Swimwear seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "wall",
+          "points": {
+            "fact": 0,
+            "out": [
+              "eastsidegallery"
+            ]
+          }
+        },
+        {
+          "role": "Kiosk cashier",
+          "says": "They carried the popcorn in a paper cone and rolled it into a tiny telescope to peer at the tram wires.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They had me polish their glasses twice, so not one brushstroke at the next stop would escape them. Then they thumbed the lens.",
+          "role": "Long-suffering optician",
+          "kind": "place",
+          "hours": 4,
+          "about": "do",
+          "points": {
+            "fact": 1,
+            "out": [
+              "britzergarten"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Körnerpark",
+          "country": "Berlin",
+          "facts": [
+            "In the former West Berlin, once ringed by the Wall",
+            "People come to look at art",
+            "Finished in 1916"
+          ],
+          "to": "kornerpark",
+          "hours": 8
+        },
+        {
+          "name": "Britzer Garten",
+          "country": "Berlin",
+          "facts": [
+            "In the former West Berlin, once ringed by the Wall",
+            "People come to see flowers",
+            "Opened in 1985"
+          ],
+          "wrongLine": "Your island in a communist sea works: this is former West Berlin, once ringed by the Wall. But people come here for flowers, so polished glasses hunting brushstrokes are wasted.",
+          "to": "britzergarten",
+          "hours": 14
+        },
+        {
+          "name": "East Side Gallery",
+          "country": "Berlin",
+          "facts": [
+            "In the former East Berlin, capital of East Germany",
+            "People come to look at art",
+            "Opened in 1990"
+          ],
+          "wrongLine": "Polished glasses suit a place where people come to look at art. The capitalist island does not: this is former East Berlin, capital of East Germany, so keep your swimming trunks dry.",
+          "to": "eastsidegallery",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Körnerpark: In the former West Berlin, once ringed by the Wall.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
+        },
+        {
+          "fact": "Körnerpark: People come to look at art.",
+          "url": "https://en.wikipedia.org/wiki/K%C3%B6rnerpark"
+        },
+        {
+          "fact": "Its orangery, styled after the gardens of Versailles, houses a café and a gallery.",
+          "url": "https://en.wikipedia.org/wiki/K%C3%B6rnerpark"
+        }
+      ]
+    },
+    {
+      "id": "kornerpark",
+      "name": "Körnerpark",
+      "country": "Berlin",
+      "arrival": "A small palace-style garden in Neukölln, with a stone cascade and fountains waiting at its eastern end.",
+      "scene": "An arched orangery with tall windows beside a stone cascade and fountains in a walled garden.",
+      "witnesses": [
+        {
+          "says": "They yawned at my new wall. At the next stop, they said, they'd be climbing whole streets of bombed houses, piled higher than my ambitions.",
+          "role": "Proud bricklayer",
+          "kind": "place",
+          "hours": 2,
+          "about": "was",
+          "points": {
+            "fact": 0,
+            "out": [
+              "jungfernheide"
+            ]
+          }
+        },
+        {
+          "says": "They set me a riddle: New York's is called Central, London has a Hyde one, and they're off to one today. Insultingly easy.",
+          "role": "Touchy pub quiz champion",
+          "kind": "place",
+          "hours": 3,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "teufelsberg"
+            ]
+          }
+        },
+        {
+          "role": "Allotment gardener",
+          "says": "They tucked the popcorn under one arm, knocked on the orangery window and asked whether the cat was in.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Humboldthain",
+          "country": "Berlin",
+          "facts": [
+            "Its hill is made of war rubble",
+            "A park",
+            "About 3 kilometres from the Brandenburg Gate"
+          ],
+          "to": "humboldthain",
+          "hours": 12
+        },
+        {
+          "name": "Teufelsberg",
+          "country": "Berlin",
+          "facts": [
+            "Made of war rubble",
+            "A hill",
+            "About 9 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Climbing bombed houses works, since you are standing on war rubble. The riddle about Central and Hyde wants a park, however, and this is a hill. Insultingly obvious, really.",
+          "to": "teufelsberg",
+          "hours": 22
+        },
+        {
+          "name": "Jungfernheide",
+          "country": "Berlin",
+          "facts": [
+            "Kings once hunted there",
+            "A park and a forest",
+            "About 7 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "Your riddle about Central and Hyde fits: this is a park and a forest. Bombed houses piled high do not, since kings once hunted here, presumably not for rubble.",
+          "to": "jungfernheide",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Humboldthain: Its hill is made of war rubble.",
+          "url": "https://en.wikipedia.org/wiki/Volkspark_Humboldthain"
+        },
+        {
+          "fact": "Humboldthain: A park.",
+          "url": "https://en.wikipedia.org/wiki/Volkspark_Humboldthain"
+        },
+        {
+          "fact": "The summer pool kiosk here still serves currywurst, chips and beer, in place of oysters and champagne.",
+          "url": "https://brunnenmagazin.de/sommerbad-humboldthain/"
+        }
+      ]
+    },
+    {
+      "id": "humboldthain",
+      "name": "Humboldthain",
+      "country": "Berlin",
+      "arrival": "A green park with a hill of war rubble, piled around what is left of a flak tower.",
+      "scene": "A grassy hill with a viewing platform, framed by trees and a rose garden below.",
+      "witnesses": [
+        {
+          "role": "Dog walker with sore feet",
+          "says": "Their black hair flying, they argued with the height sign on the hill and asked it to recount.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 2
+        },
+        {
+          "says": "They asked me for tips. Their next stop, they said, remembers a front door for a whole walled city, where guards decided who got in.",
+          "role": "Nightclub bouncer on a break",
+          "kind": "place",
+          "hours": 3,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nollendorfplatz"
+            ]
+          }
+        },
+        {
+          "says": "They wanted a hat for standing where one line rumbles over your head while another rumbles under your shoes. I only stock felt.",
+          "role": "Hat seller with cold ears",
+          "kind": "place",
+          "hours": 4,
+          "about": "rides",
+          "points": {
+            "fact": 1,
+            "out": [
+              "frankfurtertor"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Kottbusser Tor",
+          "country": "Berlin",
+          "facts": [
+            "Named after an old city gate",
+            "Trains stop both above and below the street",
+            "A railway station"
+          ],
+          "to": "kottbussertor",
+          "hours": 5
+        },
+        {
+          "name": "Frankfurter Tor",
+          "country": "Berlin",
+          "facts": [
+            "Named after an old city gate",
+            "Trains stop under the ground",
+            "A public square"
+          ],
+          "wrongLine": "A front door for a walled city suits a place named after an old city gate. Rumbling above and below does not: trains here stop under the ground, leaving your hat unbothered.",
+          "to": "frankfurtertor",
+          "hours": 12
+        },
+        {
+          "name": "Nollendorfplatz",
+          "country": "Berlin",
+          "facts": [
+            "Named after a village in Czechia",
+            "Trains stop both above and below the street",
+            "A public square"
+          ],
+          "wrongLine": "Rumbling overhead and underfoot fits, since trains stop both above and below the street. The city's front door does not: this place is named after a village in Czechia.",
+          "to": "nollendorfplatz",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Kottbusser Tor: Named after an old city gate.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
+        },
+        {
+          "fact": "Kottbusser Tor: Trains stop both above and below the street.",
+          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
+        },
+        {
+          "fact": "A 2007 survey found that many people consider the döner kebab to be the most characteristic food of Berlin.",
+          "url": "https://en.wikipedia.org/wiki/D%C3%B6ner_kebab"
+        }
+      ]
+    },
+    {
+      "id": "kottbussertor",
+      "name": "Kottbusser Tor",
+      "country": "Berlin",
+      "arrival": "Trains run both above and below this busy junction in central Kreuzberg.",
+      "scene": "An elevated U-Bahn line crossing a busy street junction, with a bus stop on the pavement below.",
+      "witnesses": [
+        {
+          "says": "They asked for enough grass seed for forty to fifty football pitches, to match their next stop for size. I sell it in little packets.",
+          "role": "Patient garden centre assistant",
+          "kind": "place",
+          "hours": 2,
+          "about": "size",
+          "points": {
+            "fact": 0,
+            "out": [
+              "museumisland"
+            ]
+          }
+        },
+        {
+          "role": "Night bakery cleaner",
+          "says": "Their black hair under a woolly hat, they ate a whole doner wrap with a teaspoon, very calmly.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "Their next stop, they told me, is officially a treasure of all humanity, same honour as the pyramids and the Taj Mahal. I just nodded.",
+          "role": "Weary taxi driver",
+          "kind": "place",
+          "hours": 4,
+          "about": "unesco",
+          "points": {
+            "fact": 1,
+            "out": [
+              "berlinzoo"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Hufeisensiedlung",
+          "country": "Berlin",
+          "facts": [
+            "Covers about 29 hectares",
+            "On the UNESCO World Heritage list",
+            "Outside the railway ring around the inner city"
+          ],
+          "to": "hufeisensiedlung",
+          "hours": 6
+        },
+        {
+          "name": "Berlin Zoo",
+          "country": "Berlin",
+          "facts": [
+            "Covers about 35 hectares",
+            "Not on the UNESCO World Heritage list",
+            "Inside the railway ring around the inner city"
+          ],
+          "wrongLine": "Your grass seed order fits, as this place covers about 35 hectares. The treasure of all humanity does not: this is not on the UNESCO World Heritage list, however much you nod.",
+          "to": "berlinzoo",
+          "hours": 16
+        },
+        {
+          "name": "Museum Island",
+          "country": "Berlin",
+          "facts": [
+            "Covers about 8.6 hectares",
+            "On the UNESCO World Heritage list",
+            "Inside the railway ring around the inner city"
+          ],
+          "wrongLine": "A treasure of all humanity fits, since this is on the UNESCO World Heritage list. Forty to fifty football pitches do not: it covers about 8.6 hectares. Save your seed.",
+          "to": "museumisland",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Hufeisensiedlung: Covers about 29 hectares.",
+          "url": "https://en.wikipedia.org/wiki/Hufeisensiedlung"
+        },
+        {
+          "fact": "Hufeisensiedlung: On the UNESCO World Heritage list.",
+          "url": "https://en.wikipedia.org/wiki/Hufeisensiedlung"
+        },
+        {
+          "fact": "Its flats came with a gas cooker with two burners and a larder built under the kitchen window.",
+          "url": "https://en.wikipedia.org/wiki/Hufeisensiedlung"
+        }
+      ]
+    },
+    {
+      "id": "hufeisensiedlung",
+      "name": "Hufeisensiedlung",
+      "country": "Berlin",
+      "arrival": "A horseshoe of three-storey flats, curved around a pond from the Ice Age.",
+      "scene": "Curved terraces of three-storey housing in a horseshoe shape, set around a pond.",
+      "witnesses": [
+        {
+          "says": "They were here a minute ago. The bench is still warm and the pigeons are still arguing about it.",
+          "role": "Bin lorry driver",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They're close by. I just rang my bell at someone who rang back.",
+          "role": "Pharmacy delivery cyclist",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Retired postal clerk",
+          "says": "They were knitting by the pond, then handed a dropped stitch marker to a duck, very seriously.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the thief by the pond with the recipe tucked into a knitting bag. Your group cheers, the honey cake is safe, and the bakery owes everyone a slice.",
+  "lose": "The clock reaches 19:40 and the ledger disappears for good. Your group still shares a pretzel and argues about who came closest.",
+  "wrongWarrant": "You arrest the wrong person at the last stop, who protests with a tray of cold pretzels and is let go with an apology. The recipe is still out there, and the game is over.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "meenal",
+      "name": "Meenal Karkera",
+      "hair": "black",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "red scarf",
+      "blurb": "Reads the terms and conditions for fun, then finds the gap in them."
+    },
+    {
+      "id": "ifeoma",
+      "name": "Ifeoma Duru",
+      "hair": "blond",
+      "hobby": "knitting",
+      "food": "pickles",
+      "accessory": "bow tie",
+      "blurb": "Never raises a voice, only an eyebrow."
+    },
+    {
+      "id": "linh",
+      "name": "Linh Paschke",
+      "hair": "blond",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "bow tie",
+      "blurb": "Answers every question with a slightly better question."
+    },
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "note": "Bakery recipe books turned out to be much harder to find than cake. The honey-almond notes were worth the detour, though I may have eaten too many biscuits while reading them.",
+  "id": "bb628a17-c43b-405f-8bae-8eec09f38465",
+  "made": 1798826394911,
+  "order": {
+    "place": "berlin",
+    "loot": "recipe",
+    "subject": "food",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "The recipe says fold gently. I have been typing like that all afternoon.",
+  "diary": [
+    "Nineteen Saturdays running, the honey almond cake sold out just before my turn. I tied a knot in my red scarf each time. Today the Marzipan Ledger is in my knitting bag, and the scarf is mostly lumps.",
+    "Karl-Marx-Allee is wide enough to make a fugitive feel extremely visible. I rolled my popcorn cone into a telescope to check the tram wires for pursuers. None were up there. Excellent news, unless detectives have learned to walk.",
+    "What a calm sunken garden Körnerpark is. I knocked at the orangery, popcorn under my arm, because I needed to confess to somebody who could keep a secret. I asked for the cat. Apparently the cat was unavailable for crime.",
+    "Humboldthain has a hill, and my knees dispute the sign. I argued for a recount while my black hair flapped about. Really, I was stalling, because page three says \"fold gently\" and I have only ever folded laundry. Badly.",
+    "Someone at Kottbusser Tor is pretending very hard not to be a detective. Under my woolly hat, I ate an entire doner wrap by teaspoon to look like a person with nowhere to be. Flawless. Utterly invisible. Slightly garlicky."
+  ],
+  "cover": "coverlcehmmjidpgdnbcnebng"
+}

@@ -45,19 +45,19 @@ SHELVES = {
     ),
     "/odd-things-to-steal": (
         "Odd things to steal",
-        "A sextant, a soup, a spindle, a tortoise and an astrolabe. The buyers have questions too.",
+        "A sextant, a soup, a recipe, a spindle and a tortoise. The buyers have questions too.",
         "ghent",
         "Ghent",
     ),
     "/one-day-in-berlin": (
         "One day in Berlin",
         "One city, five stops. Bring a ticket.",
-        "kollwitzplatz",
-        "Kollwitzplatz",
+        "karlmarxallee",
+        "Karl-Marx-Allee",
     ),
     "/the-missing-orchestra": (
         "The missing orchestra",
-        "Two instruments, three oceans. Nobody has offered to play them.",
+        "One instrument. Nobody has offered to play it.",
         "luanda",
         "Luanda",
     ),
@@ -76,8 +76,8 @@ SHELVES = {
     "/explore-more-mysteries": (
         "Explore more mysteries",
         "More chases, for when the others are solved.",
-        "kathmandu",
-        "Kathmandu",
+        "argyreplain",
+        "Argyre Plain",
     ),
 }
 

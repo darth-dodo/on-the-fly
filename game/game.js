@@ -777,6 +777,7 @@
         el("div", { class: "pitch" },
           el("h1", {}, "An AI agent writes the mystery.", el("br"), "You catch the thief."),
           el("div", { class: "ways" }, play, askNod({ class: "cta quiet" }, "Have nod write yours")),
+          served && el("p", { class: "today" }, el("a", { href: addressOf("tour") }, "Watch the tour"), ": two minutes with Flynn"),
           served && el("p", { class: "today" }, el("a", { href: addressOf("daily") }, "Today's mystery"), ": the same one for everyone")),
         // Pressing it also stops the changing, so a player can stay with a city.
         el("button", { class: "city", type: "button", onclick: () => { clearInterval(timer); next(); } },

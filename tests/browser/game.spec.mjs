@@ -2151,7 +2151,7 @@ test("the home page has one main button and a quieter one, and nothing moves whe
     for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
     await expect(order).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(page.locator(".pitch .ways a")).toHaveCount(2); // nothing else competes
-    await expect(page.locator(".pitch > p a")).toHaveText(["Today's mystery"]); // one quiet line below them
+    await expect(page.locator(".pitch > p a")).toHaveText(["Watch the tour", "Today's mystery"]); // two quiet lines below them
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("link", { name: "Have nod write yours" }).click();
@@ -4398,6 +4398,13 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
 test("the tour loads its video only when it is pressed, and says so when it does not come", async ({ page }) => {
   const asked = [];
   await page.route("https://files.onthefly.cc/**", (route) => { asked.push(route.request().url()); return route.fulfill({ status: 200, body: "not a video" }); });
+  await page.goto("/story");
+  await expect(page.locator(".foot").getByRole("link", { name: "The tour" })).toHaveAttribute("href", "tour");
+  expect(readFileSync(new URL("../../game/error.html", import.meta.url), "utf8")).toContain('<a href="/tour">');
+  await page.goto("/");
+  await expect(page.locator(".foot").getByRole("link", { name: "The tour" })).toHaveAttribute("href", "tour");
+  await main(page).getByRole("link", { name: "Watch the tour" }).click();
+  await expect(page).toHaveURL("/tour");
   await page.goto("/how");
   await main(page).getByRole("link", { name: "Watch the tour" }).click();
   await expect(page).toHaveURL("/tour");

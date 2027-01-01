@@ -76,7 +76,7 @@ The "Aa" button in the header works on every page, also during a chase. All text
 ## Parts
 
 - **Main button:** mustard, 56 px high, 2 px border. One per section. It says what will happen: "Play the Lisbon case".
-- **Quieter button:** the same size without the fill, in `ink`. Only on the home page: "Have nod write yours" under the play button. Nothing else stands beside these two. Under them is one line of text with a link to today's mystery.
+- **Quieter button:** the same size without the fill, in `ink`. Only on the home page: "Have nod write yours" under the play button. Nothing else stands beside these two. Under them are two lines of text, with a link to the tour and one to today's mystery. The tour is only a link there, because a video would slow the page down and compete with the play button.
 - **Main button that is off:** no fill, with its text and border in a softer `ink` (text contrast 6.3). The reason stands next to it.
 - **Second choice:** an underlined link.
 - **Links** have the colour of the text around them and an underline, never the blue of the browser.

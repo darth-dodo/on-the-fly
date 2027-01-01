@@ -113,11 +113,18 @@ def test_every_region_gives_a_route_that_breaks_no_rule(region):
     assert not checks.broken_rules(c, menu.PLACES[region])
 
 
-def test_the_table_has_an_answer_and_a_source_for_each_fact():
-    questions = atlas.whole()["questions"]
-    ids = [engine.id_of(p) for p in atlas.whole()["places"]]
+TABLES = [atlas.whole("world"), atlas.whole("deep-space")]
+
+
+def test_no_two_places_share_a_picture():
+    ids = [engine.id_of(p) for table in TABLES for p in table["places"]]
     assert len(set(ids)) == len(ids)
-    for p in atlas.whole()["places"]:
+
+
+@pytest.mark.parametrize("table", TABLES, ids=["Earth", "space"])
+def test_the_table_has_an_answer_and_a_source_for_each_fact(table):
+    questions = table["questions"]
+    for p in table["places"]:
         for question, answer in p["answers"].items():
             assert question in questions
             assert answer["is"]
@@ -300,6 +307,15 @@ def test_the_eval_takes_an_order_all_the_way(models, monkeypatch, tmp_path):
     assert not next(iter(book.jobs.values())).get("route")
 
 
+def test_the_eval_can_order_each_part_of_space(monkeypatch, capsys):
+    monkeypatch.setattr(settings, "ENGINE", "table")
+    assert [one["order"]["place"] for one in orders.SPACE] == [*menu.HIDDEN[1:]]
+    for one in orders.SPACE:
+        assert engine.runs(menu.Order(**one["order"]).model_dump())
+    orders.main(["--space"])  # without a limit it only says the price
+    assert "3 examples" in capsys.readouterr().out
+
+
 def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "CASES", tmp_path)
     monkeypatch.setattr(pipeline.pictures, "paint", None)
@@ -367,6 +383,32 @@ def test_the_numbers_in_the_table_are_possible():
     for entry in atlas.whole()["places"]:
         people = entry["answers"].get("size", {"is": [10**5]})["is"][0]
         assert 5_000 <= people <= 40_000_000, entry["name"]
+
+
+@pytest.mark.parametrize("region", ["inner-planets", "outer-planets", "deep-space"])
+def test_a_chase_in_space_says_so_to_everyone_who_writes_for_it(models, region):
+    order = {**ORDER, "place": region, "mood": "space"}
+    plan = planning.new_plan([], region)
+    route = engine.route_for(order, [], plan)
+    brief = engine.write_brief("f", order, [], plan, route["case"])
+    c, problems = engine.finished(story(plan, route["case"]), route_json(route), order, brief, [])
+    assert not problems
+    assert c["space"]
+    assert c["words"]["pick"].startswith("Pick the right place")
+    assert {city["country"] for city in c["cities"]} <= {*menu.PLACES[region]["countries"]}
+    assert menu.LIFE in brief
+    clues = [prompt for task, prompt in models.asked if task == "clue"]
+    assert clues
+    assert all(menu.LIFE in prompt for prompt in clues)
+    [turns] = [prompt for task, prompt in models.asked if task == "wrong turns"]
+    assert "wrong place in space" in turns
+
+
+def test_a_chase_on_earth_never_hears_of_space(models, plan):
+    c = engine.route_for(ORDER, [], plan)["case"]
+    assert "space" not in c
+    assert menu.LIFE not in engine.write_brief("f", ORDER, [], plan, c)
+    assert not [prompt for _, prompt in models.asked if menu.LIFE in prompt]
 
 
 def route_json(route):

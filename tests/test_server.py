@@ -1341,6 +1341,7 @@ def test_the_hidden_mood_changes_the_tone_and_never_the_places():
     assert menu.MOODS["space"] in brief
     assert brief.replace(menu.MOODS["space"], menu.MOODS[ORDER["mood"]]) == normal
     assert "is real, on Earth" in brief
+    assert "slick bounty hunter" in brief
 
 
 @pytest.fixture
@@ -3609,7 +3610,9 @@ IN_EUROPE = ["Portugal", "Spain", "France", "Italy", "Malta"]
 
 
 def test_the_places_are_the_ones_the_page_offers():
-    assert set(menu.PLACES) == {"world", "mumbai", "berlin", "space", *CONTINENTS, *SEAS}
+    far_out = {"space", "inner-planets", "outer-planets", "deep-space"}
+    assert set(menu.HIDDEN) == far_out
+    assert set(menu.PLACES) == {"world", "mumbai", "berlin", *far_out, *CONTINENTS, *SEAS}
 
 
 @pytest.fixture
@@ -3808,7 +3811,7 @@ def test_the_page_offers_exactly_what_the_server_accepts():
     page = Path(settings.HERE, "story.html").read_text()
     # The script adds the mood and the place that the page keeps quiet about.
     hidden = Path(settings.HERE, "story.js").read_text()
-    assert 'value="space"' not in page
+    assert not [name for name in menu.HIDDEN if f'value="{name}"' in page]
     for name, accepted in menu.CHOICES.items():
         choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu
         offered = re.findall(rf'{choice} value="([^"]+)"', page + hidden)

@@ -27,13 +27,49 @@ def continent(name, countries):
     return {"name": name, "countries": countries, "brief": brief}
 
 
+def far_out(name, where, stop, country, countries):
+    """A region of real places in space. Our own table has them, and the brief is for when it gives no route."""
+    brief = (
+        f"The whole chase stays in {where}. Wherever the rules say city, read place: each stop and each decoy is {stop}, "
+        f"real and with its own page on Wikipedia. Never a city on Earth, and never an invented place.\n"
+        f"- `country` is always {country}, exactly one of these names: {', '.join(countries)}. The five stops have at least "
+        "three different ones. Give every entry of `flights` a `country` from this list as well.\n"
+        f"- {LIFE}\n"
+        "- Every trip takes 5 to 13 hours, and nobody finds that strange. Write no line or fact that says how long a trip takes."
+    )
+    return {
+        "name": name,
+        "countries": countries,
+        "table": "atlas-space.json",
+        "brief": brief,
+        "set": {
+            "space": True,
+            "words": {
+                "departures": "Departures",
+                "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+                "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+            },
+        },
+    }
+
+
+# For nod and for the writer of the clues, in a chase among real places in space
+LIFE = (
+    "These places are real, and every fact about them is true. Only one thing is made up: in this story people live, work and "
+    "travel there as they do in a city, in domes, docks and stations, so witnesses have ordinary jobs. Never say that nobody "
+    "lives there, and take no name, character, ship or line from a film, a series or a game."
+)
+
 # Everything a visitor can choose. Fixed lists, because free text would let strangers write instructions for nod.
 # A theme file holds a brief for nod and fixed fields the game sets itself. The continents share one file and one brief.
 PLACES = {
     "world": {},
     **{place_id: continent(**one) for place_id, one in theme_file("continents").items()},
     **{name: theme_file(name) for name in ("mumbai", "berlin", "space")},
+    **{place_id: far_out(**one) for place_id, one in theme_file("far-out").items()},
 }
+# Hidden on the order page: story.js adds them, and the mood "space", after three presses on "Noir"
+HIDDEN = ("space", *theme_file("far-out"))
 LOOT = {
     "any": "",
     "jewel": "The stolen object is an invented jewel or piece of jewellery.",
@@ -53,11 +89,11 @@ MOODS = {
     "dry": "Mood: dry. Understated, deadpan witnesses.",
     "cosy": "Mood: cosy. Warm, gently funny witnesses, small comforts, nobody in real danger.",
     "noir": "Mood: noir. Short, weary, atmospheric sentences and black humour. No violence.",
-    # Hidden on the order page, like the place "space": story.js adds both after three presses on "Noir". The game says goodbye itself.
+    # Hidden too. The game says goodbye itself.
     "space": (
-        "Mood: space bounty hunt. The detective is a broke bounty hunter from the stars, grounded on Earth, "
-        "and the thief is the bounty. Witnesses are cool, tired and funny, like people in a late bar with a jazz band. "
-        "The reward never quite covers the fuel, and the ending is a little lonely. No violence. "
+        "Mood: space bounty hunt. The detective is a slick bounty hunter from the stars: cool, sharp, well dressed and very "
+        "good at the job, never clumsy and never short of money or fuel. The thief is the bounty. Witnesses are cool and funny, "
+        "like people in a late bar with a jazz band, and a little impressed. The ending has style and is a little lonely. No violence. "
         "Only the briefing, the endings and small remarks of the witnesses have this colour. "
         "Unless the theme of this case goes to space itself, every place, route, fact and picture is real, on Earth and of today. "
         "A clue about a place on Earth never speaks of space, planets or spaceships, so that nobody takes the mood for a clue. "

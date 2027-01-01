@@ -834,7 +834,7 @@
   const WHATS_NEW = [
     {
       "version": "0.23.0", "name": "Grand Theft Atlas",
-      "flynn": { "pose": "read", "says": "I have read it twice. For evidence." },
+      "flynn": { "pose": "read", "says": "Anyone can steal a car. This took geography." },
       "lines": [
         "Win a new case and read the thief's diary: the same chase from the other side, with better excuses.",
         "Choose the city where your story starts, from 314. Yours may be among them. So may the thief.",

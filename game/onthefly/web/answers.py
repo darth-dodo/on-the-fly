@@ -100,7 +100,7 @@ class Envelope:
         async def with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
-                headers.update(pages.HEADERS)
+                headers.update(pages.headers_of(path))
                 headers.setdefault(
                     "Cache-Control", KEEP.get(headers.get("Content-Type", ""), "no-cache")
                 )

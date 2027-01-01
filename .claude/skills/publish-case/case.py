@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-LIVE = "https://on-the-fly-canvf.sprites.app"
+LIVE = "https://onthefly.cc"
 sys.path.insert(0, str(ROOT / "game"))
 import check_case  # noqa: E402
 
@@ -177,7 +177,7 @@ def publish(folder, undo):
         sys.exit("This is not the case that was checked. Collect it again.")
     option = ["--undo"] if undo else []
     on_sprite("python3", "/home/sprite/on-the-fly/game/publish.py", *option, c["id"])
-    public = any(one.get("id") == c["id"] for one in json.loads(get(f"{LIVE}/api/cases")))
+    public = any(one.get("id") == c["id"] for one in json.loads(get(f"{LIVE}/api/cases?now")))
     if public == undo:
         sys.exit("The public list did not change")
     print(c["title"], "is private again" if undo else "is public now")

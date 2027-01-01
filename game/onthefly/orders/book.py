@@ -15,7 +15,7 @@ from onthefly.shared import files, journal, sentry, settings
 
 AT_ONCE = 3
 MAX_WAITING = 10  # every order costs money, so the queue has an end
-PER_DAY = 30  # for the whole site, about $13
+PER_DAY = 100  # for the whole site, about $42
 jobs: dict[str, dict] = {}  # case id to job, oldest order first
 
 

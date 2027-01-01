@@ -16,7 +16,7 @@ if [ -n "${CI:-}" ] && [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
 fi
 
 # The pictures must belong to the version that is live, also when two merges finish in the wrong order.
-live=$(curl -s -m 10 "$sprite/health" | sed -n 's/.*"commit": "\([0-9a-f]\{40\}\)".*/\1/p')
+live=$(curl -s -m 10 ${SPRITE_WEB_TOKEN:+-H "Authorization: Bearer $SPRITE_WEB_TOKEN"} "$sprite/health" | sed -n 's/.*"commit": "\([0-9a-f]\{40\}\)".*/\1/p')
 if [ "$live" != "$commit" ]; then
   echo "The game runs version ${live:-unknown}, not $commit. The Worker was not changed."
   [ -n "$live" ] && git merge-base --is-ancestor "$commit" "$live" 2> /dev/null && exit 0 # its own run deploys the Worker

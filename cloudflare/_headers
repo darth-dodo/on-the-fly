@@ -2,5 +2,6 @@
 /assets/*
   Cache-Control: public, max-age=86400
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=15552000
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: default-src 'none'; frame-ancestors 'none'

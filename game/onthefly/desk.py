@@ -31,11 +31,16 @@ def carry_on():
         writers.submit(pipeline.make_case, case_id, menu.Order(**book.jobs[case_id]).private())
 
 
-def start_case(order, visitor=None):
+def start_case(order, visitor=None, sent_by_person=lambda: True):
     try:
         order = menu.Order.model_validate(order).private()
     except ValidationError:
         return 400, {"error": "Choose one answer from each list."}
+    if not sent_by_person():
+        return 403, {
+            "error": "We could not see that a person sent this order. Please try again.",
+            "check": True,
+        }
     if ai.out_of_credit():
         return 503, {"error": "nod is out of credit.", "outOfCredit": True}
     with book.starting:  # two clicks at once cannot both take the last place

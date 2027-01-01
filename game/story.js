@@ -238,10 +238,44 @@
     seen();
   }
 
+  const noCheck = () => Object.assign(new Error("Cloudflare's check for people did not work, so nothing was ordered. Please try again, or allow challenges.cloudflare.com in your browser."), { gone: false });
+  let turnstile; // loaded with the first order, never before
+  function loadCheck() {
+    turnstile ||= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = () => resolve(globalThis.turnstile);
+      script.onerror = () => { turnstile = null; script.remove(); reject(noCheck()); };
+      document.head.append(script);
+    });
+    return turnstile;
+  }
+  /** What Cloudflare says about this browser, for one order. It shows something only when a person has to click. */
+  async function proof(sitekey) {
+    const check = await loadCheck();
+    const place = document.createElement("div");
+    ($("wait").hidden ? $("sending") : $("trouble")).after(place);
+    let widget;
+    try {
+      return await new Promise((resolve, reject) => {
+        const refused = () => { reject(noCheck()); return true; };
+        widget = check.render(place, {
+          sitekey, action: "order", appearance: "interaction-only", theme: look.mode === "dark" ? "dark" : "light",
+          callback: resolve, "error-callback": refused, "unsupported-callback": refused, "timeout-callback": refused,
+        });
+      });
+    } finally {
+      if (widget) check.remove(widget);
+      place.remove();
+    }
+  }
+
   /** Orders a case and remembers it. It takes the place of `old`, a failed one, once the server has accepted it. */
   async function request(choices, old) {
+    const { check } = await api("job").catch(() => ({})); // without it the server says what is missing
+    const person = check ? { "X-Person": await proof(check) } : {};
     const job = await api("new", {
-      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...device() },
+      method: "POST", headers: { "X-New-Case": "1", "Content-Type": "application/json", ...device(), ...person },
       body: JSON.stringify(choices),
     });
     following = job.id;

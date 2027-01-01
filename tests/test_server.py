@@ -37,7 +37,7 @@ from cast import CAST
 from onthefly import desk
 from onthefly.catalogue import cases
 from onthefly.fairness import continents, flight_hours, solving
-from onthefly.orders import book, menu
+from onthefly.orders import book, menu, person
 from onthefly.shared import ai, journal, outside, sentry, settings
 from onthefly.web import app, pages
 from onthefly.writing import (
@@ -2806,6 +2806,82 @@ def test_many_clicks_at_once_never_overfill_the_queue(monkeypatch):
     assert sorted(codes) == [202] * 13 + [409] * 7
 
 
+# ---------- Only people order ----------
+
+
+@pytest.fixture
+def turnstile(monkeypatch):
+    """Switches the check on. Cloudflare says yes to "a person", and the list holds what it was asked."""
+    asked = []
+
+    def cloudflare(url, body, timeout):
+        asked.append((url, body, timeout))
+        if body["response"] == "no connection":
+            raise OSError("no connection")
+        return {"success": body["response"] != "a script", "action": body["response"][:5]}, {}
+
+    monkeypatch.setattr(person, "KEYS", ("the site key", "the secret key"))
+    monkeypatch.setattr(person, "outside", SimpleNamespace(call=cloudflare))
+    monkeypatch.setattr(pipeline, "make_case", lambda case_id, _: book.change(case_id, status="x"))
+    return asked
+
+
+@pytest.mark.parametrize(
+    "answer", [None, "", "a script", "other page", "no connection", "x" * 2049]
+)
+@pytest.mark.usefixtures("turnstile")
+def test_without_a_yes_from_cloudflare_nothing_is_ordered(ask, answer):
+    before = set(book.jobs)
+    headers = START if answer is None else {**START, "X-Person": answer}
+    status, body, _ = ask("/api/new", ORDER, headers)
+    assert (status, json.loads(body)["check"]) == (403, True)
+    assert set(book.jobs) == before
+
+
+def test_a_person_can_order_and_only_the_answer_goes_to_cloudflare(ask, turnstile):
+    assert ask("/api/new", ORDER, {**START, "X-Person": "order it"})[0] == 202
+    [(url, body, _)] = turnstile
+    assert url == "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+    assert body == {"secret": "the secret key", "response": "order it"}
+
+
+def test_a_device_of_the_owner_needs_no_check(ask, turnstile):
+    devices.add(devices.link_for("phone"), PHONE)
+    assert ask("/api/new", ORDER, {**START, "X-Order-Device": PHONE})[0] == 202
+    assert turnstile == []
+
+
+@pytest.mark.usefixtures("turnstile")
+def test_only_the_order_page_may_load_the_check(ask):
+    policy = {path: ask(path)[2]["Content-Security-Policy"] for path in ("/story", "/", "/how")}
+    assert policy["/story"].count("https://challenges.cloudflare.com") == 2
+    assert "cloudflare" not in policy["/"] + policy["/how"]
+    assert json.loads(ask("/api/job")[1])["check"] == "the site key"
+
+
+def test_without_keys_there_is_no_check(ask, tmp_path):
+    assert "check" not in json.loads(ask("/api/job")[1])
+    assert "cloudflare" not in ask("/story")[2]["Content-Security-Policy"]
+    file = tmp_path / "turnstile"
+    assert person.keys_in(file) is None
+    file.write_text("only-one\n")
+    assert person.keys_in(file) is None
+    file.write_text("site\nsecret\n")
+    assert person.keys_in(file) == ("site", "secret")
+
+
+@pytest.mark.parametrize("says", ["", "Content-Length: 10\r\n"])
+def test_a_body_that_is_longer_than_it_says_is_not_kept(ask, says):
+    """A request that comes in pieces can be longer than its header says."""
+    head = (
+        "POST /api/play HTTP/1.1\r\nHost: x\r\nX-New-Case: 1\r\n"
+        f"Transfer-Encoding: chunked\r\n{says}\r\n"
+    )
+    with socket.create_connection(("127.0.0.1", ask.port), timeout=10) as line:
+        line.sendall(head.encode() + b"800\r\n" + b"a" * 2048 + b"\r\n")  # and no end
+        assert line.recv(100).startswith(b"HTTP/1.1 400")
+
+
 # ---------- How often one visitor may ask ----------
 
 ADDRESS = "203.0.113.7"
@@ -3024,7 +3100,8 @@ def test_a_browser_over_the_limit_gets_a_page(ask, monkeypatch):
     ("one", "other", "same"),
     [
         ("2001:db8:1:2::1", "2001:db8:1:2:ffff::9", True),
-        ("2001:db8:1:2::1", "2001:db8:1:3::1", False),
+        ("2001:db8:1:200::1", "2001:db8:1:2ff::1", True),
+        ("2001:db8:1:200::1", "2001:db8:1:300::1", False),
         ("::ffff:203.0.113.7", "203.0.113.7", True),
         ("no address", "", True),
     ],
@@ -3269,21 +3346,21 @@ def test_nod_is_never_asked_twice_for_the_same_case(case, monkeypatch, step, nod
     assert book.jobs[99]["status"] == "done"
 
 
-def test_the_31st_order_of_a_day_is_refused_also_after_a_restart(ask, monkeypatch):
+def test_the_101st_order_of_a_day_is_refused_also_after_a_restart(ask, monkeypatch):
     book.jobs.clear()
     monkeypatch.setattr(
         pipeline, "make_case", lambda case_id, _: book.change(case_id, status="done")
     )
     monkeypatch.setattr(ai, "out_of_credit", lambda: False)
     monkeypatch.setattr(book, "MAX_WAITING", 100)
-    assert [desk.start_case(ORDER)[0] for _ in range(30)] == [202] * 30
+    assert [desk.start_case(ORDER)[0] for _ in range(100)] == [202] * 100
     desk.writers.shutdown()
     restart(monkeypatch)
     code, answer = desk.start_case(ORDER)
     assert code == 429
     assert 0 < answer["again"] / 1000 - time.time() <= 24 * 3600
     assert json.loads(ask("/api/job")[1])["again"] == answer["again"]
-    assert len(book.jobs) == 30
+    assert len(book.jobs) == 100
     for job in book.jobs.values():
         job["day"] = "2026-01-01"
     assert desk.start_case(ORDER)[0] == 202

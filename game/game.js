@@ -781,7 +781,7 @@
     const part = (heading, ...words) => [el("h2", {}, heading), el("p", {}, ...words)];
     show("privacy", el("main", { class: "page" },
       el("h1", {}, "Privacy, in plain words"),
-      el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 31 December 2026."),
+      el("p", {}, "On the Fly is a free hobby project. No account, no cookies, no ads, no trackers, and nothing is sold. Last updated 1 January 2027."),
       ...part("What stays in your browser",
         "Your best rank for each case, how many of its places you reached, for your postcards, your last unfinished chase, so that you can continue it, your result of the last daily mystery and how many days in a row you solved it, light or dark mode, whether easier reading is on, whether the sound is on, which soundtrack you chose, which of Flynn's notes for new players you have seen, the newest release you were told about, the links to the cases you ordered, and a secret code, if the person who runs the site gave you a link that adds your browser, and whether our server still knows that code. To show how your cases are doing, the game asks our server about them, and to show your postcards it asks for the private cases you played. We do not write down who asks. If you clear this site's data, all of this is gone, also your links to your cases."),
       ...part("What we count",
@@ -795,6 +795,9 @@
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and each time it opens the order page, to ask whether the code still counts. Those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
+      ...part("So that only people order cases",
+        "When you send an order, the order page can load a check by ", el("a", { href: "https://www.cloudflare.com/turnstile-privacy-policy/" }, "Cloudflare Turnstile"),
+        ". Cloudflare then looks at your browser and your internet address to tell you from a script, and tells our server only yes or no. We keep neither the answer nor anything about you. No other page loads it, and it does not run before you send an order."),
       ...part("What the AI gets",
         "Your choices and the case itself. They go through ", el("a", { href: "https://openrouter.ai/privacy" }, "OpenRouter"),
         " to the companies behind the AI models. nod also looks up places with a web search, and its makers may count how it is used. The name of the stolen object goes into later orders, so that nothing is stolen twice. About you it says only what you picked under \"Who is playing?\"."),
@@ -1665,6 +1668,7 @@
     } catch {
       return say("The connection dropped, so nod may already be writing your case. Trying again could order a second one.");
     } finally { sending.delete(job.id); }
+    if (answer.check) return void location.assign("story?case=" + job.id); // Cloudflare's check is only on that page
     if (!answer.id) {
       const from = answer.again && new Date(answer.again).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       return say(answer.error + (from ? ` New ones are possible from ${from}.` : ""));
@@ -2478,6 +2482,9 @@
     if (counts) keepDaily(daily);
     const person = ["won", "wrongWarrant"].includes(state.status) && suspect(state.warrant);
     const facts = earnedFacts(C, state);
+    const sourceOf = (url) => "Source: " + new URL(url).hostname.replace(/^www\./, "");
+    // nod chose the source, and a page it read could have steered it. In a case that nobody has looked at, only Wikipedia is a link.
+    const isSafe = (url) => C.order?.who !== "link" || /^https:\/\/([a-z-]+\.)?wikipedia\.org\//.test(url);
     const solved = state.status === "won";
     const late = isLate(C, state);
     if (solved) {
@@ -2531,9 +2538,9 @@
             el("h2", {}, "What the clues were built on"),
             facts.length
               ? el("ul", { class: "facts" }, facts.map((f) => el("li", {}, f.fact + " ",
-                el("a", { href: f.url, target: "_blank", rel: "noopener" },
-                  "Source: " + new URL(f.url).hostname.replace(/^www\./, ""),
-                  el("span", { class: "sr" }, " (opens in a new tab)")))))
+                isSafe(f.url)
+                  ? el("a", { href: f.url, target: "_blank", rel: "noopener" }, sourceOf(f.url), el("span", { class: "sr" }, " (opens in a new tab)"))
+                  : el("span", {}, sourceOf(f.url)))))
               : el("p", {}, "Solve a leg of the chase to unlock the facts behind its clues."),
             C.invented && el("p", {}, "The places in deep space are made up, so no page confirms them. Please do not book."),
             C.space && el("p", {}, "The places and the facts are real. Only the people who live there are made up. Please do not book.")),

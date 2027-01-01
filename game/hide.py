@@ -12,6 +12,10 @@ from pathlib import Path
 
 from check_case import load
 
+CLEAR = (
+    "Its link is closed. Cloudflare can show it on the home page for up to 12 hours more. To end that now: "
+    "dash.cloudflare.com, onthefly.cc, Caching, Configuration, Purge Everything."
+)
 CASES = Path(__file__).resolve().parent / "cases"
 
 
@@ -49,6 +53,8 @@ def main(args, cases):
         if option not in ([], ["--show"]) or case_id not in titles:
             sys.exit(f"No such case or option: {' '.join(args)}\n{__doc__}")
         mark(cases, case_id, hide=not option)
+        if not option:
+            print(CLEAR)
     gone = hidden(cases)
     for case_id, title in titles.items():
         print("hidden" if case_id in gone else "shown ", case_id, title)

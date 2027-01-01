@@ -74,13 +74,14 @@ flowchart TB
 - **The server** (`game/server.py`, with its code in [`game/onthefly/`](#the-domains-of-the-server)) serves the pages and the API and runs the pipeline. It runs on FastAPI and Uvicorn, whose packages each deploy [installs](#7-a-deploy). [ADR 0018](adr/0018-fastapi-with-threads.md) says why. The cases and the queue are plain files.
 - **The Worker** (`cloudflare/worker.mjs`) exists because a Sprite has no domains of its own.
   - It passes path, query, method, headers and body on unchanged, always to the one address written in it, so no request can steer it to another server.
+  - It drops an `Authorization` header of a visitor, and sends its own when it has a `SPRITE_TOKEN` ([why](#a-private-address-for-the-sprite)).
   - It adds two headers for the [limits](#limits-for-each-visitor): the visitor's address and a secret. What a visitor sends under these names is dropped.
   - A visit over `http` is sent to `https`.
   - It fetches with `no-store`. Otherwise Cloudflare tells browsers to keep scripts for hours, and a new page would run with old ones.
   - When the Sprite cannot be reached, or something in front of it answers 502, 503, 504 or 520 to 530, a browser gets the Worker's own page (`cloudflare/page.mjs`).
   - **The pictures, the music and the fonts of the repo** do not reach it. Cloudflare sends them itself, from the copy that the last deploy of the Worker uploaded ([ADR 0027](adr/0027-pictures-from-cloudflare.md)). `cloudflare/_headers` has their headers. A picture that is not in that copy, such as one of a private case, comes from the Sprite like everything else.
   - **The home page, its scripts and `/api/cases`** come from a copy that it keeps for 10 minutes, and that it sends for up to 12 hours while it fetches a new one ([ADR 0028](adr/0028-home-page-from-cloudflare.md)). So nobody waits for a sleeping Sprite there, after the first visitor in each place. `X-Kept-Seconds` in an answer says how old the copy is. Nothing else is stored. The [free plan](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests a day.
-- **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare.
+- **The Sprite's own address**, `on-the-fly-canvf.sprites.app`, still works and is not redirected, because a browser keeps ranks and private cases for each address apart. Deploys use it too, so they do not depend on Cloudflare. It can be [made private](#a-private-address-for-the-sprite).
 - **The bridge** (`scripts/nod_gateway.py`) exists because only the Sprite itself can reach the connector, and nod lives in containers.
   - It answers only nod's outbound network and plain `/v1/` paths. nod's browser container opens untrusted pages and is refused, because it must not be able to spend money.
   - It marks what Claude should cache: the tools, the instructions and the latest message. Text read from the cache costs about a tenth. nod's library sets these marks only when it knows that it talks to OpenRouter, and behind the bridge it does not.
@@ -470,6 +471,8 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 
 **Pictures.** A changed or removed one can stay up to a day longer in a browser that has it.
 
+**The environment `production`** on GitHub is for the jobs that deploy and watch. In the settings of the repo it can be limited to `main`, and can hold all keys of the deploy, so that no other branch can read them.
+
 **Its two secrets** in the repo's settings on GitHub are `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without the token the job says so and leaves the Worker alone, and the skill `deploy-worker` does it by hand. To make the token, open [Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens) at Cloudflare and give it only Workers Scripts: Edit, for this account, and Workers Routes: Edit, for the zone `onthefly.cc`. [Cloudflare wants both](https://developers.cloudflare.com/workers/authorization/workers/) for a Worker with a domain of its own. To stop the automatic deploys, delete the secret.
 
 **The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
@@ -502,8 +505,8 @@ To go back to an older version, revert the newer commit. The deploy of the game 
 One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a soundtrack from files, 1 API call and 10 counted words. Pictures and music that Cloudflare sends itself never reach the server, so they do not count. After that, each finished case the browser ordered adds 2 API calls to every load of the page, and an open story page asks 20 times a minute. So one address has room for about nine whole games a minute. A school or an office behind one address can reach the limits.
 
 - **Over the limit** the answer is `429` with `Retry-After`. A browser that asked for a page gets the error page, without its picture. The story page shows a refused order where it shows the limit of the day.
-- **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /64, about one home.
-- **Nothing is kept about the visitor.** The counts are in memory, under a hash of the address with a random key that is new each day. At most 10,000 visitors are counted for each kind, and the oldest goes first. A restart, so also a deploy, starts the counts of the minute from zero. The 30 orders for the whole site are counted from the saved queue and survive it.
+- **Who is a visitor.** The server believes the address in `X-Visitor-Address` only when `X-Worker-Secret` matches. Everybody else shares one count, because the Sprite's own address is public and anyone can invent a header. Fly documents no address header for Sprites, so `Fly-Client-IP` and `X-Forwarded-For` are not used. An IPv6 address counts as its /56, which is what [many homes get](https://www.ripe.net/publications/docs/ripe-690/). It was a /64 before 0.23.0, and a home has up to 256 of those.
+- **Nothing is kept about the visitor.** The counts are in memory, under a hash of the address with a random key that is new each day. At most 10,000 visitors are counted for each kind, and the oldest goes first. A restart, so also a deploy, starts the counts of the minute from zero. The 100 orders for the whole site are counted from the saved queue and survive it.
 - **The five orders survive a deploy too.** They and the key of the day are in one small file in `/dev/shm`, a folder of Linux that is only in memory, readable only by its owner. Before each write the server checks that the folder really is in memory. If it is not, it logs `order counts not kept` and counts as before. The first request after midnight UTC removes the file of the day before. When the whole Sprite stops, [its memory is gone](https://docs.fly.io/sprites/concepts/lifecycle), and with it these counts.
 - **Minutes are clock minutes**, so somebody can use the limits of two minutes within a few seconds.
 
@@ -516,7 +519,7 @@ One visit with a whole game takes 68 pages, scripts and pictures, 2 more with a 
 
 To switch it off, remove the file and restart the service. To change the secret, switch it off first.
 
-**The Chief's badge, for the owner's devices.** Each device that the owner added has it. Orders from them do not count towards the five of their connection. All other limits stay, also the 30 orders for the whole site. `game/devices.py` adds them one by one, on the Sprite and with a `fly` login. Everything works at once, without a restart:
+**The Chief's badge, for the owner's devices.** Each device that the owner added has it. Orders from them do not count towards the five of their connection. All other limits stay, also the 100 orders for the whole site, but their orders skip the [check for people](#only-people-order). `game/devices.py` adds them one by one, on the Sprite and with a `fly` login. Everything works at once, without a restart:
 
 ```sh
 devices() { fly sprites exec -s on-the-fly -- python3 /home/sprite/on-the-fly/game/devices.py "$@"; }
@@ -530,6 +533,31 @@ devices remove phone   # that device has the limit of five again. The others kee
 - **Plays are not counted** in a browser with that note, so the owner's own chases do not change the numbers. The game leaves the count out, so the secret is not sent with a play. A device that was removed counts again after its next visit to `/story`, and one added before 0.18.0 counts until then. Its orders stay in the numbers, because they cost money.
 - **The server keeps** the name, the day and a hash of each secret in `/home/sprite/order-devices.json`, readable only by its owner. If the file is damaged, nobody is a device and the log says `devices not readable`: delete it and add them again.
 - **A new link for the same name** replaces that device when it is opened. Needed when the browser's data was cleared. Safari [does that by itself](https://webkit.org/tracking-prevention/) after seven days without using the site.
+
+### Only people order
+
+`onthefly/orders/person.py` asks Cloudflare's [Turnstile](https://developers.cloudflare.com/turnstile/) whether a person sent an order ([ADR 0034](adr/0034-turnstile-for-orders.md)). Only an order needs it. The page loads it after the click, sends the answer as `X-Person`, and the server asks Cloudflare about it. Without a clear yes, also when Cloudflare does not answer, nothing is ordered. "Try again" in the list of cases leads to the page of that case, where the check can run. Devices of the owner skip it.
+
+**Switching it on.** Without its keys every order passes, as before.
+
+1. In the Cloudflare dashboard, under Turnstile, add a widget: mode "Managed", hostname `onthefly.cc`.
+2. On the Sprite, write its site key and its secret key, one on each line, to `/home/sprite/turnstile`, readable only by its owner. Restart the service `http`.
+3. Order a case in a private window. `GET /api/job` has the site key as `check`.
+
+To switch it off, remove the file and restart the service. Orders work only at `onthefly.cc` while it is on, because the widget knows no other address.
+
+### A private address for the Sprite
+
+While the Sprite's own address is public, a visitor can go around Cloudflare ([#223](https://github.com/darth-dodo/on-the-fly/issues/223)). The code can work with a private one, and the address itself is a setting at Fly. Keep this order, or the game is offline:
+
+1. Make a [token](https://docs.fly.io/sprites/sprites-2/scoped-tokens) for this Sprite alone with the action `proxy`, for at most a year. Write its end date into your calendar: on that day the game goes offline.
+2. In `cloudflare/`: `npx wrangler secret put SPRITE_TOKEN`. On GitHub, save the same value as the secret `SPRITE_WEB_TOKEN` of the environment `production`.
+3. Check while the address is still public that onthefly.cc works, and that a deploy does.
+4. `fly sprites config update on-the-fly --url-auth sprite`. Then look at pages, a picture of a private case, an order and its live lines at onthefly.cc.
+
+**Not tried yet.** That a private address takes the token as `Authorization: Bearer` follows from Fly's examples for its API, and only step 4 shows it. So do it at a quiet hour, with the way back at hand.
+
+**The way back:** `fly sprites config update on-the-fly --url-auth public`. It works at once and needs nothing else. Nothing else has to change. Whoever played at the old address does not see their ranks and list at onthefly.cc.
 
 ## Where the money goes
 
@@ -548,7 +576,7 @@ Playing uses no AI. Its only cost is the time the server is awake. An attempt co
 
 These limits hold the spending back:
 
-1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 30 orders a day for the whole site (`PER_DAY`), which is about $12.60. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
+1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 100 orders a day for the whole site (`PER_DAY`), which is about $42. At that pace the $50 a month of the key last little more than a day. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
 2. **The credit check:** `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
 3. **Pictures:** $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
 4. **The OpenRouter key:** a monthly limit set at OpenRouter, so no bug here can pass it.
@@ -601,7 +629,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite can lose its services.** On 31 December 2026 the Sprite stopped at its monthly spend limit and started again in the middle of a deploy. The saved cases and nod came back by themselves, the game and the bridge did not: `http` had no start command left, and `nod-gateway` was gone. Why is not known. [How to register them again](#if-the-services-are-gone). Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
 - **Visitors who do not come through the Worker share one count.** Somebody who floods the Sprite's own address shuts out everybody else there, the check of a deploy included. A deploy during such a flood goes back to the previous version. Players at `onthefly.cc` keep their own counts.
-- **Many addresses get around the limits for a visitor.** The 30 orders a day still hold.
+- **Many addresses get around the limits for a visitor.** The [check for people](#only-people-order) makes that hard for a script, once it is on. The 100 orders a day still hold.
 - **Memory is tight.** After the first runs, on 27 December 2026, about 7 of 8 GB was in use. Three cases at once have not been measured, and neither has the server since it runs on FastAPI. On a Mac it needed about 30 MB more than before.
 
 # Reference
@@ -662,7 +690,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 | `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. Never the `plan`, which is the solution. `404` for an unknown or hidden one |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
-| `POST /api/new` | Orders a case with `place`, `loot`, `subject`, `mood` and `players`. Only the last may be missing. `202` accepted, `400` not on the lists, `403` without the header, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
+| `POST /api/new` | Orders a case with `place`, `loot`, `subject`, `mood` and `players`. Only the last may be missing. `202` accepted, `400` not on the lists, `403` without the header, `403` with `check` when Cloudflare does not say that [a person](#only-people-order) sent it, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
 | `GET /api/badge` | `badge`: whether the secret in `X-Order-Device` is that of a [device of the owner](#limits-for-each-visitor) |
 | `POST /api/device` | Adds a [device of the owner](#limits-for-each-visitor) with the `code` of a link and the `secret` of the browser. `200` added, `403` for a link that was used, is too old or was invented, and without the header |
 | `POST /api/play` | Counts a play or an opening with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
@@ -673,10 +701,10 @@ All `POST` calls need the header `X-New-Case: 1`. Every call except `/health` ca
 
 | Program | Variables, with their defaults |
 |---|---|
-| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `PUZZLE_ENGINE` (`table` for [routes built by our code](#when-our-code-builds-the-route), or `nod`), `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
+| `server.py` | `PORT` (8080), `HOST` (127.0.0.1), `NOD_URL` (http://localhost:4310), `NOD_DATA_ROOT` (`../nod/.local`, on the Sprite `/home/sprite/nod-data`), `SOLVER_MODEL`, `REPAIR_MODEL`, `PUZZLE_ENGINE` (`table` for [routes built by our code](#when-our-code-builds-the-route), or `nod`), `WORKER_SECRET` (the file `worker-secret` beside the folder of the game, or none: no limits for a visitor), the file `order-devices.json` in the same place (none: no devices of the owner), `TURNSTILE` (the file `turnstile` in the same place: a site key and a secret key. None: no check for people), `SENTRY_DSN` (the file `sentry-dsn` beside the folder of the game, or none: errors stay in the log. Set but empty, it switches Sentry off whatever the file says) |
 | `make_art.py` | `IMAGE_MODEL` |
 | Both | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` |
-| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on), `KEEP` (`off`: no copy of the home page and the list of cases) |
+| `cloudflare/worker.mjs` | `WORKER_SECRET`, a secret of the Worker (none: no address is passed on), `SPRITE_TOKEN`, another one (none: the Sprite's address must be public), `KEEP` (`off`: no copy of the home page and the list of cases) |
 | `nod_gateway.py` | `CONNECTOR_URL` (required, without `/v1`), `BIND` (172.21.0.1), `PORT` (4311) |
 
 On the Sprite, `OPENROUTER_BASE_URL` is the connector's address plus `/v1`. `OPENROUTER_API_KEY` must be set there but empty, or `make_art.py` looks for a key in a file.

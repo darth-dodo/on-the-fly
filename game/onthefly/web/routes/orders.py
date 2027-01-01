@@ -14,7 +14,7 @@ from hide import hidden
 
 from onthefly import desk
 from onthefly.catalogue import cases
-from onthefly.orders import book
+from onthefly.orders import book, person
 from onthefly.shared import ai, settings
 from onthefly.web import answers
 from onthefly.web.dependencies import CaseId, Sent
@@ -31,7 +31,8 @@ SIGN_OF_LIFE = 15  # seconds
 
 @router.api_route("/job", methods=["GET", "HEAD"])
 def summary():
-    return answers.Json(book.summary())
+    key = person.site_key()  # the page needs it before it can send an order
+    return answers.Json({**book.summary(), **({"check": key} if key else {})})
 
 
 # Apart from the job, because the front page must not wait for OpenRouter.
@@ -43,7 +44,14 @@ async def credit():
 @router.post("/new")
 async def new(request: Request, sent: Sent):
     visitor = limits.who_orders(request.headers)
-    code, body = await to_thread.run_sync(desk.start_case, sent, visitor, limiter=asking)
+    ours = devices.known(request.headers.get(limits.DEVICE_HEADER, ""))
+
+    def sent_by_person():
+        return ours or person.sent_it(request.headers.get(person.HEADER))
+
+    code, body = await to_thread.run_sync(
+        desk.start_case, sent, visitor, sent_by_person, limiter=asking
+    )
     wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
     return answers.Json(body, code, {"Retry-After": str(wait)} if wait else None)
 

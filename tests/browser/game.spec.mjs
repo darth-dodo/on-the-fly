@@ -520,7 +520,9 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await page.goto("/story");
   await page.getByRole("radio", { name: "Family" }).check();
   await page.getByText("Choose more").click();
-  await page.getByLabel("Where?").selectOption("Europe");
+  await begins(page).click();
+  await startPanel(page).getByRole("searchbox").fill("europe");
+  await startPanel(page).getByRole("button", { name: "Anywhere in Europe" }).click();
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("Enter"); // sends these choices
@@ -1441,6 +1443,8 @@ test("a case ordered on the story page is listed after going back", async ({ pag
 const send = (page) => page.getByRole("button", { name: "Send nod to work" });
 
 // Nothing here reaches the server. `answer` is what an order gets back, and the orders are counted.
+const begins = (page) => page.getByRole("button", { name: /^Where does it start\?/ });
+const startPanel = (page) => page.getByRole("dialog");
 async function openForOrders(page, answer) {
   const orders = [];
   await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
@@ -1772,7 +1776,7 @@ test("the folded choices open with the keyboard, and once seen they are sent as 
   await expect(page.locator("summary", { hasText: "Choose more" })).toBeFocused();
   await expect(page.locator("summary", { hasText: "Choose more" })).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Where?")).toBeHidden(); // the closed part is no stop on the way
+  await expect(begins(page)).toBeHidden(); // the closed part is no stop on the way
   await page.keyboard.press("Shift+Tab");
   const spots = () => page.evaluate(() => ["#title", "#send", "#order img"].map((one) => {
     const { top, height } = globalThis.document.querySelector(one).getBoundingClientRect();
@@ -1780,13 +1784,13 @@ test("the folded choices open with the keyboard, and once seen they are sent as 
   }));
   const before = await spots();
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Where?")).toBeVisible();
+  await expect(begins(page)).toBeVisible();
   expect(await spots()).toEqual(before); // nothing jumps
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Where?")).toBeFocused();
+  await expect(begins(page)).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Where?")).toBeHidden();
+  await expect(begins(page)).toBeHidden();
   await send(page).click();
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "dry" }]);
@@ -2354,63 +2358,125 @@ test("a failed case on the news bar is ordered again with one tap", async ({ pag
   await expect(bar(page)).toBeHidden();
 });
 
-test("the place is one menu with continents and cities, which fits a phone and works with the keyboard", async ({ page }) => {
+const openChoices = async (page, width = 320, height = 640) => {
   const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
-  await page.setViewportSize({ width: 320, height: 640 });
+  await page.setViewportSize({ width, height });
   await page.goto("/story");
   await expect(send(page)).toBeEnabled();
+  const loaded = page.waitForResponse("**/api/starts");
   await page.getByText("Choose more").click();
-  const menu = page.getByRole("combobox", { name: "Where?" });
-  await expect(menu).toHaveValue("world");
-  expect(await menu.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.value).join("")))).toEqual([
-    "Worldwide", "Continents and seas africa asia europe north-america oceania south-america mediterranean", "Cities berlin mumbai"]);
-  expect((await menu.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  expect(await menu.evaluate((select) => parseFloat(globalThis.getComputedStyle(select).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
-  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
-  await menu.focus();
-  await page.keyboard.type("Eu");
-  await expect(menu).toHaveValue("europe");
-  await expect(menu).toHaveCSS("outline-style", "solid");
-  await send(page).focus();
-  await page.keyboard.press("Enter");
+  await loaded;
+  return orders;
+};
+const orderIt = async (page) => {
+  await send(page).click();
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ players: "any", place: "europe", loot: "any", subject: "any", mood: "dry" }]);
-});
+};
+const PLAIN = { players: "any", place: "world", loot: "any", subject: "any", mood: "dry" };
 
-test("a city to start in and the place never contradict each other, and both go with the order", async ({ page }) => {
-  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/story");
-  await expect(send(page)).toBeEnabled();
-  await page.getByText("Choose more").click();
-  const [place, start] = ["Where?", "Where does it start?"].map((name) => page.getByRole("combobox", { name }));
-  await expect(start).toHaveValue("");
-  expect(await start.evaluate((select) => [...select.querySelectorAll("optgroup")].map((one) => one.label))).toEqual(["Africa", "Asia", "Europe", "North America", "Oceania", "South America"]);
-  await place.selectOption("asia");
-  await start.selectOption("Lisbon");
-  await expect(place).toHaveValue("world"); // Lisbon is not in Asia
-  await place.selectOption("europe");
-  await expect(start).toHaveValue("Lisbon");
-  await place.selectOption("berlin");
-  await expect(start).toHaveValue("");
-  await start.selectOption("Lisbon");
+test("a city is found by typing, and then the chase can stay in its continent or in the city", async ({ page }) => {
+  const orders = await openChoices(page);
+  await expect(begins(page)).toHaveAccessibleName("Where does it start? Anywhere nod picks the city Change");
+  await expect(page.getByRole("group", { name: "And where does it go?" })).toBeHidden();
+  await begins(page).click();
+  await expect(page.getByRole("heading", { name: "Where does it start?", level: 2 }).last()).toBeFocused(); // not the search, or a phone covers the panel with its keyboard
+  const find = startPanel(page).getByRole("searchbox");
+  const rows = startPanel(page).locator(".row");
+  expect(await find.evaluate((one) => parseFloat(globalThis.getComputedStyle(one).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
+  for (const [typed, found] of [
+    ["yaounde", ["YaoundéCameroon"]], ["NUKU’A", ["Nuku'alofaTonga"]], ["nukualofa", ["Nuku'alofaTonga"]], ["bombay", ["Only through Mumbai"]],
+    ["janeiro", ["Rio de JaneiroBrazil"]], ["atlantis", []],
+  ]) {
+    await find.fill(typed);
+    await expect(rows).toHaveText(found);
+  }
+  await expect(startPanel(page).getByRole("status")).toHaveText("nod has no city with that name. Try its country.");
+  await find.fill("holland");
+  await expect(rows.first()).toContainText("Netherlands");
+  await find.fill("europe");
+  await expect(rows).toHaveText(["Anywhere in Europenod picks the city"]);
+  await find.fill("berlin");
+  await expect(startPanel(page).getByRole("status")).toHaveText("1 city");
+  await rows.filter({ hasText: "Germany" }).click();
+  await expect(startPanel(page)).toBeHidden();
+  await expect(begins(page)).toBeFocused();
+  await expect(begins(page)).toContainText("BerlinGermany");
+  const way = (name) => page.getByRole("radio", { name });
+  await expect(way("Around the world")).toBeChecked();
   await page.getByRole("radio", { name: "Yes, an old one" }).check();
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
-  await send(page).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ players: "any", place: "world", start: "Lisbon", loot: "any", theft: "real", subject: "any", mood: "dry" }]);
+  await way("Only in Europe").check();
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "europe", start: "Berlin", theft: "real" }]);
 });
 
-test("without the list of cities a story can still be ordered", async ({ page }) => {
-  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+test("a chase that stays inside Berlin has no first city", async ({ page }) => {
+  const orders = await openChoices(page);
+  await begins(page).click();
+  await startPanel(page).getByRole("searchbox").fill("berl");
+  await page.keyboard.press("Enter"); // to the first answer
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(begins(page)).toContainText("BerlinGermany");
+  await page.getByRole("radio", { name: "Only through Berlin" }).check();
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "berlin" }]);
+});
+
+test("the panel leads from a continent to its cities and back, and works with the keyboard", async ({ page }) => {
+  const orders = await openChoices(page);
+  await begins(page).focus();
+  await page.keyboard.press("Enter");
+  const africa = startPanel(page).getByRole("button", { name: /^Africa \d+ cities$/ });
+  await africa.focus();
+  await page.keyboard.press("Enter");
+  await expect(startPanel(page).getByRole("heading", { name: "Africa", exact: true })).toBeFocused();
+  await expect(startPanel(page).getByRole("searchbox")).toBeHidden();
+  await expect(startPanel(page).getByRole("heading", { level: 3 }).first()).toHaveText("Algeria");
+  for (const one of await startPanel(page).getByRole("button").all()) expect((await one.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await startPanel(page).locator(".pick-body").evaluate((one) => one.scrollWidth - one.clientWidth)).toBe(0);
+  await startPanel(page).getByRole("button", { name: "Back" }).click();
+  await expect(africa).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(begins(page)).toBeFocused();
+  await expect(begins(page)).toContainText("Anywhere"); // closing changes nothing
+  await begins(page).click();
+  await africa.click();
+  await startPanel(page).getByRole("button", { name: /^Anywhere in Africa/ }).click();
+  await expect(begins(page)).toContainText("Anywhere in Africa");
+  await expect(page.getByRole("group", { name: "And where does it go?" })).toBeHidden();
+  await begins(page).click();
+  await africa.click();
+  await startPanel(page).getByRole("button", { name: "Algiers" }).click();
+  await expect(page.getByRole("radio", { name: "Only in Africa" })).toBeChecked(); // it was asked for before
+  await begins(page).click();
+  await startPanel(page).getByRole("button", { name: "Kyoto" }).click();
+  await expect(page.getByRole("radio", { name: "Around the world" })).toBeChecked(); // Kyoto is not in Africa
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, start: "Kyoto" }]);
+});
+
+test("the six well known cities have their pictures, on a phone and on a laptop", async ({ page }) => {
+  await openChoices(page, 390, 844);
+  await begins(page).click();
+  const pictures = startPanel(page).locator(".sights img");
+  await expect(pictures).toHaveCount(6);
+  for (const one of await pictures.all()) await expect.poll(() => one.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  await startPanel(page).getByRole("button", { name: "Paris" }).click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect((await begins(page).boundingBox()).height).toBeLessThan(90); // the large picture of the page has a rule of its own
+});
+
+test("without the list of cities a story can still be ordered, and stay in one part of the world", async ({ page }) => {
   await page.route("**/api/starts", (route) => route.fulfill({ body: "not JSON" }));
-  await page.goto("/story");
-  await expect(send(page)).toBeEnabled();
-  await page.getByText("Choose more").click();
-  await expect(page.getByRole("combobox")).toHaveCount(1);
-  await send(page).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "dry" }]);
+  const orders = await openChoices(page);
+  await begins(page).click();
+  await expect(startPanel(page).getByRole("searchbox")).toBeHidden();
+  await expect(startPanel(page).locator(".row")).toHaveText(["Anywherenod picks the city", "Africa", "Asia", "Europe", "North America", "Oceania", "South America", "The Mediterranean", "Berlin", "Mumbai"]);
+  await startPanel(page).getByRole("button", { name: "The Mediterranean" }).click();
+  await expect(begins(page)).toContainText("Anywhere around the Mediterranean");
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "mediterranean" }]);
 });
 
 const filters = (page) => ({
@@ -3563,8 +3629,10 @@ for (const way of ["mouse", "keyboard"]) {
     await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back
     await expect(noir).toBeChecked();
     await space.check();
-    await expect(page.getByLabel("Where?").locator("option:checked")).toHaveText("The inner planets");
-    await expect(page.getByLabel("Where?").locator("optgroup").last().locator("option")).toHaveText(["The inner planets", "The outer planets", "Deep space", "Earth and space"]);
+    await expect(begins(page)).toContainText("The inner planets");
+    await begins(page).click();
+    await expect(startPanel(page).locator("h3", { hasText: "Far out" }).locator("+ div .row")).toHaveText(["The inner planets", "The outer planets", "Deep space", "Earth and space"]);
+    await startPanel(page).getByRole("button", { name: "Close" }).click();
     await shoot(page, info, "found");
     await send(page).click();
     await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();

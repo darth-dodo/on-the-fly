@@ -218,3 +218,9 @@ No story spoke of flying, passports or foreign money, none said "he" or "she" fo
 - **Four legs came twice** in ten stories with the same three places.
 
 By the rule, ten more orders follow after another yes. The result files are [the first run](../evals/results/2027-01-01T173759-orders.json) and [the second](../evals/results/2027-01-01T181320-orders.json).
+
+**The last ten orders, 1 January 2027 (`a6ff2a5`): again 10 of 10,** for $3.48, so **20 of 20 since the fixes of the first run, and both cities may go live.** Ten ran before the rule about the opening and ten after it. A story took 4.7 minutes in the middle. One in Mumbai took 12.3, because code had to exchange its legs ten times and start afresh once. [The result](../evals/results/2027-01-01T184501-orders.json).
+
+- **No opening gives a later stop away.** Four drafts did, and the small call changed all four. Claude read them: one sentence became a little odd.
+- **What stays:** about 17 of 80 clues about a place need knowledge from outside. Two facts of nod were wrong and two are doubtful, among them a tram that no longer runs, for the third time. Six sets of the same three places came in two stories each.
+- **What a story costs:** about 32 cents in these 20, against 13 to 18 for the world.

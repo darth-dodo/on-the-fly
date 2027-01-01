@@ -67,3 +67,8 @@ def plan_of(case_id, place, known, sent):
             book.change(case_id, plan=new_plan(known, place))
         journal.log("twist", book.jobs[case_id]["plan"]["twist"])
     return book.jobs[case_id].get("plan")
+
+
+def starts(known):
+    """Where the cases so far began, oldest first. The first place is also what a player remembers a case by."""
+    return [c["cities"][0]["name"] for c in known]

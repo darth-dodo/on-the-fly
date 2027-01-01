@@ -384,6 +384,8 @@
     ]],
   ];
 
+  /** The picture a mystery is known by. The older ones have no cover of their own and show their first place. */
+  const coverOf = (one) => one.cover || one.cities[0].id;
   const keyOf = (one) => String(one.id || one.cities[0].id);
   const madeAt = (one) => Number(one.made || one.id) || 0; // the first cases used their time as id, the built-in ones have none
 
@@ -1090,7 +1092,7 @@
   /** A mystery as a picture with its title. Only what gives nothing away. */
   const tileOf = (one, heading = "h2") => el("li", {},
     el("a", { href: addressOf(keyOf(one)) },
-      picture("card-" + one.cities[0].id, ""),
+      picture("card-" + coverOf(one), ""),
       el(heading, {}, one.title),
       el("p", {}, whereOf(one).line),
       one.cities.some((city) => city.witnesses.some((w) => w.lie)) && el("p", { class: "lies" }, "Somebody lies"), // the briefing says so too
@@ -1463,7 +1465,7 @@
       el("h1", {}, "The daily mystery"),
       el("p", { class: "meet" }, dayText(day) + ". One mystery a day, the same for everyone. The next one comes at midnight."),
       el("div", { class: "person" },
-        picture("city-" + one.cities[0].id, ""),
+        picture("city-" + coverOf(one), ""),
         el("div", {},
           el("h2", {}, one.title),
           result ? [
@@ -1655,7 +1657,7 @@
     show("title",
       el("main", { class: "home" },
         el("section", { class: "poster title-poster" },
-          picture("city-" + C.cities[0].id, ""),
+          picture("city-" + coverOf(C), ""),
           el("div", { class: "title-words" },
             el("h1", {}, C.title),
             kept && el("div", { class: "kept" },

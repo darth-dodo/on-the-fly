@@ -189,3 +189,19 @@ def test_no_question_is_in_nearly_every_puzzle():
     )
     assert len(asked) >= 15
     assert max(asked.values()) < 20
+
+
+def test_a_case_begins_where_none_did_or_where_it_is_longest_ago():
+    first = choosing.choose(EUROPE, 3)
+    assert choosing.choose(EUROPE, 3, starts=[first.start]).start != first.start
+    names = [p["name"] for p in EUROPE["places"]]
+    for seed in range(5):
+        puzzle = choosing.choose(EUROPE, seed, starts=names)
+        in_legs = {name for leg in puzzle.legs for name in (leg.stop, *leg.routes)}
+        free = [
+            name
+            for name in names
+            if name not in in_legs
+            and choosing.countries(EUROPE, name, puzzle.legs) >= choosing.COUNTRIES
+        ]
+        assert puzzle.start == free[0]

@@ -128,14 +128,17 @@ def countries(table, start, legs):
     return len({country[name] for name in (start, *(leg.stop for leg in legs))})
 
 
-def choose(table, seed=None, liked=()):
+def choose(table, seed=None, liked=(), starts=()):
     """A fair puzzle: no place and no kind of clue comes twice, and each leg has another third question.
 
     Picks legs at random and starts again when it is stuck. None if that never works.
-    `liked` are questions that suit the order: half of the legs ask one of them, where that is possible."""
+    `liked` are questions that suit the order: half of the legs ask one of them, where that is possible.
+    `starts` are the names of the places where earlier cases began, oldest first. The new one begins where none did, or
+    where the last time is longest ago."""
     rng = random.Random(seed)  # a puzzle, not a password
     every = every_leg(table)
     names = {p["name"] for p in table["places"]}
+    last = {name: n for n, name in enumerate(starts)}
     for _ in range(TRIES):
         legs: list[Leg] = []
         left = every
@@ -147,10 +150,11 @@ def choose(table, seed=None, liked=()):
             legs.append(rng.choice([leg for leg in left if question in dict(leg.clues)]))
             left = [leg for leg in left if together(legs[-1], leg)]
         unused = sorted(names - {name for leg in legs for name in (leg.stop, *leg.routes)})
-        if len(legs) < LEGS or not unused:
+        if len(legs) < LEGS:
             continue
-        start = rng.choice(unused)
-        if countries(table, start, legs) >= COUNTRIES:
+        if fit := [name for name in unused if countries(table, name, legs) >= COUNTRIES]:
+            longest = min(last.get(name, -1) for name in fit)
+            start = rng.choice([name for name in fit if last.get(name, -1) == longest])
             return Puzzle(start, tuple(legs))
     return None
 

@@ -216,12 +216,17 @@ def shared(url):
         c = load(settings.CASES / f"{name}.json")
     first = c["cities"][0]
     tags = {"title": c["title"], "description": c["briefing"], "url": SITE + url}
-    if (settings.HERE / f"assets/city-{first['id']}.jpg").is_file():
-        tags |= {
-            "image": f"{SITE}/assets/city-{first['id']}.jpg",
-            "image:height": "806",  # as wide as share.jpg
-            "image:alt": f"A travel picture of {first['name']}",
-        }
+    pictures = {first["id"]: f"A travel picture of {first['name']}"}
+    if c.get("cover"):
+        pictures = {c["cover"]: f"{c['stolen']}, in {first['name']}"} | pictures
+    for name, alt in pictures.items():
+        if (settings.HERE / f"assets/city-{name}.jpg").is_file():
+            tags |= {
+                "image": f"{SITE}/assets/city-{name}.jpg",
+                "image:height": "806",  # as wide as share.jpg
+                "image:alt": alt,
+            }
+            break
     for tag, text in tags.items():
         start = f'<meta property="og:{tag}" content="'
         before, after = page.split(start)

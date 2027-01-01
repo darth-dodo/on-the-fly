@@ -221,7 +221,11 @@ def route_for(order, known, plan):
     """A fair route with its clues, ready to be saved with the job."""
     for _ in range(5):
         table = atlas.some(order["place"], used_places(known))
-        if puzzle := choosing.choose(table, liked=atlas.liked(order["subject"], order["place"])):
+        if puzzle := choosing.choose(
+            table,
+            liked=atlas.liked(order["subject"], order["place"]),
+            starts=planning.starts(known),
+        ):
             break
     else:
         raise NoRoute("no four fair legs in five samples of the table")

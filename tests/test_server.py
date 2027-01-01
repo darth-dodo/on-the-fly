@@ -28,6 +28,7 @@ import check_case
 import devices
 import hide
 import limits
+import make_art
 import publish
 import pytest
 import records
@@ -1326,6 +1327,18 @@ def test_every_choice_fills_the_brief(choice, value):
     assert ("Who plays: " in brief) == (choice == "players" and value != "any")
 
 
+@pytest.mark.parametrize("place", ["world", "berlin"])
+def test_nod_hears_where_the_latest_cases_began(place):
+    def began(name):
+        return {**GOOD, "cities": [{**GOOD["cities"][0], "name": name}, *GOOD["cities"][1:]]}
+
+    order = {**ORDER, "place": place}
+    known = [began(f"Place {n}") for n in range(100, 101 + briefing.STARTS)]
+    brief = briefing.write_brief("case-1.json", order, known, PLAN)
+    assert "begin this one somewhere else: Place 101, " in brief  # the oldest may come back
+    assert "THE FIRST PLACE" not in briefing.write_brief("case-1.json", order, [], PLAN)
+
+
 def test_nod_hears_who_plays_and_that_it_changes_no_rule():
     order = {**ORDER, "mood": "noir", "players": "family"}
     brief = briefing.write_brief("case-1.json", order, [GOOD], PLAN)
@@ -1618,6 +1631,14 @@ def test_a_shared_case_shows_itself_in_the_preview(ask, case):
     assert f'og:url" content="https://onthefly.cc/{case_id}"' in seen
     assert 'og:image" content="https://onthefly.cc/assets/city-kochi.jpg"' in seen
     assert 'og:image:height" content="806"' in seen
+    case["cover"] = "kandy"  # any picture that exists, in place of a cover
+    (settings.CASES / f"{case_id}.json").write_text(json.dumps(case))
+    assert 'og:image" content="https://onthefly.cc/assets/city-kandy.jpg"' in (
+        ask("/" + case_id)[1].decode()
+    )
+    case["cover"] = "covergone"  # then the first stop stands in
+    (settings.CASES / f"{case_id}.json").write_text(json.dumps(case))
+    assert ask("/" + case_id)[1].decode() == seen
     head = seen[: seen.index("<style>")]
     names = [city["name"] for city in case["cities"][1:]] + [s["name"] for s in case["suspects"]]
     assert not [name for name in names if name in head]
@@ -2035,12 +2056,52 @@ def test_the_painter_is_told_which_place_it_is(case, monkeypatch):
         id="oberbaum", name="Oberbaum Bridge", country="Berlin", scene="Two towers."
     )
     case["cities"][1].pop("scene", None)
+    case |= {"id": str(uuid.uuid4()), "order": {**ORDER, "loot": "painting"}}
     pictures.paint(case, {})
-    scenes = ran[0][2:]
+    *scenes, cover = ran[0][2:]
+    assert cover == (
+        f"city-{pictures.cover_of(case)}=A painting: {case['stolen']}. Behind it: Oberbaum Bridge, Berlin"
+    )
     assert scenes[0] == "city-oberbaum=Oberbaum Bridge, Berlin. Two towers."
     assert len(scenes) == len(case["cities"])
     for scene, city in zip(scenes, case["cities"], strict=True):
         assert scene.startswith(f"city-{city['id']}={city['name']}, {city['country']}.")
+
+
+def test_every_case_has_a_cover_of_its_own_and_its_name_gives_no_id_away(case):
+    ids = [str(uuid.uuid4()), str(uuid.uuid4()), 1798369919698]
+    names = {pictures.cover_of({**case, "id": one}) for one in ids}
+    assert len(names) == len(ids)
+    for name in names:
+        assert make_art.prompt_of(f"city-{name}", "a lamp") == make_art.COVER + "a lamp"
+    assert make_art.prompt_of("city-coverack", "a harbour") == make_art.CITY + "a harbour"
+
+
+@pytest.mark.parametrize("painted", [True, False])
+def test_a_case_knows_its_cover_only_when_there_is_one(case, monkeypatch, tmp_path, painted):
+    (tmp_path / "assets").mkdir()
+    monkeypatch.setattr(settings, "HERE", tmp_path)
+    case["id"] = str(uuid.uuid4())
+    cover = pictures.cover_of(case)
+
+    def run(args, **_):
+        if painted:
+            (tmp_path / f"assets/city-{cover}.jpg").write_bytes(b"cover")
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    pictures.paint(case, {})
+    assert case.get("cover") == (cover if painted else None)
+
+
+def test_the_cover_is_saved_with_the_case(case, monkeypatch):
+    accepted, ready = (settings.CASES / name for name in ("draft-1.json", "1.json"))
+    accepted.write_text(json.dumps(case))
+    monkeypatch.setattr(pictures, "paint", lambda c, _: c.update(cover="coverabc"))
+    monkeypatch.setattr(progress, "at", lambda _: None)
+    monkeypatch.setattr(progress, "finish", lambda _: None)
+    pipeline.hang_pictures(case, {}, accepted, ready)
+    assert json.loads(ready.read_text())["cover"] == "coverabc"
 
 
 @pytest.mark.parametrize("works", [True, False])
@@ -2072,8 +2133,19 @@ def test_an_older_picture_gets_small_copies_and_a_failed_one_loses_nothing(tmp_p
 def test_every_case_in_the_repo_has_a_small_card_picture():
     files = [settings.HERE / "case.js", settings.HERE / "case-2.js"]
     for file in [*files, *(settings.HERE / "cases").glob("*.json")]:
-        card = settings.HERE / f"assets/card-{check_case.load(file)['cities'][0]['id']}.jpg"
-        assert card.stat().st_size < 80_000
+        c = check_case.load(file)
+        for name in filter(None, (c["cities"][0]["id"], c.get("cover"))):
+            for picture in (f"card-{name}.jpg", f"card-{name}.webp", f"city-{name}.webp"):
+                assert (settings.HERE / "assets" / picture).is_file()
+            assert (settings.HERE / f"assets/card-{name}.jpg").stat().st_size < 80_000
+
+
+def test_no_two_public_stories_look_the_same():
+    """Only the small picture tells two stories apart at a glance."""
+    files = [settings.HERE / "case.js", settings.HERE / "case-2.js"]
+    loaded = [check_case.load(f) for f in [*files, *(settings.HERE / "cases").glob("*.json")]]
+    covers = [c.get("cover") or c["cities"][0]["id"] for c in loaded]
+    assert len(set(covers)) == len(covers)
 
 
 @pytest.mark.parametrize("who", ["public", "link"])

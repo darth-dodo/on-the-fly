@@ -60,6 +60,12 @@ SHELVES = {
         "quebeccity",
         "Quebec City",
     ),
+    "/nowhere-on-earth": (
+        "Nowhere on Earth",
+        "Real places, real facts, no breathable air.",
+        "smallmagellaniccloud",
+        "Small Magellanic Cloud",
+    ),
 }
 
 PAGES = {

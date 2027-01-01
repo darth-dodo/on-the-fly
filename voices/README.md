@@ -1,6 +1,6 @@
 # Voices
 
-The fixed lines that the game speaks, as `game/assets/voice-<who>-<line>.mp3`. `lines.json` has the words and the voice of each speaker, and `record.py` records what has no file yet. Vesper is [Deepgram](https://deepgram.com/)'s `flux-nasreen-en`.
+The fixed lines that the game speaks, as `game/assets/voice-<who>-<line>.mp3`. `lines.json` has the words and the voice of each speaker, and `record.py` records what has no file yet. Vesper is `flux-nasreen-en` and Flynn is `aura-2-draco-en`, both by [Deepgram](https://deepgram.com/).
 
 ```sh
 python3 voices/record.py path/to/.env        # only counts the lines and says what they cost

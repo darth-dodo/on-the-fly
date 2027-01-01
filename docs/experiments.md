@@ -161,6 +161,14 @@ Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks 
 | The title of another story | 1 | nod's story is put right in a small call |
 | The same job for two witnesses at one stop, "Second a patient dance teacher" | The first 2 | The brief says which jobs are taken, and a small call puts the rest right |
 | The same jokes, above all paying with exact change | 10 of 18 | The brief shows the lines of the last four stories and forbids exact change |
-| A clue that needs knowledge from outside, such as the height of the Eiffel Tower | 3 or 4 | Nothing yet |
+| A clue that needs knowledge from outside, such as the height of the Eiffel Tower | 3 or 4 | Since 1 January 2027 such a clue is written again, see below |
 
 Afterwards code chose 1,152 more routes with the smaller table. None broke a rule. **Five more orders on the corrected version** (`d717322`) all became a story, for $0.62, in 1.6 to 2.9 minutes each. None had a wrong population, a "he" or "she" for the thief, a doubled job, a borrowed title or exact change. One clue again needed knowledge from outside (the birthstone of July), and two stories that were written at the same moment shared a joke. Five are too few to say that these mistakes are gone, so the first live orders are read too.
+
+**All 25 stories compared, 1 January 2027.** Claude read them again side by side, and three changes came out of it:
+
+- **Special knowledge.** 13 clues in 9 stories needed it. Code now finds five of them, those with a birthstone, the latitude of a city or a tropic, or the height of a monument, and turns down none of the 187 clues that are fine. The writer and the solver are told about the rest.
+- **Titles.** Two stories had a title about another object than the stolen one. Only one of them was borrowed from another story, so the check for that missed the second. The new check finds both, and none of the other 23 titles nor those of the public stories.
+- **Dull lines about the thief.** The best ones show one odd act, and most show somebody who buys something politely. The brief now asks for one odd act in every such line.
+
+Nobody has ordered a story with these changes yet, so what they do to the share of orders that succeed is not known. The stricter solver can cost more tries.

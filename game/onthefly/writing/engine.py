@@ -16,11 +16,13 @@ from check_case import (
     NO_ANSWER,
     TRAITS,
     Problem,
+    alike,
     failures,
     in_words,
     legs,
     place,
     sentences,
+    telling,
 )
 
 from onthefly.fairness import atlas, choosing, flight_hours
@@ -34,6 +36,11 @@ ROUNDS = 6  # looks at the finished story, each after what the last one found wa
 RECENT = 8  # stories whose places rest
 IN_SPACE = 9  # hours between two places that have no spot on a map of Earth
 ENDINGS = ("win", "lose", "wrongWarrant")
+# Words that fit many titles and many stolen objects, so they do not show that both are about the same one
+ANY_TITLE = telling(
+    "case affair caper mystery stolen missing lost recipe painting picture portrait canvas panel study jewel pendant brooch "
+    "locket necklace ring instrument"
+)
 
 
 class NoRoute(Exception):
@@ -310,6 +317,15 @@ def borrowed(c, known):
     return []
 
 
+def mistitled(c):
+    """A title that names another object than the stolen one. Two of 25 test stories had one (31 December 2026)."""
+    name = c["stolen"].split(",")[0]  # what follows only describes it
+    title = telling(c["title"]) - ANY_TITLE
+    if name and title and not any(alike(a, b) for a in title for b in telling(name)):
+        return [Problem(f'title: it must name the stolen object, which is "{name}".')]
+    return []
+
+
 def words(value):
     return value.strip() if isinstance(value, str) else ""
 
@@ -467,7 +483,7 @@ def finished(draft, saved, order, brief, known):
     for n in range(1, ROUNDS + 1):
         c = told(route.case, draft)
         # The rules cost nothing, so the solver sees only what has passed them.
-        problems = [*checks.broken_rules(c, theme), *borrowed(c, known)]
+        problems = [*checks.broken_rules(c, theme), *borrowed(c, known), *mistitled(c)]
         problems = problems or checks.verdict(c, theme)
         if checks.forgivable(problems):
             break

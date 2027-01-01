@@ -36,7 +36,10 @@ LEG = {
         },
     ],
 }
-FIRST = {"role": "A globe seller", "says": "They put a finger on Naples and slid it sideways."}
+FIRST = {
+    "role": "A globe seller",
+    "says": "They tapped my globe about halfway from the equator to the pole.",
+}
 SECOND = {"role": "A baker", "says": "The flags come out there at midsummer, they told me."}
 GRID = {"Porto": [0, 1], "Thessaloniki": [0, None], "Gothenburg": [None, 1]}
 
@@ -149,6 +152,48 @@ def test_when_a_clue_gives_the_stop_away_both_are_written_again(said):
     said["solver"] = [solved(gives_away=True), solved()]
     write()
     assert asked(said) == ["first", "second", "solver"] * 2
+
+
+@pytest.mark.parametrize(
+    ("question", "says", "found"),
+    [
+        ("party", "They wanted a ruby, the birthstone of the big party.", "birthstone"),
+        ("north", "They said it lies level with Naples, give or take a thumb.", "Naples"),
+        ("north", "They asked how far it is to the Tropic of Cancer.", "Tropic of Cancer"),
+        ("height", "They said the Eiffel Tower would stick out above it.", "Eiffel"),
+        # What everybody knows, or where the name is not about a height or a latitude
+        ("north", "They said it is closer to the pole than to the equator.", None),
+        ("clock", "When Big Ben strikes noon, they will have lunch at one.", None),
+        ("money", "Their coins from Naples will buy lunch there.", None),
+        ("party", "They bought a pumpkin, because it is the month of Halloween.", None),
+    ],
+)
+def test_a_clue_that_needs_special_knowledge_is_found(question, says, found):
+    assert one_clue.looked_up(says, question) == found
+
+
+def test_a_clue_that_needs_special_knowledge_is_written_again_before_the_solver_is_asked(said):
+    """Most of the unfair clues in the 25 test stories needed it (31 December 2026)."""
+    said["second"] = [{"role": "A jeweller", "says": "They bought that birthstone."}, SECOND]
+    words, tries = write()
+    assert words == [FIRST, SECOND]
+    assert asked(said) == ["first", "second", "second", "solver"]
+    assert "birthstone" in tries[1]["wrong"][0]
+
+
+def test_the_writer_and_the_solver_hear_what_a_player_does_not_know(said):
+    write()
+    for _, prompt in said["asked"]:
+        assert all(word in prompt for word in ("birthstone", "monument", "brand", "another city"))
+
+
+def test_the_next_try_hears_what_a_player_would_have_to_know(said):
+    answer = json.loads(solved(GRID | {"Porto": [None, 1]}))
+    answer[0]["outside"] = ["where a soap is made", None]
+    said["solver"] = [json.dumps(answer), solved()]
+    write()
+    again = [prompt for which, prompt in said["asked"] if which == "first"][1]
+    assert "A player would have to know this: where a soap is made." in again
 
 
 def test_a_clue_has_three_tries_and_then_the_leg_is_given_up(said):

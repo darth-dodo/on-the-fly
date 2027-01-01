@@ -8,13 +8,19 @@ import re
 
 from check_case import legs, place
 
-from onthefly.fairness import solving
+from onthefly.fairness import atlas, solving
 from onthefly.orders import menu
 from onthefly.shared import ai, settings
 from onthefly.writing import repairing, talk
 
 TRIES = 3  # for each clue
 PRONOUN = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.I)
+# What a player would have to look up. Brands and the like have no list, so only the prompts speak of them.
+LOOKED_UP = re.compile(r"\b(birthstones?|latitudes?|tropic of \w+)\b", re.I)
+LANDMARK = re.compile(
+    r"\b(Eiffel|Big Ben|Empire State|Statue of Liberty|Burj|Pyramids?|Taj Mahal|Colosseum|Everest|Mont Blanc|Kilimanjaro)\b",
+    re.I,
+)
 # Whether each clue fits the next stop, the first wrong route and the second one
 GRID = ((True, True, False), (True, False, True))
 
@@ -41,6 +47,9 @@ def prompt(c, i, n, before, used=()):
         "has never been to any of the places, sees a few facts about each of three, and works out from the line where the thief "
         "went. The line hints at one fact of the next stop.\n\n"
         "1. Say what the thief said, bought or did, so that a curious adult gets to the fact in one step of everyday reasoning.\n"
+        "   Nobody looks anything up, so that step takes only what nearly every adult on any continent knows. Never lean on "
+        "birthstones, on how far north or south another city or a tropic lies, on how long a degree is, on how high a monument or a "
+        "mountain is, or on a brand.\n"
         "2. It must be just as true of the place that it must also fit, and clearly untrue of the place that it must not fit.\n"
         "3. Never use a word from `taken words` or another form of it, nor in the role.\n"
         "4. The role is who the witness is, in 5 words at most, and suits the line.\n"
@@ -95,7 +104,21 @@ def written(c, i, n, before, used):
     ]
     if one := PRONOUN.search(str(words["says"])):
         found.append(f"It says {one[0]!r}, and a player may take that for the thief. Write `they`.")
+    if one := looked_up(str(words["says"]), place(city)[n].get("about")):
+        found.append(f"A player would have to look up {one!r}. Lead there by what everybody knows.")
     return words, found
+
+
+def looked_up(says, question):
+    """The first word in a clue that needs special knowledge, or None. Big Ben strikes, but nobody knows how high it is."""
+    if found := LOOKED_UP.search(says):
+        return found[0]
+    if question == "height" and (found := LANDMARK.search(says)):
+        return found[0]
+    if question == "north":  # "level with Rome" helps only those who know where Rome lies
+        names = (p["name"] for p in atlas.whole()["places"])
+        return next((name for name in names if re.search(rf"\b{re.escape(name)}\b", says)), None)
+    return None
 
 
 def misfits(c, i, answer):
@@ -110,6 +133,8 @@ def misfits(c, i, answer):
                 found[n].append(
                     f"A solver says that it {'fits' if quote else 'does not fit'} {route['name']}."
                 )
+                if not quote and (missing := solving.missing(answer)[n]):
+                    found[n].append(f"A player would have to know this: {missing}.")
             elif quote and solving.plain(str(quote)) != solving.plain(route["facts"][n]):
                 found[n].append(f'It leads to another fact of {route["name"]}: "{quote}".')
     return found
@@ -119,7 +144,7 @@ def judged(c, i):
     """The solver's answer about this leg alone. A slip of its own gets a second question."""
     alone = c | {"cities": c["cities"][i : i + 2]}
     for _ in range(2):
-        answers = solving.solve(alone)
+        answers = solving.solve(alone, strict=True)
         if all(p.kind != solving.NO_ANSWER for p in solving.judge(alone, answers)):
             return answers[0]
     raise RuntimeError("The solver gave no usable answer, twice.")

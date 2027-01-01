@@ -2695,7 +2695,7 @@ for (const [width, scheme, easy] of [[390, "light"], [320, "dark", "on"], [1280,
     await expect(answer).toBeFocused();
     await expect(answer).toBeInViewport({ ratio: 1 });
     await expect(answer).toContainText("Start with the museum guide. Compare only the second fact of each city.");
-    await expect(page.locator("#live")).toContainText("Flynn says: Start with");
+    await expect(page.locator("#live")).toContainText("Flynn says: Flynn here. One fact is all you need. Start with");
     expect(parseInt(time) - parseInt(await page.locator(".left strong").textContent())).toBe(2);
     await expect(page.locator(".pointed")).toHaveText([/united in 1873/, /united in 1784/, /Viking/]);
     await looksRight("after");

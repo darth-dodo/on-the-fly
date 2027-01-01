@@ -833,13 +833,12 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
-      "version": "0.23.0", "name": "The Thief's Diary",
+      "version": "0.23.0", "name": "Once Upon a Crime",
       "flynn": { "pose": "read", "says": "I have read it twice. For evidence." },
       "lines": [
         "Win a new case and read the thief's diary: the same chase from the other side, with better excuses.",
         "Choose the city where your story starts, from 314. Yours may be among them. So may the thief.",
-        "Ask for a story inspired by a real theft, and read after a win what happened. We only borrow crimes over 100 years old.",
-        "Flynn and Vesper speak when the sound is on. A computer does both voices. Neither was surprised to hear that."
+        "Ask for a story inspired by a real theft, and read after a win what happened. We only borrow crimes over 100 years old."
       ]
     },
     {

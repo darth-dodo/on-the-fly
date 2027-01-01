@@ -7,17 +7,16 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
-## [0.23.0] The Thief's Diary - 2027-01-01
+## [0.23.0] Once Upon a Crime - 2027-01-01
 
 <img src="game/assets/flynn-read.jpg" width="240" alt="Flynn, the android detective in a hat and a coat, smiles over an open book">
 
-Choose where a story starts, hear Flynn and Vesper, and read the thief's diary when it is over.
+Choose where a story starts, base it on a real theft, and read the thief's diary when it is over.
 
 ### Added
 - Choose the city where your story starts, from 314 cities (#452)
 - A story can be inspired by a real theft, and after a win you read what really happened (#452)
 - After a win in a new case you can read the thief's diary, the same chase from the other side (#452)
-- Flynn and Vesper speak their lines when the sound is on, with voices made by a computer (#454)
 - A check that a person orders a case, by Cloudflare Turnstile (#447)
 - A private way to report a weakness, in SECURITY.md (#447)
 

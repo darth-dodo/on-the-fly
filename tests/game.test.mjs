@@ -264,10 +264,10 @@ test("a rank needs a solved case, then the buyer, then no wrong turn and the lia
   assert.equal(name(liar, won({ accused: every[2] })), "Sharp detective");
   assert.equal(name(liar, won({ accused: every[1] })), "Chief inspector");
   const tried = ["a:x"];
-  assert.match(G.rankHint(liar, won()), /inspector, catch the liar\. Again before the buyer/);
-  assert.match(G.rankHint(liar, won({ tried })), /inspector, take no wrong turn and catch the liar\./);
-  assert.match(G.rankHint(liar, won({ tried, accused: every[1] })), /inspector, take no wrong turn\./);
-  assert.match(G.rankHint(c, won({ tried })), /inspector, take no wrong turn\./);
+  assert.match(G.rankHint(liar, won()), /^To become chief inspector, beat the buyer again and catch the liar\.$/);
+  assert.match(G.rankHint(liar, won({ tried })), /inspector, beat the buyer again, take no wrong turn and catch the liar\.$/);
+  assert.match(G.rankHint(liar, won({ tried, accused: every[1] })), /inspector, beat the buyer again and take no wrong turn\.$/);
+  assert.match(G.rankHint(c, won({ tried })), /inspector, beat the buyer again and take no wrong turn\.$/);
   for (const status of ["playing", "wrongWarrant", "timeout", "gaveUp"]) assert.equal(G.rank(c, won({ status })), 0);
 });
 

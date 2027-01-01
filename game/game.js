@@ -281,7 +281,7 @@
   // It may name no witness and no place, because the case can be played again.
   function rankHint(c, s) {
     return ["", "To become a sharp detective, get there before the buyer.",
-      "To become chief inspector, " + missing(c, s).join(" and ") + ". Again before the buyer comes.",
+      "To become chief inspector, " + ["beat the buyer again", ...missing(c, s)].join(", ").replace(/, (?!.*, )/, " and ") + ".",
       "There is no higher rank."][rank(c, s)];
   }
 

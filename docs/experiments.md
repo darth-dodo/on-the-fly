@@ -204,4 +204,6 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 | Liberty Cinema lies in the sea | 1 story | Wikipedia's coordinates are wrong, so the table has none for it |
 | nod names trams or a moat that are long gone, or a material nobody checked | About 4 places | An arrival may name such a thing only if an opened page says it is there now. Nothing checks it |
 
-No story spoke of flying, passports or foreign money, none said "he" or "she" for the thief, and every title named the stolen object. These changes have not been tried with real orders yet.
+No story spoke of flying, passports or foreign money, none said "he" or "she" for the thief, and every title named the stolen object.
+
+**The rule for a second run, written before it:** `uv run evals/orders.py --limit 4 --cities --orders 10` takes the first ten orders again, for at most $4. With 9 or 10 stories, ten more orders follow after another yes, and 18 of those 20 clear both cities. With 8 or fewer, nothing goes live and we look at what failed.

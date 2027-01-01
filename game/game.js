@@ -1381,10 +1381,16 @@
           "The stolen object, the briefing, your arrival at each stop, the witnesses who saw the thief, and the endings: nod writes them around what it has read."),
         step("why-nod-finish", "", "It finishes the job",
           "nod gets one long brief. It plans its own steps, reads what it needs and saves the whole story as a file. No person steers it on the way.")),
+      el("h2", {}, "When you order a case"),
+      el("ul", { class: "tiles" }, [
+        ["It takes your wishes", "Who is playing, what was stolen, what the facts are about and the mood: you choose, and nod fits the story to it."],
+        ["It looks for a real theft", "If you want one, nod searches for a famous theft from over 100 years ago in which nobody was badly hurt. If another AI can confirm it, you read what really happened after you win."],
+        ["It lets you watch", "While nod works, you see live when it searches, reads or thinks. You can open its thoughts too, but they spoil the case."]
+      ].map(([heading, text]) => el("li", {}, el("h3", {}, heading), el("p", {}, text)))),
       el("h2", {}, "Why an agent, and not only a model?"),
       el("p", {}, "A model alone writes from what it remembers. nod has a browser and can go and look. It is also open source, so it runs on our own server, with the model we choose."),
       el("h2", {}, "Who does the rest?"),
-      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
+      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it and corrects what our checks find. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
       el("p", {}, "On the Fly is an independent project. n8n does not run or endorse it."),
       online && el("p", {}, askNod({ class: "cta" }, "Have nod write yours"))));
   }

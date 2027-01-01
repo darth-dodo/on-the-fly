@@ -1040,7 +1040,7 @@
     const { name, country } = one.cities[0];
     if (unit(one) !== 60) return { group: "Cities", place: country.split(",")[0], line: "One day in " + country }; // "Mumbai, 1973" is Mumbai too
     const across = PLACES[one.order?.place];
-    return { group: across && !one.invented ? "Continents" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across : "around the world") + ", from " + name };
+    return { group: across && !one.invented ? "Continents and seas" : "", place: across || "Worldwide", line: "Five days " + (across ? "across " + across.replace("The ", "the ") : "around the world") + ", from " + name };
   }
 
   const ANY = { typed: "", place: "", unsolved: false };
@@ -1052,7 +1052,7 @@
     const options = (group) => [...new Set(tiles.filter((tile) => tile.group === group).map((tile) => tile.place))].sort().map((name) => el("option", { value: name }, name));
     const place = el("select", { id: "place", onchange: () => look({ place: place.value }) },
       el("option", { value: "" }, "All places"), options(""),
-      ["Continents", "Cities"].map((group) => tiles.some((tile) => tile.group === group) && el("optgroup", { label: group }, options(group))));
+      ["Continents and seas", "Cities"].map((group) => tiles.some((tile) => tile.group === group) && el("optgroup", { label: group }, options(group))));
     const unsolved = solved > 0 && el("button", { type: "button", onclick: () => look({ unsolved: !sought.unsolved }) }, "Not solved yet");
     const found = el("p", { class: "found", role: "status", tabindex: "-1" });
     const all = el("button", { type: "button", onclick: () => { sought = ANY; fill(); found.focus({ preventScroll: true }); } }, "Show all mysteries");
@@ -1516,6 +1516,7 @@
   // The names in the menu of story.html
   const PLACES = {
     africa: "Africa", asia: "Asia", europe: "Europe", "north-america": "North America", oceania: "Oceania", "south-america": "South America",
+    mediterranean: "The Mediterranean",
     mumbai: "Mumbai", berlin: "Berlin", space: "Earth and space", // the last one is hidden there, see story.js
   };
 

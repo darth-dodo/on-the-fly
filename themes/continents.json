@@ -22,5 +22,9 @@
   "south-america": {
     "name": "South America",
     "countries": ["Argentina", "Bolivia", "Brazil", "Chile", "Colombia", "Ecuador", "Guyana", "Paraguay", "Peru", "Suriname", "Uruguay"]
+  },
+  "mediterranean": {
+    "name": "the Mediterranean region",
+    "countries": ["Albania", "Algeria", "Croatia", "Cyprus", "Egypt", "France", "Greece", "Italy", "Malta", "Montenegro", "Morocco", "Slovenia", "Spain", "Tunisia", "Turkey"]
   }
 }

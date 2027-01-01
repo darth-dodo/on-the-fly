@@ -148,6 +148,8 @@ Not run yet, because it costs money. `uv run evals/tables.py --limit 1.50` asks 
 
 **To compare with:** 9 of 20 live orders became a story in the 24 hours before 31 December 2026, 18:00 in Berlin. 9 were unfair and 2 stopped with an error.
 
+**That comparison was not fair, as the live records showed on 1 January 2027:** all 20 were for space or Mumbai, which this engine does not write. The fair one is the world and the continents: **29 of 53** live orders became a story from 27 to 31 December 2026, 22 were unfair and 2 stopped with an error. The rule below was set with the wrong number in mind, and the result passes it either way. An old story cost about 53 cents, lost orders included, without the AI that checks the clues. The middle one took 8.1 minutes, with pictures.
+
 **The rule, written before the run:** at 16 of 20 or more it may replace today's way for the world and the continents. The goal is 18. At 15 or fewer it stays off, and we look at what failed. Claude also reads the stories for dull or odd clues, and says so here.
 
 **Result, 31 December 2026: 20 of 20 orders became a story**, for $2.67. The first two ran on `2e3d6c8` and the other 18 on `421e2d1`, which corrected a few words. A story took 1.8 to 3.1 minutes and cost about 13 cents. Six of them needed something written again on the way. By the rule it may replace today's way.
@@ -172,3 +174,5 @@ Afterwards code chose 1,152 more routes with the smaller table. None broke a rul
 - **Dull lines about the thief.** The best ones show one odd act, and most show somebody who buys something politely. The brief now asks for one odd act in every such line.
 
 Nobody has ordered a story with these changes yet, so what they do to the share of orders that succeed is not known. The stricter solver can cost more tries.
+
+**On the live site, until 1 January 2027, 10:45 in Berlin:** 2 orders, and both became a story, in 3.0 and 4.3 minutes with pictures, for 11 and 14 cents without them. That is too few to prove anything. The next look comes after 20.

@@ -356,9 +356,10 @@
       "fade0d45-a618-43b1-b105-0003fd7da87e", // The Brass Ghost of Ballard Pier
       "4269503c-b1ec-515a-bd49-5c5ab40ee73b", // The First Whistle to Thane
     ]],
-    ["Odd things to steal", "A sextant, a soup, a tortoise and an astrolabe. The buyers have questions too.", [
+    ["Odd things to steal", "A sextant, a soup, a honeycake, a tortoise and an astrolabe. The buyers have questions too.", [
       "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
       "c9d02937-25fd-4c1b-9b15-51d2233ffe78", // The Sealed Tamarind Broth
+      "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
       "1798374116488", // The Ember Tortoise
       "1798369295620", // The Case of the Glass Astrolabe
     ]],
@@ -443,6 +444,7 @@
     "aaae5e5d-236a-4625-b6a5-28aa205d3190", // The Saffron Pearl of Kettle Lane
     "b2b1a2f1-97f2-4a0a-8b4c-7087ca1e3d25", // The Glasswind Serpentine Affair
     "e842b762-300c-488f-a422-3b9b3a769841", // The Tern-Light Tideline
+    "588e7925-4fe2-443d-ad54-dc95eb0683a3", // The Sealed Honeycake Recipe of Marrow Alley
   ];
 
   /** The number of a day in the player's own calendar, so that a new mystery comes at their midnight. */

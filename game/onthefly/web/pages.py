@@ -38,7 +38,7 @@ SHELVES = {
     ),
     "/odd-things-to-steal": (
         "Odd things to steal",
-        "A sextant, a soup, a tortoise and an astrolabe. The buyers have questions too.",
+        "A sextant, a soup, a honeycake, a tortoise and an astrolabe. The buyers have questions too.",
         "ghent",
         "Ghent",
     ),

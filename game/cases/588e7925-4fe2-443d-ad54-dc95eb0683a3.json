@@ -1,0 +1,476 @@
+{
+  "title": "The Sealed Honeycake Recipe of Marrow Alley",
+  "stolen": "The Sealed Honeycake Recipe of Marrow Alley, a closely guarded recipe for honey cakes, written on lined paper inside a wax seal.",
+  "briefing": "Someone has quietly taken a closely guarded honeycake recipe from its kitchen. You have 128 hours to follow the trail across five cities, and the bakers are counting on you.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "wilma",
+  "cities": [
+    {
+      "id": "oran",
+      "name": "Oran",
+      "country": "Algeria",
+      "arrival": "Oran's old hill fort keeps watch over the city from high above the bay.",
+      "scene": "The Fort of Santa Cruz on its mountain, with the white city and the bay spread out below.",
+      "witnesses": [
+        {
+          "says": "Over mint tea, they boasted that Brussels once picked their next stop to star in a whole year of concerts and exhibitions. I'd have preferred a tip.",
+          "role": "Unimpressed café waiter",
+          "kind": "place",
+          "hours": 2,
+          "about": "culture",
+          "points": {
+            "fact": 0,
+            "out": [
+              "nicosia"
+            ]
+          }
+        },
+        {
+          "role": "Dockside tea vendor",
+          "says": "They played chess with the fishermen for an hour, then bought a paper cone of roasted nuts and ate them slowly.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "They waved away my travel adaptor. Apparently the charger they bought in London would go straight into the wall at their next stop.",
+          "role": "Gossipy phone-stall owner",
+          "kind": "place",
+          "hours": 4,
+          "about": "plug",
+          "points": {
+            "fact": 1,
+            "out": [
+              "athens"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Valletta",
+          "country": "Malta",
+          "facts": [
+            "Has been a European Capital of Culture",
+            "Sockets take plugs with three flat pins",
+            "Shop signs are in Latin letters"
+          ],
+          "to": "valletta",
+          "hours": 9
+        },
+        {
+          "name": "Athens",
+          "country": "Greece",
+          "facts": [
+            "Has been a European Capital of Culture",
+            "Three flat pins do not fit the sockets",
+            "Shop signs are in Greek letters"
+          ],
+          "wrongLine": "Your year of culture checks out, since Athens has been a European Capital of Culture. Your London charger sulks: three flat pins do not fit these sockets.",
+          "to": "athens",
+          "hours": 16
+        },
+        {
+          "name": "Nicosia",
+          "country": "Cyprus",
+          "facts": [
+            "Has never been European Capital of Culture",
+            "Sockets take plugs with three flat pins",
+            "Shop signs are in Greek letters"
+          ],
+          "wrongLine": "Your London charger slides happily into these three-pin sockets. That year of concerts and exhibitions falls flat, though: Nicosia has never been European Capital of Culture.",
+          "to": "nicosia",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Valletta: Has been a European Capital of Culture.",
+          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+        },
+        {
+          "fact": "Valletta: Sockets take plugs with three flat pins.",
+          "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+        },
+        {
+          "fact": "Valletta is the European Union's smallest capital, covering just 0.61 square kilometres.",
+          "url": "https://en.wikipedia.org/wiki/Valletta"
+        }
+      ]
+    },
+    {
+      "id": "valletta",
+      "name": "Valletta",
+      "country": "Malta",
+      "arrival": "The capital sits on a narrow limestone peninsula with the sea on two sides.",
+      "scene": "The Grand Harbour and the honey-coloured fortified skyline of Valletta at dusk.",
+      "witnesses": [
+        {
+          "says": "They wanted headache pills for later. To read what's painted over the next bakery, they said, their eyes must start at the right and work leftwards.",
+          "role": "Pharmacist with a queue",
+          "kind": "place",
+          "hours": 2,
+          "about": "script",
+          "points": {
+            "fact": 0,
+            "out": [
+              "marseille"
+            ]
+          }
+        },
+        {
+          "says": "They refused my umbrella. Next stop, they said, they'd ride right across town beneath everyone's feet, bone dry. I had given my best twirl.",
+          "role": "Hopeful umbrella seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "metro",
+          "points": {
+            "fact": 1,
+            "out": [
+              "tangier"
+            ]
+          }
+        },
+        {
+          "role": "Bakery counter assistant",
+          "says": "They spent the morning playing chess on the steps and bought a small loaf, still warm, wrapped in a paper twist.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Algiers",
+          "country": "Algeria",
+          "facts": [
+            "Shop signs are in Arabic letters",
+            "Has a metro",
+            "The capital of its country"
+          ],
+          "to": "algiers",
+          "hours": 9
+        },
+        {
+          "name": "Tangier",
+          "country": "Morocco",
+          "facts": [
+            "Shop signs are in Arabic letters",
+            "Has no metro",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "The Arabic shop signs suit that right-to-left reading nicely. Your ride beneath everyone's feet does not, as Tangier has no metro. Enjoy the pavement.",
+          "to": "tangier",
+          "hours": 14
+        },
+        {
+          "name": "Marseille",
+          "country": "France",
+          "facts": [
+            "Shop signs are in Latin letters",
+            "Has a metro",
+            "Not the capital of its country"
+          ],
+          "wrongLine": "Your underground ride is on, since Marseille has a metro. The right-to-left reading is off: these shop signs are in Latin letters, however hard you squint.",
+          "to": "marseille",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Algiers: Shop signs are in Arabic letters.",
+          "url": "https://en.wikipedia.org/wiki/List_of_writing_systems"
+        },
+        {
+          "fact": "Algiers: Has a metro.",
+          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+        },
+        {
+          "fact": "Algiers was formally founded in 972 AD, according to the city's own history.",
+          "url": "https://en.wikipedia.org/wiki/Algiers"
+        }
+      ]
+    },
+    {
+      "id": "algiers",
+      "name": "Algiers",
+      "country": "Algeria",
+      "arrival": "The white houses of the old quarter climb steeply from the harbour.",
+      "scene": "The steep white houses of the Casbah stepping down toward the bay of Algiers.",
+      "witnesses": [
+        {
+          "role": "Tailor's apprentice",
+          "says": "They wore a bow tie to the fabric stall and tried on three hats before deciding on none of them.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 2
+        },
+        {
+          "says": "They bought a glittery cape and kept muttering 'nil points'. Apparently their next city once staged that whole televised circus. I blame the wind machines.",
+          "role": "Sequin shop owner",
+          "kind": "place",
+          "hours": 3,
+          "about": "songs",
+          "points": {
+            "fact": 0,
+            "out": [
+              "dubrovnik"
+            ]
+          }
+        },
+        {
+          "says": "They waved away my exchange rates. The coins left over from a Berlin weekend, they said, would buy coffee at the next stop just fine.",
+          "role": "Bored money changer",
+          "kind": "place",
+          "hours": 4,
+          "about": "money",
+          "points": {
+            "fact": 1,
+            "out": [
+              "istanbul"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Rome",
+          "country": "Italy",
+          "facts": [
+            "Has hosted the Eurovision Song Contest",
+            "Pays in euros",
+            "Has hosted the Summer Olympics"
+          ],
+          "to": "rome",
+          "hours": 6
+        },
+        {
+          "name": "Istanbul",
+          "country": "Turkey",
+          "facts": [
+            "Has hosted the Eurovision Song Contest",
+            "Pays in Turkish lira",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "Istanbul has hosted the Eurovision Song Contest, so the glittery cape feels at home. Your Berlin coins do not: people here pay in Turkish lira.",
+          "to": "istanbul",
+          "hours": 10
+        },
+        {
+          "name": "Dubrovnik",
+          "country": "Croatia",
+          "facts": [
+            "Has never hosted the Eurovision Song Contest",
+            "Pays in euros",
+            "Has never hosted the Olympics"
+          ],
+          "wrongLine": "Your Berlin coins buy coffee nicely, since Dubrovnik pays in euros. The glittery cape is wasted: this city has never hosted the Eurovision Song Contest.",
+          "to": "dubrovnik",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Rome: Has hosted the Eurovision Song Contest.",
+          "url": "https://en.wikipedia.org/wiki/List_of_host_cities_of_the_Eurovision_Song_Contest"
+        },
+        {
+          "fact": "Rome: Pays in euros.",
+          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+        },
+        {
+          "fact": "Rome has been lived in for over three millennia, making it one of Europe's oldest continuously occupied cities.",
+          "url": "https://en.wikipedia.org/wiki/Rome"
+        }
+      ]
+    },
+    {
+      "id": "rome",
+      "name": "Rome",
+      "country": "Italy",
+      "arrival": "Church bells and café chatter fill the streets around the old centre.",
+      "scene": "The Colosseum rising over ancient stone arches on a bright afternoon.",
+      "witnesses": [
+        {
+          "says": "They booked a January call to a Dublin pal: \"Ring when my watch says nine. Poor Dublin will only have reached eight, and hates mornings.\"",
+          "role": "Hotel switchboard operator",
+          "kind": "place",
+          "hours": 2,
+          "about": "clock",
+          "points": {
+            "fact": 0,
+            "out": [
+              "alexandria"
+            ]
+          }
+        },
+        {
+          "role": "Gelato shop cashier",
+          "says": "Silver hair under the awning, which I noticed because they asked for a small cone and then fed the pigeons the crumbs.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They ordered a nameplate for their next hideout, lettered right to left like the neighbours' ones. I charged extra for my headache.",
+          "role": "Grumpy sign painter",
+          "kind": "place",
+          "hours": 4,
+          "about": "language",
+          "points": {
+            "fact": 1,
+            "out": [
+              "naples"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Sfax",
+          "country": "Tunisia",
+          "facts": [
+            "Standard time: 1 hour ahead of London",
+            "The official language is Arabic",
+            "Has no trams"
+          ],
+          "to": "sfax",
+          "hours": 8
+        },
+        {
+          "name": "Naples",
+          "country": "Italy",
+          "facts": [
+            "Standard time: 1 hour ahead of London",
+            "The official language is Italian",
+            "Trams run through the streets"
+          ],
+          "wrongLine": "That January call works, as Naples runs one hour ahead of London. The right-to-left nameplate does not: the official language here is Italian.",
+          "to": "naples",
+          "hours": 18
+        },
+        {
+          "name": "Alexandria",
+          "country": "Egypt",
+          "facts": [
+            "Standard time: 2 hours ahead of London",
+            "The official language is Arabic",
+            "Trams run through the streets"
+          ],
+          "wrongLine": "Your right-to-left nameplate blends in, with Arabic the official language. The January call flops: Alexandria is two hours ahead of London, and your watch knows it.",
+          "to": "alexandria",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Sfax: Standard time: 1 hour ahead of London.",
+          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+        },
+        {
+          "fact": "Sfax: The official language is Arabic.",
+          "url": "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+        },
+        {
+          "fact": "Sfax is the largest fishing port in Tunisia.",
+          "url": "https://en.wikipedia.org/wiki/Sfax"
+        }
+      ]
+    },
+    {
+      "id": "sfax",
+      "name": "Sfax",
+      "country": "Tunisia",
+      "arrival": "Fishing boats crowd the harbour beside the old walled town.",
+      "scene": "The stone walls of the old town beside a busy fishing harbour at sunset.",
+      "witnesses": [
+        {
+          "says": "They came in a little while ago, sat by the window and asked me to keep the recipe card warm. I said it is not that kind of card.",
+          "role": "Night-shift bakery manager",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "Still close, I think. They asked me to hold the last ticket, then looked out at the water for a long while.",
+          "role": "Ferry ticket clerk",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Quayside café owner",
+          "says": "A bow tie on the quay, neat as anything. They bought two oranges and asked where the fish market closes on Sundays.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You caught them on the quay as the lamps came on, and the recipe went back in its drawer. The bakers sent over a tray of honeycake, and it was very good.",
+  "lose": "Time ran out before the trail did, and the recipe stayed missing. The kitchen went quiet, and you ate toast by the window alone.",
+  "wrongWarrant": "You arrested the wrong person on the quay, and they were only out for a walk. They took it with good humour, but the case is closed and the real trail has gone cold.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    },
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "anton",
+      "name": "Anton Kask",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Speaks six languages and says nothing in all of them."
+    }
+  ],
+  "note": "The pages on old harbours and hill forts were a pleasure to read. Long articles tested my patience, but the tea stayed hot.",
+  "id": "588e7925-4fe2-443d-ad54-dc95eb0683a3",
+  "made": 1798765758834,
+  "order": {
+    "place": "mediterranean",
+    "loot": "recipe",
+    "subject": "any",
+    "mood": "cosy",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I studied wax seals all morning. Now my sandwiches are strictly classified."
+}

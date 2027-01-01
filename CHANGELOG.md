@@ -7,6 +7,30 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.24.0] Dial V for Vesper - 2027-01-01
+
+<img src="game/assets/vesper-cord.jpg" width="240" alt="Vesper, an android with a navy bob and a cream streak in the hair, smiles and holds up a cut telephone cord">
+
+Flynn and Vesper have voices, and the city where your story starts is easier to find.
+
+### Added
+- With the sound on, Flynn and Vesper speak. A computer made the voices, and the text always stays (#454)
+
+### Changed
+- Where a story starts is one question with a panel: type a city or a country, take one of six pictures, or look through a continent (#462)
+- After you chose a city, you say whether the chase goes around the world or stays near (#462)
+- The home page opens in Berlin, and 14 cities take turns there instead of six (#458)
+- Eight public mysteries have clues about history, nature, flags and letters instead of sums with time zones (#461)
+- New mysteries never ask what time it is in another city (#461)
+
+### Fixed
+- The story page says how long a new story really takes: usually two to five minutes (#464)
+- An order no longer stops when Cloudflare's check for people needs a second try or a click (#459)
+- Vesper's eyelashes no longer look like a second pupil (#463)
+
+### Internal
+- A script records the fixed lines of a voice once, so playing needs no AI (#454)
+
 ## [0.23.0] Grand Theft Atlas - 2027-01-01
 
 <img src="game/assets/flynn-read.jpg" width="240" alt="Flynn, the android detective in a hat and a coat, smiles over an open book">
@@ -664,7 +688,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...v0.21.0

@@ -80,19 +80,6 @@ QUESTIONS: dict[str, dict] = {
         "proof": {"yes": r"monarch|\bking\b|\bqueen\b|kingdom|emperor|sultan", "no": r"republic"},
         **yes_no("In a country with a king or queen", "In a republic"),
     },
-    "clock": {
-        "asks": "How many hours is standard time ahead of UTC?",
-        "how": "Write a number, below zero if it is behind.",
-        "same": 0,
-        "apart": 1,
-        "about": "country",
-        "proof": r"UTC\s*([+-]\s*\d+(?::\d\d)?)",
-        "fact": lambda v: (
-            "Has the same standard time as London"
-            if v == 0
-            else f"Standard time is {abs(v):g} hour{'' if abs(v) == 1 else 's'} {'ahead of' if v > 0 else 'behind'} London"
-        ),
-    },
     "capital": {
         "asks": "Is it the capital?",
         "how": "Answer only if it is, because no page proves the opposite.",
@@ -245,12 +232,6 @@ def says(question, value, quote):
         return bool(re.search(rf"\b{re.escape(plain(value).split()[-1].removesuffix('s'))}", quote))
     for found in re.finditer(proof, quote, re.I):
         number, *more = found.groups()
-        if question == "clock":
-            hours, _, minutes = number.replace(" ", "").partition(":")
-            size = abs(int(hours)) + int(minutes or 0) / 60
-            if value == (-size if hours.startswith("-") else size):
-                return True
-            continue
         amount = float(number.replace(",", ""))
         if question == "north":
             if (value < 0) == (more[0] == "s") and abs(abs(value) - amount) < 1:

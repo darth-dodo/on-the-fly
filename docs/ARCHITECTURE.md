@@ -144,7 +144,7 @@ sequenceDiagram
         W->>N: POST /api/messages with the brief
         N->>O: research and write
         W->>N: GET /api/state every 4 s: done?
-        Note over W: read the file,<br/>fix slips, set times,<br/>check 14 rules
+        Note over W: read the file,<br/>fix slips, set times,<br/>check 15 rules
         W->>O: solver: which facts fit the clues?
         opt problems found, at most twice
             alt only the words of place clues
@@ -162,7 +162,7 @@ sequenceDiagram
 
 **Before nod starts**
 
-- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". `start` and `theft` are optional and only saved when they were chosen. `start` is one of the names in `atlas.json` (`STARTS` in `menu.py`), and must suit the place. The page gets the list from `/api/starts` when somebody opens "Choose more", and without it the question stays away. When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The hidden mood `space` and the hidden place `space` are in `MOODS` and `PLACES` like the others, but `story.js` only adds them after three presses on "Noir", so chance cannot pick them. It is no secret from the server: anyone who sends it gets it. The page ignores the second half of a double click, because each order costs money.
+- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". `start` and `theft` are optional and only saved when they were chosen. `start` is one of the names in `atlas.json` (`STARTS` in `menu.py`), and must suit the place. The page gets the list from `/api/starts` when somebody opens "Choose more", and without it only the larger places can be chosen. A city has a `picture` there if a public case has one for it. Cities that only private cases visited have none, because it would tell where they went. The page asks one question and turns the answer into `place` and `start`. When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The hidden mood `space` and the hidden place `space` are in `MOODS` and `PLACES` like the others, but `story.js` only adds them after three presses on "Noir", so chance cannot pick them. It is no secret from the server: anyone who sends it gets it. The page ignores the second half of a double click, because each order costs money.
 - **"Try again"** (`tryAgain` in `game.js`, `orderAgain` in `story.js`) sends the choices of the failed case as a new order, with a new id. The server does not link the two. The browser swaps the ids in `ordered` only after the server has accepted. Before it sends, it checks that the failed id is still in `ordered`, so a case tried again in one tab is not ordered twice in another.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 22 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
@@ -438,6 +438,7 @@ During a chase the page still fetches pictures and tells the server about a star
 - **What the browser keeps** in `localStorage`: `ranks`, `posters`, `mode`, `easy`, `sound`, `track` (the soundtrack the player chose, which wins over the one that `suit()` in `score.js` gives to a space case), `tour` (which of Flynn's five notes were shown), `release` (the newest release the player was told about), `chase`, `daily` (the result of the last daily mystery), `ordered`, `following`, `waiting-<id>`, `device` (the secret of one of the owner's devices) and `badge` (the server still knows that secret). Without storage the game still works, but forgets.
 - **An unfinished chase** is kept under `chase` after every step (`keepChase` in `game.js`): the id of the case, the state of the chase and a short code made from the clues, routes, suspects and times (`printOf`). `resume` gives it back only if the case and the code still match, so a repaired story starts afresh. A new version of the game does not matter. There is one for the whole browser. An ending removes it, and a continued chase is not counted as started again.
 - **The music** (`score.js`) has ten tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other nine are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them. Three are worked out from sine waves and noise. "Marine Drive, midnight", "Ticking clock", "On their heels", "Bombay 1974", "Vesper dreams" and "Nothing personal" are played with free recordings of single notes, listed in [`music/CREDITS.md`](../music/CREDITS.md). They are loaded only when one is chosen and the music is on, two files and at most 1.5 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
+- **The voices** are MP3 files too, `assets/voice-<who>-<line>.mp3`, one for each fixed line. `say` in `score.js` plays one only when the sound is on, turns the music down for it, and stops it when another line starts or another screen comes. Vesper speaks the note on arrival at a stop (`sayVesper`) and the answers on `/vesper`. Flynn speaks the notes of a first chase (`sayNote`), picks up the phone, and answers on `/flynn`. "Help" and the fact that Flynn points at stay silent. The words are always on the page, so a file that does not load is no loss. `voices/record.py` records the lines in `voices/lines.json` with Gemini, once (Flynn is its voice Charon, Vesper is Gacrux), and a test compares them with the words in `game.js`. Nothing is sent to Google while somebody plays. The offline file has no voices. [ADR 0036](adr/0036-voices-recorded-once.md) says why.
 - **The music to take home** (`takeHomeScreen` in `game.js`) is ten MP3 files, `assets/take-home-*.mp3`, about 50 MB together, and a small cover for each on the page, `take-home-*.webp`. Each has its cover and the facts about the track inside, for a music player. Each plays its tune twice and is an exact loop. "Play" there plays the game's own track, so nobody loads a large file to listen. [ADR 0024](adr/0024-music-to-take-home.md) says why the files are on our server and how they loop in players that pause. All ten are also one zip, in an order that tells a story, in a bucket at Cloudflare with the address `files.onthefly.cc` ([ADR 0032](adr/0032-the-album-from-r2.md)). The offline file has neither the page nor the files.
 - **The settings panel** (`settings.js`) is the same on the game's pages and the story page: music on or off, the track, and dark mode.
 - **Where the music starts again.** The page where nod writes a case is a page of its own, so there the tune starts again from the top. Some browsers wait for the first click.
@@ -608,6 +609,7 @@ nod has no limit of its own. The Sprite sleeps when nobody is connected, which s
 | `attempts.db` is damaged | Cases are still written. Records and lessons are missing until the file is deleted |
 | Browser loses the server | The story page tries again every five seconds. A chase already open carries on |
 | Cloudflare is down | `onthefly.cc` stops. The Sprite's own address still works |
+| The daily backup fails | The run is red and GitHub emails. Older copies stay ([what to do](#the-daily-backup)) |
 | Whole site is down | At onthefly.cc the home page can still open from its kept copy. Other pages are the Worker's own page, with a button to try again. The [daily check](#running-it) notices, but only once a day |
 
 ### Who hears about it
@@ -631,7 +633,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 - **The solver is one opinion.** It can be wrong in both directions. It judges only by the facts on the screen, so it does not notice a fact that is untrue, or a decoy that fits both clues in real life ([#210](https://github.com/darth-dodo/on-the-fly/issues/210)).
 - **A small repair leaves the text of a wrong turn as it was**, so that text can speak of a clue that is gone ([#163](https://github.com/darth-dodo/on-the-fly/issues/163)).
-- **Everything is on one machine.** If the Sprite is down, so is the game. The repo has no backup of cases that players ordered.
+- **Everything is on one machine.** If the Sprite is down, so is the game. Ordered stories have a [daily backup](#the-daily-backup) once its bucket exists. Until then they have none. What was ordered since the last copy is lost in any case, and so are nod's own database and the services' settings, which are not in it.
 - **Places come back in other cases.** Pictures are named after the place, so a second case set there reuses the first one's picture, but for its cover. nod is told which objects were stolen before, but nothing checks it, and a case does not know the objects of others being written at the same time.
 - **Restarts have small costs.** The repair count starts again. A restart in the middle of a picture can leave its $0.25 booking in the spending record, so the $5 for pictures runs out a little early.
 - **A restart of the whole Sprite can lose its services.** On 31 December 2026 the Sprite stopped at its monthly spend limit and started again in the middle of a deploy. The saved cases and nod came back by themselves, the game and the bridge did not: `http` had no start command left, and `nod-gateway` was gone. Why is not known. [How to register them again](#if-the-services-are-gone). Restarts of the game alone are tested in `tests/test_deploy.py` and `tests/behaviour/restart.feature`.
@@ -643,7 +645,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 ## The rules of a fair case
 
-`RULES` in `check_case.py` has 14 rules. Around them, `problems_with` adds the travel times, the plan, the countries and the solver. A saved case is not checked again, so older ones with two facts or none stay playable. The `publish-case` skill does check, and stops at them.
+`RULES` in `check_case.py` has 15 rules. Around them, `problems_with` adds the travel times, the plan, the countries and the solver. A saved case is not checked again, so older ones with two facts or none stay playable. The `publish-case` skill does check, and stops at them.
 
 **Places**
 
@@ -660,6 +662,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - nod often writes the right route first and the facts in the order of the grid. So `board` in `game.js` shows the routes by name, and moves the lines of a leg by the same number of places for all three routes. That number comes from the city's id and position, so a leg always looks the same.
 - Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The clue it misses should be wrong for it in the real world too: nod and the small repair are asked for that, and no code checks it. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
+- No place clue and no fact is about time zones (`TIME_ZONE`): working out what time it is somewhere else is a sum, and teaches nothing. The tables of places have no such question either.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - No route option is named after an airport ("Airport", "International"): once only the wrong ones were ([#285](https://github.com/darth-dodo/on-the-fly/issues/285)). In a chase inside one city an airport may be a stop.
 - Each of the first four places has at least one fact with an https source, unless its clues are about an invented place.
@@ -743,6 +746,42 @@ game publish.py <id>         # makes a private case public. --undo <id> takes it
 - **How it is played:** the `story-stats` skill shows the plays of each story and when it was created and first and last opened. A private story is one line with what was chosen, time, cost and plays, never its title, stops or id. Both skills open a throwaway page on your own computer.
 - **The daily check.** `.github/workflows/watch.yml` runs `check_site.sh` against both addresses once a day. A failed run is the alarm: GitHub emails about it. It does not notice low credit. Each failed line has the status code and what Cloudflare says about it: a `403`, or a `cf-mitigated` that is not empty, means that Cloudflare refused GitHub's machine, not that the game is down.
 
+### The daily backup
+
+`.github/workflows/backup.yml` runs `game/backup.py` on the Sprite once a day. It sends a copy to a private bucket at Cloudflare and keeps 30 days ([ADR 0037](adr/0037-a-daily-backup-in-r2.md)). Without its three secrets it does nothing and says so.
+
+- **In it:** all story files, drafts too, the queue, `cases.db`, `attempts.db`, and the pictures of stops and covers that are not in the repo. Each picture is there once. It is deleted when no day needs it any more.
+- **Not in it:** nod's database and its folders, the keys on the Sprite, the devices with the Chief's badge, the painter's spending record, and the large originals of the pictures.
+- **Each run** reads its own copy back before it deletes anything old. It tries twice, a minute apart, and each request three times.
+- **When it fails,** the run is red and GitHub emails about it, like with the daily check. Older copies stay, and the next day tries again. One missed day needs nothing. After two, look at the log: it has numbers and a reason, never a story. `403` means that the key was deleted or belongs to another bucket.
+- **"More than half of the ordered stories are gone":** it refuses, so that a loss on the server cannot push out the good copies. If they were deleted on purpose, start afresh.
+
+**By hand**, also from a phone: [open the workflow](https://github.com/darth-dodo/on-the-fly/actions/workflows/backup.yml), "Run workflow", and choose.
+
+| Choice | What it does |
+|---|---|
+| Back up now | The same as every day. A second run replaces the copy of today |
+| Try a restore | Brings the newest copy back into a temporary folder on the Sprite, opens every story, both databases and every picture, and deletes the folder. Do this once after switching it on, and after a change to `backup.py` |
+| Start afresh | Makes a new copy and deletes all others. For a player who wants a deleted story gone at once. Until tomorrow's run there is only one copy. A story deleted today has its title in the queue until the game restarts on another day, so wait for that |
+
+**Switching it on.**
+
+1. At Cloudflare, open [R2](https://dash.cloudflare.com/?to=/:account/r2/overview) and create a bucket. Choose the jurisdiction European Union. Never give it a public address or a domain. Never use the bucket of the soundtrack, because that one is public.
+2. In the settings of the new bucket, copy the S3 API address, which ends with the name of the bucket.
+3. On the same R2 page, under "API Tokens", choose "Manage" and [make a token](https://developers.cloudflare.com/r2/api/tokens/) with Object Read & Write, only for this bucket.
+4. Put three secrets into the environment `production` [on GitHub](https://github.com/darth-dodo/on-the-fly/settings/environments): `BACKUP_URL` (the address of step 2), `BACKUP_KEY_ID` (Access Key ID) and `BACKUP_SECRET` (Secret Access Key).
+5. Run "Back up now", then "Try a restore".
+
+To switch it off, delete the three secrets, and then the bucket.
+
+**After a loss.** Make a new key for the bucket as in step 3, because nobody can read the old one, and delete it afterwards. With the three values, one on each line, in a file that only you can read:
+
+```sh
+python3 game/backup.py --restore 2027-01-31 restored < keys
+```
+
+It brings that day back into the new folder `restored`, and never writes over the live game. Stop the service `http`, copy the files you need from `restored/cases` and `restored/assets` into `game/cases` and `game/assets` on the Sprite, and start it again. Take `cases.db` from the newest day, even if the stories come from an older one: it knows which stories were hidden or deleted since. A story that somebody had deleted since must not come back.
+
 ### If the services are gone
 
 The site answers 502, and `sprite-env services list` on the Sprite shows no `nod-gateway`, or `http` without a process. A 503 with "Sprite is unavailable" is something else: the Sprite is stopped, for example at its [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits). Raise the limit first, then open the site to start it.
@@ -816,6 +855,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |
+| How are ordered stories backed up, and how do they come back? | `backup.py`, started by `scripts/backup.sh` |
 | How is a case deleted for good? | `clean.py`. `records.py`: `forget`. `onthefly/catalogue/cases.py`: `deleted` |
 | Where do live updates come from? | `onthefly/writing/live_view.py`: `follow_nod`, `overheard`. `onthefly/web/routes/orders.py`: `live`, `news`. `story.js`: `listen`, `watch` |
 | How often may a visitor ask? | `limits.py`: `LIMITS`, `address_in`, `take`, and `keep_orders` for what survives a deploy |

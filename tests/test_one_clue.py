@@ -163,7 +163,7 @@ def test_when_a_clue_gives_the_stop_away_both_are_written_again(said):
         ("height", "They said the Eiffel Tower would stick out above it.", "Eiffel"),
         # What everybody knows, or where the name is not about a height or a latitude
         ("north", "They said it is closer to the pole than to the equator.", None),
-        ("clock", "When Big Ben strikes noon, they will have lunch at one.", None),
+        ("size", "They want to hear Big Ben strike before they go.", None),
         ("money", "Their coins from Naples will buy lunch there.", None),
         ("party", "They bought a pumpkin, because it is the month of Halloween.", None),
     ],

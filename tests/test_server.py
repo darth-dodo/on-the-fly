@@ -2457,7 +2457,19 @@ def test_the_cities_to_start_in_come_with_the_places_they_suit(ask):
     status, body, _ = ask("/api/starts")
     cities = {city["name"]: city for city in json.loads(body)}
     assert status == 200
-    assert cities["Lisbon"] == {"name": "Lisbon", "country": "Portugal", "in": ["europe"]}
+    lisbon = {"name": "Lisbon", "country": "Portugal", "in": ["europe"], "picture": "lisbon"}
+    assert cities["Lisbon"] == lisbon
+    assert cities["Istanbul"]["picture"] == "istanbul"  # our cases write the country as Türkiye
+    assert "picture" not in cities["Constantine"]
+
+
+def test_a_city_that_only_a_private_case_visits_has_no_picture_to_choose_it_by(ask, monkeypatch):
+    """A picture would tell that a private case went there."""
+    case = {"id": "x", "cities": [{"id": "lima", "name": "Lima", "country": "Peru"}]}
+    for order, seen in [({"who": "link"}, False), ({"who": "all"}, True)]:
+        monkeypatch.setattr(cases, "saved_cases", lambda order=order: [{**case, "order": order}])
+        cities = {city["name"]: city for city in json.loads(ask("/api/starts")[1])}
+        assert ("picture" in cities["Lima"]) == seen
     assert all(set(city["in"]) <= set(menu.PLACES) for city in cities.values())
 
 
@@ -4030,6 +4042,8 @@ def test_the_page_offers_exactly_what_the_server_accepts():
     hidden = Path(settings.HERE, "story.js").read_text()
     assert not [name for name in menu.HIDDEN if f'value="{name}"' in page]
     for name, accepted in menu.CHOICES.items():
-        choice = "<option" if name == "place" else f'name="{name}"'  # the place is a menu
-        offered = re.findall(rf'{choice} value="([^"]+)"', page + hidden)
+        offered = re.findall(rf'name="{name}" value="([^"]+)"', page + hidden)
+        if name == "place":  # the script has lists of them, for the panel
+            lists = re.findall(r"const (?:REGIONS|INSIDE|FAR) = (.+?);", hidden)
+            offered = ["world", *re.findall(r'\["([a-z-]+)", ', "".join(lists))]
         assert sorted(offered) == sorted(accepted)

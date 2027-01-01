@@ -369,6 +369,10 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await withLove.getByRole("button", { name: "Vesper, with an envelope" }).click();
   await expect(withLove.getByRole("status")).toHaveText("\u201cFor you, darling. Do take your time opening it.\u201d");
 
+  const dial = releases.filter({ has: page.getByRole("heading", { name: "Dial V for Vesper" }) });
+  await dial.getByRole("button", { name: "Vesper, with a cord" }).click();
+  await expect(dial.getByRole("status")).toHaveText("\u201cYou rang, darling?\u201d");
+
   const inBlack = releases.filter({ has: page.getByRole("heading", { name: "The Android in Black" }) }); // here it is Flynn
   const flynn = inBlack.getByRole("button", { name: "Flynn, waving" });
   await flynn.click();
@@ -380,7 +384,7 @@ test("a suspect stands beside each release, and does not like to be tapped", asy
   await expect(inBlack.getByRole("status")).toBeEmpty();
 
   const atlas = releases.filter({ has: page.getByRole("heading", { name: "Grand Theft Atlas" }) }); // two lines, one for each tap
-  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cI have narrowed it down to Earth.\u201d", ""]) {
+  for (const line of ["\u201cAnyone can steal a car. This took geography.\u201d", "\u201cThey took the atlas. I know the way by heart.\u201d", ""]) {
     await atlas.getByRole("button", { name: "Flynn, reading" }).click();
     await expect(atlas.getByRole("status")).toHaveText(line);
   }
@@ -415,6 +419,12 @@ test("the offline game holds the portrait of every suspect, and none of the face
   const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
   expect(new Set(packed.match(/"thief-[a-z]+"(?=: "data:)/g)).size).toBe(22);
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
+});
+
+test("the offline game holds the fonts with their licences", () => {
+  const packed = readFileSync(new URL("../../on-the-fly.html", import.meta.url), "utf8");
+  for (const font of ["Jost", "Courier Prime"]) expect(packed).toContain(`The ${font} Project Authors`);
+  expect(packed.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
 });
 
 test("a mystery with a cover of its own shows it instead of its first place", async ({ page }) => {
@@ -520,9 +530,12 @@ test("a case can be ordered and followed on the story page", async ({ page }) =>
   await page.goto("/story");
   await page.getByRole("radio", { name: "Family" }).check();
   await page.getByText("Choose more").click();
-  await page.getByLabel("Where?").selectOption("Europe");
+  await begins(page).click();
+  await startPanel(page).getByRole("searchbox").fill("europe");
+  await startPanel(page).getByRole("button", { name: "Anywhere in Europe" }).click();
   await page.getByRole("radio", { name: "Noir" }).focus();
   await page.keyboard.press("Space");
+  await expect(send(page)).toBeEnabled();
   await page.keyboard.press("Enter"); // sends these choices
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page.locator("#note")).toContainText("2 ahead of yours");
@@ -932,7 +945,7 @@ test("after an ending the postcards of all stops can be downloaded", async ({ pa
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/lisbon");
   await arrest(page, "The Case of the Silent Nightingale", false);
-  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It gets more compliments.");
+  await expectPostcards(page, ["Lisbon", "Mexico City", "Quebec City", "Marrakech", "Valletta"], "The brass nightingale and I share a desk. It asked for my autograph.");
   for (const [width, columns] of [[1280, 6], [390, 2]]) {
     await page.setViewportSize({ width, height: 844 });
     const lefts = await page.locator(".shelf li").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
@@ -1441,6 +1454,8 @@ test("a case ordered on the story page is listed after going back", async ({ pag
 const send = (page) => page.getByRole("button", { name: "Send nod to work" });
 
 // Nothing here reaches the server. `answer` is what an order gets back, and the orders are counted.
+const begins = (page) => page.getByRole("button", { name: /^Where does it start\?/ });
+const startPanel = (page) => page.getByRole("dialog");
 async function openForOrders(page, answer) {
   const orders = [];
   await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0 } }));
@@ -1772,7 +1787,7 @@ test("the folded choices open with the keyboard, and once seen they are sent as 
   await expect(page.locator("summary", { hasText: "Choose more" })).toBeFocused();
   await expect(page.locator("summary", { hasText: "Choose more" })).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Where?")).toBeHidden(); // the closed part is no stop on the way
+  await expect(begins(page)).toBeHidden(); // the closed part is no stop on the way
   await page.keyboard.press("Shift+Tab");
   const spots = () => page.evaluate(() => ["#title", "#send", "#order img"].map((one) => {
     const { top, height } = globalThis.document.querySelector(one).getBoundingClientRect();
@@ -1780,13 +1795,13 @@ test("the folded choices open with the keyboard, and once seen they are sent as 
   }));
   const before = await spots();
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Where?")).toBeVisible();
+  await expect(begins(page)).toBeVisible();
   expect(await spots()).toEqual(before); // nothing jumps
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Where?")).toBeFocused();
+  await expect(begins(page)).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Where?")).toBeHidden();
+  await expect(begins(page)).toBeHidden();
   await send(page).click();
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "dry" }]);
@@ -1965,6 +1980,7 @@ test("a slow order says it is being sent, and a lost answer that nod may be writ
   await page.goto("/story");
   await send(page).click();
   await expect(page.locator("#sending")).toHaveText("Sending your order.");
+  await page.waitForFunction(() => globalThis.lose); // the order leaves a moment after the words
   await page.evaluate(() => globalThis.lose());
   await expect(page.locator("#problem")).toContainText("nod may already be writing your case");
   await expect(page.locator("#sending")).toBeEmpty();
@@ -2010,11 +2026,11 @@ const play = (page) => page.getByRole("link", { name: /^Play the .+ case$/ });
 
 test("the home page shows one city after another, and the button plays the one on screen", async ({ page }) => {
   const cities = new Set();
-  page.on("request", (request) => /(sunset|night)-/.test(request.url()) && cities.add(request.url().split("/").at(-1)));
+  page.on("request", (request) => /(sunset|night|city)-/.test(request.url()) && cities.add(request.url().split("/").at(-1)));
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(play(page)).toHaveText("Play the Lisbon case");
-  expect([...cities].sort()).toEqual(["sunset-lisbon.webp", "sunset-mumbai.webp"]); // this one and the next, not all twelve
+  await expect(play(page)).toHaveText("Play the Berlin case");
+  expect([...cities].sort()).toEqual(["sunset-berlin.webp", "sunset-mumbai.webp"]); // this one and the next, not all of them
   await page.clock.runFor(4100);
   await expect(play(page)).toHaveText("Play the Mumbai case");
 
@@ -2030,15 +2046,15 @@ test("the home page shows one city after another, and the button plays the one o
   await page.clock.runFor(9000);
   await expect(play(page)).toHaveText("Play the Mumbai case");
   await page.getByRole("button", { name: "Show the next place" }).click();
-  await expect(play(page)).toHaveText("Play the Seville case");
-  await expect(page.locator(".hero .tag")).toHaveText("The Case of the Glass Astrolabe");
+  await expect(play(page)).toHaveText("Play the San Francisco case");
+  await expect(page.locator(".hero .tag")).toHaveText("The Salt Meadow Gouache");
   await page.locator("h1").focus();
   await page.mouse.move(0, 0);
   await page.clock.runFor(9000);
-  await expect(play(page)).toHaveText("Play the Seville case"); // pressing it also stops the changing
+  await expect(play(page)).toHaveText("Play the San Francisco case"); // pressing it also stops the changing
 
   await play(page).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Case of the Glass Astrolabe");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Salt Meadow Gouache");
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("You catch the thief");
 });
@@ -2057,9 +2073,9 @@ test("while a city picture loads, the home page shows it blurred", async ({ page
     await small.decode();
     return small.naturalWidth + " " + small.src;
   })));
-  expect(all).toHaveLength(12);
-  expect(new Set(all).size).toBe(12); // each has its own
-  expect(all.filter((one) => !one.startsWith("20 "))).toEqual([]);
+  expect(all).toHaveLength(20); // six cities by sunset and by night, and eight with one picture for both modes
+  expect(new Set(all).size).toBe(20); // each has its own
+  expect(all.filter((one) => !/^[23]0 /.test(one))).toEqual([]);
   arrive();
   await expect.poll(() => view.locator("img").evaluate((img) => img.naturalWidth)).toBeGreaterThan(20);
 });
@@ -2075,8 +2091,12 @@ test("the home page has one main button and a quieter one, and nothing moves whe
     const order = page.getByRole("link", { name: "Have nod write yours" });
     const spots = () => Promise.all([play(page), order].map((one) => one.boundingBox()));
     const before = await spots();
+    await expect(play(page)).toHaveText("Play the Berlin case"); // and not first a built-in one
+    await expect(page.locator(".hero .tag")).toBeHidden();
     answer();
     await casesAreHere(page);
+    await expect(page.locator(".hero .tag")).toHaveText("The Pneumatic Owl Affair");
+    await expect(play(page)).toHaveText("Play the Berlin case");
     expect(await spots()).toEqual(before);
     for (const one of [play(page), order]) await expect(one).toBeInViewport({ ratio: 1 });
     await expect(order).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -2091,8 +2111,8 @@ test("the home page has one main button and a quieter one, and nothing moves whe
 test("without the server the home page does not offer to order", async ({ page }) => {
   await page.addInitScript(() => { globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch")); });
   await page.goto("/");
-  await expect(play(page)).toBeVisible();
   await expect(page.getByRole("link", { name: /Have nod write/ })).toHaveCount(0);
+  await expect(play(page)).toHaveText("Play the Lisbon case"); // the one that is built in
 });
 
 // One ordered case whose state the test changes. Nothing reaches the server's queue.
@@ -2350,63 +2370,125 @@ test("a failed case on the news bar is ordered again with one tap", async ({ pag
   await expect(bar(page)).toBeHidden();
 });
 
-test("the place is one menu with continents and cities, which fits a phone and works with the keyboard", async ({ page }) => {
+const openChoices = async (page, width = 320, height = 640) => {
   const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
-  await page.setViewportSize({ width: 320, height: 640 });
+  await page.setViewportSize({ width, height });
   await page.goto("/story");
   await expect(send(page)).toBeEnabled();
+  const loaded = page.waitForResponse("**/api/starts");
   await page.getByText("Choose more").click();
-  const menu = page.getByRole("combobox", { name: "Where?" });
-  await expect(menu).toHaveValue("world");
-  expect(await menu.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.value).join("")))).toEqual([
-    "Worldwide", "Continents and seas africa asia europe north-america oceania south-america mediterranean", "Cities berlin mumbai"]);
-  expect((await menu.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  expect(await menu.evaluate((select) => parseFloat(globalThis.getComputedStyle(select).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
-  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
-  await menu.focus();
-  await page.keyboard.type("Eu");
-  await expect(menu).toHaveValue("europe");
-  await expect(menu).toHaveCSS("outline-style", "solid");
-  await send(page).focus();
-  await page.keyboard.press("Enter");
+  await loaded;
+  return orders;
+};
+const orderIt = async (page) => {
+  await send(page).click();
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ players: "any", place: "europe", loot: "any", subject: "any", mood: "dry" }]);
-});
+};
+const PLAIN = { players: "any", place: "world", loot: "any", subject: "any", mood: "dry" };
 
-test("a city to start in and the place never contradict each other, and both go with the order", async ({ page }) => {
-  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/story");
-  await expect(send(page)).toBeEnabled();
-  await page.getByText("Choose more").click();
-  const [place, start] = ["Where?", "Where does it start?"].map((name) => page.getByRole("combobox", { name }));
-  await expect(start).toHaveValue("");
-  expect(await start.evaluate((select) => [...select.querySelectorAll("optgroup")].map((one) => one.label))).toEqual(["Africa", "Asia", "Europe", "North America", "Oceania", "South America"]);
-  await place.selectOption("asia");
-  await start.selectOption("Lisbon");
-  await expect(place).toHaveValue("world"); // Lisbon is not in Asia
-  await place.selectOption("europe");
-  await expect(start).toHaveValue("Lisbon");
-  await place.selectOption("berlin");
-  await expect(start).toHaveValue("");
-  await start.selectOption("Lisbon");
+test("a city is found by typing, and then the chase can stay in its continent or in the city", async ({ page }) => {
+  const orders = await openChoices(page);
+  await expect(begins(page)).toHaveAccessibleName("Where does it start? Anywhere nod picks the city Change");
+  await expect(page.getByRole("group", { name: "And where does it go?" })).toBeHidden();
+  await begins(page).click();
+  await expect(page.getByRole("heading", { name: "Where does it start?", level: 2 }).last()).toBeFocused(); // not the search, or a phone covers the panel with its keyboard
+  const find = startPanel(page).getByRole("searchbox");
+  const rows = startPanel(page).locator(".row");
+  expect(await find.evaluate((one) => parseFloat(globalThis.getComputedStyle(one).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
+  for (const [typed, found] of [
+    ["yaounde", ["YaoundéCameroon"]], ["NUKU’A", ["Nuku'alofaTonga"]], ["nukualofa", ["Nuku'alofaTonga"]], ["bombay", ["Only through Mumbai"]],
+    ["janeiro", ["Rio de JaneiroBrazil"]], ["atlantis", []],
+  ]) {
+    await find.fill(typed);
+    await expect(rows).toHaveText(found);
+  }
+  await expect(startPanel(page).getByRole("status")).toHaveText("nod has no city with that name. Try its country.");
+  await find.fill("holland");
+  await expect(rows.first()).toContainText("Netherlands");
+  await find.fill("europe");
+  await expect(rows).toHaveText(["Anywhere in Europenod picks the city"]);
+  await find.fill("berlin");
+  await expect(startPanel(page).getByRole("status")).toHaveText("1 city");
+  await rows.filter({ hasText: "Germany" }).click();
+  await expect(startPanel(page)).toBeHidden();
+  await expect(begins(page)).toBeFocused();
+  await expect(begins(page)).toContainText("BerlinGermany");
+  const way = (name) => page.getByRole("radio", { name });
+  await expect(way("Around the world")).toBeChecked();
   await page.getByRole("radio", { name: "Yes, an old one" }).check();
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
-  await send(page).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ players: "any", place: "world", start: "Lisbon", loot: "any", theft: "real", subject: "any", mood: "dry" }]);
+  await way("Only in Europe").check();
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "europe", start: "Berlin", theft: "real" }]);
 });
 
-test("without the list of cities a story can still be ordered", async ({ page }) => {
-  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+test("a chase that stays inside Berlin has no first city", async ({ page }) => {
+  const orders = await openChoices(page);
+  await begins(page).click();
+  await startPanel(page).getByRole("searchbox").fill("berl");
+  await page.keyboard.press("Enter"); // to the first answer
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(begins(page)).toContainText("BerlinGermany");
+  await page.getByRole("radio", { name: "Only through Berlin" }).check();
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "berlin" }]);
+});
+
+test("the panel leads from a continent to its cities and back, and works with the keyboard", async ({ page }) => {
+  const orders = await openChoices(page);
+  await begins(page).focus();
+  await page.keyboard.press("Enter");
+  const africa = startPanel(page).getByRole("button", { name: /^Africa \d+ cities$/ });
+  await africa.focus();
+  await page.keyboard.press("Enter");
+  await expect(startPanel(page).getByRole("heading", { name: "Africa", exact: true })).toBeFocused();
+  await expect(startPanel(page).getByRole("searchbox")).toBeHidden();
+  await expect(startPanel(page).getByRole("heading", { level: 3 }).first()).toHaveText("Algeria");
+  for (const one of await startPanel(page).getByRole("button").all()) expect((await one.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await startPanel(page).locator(".pick-body").evaluate((one) => one.scrollWidth - one.clientWidth)).toBe(0);
+  await startPanel(page).getByRole("button", { name: "Back" }).click();
+  await expect(africa).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(begins(page)).toBeFocused();
+  await expect(begins(page)).toContainText("Anywhere"); // closing changes nothing
+  await begins(page).click();
+  await africa.click();
+  await startPanel(page).getByRole("button", { name: /^Anywhere in Africa/ }).click();
+  await expect(begins(page)).toContainText("Anywhere in Africa");
+  await expect(page.getByRole("group", { name: "And where does it go?" })).toBeHidden();
+  await begins(page).click();
+  await africa.click();
+  await startPanel(page).getByRole("button", { name: "Algiers" }).click();
+  await expect(page.getByRole("radio", { name: "Only in Africa" })).toBeChecked(); // it was asked for before
+  await begins(page).click();
+  await startPanel(page).getByRole("button", { name: "Kyoto" }).click();
+  await expect(page.getByRole("radio", { name: "Around the world" })).toBeChecked(); // Kyoto is not in Africa
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, start: "Kyoto" }]);
+});
+
+test("the six well known cities have their pictures, on a phone and on a laptop", async ({ page }) => {
+  await openChoices(page, 390, 844);
+  await begins(page).click();
+  const pictures = startPanel(page).locator(".sights img");
+  await expect(pictures).toHaveCount(6);
+  for (const one of await pictures.all()) await expect.poll(() => one.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  await startPanel(page).getByRole("button", { name: "Paris" }).click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect((await begins(page).boundingBox()).height).toBeLessThan(90); // the large picture of the page has a rule of its own
+});
+
+test("without the list of cities a story can still be ordered, and stay in one part of the world", async ({ page }) => {
   await page.route("**/api/starts", (route) => route.fulfill({ body: "not JSON" }));
-  await page.goto("/story");
-  await expect(send(page)).toBeEnabled();
-  await page.getByText("Choose more").click();
-  await expect(page.getByRole("combobox")).toHaveCount(1);
-  await send(page).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
-  expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "dry" }]);
+  const orders = await openChoices(page);
+  await begins(page).click();
+  await expect(startPanel(page).getByRole("searchbox")).toBeHidden();
+  await expect(startPanel(page).locator(".row")).toHaveText(["Anywherenod picks the city", "Africa", "Asia", "Europe", "North America", "Oceania", "South America", "The Mediterranean", "Berlin", "Mumbai"]);
+  await startPanel(page).getByRole("button", { name: "The Mediterranean" }).click();
+  await expect(begins(page)).toContainText("Anywhere around the Mediterranean");
+  await orderIt(page);
+  expect(orders).toEqual([{ ...PLAIN, place: "mediterranean" }]);
 });
 
 const filters = (page) => ({
@@ -2673,9 +2755,10 @@ test("the city stays still when the device asks for less motion", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/");
-  await expect(play(page)).toHaveText("Play the Lisbon case");
+  await casesAreHere(page); // or the clock below also runs out the 10 seconds the server has to answer, and only Lisbon is built in
+  await expect(play(page)).toHaveText("Play the Berlin case");
   await page.clock.runFor(20_000);
-  await expect(play(page)).toHaveText("Play the Lisbon case");
+  await expect(play(page)).toHaveText("Play the Berlin case");
 });
 
 test("light and dark follow the device until someone chooses", async ({ page }) => {
@@ -2779,7 +2862,7 @@ for (const [width, scheme, easy] of [[390, "light"], [320, "dark", "on"], [1280,
     await expect(answer).toBeFocused();
     await expect(answer).toBeInViewport({ ratio: 1 });
     await expect(answer).toContainText("Start with the museum guide. Compare only the second fact of each city.");
-    await expect(page.locator("#live")).toContainText("Flynn says: Start with");
+    await expect(page.locator("#live")).toContainText("Flynn says: Flynn here. One fact is all you need. Start with");
     expect(parseInt(time) - parseInt(await page.locator(".left strong").textContent())).toBe(2);
     await expect(page.locator(".pointed")).toHaveText([/united in 1873/, /united in 1784/, /Viking/]);
     await looksRight("after");
@@ -3559,8 +3642,10 @@ for (const way of ["mouse", "keyboard"]) {
     await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back
     await expect(noir).toBeChecked();
     await space.check();
-    await expect(page.getByLabel("Where?").locator("option:checked")).toHaveText("The inner planets");
-    await expect(page.getByLabel("Where?").locator("optgroup").last().locator("option")).toHaveText(["The inner planets", "The outer planets", "Deep space", "Earth and space"]);
+    await expect(begins(page)).toContainText("The inner planets");
+    await begins(page).click();
+    await expect(startPanel(page).locator("h3", { hasText: "Far out" }).locator("+ div .row")).toHaveText(["The inner planets", "The outer planets", "Deep space", "Earth and space"]);
+    await startPanel(page).getByRole("button", { name: "Close" }).click();
     await shoot(page, info, "found");
     await send(page).click();
     await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
@@ -3886,6 +3971,72 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page).toHaveURL("/postcards");
   });
 }
+
+test("Vesper speaks on the page and at a stop, but only with the sound on", async ({ page }) => {
+  const voices = [];
+  page.on("response", (answer) => answer.url().includes("/assets/voice-") && voices.push([new URL(answer.url()).pathname, answer.status()]));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/vesper");
+  const portrait = main(page).getByRole("button");
+  await portrait.click();
+  await expect(portrait).toContainText("Not so loud");
+  await expect(main(page)).toContainText("A computer made the voice");
+  await page.locator("#sound").click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  expect(voices).toEqual([]);
+  await portrait.click();
+  await expect(portrait).toContainText("Is that the time?");
+  await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200]]);
+
+  await page.evaluate(() => globalThis.localStorage.setItem("ranks", '{"london":3}'));
+  await page.goto("/london");
+  await expect(page.locator(".vesper-mode")).toContainText("a voice made by a computer");
+  await page.getByRole("button", { name: "Play against Vesper" }).click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  const second = await page.evaluate((title) => globalThis.CASES.find((one) => one.title === title).cities[1].name, TITLE);
+  await page.locator(".board li button", { hasText: second }).click();
+  await expect(page.locator(".vesper blockquote")).toHaveText("You travel light. So do I.");
+  await expect.poll(() => voices).toEqual([["/assets/voice-vesper-page-watch.mp3", 200], ["/assets/voice-vesper-rush-a.mp3", 200]]);
+});
+
+test("Flynn speaks each note of a first chase, on the phone and on the page, and stops when a note is closed", async ({ page }) => {
+  const voices = [];
+  page.on("response", (answer) => answer.url().includes("/assets/voice-") && voices.push(new URL(answer.url()).pathname.slice(14, -4)));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/london");
+  await page.locator("#sound").click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await expect.poll(() => voices).toEqual(["flynn-note-ask"]);
+  await page.evaluate(() => { // counts when a voice is told to stop
+    globalThis.hushed = 0;
+    const { hush } = globalThis.Score;
+    globalThis.Score.hush = () => { globalThis.hushed++; hush(); };
+  });
+  await page.getByRole("button", { name: "Got it" }).click();
+  expect(await page.evaluate(() => globalThis.hushed)).toBe(1);
+  await page.locator(".witness button", { hasText: "Knows the way" }).first().click();
+  await expect.poll(() => voices.at(-1)).toMatch(/^flynn-note-go-(city|place)$/);
+  await page.locator(".nod-note .primary").click();
+  await page.locator(".witness button", { hasText: "Saw the thief" }).first().click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-note-files");
+  await page.locator(".nod-note .primary").click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-note-warrant");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-note-clock");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.getByRole("button", { name: "Phone the bureau" }).click();
+  await expect(page.locator("#bureau")).toContainText("Flynn here. One fact is all you need.");
+  await expect.poll(() => voices.at(-1)).toBe("flynn-call");
+  expect(voices).toHaveLength(6);
+
+  await page.goto("/flynn");
+  await expect(main(page)).toContainText("A computer made the voice");
+  await heading1(page).click();
+  await expect(page.locator("#sound")).toHaveText("Sound: on");
+  await main(page).getByRole("button").click();
+  await expect.poll(() => voices.at(-1)).toBe("flynn-page-think");
+});
 
 test("a soundtrack that does not load leaves the trio playing, and the panel says so", async ({ page }) => {
   await page.route("**/*.mp3", (route) => route.fulfill({ status: 200, body: "not music" }));

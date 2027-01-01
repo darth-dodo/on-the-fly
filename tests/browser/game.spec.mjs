@@ -2272,7 +2272,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents and seas Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai Thane"]);
+    "All places", "Worldwide", "Continents and seas Africa Asia Europe North America Oceania South America The Mediterranean", "Cities Berlin Mumbai Thane"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved, .lies)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");
@@ -3870,8 +3870,8 @@ test("the offline game has the suspects, without the faces", async ({ page }) =>
   await page.getByRole("link", { name: "All mysteries" }).click();
   await page.getByRole("link", { name: "Meet the suspects" }).click();
   await expect(page.locator(".people li")).toHaveCount(22);
-  await page.getByRole("link", { name: "Nabil Fanous" }).click();
-  await expect(heading1(page)).toHaveText("Nabil Fanous");
+  await page.getByRole("link", { name: "Bhavesh Kapasi" }).click();
+  await expect(heading1(page)).toHaveText("Bhavesh Kapasi");
   await expect(main(page)).toContainText("No public mystery yet.");
   await expect(page.locator("main img")).toHaveCount(1);
   await expect(page.locator("main a[href=story]")).toHaveCount(0);

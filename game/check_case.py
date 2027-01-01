@@ -149,6 +149,7 @@ HAIR = "hair(ed)?|curls|locks|beard|moustache|ponytail|braids?|plaits?|fringe"
 def shows(trait, value, says):
     """Stricter, for texts that should not say it: black sand is not black hair, and an operator is not an opera."""
     word = value.replace("chillies", "chilli(es)?").replace("blond", "blonde?")
+    word = word.replace("pastries", "pastr(y|ies)").replace("pickles", "pickles?")
     pattern = rf"{word}[ -]({HAIR})|hair (is|was) {word}" if trait == "hair" else word
     return re.search(rf"\b({pattern})\b", says, re.I)
 

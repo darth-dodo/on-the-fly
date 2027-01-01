@@ -194,6 +194,15 @@ CLASSIC = {
 def test_in_a_classic_nobody_contradicts_the_thiefs_file():
     _, problems = checked(CLASSIC, says("place", "They asked for extra chillies."))
     assert any("only person clues may mention chillies" in p for p in problems)
+
+
+@pytest.mark.parametrize(
+    ("food", "says_"), [("pastries", "They ordered a pastry."), ("pickles", "Just one pickle.")]
+)
+def test_one_of_a_food_points_to_who_likes_it_as_well(food, says_):
+    case = {"suspects": [{"hair": "red", "hobby": "chess", "food": food, "accessory": "bow tie"}]}
+    assert check_case.hints(case, says_) == food
+    assert not check_case.hints(case, says_, [food])
     _, problems = checked(CLASSIC, says("place", "They asked for extra pickles."))
     assert problems == []
 

@@ -24,4 +24,12 @@ It needs `ffmpeg`, and for the recorded instruments `fluidsynth` and its sound f
 - **The jazz trio** is recorded from `game/score.js` in a browser, at its calm tempo. `make.py home trio` runs `trio.mjs` for it, and that needs `npm install` and `npx playwright install chromium`.
 - **Covers and facts.** Each file holds its cover from `covers/`, and its title, genre, tempo, number and credits from `TITLES` in `studio.py`. After a change to those, make the files again. That also makes the small cover for the page; then run `python3 game/make_art.py --webp`.
 - **The covers** are 1200 by 1200 pixels, drawn with Muse in the style of `game/make_art.py`. The titles are real text, set in Jost on a small page, and in [Shrikhand](https://fonts.google.com/specimen/Shrikhand) for "Bombay 1974". Each also has "onthefly.cc" on it.
+- **The whole album** is a zip at `https://files.onthefly.cc/on-the-fly-soundtrack.zip`, which "The soundtrack" links to. `album.py` makes it from the ten files, in the order of its `STORY`. It is not in the repo, and it does not change by itself: after a change to a file, make it and send it again, with wrangler signed in to Cloudflare. [ADR 0032](../docs/adr/0032-the-album-from-r2.md) says why it has a place of its own.
+
+  ```sh
+  python3 music/album.py /tmp
+  npx wrangler r2 object put on-the-fly-files/on-the-fly-soundtrack.zip --remote --file /tmp/on-the-fly-soundtrack.zip \
+    --content-type application/zip --cache-control "public, max-age=86400" \
+    --content-disposition 'attachment; filename="On the Fly (Original Game Soundtrack).zip"'
+  ```
 - **After a change:** the page shows the size of each file, from `MEGABYTES` in `game/game.js`. A test compares them.

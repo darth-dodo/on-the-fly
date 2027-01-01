@@ -3685,6 +3685,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download all ten as one album (ZIP, 50 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
     for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
@@ -3695,7 +3696,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     expect(await hardToRead(page)).toEqual([]);
     expect(await cutText(page)).toEqual([]);
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    for (const target of await page.locator(".tracks :is(a, button)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for (const target of await page.locator(":is(.tracks, .album) :is(a, button)").all()) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: "Stop Jazz trio" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: off");
 

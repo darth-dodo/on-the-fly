@@ -1,0 +1,494 @@
+{
+  "title": "The Case of the Dadar Shed Ticket Punch",
+  "stolen": "The Dadar Shed Ticket Punch, a brass railway punch with a tiny tiger-shaped head.",
+  "briefing": "The Dadar Shed Ticket Punch has gone missing, and the trail runs through five stops across Mumbai. Your friends are counting on you, so keep your notebook open and your tea warm.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "nabil",
+  "cities": [
+    {
+      "id": "globalvipassanapagoda",
+      "name": "Global Vipassana Pagoda",
+      "country": "Mumbai",
+      "arrival": "A vast domed meditation hall stands at the edge of a sea-facing peninsula, and the quiet here is the first thing you notice.",
+      "scene": "A large domed meditation hall beside the sea on a peninsula, seen from the water's edge.",
+      "witnesses": [
+        {
+          "says": "They said whoever drew the plans for their next stop shared a homeland with Gandhi. Then they sketched a floor plan on my best postcard.",
+          "role": "Long-suffering postcard seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "maker",
+          "points": {
+            "fact": 0,
+            "out": [
+              "powailake"
+            ]
+          }
+        },
+        {
+          "role": "Guesthouse night porter",
+          "says": "Round glasses, very neat. They tidied my postcard rack by postcard colour, then asked the guesthouse cat to approve it.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 3
+        },
+        {
+          "says": "\"Wake me where the morning commuters are still leaving home,\" they yawned, collecting their sandals. \"Not where all those poor people are heading.\" Then they borrowed my stool.",
+          "role": "Drowsy shoe-rack attendant",
+          "kind": "place",
+          "hours": 4,
+          "about": "part",
+          "points": {
+            "fact": 1,
+            "out": [
+              "tajmahalpalace"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Prithvi Theatre",
+          "country": "Mumbai",
+          "facts": [
+            "Designed by an Indian architect",
+            "Out in the suburbs",
+            "Opened in 1978"
+          ],
+          "to": "prithvitheatre",
+          "hours": 9
+        },
+        {
+          "name": "Taj Mahal Palace",
+          "country": "Mumbai",
+          "facts": [
+            "Designed by Indian architects",
+            "In the old city, in the south",
+            "Opened in 1903"
+          ],
+          "wrongLine": "Indian architects keep your homeland-of-Gandhi floor plan happy. But this is the old city, in the south, and your yawner wanted commuters still leaving home.",
+          "to": "tajmahalpalace",
+          "hours": 24
+        },
+        {
+          "name": "Powai Lake",
+          "country": "Mumbai",
+          "facts": [
+            "Built by the British",
+            "Out in the suburbs",
+            "Built in 1891"
+          ],
+          "wrongLine": "Out here in the suburbs, your sleepy commuter complaint fits nicely. Your floor plan sulks: the British built this, not someone sharing a homeland with Gandhi.",
+          "to": "powailake",
+          "hours": 14
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Prithvi Theatre: Designed by an Indian architect.",
+          "url": "https://en.wikipedia.org/wiki/Prithvi_Theatre"
+        },
+        {
+          "fact": "Prithvi Theatre: Out in the suburbs.",
+          "url": "https://en.wikipedia.org/wiki/Prithvi_Theatre"
+        },
+        {
+          "fact": "Prithviraj Kapoor's travelling company toured India for sixteen years, and the Juhu theatre came much later, in 1978.",
+          "url": "https://en.wikipedia.org/wiki/Prithvi_Theatre"
+        }
+      ]
+    },
+    {
+      "id": "prithvitheatre",
+      "name": "Prithvi Theatre",
+      "country": "Mumbai",
+      "arrival": "A small theatre born from a travelling company that toured India for years is waiting for you with its doors open.",
+      "scene": "A small theatre building with a stage entrance and a few steps up to the door.",
+      "witnesses": [
+        {
+          "says": "They bought my empty bottle and stuffed a note inside. If they threw it from their next stop, they said, Arabia might write back. I doubt it.",
+          "role": "Practical juice seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "shore",
+          "points": {
+            "fact": 0,
+            "out": [
+              "sewri"
+            ]
+          }
+        },
+        {
+          "says": "They begged me to hide them from the police. I refused. Pity, they said: one railway where they're going is named after exactly that offence.",
+          "role": "Law-abiding landlady",
+          "kind": "place",
+          "hours": 3,
+          "about": "trains",
+          "points": {
+            "fact": 1,
+            "out": [
+              "marinedrive"
+            ]
+          }
+        },
+        {
+          "role": "Fruit cart owner",
+          "says": "Blond hair, neatly parted. They sniffed every lime on my cart before choosing one, and apologised to the rejects.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Carter Road",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the open sea in the west",
+            "Nearest trains run on the Western and Harbour Lines",
+            "Out in the suburbs"
+          ],
+          "to": "carterroad",
+          "hours": 9
+        },
+        {
+          "name": "Marine Drive",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the open sea in the west",
+            "Nearest trains run on the Western Line",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "The open western sea would happily receive your bottle. But the nearest trains run on the Western Line, and \"Western\" is hardly an offence worth hiding from police.",
+          "to": "marinedrive",
+          "hours": 16
+        },
+        {
+          "name": "Sewri",
+          "country": "Mumbai",
+          "facts": [
+            "Faces the harbour in the east",
+            "Nearest trains run on the Harbour Line",
+            "In the old city, in the south"
+          ],
+          "wrongLine": "Harbour Line trains suit your offence-named railway. Your bottle is less pleased: this place faces the harbour, in the east, so Arabia's reply may take a while.",
+          "to": "sewri",
+          "hours": 22
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Carter Road: Faces the open sea in the west.",
+          "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
+        },
+        {
+          "fact": "Carter Road: Nearest trains run on the Western and Harbour Lines.",
+          "url": "https://en.wikipedia.org/wiki/Khar_Road_railway_station"
+        },
+        {
+          "fact": "The 1.25 kilometre walkway along the Arabian Sea was opened to the public in January 2002.",
+          "url": "https://en.wikipedia.org/wiki/Carter_Road_Promenade"
+        }
+      ]
+    },
+    {
+      "id": "carterroad",
+      "name": "Carter Road",
+      "country": "Mumbai",
+      "arrival": "A long walkway runs beside the Arabian Sea, and the sea breeze has been waiting here for a good while.",
+      "scene": "A long seafront walkway with a railing on one side and the sea on the other.",
+      "witnesses": [
+        {
+          "role": "Kite string seller",
+          "says": "They ate popcorn on the sea wall, then lent one kernel to a crow and waited politely for it back.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 2
+        },
+        {
+          "says": "They bought a rubber stamp and a toy crown. Their next stop, they said, was first called after someone who did London's paperwork out here.",
+          "role": "Stationery seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "brabournestadium",
+              "davidsassoonlibrary"
+            ]
+          }
+        },
+        {
+          "says": "They ordered a balloon bishop's hat, to blend in. Their next stop, they said, looks ready for a medieval sermon. I charged extra for holiness.",
+          "role": "A cheerful balloon twister",
+          "kind": "place",
+          "hours": 4,
+          "about": "style",
+          "points": {
+            "fact": 1,
+            "out": [
+              "brabournestadium"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Crawford Market",
+          "country": "Mumbai",
+          "facts": [
+            "First named after a British official",
+            "Built like a Gothic cathedral",
+            "Nearest trains run on the Central and Harbour Lines"
+          ],
+          "to": "crawfordmarkettoday",
+          "hours": 10
+        },
+        {
+          "name": "Brabourne Stadium",
+          "country": "Mumbai",
+          "facts": [
+            "Named after a British governor",
+            "Built in the Art Deco style",
+            "Nearest trains run on the Western Line"
+          ],
+          "wrongLine": "A British governor's name suits your rubber stamp and toy crown. Your balloon bishop, however, finds Art Deco here and nothing medieval enough to preach at.",
+          "to": "brabournestadium",
+          "hours": 18
+        },
+        {
+          "name": "David Sassoon Library",
+          "country": "Mumbai",
+          "facts": [
+            "Named after a merchant",
+            "Built like a Gothic cathedral",
+            "Nearest trains run on the Western Line"
+          ],
+          "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. Your rubber stamp objects: the name honours a merchant, not London's paperwork.",
+          "to": "davidsassoonlibrary",
+          "hours": 24
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Crawford Market: First named after a British official.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        },
+        {
+          "fact": "Crawford Market: Built like a Gothic cathedral.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        },
+        {
+          "fact": "It was the main wholesale fruit market in Mumbai until March 1996, when the wholesalers moved to Navi Mumbai.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        }
+      ]
+    },
+    {
+      "id": "crawfordmarkettoday",
+      "name": "Crawford Market",
+      "country": "Mumbai",
+      "arrival": "A large stone market from 1869 is busy with the noise of buyers, and the smell of fruit still hangs in the arches.",
+      "scene": "A large stone market building with arched entrances and a busy street in front.",
+      "witnesses": [
+        {
+          "says": "They closed their eyes, pressed their palms together and practised asking forgiveness, then wondered whether heaven listens to people still holding the loot.",
+          "role": "Sceptical umbrella mender",
+          "kind": "place",
+          "hours": 2,
+          "about": "do",
+          "points": {
+            "fact": 0,
+            "out": [
+              "worli"
+            ]
+          }
+        },
+        {
+          "role": "Spice stall assistant",
+          "says": "Blond hair under a cap. They reordered every spice tin on my counter by colour, then asked me to stop them, politely.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "They tested every doorbell I sell. At their next stop, they said, they could ring one, run away, and still have thousands left to try.",
+          "role": "Long-suffering electrical shop owner",
+          "kind": "place",
+          "hours": 4,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "mahalaxmitemple"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Bhuleshwar",
+          "country": "Mumbai",
+          "facts": [
+            "People come to pray in its many temples",
+            "An old and crowded quarter",
+            "About 3 kilometres from the Gateway of India"
+          ],
+          "to": "bhuleshwar",
+          "hours": 6
+        },
+        {
+          "name": "Mahalaxmi Temple",
+          "country": "Mumbai",
+          "facts": [
+            "People come to pray",
+            "A temple",
+            "About 7 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "People come here to pray, so your rehearsed apology is in order. Your doorbells are not: one temple is hardly thousands of chances to ring and run.",
+          "to": "mahalaxmitemple",
+          "hours": 10
+        },
+        {
+          "name": "Worli",
+          "country": "Mumbai",
+          "facts": [
+            "People come for a walk by the water",
+            "A quarter of tall towers",
+            "About 9 kilometres from the Gateway of India"
+          ],
+          "wrongLine": "Tall towers offer your doorbell prank endless scope. But people come here to walk by the water, which is a poor way to ask heaven's forgiveness.",
+          "to": "worli",
+          "hours": 16
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Bhuleshwar: People come to pray in its many temples.",
+          "url": "https://en.wikipedia.org/wiki/Bhuleshwar"
+        },
+        {
+          "fact": "Bhuleshwar: An old and crowded quarter.",
+          "url": "https://en.wikipedia.org/wiki/Bhuleshwar"
+        },
+        {
+          "fact": "The neighbourhood is known for its fruit and vegetable market, and it sits next to Zaveri Bazaar, a famous jewellery and diamond market.",
+          "url": "https://en.wikipedia.org/wiki/Bhuleshwar"
+        }
+      ]
+    },
+    {
+      "id": "bhuleshwar",
+      "name": "Bhuleshwar",
+      "country": "Mumbai",
+      "arrival": "An old neighbourhood north of the Fort has narrow lanes, and its markets have been busy for a long time.",
+      "scene": "A narrow market lane with stacked crates and hanging cloth along both sides.",
+      "witnesses": [
+        {
+          "says": "Someone rushed past my shutter a few minutes ago. They are still close by, I am sure of it.",
+          "role": "Cobbler on the corner",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They stopped to look at my clocks for a long time, then walked on. They are near, I would bet my tools on it.",
+          "role": "Clock repairer",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Bangle seller",
+          "says": "Blond hair combed flat. They tried on every bangle on my cart, then returned each one to its exact slot.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You catch the thief at the bus stop with the punch still in their pocket, and the Dadar shed gets its ticket punch back.",
+  "lose": "Time runs out at 19:40, and the Dadar Shed Ticket Punch is gone for good, with only a polite note left on the counter.",
+  "wrongWarrant": "You arrest the wrong person at the last stop, and they are very calm about it, though the punch is still missing.",
+  "twist": "classic",
+  "suspects": [
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "haroon",
+      "name": "Haroon Attarwala",
+      "hair": "silver",
+      "hobby": "opera",
+      "food": "pastries",
+      "accessory": "red scarf",
+      "blurb": "Can name any hotel by the smell of its lobby."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "perin",
+      "name": "Perin Ghadiali",
+      "hair": "silver",
+      "hobby": "sailing",
+      "food": "pastries",
+      "accessory": "round glasses",
+      "blurb": "Repairs clocks and is late for everything."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Mumbai, India, in the present day.",
+  "words": {
+    "departures": "Trains and taxis",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongmumbai",
+    "wrongAlt": "A busy Mumbai railway platform"
+  },
+  "note": null,
+  "id": "a1e58c1d-092f-4e1b-ba38-be2c964f8795",
+  "made": 1798828325854,
+  "order": {
+    "place": "mumbai",
+    "loot": "any",
+    "subject": "history",
+    "mood": "dry",
+    "players": "friends",
+    "who": "public"
+  },
+  "quip": "I studied very small brass tigers. They do not roar. They tut.",
+  "diary": [
+    "I took the punch because its tiny tiger has spent years in Dadar watching other people's tickets leave. It deserved one day out. At the pagoda I tidied postcards to calm down. The cat, our first accomplice, approved.",
+    "Limes, I have learnt, are sensitive. I sniffed every one near Prithvi Theatre because the tiger should have the finest during its first interval, having never had a first act. The rejects took my apology badly. Bitterly.",
+    "Dear diary, the crow on the Carter Road sea wall owes me one popcorn. I waited politely, partly from principle and partly because someone with a notebook had started watching me. The crow left first. Typical banker.",
+    "My cap was a brilliant disguise, covering nearly a third of the blond. Then Crawford Market offered me unsorted spice tins. The detective was getting closer and I begged to be stopped, but only by the shopkeeper. One crisis per counter.",
+    "Every bangle in Bhuleshwar got an audition as the tiger's crown. None fitted, so each went home to its exact slot. The detective is following me to the bus stop. I shall go quietly, once the tiger has punched my surrender. Twice, for neatness."
+  ],
+  "cover": "covergmphlhcclbmnohddodbf"
+}

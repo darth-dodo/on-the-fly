@@ -1,0 +1,495 @@
+{
+  "title": "The Case of the Pallasstrasse Glockenspiel",
+  "stolen": "The Pallasstrasse Glockenspiel, an invented brass glockenspiel from a Schöneberg music shop window that plays one off note at noon.",
+  "briefing": "On a Tuesday morning, the Pallasstrasse Glockenspiel vanished from its glass case in a Schöneberg music shop. Nobody has been able to play the off note since, and the bureau wants it back before the day is out. Follow the trail across Berlin until 19:40.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "jagoda",
+  "cities": [
+    {
+      "id": "viktorialuiseplatz",
+      "name": "Viktoria-Luise-Platz",
+      "country": "Berlin",
+      "arrival": "Nine in the morning, and the hexagonal square is already full of people pretending they are not waiting for a bus.",
+      "scene": "A hexagonal square with a central fountain, lawns and tree-lined paths in Schöneberg.",
+      "witnesses": [
+        {
+          "says": "They bought a secret agent thriller, then asked where East and West once glared at each other. I suggested my parents' kitchen.",
+          "role": "Dry-witted bookseller",
+          "kind": "place",
+          "hours": 2,
+          "about": "was",
+          "points": {
+            "fact": 0,
+            "out": [
+              "kornerpark"
+            ]
+          }
+        },
+        {
+          "role": "Kiosk cashier",
+          "says": "Bought a bag of chillies from my kiosk, then ate one raw while standing up, and corrected the spelling of Currywurst on my chalkboard.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They reckoned the last workman there could have spent that week's wages on a cinema ticket, but never on a film with talking.",
+          "role": "Weary cinema usher",
+          "kind": "place",
+          "hours": 4,
+          "about": "built",
+          "points": {
+            "fact": 1,
+            "out": [
+              "pariserplatz"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Glienicke Bridge",
+          "country": "Berlin",
+          "facts": [
+            "Captured spies were once exchanged there",
+            "Finished in 1907",
+            "Outside the railway ring around the inner city"
+          ],
+          "to": "glienickebridge",
+          "hours": 5
+        },
+        {
+          "name": "Pariser Platz",
+          "country": "Berlin",
+          "facts": [
+            "Once part of the strip beside the Wall",
+            "Laid out in 1734",
+            "Inside the railway ring around the inner city"
+          ],
+          "wrongLine": "This strip beside the Wall suits your thriller fan's East and West glaring. But a workman finishing up around 1734 would have waited ages to waste wages on a silent film.",
+          "to": "pariserplatz",
+          "hours": 14
+        },
+        {
+          "name": "Körnerpark",
+          "country": "Berlin",
+          "facts": [
+            "Once a gravel pit",
+            "Finished in 1916",
+            "Inside the railway ring around the inner city"
+          ],
+          "wrongLine": "Finished in 1916, this spot suits your workman with silent-film wages. But a former gravel pit is a poor answer to where East and West once glared at each other.",
+          "to": "kornerpark",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Glienicke Bridge: Captured spies were once exchanged there.",
+          "url": "https://en.wikipedia.org/wiki/Glienicke_Bridge"
+        },
+        {
+          "fact": "Glienicke Bridge: Finished in 1907.",
+          "url": "https://en.wikipedia.org/wiki/Glienicke_Bridge"
+        },
+        {
+          "fact": "A wooden bridge stood on this spot around 1660, built so hunters could reach the woods near Stolpe.",
+          "url": "https://en.wikipedia.org/wiki/Glienicke_Bridge"
+        }
+      ]
+    },
+    {
+      "id": "glienickebridge",
+      "name": "Glienicke Bridge",
+      "country": "Berlin",
+      "arrival": "The bridge is quiet this early, which suits a crossing that once traded spies for other spies.",
+      "scene": "A steel road bridge over a narrow lake channel, with trees along the water and a tram stop at the far end.",
+      "witnesses": [
+        {
+          "says": "They had me puff up some tiny inflatable armbands, for a little godchild who sinks otherwise. I am still seeing stars.",
+          "role": "Breathless toy seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "do",
+          "points": {
+            "fact": 0,
+            "out": [
+              "botanicalgarden"
+            ]
+          }
+        },
+        {
+          "says": "They asked whether grass stains wash out. At the next stop, apparently, it's lawns and shady trees, and they fully intend to roll about.",
+          "role": "Weary dry cleaner",
+          "kind": "place",
+          "hours": 3,
+          "about": "kind",
+          "points": {
+            "fact": 1,
+            "out": [
+              "weiersee",
+              "botanicalgarden"
+            ]
+          }
+        },
+        {
+          "role": "Ferry ticket inspector",
+          "says": "Knitting a long grey scarf on the bench, they stopped a tram for a pigeon and apologised to it in a low voice.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "Monbijou Park",
+          "country": "Berlin",
+          "facts": [
+            "Children come to swim",
+            "A park",
+            "About 2 kilometres from the Brandenburg Gate"
+          ],
+          "to": "monbijoupark",
+          "hours": 13
+        },
+        {
+          "name": "Weißer See",
+          "country": "Berlin",
+          "facts": [
+            "People come to swim",
+            "A lake",
+            "About 7 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "People swim here, so those inflatable armbands make sense. Rolling about on lawns under shady trees is another matter: you are looking at a lake.",
+          "to": "weiersee",
+          "hours": 22
+        },
+        {
+          "name": "Botanical Garden",
+          "country": "Berlin",
+          "facts": [
+            "People come to see plants",
+            "A garden",
+            "About 8 kilometres from the Brandenburg Gate"
+          ],
+          "wrongLine": "A garden suits your lawn roller, grass stains and all. Those armbands for a sinking godchild do not: people come here to see plants.",
+          "to": "botanicalgarden",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Monbijou Park: Children come to swim.",
+          "url": "https://en.wikipedia.org/wiki/Monbijou_Park"
+        },
+        {
+          "fact": "Monbijou Park: A park.",
+          "url": "https://en.wikipedia.org/wiki/Monbijou_Park"
+        },
+        {
+          "fact": "The park sits on the grounds of a palace that was pulled down in 1959.",
+          "url": "https://en.wikipedia.org/wiki/Monbijou_Park"
+        }
+      ]
+    },
+    {
+      "id": "monbijoupark",
+      "name": "Monbijou Park",
+      "country": "Berlin",
+      "arrival": "A small leafy park, shady and calm, with the river close enough to smell and nobody in a hurry.",
+      "scene": "A leafy park with lawns and benches beside the river, with paths running between old trees.",
+      "witnesses": [
+        {
+          "role": "Bicycle repair mechanic",
+          "says": "Wearing green gloves, they tapped every bell on my bike rack one after another and asked which one rang the loudest, then rang it.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 2
+        },
+        {
+          "says": "While the Wall stood, they said, people where they're headed could holiday in Paris if they liked. I can't manage that now, with this cart.",
+          "role": "Ice cream seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "wall",
+          "points": {
+            "fact": 0,
+            "out": [
+              "langersee"
+            ]
+          }
+        },
+        {
+          "says": "They asked me to carpet their next stop. I offered a kilometre by a kilometre. They said order double, and it still won't reach every edge.",
+          "role": "A patient carpet fitter",
+          "kind": "place",
+          "hours": 4,
+          "about": "size",
+          "points": {
+            "fact": 1,
+            "out": [
+              "schlachtensee"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Tempelhofer Feld",
+          "country": "Berlin",
+          "facts": [
+            "In the former West Berlin",
+            "Covers about 355 hectares",
+            "A park"
+          ],
+          "to": "tempelhoferfeld",
+          "hours": 13
+        },
+        {
+          "name": "Schlachtensee",
+          "country": "Berlin",
+          "facts": [
+            "In the former West Berlin",
+            "Covers about 42 hectares",
+            "A lake"
+          ],
+          "wrongLine": "Former West Berlin fits that talk of free holidays in Paris. Your carpet order, still short at two square kilometres, does not: this place covers about 42 hectares.",
+          "to": "schlachtensee",
+          "hours": 22
+        },
+        {
+          "name": "Langer See",
+          "country": "Berlin",
+          "facts": [
+            "In the former East Berlin",
+            "Covers about 243 hectares",
+            "A lake"
+          ],
+          "wrongLine": "At about 243 hectares, this could swallow your two square kilometres of carpet and want more. Holidays in Paris at will, though? Not in former East Berlin.",
+          "to": "langersee",
+          "hours": 24
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Tempelhofer Feld: In the former West Berlin.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
+        },
+        {
+          "fact": "Tempelhofer Feld: Covers about 355 hectares.",
+          "url": "https://en.wikipedia.org/wiki/Tempelhofer_Feld"
+        },
+        {
+          "fact": "The first rigid airship flew from this field in 1897, and it was destroyed when it landed.",
+          "url": "https://en.wikipedia.org/wiki/Tempelhofer_Feld"
+        }
+      ]
+    },
+    {
+      "id": "tempelhoferfeld",
+      "name": "Tempelhofer Feld",
+      "country": "Berlin",
+      "arrival": "The old airfield is a sea of grass and kites, and it looks like nobody here has ever heard of a glockenspiel.",
+      "scene": "A wide, flat former runway with kites and cyclists, and a long airport building at the edge.",
+      "witnesses": [
+        {
+          "says": "They rang after curfew, grumbling. Where they're heading, latecomers once found the whole walled town locked and had to sleep outside. I sympathised. Briefly.",
+          "role": "Hostel night porter",
+          "kind": "place",
+          "hours": 2,
+          "about": "named",
+          "points": {
+            "fact": 0,
+            "out": [
+              "schonhauserallee"
+            ]
+          }
+        },
+        {
+          "role": "Cycle courier",
+          "says": "Red hair piled under a bicycle helmet, they asked me to turn my speaker down, politely, and then rang my bell twice.",
+          "kind": "person",
+          "trait": "hair",
+          "hours": 3
+        },
+        {
+          "says": "No sale. They said they'd shelter from rain right under their next station, listening to carriages pulling in overhead.",
+          "role": "Weary umbrella seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "rides",
+          "points": {
+            "fact": 1,
+            "out": [
+              "rosenthalerplatz"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Hallesches Tor",
+          "country": "Berlin",
+          "facts": [
+            "Named after an old city gate",
+            "Trains stop both above and below the street",
+            "In the former West Berlin"
+          ],
+          "to": "halleschestor",
+          "hours": 5
+        },
+        {
+          "name": "Rosenthaler Platz",
+          "country": "Berlin",
+          "facts": [
+            "On the site of an old city gate",
+            "Trains stop under the ground",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "An old city gate once stood here, which suits your locked-out latecomers. Sheltering beneath the station does not: the trains here are already under the ground.",
+          "to": "rosenthalerplatz",
+          "hours": 12
+        },
+        {
+          "name": "Schönhauser Allee",
+          "country": "Berlin",
+          "facts": [
+            "Named after a palace",
+            "Trains stop high above the street",
+            "In the former East Berlin"
+          ],
+          "wrongLine": "Trains stop high above the street, so you can shelter underneath in style. But this place is named after a palace, which does nothing for latecomers locked outside a walled town.",
+          "to": "schonhauserallee",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Hallesches Tor: Named after an old city gate.",
+          "url": "https://en.wikipedia.org/wiki/Hallesches_Tor"
+        },
+        {
+          "fact": "Hallesches Tor: Trains stop both above and below the street.",
+          "url": "https://en.wikipedia.org/wiki/Hallesches_Tor_station"
+        },
+        {
+          "fact": "The gate here was part of a customs wall built in the 18th century to replace the old city wall.",
+          "url": "https://en.wikipedia.org/wiki/Hallesches_Tor"
+        }
+      ]
+    },
+    {
+      "id": "halleschestor",
+      "name": "Hallesches Tor",
+      "country": "Berlin",
+      "arrival": "The station bustles as if it has three lines and a grudge against each of them.",
+      "scene": "An elevated station above a busy junction, with old stone arches and a canal nearby.",
+      "witnesses": [
+        {
+          "says": "They were at the bakery door a minute ago, still tapping a tune on the handlebars, and asked whether the next train was late.",
+          "role": "Bakery delivery cyclist",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They handed me a tram ticket and left by the side exit, but the paper cup on my desk is still warm.",
+          "role": "Lost property clerk",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Canal tour guide",
+          "says": "They took a sailing magazine from my rack, ate two currywursts standing up, and explained that my map of the lake was upside down.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 4,
+          "lie": "sailing"
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You find the thief on the platform, unhurried and calm, and the glockenspiel is back in its case, in time for tomorrow's noon note. The bureau has stopped asking for a second opinion.",
+  "lose": "Time runs out at 19:40, and the glockenspiel is gone for good. The bureau holds a very long meeting about it, and nobody brings biscuits.",
+  "wrongWarrant": "You arrest the wrong person at the station, and they are furious but perfectly innocent. The real trail has gone cold, and there is no second try.",
+  "twist": "liar",
+  "suspects": [
+    {
+      "id": "evaristo",
+      "name": "Evaristo Luz",
+      "hair": "silver",
+      "hobby": "knitting",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Has given the same farewell speech in nine cities."
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes Rebello",
+      "hair": "red",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "bow tie",
+      "blurb": "Apologises beautifully and has never once meant it."
+    },
+    {
+      "id": "wilma",
+      "name": "Wilma Kranich",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "chillies",
+      "accessory": "bow tie",
+      "blurb": "Has retired four times, twice from the same job."
+    },
+    {
+      "id": "deniz",
+      "name": "Deniz Taskiran",
+      "hair": "black",
+      "hobby": "sailing",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Borrows a pen and gives back a better one."
+    },
+    {
+      "id": "jagoda",
+      "name": "Jagoda Wilk",
+      "hair": "red",
+      "hobby": "knitting",
+      "food": "chillies",
+      "accessory": "green gloves",
+      "blurb": "Laughs at every joke one second before it ends."
+    }
+  ],
+  "unitMinutes": 5,
+  "setting": "Berlin, Germany, in the present day.",
+  "words": {
+    "departures": "Trains and trams",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back.",
+    "wrongPicture": "city-wrongberlin",
+    "wrongAlt": "A quiet Berlin underground platform"
+  },
+  "note": "I enjoyed finding an airship that crashed on landing. I lost an hour to a pigeon that would not give back my notebook.",
+  "id": "d4b81370-7071-4ed3-a6ae-e1ed44d790ea",
+  "made": 1798823151435,
+  "order": {
+    "place": "berlin",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I corrected the microwave's beep. It has been very formal with me since.",
+  "diary": [
+    "I took it because the shop card said it was being tuned on Wednesday. That note is the only thing in Berlin as flat as my singing. Celebrated with a raw chilli, standing, and proofread a Currywurst. Somebody had to.",
+    "Spies were once exchanged on this bridge, so I sat on a bench being inconspicuous with four feet of grey scarf. Then a pigeon needed a tram stopped. I apologised quietly, on behalf of public transport. The pigeon offered nothing.",
+    "My green gloves and I tapped every bell on a bicycle rack, auditioning a stand-in for noon, in case the glockenspiel got stage fright. The loudest rang beautifully, dead in tune. Useless.",
+    "Tempelhofer Feld used to be an airport, and one speaker was still attempting takeoff. I asked politely for less, then rang a bell twice under my helmet. Someone with a notebook looked up. My red hair had filed its own flight plan.",
+    "Knitting, at Hallesches Tor. Whatever else you've heard, knitting. I've spotted you along the platform, pretending to read the departures. The scarf is yours if you let the note stay flat. You look cold, and frankly a bit sharp."
+  ],
+  "cover": "coveregpmifljmgggmmkpdflp"
+}

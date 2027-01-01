@@ -1972,7 +1972,6 @@ test("a failed case stays, with the reason, until an order is accepted", async (
     await expect(tryAgain(row)).toBeFocused();
     expect(await keptIds(page)).toEqual([OTHER, ORDERED, DONE]);
   }
-  // Only the row: the header is too wide at 320 px (#129).
   expect(await row.evaluate((one) => [one.scrollWidth <= one.clientWidth, one.getBoundingClientRect().right <= 320])).toEqual([true, true]);
   await page.keyboard.press("Enter");
   await expect(row).toContainText("Next in the queue");
@@ -4841,4 +4840,13 @@ test("Vesper mode opens on a case solved as chief inspector, and Vesper answers 
     expect((await note.boundingBox()).width).toBeGreaterThan(250);
   }
   await expect.poll(() => counted.map((one) => one.what)).toContain("vesper");
+});
+
+test("the pages do not scroll sideways on a 320 px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const address of ["/", "/how", "/mysteries", "/suspects", "/whats-new"]) {
+    await page.goto(address);
+    await expect(page.locator("h1")).toBeVisible();
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth), address).toBe(320);
+  }
 });

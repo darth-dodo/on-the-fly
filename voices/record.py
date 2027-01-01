@@ -12,7 +12,11 @@ import urllib.request
 
 HERE = pathlib.Path(__file__).parent
 ASSETS = HERE.parent / "game/assets"
-PRICE = 0.045 / 1000  # dollars for a character, for the Flux voices
+# For each family of voices: the address, and dollars for a character. Flux can be livelier than usual.
+FAMILIES = {
+    "flux": ("https://api.deepgram.com/v2/speak?expressivity=1&encoding=mp3&model=", 0.045 / 1000),
+    "aura": ("https://api.deepgram.com/v1/speak?encoding=mp3&model=", 0.03 / 1000),
+}
 
 
 def missing():
@@ -27,9 +31,9 @@ def missing():
 
 
 def record(key, model, text):
-    """One line as an MP3. The voice is a little livelier than usual, like the sample that was chosen."""
+    """One line as an MP3."""
     request = urllib.request.Request(
-        f"https://api.deepgram.com/v2/speak?model={model}&encoding=mp3&expressivity=1",
+        FAMILIES[model.split("-")[0]][0] + model,
         json.dumps({"text": text}).encode(),
         {"Authorization": "Token " + key, "Content-Type": "application/json"},
     )
@@ -39,7 +43,8 @@ def record(key, model, text):
 
 def main(env, *options):
     todo = missing()
-    print(f"{len(todo)} lines, about ${sum(len(text) for _, _, text in todo) * PRICE:.3f}")
+    price = sum(len(text) * FAMILIES[model.split("-")[0]][1] for _, model, text in todo)
+    print(f"{len(todo)} lines, about ${price:.3f}")
     if "--yes" not in options:
         return
     key = re.search(

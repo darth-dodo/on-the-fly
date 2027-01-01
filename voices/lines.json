@@ -17,5 +17,21 @@
       "page-laugh": "You thought I would confess?",
       "page-wave": "Give my love to Flynn."
     }
+  },
+  "flynn": {
+    "model": "aura-2-draco-en",
+    "lines": {
+      "note-ask": "These people saw something. Start with one who knows the way. Every question costs time.",
+      "note-go-city": "That was a clue about the route. Compare it with the facts of each city, then tap the one that fits.",
+      "note-go-place": "That was a clue about the route. Compare it with the facts of each place, then tap the one that fits.",
+      "note-files": "That one saw the thief. Compare the clue with the suspects. You need a name by the last stop.",
+      "note-warrant": "Your warrant names the suspect you will arrest at the last stop. Pick one now or later, and change it as often as you like. Then press Done to go on with the chase.",
+      "note-clock": "Take all the time you need to think. The clock at the top is the time in the story. It moves only when you question a witness, travel or phone the bureau.",
+      "call": "Flynn here. One fact is all you need.",
+      "page-think": "I ask the questions here.",
+      "page-phone": "Sorry, I have to take this.",
+      "page-frown": "Vesper said what?",
+      "page-tired": "No further questions."
+    }
   }
 }

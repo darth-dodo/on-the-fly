@@ -15,11 +15,11 @@ test: ## Run all tests (Python and JavaScript), at the same time because some of
 	$(MAKE) -j4 test-python test-deploy test-behaviour test-js
 
 test-python:
-	uv run coverage run -m pytest -q --ignore tests/behaviour --ignore tests/test_deploy.py
+	uv run coverage run -m pytest -q --ignore tests/behaviour --ignore tests/test_deploy.py --ignore tests/test_deploy_worker.py
 	uv run coverage report # fails under the limit in pyproject.toml
 
 test-deploy:
-	uv run pytest -q tests/test_deploy.py
+	uv run pytest -q tests/test_deploy.py tests/test_deploy_worker.py
 
 test-behaviour: ## Check only the behaviour scenarios
 	uv run pytest -q tests/behaviour

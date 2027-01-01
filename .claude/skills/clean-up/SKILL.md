@@ -31,7 +31,7 @@ Ask for each one separately. One yes is for one name and for what was just shown
 - "This is not what was shown": something changed since. Go back to step 2 and ask again.
 - "nod is still writing this case": wait until it is finished. Never work around it.
 - "Stopped by ...": show it again. If only things from the first yes are left, delete them with the new code.
-- Afterwards look again, and say what is gone. A browser can keep a picture for a day. A picture that is also in the repo stays on onthefly.cc until the Worker is deployed again, after step 4.
+- Afterwards look again, and say what is gone. A browser can keep a picture for a day. A picture that is also in the repo stays on onthefly.cc until the merge in step 4 is live.
 
 ## 4. A case that is also in the repo
 
@@ -40,7 +40,7 @@ The command says so and names its file. The case is off the site at once and sta
 1. Remove the file with `git rm`.
 2. Its pictures are `city-<place>` and `card-<place>`, each as `.jpg` and `.webp`, in `game/assets/`, for each `id` in its `cities`. Take the place from the name of the picture, which has letters only. Remove them only if `grep -rlw <place> game themes --include='*.js*' --include='*.html'` finds nothing else.
 3. Add a changelog line, run `make check`, and open the pull request. Abhishek merges.
-4. Once it is live, use the skill `deploy-worker`, or its pictures stay on onthefly.cc. Then look again. The case can be back on the list as `hidden`, and its pictures can be unused now. Both start again at step 2: show each, and ask for each.
+4. Once it is live, which takes its pictures off onthefly.cc too, look again. The case can be back on the list as `hidden`, and its pictures can be unused now. Both start again at step 2: show each, and ask for each.
 
 ## Never
 

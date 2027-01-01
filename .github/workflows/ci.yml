@@ -159,7 +159,7 @@ jobs:
     needs: success
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     concurrency:
       group: deploy
       cancel-in-progress: false
@@ -173,3 +173,12 @@ jobs:
       - run: scripts/deploy.sh
         env:
           SPRITE_TOKEN: ${{ secrets.SPRITE_TOKEN }}
+      # In the same job, so that no other deploy changes the game while the Worker is checked.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - run: scripts/deploy_worker.sh
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"

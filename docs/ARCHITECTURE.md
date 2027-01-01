@@ -459,13 +459,22 @@ Merging to `main` deploys. GitHub runs the checks again, apart from the search f
 
 **The exception.** If `scripts/nod_gateway.py` changed, the bridge restarts too. That cuts nod's connection to its model and can interrupt a story. The bridge loads `records.py` when it notes its first call, so a change to that file alone reaches it only after `sprite-env services restart nod-gateway`.
 
-**The Worker is not part of a deploy.** After a change in `cloudflare/`, use the skill `deploy-worker`. It runs `npx wrangler deploy` in that folder, with checks before and after.
+**The Worker comes last.** Once the game is live, the same job runs `scripts/deploy_worker.sh`. [ADR 0033](adr/0033-a-merge-deploys-the-worker.md) says why there.
 
-**Do the same after a change in `game/assets/`**, once the merge is live. A new picture works without it, only slower. A changed or removed one stays as it was on `onthefly.cc` until then, and up to a day longer in a browser that has it.
+1. **Is this commit live** on the Sprite, and did `cloudflare/` or `game/assets/` change since the last deploy of the Worker? That one carries its commit as a tag. If not, stop.
+2. **Does `onthefly.cc` work**, and does the Worker have its `WORKER_SECRET`? If not, stop: nothing has changed yet.
+3. **Deploy** with the version of wrangler in `cloudflare/package-lock.json`.
+4. **Check it from outside**: a script, a missing picture, the redirect to https, and a picture that must be the one of this commit. If that fails, the version before comes back by itself, with its pictures, and the job is red. The game stays on the new version.
+
+**What it cannot see.** Cloudflare asks GitHub's machines to prove that they are a browser, for pages and the API but not for files (measured on 1 January 2027, on all five machines we tried). So the pages behind the Worker are checked only from a computer that Cloudflare lets in. The tests in `tests/worker.test.mjs` cover them before the merge.
+
+**Pictures.** A changed or removed one can stay up to a day longer in a browser that has it.
+
+**Its two secrets** in the repo's settings on GitHub are `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without the token the job says so and leaves the Worker alone, and the skill `deploy-worker` does it by hand. To make the token, open [Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens) at Cloudflare and give it only Workers Scripts: Edit, for this account, and Workers Routes: Edit, for the zone `onthefly.cc`. [Cloudflare wants both](https://developers.cloudflare.com/workers/authorization/workers/) for a Worker with a domain of its own. To stop the automatic deploys, delete the secret.
 
 **The old folder name.** On the Sprite, `on-the-fly/prototype` is a link to `game`. The service starts there, so do not remove it.
 
-To go back to an older version, revert the newer commit. The deploy needs one repository secret, `SPRITE_TOKEN`. It does not change the settings of the Sprite's services.
+To go back to an older version, revert the newer commit. The deploy of the game needs one repository secret, `SPRITE_TOKEN`. It does not change the settings of the Sprite's services.
 
 ## What we trust, and what we do not
 
@@ -724,7 +733,7 @@ These are the commands that worked on 31 December 2026, with `fly` 0.5.43. This 
 | `make lighthouse` | Checks with [Lighthouse](https://github.com/GoogleChrome/lighthouse) whether everybody can use the pages, and how the main ones load on a phone. Needs Chrome, or `CHROME_PATH` |
 | `make secrets` | Searches the branch and its history for keys. Needs Docker |
 
-GitHub runs all four on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite.
+GitHub runs all four on every pull request, WebKit on two computers because it is about twice as slow, and keeps the screenshots and traces of a failed browser test for 7 days. The browser tests use a local server that cannot order a real case. They play every story in `game/cases` to the end, and a scenario checks that each one is handed out as it was written. `tests/test_deploy.py` runs the deploy scripts against a pretend Sprite, and `tests/test_deploy_worker.py` the one of the Worker against a pretend Cloudflare.
 
 Lighthouse asks for all 100 points for accessibility on 12 pages, on the first note of Flynn, in a chase and in the suspect files, each in light and dark. Its rules find missing names, weak contrast and the like, not everything that a person with a screen reader would. The five main pages also have limits for size, for how far things jump, for best practices and for search engines. The speed is only shown, in the summary of the job, because it depends on the computer: a slow one must not hold up a deploy. `tests/lighthouse.mjs` has the limits, and its full reports are kept for 7 days. Like the browser tests it asks a local server, never the live site.
 

@@ -1,4 +1,4 @@
-# Deployed by hand, from this folder: npx wrangler deploy
+# A merge deploys it with scripts/deploy_worker.sh. wrangler is in package.json, and only for that.
 # WORKER_SECRET is set with: npx wrangler secret put WORKER_SECRET. Never write it here. docs/ARCHITECTURE.md has the order.
 name = "on-the-fly"
 main = "worker.mjs"

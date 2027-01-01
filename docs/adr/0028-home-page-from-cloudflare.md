@@ -8,7 +8,7 @@ The Sprite sleeps when nobody plays, and a visitor used to wait for it to wake u
 
 **What lost:**
 
-- **Uploading the page with the Worker**, like [the pictures](0027-pictures-from-cloudflare.md). Somebody deploys the Worker by hand, so each merge would leave an old page behind.
+- **Uploading the page with the Worker**, like [the pictures](0027-pictures-from-cloudflare.md). Somebody deploys the Worker by hand (until [0033](0033-a-merge-deploys-the-worker.md)), so each merge would leave an old page behind.
 - **Workers KV**, one store for the whole world. It needs a new resource and counts writes. It is the next step if many players come from places where nobody else plays.
 - **[Workers Cache](https://developers.cloudflare.com/workers/cache/)**, which works without code. It decides by the headers of every answer, so it would also keep pictures of private cases, and it cannot check that a page has its scripts.
 

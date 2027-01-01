@@ -237,3 +237,19 @@ def test_the_city_may_be_named_in_a_chase_inside_it():
     for city in c["cities"]:
         city["country"] = "Berlin"
     assert not any("names Berlin" in p for p in check_case.failures(c))
+
+
+def test_a_real_case_written_by_hand_has_a_year_a_source_and_never_claims_to_be_behind_the_story():
+    told = [
+        c
+        for c in map(check_case.load, (GAME / "cases").glob("*.json"))
+        if (c.get("real") or {}).get("like")
+    ]
+    assert told
+    assert len({c["real"]["url"] for c in told}) == len(told), "two stories tell the same one"
+    for real in (c["real"] for c in told):
+        assert real["like"] in ("case", "mystery")
+        assert int(re.findall(r"\d{3,4}", real["title"])[-1]) <= 1927, real["title"]
+        assert real["url"].startswith("https://en.wikipedia.org/wiki/")
+        assert len(real["text"].split()) <= 70, real["title"]
+        assert not re.search("[\u2013\u2014]", real["title"] + real["text"])

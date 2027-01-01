@@ -2743,6 +2743,7 @@ test("the city stays still when the device asks for less motion", async ({ page 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install({ time: QUIET_DAY });
   await page.goto("/");
+  await casesAreHere(page); // or the clock below also runs out the 10 seconds the server has to answer, and only Lisbon is built in
   await expect(play(page)).toHaveText("Play the Berlin case");
   await page.clock.runFor(20_000);
   await expect(play(page)).toHaveText("Play the Berlin case");

@@ -1,1 +1,1 @@
-Changed: the home page opens in Berlin, and 14 cities take turns there instead of six
+Internal: the browser test for less motion waits for the cases, so it no longer fails now and then

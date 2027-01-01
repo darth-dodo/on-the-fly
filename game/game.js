@@ -670,6 +670,7 @@
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     tell();
+    if (["title", "city", "travel", "wrong", "liar", "end"].includes(name)) globalThis.Score?.suit(C.space || C.order?.mood === "space" ? "space" : "trio"); // other pages keep what plays
     globalThis.Score?.scene(name, state?.status, state && isUrgent(C, state));
   }
 

@@ -48,9 +48,10 @@
   let on = false; // what the player wants. The browser may still be blocking it.
   try { on = localStorage.getItem("sound") === "on"; } catch { /* storage blocked: start with sound off */ }
   let mode = "calm";
-  let track = "trio";
+  let track = null;
   try { track = localStorage.getItem("track"); } catch { /* storage blocked: the trio */ }
-  if (!MUSIC || !Object.hasOwn(TRACKS, track)) track = "trio";
+  let picked = MUSIC !== "" && Object.hasOwn(TRACKS, track); // the player's own choice, which no case changes
+  if (!picked) track = "trio";
   let loaded = {}, failed = false; // the files of the last chosen track, and whether they could not be loaded
   let sources = [], layers = [], loudness = 0, turn = 0;
   let ctx, limiter, basses, vibes, drums, tremolo, noise, echo, room, left, ring, bus, timer, sleep, step, next;
@@ -346,9 +347,18 @@
     /** Whoever chooses a track wants to hear it, so this also turns the music on. */
     choose(id) {
       track = id;
+      picked = true;
       failed = false;
       try { localStorage.setItem("track", track); } catch { /* not remembered */ }
       setSound(true);
+    },
+    /** The track that fits a case, for players who never chose one. It is not remembered, and does not turn the music on. */
+    suit(id = "trio") {
+      if (!MUSIC || picked || track === id) return;
+      track = id;
+      failed = false;
+      if (on && ctx && !document.hidden) start();
+      label();
     },
     // Called by the game each time it draws a screen.
     scene(name, status, urgent) {

@@ -43,7 +43,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has ten soundtracks to choose from, and dark mode.
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. "Settings" in the header has ten soundtracks to choose from, and dark mode. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
 
 A wrong address or a failure leads to a page with a way back.
 

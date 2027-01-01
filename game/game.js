@@ -806,6 +806,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.21.0", "name": "See You, Space Detective", "suspect": "wilma",
+      "lines": [
+        "Two mysteries on a new shelf, Nowhere on Earth. Pack light. There is no lost property office up there.",
+        "You can order a chase in space too, if you find out how. Keep asking for Noir. It gets darker, and then there are stars.",
+        "Or stay closer and order one around the Mediterranean. The thief packed sunglasses, which rules out nobody.",
+        "Every new mystery has its own cover and begins somewhere new. The thief was getting comfortable."
+      ]
+    },
+    {
       "version": "0.20.0", "name": "From Vesper, with Love",
       "vesper": { "pose": "envelope", "says": "For you, darling. Do take your time opening it." },
       "lines": [

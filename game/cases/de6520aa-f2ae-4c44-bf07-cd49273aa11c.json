@@ -1,0 +1,483 @@
+{
+  "title": "The Starlight Bell",
+  "stolen": "The Starlight Bell, a coat clasp",
+  "briefing": "The Starlight Bell is a coat clasp that rings whenever starlight touches it, which makes it a strange thing to steal out here. Whoever took it is leaving on the next ship. You are the best bounty hunter in two galaxies, so button up and follow them.",
+  "startHour": 9,
+  "startDay": "Tuesday",
+  "hoursAllowed": 128,
+  "thief": "fenella",
+  "cities": [
+    {
+      "id": "smallmagellaniccloud",
+      "name": "Small Magellanic Cloud",
+      "country": "Tucana",
+      "arrival": "The docks sit in the glow of a dwarf galaxy, and somebody has been reheating the same coffee for years.",
+      "scene": "A small glowing galaxy above a row of dock lights and dome windows.",
+      "witnesses": [
+        {
+          "says": "They left their binoculars on my counter. Back on the old planet, they said, stargazers need only bare eyes and a dark night to spot the next stop.",
+          "role": "Weary lost-property clerk",
+          "kind": "place",
+          "hours": 2,
+          "about": "eye",
+          "points": {
+            "fact": 0,
+            "out": [
+              "whirlpoolgalaxy"
+            ]
+          }
+        },
+        {
+          "role": "Dock porter",
+          "says": "They hummed a few bars of opera while checking the lockers, then tipped their hat to the ticket machine.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 3
+        },
+        {
+          "says": "Posting their luggage ahead, they struck 'Milky Way' off my address form. 'Where I'm going is nowhere in it,' they said, ruining a perfectly good form.",
+          "role": "Fussy parcel clerk",
+          "kind": "place",
+          "hours": 4,
+          "about": "home",
+          "points": {
+            "fact": 1,
+            "out": [
+              "deneb"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Andromeda Galaxy",
+          "country": "Andromeda",
+          "facts": [
+            "You can see it from Earth without a telescope",
+            "Lies outside our own galaxy",
+            "Its constellation is named after a person"
+          ],
+          "to": "andromedagalaxy",
+          "hours": 7
+        },
+        {
+          "name": "Deneb",
+          "country": "Cygnus",
+          "facts": [
+            "You can see it from Earth without a telescope",
+            "Part of our own galaxy",
+            "Its constellation is named after an animal"
+          ],
+          "wrongLine": "Your bare-eyes tip works: Deneb shows from Earth without a telescope. The struck-out 'Milky Way' flops, since Deneb is part of our own galaxy. The form died for nothing.",
+          "to": "deneb",
+          "hours": 16
+        },
+        {
+          "name": "Whirlpool Galaxy",
+          "country": "Canes Venatici",
+          "facts": [
+            "Too faint to see without a telescope",
+            "Lies outside our own galaxy",
+            "Its constellation is named after an animal"
+          ],
+          "wrongLine": "Your struck-out 'Milky Way' fits, as this galaxy lies outside ours. The bare-eyes stargazing tip fails: it's too faint without a telescope. Squinting won't help.",
+          "to": "whirlpoolgalaxy",
+          "hours": 18
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Andromeda Galaxy: You can see it from Earth without a telescope.",
+          "url": "https://en.wikipedia.org/wiki/Andromeda_Galaxy"
+        },
+        {
+          "fact": "Andromeda Galaxy: Lies outside our own galaxy.",
+          "url": "https://en.wikipedia.org/wiki/Andromeda_Galaxy"
+        },
+        {
+          "fact": "The Andromeda Galaxy was once called the Andromeda Nebula, and it sits about 2.5 million light-years away.",
+          "url": "https://en.wikipedia.org/wiki/Andromeda_Galaxy"
+        }
+      ]
+    },
+    {
+      "id": "andromedagalaxy",
+      "name": "Andromeda Galaxy",
+      "country": "Andromeda",
+      "arrival": "A pale spiral hangs over the dome, and it looks like it has been waiting for you for a very long time.",
+      "scene": "A great spiral galaxy glowing over a quiet observatory terrace, with no writing in view.",
+      "witnesses": [
+        {
+          "says": "Tapping my sky map, they said the shape drawn around their next stop would need a vet, never a doctor. I sold them the map anyway.",
+          "role": "Star chart seller",
+          "kind": "place",
+          "hours": 2,
+          "about": "figure",
+          "points": {
+            "fact": 0,
+            "out": [
+              "algol"
+            ]
+          }
+        },
+        {
+          "says": "They wanted a birthday present for somewhere older than the very first dinosaur. I offered them a dinosaur. Too young, they said, and left.",
+          "role": "Fossil dealer",
+          "kind": "place",
+          "hours": 3,
+          "about": "age",
+          "points": {
+            "fact": 1,
+            "out": [
+              "altair"
+            ]
+          }
+        },
+        {
+          "role": "Dock tea seller",
+          "says": "They bought one tea and a whole jar of pickles, and finished the pickles first. The tea went cold, and so did I.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 4
+        }
+      ],
+      "flights": [
+        {
+          "name": "The Hyades",
+          "country": "Taurus",
+          "facts": [
+            "Its constellation is named after an animal",
+            "About 625 million years old",
+            "Its name comes from Greek"
+          ],
+          "to": "thehyades",
+          "hours": 9
+        },
+        {
+          "name": "Altair",
+          "country": "Aquila",
+          "facts": [
+            "Its constellation is named after an animal",
+            "About 88 million years old",
+            "Its name comes from Arabic"
+          ],
+          "wrongLine": "Your vet remark fits: Altair's constellation is named after an animal. The dinosaur talk doesn't, because Altair is only about 88 million years old. The dinosaurs would call it the new one.",
+          "to": "altair",
+          "hours": 16
+        },
+        {
+          "name": "Algol",
+          "country": "Perseus",
+          "facts": [
+            "Its constellation is named after a person",
+            "About 570 million years old",
+            "Its name comes from Arabic"
+          ],
+          "wrongLine": "The dinosaur talk fits, because Algol is about 570 million years old. The vet talk doesn't, since its constellation is named after a person. Please leave the animal doctor out of this.",
+          "to": "algol",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "The Hyades: Its constellation is named after an animal.",
+          "url": "https://en.wikipedia.org/wiki/Taurus_(constellation)"
+        },
+        {
+          "fact": "The Hyades: About 625 million years old.",
+          "url": "https://en.wikipedia.org/wiki/Hyades_(star_cluster)"
+        },
+        {
+          "fact": "The Hyades is about 153 light-years away and holds hundreds of stars that were born together.",
+          "url": "https://en.wikipedia.org/wiki/Hyades_(star_cluster)"
+        }
+      ]
+    },
+    {
+      "id": "thehyades",
+      "name": "The Hyades",
+      "country": "Taurus",
+      "arrival": "A loose crowd of bright stars gathers around the bar, and the pianist has already started a slow number.",
+      "scene": "A loose V of stars, a few of them bright orange, over a late bar with a small stage.",
+      "witnesses": [
+        {
+          "role": "Radio repair clerk",
+          "says": "They whistled a tune from an opera and asked me to turn the dial down, slowly, until it stopped.",
+          "kind": "person",
+          "trait": "hobby",
+          "hours": 2
+        },
+        {
+          "says": "They refused my radio. A hello sent from one edge of their next stop, they said, would arrive at the other long after their funeral.",
+          "role": "Radio seller",
+          "kind": "place",
+          "hours": 3,
+          "about": "width",
+          "points": {
+            "fact": 0,
+            "out": [
+              "crabnebula"
+            ]
+          }
+        },
+        {
+          "says": "People on Earth, they said, see my next stop as it looked after farming began, but before anyone founded Rome. Then they bought carrots.",
+          "role": "Garden seed seller",
+          "kind": "place",
+          "hours": 4,
+          "about": "light",
+          "points": {
+            "fact": 1,
+            "out": [
+              "herculescluster"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Lagoon Nebula",
+          "country": "Sagittarius",
+          "facts": [
+            "About 110 light years across",
+            "Its light takes 4,100 years to reach Earth",
+            "In the southern half of Earth's sky"
+          ],
+          "to": "lagoonnebula",
+          "hours": 9
+        },
+        {
+          "name": "Hercules Cluster",
+          "country": "Hercules",
+          "facts": [
+            "About 168 light years across",
+            "Its light takes 24,100 years to reach Earth",
+            "In the northern half of Earth's sky"
+          ],
+          "wrongLine": "Your slow hello fits, with this cluster about 168 light years across. The farming-before-Rome view doesn't: its light takes 24,100 years to reach Earth. You've overshot history rather thoroughly.",
+          "to": "herculescluster",
+          "hours": 16
+        },
+        {
+          "name": "Crab Nebula",
+          "country": "Taurus",
+          "facts": [
+            "About 11 light years across",
+            "Its light takes 6,500 years to reach Earth",
+            "In the northern half of Earth's sky"
+          ],
+          "wrongLine": "Your farming-before-Rome view fits, since light from here takes 6,500 years to reach Earth. The funeral-length hello doesn't: the nebula is only about 11 light years across. Practically a local call.",
+          "to": "crabnebula",
+          "hours": 20
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Lagoon Nebula: About 110 light years across.",
+          "url": "https://en.wikipedia.org/wiki/Lagoon_Nebula"
+        },
+        {
+          "fact": "Lagoon Nebula: Its light takes 4,100 years to reach Earth.",
+          "url": "https://en.wikipedia.org/wiki/Lagoon_Nebula"
+        },
+        {
+          "fact": "Giovanni Hodierna discovered the Lagoon Nebula in 1654, and it is one of only two star-forming nebulae you can faintly see with the naked eye from mid-northern latitudes.",
+          "url": "https://en.wikipedia.org/wiki/Lagoon_Nebula"
+        }
+      ]
+    },
+    {
+      "id": "lagoonnebula",
+      "name": "Lagoon Nebula",
+      "country": "Sagittarius",
+      "arrival": "The nebula glows rose and gold, and the night market is still open, because here it is always night.",
+      "scene": "A glowing rose and gold nebula above a busy night market with striped awnings.",
+      "witnesses": [
+        {
+          "says": "They held my boiled lobster up to the window and said their next stop glows like that. Then they put it back. Unbought.",
+          "role": "Fishmonger",
+          "kind": "place",
+          "hours": 2,
+          "about": "colour",
+          "points": {
+            "fact": 0,
+            "out": [
+              "thepolestar"
+            ]
+          }
+        },
+        {
+          "role": "Night market jar seller",
+          "says": "They ate pickles from a paper cone and asked me to tie the lid of the jar with string.",
+          "kind": "person",
+          "trait": "food",
+          "hours": 3
+        },
+        {
+          "says": "They ordered humanity's original daytime lamp as a cherry, and their next stop's giant to scale. It's as big as a café table. My doorway survived.",
+          "role": "Scale model maker",
+          "kind": "place",
+          "hours": 4,
+          "about": "girth",
+          "points": {
+            "fact": 1,
+            "out": [
+              "antares"
+            ]
+          }
+        }
+      ],
+      "flights": [
+        {
+          "name": "Aldebaran",
+          "country": "Taurus",
+          "facts": [
+            "It shines orange red",
+            "About 45 times as wide as the Sun",
+            "Its light takes 67 years to reach Earth"
+          ],
+          "to": "aldebaran",
+          "hours": 9
+        },
+        {
+          "name": "Antares",
+          "country": "Scorpius",
+          "facts": [
+            "It shines red",
+            "About 680 times as wide as the Sun",
+            "Its light takes 550 years to reach Earth"
+          ],
+          "wrongLine": "Your boiled lobster feels at home, since Antares shines red. The cherry-and-café-table order doesn't: Antares is about 680 times as wide as the Sun. Mind your doorway.",
+          "to": "antares",
+          "hours": 20
+        },
+        {
+          "name": "The Pole Star",
+          "country": "Ursa Minor",
+          "facts": [
+            "It shines yellow",
+            "About 46 times as wide as the Sun",
+            "Its light takes 447 years to reach Earth"
+          ],
+          "wrongLine": "Your café-table order fits: the Pole Star is about 46 times as wide as the Sun. The boiled lobster doesn't, because this star shines yellow. The lobster remains unbought.",
+          "to": "thepolestar",
+          "hours": 12
+        }
+      ],
+      "learned": [
+        {
+          "fact": "Aldebaran: It shines orange red.",
+          "url": "https://en.wikipedia.org/wiki/Aldebaran"
+        },
+        {
+          "fact": "Aldebaran: About 45 times as wide as the Sun.",
+          "url": "https://en.wikipedia.org/wiki/Aldebaran"
+        },
+        {
+          "fact": "Aldebaran is a red giant about 67 light-years away, and it is the brightest star in its constellation.",
+          "url": "https://en.wikipedia.org/wiki/Aldebaran"
+        }
+      ]
+    },
+    {
+      "id": "aldebaran",
+      "name": "Aldebaran",
+      "country": "Taurus",
+      "arrival": "A big orange star burns low over the final platform, and the last witnesses are already watching the door.",
+      "scene": "A large orange star low over a final platform with station lights and a row of parked ships, no signs.",
+      "witnesses": [
+        {
+          "says": "They left the platform a minute ago. The tea on my counter is still warm, and still not paid for.",
+          "role": "Ferry ticket inspector",
+          "kind": "place",
+          "hours": 2
+        },
+        {
+          "says": "They asked me for one more song, then walked out into the dock lights. I think they are still close.",
+          "role": "Late bar pianist",
+          "kind": "place",
+          "hours": 3
+        },
+        {
+          "role": "Observatory gift shop clerk",
+          "says": "They wore round glasses and asked me to read the lower deck map aloud, twice.",
+          "kind": "person",
+          "trait": "accessory",
+          "hours": 4
+        }
+      ],
+      "flights": [],
+      "learned": []
+    }
+  ],
+  "win": "You unpin the clasp from a coat it does not belong to, and it rings once in the orange light. The bounty is yours, and the band plays a slow song just for you.",
+  "lose": "The last ship leaves with the Starlight Bell on board, and you could swear you hear it ring. The band packs up for the night.",
+  "wrongWarrant": "You cuff the wrong passenger on the last platform. They stare at you, very coldly, while somewhere behind you a small bell rings.",
+  "twist": "late",
+  "suspects": [
+    {
+      "id": "odette",
+      "name": "Odette Marlow",
+      "hair": "red",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Hums the overture on the way in and the finale on the way out."
+    },
+    {
+      "id": "ines",
+      "name": "Ines Quill",
+      "hair": "silver",
+      "hobby": "chess",
+      "food": "pickles",
+      "accessory": "green gloves",
+      "blurb": "Plans nine moves ahead and never leaves a fingerprint."
+    },
+    {
+      "id": "nabil",
+      "name": "Nabil Fanous",
+      "hair": "blond",
+      "hobby": "chess",
+      "food": "popcorn",
+      "accessory": "round glasses",
+      "blurb": "Always has an alibi, and often a spare."
+    },
+    {
+      "id": "fenella",
+      "name": "Fenella Moss",
+      "hair": "blond",
+      "hobby": "opera",
+      "food": "pickles",
+      "accessory": "round glasses",
+      "blurb": "Brings a cake to every meeting and leaves with the minutes."
+    },
+    {
+      "id": "revathi",
+      "name": "Revathi Natarajan",
+      "hair": "black",
+      "hobby": "opera",
+      "food": "popcorn",
+      "accessory": "green gloves",
+      "blurb": "Always leaves before the applause, and never by the door."
+    }
+  ],
+  "space": true,
+  "words": {
+    "departures": "Departures",
+    "oneWay": "Times are one way. A wrong turn costs the trip back too.",
+    "pick": "Pick the right place to go next. A wrong turn costs you the trip there and back."
+  },
+  "note": "Spent an hour hunting for a decent desk lamp for the bureau. The shop owner insisted on a short lecture about starlight, and I enjoyed every minute.",
+  "id": "de6520aa-f2ae-4c44-bf07-cd49273aa11c",
+  "made": 1798790832248,
+  "order": {
+    "place": "deep-space",
+    "loot": "any",
+    "subject": "any",
+    "mood": "space",
+    "players": "any",
+    "who": "public"
+  },
+  "quip": "I put a bounty on my own stapler. It surrendered within the hour.",
+  "edition": "special"
+}

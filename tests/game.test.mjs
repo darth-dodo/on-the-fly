@@ -406,8 +406,8 @@ const story = (id, more) => ({ id, cities: [{ id: "a" }], ...more });
 test("no mystery stands on two shelves, and a case without a story leaves no gap", () => {
   const ids = G.SHELVES.flatMap(([, , on]) => [...on]);
   assert.equal(new Set(ids).size, ids.length);
-  const [london, last] = [ids[0], ids.at(-1)].map((id) => story(id));
-  assert.equal(G.shelve([last, london]).map((shelf) => shelf.name).join(), "Start here,Jewels and paintings");
+  const [first, last] = [ids[0], ids.at(-1)].map((id) => story(id));
+  assert.equal(G.shelve([last, first]).map((shelf) => shelf.name).join(), "Start here,Nowhere on Earth");
 });
 
 test("every mystery is on the page once, and the ones on no shelf come last, newest first", () => {
@@ -473,7 +473,7 @@ test("the first finished chase of a day counts, and days in a row are only solve
 });
 
 test("the next case follows the shelf, goes on with the next one, and skips what is solved", () => {
-  const [first, second] = G.SHELVES.map(([, , on]) => [...on].map((id) => story(id)));
+  const [first, second] = G.SHELVES.filter(([, , on]) => on.length > 2).map(([, , on]) => [...on].map((id) => story(id)));
   const cases = [...second, ...first]; // the server's order does not matter
   const after = (one, solved = []) => G.nextCase(cases, one, (other) => solved.includes(other));
   assert.equal(after(first[0]), first[1]);
@@ -485,7 +485,7 @@ test("the next case follows the shelf, goes on with the next one, and skips what
 });
 
 test("a familiar case is the next unsolved one along the shelves with that suspect", () => {
-  const [first, second] = G.SHELVES.map(([, , on]) => [...on].map((id) => story(id, { suspects: [{ id: "x" }] })));
+  const [first, second] = G.SHELVES.filter(([, , on]) => on.length > 2).map(([, , on]) => [...on].map((id) => story(id, { suspects: [{ id: "x" }] })));
   first[2].suspects = second[1].suspects = [{ id: "y" }, { id: "x" }];
   const cases = [...second, ...first];
   const after = (one, id, solved = []) => G.familiarCase(cases, one, (other) => solved.includes(other), id);

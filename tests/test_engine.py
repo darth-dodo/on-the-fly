@@ -307,7 +307,8 @@ def test_the_eval_takes_an_order_all_the_way(models, monkeypatch, tmp_path):
     assert not next(iter(book.jobs.values())).get("route")
 
 
-def test_the_eval_can_order_each_part_of_space(capsys):
+def test_the_eval_can_order_each_part_of_space(monkeypatch, capsys):
+    monkeypatch.setattr(settings, "ENGINE", "table")
     assert [one["order"]["place"] for one in orders.SPACE] == [*menu.HIDDEN[1:]]
     for one in orders.SPACE:
         assert engine.runs(menu.Order(**one["order"]).model_dump())

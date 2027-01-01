@@ -858,7 +858,7 @@
         "The phone rings. Flynn picks up, and for the first time you can hear it. Turn the sound on.",
         "Somebody else is on the line. Vesper has a voice too, and uses it to be a step ahead. A computer made both.",
         "We traced the call to one of 14 cities. They take turns on the home page now.",
-        "Stay on the line and tell us where you are. One question now finds the city where your story starts."
+        "Vesper suggests we meet. You pick the city: one simple question now decides where your story starts."
       ]
     },
     {

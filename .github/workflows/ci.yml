@@ -17,6 +17,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  probe: # temporary: does Cloudflare let GitHub's machines in?
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: CHECK_SECONDS=5 sh scripts/check_site.sh https://onthefly.cc
+      - run: |
+          curl -sI https://onthefly.cc/assets/share.jpg | grep -iE "^HTTP|etag|cf-mit"
+          curl -s -o /dev/null -w '%{http_code}\n' https://onthefly.cc/assets/no-such.jpg
+          curl -sI http://onthefly.cc/ | head -1
+        if: always()
+
   lint:
     name: Lint, style and security
     runs-on: ubuntu-latest

@@ -78,7 +78,7 @@ class Sprite:
             "flyctl": FLYCTL,
             "sprite-env": SPRITE_ENV,
             "uv": UV,
-            "sleep": "#!/bin/sh\nexec /bin/sleep 0.1\n",
+            "sleep": "#!/bin/sh\nexec /bin/sleep 0.5\n",  # shorter than real, but a busy machine needs seconds to start a version
         }.items():
             (tools / name).write_text(text)
             (tools / name).chmod(0o755)

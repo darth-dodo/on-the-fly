@@ -830,6 +830,15 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.22.0", "name": "Thirty to Catch a Thief",
+      "lines": [
+        "All mysteries starts with our 30 best, eight of them brand new. Eight more wait further down and claim not to mind.",
+        "New mysteries play fairer. No clue asks for birthstones or latitudes, and witnesses recall the odd things thieves do.",
+        "The postcards page folds, and you can search it or see where some are missing. The thief is not in there. We looked.",
+        "The soundtrack comes as one album. Played from first to last, it tells the story of a case. Flynn hums along."
+      ]
+    },
+    {
       "version": "0.21.0", "name": "See You, Space Detective", "suspect": "wilma",
       "lines": [
         "Two mysteries on a new shelf, Nowhere on Earth. Pack light. There is no lost property office up there.",

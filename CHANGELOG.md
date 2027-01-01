@@ -7,6 +7,32 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.22.0] Thirty to Catch a Thief - 2027-01-01
+
+<img src="game/assets/card-covercbfokgpgemamjafgghmh.jpg" width="320" alt="The cover of The Wattle Lark Brooch: a pale green brooch shaped like a songbird">
+
+The 30 best mysteries come first, and the new ones play fairer.
+
+### Added
+- Eight new mysteries, from The Wattle Lark Brooch in Auckland to The Ashwood Mbira in Luanda (#444)
+- The groups on the postcards page fold, and a search, a place menu and "Some missing" help to find a postcard (#439)
+- The whole soundtrack as one download, in an order that tells the story of a case (#436)
+
+### Changed
+- "All mysteries" starts with the 30 best stories, and eight others stand at the bottom under "Explore more mysteries" (#444)
+- Witnesses in new mysteries tell of one odd thing that the thief did (#441)
+
+### Fixed
+- Clues in new mysteries no longer need birthstones, the latitude of other cities, the height of monuments or brands (#441)
+- The title of a new mystery names the object that is stolen in it (#441)
+- An order is no longer lost when one clue about the side of the road is turned down again and again (#441)
+- New mysteries no longer get the letters on the shop signs of Kolkata, Kochi, Leh and Bandar Seri Begawan wrong (#437)
+
+### Internal
+- A merge can also deploy the Worker at Cloudflare, check it from outside and take it back when it does not work. It starts once the Cloudflare keys are stored at GitHub (#443)
+- The notes on the new engine compare it with the right live orders: 29 of 53 became a story before, not 9 of 20 (#442)
+- The picture of a chase in the README shows how the game looks now (#440)
+
 ## [0.21.0] See You, Space Detective - 2027-01-01
 
 <img src="game/assets/card-horseheadnebula.jpg" width="320" alt="A postcard of the Horsehead Nebula in deep space">
@@ -607,7 +633,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.18.0...v0.19.0

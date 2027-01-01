@@ -7,6 +7,38 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.25.0] True Noir - 2027-01-01
+
+<img src="game/assets/flynn-think.jpg" width="240" alt="Flynn, a mustard android in a black trench coat and hat, thinks">
+
+The stories get real: five mysteries begin with a theft that happened, and a win tells you what is true.
+
+### Added
+- Five new mysteries, each inspired by a theft that really happened, in a collection of their own, "Inspired by real thefts" (#479)
+- After a win, "The true story" shows the real facts behind the clues, and in twelve stories a real old case like the one you solved (#475)
+- The title track of the soundtrack, "On the Fly": a ticking clock, a riff that will not let go, and a chase up to the arrest. It is number one of eleven, and the only one with an ending (#480)
+- A page that says why nod, what it does in a new case and who does the rest, with abstract pictures (#472). It also says what nod does for an order: it follows your wishes, looks for a real theft and lets you watch (#483)
+
+### Changed
+- "Inspired by a real theft?" stands above "Send nod to work", so everyone sees it (#482)
+- A search for a city that is not in the game says that the bureau has no branch there yet (#481)
+- Music and voices have a switch each in the settings, so you can hear one without the other (#477)
+- The cover of a new story is a dark poster with one clear idea, and no longer an object in front of a skyline (#476)
+- The Sunken Bell Locket has a new cover (#476)
+- Six more mysteries have new covers, among them The Thirteenth Chutney and The Wattle Lark Brooch (#478)
+- 35 mysteries stand in front on "All mysteries" instead of 30 (#479)
+- Sharper lines for Flynn on its page, on the waiting page, in What's new and on the postcards (#465)
+- The privacy page says that a deleted story can stay in our backup for up to 30 days (#469)
+
+### Fixed
+- "How it works" no longer says that nod plans the route and repairs every clue, because our code and other models do most of that now (#472)
+
+### Internal
+- A daily backup of ordered stories in a private bucket at Cloudflare, off until the bucket exists (#469)
+- The code has the MIT licence. The stories, pictures, characters, voices and music stay all rights reserved (#473)
+- CREDITS.md names everybody whose work is in the game, and the offline file holds the licences of its fonts (#466)
+- The browser test for less motion waits for the cases, so it no longer fails now and then (#467)
+
 ## [0.24.0] Dial V for Vesper - 2027-01-01
 
 <img src="game/assets/vesper-cord.jpg" width="240" alt="Vesper, an android with a navy bob and a cream streak in the hair, smiles and holds up a cut telephone cord">
@@ -688,7 +720,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.21.0...v0.22.0

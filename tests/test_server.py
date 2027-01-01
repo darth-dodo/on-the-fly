@@ -1819,6 +1819,15 @@ def test_the_music_to_take_home_brings_its_covers_and_names_to_a_music_player():
         )
 
 
+def test_the_album_tells_its_story_with_every_track_once():
+    code = (settings.HERE.parent / "music/album.py").read_text(encoding="utf-8")
+    story = re.findall(r'^    "(\w+)": "', code.split("STORY = {")[1].split("}")[0], re.M)
+    files = settings.HERE.glob("assets/take-home-*.mp3")
+    assert sorted(story) == sorted(file.stem.removeprefix("take-home-") for file in files)
+    name = re.search(r'^ZIP = "(.+)"', code, re.M)[1]
+    assert f'"https://files.onthefly.cc/{name}"' in (settings.HERE / "game.js").read_text("utf-8")
+
+
 def test_the_sitemap_names_every_page(ask):
     status, body, headers = ask("/sitemap.txt")
     assert (status, headers["Content-Type"]) == (200, "text/plain; charset=utf-8")

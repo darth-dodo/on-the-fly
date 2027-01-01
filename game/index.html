@@ -261,7 +261,7 @@ section:has(> [hidden]) .bystander { width: 64px; }
 .mood + p { margin-top: 28px; font-size: 18px; }
 .credits { font-size: 16px; }
 .credits a { color: inherit; }
-:is(.tracks, .mood + p) a { display: inline-block; padding: 10px 0; color: inherit; font-size: 18px; }
+:is(.tracks, .mood + p, .album) a { display: inline-block; padding: 10px 0; color: inherit; font-size: 18px; }
 @media (max-width: 860px) { .tracks li { grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; } .tracks div:last-child { grid-column: 1 / -1; } }
 .gallery { margin-top: 44px; }
 .gallery > div { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }

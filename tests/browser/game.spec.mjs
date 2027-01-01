@@ -1944,6 +1944,7 @@ test("a slow order says it is being sent, and a lost answer that nod may be writ
   await page.goto("/story");
   await send(page).click();
   await expect(page.locator("#sending")).toHaveText("Sending your order.");
+  await page.waitForFunction(() => globalThis.lose); // the order leaves a moment after the words
   await page.evaluate(() => globalThis.lose());
   await expect(page.locator("#problem")).toContainText("nod may already be writing your case");
   await expect(page.locator("#sending")).toBeEmpty();

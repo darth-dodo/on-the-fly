@@ -526,11 +526,11 @@ def test_a_fair_case_is_saved_and_served(case, monkeypatch):
 def test_a_claim_about_a_real_theft_is_only_kept_once_it_was_checked(case, monkeypatch):
     claim, kept = {"text": "Somebody stole a crown."}, []
 
-    def checked(said, _):
+    def checked(said, *_):
         kept.extend(json.loads(f.read_text()) for f in settings.CASES.glob("draft-*.json"))
         return {"text": said["text"], "url": "https://en.wikipedia.org/wiki/Crown"}
 
-    monkeypatch.setattr(real_theft, "checked", checked)
+    monkeypatch.setattr(real_theft, "found", checked)
     write(monkeypatch, [{**case, "real": claim, "diary": ["nod wrote this"]}])
     assert kept
     assert not any("real" in c or "diary" in c for c in kept)

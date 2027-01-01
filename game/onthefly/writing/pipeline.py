@@ -100,7 +100,7 @@ def make_case(case_id, order):
             [
                 lambda: quip.quip_for(c, order, known),
                 lambda: diary.diary_for(c, order),
-                lambda: real_theft.checked(claim, order),
+                lambda: real_theft.found(claim, order, c, known),
             ],
         )
         if real:

@@ -2639,6 +2639,7 @@
             C.real && [el("h3", {}, C.real.like ? `A real ${C.real.like} like this one` : "The real case behind it"),
               C.real.title && el("p", { class: "name" }, C.real.title),
               el("p", {}, C.real.text), sourceLink(C.real.url)],
+            !C.real && C.order?.theft && el("p", {}, "You asked for a real theft. nod found none that we could confirm, so this one is all invented."),
             el("h3", {}, "What was true in this chase"),
             factList(firsts),
             others.length > 0 && el("details", {}, el("summary", {}, others.length === 1 ? "Show one more fact" : `Show ${others.length} more facts`), factList(others))),

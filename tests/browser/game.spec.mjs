@@ -3552,8 +3552,10 @@ for (const way of ["mouse", "keyboard"]) {
     await press();
     await press();
     await expect(space).toHaveCount(0);
+    await expect(page.locator("#usual")).toContainText("three to five minutes, or five to fifteen in Berlin and Mumbai."); // no hint of space
     await press();
     await expect(space).toBeChecked();
+    await expect(page.locator("#usual")).toContainText("or five to fifteen in Berlin, Mumbai and space.");
     await expect(page.locator("#found")).toContainText("See you, space detective.");
     for (let n = 0; n < 3; n++) await press();
     await expect(space).toHaveCount(1); // never a second one, and it does not take the choice back

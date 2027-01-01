@@ -352,6 +352,7 @@
     label.innerHTML = '<input type="radio" name="mood" value="space" id="space">Space';
     $("moods").append(label);
     $("space").checked = true;
+    $("slow").textContent = "Berlin, Mumbai and space"; // not before, or the page would give the find away
     const beyond = document.createElement("optgroup");
     beyond.label = "Far out";
     beyond.innerHTML = '<option value="inner-planets">The inner planets</option><option value="outer-planets">The outer planets</option><option value="deep-space">Deep space</option><option value="space">Earth and space</option>';

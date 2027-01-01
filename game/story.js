@@ -238,14 +238,14 @@
     seen();
   }
 
-  const noCheck = () => Object.assign(new Error("Cloudflare's check for people did not work, so nothing was ordered. Please try again, or allow challenges.cloudflare.com in your browser."), { gone: false });
+  const noCheck = (why, help) => Object.assign(new Error(`Cloudflare's check for people ${why}, so nothing was ordered. Please ${help}.`), { gone: false });
   let turnstile; // loaded with the first order, never before
   function loadCheck() {
     turnstile ||= new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.onload = () => resolve(globalThis.turnstile);
-      script.onerror = () => { turnstile = null; script.remove(); reject(noCheck()); };
+      script.onerror = () => { turnstile = null; script.remove(); reject(noCheck("could not load", "allow challenges.cloudflare.com in your browser, and try again")); };
       document.head.append(script);
     });
     return turnstile;
@@ -254,14 +254,28 @@
   async function proof(sitekey) {
     const check = await loadCheck();
     const place = document.createElement("div");
+    const words = document.createElement("p");
+    words.setAttribute("role", "status");
+    const box = document.createElement("div");
+    place.append(words, box);
     ($("wait").hidden ? $("sending") : $("trouble")).after(place);
     let widget;
+    let misses = 0;
     try {
       return await new Promise((resolve, reject) => {
-        const refused = () => { reject(noCheck()); return true; };
-        widget = check.render(place, {
+        // Cloudflare tries again by itself after these: the browser looked odd, or something took too long. The code tells us which.
+        const missed = (code) => {
+          misses += 1;
+          if (misses > 2 || !/^(1106|2005|300|600)/.test(code)) reject(noCheck(`did not work (code ${code})`, "try again, or use another browser"));
+          return true;
+        };
+        widget = check.render(box, {
           sitekey, action: "order", appearance: "interaction-only", theme: look.mode === "dark" ? "dark" : "light",
-          callback: resolve, "error-callback": refused, "unsupported-callback": refused, "timeout-callback": refused,
+          callback: resolve, "error-callback": missed, "unsupported-callback": () => missed("unsupported"),
+          "before-interactive-callback": () => {
+            words.textContent = "One more step: please confirm here that you are a person.";
+            place.scrollIntoView({ block: "center" });
+          },
         });
       });
     } finally {

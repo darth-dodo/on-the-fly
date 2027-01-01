@@ -26,7 +26,7 @@ from onthefly.writing import briefing, checks, talk
 EXAMPLES = common.HERE / "brief.json"
 WRITER = os.environ.get("WRITER_MODEL", "anthropic/claude-haiku-5.5")  # the one nod uses
 EACH = 0.01  # dollars for one leg: writing it, the solver, and the question about real life
-# A fair public case. Each new leg takes the place of its first one, so all 14 rules can judge the leg.
+# A fair public case. Each new leg takes the place of its first one, so all 15 rules can judge the leg.
 HOST = ROOT / "game/cases/98c1e6ca-62e1-45e9-8f83-0f5acef2dafc.json"
 
 # The most common problems in the 20 orders before 29 December 2026, so what nod is warned about then. Fixed, or two runs could not be compared.

@@ -15,11 +15,10 @@
       "scene": "A cobbled old town square at dusk, with a tall church spire and merchant houses lining the street.",
       "witnesses": [
         {
-          "says": "They bought a scarf for the Boxing Day match. \"Kick-off's at three in England,\" they said, \"so I'll start shouting at five.\" Pity their new neighbours.",
-          "role": "A hoarse football scarf seller",
+          "says": "They wanted their coffee boiled in a tiny brass pot, grounds and all. The sultan's governors drank it like that over there, they said. Nobody slept much.",
+          "role": "A proud coffee roaster",
           "kind": "place",
           "hours": 2,
-          "about": "clock",
           "points": {
             "fact": 0,
             "out": [
@@ -53,7 +52,7 @@
           "name": "Nicosia",
           "country": "Cyprus",
           "facts": [
-            "Standard time: 2 hours ahead of London",
+            "Under Ottoman rule for three centuries",
             "Sockets take plugs with three flat pins",
             "National day is in October"
           ],
@@ -64,11 +63,11 @@
           "name": "Sofia",
           "country": "Bulgaria",
           "facts": [
-            "Standard time: 2 hours ahead of London",
+            "Under Ottoman rule for almost five centuries",
             "Three flat pins do not fit the sockets",
             "National day is in March"
           ],
-          "wrongLine": "Shouting at five suits you here, two hours ahead of London. But a plug with three flat pins won't fit these sockets. The kettle sulks.",
+          "wrongLine": "Your tiny brass pot suits a city that spent almost five centuries under Ottoman rule. But a plug with three flat pins won't fit these sockets. The kettle sulks.",
           "to": "sofia",
           "hours": 14
         },
@@ -76,19 +75,19 @@
           "name": "Cork",
           "country": "Ireland",
           "facts": [
-            "Has the same standard time as London",
+            "Never under Ottoman rule",
             "Sockets take plugs with three flat pins",
             "National day is in March"
           ],
-          "wrongLine": "Your rewired kettle is in luck, as sockets here take three flat pins. But shouting at five fails: the time matches London's. Very punctual, very wrong.",
+          "wrongLine": "Your rewired kettle is in luck, as sockets here take three flat pins. But no sultan ever ruled Cork, so your tiny brass pot gets some puzzled looks.",
           "to": "cork",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Nicosia: Standard time: 2 hours ahead of London.",
-          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+          "fact": "Nicosia came under Ottoman rule in 1570, and the Ottomans held Cyprus until 1878.",
+          "url": "https://en.wikipedia.org/wiki/Ottoman_Cyprus"
         },
         {
           "fact": "Nicosia: Sockets take plugs with three flat pins.",

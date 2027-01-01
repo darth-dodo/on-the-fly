@@ -27,7 +27,7 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 
 | Page | What it is for |
 |---|---|
-| Home | Offers one case at a time, with a big picture of its city. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
+| Home | Offers one case at a time, with a big picture of its city. It starts in Berlin, and 14 cities take turns. The city changes every four seconds, unless your device asks for less motion. Below the play button stands "Have nod write yours", and under it a link to today's mystery |
 | `/how`, "How it works" | How a case is made, the true story of one that was thrown away, and what inspired the game. Linked at the bottom, like the next two |
 | `/privacy`, "Privacy" | What is kept, who helps and how to have a case deleted. Linked at the bottom of every page, but not during a chase |
 | `/whats-new`, "What's new" | What each release changed, for players, newest first, as a log of closed cases. Only the newest is open, and a tap on a name opens another. A suspect stands beside each and does not like to be tapped. Beside a release about Flynn it is Flynn, who does not mind. A returning player is told once about each new release, on the bar that also says when an ordered case is ready. Linked next to "Privacy" |
@@ -136,14 +136,14 @@ Your browser remembers the best rank for each case. The ending says what the nex
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
-   | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), the Mediterranean, Mumbai, Berlin |
-   | Where does it start? | Anywhere, or one of 314 cities |
+   | Where does it start? | Anywhere, anywhere in one continent (Africa, Asia, Europe, North America, Oceania or South America) or around the Mediterranean, one of 314 cities, or only through Berlin or Mumbai |
+   | And where does it go? | Only asked after you chose a city: around the world, only in its continent, only around the Mediterranean if it lies there, or for Berlin only through that city |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
    | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
 
-   A chosen city is the first stop, and the chase never comes back to it. The two questions about places never contradict each other: if you choose a city outside your continent, the place becomes "Worldwide", and if you choose a place without your city, the start becomes "Anywhere". A chase inside Berlin or Mumbai and one in space have no start to choose.
+   A chosen city is the first stop, and the chase never comes back to it. "Change" opens a panel. You type a city or a country, take one of six well-known cities, or go through a continent, country by country. If you take "Anywhere in Africa", the whole chase stays there. If you then change to another city, the chase stays in the continent only if that city is a part of it. A chase inside Berlin or Mumbai and one in space have no first city to choose.
 
    With a real theft, nod looks for a famous one that is more than 100 years old and in which nobody was hurt. It only inspires the story: the object, the thief and the chase stay invented. After a win you can read what really happened, with a link to Wikipedia. If nod finds none, or we cannot confirm it, the case plays as usual and that part is missing.
 
@@ -167,7 +167,7 @@ A new case never has the thief of the case before it, and nod is told not to ste
 
 Nobody marks their own work. nod writes, and others decide:
 
-- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 14 rules.
+- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 15 rules.
 - **A model from another company** gets the clues about the next place and the guidebook, without the answer. For every clue that fits a route it must quote the fact that says so.
 - **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes the witness's job, if the problem is a word in the job. Everything else goes back to nod. If only clues are still wrong after that, they are reworded up to three more times, and the case must then pass the second AI twice. If it is still unfair, it is thrown away.
 - **One exception:** after the last repair, a wrong route that fits no clue at all does not cost the case, at any stop. A player can still solve that leg, only more easily. If a repair makes such a draft worse, the earlier draft is used.

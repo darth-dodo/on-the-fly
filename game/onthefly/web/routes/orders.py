@@ -38,7 +38,20 @@ def summary():
 @router.api_route("/starts", methods=["GET", "HEAD"])
 def starts():
     """The cities a case can begin in. The order page asks for them when somebody opens the further choices."""
-    return answers.Json([{"name": name, **city} for name, city in menu.STARTS.items()])
+    # Only pictures from public cases: the others would tell where private ones went
+    built_in = (settings.HERE / "case.js", settings.HERE / "case-2.js")
+    pictures = {
+        (city["name"], city["country"].replace("Türkiye", "Turkey")): {"picture": city["id"]}
+        for case in [*map(cases.load, built_in), *cases.public_cases()]
+        for city in case["cities"]
+        if (settings.HERE / f"assets/city-{city['id']}.jpg").is_file()
+    }
+    return answers.Json(
+        [
+            {"name": name, **city, **pictures.get((name, city["country"]), {})}
+            for name, city in menu.STARTS.items()
+        ]
+    )
 
 
 # Apart from the job, because the front page must not wait for OpenRouter.

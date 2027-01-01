@@ -538,25 +538,42 @@
   // The cities on the home page: the case's id, or its first stop when it has none. London is left out: nod did not write it.
   // `at` is the part of the picture that stays in view when the sides are cut off.
   // `sunset` and `night` are the two pictures at 20 by 20 pixels, as WebP in base64. They show until the real ones are here.
+  // A city without that pair shows the picture of its first stop in both modes: `city`, at 30 by 20 pixels.
   const HERO = [
-    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%",
-      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADQBQCdASoUABQAPp1GnUslo6KhqAgAsBOJagCdMoS1AaA6oAKGkYk2+mshpjLOktriwvgNnbaAAPzXx6rp3y4aHrR9d5PHGfiGcN1aMf7LmV+hZ907ZpWItUjvjbi5B2riwML5OMPC2f+dQD6rgSNpMYNxe5r0RHlxXRAaFd9RzV7lVgCjdYnwajuOZfNvZxxTXlD/bi47s5E+yDLwlpVviMJOAAAA",
-      night: "UklGRpgAAABXRUJQVlA4IIwAAABQBQCdASoUABQAPp1AmEglpCIhMBgMALATiWMAnTKEdUATAkF0O3dCy6j7x6ZWxX2L1gAA/nkiqHVDQ2N/EZN/v/TMluR1UtDdbSWAdPrRVQQ4rQJSHR2gvONZj4V7Z07UZgBh3Tx2/EbagMhsIdUfepiTdzI/gDOrUWw0S1rJEICJgMSmgJ6ltk4AAA==" },
-    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%",
-      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoUABQAPp1Em0qlo6IhqAqosBOJagCdMoRwMIHz6DAbcsA4zHFdswjpwVdE68E95lXZkAD+4as0bAzozND1zYKtTxRz9Dvqh5xCCxLgDVf4rW1++8gUSgL3JRvd51Q6Dm+p8oJvNKxuOQUNyqc/4nHjo5ZPljDnutsZPr65l1aCKEflVq6RnnM8LEISmwK14rhl5BXUbAw3QBEAJVDB6wAA",
-      night: "UklGRpoAAABXRUJQVlA4II4AAAAwBgCdASoUABQAPp08nEgloyMhMBgMALATiWIAnTKEcDDTtgGSAAKHZz+F2XgVwBMCqNRqhvUSun5AAP7usWMe9J3lTa0K5eCnywkR3yL0DFz4S0TUQkLdRCYd8KJyhIMKttqxNkVdjFJI0bnJjFisIsPjcHbFRmbtfWEWYRE0r9lrAqw3wJVDoEP24YAA" },
-    { id: "1798369295620", name: "Seville", art: "seville", at: "50%",
-      sunset: "UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASoUABQAPpE6mkglo6KhMAwAsBIJbACdMtVBCLb2zMaQN8579XQlKu09qbamRuQHv4AA/vTrUV02lmbaITMuvXwrUKIRkWzVELSwP/hElXRHZYaMG/PsYZpQ9GvrYbKiGCw6d13Ovdm8VINHqIuX3g0wGuPyRbfryCJKeUWcKV4SaUWjQOmvYJD3tMy35+E7H7961dAp/Ky/y1zgphAAAA==",
-      night: "UklGRrwAAABXRUJQVlA4ILAAAACQBQCdASoUABQAPp1Cn0mlo6MhKAqosBOJZgCdMoR1Z9ABqhLDmY2qU/UJvsPEAzSp5KxLAAD+8a8eSr84SAqo1YiHC/UoFLlO5L6dAuxIBVcfxaUlRPRE+QMyIKJFP6yYu8S7SIiDCxYY/+y/AASrtf1gbrSL2vRBuVmDl8eTUs1oFbIlGbShhxYmAiDS5xcdvocswDhYGuP7UyKhY3G+MB3uJubnprBeHFdxeaQAAA==" },
     { id: "9314053b-211d-4f26-899f-dc2f4efa663a", name: "Berlin", art: "berlin", at: "50%",
       sunset: "UklGRsYAAABXRUJQVlA4ILoAAABwBgCdASoUABQAPp1Em0qlo6IhqAqosBOJbACdMoR/gPh0O+l1AACzZTzHdAt+HaI0sakazH+8YbqjKgAA/soKkHz4ucjthExD8TRXImFfUXKnu09drTnDXfMXSOzNee9coTv5ZRZ0Gm7lVlfDd9NOM94rrPdHSzAwVb7G8XgXzJIRhG2/NBCxPuGrbgDp9BZTAo1kPYRIrOVhi6D32iAhJ9RLi2GG5zgdqtPZ9Nqj+LTRX4PHxaMgAAA=",
       night: "UklGRoIAAABXRUJQVlA4IHYAAAAwBQCdASoUABQAPok4lUglI6IhN+gAoBEJZgCdMoSAIHgE6AHOuwq8xHecG0Hy27mAAAD+8VKb6Tat6hjS/ckWAH477fjScPjbGLcUNJoheSt590TnM0jEobs3vIDSSmXNAiLstsHeCJndNym2jZzQApk8oAAA" },
+    { id: "010dc617-74a2-47e5-8e08-9434d75a7df5", name: "Mumbai", art: "mumbai", at: "60%",
+      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoUABQAPp1Em0qlo6IhqAqosBOJagCdMoRwMIHz6DAbcsA4zHFdswjpwVdE68E95lXZkAD+4as0bAzozND1zYKtTxRz9Dvqh5xCCxLgDVf4rW1++8gUSgL3JRvd51Q6Dm+p8oJvNKxuOQUNyqc/4nHjo5ZPljDnutsZPr65l1aCKEflVq6RnnM8LEISmwK14rhl5BXUbAw3QBEAJVDB6wAA",
+      night: "UklGRpoAAABXRUJQVlA4II4AAAAwBgCdASoUABQAPp08nEgloyMhMBgMALATiWIAnTKEcDDTtgGSAAKHZz+F2XgVwBMCqNRqhvUSun5AAP7usWMe9J3lTa0K5eCnywkR3yL0DFz4S0TUQkLdRCYd8KJyhIMKttqxNkVdjFJI0bnJjFisIsPjcHbFRmbtfWEWYRE0r9lrAqw3wJVDoEP24YAA" },
+    { id: "2a8d6c3e-7237-4113-9219-ca9e553e0dba", name: "San Francisco", art: "sanfrancisco", at: "50%",
+      city: "UklGRkYBAABXRUJQVlA4IDoBAADwBgCdASoeABQAPtFUokuoJKMhsAgBABoJbACdMoR1ZoHhJaaTAgfXOest167d4Du3M8SPpsfuPkzYX//S3IBAAOhf39OWkBvNZ9JyHe6Xc6YcUi1R9wJ3N1AAEl46S3oQIojodG7jhiWRxq7hvBwGtRJKjIj1jVgvTy4fjAGNDcCjBLFWvnnU9ghtUh0z99wyZuoKUje/OivDyl1evuiMqy9atI9T/KLHmciz5O1Ob2wzoNXOniEEuLEbOShIQqbA21IcbM3Oje+bNp7ue/AFuxWnShPN8Cux/+YZgjnbYRyUyb8auYmk9nCeGE+Qrf/wHqAz1wv/CREgu04VtfMbyDVCIqYPgxNWCZ77NETHh/RSpbFkDFXGQ5+ipwJyfbdUw3Hp268SRorzMa4M6OdQb67iBNyBmEQAAA==" },
+    { id: "a6b75ed3-a5cd-4a99-becf-a0f964db2a36", name: "Rio de Janeiro", art: "riodejaneiro", at: "60%",
+      city: "UklGRgoBAABXRUJQVlA4IP4AAACQBQCdASoeABQAPtFWpEuoJKOhsAgBABoJbACdMzB2cxoAFM39ZqjWHCFuG0deIRaLa8zUAAD+6uz5DTWgOo8HDjz+42++rrBlrUjBo250Fx8kPboD2PdT5LcvopdmFjO//OsfEmG/B2HWItCTLaWMJ78G3R/D213PEpjIAUSR9rOlig9itjS4Zlz6TXT8QhOcdFfPi3HdPYiBpyoVfAPkNd8P/zn8Ry9mFKfj8WXEgRlD6x6GEF/94pdBakGSb4DQKgAY3IQGKMs/Fwu1S8TbU3EyOh4RT8RpQzxQ3ZBbbJl5K8E+M9VGv5eCWsloQXs7B5DPE1mxGABqYiwAAA==" },
+    { id: "lisbon", name: "Lisbon", art: "lisbon", at: "60%",
+      sunset: "UklGRrIAAABXRUJQVlA4IKYAAADQBQCdASoUABQAPp1GnUslo6KhqAgAsBOJagCdMoS1AaA6oAKGkYk2+mshpjLOktriwvgNnbaAAPzXx6rp3y4aHrR9d5PHGfiGcN1aMf7LmV+hZ907ZpWItUjvjbi5B2riwML5OMPC2f+dQD6rgSNpMYNxe5r0RHlxXRAaFd9RzV7lVgCjdYnwajuOZfNvZxxTXlD/bi47s5E+yDLwlpVviMJOAAAA",
+      night: "UklGRpgAAABXRUJQVlA4IIwAAABQBQCdASoUABQAPp1AmEglpCIhMBgMALATiWMAnTKEdUATAkF0O3dCy6j7x6ZWxX2L1gAA/nkiqHVDQ2N/EZN/v/TMluR1UtDdbSWAdPrRVQQ4rQJSHR2gvONZj4V7Z07UZgBh3Tx2/EbagMhsIdUfepiTdzI/gDOrUWw0S1rJEICJgMSmgJ6ltk4AAA==" },
+    { id: "6dc605eb-9449-4cd5-8424-3458414babd1", name: "Sydney", art: "sydney", at: "50%",
+      city: "UklGRiQBAABXRUJQVlA4IBgBAACQBgCdASoeABQAPtFUo0uoJKMhsAgBABoJbACdMoMu0aFeAc9u2wDdAHNlQ6W5hGrmKKqoTDmDBL9SXed8AMtPuwTcFbsXFI6xFCpniQwJqcx4t1DqblGnwhIDpedcGQwng4qkyTUFJG+P+TAPusSAhgHwcnvZhRQSSXIwtcDj11hEcKzNaXhf+dGWLRnlFwmzeEO/KWoB++3eQPtNaO5T/g3D7oVvWDY22WqjJNa+h5TFM1xvY9Mx0p/GvOGeGMNaDr8U57XfRF0g0bV3IAq/olx8+Us5lFpuWzAd29oTjqFw7XU4amFN+XMKxuLGydjUD0YDMu/QXkAn2IM5LlIrfyd3IBtF2tBepPgvok697iBOp8l7AAAA" },
+    { id: "1798369295620", name: "Seville", art: "seville", at: "50%",
+      sunset: "UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASoUABQAPpE6mkglo6KhMAwAsBIJbACdMtVBCLb2zMaQN8579XQlKu09qbamRuQHv4AA/vTrUV02lmbaITMuvXwrUKIRkWzVELSwP/hElXRHZYaMG/PsYZpQ9GvrYbKiGCw6d13Ovdm8VINHqIuX3g0wGuPyRbfryCJKeUWcKV4SaUWjQOmvYJD3tMy35+E7H7961dAp/Ky/y1zgphAAAA==",
+      night: "UklGRrwAAABXRUJQVlA4ILAAAACQBQCdASoUABQAPp1Cn0mlo6MhKAqosBOJZgCdMoR1Z9ABqhLDmY2qU/UJvsPEAzSp5KxLAAD+8a8eSr84SAqo1YiHC/UoFLlO5L6dAuxIBVcfxaUlRPRE+QMyIKJFP6yYu8S7SIiDCxYY/+y/AASrtf1gbrSL2vRBuVmDl8eTUs1oFbIlGbShhxYmAiDS5xcdvocswDhYGuP7UyKhY3G+MB3uJubnprBeHFdxeaQAAA==" },
+    { id: "68e78a6e-dd94-4cc1-a792-eb4fee6cf3fb", name: "Lagos", art: "lagos", at: "50%",
+      city: "UklGRuAAAABXRUJQVlA4INQAAACQBQCdASoeABQAPtFaqE4oJKQiKAqpABoJbAC7IIrIBtnQDJYlKeYDFWGXJYf4aju1iLlBgAD0TP98YT06bZu64OfLm5fAUNCB1c8Aj+AG91U7Kn0KKdeGiY1rGaPNkMabtGEOyaehDysY23taztiTv1aylx5YrwfSiIDuygRRjxZbFq4Bh8pkpBO1V5WwALhdN2+5w7sWAqaVPTTAaQ5UAQZ7H+zt79J6eljRJPlZfVkSt2Yo18SJnffAV1iQERS/GZmyFNaFSc11bJMm6CetAAAAAA==" },
     { id: "1798374116488", name: "Hobart", art: "hobart", at: "60%",
       sunset: "UklGRrQAAABXRUJQVlA4IKgAAAAwBgCdASoUABQAPp0+nEmloyKhMBgIALATiWoAnTKEf4egb3e2AA6pDBlBWZU1PgxipUSL44Ohki/gAP0BawTE8K4AlN7ABEKeXP1+owpbOCZU4jFS9d9z72vmzuU/FBegOa5LjXeOKaif/Zdsw7edCJmBLfmzP9sjqsv3COCODYFZ8wgIDHWCldXGJayNVdQKzl04i59L+6QVsBzQV/8OJ/XxKss3QAA=",
       night: "UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASoUABQAPp0+mUgloyKhMAgAsBOJagCxHoR1QCWMShoNJubBffR0MrsZJ3qU6AD+9Xv289BizbBicHPnUfaZORvjOvpoxrE/XdmRlT9MF6krwUwQH3BCm1Y9lunoXfXVqXODHdmzLvjLuN9T58xk7qgbH3wNBUxlJ2UZlI7ekOz8iqZLiKibMe+/Uus7hHRMAjSqEHJ9AAA=" },
+    { id: "b6424e9c-999f-4aec-a2e0-50c6148f8f06", name: "Ghent", art: "ghent", at: "50%",
+      city: "UklGRjgBAABXRUJQVlA4ICwBAACwBgCdASoeABQAPtFUokuoJKMhsAgBABoJbACdMoJYBhVR4AdwLhoZRuWK6NBw2TmM8cfGEv5MweRMolq8AAD+eKv1E3ievt5dvMoeiV10J1KS1y/Wme53f5vFPjN1eOCMi54bFRw2g1kfTNi9P13QEFe2N7zn2GSvwBTn/MHJBe3DP5MINoDJ3Nx6zLIe1104gIOUp6q6HzR2174u1g9uhuGp3ZHcnpnvVs8a6I4VCD3IZgSz8JNg2/Apf2bFnfJ/iqmxYZrHxyDvkS9NU1vpVhkucKIRBj7D0bu2+zOTsQIDcIo5sc2CXwgs3WrCPvgSCp5Ei2kJyM5/CvAqM8cEKHMYZEgCk7/j7jY/4NS+nP+l20+gQTW0gdPPcBaNUmHuZG8pyAIZx5rr3AA=" },
     { id: "e8de8a69-6f50-4121-ba20-45bb62d8ec23", name: "Kraków", art: "krakow", at: "35%",
       sunset: "UklGRrQAAABXRUJQVlA4IKgAAABwBQCdASoUABQAPp1EmUolo6IhqA1QsBOJZgCdMoR092AB2SFGXGg/fEhEGO7fQS75vzgAAP7006+Tr42Lbg3Ds04xkgN8f6VrrxS9/3y/THCoZjl79bx7gnt4lY0cV/omowj2Tce60fOlSJfXYkkuk6nDYUqFNzf5xSp8miDWKe/R3S1jkcQ7Rnuwz1wroxKEUQg2BxyW5Qsx90V6bDfRDxQc5eQAAAA=",
       night: "UklGRq4AAABXRUJQVlA4IKIAAACQBQCdASoUABQAPp1CmkklpCKhMBgIALATiWQAnTKEeY9/gdWxY8idnawfHXPwNlWq277igAD+9obRgD+TJw/oa0PfOyBrXKFuMysorZ0qh31e7uW5T43jaN+hzwE7KlUyYwOIVJtRhbdxZtMjLA8eZqnGBPWa6ozciO3jmIsIH7s9PLRS0hCyi2H0rexKdxQZsvjfHapOZxIJDAwAJR3AAAA=" },
+    { id: "c9d02937-25fd-4c1b-9b15-51d2233ffe78", name: "Kandy", art: "kandy", at: "50%",
+      city: "UklGRhIBAABXRUJQVlA4IAYBAAAwBgCdASoeABQAPtFao00oJSMiMBgIAQAaCWwAnTKEfQEAOf/APt22nlhPiOkKZVzKvAVJsqzOwd8AAP55AaGquSlHdE3ZLJmvmq18i+AtOF8yekmC13OqiJmy80bUeHLGnzsNaGU8z2elOee5Y6s5htCWtv+HgWS/yn0DSqztNwz3/pUjLDubtGm7iw0+a1MWe/q/FdST7JcDYO+ozh8GXGyxonoYlDWb+PTpSgosaqnaGaR0ncI7lBzSqmIjojfWTW9CgLCp9m8nxFvzDznxVGyJAPkBpyxnI3Zfk5aVugU0PLDPFdGr9ki3DUs89GpsqFaI92OwPuFggUP0BuAfq9h8QAAA" },
+    { id: "fac9dbe4-c326-455e-ac14-94e992bb5d06", name: "Auckland", art: "auckland", at: "50%",
+      city: "UklGRioBAABXRUJQVlA4IB4BAADQBgCdASoeABQAPtFapE0oJSOiMBgIAQAaCWwAnTMkrKCc89vZPFYdnpEASDpoXdmOPQ0mduIVGN37Ovv3XAAA/qvkqnL9UGMszjCj6u15KYt9vo0Im3kreXML6eLvlENcbe3TvwTFlfOlXVttoHmk8tI0RW3WNYKSpDZVE55uJfr2EIFJwV/7vWdhQ0TmevIfMXk4HvF9Moa380PDtTEHOQbpzVHGhGrXTlPLqArDjpqgSRXfKtsjuOsWAR4KDVj07FPJ1kSKSl0sFGrltNXLORSh5aPmoTqoF/z470HZWnyneyltgbjC+F5GTNG7xoiD6gg6mchJ76Odk41EwLckPGawN0SMpvsuUkgP+FdTBZ8ENZBaIHrVEhPEkAAA" },
+    { id: "81dc5d24-d772-40e1-97b2-2df2f04970ab", name: "Riga", art: "riga", at: "50%",
+      city: "UklGRgIBAABXRUJQVlA4IPYAAACQBgCdASoeABQAPtFepE6oJSMiKAqpABoJbACdMoRwJ9Iqfz/54AYzud1UiUNyAwyZoktpGEV6jTHDlktMAP7U/PFKSmTj1q/GOOVaDpkFC7Vx9XLzKhsT1zkCr0fiH8BPY2Cgyfz1lp8ds+jT8+IPrI7GbSNPQ0OHpNLT8980ElIppD8q8DBXtaw/hnqwKRFJebwiTDgjXc8Dc7bmzu9H8oKc4zBz/tczstvqA0cE57eyUcpu+WhC52rp/Ow6x6nqCv1goDs9piYs/XZykUevWDFQUBc/9oc8QYJZ70Vp5wH20UxEVMriXVrsPFDj7JuGMx3YAAA=" },
   ];
   // On the site a page has an address of its own, such as /lisbon. A file on disk only has the part after #.
   const served = location.protocol.startsWith("http");
@@ -706,13 +723,15 @@
 
   function homeScreen() {
     document.title = "On the Fly";
-    const cities = HERO.filter((city) => CASES.some((one) => keyOf(one) === city.id));
+    // Until the server answers, only the built-in cases are here. The first city shows anyway, or the picture would change a moment later.
+    const caseOf = (city) => CASES.find((one) => keyOf(one) === city.id);
+    const cities = HERO.filter((city) => !started || caseOf(city));
     const play = el("a", { class: "cta" });
     const tag = el("span", { class: "tag" });
-    const views = cities.map((city) => ["sunset", "night"].map((sky) => {
-      const view = picture(sky + "-" + city.art, "", sky);
+    const views = cities.map((city) => ["sunset", "night", "city"].filter((kind) => city[kind]).map((kind) => {
+      const view = picture(kind + "-" + city.art, "", kind === "city" ? "" : kind);
       view.style.setProperty("--at", city.at);
-      view.style.setProperty("--small", 'url("data:image/webp;base64,' + city[sky] + '")');
+      view.style.setProperty("--small", 'url("data:image/webp;base64,' + city[kind] + '")');
       return view;
     }));
     let at = -1;
@@ -721,7 +740,7 @@
       const city = cities[at];
       play.textContent = "Play the " + city.name + " case";
       play.href = addressOf(city.id);
-      tag.textContent = CASES.find((one) => keyOf(one) === city.id).title;
+      tag.textContent = caseOf(city)?.title || "";
       // A hidden picture is not downloaded, so only this one and the next are fetched.
       views.forEach((pair, i) => pair.forEach((view) => {
         view.hidden &&= i !== at && i !== (at + 1) % cities.length;

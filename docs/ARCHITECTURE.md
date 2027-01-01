@@ -144,7 +144,7 @@ sequenceDiagram
         W->>N: POST /api/messages with the brief
         N->>O: research and write
         W->>N: GET /api/state every 4 s: done?
-        Note over W: read the file,<br/>fix slips, set times,<br/>check 14 rules
+        Note over W: read the file,<br/>fix slips, set times,<br/>check 15 rules
         W->>O: solver: which facts fit the clues?
         opt problems found, at most twice
             alt only the words of place clues
@@ -162,7 +162,7 @@ sequenceDiagram
 
 **Before nod starts**
 
-- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". `start` and `theft` are optional and only saved when they were chosen. `start` is one of the names in `atlas.json` (`STARTS` in `menu.py`), and must suit the place. The page gets the list from `/api/starts` when somebody opens "Choose more", and without it the question stays away. When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The hidden mood `space` and the hidden place `space` are in `MOODS` and `PLACES` like the others, but `story.js` only adds them after three presses on "Noir", so chance cannot pick them. It is no secret from the server: anyone who sends it gets it. The page ignores the second half of a double click, because each order costs money.
+- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". `start` and `theft` are optional and only saved when they were chosen. `start` is one of the names in `atlas.json` (`STARTS` in `menu.py`), and must suit the place. The page gets the list from `/api/starts` when somebody opens "Choose more", and without it only the larger places can be chosen. A city has a `picture` there if a public case has one for it. Cities that only private cases visited have none, because it would tell where they went. The page asks one question and turns the answer into `place` and `start`. When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The hidden mood `space` and the hidden place `space` are in `MOODS` and `PLACES` like the others, but `story.js` only adds them after three presses on "Noir", so chance cannot pick them. It is no secret from the server: anyone who sends it gets it. The page ignores the second half of a double click, because each order costs money.
 - **"Try again"** (`tryAgain` in `game.js`, `orderAgain` in `story.js`) sends the choices of the failed case as a new order, with a new id. The server does not link the two. The browser swaps the ids in `ordered` only after the server has accepted. Before it sends, it checks that the failed id is still in `ordered`, so a case tried again in one tab is not ordered twice in another.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 22 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
@@ -644,7 +644,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 
 ## The rules of a fair case
 
-`RULES` in `check_case.py` has 14 rules. Around them, `problems_with` adds the travel times, the plan, the countries and the solver. A saved case is not checked again, so older ones with two facts or none stay playable. The `publish-case` skill does check, and stops at them.
+`RULES` in `check_case.py` has 15 rules. Around them, `problems_with` adds the travel times, the plan, the countries and the solver. A saved case is not checked again, so older ones with two facts or none stay playable. The `publish-case` skill does check, and stops at them.
 
 **Places**
 
@@ -661,6 +661,7 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 - nod often writes the right route first and the facts in the order of the grid. So `board` in `game.js` shows the routes by name, and moves the lines of a leg by the same number of places for all three routes. That number comes from the city's id and position, so a leg always looks the same.
 - Both place clues fit the right route, each through another fact, and every decoy fits exactly one. The clue it misses should be wrong for it in the real world too: nod and the small repair are asked for that, and no code checks it. After the last repair, decoys that fit none are let through. The solver judges this from the facts alone and must quote the fact each time. `judge` checks the quotes.
 - No place clue shares a telling word with the name or facts of an option (`telling`), or names a line. A word that all three options share gives nothing away, so it is allowed.
+- No place clue and no fact is about time zones (`TIME_ZONE`): working out what time it is somewhere else is a sum, and teaches nothing. The tables of places have no such question either.
 - No clue names the next place, its country or any route option. In a chase inside one city, naming the city is fine.
 - No route option is named after an airport ("Airport", "International"): once only the wrong ones were ([#285](https://github.com/darth-dodo/on-the-fly/issues/285)). In a chase inside one city an airport may be a stop.
 - Each of the first four places has at least one fact with an https source, unless its clues are about an invented place.

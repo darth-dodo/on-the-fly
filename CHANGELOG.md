@@ -24,7 +24,7 @@ Flynn and Vesper have voices, and the city where your story starts is easier to 
 - New mysteries never ask what time it is in another city (#461)
 
 ### Fixed
-- The story page says how long a new story really takes: usually three to five minutes, or five to fifteen in Berlin and Mumbai (#464)
+- The story page says how long a new story really takes: usually two to five minutes (#464)
 - An order no longer stops when Cloudflare's check for people needs a second try or a click (#459)
 - Vesper's eyelashes no longer look like a second pupil (#463)
 

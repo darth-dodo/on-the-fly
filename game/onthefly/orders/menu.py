@@ -1,8 +1,9 @@
 """What a player can choose. An order holds nothing else."""
 
 import json
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from onthefly.shared import settings
 
@@ -118,6 +119,13 @@ CHOICES = {
 }
 
 
+# The cities a case can begin in, with their country and the answers to "where" that they suit: the places of our own table.
+STARTS = {
+    p["name"]: {"country": p["country"], "in": p["in"]}
+    for p in json.loads((settings.HERE / "atlas.json").read_text(encoding="utf-8"))["places"]
+}
+
+
 class Order(BaseModel):
     """One answer from each list, and nothing else: what a visitor adds is left out."""
 
@@ -129,6 +137,23 @@ class Order(BaseModel):
     mood: str
     players: str = "any"  # missing in a saved order, or on an open page, from before that question
 
+    start: str | None = None  # a city from STARTS. Without one, our code or nod picks it
+    theft: Literal["real"] | None = None  # the story is inspired by an old theft that happened
+
+    @field_validator("start", "theft", mode="before")
+    @classmethod
+    def no_wish(cls, value):
+        """A form sends an empty answer for "anywhere" and for "all invented"."""
+        return value or None
+
+    @model_validator(mode="after")
+    def begins_where_the_chase_is(self):
+        if self.start and not (
+            self.start in STARTS and self.place in ("world", *STARTS[self.start]["in"])
+        ):
+            raise ValueError("not a start for this place")
+        return self
+
     @field_validator(*CHOICES)
     @classmethod
     def is_on_the_list(cls, value, field):
@@ -138,4 +163,9 @@ class Order(BaseModel):
 
     def private(self):
         """Whatever was asked for, only people with the link can play an ordered case."""
-        return {**self.model_dump(include=set(CHOICES)), "who": "link"}
+        wishes = {"start": self.start, "theft": self.theft}
+        return {
+            **self.model_dump(include=set(CHOICES)),
+            **{name: wish for name, wish in wishes.items() if wish},
+            "who": "link",
+        }

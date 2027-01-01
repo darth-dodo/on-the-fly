@@ -7,7 +7,7 @@ from cast import PEOPLE
 from check_case import ABOUT_LIES, LIE_WORDS, TRAITS, liars, mentions
 
 from onthefly.orders import menu
-from onthefly.writing import planning, trial
+from onthefly.writing import planning, real_theft, trial
 
 
 def clean_note(c):
@@ -53,8 +53,11 @@ def gang_text(plan):
 STARTS = 20  # the latest cases whose first place rests
 
 
-def start_wish(known):
+def start_wish(known, start=None):
     """In code and not in the brief files, so that a trial of two briefs compares only the briefs."""
+    if start:
+        country = menu.STARTS[start]["country"]
+        return f"\nTHE FIRST PLACE. The player chose it: the chase begins in {start}, {country}, and that place never comes again.\n"
     names = list(dict.fromkeys(planning.starts(known)[-STARTS:]))
     return (
         f"\nTHE FIRST PLACE. Other cases began in these, so begin this one somewhere else: {', '.join(names)}. "
@@ -76,7 +79,7 @@ def write_brief(file, order, known, plan, warned=()):
     brief = trial.file().read_text(encoding="utf-8")
     for slot, value in {
         "FILE": file,
-        "THEME": where + start_wish(known),
+        "THEME": where + start_wish(known, order.get("start")),
         "LESSONS": "\nWHAT WENT WRONG IN RECENT CASES. Check for it before you save.\n- "
         + "\n- ".join(records.ADVICE[name] for name in warned)
         + "\n"
@@ -91,6 +94,7 @@ def write_brief(file, order, known, plan, warned=()):
                     subject_wish(order["subject"]),
                     menu.MOODS[order["mood"]],
                     menu.PLAYERS[order["players"]],
+                    real_theft.wish(order, known),
                 ),
             )
         )

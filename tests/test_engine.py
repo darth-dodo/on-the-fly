@@ -13,7 +13,7 @@ from check_case import failures, legs, place
 from onthefly.fairness import atlas, choosing
 from onthefly.orders import book, menu
 from onthefly.shared import ai, journal, settings
-from onthefly.writing import checks, engine, pipeline, planning, talk
+from onthefly.writing import briefing, checks, engine, pipeline, planning, talk
 
 ORDER = {"place": "europe", "loot": "any", "subject": "any", "mood": "dry", "players": "any"}
 REGIONS = [name for name in menu.PLACES if atlas.covers(name)]
@@ -85,7 +85,7 @@ def models(monkeypatch):
 
     def chat(_model, _effort, prompt, task="other", **_more):
         said.asked.append((task, prompt))
-        if task in ("wrong turns", "quip"):
+        if task in ("wrong turns", "quip", "diary", "real theft"):
             raise TimeoutError
         answer = {"clue": clue, "solver": solver, "story": lambda _: said.story}[task](prompt)
         return json.dumps(answer), 0.01
@@ -171,6 +171,42 @@ def test_a_place_that_was_in_the_latest_stories_rests(plan):
     first = engine.route_for(ORDER, [], plan)["case"]
     second = engine.route_for(ORDER, [first], plan)["case"]
     assert not engine.used_places([first]) & engine.used_places([second])
+
+
+@pytest.mark.usefixtures("models")
+@pytest.mark.parametrize("place", ["world", "europe"])
+def test_a_chase_begins_in_the_city_that_was_ordered_and_never_comes_back(plan, place):
+    order = {**ORDER, "place": place, "start": "Lisbon"}
+    first = engine.route_for(order, [], plan)["case"]
+    again = engine.route_for(order, [first], plan)[
+        "case"
+    ]  # also right after another chase from there
+    for c in (first, again):
+        assert c["cities"][0]["name"] == "Lisbon"
+        assert not any(
+            f["name"] == "Lisbon" for city in c["cities"] for f in city.get("flights", [])
+        )
+
+
+@pytest.mark.usefixtures("models")
+def test_a_real_theft_is_asked_for_only_when_it_was_ordered_and_never_twice(plan):
+    order = {**ORDER, "theft": "real"}
+    used = "https://en.wikipedia.org/wiki/An_old_theft"
+    route = engine.route_for(ORDER, [], plan)
+    older = {**route["case"], "title": "Older", "stolen": "A spoon", "real": {"url": used}}
+    for brief in (
+        lambda o, known: engine.write_brief("f", o, known, plan, route["case"]),
+        lambda o, known: briefing.write_brief("f", o, known, plan),
+    ):
+        assert "real theft" not in brief(ORDER, [])
+        assert used in brief(order, [older])
+    told = engine.told(route["case"], story(plan, route["case"], real={"year": 1871}))
+    assert told["real"] == {"year": 1871}
+
+
+def test_nod_hears_which_city_was_ordered_when_it_builds_the_route(plan):
+    brief = briefing.write_brief("f", {**ORDER, "start": "Lisbon"}, [], plan)
+    assert "begins in Lisbon, Portugal" in brief
 
 
 @pytest.mark.usefixtures("models")

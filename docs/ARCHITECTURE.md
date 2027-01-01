@@ -126,7 +126,7 @@ sequenceDiagram
     participant N as nod
     participant O as OpenRouter
 
-    B->>S: POST /api/new with five choices
+    B->>S: POST /api/new with the choices
     S->>O: enough credit left?
     S-->>B: 202, queued, with the case id
     S->>W: make_case, when free
@@ -162,7 +162,7 @@ sequenceDiagram
 
 **Before nod starts**
 
-- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The hidden mood `space` and the hidden place `space` are in `MOODS` and `PLACES` like the others, but `story.js` only adds them after three presses on "Noir", so chance cannot pick them. It is no secret from the server: anyone who sends it gets it. The page ignores the second half of a double click, because each order costs money.
+- **Fixed choices.** The model `Order` accepts only values from our own lists, so a stranger cannot slip instructions to nod. An order without `players`, from an older page or a saved queue, counts as "any". `start` and `theft` are optional and only saved when they were chosen. `start` is one of the names in `atlas.json` (`STARTS` in `menu.py`), and must suit the place. The page gets the list from `/api/starts` when somebody opens "Choose more", and without it the question stays away. When nobody opened "Choose more", `story.js` picks the place and the mood at random and sends them like any other choice. The hidden mood `space` and the hidden place `space` are in `MOODS` and `PLACES` like the others, but `story.js` only adds them after three presses on "Noir", so chance cannot pick them. It is no secret from the server: anyone who sends it gets it. The page ignores the second half of a double click, because each order costs money.
 - **"Try again"** (`tryAgain` in `game.js`, `orderAgain` in `story.js`) sends the choices of the failed case as a new order, with a new id. The server does not link the two. The browser swaps the ids in `ordered` only after the server has accepted. Before it sends, it checks that the failed id is still in `ordered`, so a case tried again in one tab is not ordered twice in another.
 - **Code plans the clues about the thief.** `twists.py` picks five of the 22 suspects, a twist, the thief and a set of clues that is proved fair. nod only writes the sentences. `follow_plan` writes the plan into each draft, so the rules compare nod's sentences with our plan and not with nod's own idea of it. nod is told which clue is wrong on purpose, or it would put it right.
 - **The plan gives little away.** At most three suspects return from the case before, and its thief is never guilty twice in a row. Whoever has been guilty least often is more likely. Mumbai and Berlin get at least three locals. A late answer must be possible for at least four of the five, or that twist would point at the thief. If a twist is impossible, another one takes its place.
@@ -203,9 +203,9 @@ sequenceDiagram
 
 #### When our code builds the route
 
-Orders for the world, a continent or a part of space go another way (`engine.py`, [ADR 0031](adr/0031-code-builds-the-route.md)). Chases inside Berlin or Mumbai and those between Earth and invented places stay with the way above, because nobody has made a table of places there. There nod only hears where the latest 20 cases began (`start_wish` in `briefing.py`), and nothing checks it. `PUZZLE_ENGINE=nod` sends every order the old way again.
+Orders for the world, a continent or a part of space go another way (`engine.py`, [ADR 0031](adr/0031-code-builds-the-route.md)). Chases inside Berlin or Mumbai and those between Earth and invented places stay with the way above, because nobody has made a table of places there. There nod only hears where the latest 20 cases began (`start_wish` in `briefing.py`), or which city the player chose if the table gave no route, and nothing checks it. `PUZZLE_ENGINE=nod` sends every order the old way again.
 
-1. **Code chooses the route** from [`game/atlas.json`](../game/atlas.json), a table of places with answers that a page of Wikipedia confirms. Space has its own, [`game/atlas-space.json`](../game/atlas-space.json), with other questions, such as how long a day lasts. `choosing.py` takes only legs where each wrong route shares one answer with the next stop and is known to miss the other. Places of the latest stories rest, and the story begins where none did so far, or where the last time is longest ago.
+1. **Code chooses the route** from [`game/atlas.json`](../game/atlas.json), a table of places with answers that a page of Wikipedia confirms. Space has its own, [`game/atlas-space.json`](../game/atlas-space.json), with other questions, such as how long a day lasts. `choosing.py` takes only legs where each wrong route shares one answer with the next stop and is known to miss the other. Places of the latest stories rest, and the story begins where none did so far, or where the last time is longest ago. If the player chose a city, it begins there, and no leg uses that city.
 2. **A model words one clue at a time** (`one_clue.py`), and the solver judges each leg alone. A clue may not need special knowledge: birthstones, how far north another city lies, how high a monument is, or a brand. Code finds the plain cases (`looked_up`), and for the rest the solver is stricter here than with a finished case. After three tries for a clue the leg gets another route from the table.
 3. **nod researches the five stops** and writes the story around them: the stolen object, arrivals, a fact with its source, the witnesses who saw the thief, and the endings (`brief-table.md`). It never sees the clues or the wrong routes, so it cannot break them. The brief asks for one odd act of the thief in every line about them, which nothing checks.
 4. **The whole case is judged** by the same rules and the same solver as any other. Only what failed is written again, up to six looks (`ROUNDS`): a clue of ours, or nod's story in one small call. A leg that is still wrong after new words gets other routes to the same stop. That call also writes the story when nod saved nothing. Two more rules are about the title: no other story has it (`borrowed`), and it names the stolen object (`mistitled`).
@@ -287,6 +287,8 @@ classDiagram
         win, lose, wrongWarrant : text
         note? : text from nod, or null
         quip? : line on Flynn's postcard, or null
+        diary? : one text for each stop, or null
+        real? : text and url of an old theft
         twist? : classic, late or liar
         made? : time in milliseconds
         unitMinutes? : number
@@ -307,6 +309,8 @@ classDiagram
         place, loot : choice
         subject, mood : choice
         players? : choice
+        start? : name of a city
+        theft? : real
         who : link or public
     }
     class Witness {
@@ -360,6 +364,8 @@ classDiagram
 - **The inner planets, the outer planets and deep space** (`themes/far-out.json`) set `words` and `space`. Their stops are real places, and `country` is the planet, or the constellation. `space` tells the writers of the clues and of the story that people live there in this story, and the page that it says so at the end. They need three different countries, as on Earth.
 - **Continents** (`themes/continents.json`) set none of these fields: such a case is a normal trip between five cities. The file only has the countries that count. It leaves out those that are hard to reach or research, places whose status is in dispute, and Russia and Ukraine, because this is a light game and they are at war. Turkey, Georgia, Armenia and Azerbaijan are in both Europe and Asia. The Mediterranean is in the same file, as a region of 15 countries on three continents. In our table only the cities near that sea belong to it, not all of France or Egypt.
 - **`quip`** is the line on Flynn's postcard at the end. `quip_for` asks for it in one small call of under a cent, once a case has passed. It is not in nod's brief, because a change there can cost cases. The call gets only the stolen object, the mood and the latest lines. Without an answer the case has none, and the page takes one of its own.
+- **`diary`** is what the thief wrote at each stop, shown after a win. `diary_for` asks for it in one small call once a case has passed, and once more if it breaks a rule: one entry for each stop, no gender, no trait or name of another suspect, no later stop, and no word about a lie. Where a witness lied, the call gets the truth instead. Nothing else checks that it agrees with the clues.
+- **`real`** is the old theft behind the story, if the order asked for one ([ADR 0035](adr/0035-a-real-theft-needs-proof.md)). nod names it in its draft with a page of Wikipedia and a quote. `make_case` takes that out of the case before it is saved for the first time, and `checked` in `real_theft.py` only puts the text and the link back when the quote is on the page, the year is at least 100 years ago and a second AI says that the page supports the text.
 - **`note`** is nod's own remark about its research, shown at the end. `clean_note` drops it if it is too long, talks about the puzzle or names anything that gives it away.
 - **`who`** is `link` for every order. Only `publish.py` or a person who adds the file to the repo makes it `public`.
 
@@ -690,7 +696,8 @@ What a player notices is in [PRODUCT.md](PRODUCT.md#limits). These are inside:
 | `GET /api/job/<id>` | `queued` with how many are `ahead`, `running` with a `step`, `done` with a `title`, or `failed` with a `reason`. Never the `plan`, which is the solution. `404` for an unknown or hidden one |
 | `GET /api/live/<id>` | Server-sent events while that case is being written: `doing` and `thinking`, from the first line on. `204` when it is not running or 50 people are watching |
 | `GET /api/credit` | `outOfCredit`: true when under $0.50 of the credit or of the key's limit is left. Read at most once a minute. False when nobody can tell |
-| `POST /api/new` | Orders a case with `place`, `loot`, `subject`, `mood` and `players`. Only the last may be missing. `202` accepted, `400` not on the lists, `403` without the header, `403` with `check` when Cloudflare does not say that [a person](#only-people-order) sent it, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
+| `GET /api/starts` | The cities a case can begin in, each with its country and the places it suits |
+| `POST /api/new` | Orders a case with `place`, `loot`, `subject`, `mood`, `players`, `start` and `theft`. Only the last three may be missing. `202` accepted, `400` not on the lists, `403` without the header, `403` with `check` when Cloudflare does not say that [a person](#only-people-order) sent it, `409` queue full, `429` day's limit of the site or of this visitor reached, with `again`, `503` out of credit |
 | `GET /api/badge` | `badge`: whether the secret in `X-Order-Device` is that of a [device of the owner](#limits-for-each-visitor) |
 | `POST /api/device` | Adds a [device of the owner](#limits-for-each-visitor) with the `code` of a link and the `secret` of the browser. `200` added, `403` for a link that was used, is too old or was invented, and without the header |
 | `POST /api/play` | Counts a play or an opening with `case` and `what`. `204`, `400` for an unknown case or word, `403` without the header |
@@ -804,6 +811,7 @@ What the sections above do not name. Files without a folder are in `game/`.
 | Who chooses the suspects, the twist and the clues about the thief? | `onthefly/writing/planning.py`: `new_plan`, `follow_plan`. `twists.py`, `cast.py` |
 | What makes a case unfair? | `check_case.py`: `RULES`. `onthefly/fairness/solving.py`: `solve` and `judge` |
 | Who writes the line on Flynn's postcard? | `onthefly/writing/quip.py`: `quip_for` |
+| Who writes the thief's diary, and who checks the real theft? | `onthefly/writing/diary.py`: `diary_for`. `onthefly/writing/real_theft.py`: `wish`, `checked` |
 | How is a draft repaired? | `onthefly/writing/repairing.py`: `repaired`, `rewrite`. How well that works: `evals/repairs.py` |
 | Where do travel times come from? | `onthefly/fairness/flight_hours.py`: `balance_hours` |
 | How do the queue and restarts work? | `onthefly/desk.py`: `start_case`, `carry_on`. `onthefly/orders/book.py`: `change` |

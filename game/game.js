@@ -1305,7 +1305,7 @@
       el("h2", {}, day),
       el("ul", { class: "tiles duties" }, duties.map(([pose, title, text]) => el("li", {}, picture(id + "-" + pose, ""), el("h3", {}, title), el("p", {}, text)))),
       ...rest,
-      served && el("p", {}, "With the sound on, " + name + " speaks. A computer made the voice, with ", el("a", { href: "https://deepgram.com/" }, "Deepgram"), ", and each line was recorded once, so nothing about you goes there."),
+      served && el("p", {}, "With the sound on, " + name + " speaks. A computer made the voice, with Gemini by Google, and each line was recorded once, so nothing about you goes there."),
       el("p", {}, el("a", { href: addressOf("suspects") }, "Meet the suspects"))));
   }
 

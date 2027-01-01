@@ -1,6 +1,7 @@
 """What Flynn says while nod works. Our own lines, so they cost nothing, match the real stage and spoil nothing.
 
 They name no sight, place or clue: a player would take it for a hint.
+Flynn is confident, sharp and dry.
 """
 
 import random
@@ -11,55 +12,57 @@ LINES = {
     "dry": {
         "queued": [
             "Three cases on my desk already. Yours is in the tray.",
-            "Your case is safe with me. It's under two others and a sandwich.",
-            "I'd start sooner, but I only have so many arms.",
+            "Your case is safe with me. Two others are guarding it.",
+            "I could do all three at once, but that would be showing off.",
             "You're in the queue. It's a good queue. Very orderly.",
-            "I've sharpened a pencil for your case. That's as far as it's got.",
+            "I've sharpened a pencil for your case. Somewhere, a thief just shivered.",
             "Somebody ordered before you. I don't make the rules.",
         ],
         "research": [
             "Five places, one thief, no lunch. I'm reading.",
-            "I have forty tabs open. This is what I'm like.",
+            "I have forty tabs open. Not one of them can lie to me.",
             "Whoever wrote this page has strong feelings about commas.",
-            "I've learned a great deal today. None of it is usable.",
-            "Two sources disagree about a date. I've picked a side.",
+            "I've learned a great deal today. The thief should have done the same.",
+            "Two sources disagree about a date. I've asked a third. It agrees with me.",
             "I needed one fact. I have eleven, and a new hobby.",
         ],
-        "check": ["Handing it to the checkers. They have never once said 'nice work'."],
+        "check": ["Handing it to the checkers. They miss nothing. I trained with worse."],
         "solve": [
-            "Another AI is trying to crack it. I'm not nervous.",
-            "It's gone quiet in there. That's either very good or very bad.",
+            "Another AI is trying to crack it. I brought it a chair.",
+            "It's gone quiet in there. A good clue does that to a room.",
             "It doesn't get the answer. It did ask.",
             "I'm watching it think. It's like watching me, but worse dressed.",
-            "If it gets lost, that's my fault. I've been told this in writing.",
-            "It has my clues. I have a biscuit and some regrets.",
+            "If it gets lost, I know the way back. I drew the map.",
+            "It has my clues. I have a biscuit. We both have what we need.",
         ],
         "repair": [
             "They say something is unfair. It is. I'm fixing it.",
-            "I've crossed out a sentence I was proud of.",
+            "I've crossed out a good sentence. A better one wanted the seat.",
             "Second thoughts are part of the service.",
-            "The note was short. It didn't need to be longer.",
+            "The note was short. The fix is shorter.",
             "Back to my sources. They've missed me.",
-            "It made perfect sense in my head. Nobody else can get in there.",
+            "One clue was too clever. I'm teaching it some manners.",
         ],
         "paint": [
             "The case holds up. Now they want pictures.",
-            "I'm told the sky can't be beige. We'll see.",
-            "Somebody is painting your stops. I've been asked to stand back.",
-            "I suggested stick figures. There was a vote.",
+            "I asked for a dramatic sky. It's a serious crime.",
+            "Somebody is painting your stops. I chose the light.",
+            "The painter asked me who did it. Nice try.",
             "The paint is wet. Please don't lean on the scenery.",
-            "I'm not painting. I'm only holding the ladder.",
+            "I'm holding the ladder. Every masterpiece needs a steady hand.",
         ],
         "done": ["Your case, detective. I know who did it, and I'm saying nothing."],
-        "unfair": ["Three drafts, all unfair. I've binned it, and I'd rather not discuss it."],
-        "error": ["Something broke, and for once it wasn't my prose. Try again in a while."],
+        "unfair": [
+            "Three drafts, none of them fair to you. I don't sign those, so it's in the bin."
+        ],
+        "error": ["Something broke. I already have a suspect. Try again in a while."],
         "credit": ["I've used up my credit. It turns out reading for a living isn't free."],
     },
     "cosy": {
         "queued": [
             "I've three on the go just now, dear. Yours is next to the biscuits.",
             "Do sit down. I'll be with you as soon as I've finished these.",
-            "I've put a little ribbon on your case, so I don't lose it.",
+            "I've put a little ribbon on your case. It deserves one.",
             "I haven't forgotten you, dear. Is it cold where you are?",
             "I do like a full desk. It's like having visitors.",
             "Your case is keeping warm by the stove.",
@@ -78,7 +81,7 @@ LINES = {
             "I haven't told them the answer. It's very hard not to help.",
             "They're frowning at it. I've offered a cushion.",
             "If they can find the way, so can you, dear.",
-            "I'm knitting while they work. It's nearly a sleeve.",
+            "I'm knitting while they work. That's the second sleeve done.",
             "It's only fair to test it on somebody first. Like soup.",
         ],
         "repair": [
@@ -127,13 +130,13 @@ LINES = {
             "It walked in cold. No name, no answer, just my word.",
             "I watch it through the blinds. It hasn't blinked.",
             "If there's a hole in my story, this one will find it.",
-            "It's turning the pages slowly. I don't like slowly.",
+            "It's turning the pages slowly. Smart. I wrote them to be read twice.",
             "It wants the truth. I only gave it clues.",
         ],
         "repair": [
-            "A clue didn't hold. They never do, the first time. Back to it.",
-            "I tore out the page. The next one was worse. I kept going.",
-            "Somebody made a mistake. It was me.",
+            "A clue didn't hold. I had a word with it. It will now.",
+            "I tore out the page. The next one talked.",
+            "There was a mistake in the file. It didn't get past the door.",
             "The story had a limp. I'm setting the bone.",
             "One bad line can hang a whole case.",
             "The typewriter and I aren't speaking. We're working.",

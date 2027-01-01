@@ -18,5 +18,6 @@ for page,link in (('./','#home'),('mysteries','#mysteries'),('how','#how'),('pri
 h=re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n','',h) # a file on disk has no link preview
 h=re.sub(r'<link rel="apple-touch-icon"[^>]*>\n','',h) # and no place on a home screen
 h=re.sub(r'url\("/(assets/font-[a-z-]+\.woff2)"\)',lambda m:'url("data:font/woff2;base64,'+base64.b64encode((P/m[1]).read_bytes()).decode()+'")',h)
+for f in sorted((P/'assets').glob('font-*-licence.txt')): h=h.replace('</head>','<!--\n'+re.sub('-{2,}','',f.read_text())+'-->\n</head>',1) # the licence of a font goes where the font goes. A comment cannot hold two hyphens
 assert 'assets/' not in re.sub(r'base64,[^"]+','',h), 'leftover asset path'
 pathlib.Path('on-the-fly.html').write_text(h)

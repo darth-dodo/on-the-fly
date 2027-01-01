@@ -28,9 +28,12 @@ def paint(c, theme):
         scenes.append(f"{c['words']['wrongPicture']}={theme['wrongScene']}")
     start = c["cities"][0]
     cover = cover_of(c)
+    # The name alone misled the painter: for the painting "The Lantern Over Sion Lane" it drew a street lamp.
+    loot = c.get("order", {}).get("loot", "any")
+    kind = "" if loot == "any" else f"A {loot}: "
     # Last, because a case can do without it: then the picture of the first place is its cover.
     scenes.append(
-        f"city-{cover}={c['stolen']}. Behind it: {start['name']}, {start['country']}"[:500]
+        f"city-{cover}={kind}{c['stolen']}. Behind it: {start['name']}, {start['country']}"[:500]
     )
     # Missing pictures only leave a plain panel, so a failure here does not lose the case.
     try:

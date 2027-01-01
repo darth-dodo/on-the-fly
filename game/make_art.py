@@ -30,8 +30,9 @@ STYLE = (
 CITY = STYLE + ("Wide landscape scene. The lower third is calm and simple, large quiet flat shapes "
                 "with little detail. No people in the foreground. Scene: ")
 # The cover of one case. On a phone the top and the bottom are cut off, so the object stays in the middle.
-COVER = STYLE + ("Wide scene. One object is the hero: large, in the centre, at most two thirds of the height, whole, with calm space "
-                 "around it. Far behind it, small and simple, the skyline or landscape of the place named last. No people. "
+COVER = STYLE + ("Wide scene. One object is the hero: whole, in the centre, between a third and two thirds of the height, with "
+                 "calm space above and below it. Its name is only a name and may mislead, so draw the kind of thing it is: a painting is a "
+                 "framed picture, never the thing in its title. Far behind it, small and simple, the skyline or landscape of the place named last. No people. "
                  "Anything written on the object is only plain flat lines. Object and place: ")
 TRAVEL = STYLE + ("Wide scene with a strong feeling of movement and a large calm area of sky in the upper left. "
                   "No landmark, no famous building, no people, no licence plate. Scene: ")

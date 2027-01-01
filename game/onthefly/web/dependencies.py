@@ -34,6 +34,8 @@ async def sent_by_the_game(request: Request) -> Any:
         with anyio.fail_after(PATIENCE):
             async for part in request.stream():
                 body += part
+                if len(body) > LONGEST:  # the header above can say less than what comes
+                    return None
         return json.loads(body)
     except (ValueError, TimeoutError, ClientDisconnect):
         return None

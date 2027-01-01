@@ -12,12 +12,15 @@ permissions:
 jobs:
   watch:
     runs-on: ubuntu-latest
+    environment: production
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - run: sh scripts/check_site.sh https://on-the-fly-canvf.sprites.app
+        env:
+          SITE_TOKEN: ${{ secrets.SPRITE_WEB_TOKEN }} # empty while that address is public
       - run: sh scripts/check_site.sh https://onthefly.cc
         if: always() # a problem at one address must not hide the other
 

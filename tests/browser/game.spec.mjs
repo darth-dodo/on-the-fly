@@ -1441,6 +1441,74 @@ test("the order form asks one question, and its button orders one case, also aft
   expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
 });
 
+// A pretend Turnstile. `says` is what Cloudflare would do with this browser.
+const withCheck = async (page, says) => {
+  await page.route("**/api/job", (route) => route.fulfill({ json: { status: "idle", writing: 0, waiting: 0, check: "the-site-key" } }));
+  await page.route("https://challenges.cloudflare.com/**", (route) => route.fulfill({ contentType: "text/javascript", body: `
+    globalThis.turnstile = {
+      render: (place, options) => { globalThis.asked = [options.sitekey, options.action]; place.textContent = "Cloudflare"; setTimeout(() => ${says}); return "1"; },
+      remove: () => {},
+    };` }));
+  // The server of the tests has no keys, so its policy does not name Cloudflare. tests/test_server.py checks the real one.
+  await page.route("**/story*", async (route) => {
+    const answer = await route.fetch();
+    const policy = answer.headers()["content-security-policy"].replace("script-src 'self'", "script-src 'self' https://challenges.cloudflare.com");
+    return route.fulfill({ response: answer, headers: { ...answer.headers(), "content-security-policy": policy } });
+  });
+};
+
+test("an order carries Cloudflare's answer, and the check is gone afterwards", async ({ page }) => {
+  await openForOrders(page, { id: "1", status: "queued", ahead: 0, says: "In the tray." });
+  await withCheck(page, 'options.callback("a person")');
+  const sent = [];
+  page.on("request", (request) => request.url().endsWith("/api/new") && sent.push(request.headers()["x-person"]));
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  expect(await page.evaluate(() => typeof globalThis.turnstile)).toBe("undefined"); // not before an order
+  await send(page).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeVisible();
+  expect(sent).toEqual(["a person"]);
+  expect(await page.evaluate(() => globalThis.asked)).toEqual(["the-site-key", "order"]);
+  await expect(page.getByText("Cloudflare", { exact: true })).toHaveCount(0);
+});
+
+test("when Cloudflare's check fails nothing is ordered, and the page says so", async ({ page }) => {
+  const orders = await openForOrders(page, { id: "1", status: "queued", ahead: 0 });
+  await withCheck(page, 'options["error-callback"]("300010")');
+  await page.goto("/story");
+  await send(page).click();
+  await expect(page.locator("#problem")).toContainText("nothing was ordered");
+  await expect(send(page)).toBeEnabled();
+  expect(orders).toEqual([]);
+});
+
+test("a source in a case that nobody has looked at is a link only when it leads to Wikipedia", async ({ page }) => {
+  const SAFE = "https://en.wikipedia.org/wiki/Lisbon";
+  const urls = [SAFE, "https://wikipedia.org.example.com/", "https://en.wikipedia.org@example.com/", "https://example.com/?https://en.wikipedia.org/"];
+  let who = "link";
+  await page.route("**/api/cases", async (route) => {
+    const cases = await (await route.fetch()).json();
+    const one = cases.find(({ id }) => id === SEXTANT);
+    one.order = { ...one.order, who };
+    one.cities[0].learned = urls.map((url) => ({ fact: "A fact.", url }));
+    return route.fulfill({ json: cases });
+  });
+  for (const [whose, links] of [["link", [SAFE]], ["public", urls]]) {
+    who = whose;
+    await page.goto("/" + SEXTANT);
+    await page.evaluate(() => localStorage.removeItem("chase"));
+    await page.reload();
+    await page.getByRole("button", { name: "Take the case" }).click();
+    const { cities } = await page.evaluate((id) => globalThis.CASES.find((one) => one.id === id), SEXTANT);
+    await page.locator(".board li button", { hasText: cities[1].name }).click();
+    await giveUp(page).press("Enter");
+    await reallyGiveUp(page).press("Enter");
+    await expect(page.locator(".facts li")).toHaveCount(urls.length);
+    expect(await page.locator(".facts a").evaluateAll((all) => all.map((one) => one.getAttribute("href")))).toEqual(links);
+    await expect(page.locator(".facts")).toContainText("Source: wikipedia.org.example.com");
+  }
+});
+
 // The server's answer to a link that adds a device. `sent` holds what the page asked with.
 async function openLinks(page, status, json) {
   const sent = [];

@@ -215,7 +215,7 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 ## Limits
 
 - **Three cases** are written at a time, and ten more can wait.
-- **30 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, which the order page shows, and only the limit of 30. An order that is refused does not count. One that fails later does.
+- **100 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, which the order page shows, and only the limit of 100. Cloudflare can check that a person sends the order. An order that is refused does not count. One that fails later does.
 - **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
 - **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
 - **Many attempts fail.** 26 of 48 orders gave a playable case, up to 29 December 2026.[^record]

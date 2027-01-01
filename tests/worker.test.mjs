@@ -35,6 +35,17 @@ test("without its secret the Worker passes no address on, and nothing a visitor 
   assert.deepEqual(await through(t, {}, FORGED), [null, null]);
 });
 
+test("only the Worker's own token reaches the Sprite, and only when it has one", async (t) => {
+  let sent;
+  t.mock.method(globalThis, "fetch", async (request) => { sent = request; return new Response(); });
+  const visit = async (env) => {
+    await worker.fetch(new Request("https://onthefly.cc/", { headers: { Authorization: "Bearer a guess" } }), env);
+    return sent.headers.get("Authorization");
+  };
+  assert.equal(await visit({}), null);
+  assert.equal(await visit({ SPRITE_TOKEN: "the token" }), "Bearer the token");
+});
+
 test("a path can never lead to another server", async (t) => {
   let sent;
   t.mock.method(globalThis, "fetch", async (request) => { sent = request; return new Response(); });

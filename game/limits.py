@@ -58,8 +58,8 @@ def address_in(headers):
         address = ipaddress.ip_address(headers.get(ADDRESS_HEADER, ""))
         if isinstance(address, ipaddress.IPv4Address):
             return str(address)
-        # One home gets at least a /64 and can use any address in it.
-        return str(address.ipv4_mapped or ipaddress.ip_network((int(address), 64), strict=False))
+        # Many homes get a /56, which is 256 networks, and can use any address in it.
+        return str(address.ipv4_mapped or ipaddress.ip_network((int(address), 56), strict=False))
     except ValueError:
         return ""
 

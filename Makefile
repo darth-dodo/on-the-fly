@@ -50,8 +50,9 @@ lint: $(NODE_TOOLS) ## Check style, types, pages, workflows and security without
 	npx eslint .
 	npx html-validate game/*.html
 
-audit: ## Look for known weaknesses in the packages that run on the Sprite
+audit: ## Look for known weaknesses in the packages that run on the Sprite, and in the tool that deploys the Worker
 	uv export --quiet --frozen --no-dev --format requirements-txt | uvx pip-audit==2.10.1 --disable-pip --requirement /dev/stdin
+	npm --prefix cloudflare audit --package-lock-only
 
 secrets: ## Look for keys and passwords in this branch and its history. Needs Docker
 	@# gitleaks also passes when it could not read anything, so that counts as a failure here

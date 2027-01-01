@@ -1,5 +1,6 @@
 #!/bin/sh
 # Checks a running site from outside, the way a player reaches it. Usage: check_site.sh <address> [commit]
+# SITE_TOKEN is for a private address. Never set it for onthefly.cc.
 set -u
 site=$1
 commit=${2:-}
@@ -9,7 +10,7 @@ trap 'rm -f "$answer"' EXIT
 
 # A blocked visitor and a server that is down look alike without the code. cf-mitigated and cf-ray come from Cloudflare.
 get() { # path
-  said=$(curl -sf --compressed -m 10 -o "$answer" "$site$1" \
+  said=$(curl -sf --compressed -m 10 -o "$answer" ${SITE_TOKEN:+-H "Authorization: Bearer $SITE_TOKEN"} "$site$1" \
     -w 'HTTP %{http_code}, server "%header{server}", cf-mitigated "%header{cf-mitigated}", cf-ray "%header{cf-ray}"')
   code=$?
   [ $code = 0 ] || echo "$site$1 does not answer: curl $code, $said"

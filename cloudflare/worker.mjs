@@ -108,13 +108,16 @@ export default {
     // game/limits.py believes the address only with the secret. What a visitor sends under these names never gets through.
     passed.headers.delete("X-Visitor-Address");
     passed.headers.delete("X-Worker-Secret");
+    passed.headers.delete("Authorization");
+    // With a token the Sprite's own address can be private, and this is the only way in. Without one it must be public.
+    if (env.SPRITE_TOKEN) passed.headers.set("Authorization", "Bearer " + env.SPRITE_TOKEN);
     if (env.WORKER_SECRET) {
       passed.headers.set("X-Visitor-Address", request.headers.get("CF-Connecting-IP") || "");
       passed.headers.set("X-Worker-Secret", env.WORKER_SECRET);
     }
     if (request.method === "GET" && context && globalThis.caches && env.KEEP !== "off") {
       const visitor = new Headers(); // the limits count a refresh for whoever caused it. Nothing else of the visitor goes along
-      for (const name of ["X-Visitor-Address", "X-Worker-Secret"]) if (passed.headers.has(name)) visitor.set(name, passed.headers.get(name));
+      for (const name of ["X-Visitor-Address", "X-Worker-Secret", "Authorization"]) if (passed.headers.has(name)) visitor.set(name, passed.headers.get(name));
       const copy = await kept(globalThis.caches.default, url, (work) => context.waitUntil(work), visitor);
       if (copy) return copy;
     }

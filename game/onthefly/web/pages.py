@@ -9,6 +9,7 @@ import re
 from cast import CAST
 from check_case import load
 
+from onthefly.orders import person
 from onthefly.shared import settings
 
 TYPES = {
@@ -269,8 +270,8 @@ def own_words(url):
     return page.encode()
 
 
-def policy():
-    """The page may load only its own files. Its inline scripts are allowed by their hash."""
+def policy(also=""):
+    """The page may load only its own files, and `also`. Its inline scripts are allowed by their hash."""
     inline = re.findall(
         r"<script>(.*?)</script>", (settings.HERE / "index.html").read_text(encoding="utf-8"), re.S
     )
@@ -280,7 +281,7 @@ def policy():
     )
     return (
         "default-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; "
-        f"script-src 'self' {hashes}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        f"script-src 'self' {hashes}{also}; {f'frame-src{also}; ' if also else ''}base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     )
 
 
@@ -288,4 +289,12 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy": policy(),
+    # Half a year. Browsers ignore it on a visit without encryption, so a game on your own computer is not affected.
+    "Strict-Transport-Security": "max-age=15552000",
 }
+# Only the page that sends orders, and only while the check for persons is on
+WITH_CHECK = {"Content-Security-Policy": policy(" https://challenges.cloudflare.com")}
+
+
+def headers_of(path):
+    return HEADERS | WITH_CHECK if path == "/story" and person.site_key() else HEADERS

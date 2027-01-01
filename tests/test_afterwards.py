@@ -14,6 +14,7 @@ ORDER = {"place": "world", "loot": "any", "subject": "any", "mood": "dry", "play
 ENTRY = "I took it because the shelf looked tired, and then I needed a very long lunch."
 URL = "https://en.wikipedia.org/wiki/An_old_theft"
 QUOTE = "In 1871 a silver spoon was stolen from the town hall of Plumford."
+PAGE = f"Plumford. {QUOTE}[3] Nobody was hurt."
 CLAIM = {
     "year": 1871,
     "text": "In 1871 somebody stole the silver spoon of Plumford. It was never found.",
@@ -40,7 +41,7 @@ def said(monkeypatch):
     monkeypatch.setattr(
         outside,
         "wikipedia",
-        lambda url: f"Plumford. {QUOTE}[3] Nobody was hurt." if url == URL else None,
+        lambda url: PAGE if url == URL else None,
     )
     chat.answers, chat.asked = answers, asked
     return chat
@@ -95,7 +96,7 @@ REAL = {**ORDER, "theft": "real"}
 
 def test_a_real_theft_is_shown_when_its_page_says_so(said):
     said.answers.append(YES)
-    assert real_theft.checked(CLAIM, REAL) == {"text": CLAIM["text"], "url": URL}
+    assert real_theft.checked(CLAIM, PAGE) == {"text": CLAIM["text"], "url": URL}
     assert QUOTE in said.asked[0]
 
 
@@ -110,11 +111,10 @@ def test_a_real_theft_is_shown_when_its_page_says_so(said):
         {**CLAIM, "year": 1872},
         {**CLAIM, "text": "word " * 80},
         {**CLAIM, "quote": "In 1871 a golden spoon was stolen from the town hall."},
-        {**CLAIM, "url": "https://example.org/wiki/An_old_theft"},
     ],
 )
 def test_a_claim_without_proof_never_reaches_the_second_ai(said, claim):
-    assert real_theft.checked(claim, REAL) is None
+    assert real_theft.checked(claim, PAGE) is None
     assert not said.asked
 
 
@@ -129,39 +129,45 @@ def test_a_claim_without_proof_never_reaches_the_second_ai(said, claim):
 )
 def test_a_real_theft_that_the_second_ai_doubts_is_left_out(said, answer):
     said.answers.append(answer)
-    assert real_theft.checked(CLAIM, REAL) is None
-
-
-def test_without_the_wish_no_theft_is_looked_at(said):
-    assert real_theft.checked(CLAIM, ORDER) is None
-    assert not said.asked
+    assert real_theft.checked(CLAIM, PAGE) is None
 
 
 TOLD = {key: CLAIM[key] for key in ("year", "text", "quote")}
 SHOWN = {"text": CLAIM["text"], "url": URL}
 
 
-def test_a_wrong_quote_gets_a_second_look_at_the_page_that_inspired_the_story(said):
-    """nod copied the sentence badly, but the page does tell of the theft."""
-    said.answers.extend([TOLD, YES])
-    claim = {**CLAIM, "quote": "In 1871 a golden spoon was stolen from the town hall."}
-    assert real_theft.found(claim, REAL, CASE, []) == SHOWN
-    assert QUOTE in said.asked[0]
+def search_before(order=REAL, used=()):
+    return real_theft.before(order, used)
 
 
-@pytest.mark.parametrize("claim", [None, "text", {**CLAIM, "url": "https://example.org/wiki/x"}])
-def test_without_a_page_from_nod_a_theft_like_this_one_is_told_and_marked(said, claim):
+def search_after(order=REAL, used=()):
+    return real_theft.like(CASE, order, used)
+
+
+both = pytest.mark.parametrize("search", [search_before, search_after])
+
+
+def test_a_theft_is_found_before_the_story_and_fits_what_was_ordered(said):
     said.answers.extend([["No such page", 7, "An old theft"], TOLD, YES])
-    assert real_theft.found(claim, REAL, CASE, []) == {**SHOWN, "like": "case"}
+    assert search_before({**REAL, "loot": "painting"}) == SHOWN
+    assert "an invented painting" in said.asked[0]
+    assert QUOTE in said.asked[1]
+
+
+def test_a_theft_found_after_the_story_resembles_it_and_is_marked(said):
+    said.answers.extend([["No such page", 7, "An old theft"], TOLD, YES])
+    assert search_after() == {**SHOWN, "like": "case"}
     assert CASE["stolen"] in said.asked[0]
 
 
-def test_a_theft_that_another_story_tells_is_not_told_again(said):
+@both
+def test_a_theft_that_another_story_tells_is_not_told_again(said, search):
     said.answers.append(["An old theft"])
-    assert real_theft.found(None, REAL, CASE, [{"real": {"url": URL}}]) is None
+    assert search(used=real_theft.used_in([{"real": {"url": URL}}, {"real": {}}, {}])) is None
     assert URL in said.asked[0]
 
 
+@both
 @pytest.mark.parametrize(
     "answers",
     [
@@ -173,18 +179,20 @@ def test_a_theft_that_another_story_tells_is_not_told_again(said):
         [["An old theft"], TOLD, {**YES, "supported": False}],
     ],
 )
-def test_only_a_confirmed_theft_is_told_and_nothing_stops_the_story(said, answers):
+def test_only_a_confirmed_theft_is_told_and_nothing_stops_the_story(said, search, answers):
     said.answers.extend(answers)
-    assert real_theft.found(None, REAL, CASE, []) is None
+    assert search() is None
     assert not said.answers
 
 
-def test_nobody_waits_for_page_after_page(said, monkeypatch):
+@both
+def test_nobody_waits_for_page_after_page(said, search, monkeypatch):
     monkeypatch.setattr(real_theft, "PATIENCE", -1)
     said.answers.append(["An old theft"])
-    assert real_theft.found(None, REAL, CASE, []) is None
+    assert search() is None
 
 
-def test_without_the_wish_no_theft_is_searched(said):
-    assert real_theft.found(CLAIM, ORDER, CASE, []) is None
+@both
+def test_without_the_wish_no_theft_is_searched(said, search):
+    assert search(ORDER) is None
     assert not said.asked

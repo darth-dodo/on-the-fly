@@ -335,7 +335,7 @@ def write_brief(file, order, known, plan, c):
         else "",
         menu.MOODS[order["mood"]],
         menu.PLAYERS[order["players"]],
-        real_theft.wish(order, known),
+        real_theft.wish(order.get("real")),
     ]
     brief = (settings.HERE / BRIEF).read_text(encoding="utf-8")
     for slot, value in {
@@ -347,10 +347,6 @@ def write_brief(file, order, known, plan, c):
         + "\n".join(filter(None, wish))
         + "\nWho plays changes only the tone, the briefing and the ending. Nothing else is known about the players, so never "
         "guess or invent anything about them.\n",
-        "REAL": ',\n  "real" (the old theft that THE PLAYER ASKED FOR above, as an object with the four fields named there)'
-        if order.get("theft")
-        else "",
-        "MORE": ", and as many as you need for the real theft" if order.get("theft") else "",
         "GANG": briefing.gang_text(plan),
         "THIEF": plan["thief"],
         "CLUES": planning.plan_text(plan),
@@ -440,8 +436,6 @@ def told(c, draft):
     draft = draft if isinstance(draft, dict) else {}
     for key in ("title", "stolen", "briefing", *ENDINGS, "note"):
         c[key] = words(draft.get(key))
-    if draft.get("real"):
-        c["real"] = draft["real"]  # looked at once the case has passed
     stops = draft.get("stops")
     stops = [s if isinstance(s, dict) else {} for s in stops] if isinstance(stops, list) else []
     stops += [{}] * (5 - len(stops))
@@ -510,11 +504,7 @@ def mend(draft, brief, problems):
     journal.record(
         records.step, journal.writing.case, "repair", f"small story call ${cost or 0:.4f}"
     )
-    new = json.loads(talk.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
-    # The call opens no page, so what nod read about a real theft stays as it was
-    if isinstance(new, dict) and isinstance(draft, dict) and draft.get("real"):
-        new["real"] = draft["real"]
-    return new
+    return json.loads(talk.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
 
 
 def wrong_lines(c):

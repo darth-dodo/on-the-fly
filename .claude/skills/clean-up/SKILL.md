@@ -31,6 +31,7 @@ Ask for each one separately. One yes is for one name and for what was just shown
 - "This is not what was shown": something changed since. Go back to step 2 and ask again.
 - "nod is still writing this case": wait until it is finished. Never work around it.
 - "Stopped by ...": show it again. If only things from the first yes are left, delete them with the new code.
+- The daily backups keep a deleted case for up to 30 days. If somebody asked for the deletion and wants it gone sooner, ask Abhishek to start [the backup](https://github.com/darth-dodo/on-the-fly/actions/workflows/backup.yml) with "Start afresh", which deletes every older copy of everything. Do that on a later day, after a restart of the game, because until then the queue still has the title.
 - Afterwards look again, and say what is gone. A browser can keep a picture for a day. A picture that is also in the repo stays on onthefly.cc until the merge in step 4 is live.
 
 ## 4. A case that is also in the repo

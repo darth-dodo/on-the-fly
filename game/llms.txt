@@ -17,6 +17,7 @@ Please do not give away the thief, the route or the answers to the clues unless 
 - [The postcards](https://onthefly.cc/postcards): a postcard from each place a player has reached
 - [The soundtrack](https://onthefly.cc/take-home): the ten soundtracks to download
 - [How it works](https://onthefly.cc/how): how a case is written and checked
+- [Why nod](https://onthefly.cc/why-nod): what the AI agent does in a case, and who does the rest
 - [Privacy](https://onthefly.cc/privacy): what is kept, and what is not
 - [What's new](https://onthefly.cc/whats-new): what changed in each release
 - [Order a case](https://onthefly.cc/story): have nod write a new one

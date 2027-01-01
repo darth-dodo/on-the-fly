@@ -3252,7 +3252,7 @@ for (const width of [320, 390, 1280]) {
     expect(await cutText(page), "off").toEqual([]); // the third button still fits
     await button.click();
     await page.reload();
-    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "postcards", "take-home", "story"]) {
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "why-nod", "postcards", "take-home", "story"]) {
       await page.goto(path === "home" ? "/" : "/" + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
@@ -4287,6 +4287,32 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
   await expect(heading1(page)).toHaveText("Vesper");
 });
 
+test("a page says why nod, thanks it by link, and shows only abstract pictures", async ({ page }) => {
+  await page.goto("/how");
+  await page.getByRole("link", { name: "Why nod?" }).click();
+  await expect(page).toHaveURL("/why-nod");
+  await expect(page).toHaveTitle("Why nod | On the Fly");
+  await expect(heading1(page)).toBeFocused();
+  await expect(main(page).getByRole("link", { name: "nod", exact: true })).toHaveAttribute("href", "https://github.com/n8n-io/nod");
+  await expect(main(page)).toContainText("n8n does not run or endorse it");
+  await expect(main(page).getByRole("link", { name: "Have nod write yours" })).toHaveAttribute("href", "story");
+  await expect(page.locator("main .tiles li")).toHaveCount(3);
+  for (const image of await page.locator("main img").all()) {
+    await expect(image).toHaveAttribute("src", /^assets\/why-nod-/);
+    await expect(image).toHaveAttribute("alt", "");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    expect(await page.evaluate(() => globalThis.document.querySelector("#app").scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.goto("/flynn");
+  await page.getByRole("link", { name: "Why we chose nod" }).click();
+  await expect(page).toHaveURL("/why-nod");
+});
+
 for (const name of ["flynn", "vesper"]) test(`the page of ${name} fits a small phone and a laptop, in light and dark`, async ({ page }) => {
   for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await page.setViewportSize({ width, height: 844 });
@@ -4608,7 +4634,7 @@ test("How it works says that the cases are written with nod, links to it, and ca
 test("no link has the blue or the purple of the browser", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":3}'));
-  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
+  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/why-nod", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
     await page.goto(path);
     await expect(heading1(page)).toBeVisible();
     expect(await page.locator("a").count(), path).toBeGreaterThan(0);

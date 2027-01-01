@@ -770,9 +770,9 @@
           el("h1", {}, "How it works"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
-              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web, then plans a chase through five of them and writes the clues. The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
+              "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web and writes a story around five of them. ", el("a", { href: addressOf("why-nod") }, "Why nod?"), " The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
             step("how-test", "Another robot follows footprints with a lantern", "Another AI tests it",
-              "It must solve the case without seeing the answer. If a clue is unfair, nod gets two tries to fix it. If it still fails, the case is thrown away."),
+              "It must solve the case without seeing the answer. If a clue is unfair, it is written again. If it still fails, the case is thrown away."),
             step("how-solve", "Five dark figures behind glass, and a red bag on the floor", "You solve it",
               "Question witnesses, choose where to go next, and name one of five suspects. Be quick: the thief is about to meet a buyer.")))),
       // A real case from the log of 27 December 2026. The clues are word for word: do not edit them.
@@ -1343,7 +1343,28 @@
       }
     },
     el("h2", {}, "Who writes the cases?"),
-    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we."));
+    el("p", {}, "Not Flynn, who only gets to sit at the desk. New cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. Flynn says thank you, and so do we. ", el("a", { href: addressOf("why-nod") }, "Why we chose nod")));
+  }
+
+  // Every sentence must be true: check it when somebody else takes over a part of a case, or nod gets a new one. nod is never drawn (docs/adr/0022), so the pictures are abstract.
+  function whyNodScreen() {
+    document.title = "Why nod | On the Fly";
+    show("why-nod", el("main", { class: "page" },
+      el("h1", {}, "Why nod"),
+      el("p", { class: "lead" }, el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), " is an open source AI agent by n8n. It researches our new cases and writes their stories. Thank you to everyone who builds it."),
+      el("ol", { class: "tiles" },
+        step("why-nod-search", "", "It looks things up",
+          "nod searches the web and opens pages about the real places of a case. For each stop it brings back a surprising fact and the address of the page, so you can check it after the chase."),
+        step("why-nod-write", "", "It writes the story",
+          "The stolen object, the briefing, your arrival at each stop, the witnesses who saw the thief, and the endings: nod writes them around what it has read."),
+        step("why-nod-finish", "", "It finishes the job",
+          "nod gets one long brief. It plans its own steps, reads what it needs and saves the whole story as a file. No person steers it on the way.")),
+      el("h2", {}, "Why an agent, and not only a model?"),
+      el("p", {}, "A model alone writes from what it remembers. nod has a browser and can go and look. It is also open source, so it runs on our own server, with the model we choose."),
+      el("h2", {}, "Who does the rest?"),
+      el("p", {}, "In most new cases our code picks the route, and another AI model words the clues about it. Our code also picks the thief. An AI from another company tests each case, and one more paints the pictures. ", el("a", { href: addressOf("how") }, "How it works")),
+      el("p", {}, "On the Fly is an independent project. n8n does not run or endorse it."),
+      online && el("p", {}, askNod({ class: "cta" }, "Have nod write yours"))));
   }
 
   function vesperScreen() {
@@ -2614,7 +2635,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, "why-nod": whyNodScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

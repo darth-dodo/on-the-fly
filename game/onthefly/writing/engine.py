@@ -28,7 +28,16 @@ from check_case import (
 from onthefly.fairness import atlas, choosing, flight_hours
 from onthefly.orders import menu
 from onthefly.shared import ai, journal, settings
-from onthefly.writing import briefing, checks, one_clue, planning, progress, repairing, talk
+from onthefly.writing import (
+    briefing,
+    checks,
+    one_clue,
+    planning,
+    progress,
+    real_theft,
+    repairing,
+    talk,
+)
 
 BRIEF = "brief-table.md"
 SWAPS = 6  # other legs to try when nobody can word the clues of one
@@ -234,12 +243,14 @@ def words_for(route, todo, known, same_stop=False, stuck=()):
 
 def route_for(order, known, plan):
     """A fair route with its clues, ready to be saved with the job."""
+    start = order.get("start")
     for _ in range(5):
-        table = atlas.some(order["place"], used_places(known))
+        table = atlas.some(order["place"], used_places(known), (start,) if start else ())
         if puzzle := choosing.choose(
             table,
             liked=atlas.liked(order["subject"], order["place"]),
             starts=planning.starts(known),
+            start=start,
         ):
             break
     else:
@@ -281,6 +292,7 @@ def write_brief(file, order, known, plan, c):
         else "",
         menu.MOODS[order["mood"]],
         menu.PLAYERS[order["players"]],
+        real_theft.wish(order, known),
     ]
     brief = (settings.HERE / BRIEF).read_text(encoding="utf-8")
     for slot, value in {
@@ -344,6 +356,8 @@ def told(c, draft):
     draft = draft if isinstance(draft, dict) else {}
     for key in ("title", "stolen", "briefing", *ENDINGS, "note"):
         c[key] = words(draft.get(key))
+    if draft.get("real"):
+        c["real"] = draft["real"]  # looked at once the case has passed
     stops = draft.get("stops")
     stops = [s if isinstance(s, dict) else {} for s in stops] if isinstance(stops, list) else []
     stops += [{}] * (5 - len(stops))

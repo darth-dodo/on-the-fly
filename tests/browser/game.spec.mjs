@@ -882,6 +882,33 @@ test("out of time, the guide shows where the time went and explains only the sol
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test("only a win shows the thief's diary and the real case behind the story", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/london");
+  const entries = await page.evaluate((title) => {
+    const one = globalThis.CASES.find((c) => c.title === title);
+    one.diary = one.cities.map((_, n) => `Entry ${n + 1} <b>of mine</b>.`);
+    one.real = { text: "In 1871 somebody stole a silver spoon.", url: "https://en.wikipedia.org/wiki/An_old_theft" };
+    return one.cities.map((city) => city.name);
+  }, TITLE);
+  const [diary, real] = ["The thief's diary", "The real case behind it"].map((name) => page.locator("details", { has: page.getByText(name, { exact: true }) }));
+  await arrest(page, TITLE);
+  await expect(diary.getByText("Entry 1")).toBeHidden();
+  await diary.locator("summary").press("Enter");
+  await expect(diary.locator("h2")).toHaveText(entries);
+  await expect(diary.getByText("Entry 5 <b>of mine</b>.")).toBeVisible();
+  await real.locator("summary").press("Enter");
+  await expect(real.getByRole("link")).toHaveAttribute("href", "https://en.wikipedia.org/wiki/An_old_theft");
+  if (process.env.SHOTS) await page.locator(".folds").screenshot({ path: `${process.env.SHOTS}/ending.png` });
+  await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByRole("button", { name: "Take the case" }).click();
+  await page.getByRole("button", { name: "Give up the chase" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Give up the chase" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "The trail went cold" })).toBeVisible();
+  for (const part of [diary, real]) await expect(part).toHaveCount(0);
+});
+
 test("after a win, or when nothing was solved, there is no guide", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/london");
@@ -2323,6 +2350,42 @@ test("the place is one menu with continents and cities, which fits a phone and w
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   expect(orders).toEqual([{ players: "any", place: "europe", loot: "any", subject: "any", mood: "dry" }]);
+});
+
+test("a city to start in and the place never contradict each other, and both go with the order", async ({ page }) => {
+  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await page.getByText("Choose more").click();
+  const [place, start] = ["Where?", "Where does it start?"].map((name) => page.getByRole("combobox", { name }));
+  await expect(start).toHaveValue("");
+  expect(await start.evaluate((select) => [...select.querySelectorAll("optgroup")].map((one) => one.label))).toEqual(["Africa", "Asia", "Europe", "North America", "Oceania", "South America"]);
+  await place.selectOption("asia");
+  await start.selectOption("Lisbon");
+  await expect(place).toHaveValue("world"); // Lisbon is not in Asia
+  await place.selectOption("europe");
+  await expect(start).toHaveValue("Lisbon");
+  await place.selectOption("berlin");
+  await expect(start).toHaveValue("");
+  await start.selectOption("Lisbon");
+  await page.getByRole("radio", { name: "Yes, an old one" }).check();
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
+  await send(page).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  expect(orders).toEqual([{ players: "any", place: "world", start: "Lisbon", loot: "any", theft: "real", subject: "any", mood: "dry" }]);
+});
+
+test("without the list of cities a story can still be ordered", async ({ page }) => {
+  const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
+  await page.route("**/api/starts", (route) => route.fulfill({ body: "not JSON" }));
+  await page.goto("/story");
+  await expect(send(page)).toBeEnabled();
+  await page.getByText("Choose more").click();
+  await expect(page.getByRole("combobox")).toHaveCount(1);
+  await send(page).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
+  expect(orders).toEqual([{ players: "any", place: "world", loot: "any", subject: "any", mood: "dry" }]);
 });
 
 const filters = (page) => ({

@@ -55,7 +55,7 @@ A wrong address or a failure leads to a page with a way back.
    **Stuck?** Above the routes stands "Phone the bureau", once the player has a clue it can help with. Flynn then says which clue to start with, and marks the one fact of each route to compare. At least one route does not fit it. A call costs two hours, or ten minutes inside one city, and there is one in each chase. It never names the right route, and does not lower the rank. At a few stops there is no call, because the routes do not answer the clue in the same line.
 4. **Compare the suspects.** Five suspects have four traits each: hair, hobby, food and accessory. The notebook keeps every clue. Once you know something about the thief, it reminds you that you can skip others who saw them, when that is good advice.
 5. **Make the arrest.** At the fifth place, put a name on the warrant. You get one chance.
-6. **See how it ended.** You win, name the wrong person, run out of time or give up. The first screen says how it went, your rank and what to do next. After a loss, "Where the trail went cold" comes next: which of the clues you heard do not fit the person you named, or where your time went. It never names the thief or a later stop. Then come two postcards, one from the last place you reached and one with a line from Flynn. The rest is closed until you open it: who lied, after a loss how the clues of the legs you solved worked, and "How the case was built" with your route, nod's note and the real facts behind the clues, with sources, for the part of the route you solved.
+6. **See how it ended.** You win, name the wrong person, run out of time or give up. The first screen says how it went, your rank and what to do next. After a loss, "Where the trail went cold" comes next: which of the clues you heard do not fit the person you named, or where your time went. It never names the thief or a later stop. Then come two postcards, one from the last place you reached and one with a line from Flynn. The rest is closed until you open it: after a win the thief's diary, which tells the same chase from the other side in five short entries, and the real theft behind the story if you ordered one (only in cases written since January 2027), who lied, after a loss how the clues of the legs you solved worked, and "How the case was built" with your route, nod's note and the real facts behind the clues, with sources, for the part of the route you solved.
 
 A chase can cross the world or one continent in five days, or one city in a single day. On a continent, the wrong routes stay there too, so the continent never gives the answer away.
 
@@ -137,9 +137,15 @@ Your browser remembers the best rank for each case. The ending says what the nex
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
    | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), the Mediterranean, Mumbai, Berlin |
+   | Where does it start? | Anywhere, or one of 314 cities |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
+   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
+
+   A chosen city is the first stop, and the chase never comes back to it. The two questions about places never contradict each other: if you choose a city outside your continent, the place becomes "Worldwide", and if you choose a place without your city, the start becomes "Anywhere". A chase inside Berlin or Mumbai and one in space have no start to choose.
+
+   With a real theft, nod looks for a famous one that is more than 100 years old and in which nobody was hurt. It only inspires the story: the object, the thief and the chase stay invented. After a win you can read what really happened, with a link to Wikipedia. If nod finds none, or we cannot confirm it, the case plays as usual and that part is missing.
 
    Who is playing only changes the tone, the briefing and the ending. For a family, nod is asked to keep everything suitable for children. No code checks that.
 
@@ -205,7 +211,7 @@ The game's server saves nothing that identifies a visitor, except the devices th
 |---|---|
 | Your browser | Best ranks, how many places you reached in each case, the last unfinished chase, the result of the last daily mystery with the number of days in a row, the cases you ordered, light or dark, easier reading on or off, sound on or off, the chosen soundtrack, which of Flynn's notes for new players you have seen, and the secret of a device that the owner added, with a note whether it still counts |
 | The server, for each device of the owner | A name, the day it was added, and a hash of its secret. Not which orders it made |
-| The server, for each order | The five choices, also who is playing, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
+| The server, for each order | The choices, also who is playing and where it starts, start and end, the result, what was unfair in each draft, and how long each stage took. Also which websites nod read, and what its AI calls cost. Never nod's thoughts. The case itself is kept, and nod, a program of its own, keeps its drafts and notes |
 | The server, for each case and day | How often it was started, solved, lost on the wrong name, lost on time and given up. How often each later stop was reached, each rank was earned and the thief was caught before the handover. In a case with a liar, how often players caught the liar, accused an honest witness or could not tell. How often Vesper mode was started, and Vesper caught. Each is a separate total. If a case is played only once on a day, that day's totals show how that chase went, but not who played. Plays on a device of the owner are left out, here and in the next row |
 | The server, for each time a case page is opened or a chase is started | The case, which of the two it was, and the time in UTC, to the minute. Nothing links two of these. At most 500 for each case and day, both together. A private case may have had one player, so the times can show when that person played |
 | Sentry, once it is switched on, for an error on the server | The type of the error and where in the code it was, the time, the version of the game, the stage of the case and the first 8 characters of its id. Never the error's own words, the whole id or anything about a visitor |

@@ -166,8 +166,8 @@
       $("other").href = "story";
       show("how-solve", "50%", "Five suspects stand in silhouette behind a lit window, with a red bag on the ground outside");
     } else if (!waiting) {
-      const { id, players, place, loot, subject, mood } = job;
-      failed = { id, listed: isListed(id), choices: { players, place, loot, subject, mood } };
+      const { id, players, place, start, loot, theft, subject, mood } = job;
+      failed = { id, listed: isListed(id), choices: { players, place, start, loot, theft, subject, mood } };
       $("result").textContent = noCredit ? NO_CREDIT
         : job.reason === "unfair" ? "A clue was still unfair after two repairs, so the case was thrown away." : "The case could not be written.";
       $("take").textContent = "Play a finished case"; // only without credit
@@ -343,6 +343,7 @@
     beyond.innerHTML = '<option value="inner-planets">The inner planets</option><option value="outer-planets">The outer planets</option><option value="deep-space">Deep space</option><option value="space">Earth and space</option>';
     $("place").append(beyond);
     $("place").value = "inner-planets";
+    begin.value = "";
     $("found").textContent = "You found the fourth mood: a bounty hunt in space. Under \"Where?\" you choose how far out it goes. See you, space detective.";
   };
   $("moods").addEventListener("click", (event) => { if (!typed) press(event); });
@@ -356,10 +357,31 @@
   // The second half of a double click on a link to this page must not order anything.
   send.addEventListener("click", (event) => { if (event.detail > 1) event.preventDefault(); });
   let seen = false; // whether the folded choices were ever open
-  more.addEventListener("toggle", () => { seen = true; });
+  more.addEventListener("toggle", () => { seen = true; loadStarts(); });
+
+  // The cities a case can begin in. They come when somebody opens the choices, and without them the question stays away.
+  const begin = $("start");
+  const starts = new Map(); // the name of each city, and the answers to "Where?" that it suits
+  async function loadStarts() {
+    if (starts.size) return;
+    let cities;
+    try { cities = await api("starts"); } catch { return; } // asked again when it is opened again
+    if (starts.size) return;
+    const groups = new Map([...$("place").options].map((option) => [option.value, Object.assign(document.createElement("optgroup"), { label: option.text })]));
+    for (const city of cities.sort((a, b) => a.name.localeCompare(b.name))) {
+      starts.set(city.name, city.in);
+      groups.get(city.in[0]).append(new Option(city.name + ", " + city.country, city.name));
+    }
+    begin.append(...[...groups.values()].filter((group) => group.children.length));
+    $("begins").hidden = false;
+  }
+  // The two questions about places never contradict each other: the one that was answered last counts.
+  const fitsStart = () => !begin.value || $("place").value === "world" || starts.get(begin.value).includes($("place").value);
+  begin.addEventListener("change", () => { if (!fitsStart()) $("place").value = "world"; });
+  $("place").addEventListener("change", () => { if (!fitsStart()) begin.value = ""; });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const sent = Object.fromEntries(new FormData(form));
+    const sent = Object.fromEntries([...new FormData(form)].filter(([, answer]) => answer)); // without "Anywhere" and "all invented"
     // Nobody saw a place or a mood, so chance picks them, and not every story is worldwide and dry.
     if (!seen && !more.open) Object.assign(sent, { place: pick("place"), mood: pick("mood") });
     order(sent);

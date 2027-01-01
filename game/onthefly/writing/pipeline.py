@@ -16,12 +16,14 @@ from onthefly.shared import ai, files, journal, outside, sentry, settings
 from onthefly.writing import (
     briefing,
     checks,
+    diary,
     engine,
     live_view,
     pictures,
     planning,
     progress,
     quip,
+    real_theft,
     repairing,
     talk,
     trial,
@@ -85,12 +87,24 @@ def make_case(case_id, order):
             if not checks.forgivable(problems):
                 return progress.fail("unfair")
             journal.record(records.step, case_id, "repair", LET_THROUGH)
+        # nod may claim a real theft. It waits outside the case until somebody has looked at it, also over a restart.
+        claim = c.pop("real", None)
+        c.pop("diary", None)
         c.update(id=case_id, made=int(time.time() * 1000), note=briefing.clean_note(c), order=order)
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         if book.jobs[case_id].get("route"):
             book.change(case_id, route=None)  # it is in the draft now, and the queue stays small
-        # Saved before and after this call: a restart during it costs only the line
-        c["quip"] = quip.quip_for(c, order, known)
+        # Saved before and after these calls: a restart during them costs only what they bring
+        c["quip"], c["diary"], real = engine.in_threads(
+            lambda write: write(),
+            [
+                lambda: quip.quip_for(c, order, known),
+                lambda: diary.diary_for(c, order),
+                lambda: real_theft.checked(claim, order),
+            ],
+        )
+        if real:
+            c["real"] = real
         files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))
         hang_pictures(c, theme, accepted, ready)
     except Exception as error:

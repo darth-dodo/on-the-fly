@@ -1,6 +1,6 @@
 # A real theft behind a story is shown only with proof from Wikipedia
 
-**Status:** in the code since version 0.24.
+**Status:** in the code since January 2027.
 
 An order can ask for a story that is inspired by a real theft, and the ending then tells what really happened. Everything else in a story is invented and says so, but this text claims to be true. nod finds the theft on the open web, and a model can mix up two thefts or make one up.
 

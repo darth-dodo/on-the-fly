@@ -4,7 +4,7 @@ uv run evals/orders.py                        shows what a run costs. Calls nobo
 uv run evals/orders.py --limit 9              writes 20 stories, starts none that could go over that many dollars
 uv run evals/orders.py --limit 1 --orders 2   the first two only
 uv run evals/orders.py --limit 1 --space      one story for each part of space that has a table of places
-uv run evals/orders.py --limit 3 --cities     five stories inside Berlin and five inside Mumbai
+uv run evals/orders.py --limit 4.50 --cities  ten stories inside Berlin and ten inside Mumbai
 uv run evals/orders.py --limit 9 --engine nod    the same orders the way nod does it alone
 
 It talks to the nod on this computer (`run-nod.sh`), never to the one of the live game. Each story goes the whole way
@@ -81,7 +81,7 @@ CITIES = [
             "players": turn(menu.PLAYERS, n),
         },
     }
-    for n in range(10)
+    for n in range(20)
 ]
 
 

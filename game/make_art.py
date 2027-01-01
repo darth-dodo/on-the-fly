@@ -29,11 +29,21 @@ STYLE = (
 )
 CITY = STYLE + ("Wide landscape scene. The lower third is calm and simple, large quiet flat shapes "
                 "with little detail. No people in the foreground. Scene: ")
-# The cover of one case. On a phone the top and the bottom are cut off, so the object stays in the middle.
-COVER = STYLE + ("Wide scene. One object is the hero: whole, in the centre, between a third and two thirds of the height, with "
-                 "calm space above and below it. Its name is only a name and may mislead, so draw the kind of thing it is: a painting is a "
-                 "framed picture, never the thing in its title. Far behind it, small and simple, the skyline or landscape of the place named last. No people. "
-                 "Anything written on the object is only plain flat lines. Object and place: ")
+# The cover of one case: a poster for a crime, not a picture of each word in the title. docs/DESIGN.md has the rule.
+# On a phone the top and the bottom are cut off, so what matters stays in the middle.
+COVER = (
+    "Full bleed flat screen-print illustration, a mid-century film noir mystery poster without words. One single bold idea that reads in one second, "
+    "even when the picture is as small as a stamp. Few, very large, simplified shapes with hard edges, flat areas of colour, no outlines, no gradients, "
+    "no photorealism. Strictly limited palette: ink navy, brick red, mustard yellow, warm cream, muted teal. Light paper grain. "
+    "The stolen object is the hero: one real, believable thing of its kind, whole, easy to recognise, large and in the centre, the brightest and sharpest shape. "
+    "It is lit hard against one large, flat, dark and empty field that fills at least half of the picture. "
+    "One thing tells that it is being stolen or holds a secret: its light, its shadow, its reflection, what is inside it or the place where it hangs. "
+    "Its name is only a name and may mislead, so draw the kind of thing it is: a painting is a framed picture, never the thing in its title. "
+    "The place named last is one small, simple, quiet outline, far away or through a window. "
+    "No clouds, no birds, no leaves, no plants, no big sun, no decoration that the idea does not need. No people, no faces, no hands. "
+    "Everything important sits in the middle half of the height, because the top and the bottom are cut off. "
+    "The scene runs off all four edges: no border, no margin, no frame around the picture. Anything written on the object is only plain flat lines. "
+    "Absolutely no text, letters, numbers, signage, logos, flags, signatures or watermarks anywhere. Object and place: ")
 TRAVEL = STYLE + ("Wide scene with a strong feeling of movement and a large calm area of sky in the upper left. "
                   "No landmark, no famous building, no people, no licence plate. Scene: ")
 FACE = STYLE + (

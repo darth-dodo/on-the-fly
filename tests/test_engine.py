@@ -412,13 +412,13 @@ def test_the_eval_can_order_each_part_of_space(monkeypatch, capsys):
 def test_the_eval_can_order_the_chases_inside_a_city(monkeypatch, capsys):
     monkeypatch.setattr(settings, "ENGINE", "table")
     assert sorted(one["order"]["place"] for one in orders.CITIES) == [
-        *CITIES[:1] * 5,
-        *CITIES[1:] * 5,
+        *CITIES[:1] * 10,
+        *CITIES[1:] * 10,
     ]
     for one in orders.CITIES:
         assert engine.runs(menu.Order(**one["order"]).model_dump())
     orders.main(["--cities"])
-    assert "10 examples" in capsys.readouterr().out
+    assert "20 examples" in capsys.readouterr().out
 
 
 def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_path):

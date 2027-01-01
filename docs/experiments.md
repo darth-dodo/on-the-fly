@@ -188,8 +188,8 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 
 ### And inside Berlin and Mumbai?
 
-Not run yet, because it costs money. `uv run evals/orders.py --limit 3 --cities` takes ten orders all the way, five for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. At 13 to 18 cents a story that is about $1.70. No pictures, and nothing touches the live game.
+Not run yet, because it costs money. `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. At 13 cents a story that is about $2.60, and no story starts once $2.60 is spent. No pictures, and nothing touches the live game.
 
 **Before any money, 1 January 2027:** code chose 14 routes in a row for each city, each after the stories before it, and none broke a free rule.
 
-**The rule, written before the run:** at 9 of 10 or more, both cities may go live this way. At 8, we look at what failed first. At 7 or fewer, or when one city loses two, that city stays with the old way (take `table` out of its theme). Claude also reads all the stories for dull or odd clues, for words that fit a world tour but no city, and for facts that are wrong, and says so here.
+**The rule, written before the run:** at 18 of 20 or more, both cities may go live this way. Below that, we look at what failed before anything is merged. A city that loses three or more keeps the old way until that is mended (take `table` out of its file in `themes/`). If the money ends sooner, at least nine of ten orders must have become a story. Claude also reads all the stories for dull or odd clues, for words that fit a world tour but no city, and for facts that are wrong, and says so here.

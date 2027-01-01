@@ -1036,7 +1036,7 @@
     {
       "version": "0.7.0", "name": "The Paper Trail",
       "lines": [
-        "Every route now has a guidebook. It is enough to solve every clue, even if you have never been there.",
+        "In a new case, every route has a guidebook. It is enough to solve every clue, even if you have never been there.",
         "A new case can stay on one continent. There are six to choose from. The penguins were not asked.",
         "Far fewer new cases should be thrown away before you can play them.",
         "Skipping the gossip at the last stop is no longer enough to beat the buyer. Nice try."

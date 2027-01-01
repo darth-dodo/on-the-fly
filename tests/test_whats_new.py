@@ -39,6 +39,7 @@ def test_the_lines_are_few_and_short():
         assert 1 <= len(one["lines"]) <= 4, one["version"]
         for line in one["lines"]:
             assert 0 < len(line) <= 120, line
+            assert not re.search(r"\b20\d\d\b", line), line  # players need no dates (#207)
             assert not re.search("[\u2013\u2014]", line), line
 
 

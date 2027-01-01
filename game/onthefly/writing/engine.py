@@ -347,6 +347,10 @@ def write_brief(file, order, known, plan, c):
         + "\n".join(filter(None, wish))
         + "\nWho plays changes only the tone, the briefing and the ending. Nothing else is known about the players, so never "
         "guess or invent anything about them.\n",
+        "REAL": ',\n  "real" (the old theft that THE PLAYER ASKED FOR above, as an object with the four fields named there)'
+        if order.get("theft")
+        else "",
+        "MORE": ", and as many as you need for the real theft" if order.get("theft") else "",
         "GANG": briefing.gang_text(plan),
         "THIEF": plan["thief"],
         "CLUES": planning.plan_text(plan),
@@ -506,7 +510,11 @@ def mend(draft, brief, problems):
     journal.record(
         records.step, journal.writing.case, "repair", f"small story call ${cost or 0:.4f}"
     )
-    return json.loads(talk.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
+    new = json.loads(talk.without_dashes(text[text.index("{") : text.rindex("}") + 1]))
+    # The call opens no page, so what nod read about a real theft stays as it was
+    if isinstance(new, dict) and isinstance(draft, dict) and draft.get("real"):
+        new["real"] = draft["real"]
+    return new
 
 
 def wrong_lines(c):

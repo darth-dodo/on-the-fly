@@ -146,7 +146,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
    A chosen city is the first stop, and the chase never comes back to it. "Change" opens a panel. You type a city or a country, take one of six well-known cities, or go through a continent, country by country. If you take "Anywhere in Africa", the whole chase stays there. If you then change to another city, the chase stays in the continent only if that city is a part of it. A chase inside Berlin or Mumbai and one in space have no first city to choose.
 
-   With a real theft, nod looks for a famous one that is more than 100 years old and in which nobody was hurt. It only inspires the story: the object, the thief and the chase stay invented. After a win you can read what really happened, with a link to Wikipedia. If nod finds none, or we cannot confirm it, the case plays as usual and that part is missing.
+   With a real theft, nod looks for a famous one that is more than 100 years old and in which nobody was hurt. It only inspires the story: the object, the thief and the chase stay invented. After a win you can read what really happened, with a link to Wikipedia. If nod names none, or we cannot confirm it, a second AI looks for another old theft that resembles the story, and the ending calls it "A real case like this one". If that fails too, the case plays as usual and the ending says that no theft could be confirmed.
 
    Who is playing only changes the tone, the briefing and the ending. For a family, nod is asked to keep everything suitable for children. No code checks that.
 

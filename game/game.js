@@ -866,6 +866,16 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.25.0", "name": "True Noir",
+      "flynn": { "pose": "think", "says": ["It was a dark and stormy night. I checked the records.", "The truth is a good disguise. Nobody expects it."] },
+      "lines": [
+        "Rain on the window. Five new files on the desk. Each one began with a theft that really happened.",
+        "We made the arrest, but the file stayed open. Win a case now, and it tells you the true story behind the clues.",
+        "The radio played a new tune, On the Fly. It ends with an arrest. Some covers went dark: one thing, one light.",
+        "Turn off the music and keep our voices, or the other way round. And if you ever wondered why nod: that file is open."
+      ]
+    },
+    {
       "version": "0.24.0", "name": "Dial V for Vesper",
       "vesper": { "pose": "cord", "says": ["You rang, darling?", "Do not hang up. I already did."] },
       "lines": [
@@ -2629,6 +2639,7 @@
             C.real && [el("h3", {}, C.real.like ? `A real ${C.real.like} like this one` : "The real case behind it"),
               C.real.title && el("p", { class: "name" }, C.real.title),
               el("p", {}, C.real.text), sourceLink(C.real.url)],
+            !C.real && C.order?.theft && el("p", {}, "You asked for a real theft. nod found none that we could confirm, so this one is all invented."),
             el("h3", {}, "What was true in this chase"),
             factList(firsts),
             others.length > 0 && el("details", {}, el("summary", {}, others.length === 1 ? "Show one more fact" : `Show ${others.length} more facts`), factList(others))),

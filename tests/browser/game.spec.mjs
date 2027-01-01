@@ -825,6 +825,26 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
   });
 }
 
+for (const [name, order, real, says] of [
+  ["was not found", { theft: "real" }, undefined, "You asked for a real theft. nod found none that we could confirm, so this one is all invented."],
+  ["was found", { theft: "real" }, { text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "The real case behind it"],
+  ["only resembles the story", { theft: "real" }, { like: "case", text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "A real case like this one"],
+  ["was not ordered", {}, undefined, null],
+]) {
+  test(`the ending is honest about a real theft that ${name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const id = "00000000-0000-4000-8000-000000000001";
+    const [sample] = await (await page.request.get("/api/cases")).json();
+    await page.route("**/api/case/*", (route) => route.fulfill({ json: { ...sample, id, order: { who: "link", mood: "dry", place: "world", ...order }, real } }));
+    await page.goto("/?case=" + id);
+    await arrest(page, sample.title, true);
+    const story = page.locator(".truth");
+    await expect(story).toBeVisible();
+    if (says) await expect(story).toContainText(says);
+    for (const other of ["You asked for a real theft", "The real case behind it", "A real case like this one"].filter((one) => !says?.startsWith(one))) await expect(story).not.toContainText(other);
+  });
+}
+
 const guideOf = (page) => page.locator("section.guide");
 
 test("after a wrong arrest the guide shows which clue did not fit, and never the thief", async ({ page }) => {

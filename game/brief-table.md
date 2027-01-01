@@ -19,10 +19,10 @@ JSON SHAPE. Save exactly these fields:
      "person": { "role", "says" } (the witness with the person clue of this stop) } ],
   "last": [ two more witnesses at the fifth stop: { "role", "says" } ],
   "win", "lose", "wrongWarrant" (1 or 2 sentences each),
-  "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. No clues, witnesses, suspects, stops or places) }
+  "note" (one or two sentences, under 40 words, in your own voice as the bureau's overworked researcher: something small you enjoyed or struggled with while researching. No clues, witnesses, suspects, stops or places){{REAL}} }
 
 RULES
-1. Open one or two pages for each stop, no more. The `fact` and the `arrival` make a player want to go there. Nothing in them, and nothing anywhere else, may name the next stop or say where the trail leads.
+1. Open one or two pages for each stop, no more{{MORE}}. The `fact` and the `arrival` make a player want to go there. Nothing in them, and nothing anywhere else, may name the next stop or say where the trail leads.
 2. Each person clue is under 30 words and contains its value from the list above word for word, for example "pickles", "red scarf" or "silver hair". It mentions no other hair, hobby, food or accessory of any suspect. If a value is not the thief's own, write that witness as calmly as the others.
 3. A person clue says nothing about where the thief is going, and names no city or country. Refer to the thief as "they".
 4. The two witnesses in `last` say in under 30 words that the thief is close by. They mention no hair, hobby, food or accessory of any suspect.

@@ -135,3 +135,56 @@ def test_a_real_theft_that_the_second_ai_doubts_is_left_out(said, answer):
 def test_without_the_wish_no_theft_is_looked_at(said):
     assert real_theft.checked(CLAIM, ORDER) is None
     assert not said.asked
+
+
+TOLD = {key: CLAIM[key] for key in ("year", "text", "quote")}
+SHOWN = {"text": CLAIM["text"], "url": URL}
+
+
+def test_a_wrong_quote_gets_a_second_look_at_the_page_that_inspired_the_story(said):
+    """nod copied the sentence badly, but the page does tell of the theft."""
+    said.answers.extend([TOLD, YES])
+    claim = {**CLAIM, "quote": "In 1871 a golden spoon was stolen from the town hall."}
+    assert real_theft.found(claim, REAL, CASE, []) == SHOWN
+    assert QUOTE in said.asked[0]
+
+
+@pytest.mark.parametrize("claim", [None, "text", {**CLAIM, "url": "https://example.org/wiki/x"}])
+def test_without_a_page_from_nod_a_theft_like_this_one_is_told_and_marked(said, claim):
+    said.answers.extend([["No such page", 7, "An old theft"], TOLD, YES])
+    assert real_theft.found(claim, REAL, CASE, []) == {**SHOWN, "like": "case"}
+    assert CASE["stolen"] in said.asked[0]
+
+
+def test_a_theft_that_another_story_tells_is_not_told_again(said):
+    said.answers.append(["An old theft"])
+    assert real_theft.found(None, REAL, CASE, [{"real": {"url": URL}}]) is None
+    assert URL in said.asked[0]
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        [urllib.error.URLError("x")],
+        [{}],
+        [["An old theft"], urllib.error.URLError("x")],
+        [["An old theft"], ["not an object"]],
+        [["An old theft"], {**TOLD, "year": 1872}],
+        [["An old theft"], TOLD, {**YES, "supported": False}],
+    ],
+)
+def test_only_a_confirmed_theft_is_told_and_nothing_stops_the_story(said, answers):
+    said.answers.extend(answers)
+    assert real_theft.found(None, REAL, CASE, []) is None
+    assert not said.answers
+
+
+def test_nobody_waits_for_page_after_page(said, monkeypatch):
+    monkeypatch.setattr(real_theft, "PATIENCE", -1)
+    said.answers.append(["An old theft"])
+    assert real_theft.found(None, REAL, CASE, []) is None
+
+
+def test_without_the_wish_no_theft_is_searched(said):
+    assert real_theft.found(CLAIM, ORDER, CASE, []) is None
+    assert not said.asked

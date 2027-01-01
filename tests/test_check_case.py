@@ -88,6 +88,9 @@ BREAKS = {
     "no clue repeats a fact": lambda c: right_flight(c)["facts"].append(
         " ".join(clue(c, "place")["says"].split()[-4:])
     ),
+    "no clue or fact is about time zones": lambda c: right_flight(c)["facts"].__setitem__(
+        2, "Standard time: 2 hours ahead of London"
+    ),
     "no quote names": lambda c: clue(c, "place").update(says=f"Off to {c['cities'][1]['name']}."),
     "person clues agree": lambda c: clue(c, "person").update(says="She said nothing useful."),
     "person clues leave one suspect": lambda c: [
@@ -142,6 +145,29 @@ def test_a_clue_may_not_share_a_telling_word_with_a_fact(case, says, caught):
     clue(case, "place").update(says=says)
     found = [x for x in check_case.failures(case) if x.startswith("no clue repeats a fact")]
     assert bool(found) is caught
+
+
+@pytest.mark.parametrize(
+    ("words", "caught"),
+    [
+        ("Clocks are ten hours behind Greenwich", True),
+        ("Keeps the time zone of Paris", True),
+        ("Three hours ahead of us, they said.", True),
+        ("They asked for something against jet lag.", True),
+        # Time that is no sum
+        ("The clocks show the same time all year", False),
+        ("The Sun does not set in June", False),
+        ("The train was two hours behind schedule.", False),
+        ("They wound up an old clock.", False),
+    ],
+)
+def test_no_clue_and_no_fact_asks_for_a_sum_with_time_zones(case, words, caught):
+    told = copy.deepcopy(case)
+    clue(told, "place").update(says=words)
+    right_flight(case)["facts"][2] = words
+    for c in (case, told):
+        found = [x for x in check_case.failures(c) if x.startswith("no clue or fact is about time")]
+        assert bool(found) is caught
 
 
 @pytest.mark.parametrize("key", ["briefing", "lose", "wrongWarrant"])

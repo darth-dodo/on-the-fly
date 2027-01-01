@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import make_art
 import orders
 import pytest
-from check_case import failures, legs, place
+from check_case import TIME_ZONE, failures, legs, place
 from onthefly.fairness import atlas, choosing
 from onthefly.orders import book, menu
 from onthefly.shared import ai, journal, settings
@@ -117,6 +117,13 @@ def test_every_region_gives_a_route_that_breaks_no_rule(region):
 
 
 TABLES = [atlas.whole("world"), atlas.whole("deep-space")]
+
+
+def test_no_place_has_a_fact_about_time_zones():
+    """Code builds clues from these facts, and a sum teaches nobody anything about a place."""
+    facts = [a["fact"] for t in TABLES for p in t["places"] for a in p["answers"].values()]
+    assert facts
+    assert [fact for fact in facts if TIME_ZONE.search(fact)] == []
 
 
 def test_no_two_places_share_a_picture():

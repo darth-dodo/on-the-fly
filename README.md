@@ -52,7 +52,7 @@ Or [have nod write yours](https://onthefly.cc/story): say who is playing and sen
   </tr>
   <tr>
     <td valign="top"><b>nod writes it.</b> n8n's open source agent reads about real places on the web and writes a chase through five of them.</td>
-    <td valign="top"><b>Others test it.</b> Code checks 14 rules. Then a model from another company judges the clues without seeing the answer.</td>
+    <td valign="top"><b>Others test it.</b> Code checks 15 rules. Then a model from another company judges the clues without seeing the answer.</td>
     <td valign="top"><b>You solve it.</b> Playing uses no AI at all. The page only reads the finished case.</td>
   </tr>
 </table>

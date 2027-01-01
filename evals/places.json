@@ -17,7 +17,6 @@
   "football": {"asks": "Has a club from there won the European Cup or the Champions League?", "one": true, "silent": ["never"]},
   "heritage": {"asks": "Does it have a World Heritage Site?", "one": true, "silent": ["none"]},
   "party": {"asks": "In which month is its national day?", "one": true},
-  "clock": {"asks": "What time is it there?", "one": true, "silent": ["the same as in Paris"]},
   "flag": {"asks": "What is on the flag of its country?", "one": true, "silent": ["no cross"]}
  },
  "places": [
@@ -37,7 +36,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Ghent"},
    "party": {"is": ["July"], "fact": "National day is in July", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Lyon", "country": "France", "answers": {
@@ -57,7 +55,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Lyon"},
    "party": {"is": ["July"], "fact": "National day is in July", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Geneva", "country": "Switzerland", "answers": {
@@ -77,7 +74,6 @@
    "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "party": {"is": ["August"], "fact": "National day is in August", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Lucerne", "country": "Switzerland", "answers": {
@@ -98,7 +94,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Switzerland"},
    "party": {"is": ["August"], "fact": "National day is in August", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Salzburg", "country": "Austria", "answers": {
@@ -119,7 +114,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Salzburg"},
    "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Florence", "country": "Italy", "answers": {
@@ -140,7 +134,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Florence"},
    "party": {"is": ["June"], "fact": "National day is in June", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Prague", "country": "Czechia", "answers": {
@@ -160,7 +153,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Prague"},
    "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Thessaloniki", "country": "Greece", "answers": {
@@ -178,7 +170,6 @@
    "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Thessaloniki"},
-   "clock": {"is": ["an hour ahead of Paris"], "fact": "Clocks are an hour ahead of Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Vienna", "country": "Austria", "answers": {
@@ -198,7 +189,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Vienna"},
    "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Basel", "country": "Switzerland", "answers": {
@@ -218,7 +208,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Switzerland"},
    "party": {"is": ["August"], "fact": "National day is in August", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Innsbruck", "country": "Austria", "answers": {
@@ -238,7 +227,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Austria"},
    "party": {"is": ["October"], "fact": "National day is in October", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Rotterdam", "country": "Netherlands", "answers": {
@@ -257,7 +245,6 @@
    "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
    "football": {"is": ["won"], "fact": "Its club has won football's European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Rotterdam"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Gdynia", "country": "Poland", "answers": {
@@ -276,7 +263,6 @@
    "culture": {"is": ["never"], "fact": "Has never been European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Gdynia"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Porto", "country": "Portugal", "answers": {
@@ -295,7 +281,6 @@
    "football": {"is": ["won"], "fact": "Its club has won football's European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["has one"], "fact": "Has a World Heritage Site", "url": "https://en.wikipedia.org/wiki/Porto"},
    "party": {"is": ["June"], "fact": "National day is in June", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["an hour behind Paris"], "fact": "Clocks are an hour behind Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["no cross"], "fact": "Its country's flag has no cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Gothenburg", "country": "Sweden", "answers": {
@@ -316,7 +301,6 @@
    "football": {"is": ["never"], "fact": "No club from here has won the European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Sweden"},
    "party": {"is": ["June"], "fact": "National day is in June", "url": "https://en.wikipedia.org/wiki/National_day"},
-   "clock": {"is": ["the same as in Paris"], "fact": "Clocks show the same time as in Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }},
   {"name": "Glasgow", "country": "United Kingdom", "answers": {
@@ -335,7 +319,6 @@
    "culture": {"is": ["was one"], "fact": "Was once European Capital of Culture", "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"},
    "football": {"is": ["won"], "fact": "Its club has won football's European Cup", "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"},
    "heritage": {"is": ["none"], "fact": "Has no World Heritage Site", "url": "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_the_United_Kingdom"},
-   "clock": {"is": ["an hour behind Paris"], "fact": "Clocks are an hour behind Paris", "url": "https://en.wikipedia.org/wiki/Time_in_Europe"},
    "flag": {"is": ["a cross"], "fact": "Its country's flag has a cross", "url": "https://en.wikipedia.org/wiki/Flags_of_Europe"}
   }}
  ]

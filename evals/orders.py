@@ -27,7 +27,7 @@ from onthefly.shared import settings
 from onthefly.writing import pictures, pipeline
 from tables import used
 
-EACH = 0.35  # dollars for one story: a guess before the first run
+EACH = 0.5  # dollars for one story at most. With 0.35 two running stories once went 11 cents over the limit
 AT_ONCE = 2
 REST = ("africa", "world", "europe", "asia", "south-america", "world", "africa", "north-america")
 WHERE = [

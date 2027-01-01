@@ -459,6 +459,35 @@ def test_no_answer_from_the_ai_ends_the_route_at_once(plan, monkeypatch):
     assert sorted(asked) == [0, 1, 2, 3]
 
 
+@pytest.mark.usefixtures("models")
+def test_a_leg_without_another_route_starts_a_fresh_one_before_nod_is_asked(plan, monkeypatch):
+    tried, real = [], engine.words_for
+
+    def stuck(route, *rest, fails=1, **more):
+        tried.append(route.puzzle)
+        if len(tried) <= fails:
+            raise engine.NoRoute("leg 2 has no other route")
+        return real(route, *rest, **more)
+
+    monkeypatch.setattr(engine, "words_for", stuck)
+    assert engine.route_for(ORDER, [], plan)
+    assert len(tried) == 2
+    assert tried[0] != tried[1]
+    tried.clear()
+    monkeypatch.setattr(engine, "words_for", lambda *a, **k: stuck(*a, fails=99, **k))
+    with pytest.raises(engine.NoRoute):
+        engine.route_for(ORDER, [], plan)
+    assert len(tried) == engine.ROUTES
+
+
+@pytest.mark.parametrize("city", CITIES)
+def test_no_clue_inside_a_city_asks_when_something_was_built(city):
+    """A clue about a year needs an event of that time, and not everybody knows one."""
+    legs_of_it = choosing.every_leg(atlas.some(city, seed=1))
+    assert legs_of_it
+    assert "built" not in {clue.question for leg in legs_of_it for clue in leg.clues}
+
+
 def test_a_title_of_another_story_is_put_right(models, plan):
     route = engine.route_for(ORDER, [], plan)
     models.story = story(plan, route["case"], title="The Loud Kettle")
@@ -606,7 +635,7 @@ def test_places_inside_a_city_rest_for_two_stories_of_that_city(city):
 
 @pytest.mark.usefixtures("models")
 def test_a_city_story_still_comes_when_nothing_works_without_the_resting_places(monkeypatch):
-    """Code picks among 70 places. Once the places of two stories rest, those left are nearly the same in each try."""
+    """Code picks among 85 places. Once the places of two stories rest, those left are nearly the same in each try."""
     tired = []
     some, choose = atlas.some, choosing.choose
 

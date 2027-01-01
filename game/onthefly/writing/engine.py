@@ -40,6 +40,7 @@ from onthefly.writing import (
 )
 
 BRIEF = "brief-table.md"
+ROUTES = 3  # whole routes to try before nod builds one: in the first test of the cities, that failed 3 times of 3
 SWAPS = 6  # other legs to try when nobody can word the clues of one
 ROUNDS = 6  # looks at the finished story, each after what the last one found was written again
 RECENT = 8  # stories whose places rest
@@ -55,6 +56,10 @@ ANY_TITLE = telling(
 
 class NoRoute(Exception):
     """The table gave no fair route."""
+
+
+class NoWords(NoRoute):
+    """No clue of a whole route could be worded. Not the fault of four legs: the AI does not answer."""
 
 
 class Route(NamedTuple):
@@ -246,8 +251,8 @@ def words_for(route, todo, known, same_stop=False, stuck=()):
                     w.update(role=new["role"], says=new["says"])
         if not failed:
             return Route(c, puzzle, table)
-        if len(failed) == choosing.LEGS:  # not the fault of four routes: the AI does not answer
-            raise NoRoute("no clue could be worded at all")
+        if len(failed) == choosing.LEGS:
+            raise NoWords("no clue could be worded at all")
         for n in failed:
             if not (other := exchanged(puzzle, n)):
                 raise NoRoute(f"leg {n + 1} has no other route")
@@ -257,9 +262,24 @@ def words_for(route, todo, known, same_stop=False, stuck=()):
 
 
 def route_for(order, known, plan):
-    """A fair route with its clues, ready to be saved with the job."""
+    """A fair route with its clues, ready to be saved with the job. Starts afresh when one leg can neither be worded nor
+    exchanged, which costs a few small calls. To hand the order to nod costs more, and most of those stories are lost."""
+    for n in range(1, ROUTES + 1):
+        try:
+            return one_route(order, known, plan)
+        except NoWords:
+            raise
+        except NoRoute as error:
+            journal.log(f"route {n}:", error)
+            if n == ROUTES:
+                raise
+            journal.record(records.step, journal.writing.case, "repair", "a fresh route")
+    raise AssertionError("never reached")
+
+
+def one_route(order, known, plan):
     start = order.get("start")
-    for n in range(5):
+    for n in range(8):
         # A city may have no fair route without the places that rest, so the last tries take any of them
         tired = used_places(known, order["place"]) if n < 3 else ()
         table = atlas.some(order["place"], tired, (start,) if start else ())
@@ -271,7 +291,7 @@ def route_for(order, known, plan):
         ):
             break
     else:
-        raise NoRoute("no four fair legs in five samples of the table")
+        raise NoRoute("no four fair legs in eight samples of the table")
     c = blank(table, puzzle, plan) | menu.PLACES[order["place"]].get("set", {})
     if wrong := failures(c):
         raise NoRoute(f"the route breaks a rule before a word is written: {wrong}")

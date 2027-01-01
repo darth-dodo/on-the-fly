@@ -188,8 +188,20 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 
 ### And inside Berlin and Mumbai?
 
-Not run yet, because it costs money. `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. At 13 cents a story that is about $2.60, and no story starts once $2.60 is spent. No pictures, and nothing touches the live game.
+`uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.
 
 **Before any money, 1 January 2027:** code chose 14 routes in a row for each city, each after the stories before it, and none broke a free rule.
 
 **The rule, written before the run:** at 18 of 20 or more, both cities may go live this way. Below that, we look at what failed before anything is merged. A city that loses three or more keeps the old way until that is mended (take `table` out of its file in `themes/`). If the money ends sooner, at least nine of ten orders must have become a story. Claude also reads all the stories for dull or odd clues, for words that fit a world tour but no city, and for facts that are wrong, and says so here.
+
+**Result, 1 January 2027 (`000c8e7`): 7 of the 11 orders that started became a story, so it is not good enough.** Berlin had 4 of 6 and Mumbai 3 of 5. The other 9 never started. A story took 3.6 minutes in the middle and 8.6 at most. It cost $3.41: no story started after $2.60, but the two that were running went on. That is 31 cents for each order, lost ones included, not 13.
+
+| What went wrong | How often | What changed after the run |
+|---|---|---|
+| A leg could not be worded and had no other route, so nod built the whole puzzle and failed | 3 of the 4 lost orders | Code tries up to three whole routes first, and picks among 85 places instead of 70, so more legs can be exchanged |
+| The clues for Watson's Hotel never became fair, mostly those about its cast iron | The other lost order | That fact is gone |
+| A clue about a place needs knowledge from outside | 14 of 56: 7 a date, 4 how West Berlin differed from the East, 3 something else | A year never carries a clue inside a city. The facts now say that the Wall ringed the West and that the East was a capital |
+| Liberty Cinema lies in the sea | 1 story | Wikipedia's coordinates are wrong, so the table has none for it |
+| nod names trams or a moat that are long gone, or a material nobody checked | About 4 places | An arrival may name such a thing only if an opened page says it is there now. Nothing checks it |
+
+No story spoke of flying, passports or foreign money, none said "he" or "she" for the thief, and every title named the stolen object. These changes have not been tried with real orders yet.

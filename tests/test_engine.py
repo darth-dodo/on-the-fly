@@ -307,6 +307,14 @@ def test_the_eval_takes_an_order_all_the_way(models, monkeypatch, tmp_path):
     assert not next(iter(book.jobs.values())).get("route")
 
 
+def test_the_eval_can_order_each_part_of_space(capsys):
+    assert [one["order"]["place"] for one in orders.SPACE] == [*menu.HIDDEN[1:]]
+    for one in orders.SPACE:
+        assert engine.runs(menu.Order(**one["order"]).model_dump())
+    orders.main(["--space"])  # without a limit it only says the price
+    assert "3 examples" in capsys.readouterr().out
+
+
 def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "CASES", tmp_path)
     monkeypatch.setattr(pipeline.pictures, "paint", None)

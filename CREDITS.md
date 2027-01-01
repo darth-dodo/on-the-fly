@@ -2,6 +2,8 @@
 
 Whose work is in On the Fly, and what each licence asks for. The terms were read on 1 January 2027. This is our reading, not legal advice.
 
+What others may do with our own work is in the README, under [Licence](README.md#licence): the code is MIT, the stories, pictures, characters, voices and music are not.
+
 ## Must be named
 
 Keep these credits wherever the files go.

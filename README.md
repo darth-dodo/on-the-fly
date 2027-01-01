@@ -135,6 +135,12 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 - [DESIGN.md](docs/DESIGN.md): how it looks, and why
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md)
 
+## Licence
+
+**The code** has the [MIT licence](LICENSE): use it, change it and share it, and keep the notice.
+
+**Not under MIT, all rights reserved:** the stories, the pictures and covers, the characters (Flynn, Vesper and the suspects), the recorded voices, and the music, also its tunes in the scripts. You may play the game, and keep and play the music you download. Ask before you use them in something of your own. The work of others keeps its own licence, see [CREDITS.md](CREDITS.md).
+
 ## Credits
 
 Inspired by the mysteries of Dan Brown and Agatha Christie, by the city by city *Noir* books of Akashic Books, by *Where in the World Is Carmen Sandiego?* and by the board game *Scotland Yard*. On the Fly is an independent project, not connected to any of them. Its characters, cases and pictures were made for this game.

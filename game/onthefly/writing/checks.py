@@ -67,7 +67,7 @@ def problems_with(c, theme, plan=None):
     try:
         # Only the theme may set these. Without a theme, whatever nod wrote there is dropped.
         # The grid is nod's own working: it gives the right routes away, so it may never reach a player.
-        for key in ("unitMinutes", "setting", "words", "invented", "grid"):
+        for key in ("unitMinutes", "setting", "words", "invented", "space", "grid"):
             c.pop(key, None)
         c.update(theme.get("set", {}))
         tidy(c)
@@ -92,10 +92,9 @@ def broken_rules(c, theme, strayed=()):
         failed += continents.off_the_continent(c, theme)
     if "invented" in c:
         failed += invented.misplaced(c)
-    if (
-        "set" not in theme
-        and len({str(city.get("country")) for city in c["cities"]}) < continents.COUNTRIES
-    ):
+    if ("countries" in theme or "set" not in theme) and len(
+        {str(city.get("country")) for city in c["cities"]}
+    ) < continents.COUNTRIES:
         where = f"inside {theme['name']}" if theme else "around the world"
         failed.append(
             Problem(

@@ -35,7 +35,7 @@ WHERE = [
 
 
 def turn(choices, n):
-    names = [name for name in choices if name != "space"]
+    names = [name for name in choices if name not in menu.HIDDEN]
     return names[n % len(names)]
 
 

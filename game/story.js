@@ -293,7 +293,7 @@
     });
   });
 
-  // A mood and a place that are on no list: three presses on "Noir" in a row bring them out. Until then chance cannot pick them either.
+  // A mood and four places that are on no list: three presses on "Noir" in a row bring them out. Until then chance cannot pick them either.
   let presses = 0;
   let typed = false; // the space bar makes a click too, but not in every browser when the answer is already chosen
   const press = ({ target }) => {
@@ -306,10 +306,10 @@
     $("space").checked = true;
     const beyond = document.createElement("optgroup");
     beyond.label = "Far out";
-    beyond.innerHTML = '<option value="space">Earth and space</option>';
+    beyond.innerHTML = '<option value="inner-planets">The inner planets</option><option value="outer-planets">The outer planets</option><option value="deep-space">Deep space</option><option value="space">Earth and space</option>';
     $("place").append(beyond);
-    $("place").value = "space";
-    $("found").textContent = "You found the fourth mood: a bounty hunt across Earth and deep space. The stops out there are made up. See you, space detective.";
+    $("place").value = "inner-planets";
+    $("found").textContent = "You found the fourth mood: a bounty hunt in space. Under \"Where?\" you choose how far out it goes. See you, space detective.";
   };
   $("moods").addEventListener("click", (event) => { if (!typed) press(event); });
   $("moods").addEventListener("keyup", (event) => {

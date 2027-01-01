@@ -17,9 +17,10 @@ The stories get real: five mysteries begin with a theft that happened, and a win
 - Five new mysteries, each inspired by a theft that really happened, in a collection of their own, "Inspired by real thefts" (#479)
 - After a win, "The true story" shows the real facts behind the clues, and in twelve stories a real old case like the one you solved (#475)
 - The title track of the soundtrack, "On the Fly": a ticking clock, a riff that will not let go, and a chase up to the arrest. It is number one of eleven, and the only one with an ending (#480)
-- A page that says why nod, what it does in a new case and who does the rest, with abstract pictures (#472)
+- A page that says why nod, what it does in a new case and who does the rest, with abstract pictures (#472). It also says what nod does for an order: it follows your wishes, looks for a real theft and lets you watch (#483)
 
 ### Changed
+- "Inspired by a real theft?" stands above "Send nod to work", so everyone sees it (#482)
 - A search for a city that is not in the game says that the bureau has no branch there yet (#481)
 - Music and voices have a switch each in the settings, so you can hear one without the other (#477)
 - The cover of a new story is a dark poster with one clear idea, and no longer an object in front of a skyline (#476)

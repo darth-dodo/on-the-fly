@@ -1494,28 +1494,29 @@ async function openForOrders(page, answer) {
   return orders;
 }
 
-test("the order form asks one question, and its button orders one case, also after a double click", async ({ page }) => {
+test("the order form asks two questions, and its button orders one case, also after a double click", async ({ page }) => {
   const orders = await openForOrders(page, { id: 1, status: "queued", ahead: 0, says: "In the tray." });
   await page.addInitScript(() => { Math.random = () => 0.99; });
   for (const [width, height] of [[320, 640], [1280, 800], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/story");
     await expect(send(page)).toBeEnabled();
-    await expect(page.locator("#order").getByRole("group")).toHaveCount(2); // the question, and the closed part
-    await expect(page.locator("#order").getByRole("radio")).toHaveCount(4);
+    await expect(page.locator("#order").getByRole("group")).toHaveCount(3); // the questions, and the closed part
+    await expect(page.locator("#order").getByRole("radio")).toHaveCount(6);
     await expect(page.locator("#order").getByRole("button")).toHaveCount(1);
     await expect(page.getByRole("combobox")).toHaveCount(0);
     if (height > 640) await expect(page.getByText("Choose more")).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(width);
   }
   await page.getByRole("radio", { name: "Family" }).check();
+  await page.getByRole("radio", { name: "Yes, an old one" }).check();
   // Both clicks before the answer: after it, the second would hit the next page and take the focus from its heading.
   await send(page).evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole("heading", { level: 1, name: "Your case is in the queue" })).toBeFocused();
   await expect(page).toHaveURL(/story\?case=1$/);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(390);
   // Nobody opened "Choose more", so chance picked the place and the mood.
-  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", subject: "any", mood: "noir" }]);
+  expect(orders).toEqual([{ players: "family", place: "mumbai", loot: "any", theft: "real", subject: "any", mood: "noir" }]);
 });
 
 // A pretend Turnstile. `says` is what Cloudflare would do with this browser.
@@ -3924,7 +3925,7 @@ for (const [mode, width, easy] of [["light", 1280, false], ["dark", 390, false],
     const panel = page.getByRole("dialog", { name: "Settings" });
     const playing = panel.getByRole("checkbox", { name: "Play music" });
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(panel.locator("[name=track]")).toHaveCount(10);
+    await expect(panel.locator("[name=track]")).toHaveCount(11);
     await expect(panel.getByRole("radio")).toHaveCount(4); // the group of the chosen track is open, the others are not
     await expect(panel.getByRole("radio", { name: "Jazz trio" })).toBeChecked();
     await panel.getByText("Dark and hypnotic").click();
@@ -3971,13 +3972,13 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(heading1(page)).toBeFocused();
 
     const row = page.locator(".tracks li").filter({ hasText: "See you, space detective" });
-    await expect(page.locator(".tracks li")).toHaveCount(10);
-    await expect(page.locator("main h2")).toHaveText(["Slow and smoky", "Dark and hypnotic", "On the chase"]);
+    await expect(page.locator(".tracks li")).toHaveCount(11);
+    await expect(page.locator("main h2")).toHaveText(["The title track", "Slow and smoky", "Dark and hypnotic", "On the chase"]);
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Download all ten as one album (ZIP, 50 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
+    await expect(page.getByRole("link", { name: "Download all eleven as one album (ZIP, 54 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
     for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");
@@ -4373,7 +4374,8 @@ test("a page says why nod, thanks it by link, and shows only abstract pictures",
   await expect(main(page).getByRole("link", { name: "nod", exact: true })).toHaveAttribute("href", "https://github.com/n8n-io/nod");
   await expect(main(page)).toContainText("n8n does not run or endorse it");
   await expect(main(page).getByRole("link", { name: "Have nod write yours" })).toHaveAttribute("href", "story");
-  await expect(page.locator("main .tiles li")).toHaveCount(3);
+  await expect(page.locator("main ol.tiles li")).toHaveCount(3);
+  for (const name of ["It takes your wishes", "It looks for a real theft", "It lets you watch"]) await expect(main(page).getByRole("heading", { level: 3, name })).toBeVisible();
   for (const image of await page.locator("main img").all()) {
     await expect(image).toHaveAttribute("src", /^assets\/why-nod-/);
     await expect(image).toHaveAttribute("alt", "");

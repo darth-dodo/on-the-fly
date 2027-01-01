@@ -37,14 +37,14 @@ It was made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), so it should al
 | `/suspects`, "The suspects" | All 22 suspects by name. Linked at the top of "All mysteries", never during a chase |
 | `/flynn`, "Flynn" | Who the detective of the game is, in six poses, and that nod writes the cases. Linked from "The suspects" and "How it works" |
 | `/vesper`, "Vesper" | Who Flynn's rival is, in seven poses, and how Vesper mode works. Linked from "The suspects", Flynn's page and the briefing of a case with Vesper mode |
-| `/why-nod`, "Why nod" | What nod does in a new case, why it is an agent and not only a model, and who does the rest. It thanks the people who build nod, and says that n8n does not run or endorse the game. Linked from "How it works" and Flynn's page |
+| `/why-nod`, "Why nod" | What nod does in a new case and for an order, why it is an agent and not only a model, and who does the rest. It thanks the people who build nod, and says that n8n does not run or endorse the game. Linked from "How it works" and Flynn's page |
 | `/ines`, for example | One suspect: a portrait that answers when tapped, traits, home, three expressions, and the public mysteries where they are one of the five. It never says who the thief was, also not after you solved a case |
 | `/postcards`, "The postcards" | A row for each mystery you finished a chase in, with the postcards of the places you reached and Flynn's line. It says how many are missing, never which places. All other mysteries, also the private ones you ordered, share one shelf below, each with the postcard of its first place, which is there for everyone. Each row and the shelf can be folded, and a search, a place menu and "Some missing" narrow the page. Linked from "All mysteries" and the ending |
-| `/take-home`, "The soundtrack" | The ten soundtracks, by mood and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
+| `/take-home`, "The soundtrack" | The eleven soundtracks, the title track first and then by mood, and with their covers, to play and to download as MP3 files or as one zip, free for everyone. Linked under the soundtracks in "Settings", but not during a chase |
 | `/story` | Order a new case and follow it |
 | `/lisbon`, for example | The briefing of one case. This is the address to share |
 
-The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. With the sound on, Flynn and Vesper also speak, in voices made by a computer, and the words stay on the page. "Settings" in the header has a switch for the voices and one for the music, ten soundtracks to choose from, and dark mode. The sound button turns on what was heard last: both, or only one. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
+The game is free and has no accounts. All pages have a light and a dark mode, also during a chase. A button makes all text easier to read, with a plain font and more space, also during a chase. There is optional music that gets tenser as time runs out. It is off until you turn it on. With the sound on, Flynn and Vesper also speak, in voices made by a computer, and the words stay on the page. "Settings" in the header has a switch for the voices and one for the music, eleven soundtracks to choose from, and dark mode. The sound button turns on what was heard last: both, or only one. Until you choose one, a case plays "Jazz trio", and a space case "See you, space detective".
 
 A wrong address or a failure leads to a page with a way back.
 
@@ -132,15 +132,15 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
 ## Ordering a case
 
-1. **Order.** Say who is playing and press "Send nod to work". Everything else is optional, under "Choose more". If you never open it, chance picks the place and the mood. Once you have seen it, your order is exactly what it shows.
+1. **Order.** Say who is playing and whether a real theft inspires the story, and press "Send nod to work". Everything else is optional, under "Choose more". If you never open it, chance picks the place and the mood. Once you have seen it, your order is exactly what it shows.
 
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
+   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Where does it start? | Anywhere, anywhere in one continent (Africa, Asia, Europe, North America, Oceania or South America) or around the Mediterranean, one of 314 cities, or only through Berlin or Mumbai |
    | And where does it go? | Only asked after you chose a city: around the world, only in its continent, only around the Mediterranean if it lies there, or for Berlin only through that city |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
-   | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
 

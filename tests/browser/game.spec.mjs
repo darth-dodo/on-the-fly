@@ -12,13 +12,7 @@ const test = base.extend({
   // What the game counts. Kept here, so no test reaches the real counters.
   counted: async ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   page: async ({ page, baseURL, counted }, use) => {
-    await page.addInitScript((ahead) => {
-      const { Date: Real } = globalThis;
-      globalThis.Date = class extends Real {
-        constructor(...given) { super(...(given.length ? given : [Real.now() + ahead])); }
-        static now() { return Real.now() + ahead; }
-      };
-    }, QUIET_DAY - Date.now());
+    await page.clock.setSystemTime(QUIET_DAY); // from there the time runs on as usual
     const problems = [];
     page.on("console", (message) => message.type() === "error" && problems.push("console: " + message.text()));
     page.on("pageerror", (error) => problems.push("script: " + error.message));

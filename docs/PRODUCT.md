@@ -136,7 +136,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
-   | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), Mumbai, Berlin |
+   | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), the Mediterranean, Mumbai, Berlin |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |

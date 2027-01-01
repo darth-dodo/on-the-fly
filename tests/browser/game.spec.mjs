@@ -1295,6 +1295,7 @@ test("a result can be shared without naming the thief", async ({ page, baseURL }
     Object.defineProperty(navigator, "share", { value: undefined, writable: true });
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { globalThis.sent = text; } } });
   });
+  await onDay(page, "2027-01-03"); // not a day on which it is the daily mystery, whose result has other words
   await page.goto("/" + HARMONIUM);
   const title = "The Lamplight Harmonium";
   const share = page.getByRole("button", { name: "Share" });
@@ -2231,7 +2232,7 @@ test("the place is one menu with continents and cities, which fits a phone and w
   const menu = page.getByRole("combobox", { name: "Where?" });
   await expect(menu).toHaveValue("world");
   expect(await menu.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.value).join("")))).toEqual([
-    "Worldwide", "Continents africa asia europe north-america oceania south-america", "Cities berlin mumbai"]);
+    "Worldwide", "Continents and seas africa asia europe north-america oceania south-america mediterranean", "Cities berlin mumbai"]);
   expect((await menu.boundingBox()).height).toBeGreaterThanOrEqual(44);
   expect(await menu.evaluate((select) => parseFloat(globalThis.getComputedStyle(select).fontSize))).toBeGreaterThanOrEqual(16); // or an iPhone zooms in
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBe(320);
@@ -2271,7 +2272,7 @@ test("search, place and not solved yet narrow the list, alone and together, and 
 
   // Only places on the list, as the cards name them.
   expect(await where.evaluate((select) => [...select.children].map((one) => one.label + [...one.children].map((city) => " " + city.label).join("")))).toEqual([
-    "All places", "Worldwide", "Continents Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai Thane"]);
+    "All places", "Worldwide", "Continents and seas Africa Asia Europe North America Oceania South America", "Cities Berlin Mumbai Thane"]);
   await where.selectOption("Worldwide");
   await expect(page.locator(".tiles li:visible p:not(.solved, .lies)")).toHaveText(Array(await titles.count()).fill(/^Five days around the world, from /));
   await where.selectOption("Mumbai");

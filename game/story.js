@@ -472,7 +472,7 @@
         return one;
       }));
     $("hits").textContent = found.length ? found.length + (found.length === 1 ? " city" : " cities")
-      : regions.length || inside.length ? "" : "nod has no city with that name. Try its country.";
+      : regions.length || inside.length ? "" : "Our bureau has no branch there yet. Flynn blames the budget. Try its country.";
   });
   find.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== "ArrowDown") return;

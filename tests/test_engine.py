@@ -408,6 +408,17 @@ def test_the_numbers_in_the_table_are_possible():
         assert 5_000 <= people <= 40_000_000, entry["name"]
 
 
+def test_shop_signs_follow_the_city_where_a_country_has_several_scripts():
+    signs = {
+        p["name"]: p["answers"].get("script", {}).get("is") for p in atlas.whole("world")["places"]
+    }
+    assert signs["Kolkata"] == ["Bengali"]
+    assert signs["Kochi"] == ["Malayalam"]
+    assert signs["Jaipur"] == signs["Varanasi"] == ["Devanagari"]
+    # Two scripts stand side by side there, so nothing is said about them
+    assert signs["Leh"] is signs["Bandar Seri Begawan"] is None
+
+
 @pytest.mark.parametrize("region", ["inner-planets", "outer-planets", "deep-space"])
 def test_a_chase_in_space_says_so_to_everyone_who_writes_for_it(models, region):
     order = {**ORDER, "place": region, "mood": "space"}

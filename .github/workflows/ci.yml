@@ -173,6 +173,8 @@ jobs:
           version: "0.5.41"
       - run: scripts/deploy.sh
         env:
+          TURNSTILE_SITE: 0x4AAAAAAHMce2mZKb8vJCzm # no secret: the order page shows it to every browser
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
           SPRITE_TOKEN: ${{ secrets.SPRITE_TOKEN }}
           SPRITE_WEB_TOKEN: ${{ secrets.SPRITE_WEB_TOKEN }}
       # In the same job, so that no other deploy changes the game while the Worker is checked.

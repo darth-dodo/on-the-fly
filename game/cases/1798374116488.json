@@ -366,7 +366,7 @@
           "facts": [
             "Has a palace that was built for its own kings",
             "On an island in the middle of the Pacific",
-            "Clocks are ten hours behind Greenwich"
+            "Its state flag has Britain's flag in the corner"
           ]
         },
         {
@@ -376,7 +376,7 @@
           "facts": [
             "Ruled from Spain for over three centuries",
             "On one of the seven thousand Philippine islands",
-            "Clocks are eight hours ahead of Greenwich"
+            "The sun is on its country's flag"
           ],
           "wrongLine": "No night train reaches Manila, so that fits. But it was ruled from Spain, and a local throne is not among the sights."
         },
@@ -387,7 +387,7 @@
           "facts": [
             "Has a palace that was built for its own emperors",
             "On the same island as Tokyo, joined by a railway",
-            "Clocks are nine hours ahead of Greenwich"
+            "A red sun is on its country's flag"
           ],
           "wrongLine": "There is a palace with a throne here, and it is splendid. But the slow trains from Tokyo brought you all the way to Kyoto, and none of them had to float."
         }

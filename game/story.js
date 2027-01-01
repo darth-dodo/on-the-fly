@@ -352,14 +352,10 @@
     label.innerHTML = '<input type="radio" name="mood" value="space" id="space">Space';
     $("moods").append(label);
     $("space").checked = true;
-    $("slow").textContent = "Berlin, Mumbai and space"; // not before, or the page would give the find away
-    const beyond = document.createElement("optgroup");
-    beyond.label = "Far out";
-    beyond.innerHTML = '<option value="inner-planets">The inner planets</option><option value="outer-planets">The outer planets</option><option value="deep-space">Deep space</option><option value="space">Earth and space</option>';
-    $("place").append(beyond);
-    $("place").value = "inner-planets";
-    begin.value = "";
-    $("found").textContent = "You found the fourth mood: a bounty hunt in space. Under \"Where?\" you choose how far out it goes. See you, space detective.";
+    $("slow").textContent = ", or goes to space"; // not before, or the page would give the find away
+    far = FAR;
+    begin("inner-planets");
+    $("found").textContent = "You found the fourth mood: a bounty hunt in space. Under \"Where does it start?\" you choose how far out it goes. See you, space detective.";
   };
   $("moods").addEventListener("click", (event) => { if (!typed) press(event); });
   $("moods").addEventListener("keyup", (event) => {
@@ -374,31 +370,139 @@
   let seen = false; // whether the folded choices were ever open
   more.addEventListener("toggle", () => { seen = true; loadStarts(); });
 
-  // The cities a case can begin in. They come when somebody opens the choices, and without them the question stays away.
-  const begin = $("start");
-  const starts = new Map(); // the name of each city, and the answers to "Where?" that it suits
-  async function loadStarts() {
-    if (starts.size) return;
-    let cities;
-    try { cities = await api("starts"); } catch { return; } // asked again when it is opened again
-    if (starts.size) return;
-    const groups = new Map([...$("place").options].map((option) => [option.value, Object.assign(document.createElement("optgroup"), { label: option.text })]));
-    for (const city of cities.sort((a, b) => a.name.localeCompare(b.name))) {
-      starts.set(city.name, city.in);
-      groups.get(city.in[0]).append(new Option(city.name + ", " + city.country, city.name));
-    }
-    begin.append(...[...groups.values()].filter((group) => group.children.length));
-    $("begins").hidden = false;
+  // Where a case begins and where it goes, which are `start` and `place` in an order.
+  const REGIONS = [["africa", "Africa"], ["asia", "Asia"], ["europe", "Europe"], ["north-america", "North America"], ["oceania", "Oceania"], ["south-america", "South America"], ["mediterranean", "The Mediterranean"]];
+  const INSIDE = [["berlin", "Berlin"], ["mumbai", "Mumbai", "Bombay"]]; // the whole chase can stay in one of these cities
+  const FAR = [["inner-planets", "The inner planets"], ["outer-planets", "The outer planets"], ["deep-space", "Deep space"], ["space", "Earth and space"]];
+  const PLACES = ["world", ...REGIONS.map(([id]) => id), ...INSIDE.map(([id]) => id)]; // chance picks from these
+  const SIGHTS = ["Paris", "Kyoto", "Cape Town", "Rio de Janeiro", "New Orleans", "Sydney"]; // one from each continent
+  const ALSO = { "United States": "USA America", "United Kingdom": "UK Great Britain", "United Arab Emirates": "UAE Emirates", Netherlands: "Holland" }; // what people type
+  let far = []; // empty until somebody finds them
+  let cities = []; // they come when somebody opens the choices. Without them only the larger places can be chosen
+  let place = "world";
+  let start; // one of the cities, or nothing
+
+  const pickPanel = $("pick");
+  const find = $("find");
+  const el = (tag, props, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const photo = (city) => el("img", { src: `assets/city-${city.picture}.jpg`, alt: "" });
+  const inRegion = (id) => id === "mediterranean" ? "around the Mediterranean" : "in " + REGIONS.find(([one]) => one === id)[1];
+  const isRegion = (id) => REGIONS.some(([one]) => one === id);
+  const own = (city) => INSIDE.find(([, name]) => name === city.name)?.[0];
+  const fits = (city, id) => id === "world" || city.in.includes(id) || id === own(city);
+
+  /** Takes the answer of the panel: a larger place, or a city. A city keeps how far the chase goes, if it is a part of that. */
+  function begin(id, city) {
+    place = id || (fits(city, place) ? place : "world");
+    start = city;
+    const [name, about] = city ? [city.name, city.country]
+      : id === "world" ? ["Anywhere", "nod picks the city"]
+      : isRegion(id) ? ["Anywhere " + inRegion(id), "The whole chase stays there"]
+      : [[...INSIDE, ...FAR].find(([one]) => one === id)[1], far.length && !INSIDE.some(([one]) => one === id) ? "Far out" : "The whole chase stays there"];
+    $("begin").replaceChildren(...(city?.picture ? [photo(city)] : []), el("span", {}, el("b", {}, name), about), el("u", {}, "Change"));
+    const goes = $("goes");
+    goes.hidden = !city;
+    goes.replaceChildren(goes.firstElementChild);
+    if (!city) return;
+    const ways = [["world", "Around the world"], ...city.in.map((one) => [one, "Only " + inRegion(one)]), ...(own(city) ? [[own(city), "Only through " + city.name]] : [])];
+    goes.append(...ways.map(([value, words]) => el("label", {}, el("input", { type: "radio", name: "goes", value, checked: value === place, onchange: () => { place = value; } }), words)));
   }
-  // The two questions about places never contradict each other: the one that was answered last counts.
-  const fitsStart = () => !begin.value || $("place").value === "world" || starts.get(begin.value).includes($("place").value);
-  begin.addEventListener("change", () => { if (!fitsStart()) $("place").value = "world"; });
-  $("place").addEventListener("change", () => { if (!fitsStart()) begin.value = ""; });
+
+  const choose = (...answer) => { begin(...answer); pickPanel.close(); };
+  const row = (name, about, onclick) => el("button", { type: "button", className: "row", onclick }, el("b", {}, name), el("span", {}, about));
+  /** Small letters without accents, one for each letter, so that what was found can be underlined. */
+  const plain = (words) => [...words].map((one) => ({ "ł": "l", "ø": "o", "ı": "i", "’": "'", "‘": "'", "-": " " })[one.toLowerCase()] || one.normalize("NFKD")[0].toLowerCase()).join("");
+  const foundAt = (words, part) => (" " + plain(words)).indexOf(" " + part); // only at the beginning of a word
+  const marked = (words, part) => {
+    const at = foundAt(words, part);
+    const letters = [...words];
+    return at < 0 ? [words] : [letters.slice(0, at).join(""), el("mark", {}, letters.slice(at, at + part.length).join("")), letters.slice(at + part.length).join("")];
+  };
+
+  function drawPanel(title, back, ...rows) {
+    $("pick-title").textContent = title;
+    $("back").hidden = !back;
+    find.hidden = back || !cities.length;
+    $("hits").textContent = "";
+    $("spots").replaceChildren(...rows);
+    document.querySelector(".pick-body").scrollTop = 0;
+  }
+  function drawHome() {
+    const sights = SIGHTS.map((name) => cities.find((city) => city.name === name)).filter((city) => city?.picture);
+    const larger = (list) => el("div", { className: "lands" }, ...list.map(([id, name]) => {
+      const many = isRegion(id) && cities.filter((city) => city.in.includes(id)).length;
+      const one = row(name, many ? many + " cities" : "", () => many ? drawRegion(id, name) : choose(id));
+      one.dataset.place = id;
+      return one;
+    }));
+    drawPanel("Where does it start?", false,
+      row("Anywhere", "nod picks the city", () => choose("world")),
+      ...(far.length ? [el("h3", {}, "Far out"), larger(far)] : []),
+      ...(sights.length ? [el("h3", {}, "Well known"), el("div", { className: "sights" }, ...sights.map((city) => el("button", { type: "button", onclick: () => choose(null, city) }, photo(city), city.name)))] : []),
+      el("h3", {}, "Or look around"), larger(REGIONS),
+      el("h3", {}, "Or stay in one city"), larger(INSIDE));
+  }
+  function drawRegion(id, name) {
+    const countries = new Map();
+    for (const city of cities.filter((one) => one.in.includes(id))) countries.set(city.country, [...countries.get(city.country) || [], city]);
+    drawPanel(name, true,
+      row("Anywhere " + inRegion(id), "nod picks the city", () => choose(id)),
+      ...[...countries].sort(([a], [b]) => a.localeCompare(b)).map(([country, all]) => el("div", { className: "land" }, el("h3", {}, country),
+        el("div", {}, ...all.map((city) => el("button", { type: "button", onclick: () => choose(null, city) }, city.name))))));
+    $("back").onclick = () => { drawHome(); $("spots").querySelector(`[data-place=${id}]`).focus(); };
+    $("pick-title").focus();
+  }
+  find.addEventListener("input", () => {
+    const part = plain(find.value.trim());
+    if (!part) return drawHome();
+    const named = (words) => foundAt(`${words} ${ALSO[words] || ""}`, part) >= 0 || foundAt(words.replace(/'/g, ""), part) >= 0;
+    const found = [...cities.filter((city) => named(city.name)), ...cities.filter((city) => !named(city.name) && named(city.country))];
+    const regions = REGIONS.filter(([, name]) => foundAt(name, part) >= 0);
+    const inside = INSIDE.filter((names) => names.slice(1).some((name) => foundAt(name, part) >= 0));
+    $("spots").replaceChildren(
+      ...regions.map(([id]) => row("Anywhere " + inRegion(id), "nod picks the city", () => choose(id))),
+      ...inside.map(([id, name]) => row("Only through " + name, "", () => choose(id))),
+      ...found.map((city) => {
+        const one = row("", "", () => choose(null, city));
+        one.firstChild.append(...marked(city.name, part));
+        one.lastChild.append(...marked(city.country, part));
+        return one;
+      }));
+    $("hits").textContent = found.length ? found.length + (found.length === 1 ? " city" : " cities")
+      : regions.length || inside.length ? "" : "nod has no city with that name. Try its country.";
+  });
+  find.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    $("spots").querySelector("button")?.focus();
+  });
+  $("begin").addEventListener("click", () => {
+    find.value = "";
+    drawHome();
+    pickPanel.showModal();
+  });
+  $("shut").addEventListener("click", () => pickPanel.close());
+  pickPanel.addEventListener("close", () => $("begin").focus()); // Safari does not do it after a click
+  async function loadStarts() {
+    if (cities.length) return;
+    try { takeCities(await api("starts")); } catch { /* asked again when the choices are opened again */ }
+  }
+  function takeCities(all) {
+    cities = all.sort((a, b) => a.name.localeCompare(b.name));
+    if (pickPanel.open) drawHome();
+  }
+  begin("world");
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const sent = Object.fromEntries([...new FormData(form)].filter(([, answer]) => answer)); // without "Anywhere" and "all invented"
+    const sent = Object.fromEntries([...new FormData(form)].filter(([name, answer]) => name !== "goes" && answer)); // without "all invented"
+    sent.place = place;
+    if (start && place !== own(start)) sent.start = start.name; // a chase inside one city has no first city
     // Nobody saw a place or a mood, so chance picks them, and not every story is worldwide and dry.
-    if (!seen && !more.open) Object.assign(sent, { place: pick("place"), mood: pick("mood") });
+    if (!seen && !more.open) Object.assign(sent, { place: PLACES[Math.floor(Math.random() * PLACES.length)], mood: pick("mood") });
     order(sent);
   });
 

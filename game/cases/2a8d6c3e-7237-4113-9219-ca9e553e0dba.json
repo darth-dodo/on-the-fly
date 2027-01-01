@@ -15,11 +15,10 @@
       "scene": "The red towers of the Golden Gate Bridge rising out of morning fog above the bay, with a cable car on a steep street in the foreground.",
       "witnesses": [
         {
-          "says": "They bought party poppers for New Year's Eve. At their next stop, Big Ben's midnight bongs arrive at seven in the evening. Lightweights.",
+          "says": "They rented my musketeer costume. The old quarter at their next stop was laid out to keep cannonballs out, they said, and one should dress for the occasion.",
           "role": "A weary party shop clerk",
           "kind": "place",
           "hours": 2,
-          "about": "clock",
           "points": {
             "fact": 0,
             "out": [
@@ -53,7 +52,7 @@
           "name": "Panama City",
           "country": "Panama",
           "facts": [
-            "Standard time: 5 hours behind London",
+            "Its old town was fortified after a pirate attack",
             "A port by the sea",
             "UNESCO calls it a city of gastronomy"
           ],
@@ -64,11 +63,11 @@
           "name": "Quebec City",
           "country": "Canada",
           "facts": [
-            "Standard time: 5 hours behind London",
+            "Ramparts still circle its old town",
             "Lies far from the sea",
             "UNESCO calls it a city of literature"
           ],
-          "wrongLine": "Party poppers at seven fit: standard time here is five hours behind London. The salty breeze and the waves do not, since you are far from the sea. Your grease can relax.",
+          "wrongLine": "The musketeer costume is perfect, as ramparts still circle the old town. The salty breeze and the waves do not fit, since you are far from the sea. Your grease can relax.",
           "to": "quebeccity",
           "hours": 14
         },
@@ -76,19 +75,19 @@
           "name": "Seattle",
           "country": "United States",
           "facts": [
-            "Standard time: 8 hours behind London",
+            "Grew around a sawmill, without any ramparts",
             "A port by the sea",
             "UNESCO calls it a city of literature"
           ],
-          "wrongLine": "Your anti-rust grease feels wanted: this is a port by the sea. Midnight bongs at seven do not fit, as standard time here is eight hours behind London. Party postponed.",
+          "wrongLine": "Your anti-rust grease feels wanted: this is a port by the sea. The musketeer costume does not, because this city grew around a sawmill, and nobody fired cannons at the planks.",
           "to": "seattle",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Panama City: Standard time: 5 hours behind London.",
-          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+          "fact": "Pirates led by Henry Morgan attacked the first Panama City in 1671. The new town was built on a peninsula, behind a system of walls.",
+          "url": "https://en.wikipedia.org/wiki/Casco_Viejo,_Panama"
         },
         {
           "fact": "Panama City: A port by the sea.",

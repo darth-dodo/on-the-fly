@@ -294,11 +294,10 @@
       "scene": "The Colosseum rising over ancient stone arches on a bright afternoon.",
       "witnesses": [
         {
-          "says": "They booked a January call to a Dublin pal: \"Ring when my watch says nine. Poor Dublin will only have reached eight, and hates mornings.\"",
+          "says": "They asked what a night costs for an elephant. In the country they are off to, they said, a famous general once turned up with dozens.",
           "role": "Hotel switchboard operator",
           "kind": "place",
           "hours": 2,
-          "about": "clock",
           "points": {
             "fact": 0,
             "out": [
@@ -332,7 +331,7 @@
           "name": "Sfax",
           "country": "Tunisia",
           "facts": [
-            "Standard time: 1 hour ahead of London",
+            "Hannibal came from its country",
             "The official language is Arabic",
             "Has no trams"
           ],
@@ -343,11 +342,11 @@
           "name": "Naples",
           "country": "Italy",
           "facts": [
-            "Standard time: 1 hour ahead of London",
+            "Hannibal marched through its country",
             "The official language is Italian",
             "Trams run through the streets"
           ],
-          "wrongLine": "That January call works, as Naples runs one hour ahead of London. The right-to-left nameplate does not: the official language here is Italian.",
+          "wrongLine": "Your elephant would fit, as Hannibal marched through Italy. The right-to-left nameplate does not: the official language here is Italian.",
           "to": "naples",
           "hours": 18
         },
@@ -355,19 +354,19 @@
           "name": "Alexandria",
           "country": "Egypt",
           "facts": [
-            "Standard time: 2 hours ahead of London",
+            "Hannibal never marched through its country",
             "The official language is Arabic",
             "Trams run through the streets"
           ],
-          "wrongLine": "Your right-to-left nameplate blends in, with Arabic the official language. The January call flops: Alexandria is two hours ahead of London, and your watch knows it.",
+          "wrongLine": "Your right-to-left nameplate blends in, with Arabic the official language. But Hannibal never marched through Egypt, so your elephant has come for nothing.",
           "to": "alexandria",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Sfax: Standard time: 1 hour ahead of London.",
-          "url": "https://en.wikipedia.org/wiki/List_of_UTC_offsets"
+          "fact": "Hannibal, who led war elephants over the Alps, was born in Carthage, in what is now Tunisia.",
+          "url": "https://en.wikipedia.org/wiki/Hannibal"
         },
         {
           "fact": "Sfax: The official language is Arabic.",

@@ -9,7 +9,7 @@
   <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
-      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat walks down a steep street in Lisbon with a small red bag. The two buttons say: Play the Lisbon case, and Have nod write yours">
+      <img src="docs/pictures/home-light.jpg" width="860" alt="The home page. A figure in a long coat with a small red bag walks past a brick railway viaduct in Berlin, towards the television tower. The two buttons say: Play the Berlin case, and Have nod write yours">
     </picture>
   </a>
 </p>
@@ -52,7 +52,7 @@ Or [have nod write yours](https://onthefly.cc/story): say who is playing and sen
   </tr>
   <tr>
     <td valign="top"><b>nod writes it.</b> n8n's open source agent reads about real places on the web and writes a chase through five of them.</td>
-    <td valign="top"><b>Others test it.</b> Code checks 14 rules. Then a model from another company judges the clues without seeing the answer.</td>
+    <td valign="top"><b>Others test it.</b> Code checks 15 rules. Then a model from another company judges the clues without seeing the answer.</td>
     <td valign="top"><b>You solve it.</b> Playing uses no AI at all. The page only reads the finished case.</td>
   </tr>
 </table>

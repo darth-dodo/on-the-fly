@@ -3,11 +3,22 @@ import { readFileSync } from "node:fs";
 import { expect, test as base } from "@playwright/test";
 import worker from "../../cloudflare/worker.mjs";
 
+// Each day another case is the daily mystery, and then its briefing, its ending and "Share" are different.
+// So every test plays on a day whose mystery no test uses, the Mopane Honeycomb Hunt. onDay() chooses another.
+const QUIET_DAY = new Date("2027-01-21T12:00:00").getTime();
+
 // Every test fails on a console error, a script error, a failed request, or a request to anywhere but the test server.
 const test = base.extend({
   // What the game counts. Kept here, so no test reaches the real counters.
   counted: async ({}, use) => use([]), // eslint-disable-line no-empty-pattern
   page: async ({ page, baseURL, counted }, use) => {
+    await page.addInitScript((ahead) => {
+      const { Date: Real } = globalThis;
+      globalThis.Date = class extends Real {
+        constructor(...given) { super(...(given.length ? given : [Real.now() + ahead])); }
+        static now() { return Real.now() + ahead; }
+      };
+    }, QUIET_DAY - Date.now());
     const problems = [];
     page.on("console", (message) => message.type() === "error" && problems.push("console: " + message.text()));
     page.on("pageerror", (error) => problems.push("script: " + error.message));
@@ -543,7 +554,7 @@ test("your own cases are listed for you, whatever their state, and for nobody el
     localStorage.setItem("ordered", JSON.stringify(Object.fromEntries(ids.map((one) => [one, one]))));
   }, Object.keys(jobs));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   await page.goto("/mysteries");
   const rows = page.locator(".yours li");
   await expect(rows).toHaveText([/No answer/, /Being written/, /A private case/, /Could not be written/]);
@@ -1360,7 +1371,7 @@ test("every route shows its guidebook, on a phone, on a laptop and offline, and 
 test("a case ordered on the story page is listed after going back", async ({ page }) => {
   const id = "00000000-0000-4000-8000-000000000001";
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id, status: "running", place: "mumbai" } }));
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   await page.goto("/mysteries");
   await expect(page.getByRole("heading", { name: "All mysteries" })).toBeVisible();
   // What the browser does when it shows a page from memory. Playwright switches the real thing off.
@@ -1862,7 +1873,7 @@ const play = (page) => page.getByRole("link", { name: /^Play the .+ case$/ });
 test("the home page shows one city after another, and the button plays the one on screen", async ({ page }) => {
   const cities = new Set();
   page.on("request", (request) => /(sunset|night)-/.test(request.url()) && cities.add(request.url().split("/").at(-1)));
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(play(page)).toHaveText("Play the Lisbon case");
   expect([...cities].sort()).toEqual(["sunset-lisbon.webp", "sunset-mumbai.webp"]); // this one and the next, not all twelve
@@ -1956,7 +1967,7 @@ async function orderedCase(page, status) {
     localStorage.setItem("ordered", JSON.stringify({ [id]: id }));
     localStorage.release ??= version;
   }, [ORDERED, NEWEST().version]);
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   return job;
 }
 const NEWEST = () => JSON.parse(readFileSync(new URL("../../game/game.js", import.meta.url), "utf8").match(/const WHATS_NEW = (\[[\s\S]*?\n {2}\]);/)[1])[0];
@@ -2424,7 +2435,7 @@ test("the filters fit a small phone and keep what is typed while your cases chan
   await page.route("**/api/job/*", (route) => route.fulfill({ json: { id: ORDERED, place: "world", status } }));
   await page.addInitScript((id) => localStorage.setItem("ordered", JSON.stringify({ one: id })), ORDERED);
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   await page.goto("/mysteries");
   const { search, where, unsolved, titles } = filters(page);
   await expect(unsolved).toBeHidden(); // nothing is solved
@@ -2461,7 +2472,7 @@ test("the offline game can be searched", async ({ page }) => {
 
 test("the city stays still when the device asks for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   await page.goto("/");
   await expect(play(page)).toHaveText("Play the Lisbon case");
   await page.clock.runFor(20_000);
@@ -3166,7 +3177,7 @@ for (const [what, address] of [["public", "/1798374116488"], ["private", "/00000
       if (route.request().url().endsWith("/cases")) return route.continue();
       return route.fulfill({ json: { ...made, id: address.slice(1), order: { who: "link" } } });
     });
-    await page.clock.install();
+    await page.clock.install({ time: QUIET_DAY });
     await page.goto(address);
     await expect(heading1(page)).toHaveText("Opening the case");
     for (let n = 0; n < 9; n++) await page.clock.runFor(1000);
@@ -3295,7 +3306,7 @@ for (const [id, way] of [["london", "air"], [HARMONIUM, "road"]]) {
 }
 
 test("leaving during a flight ends the chase", async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: QUIET_DAY });
   await page.goto("/lisbon");
   await page.getByRole("button", { name: "Take the case" }).click();
   await page.locator(".board li button").first().click();

@@ -3947,7 +3947,7 @@ for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeHidden();
     await page.locator("main").getByText("On the chase").click();
     await expect(page.getByRole("button", { name: "Play Bombay 1974" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Download all eleven as one album (ZIP, 53 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
+    await expect(page.getByRole("link", { name: "Download all eleven as one album (ZIP, 54 MB)" })).toHaveAttribute("href", "https://files.onthefly.cc/on-the-fly-soundtrack.zip");
     for (const cover of await page.locator(".tracks img").all()) await expect.poll(() => cover.evaluate((one) => one.naturalWidth)).toBe(240);
     await row.getByRole("button", { name: "Play See you, space detective" }).click();
     await expect(page.locator("#sound")).toHaveText("Sound: on");

@@ -2588,8 +2588,8 @@ test("search, place and not solved yet narrow the list, alone and together, and 
   const inMumbai = (await (await page.request.get("/api/cases")).json()).filter((one) => one.order?.place === "mumbai").length;
   await expect(found).toHaveText(`${inMumbai} of ${count} mysteries, Mumbai`);
   await where.selectOption("Berlin");
-  await expect(found).toHaveText(`6 of ${count} mysteries, Berlin`);
-  await expect(titles).toHaveCount(6);
+  await expect(found).toHaveText(`8 of ${count} mysteries, Berlin`);
+  await expect(titles).toHaveCount(8);
   await search.fill("affair");
   await expect(titles).toHaveCount(2);
   await expect(unsolved).toHaveAttribute("aria-pressed", "false");
@@ -2632,20 +2632,20 @@ test("all mysteries stand on shelves, best first, and a search or a filter shows
   await expect(names).toHaveText(["Start here", "Inspired by real thefts", "One day in Mumbai", "Odd things to steal", "One day in Berlin", "The missing orchestra", "Jewels and paintings", "Nowhere on Earth", "Explore more mysteries"]);
   await expect(shelfOf(page, "Start here")).toHaveText([TITLE, "The Case of the Silent Nightingale", "The Velvet Metronome"]);
   await expect(shelfOf(page, "Inspired by real thefts")).toHaveCount(5);
-  await expect(shelfOf(page, "One day in Mumbai")).toHaveText(["The Lamplight Harmonium", "The Ninefold Tanpura Affair", "The Thirteenth Chutney", "The Monsoon Barometer", "The Lantern Over Sion Lane", "The Brass Ghost of Ballard Pier", "The First Whistle to Thane", "The Case of the Chowpatty Sitar Bell", "The Case of the Dadar Shed Ticket Punch"]);
-  await expect(shelfOf(page, "One day in Berlin")).toHaveText(["The Case of the Marzipan Ledger", "The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Case of the Pallasstrasse Glockenspiel", "The Case of the Spreewald Moonbrooch", "The Pneumatic Owl Affair"]);
+  await expect(shelfOf(page, "One day in Mumbai")).toHaveText(["The Lamplight Harmonium", "The Ninefold Tanpura Affair", "The Thirteenth Chutney", "The Monsoon Barometer", "The Lantern Over Sion Lane", "The Brass Ghost of Ballard Pier", "The First Whistle to Thane", "The Case of the Chowpatty Sitar Bell", "The Case of the Dadar Shed Ticket Punch", "The Case of the Sealed Kulfi Recipe", "The Case of the Amber Lantern Tear"]);
+  await expect(shelfOf(page, "One day in Berlin")).toHaveText(["The Case of the Marzipan Ledger", "The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Case of the Pallasstrasse Glockenspiel", "The Case of the Spreewald Moonbrooch", "The Case of the Gaslit Heron Study", "The Case of the Kreuzberg Cinnamon Dumpling Recipe"]);
 
   const fits = page.getByRole("heading", { level: 2, name: "What fits" });
   await expect(fits).toBeHidden();
   await where.selectOption("Berlin");
   await expect(fits).toBeVisible();
   await expect(page.locator(".shelf:visible")).toHaveCount(0);
-  await expect(titles).toHaveText(["The Case of the Marzipan Ledger", "The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Case of the Pallasstrasse Glockenspiel", "The Case of the Spreewald Moonbrooch", "The Pneumatic Owl Affair"]);
+  await expect(titles).toHaveText(["The Case of the Marzipan Ledger", "The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Case of the Pallasstrasse Glockenspiel", "The Case of the Spreewald Moonbrooch", "The Case of the Gaslit Heron Study", "The Case of the Kreuzberg Cinnamon Dumpling Recipe", "The Pneumatic Owl Affair"]);
   await search.fill("nothing like this");
   await expect(fits).toBeHidden(); // no heading above nothing
   await all.click();
   await expect(page.locator(".shelf:visible")).toHaveCount(9);
-  await expect(shelfOf(page, "One day in Berlin")).toHaveCount(6); // back in their places
+  await expect(shelfOf(page, "One day in Berlin")).toHaveCount(7); // back in their places
 });
 
 test("a shelf has a page of its own, with only its mysteries and a way to all of them", async ({ page }) => {
@@ -2655,7 +2655,7 @@ test("a shelf has a page of its own, with only its mysteries and a way to all of
   const berlin = async () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("One day in Berlin");
     await expect(page).toHaveTitle("One day in Berlin | On the Fly");
-    await expect(page.locator(".tiles h2")).toHaveText(["The Case of the Marzipan Ledger", "The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Case of the Pallasstrasse Glockenspiel", "The Case of the Spreewald Moonbrooch", "The Pneumatic Owl Affair"]);
+    await expect(page.locator(".tiles h2")).toHaveText(["The Case of the Marzipan Ledger", "The Tin Cuckoo Caper", "The Gramophone Lark Affair", "The Case of the Pallasstrasse Glockenspiel", "The Case of the Spreewald Moonbrooch", "The Case of the Gaslit Heron Study", "The Case of the Kreuzberg Cinnamon Dumpling Recipe"]);
   };
   await berlin();
   await page.reload(); // as somebody who got the link
@@ -2673,7 +2673,7 @@ test("a shelf can be shared from the list and from its page, with its link and w
     await page.getByRole("button", { name: "Share One day in Mumbai" }).click();
     const { text, url } = await page.evaluate(() => globalThis.sent);
     expect(new URL(url).pathname).toBe("/one-day-in-mumbai");
-    expect(text).toContain('"One day in Mumbai": 9 mysteries');
+    expect(text).toContain('"One day in Mumbai": 11 mysteries');
     expect(text).toContain("written by an AI agent");
   }
 });
@@ -4619,8 +4619,8 @@ test("search, place and some missing narrow the postcards, and tell of no place 
   await expect(london).toBeHidden(); // it has all five
   await expect(lisbon).toBeVisible();
   await where.selectOption("Berlin");
-  await expect(toCollect(page).locator("li:visible")).toHaveCount(6);
-  await expect(found).toHaveText(`6 of ${count} postcards, Berlin`);
+  await expect(toCollect(page).locator("li:visible")).toHaveCount(8);
+  await expect(found).toHaveText(`8 of ${count} postcards, Berlin`);
   await search.fill("nothing like this");
   await expect(page.locator(".gallery:visible")).toHaveCount(0);
   await expect(found).toHaveText("No postcard fits that.");

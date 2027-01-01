@@ -47,7 +47,10 @@ def shelves():
 
 
 def front():
-    return [one for name, ids in shelves().items() if name != rate.MORE for one in ids]
+    """What counts for the limit: a special edition that ranks below it keeps its shelf and does not."""
+    best = rate.ranking(rate.read_shelves(), rate.read_scores())[: rate.FRONT]
+    named = [one for name, ids in shelves().items() if name != rate.MORE for one in ids]
+    return [one for one in named if one in best or not rate.first_stop(one)[2]]
 
 
 def test_every_public_story_in_the_repo_has_a_rating():
@@ -131,6 +134,24 @@ def test_the_special_edition_keeps_leading_its_shelf(repo):
     first = shelves()["Nowhere on Earth"][0]
     run(repo, 5, 5, 5, 5, shelf="Nowhere on Earth")
     assert shelves()["Nowhere on Earth"][:2] == [first, NEW]
+
+
+def test_a_special_edition_below_the_limit_keeps_its_shelf_and_nothing_else_does(repo):
+    scores, [bell, *_] = rate.read_scores(), shelves()["Nowhere on Earth"]
+    assert rate.ranking(rate.read_shelves(), scores).index(bell) >= rate.FRONT
+    run(repo, 5, 5, 5, 5)  # one more above it
+    assert bell in shelves()["Nowhere on Earth"]
+    weak = repo / f"game/cases/{bell}.json"
+    rate.place(weak, (1, 1, 1, 1), None, True, date(2027, 1, 1))  # rated again, still there
+    assert bell in shelves()["Nowhere on Earth"]
+    assert len(front()) == rate.FRONT
+
+    case = json.loads((repo / f"game/cases/{NEW}.json").read_text())
+    (repo / f"game/cases/{NEW}.json").write_text(json.dumps({**case, "edition": "special"}))
+    for name in (rate.GAME, rate.SCORES):
+        (repo / name).write_text((ROOT / name).read_text())
+    run(repo, 1, 1, 1, 1)  # a special edition that never stood in front does not get in
+    assert NEW in shelves()[rate.MORE]
 
 
 def test_without_write_no_file_changes(repo, capsys):

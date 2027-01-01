@@ -136,14 +136,14 @@ Your browser remembers the best rank for each case. The ending says what the nex
    | Question | Answers |
    |---|---|
    | Who is playing? | Anyone, just me, family, friends |
-   | Where? | Worldwide, one continent (Africa, Asia, Europe, North America, Oceania or South America), the Mediterranean, Mumbai, Berlin |
-   | Where does it start? | Anywhere, or one of 314 cities |
+   | Where does it start? | Anywhere, anywhere in one continent (Africa, Asia, Europe, North America, Oceania or South America) or around the Mediterranean, one of 314 cities, or only through Berlin or Mumbai |
+   | And where does it go? | Only asked after you chose a city: around the world, only in its continent, only around the Mediterranean if it lies there, or for Berlin only through that city |
    | What was stolen? | Anything, a jewel, a painting, an instrument, a recipe |
    | Inspired by a real theft? | No, all invented, or yes, an old one |
    | Clues about what? | Everything, science, art, history, food, nature |
    | What mood? | Dry, cosy, noir |
 
-   A chosen city is the first stop, and the chase never comes back to it. The two questions about places never contradict each other: if you choose a city outside your continent, the place becomes "Worldwide", and if you choose a place without your city, the start becomes "Anywhere". A chase inside Berlin or Mumbai and one in space have no start to choose.
+   A chosen city is the first stop, and the chase never comes back to it. "Change" opens a panel. You type a city or a country, take one of six well-known cities, or go through a continent, country by country. If you take "Anywhere in Africa", the whole chase stays there. If you then change to another city, the chase stays in the continent only if that city is a part of it. A chase inside Berlin or Mumbai and one in space have no first city to choose.
 
    With a real theft, nod looks for a famous one that is more than 100 years old and in which nobody was hurt. It only inspires the story: the object, the thief and the chase stay invented. After a win you can read what really happened, with a link to Wikipedia. If nod finds none, or we cannot confirm it, the case plays as usual and that part is missing.
 

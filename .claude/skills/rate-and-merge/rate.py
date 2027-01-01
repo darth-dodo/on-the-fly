@@ -195,19 +195,23 @@ def place(file, given, shelf, write, today):
     if rank <= FRONT and shelf not in names:
         sys.exit(f"It is among the {FRONT}. Say on which shelf, with --shelf: {', '.join(names)}")
 
+    if rank > FRONT:  # a special edition stays where it stood, anything else goes below
+        stood = next((name for name, _, stories in shelves if new in dict(stories)), MORE)
+        shelf = stood if "edition" in c else MORE
     for one in shelves:
         one[2] = [story for story in one[2] if story[0] != new]
     stands = {name: stories for name, _, stories in shelves}
-    insert(stands[shelf if rank <= FRONT else MORE], (new, title), scores)
-    print(f'It stands on "{shelf if rank <= FRONT else MORE}".')
+    insert(stands[shelf], (new, title), scores)
+    print(f'It stands on "{shelf}".')
     for name in names:
-        for story in [one for one in stands[name] if order.index(one[0]) >= FRONT]:
+        below = [story for story in stands[name] if order.index(story[0]) >= FRONT]
+        for story in [story for story in below if not first_stop(story[0])[2]]:
             stands[name].remove(story)
             insert(stands[MORE], story, scores)
             print(f'{scores[story[0]]["title"]} moves down from "{name}" to "{MORE}".')
             if not stands[name]:
                 print(f'"{name}" is empty now.')
-    if sum(len(stands[name]) for name in names) < FRONT:
+    if sum(order.index(one) < FRONT for name in names for one, _ in stands[name]) < FRONT:
         up = next(one for one in order if one in dict(stands[MORE]))
         print(f"The front has room. The best one below is {scores[up]['title']}.")
 

@@ -392,6 +392,7 @@
       "2877a55c-b39e-40bf-8ad4-76b553a1e27d", // The Harbour Lantern
     ]],
     ["Nowhere on Earth", "Real places, real facts, no breathable air.", [
+      "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
     ]],
     ["Explore more mysteries", "More chases, for when the others are solved.", [
       "2a8d6c3e-7237-4113-9219-ca9e553e0dba", // The Salt Meadow Gouache
@@ -399,7 +400,6 @@
       "1dbead2e-31f2-4b27-a573-c8308ed163a3", // The Halcyon Locket
       "9314053b-211d-4f26-899f-dc2f4efa663a", // The Pneumatic Owl Affair
       "b6424e9c-999f-4aec-a2e0-50c6148f8f06", // The Tidewater Sextant
-      "de6520aa-f2ae-4c44-bf07-cd49273aa11c", // The Starlight Bell
       "1f2615a0-2b84-4696-ade4-b782d83de015", // The Weeping Orchard Triptych
       "6dc605eb-9449-4cd5-8424-3458414babd1", // The Brine Theorbo of Mata Hill
       "1798369295620", // The Case of the Glass Astrolabe

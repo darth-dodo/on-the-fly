@@ -5,7 +5,7 @@ description: Use before any On the Fly story goes public, when Abhishek asks to 
 
 # Rate and merge
 
-Every public story has a rating. The 35 best stand on the named shelves of "All mysteries", the others under "Explore more mysteries". This skill rates a story, puts it at its rank, and moves number 36 down.
+Every public story has a rating. The 35 best stand on the named shelves of "All mysteries", the others under "Explore more mysteries". One exception: a special edition (`edition` in its case file) keeps its shelf when it drops below the 35, and does not count among them. This skill rates a story, puts it at its rank, and moves number 36 down.
 
 The ratings are in `ratings.json` beside this file, and a test fails for a public story without one. `python3 .claude/skills/rate-and-merge/rate.py` prints the ranking, and which story has no rating yet, also on the live site. Look at it only after you have scored.
 

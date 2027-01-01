@@ -17,7 +17,6 @@ Choose where a story starts, base it on a real theft, and read the thief's diary
 - Choose the city where your story starts, from 314 cities (#452)
 - A story can be inspired by a real theft, and after a win you read what really happened (#452)
 - After a win in a new case you can read the thief's diary, the same chase from the other side (#452)
-- A check that a person orders a case, by Cloudflare Turnstile (#447)
 - A private way to report a weakness, in SECURITY.md (#447)
 
 ### Changed
@@ -30,7 +29,7 @@ Choose where a story starts, base it on a real theft, and read the thief's diary
 ### Internal
 - A skill, `rate-and-merge`, rates every story before it goes public, puts it at its rank among the 30 best and moves the lowest one to "Explore more mysteries" (#446)
 - The ratings of all 38 public stories stand in one file, and a test fails for a story without one (#446)
-- The check for people accepts only answers from onthefly.cc itself (#451)
+- The order page can ask Cloudflare Turnstile whether a person orders, and accepts only answers from onthefly.cc itself (#447, #451)
 - The server stops reading a request that is longer than it may be (#447)
 - Browsers remember to open the site only with https (#447)
 - The Worker and the deploys can send a token to the Sprite (#447)

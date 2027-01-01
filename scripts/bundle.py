@@ -8,6 +8,7 @@ imgs={f.stem:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode()
 old='src: "assets/" + file + ".webp"'; assert g.count(old)==1
 g=g.replace(old,'src: ART[file.replace("card-", "city-")]') # one size is enough offline
 g=g.replace('"assets/take-home-"','""') # the offline file has no music to take home
+g=g.replace('"assets/share-tour.webp"','""') # nor the tour
 score=(P/'score.js').read_text(); old='MUSIC = "assets/music-"'; assert score.count(old)==1; score=score.replace(old,'MUSIC = ""') # the offline file has only the trio
 def js(s): return s.replace('</script','<\\/script')
 for name,body in (('case.js',c),('case-2.js',(P/'case-2.js').read_text()),('score.js',score),('settings.js',(P/'settings.js').read_text()),('game.js','const ART = '+json.dumps(imgs)+';\n'+g)):

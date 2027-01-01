@@ -1770,6 +1770,16 @@ def test_the_music_has_a_preview_of_its_own(ask):
     assert (settings.HERE / "assets/share-take-home.jpg").is_file()
 
 
+def test_the_tour_has_a_preview_of_its_own_and_may_load_its_video(ask):
+    _, body, headers = ask("/tour")
+    page = body.decode()
+    assert "<title>The tour | On the Fly</title>" in page
+    assert '<meta property="og:url" content="https://onthefly.cc/tour">' in page
+    assert '"og:image" content="https://onthefly.cc/assets/share-tour.jpg">' in page
+    assert (settings.HERE / "assets/share-tour.jpg").is_file()
+    assert "media-src https://files.onthefly.cc;" in headers["Content-Security-Policy"]
+
+
 def test_no_suspect_shares_an_address_with_a_page_or_a_case():
     """Their addresses are one word, like /how and /lisbon."""
     words = [url[1:] for url in pages.PAGES]

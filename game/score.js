@@ -434,7 +434,7 @@
     scene(name, status, urgent) {
       if (name !== screen) hush(); // a stop is drawn again after each question, and that is no reason to interrupt
       screen = name;
-      mode = ["home", "mysteries", "shelf", "how", "privacy", "whats-new", "suspects", "flynn", "vesper", "why-nod", "postcards", "daily", "take-home", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
+      mode = ["home", "mysteries", "shelf", "how", "privacy", "whats-new", "suspects", "flynn", "vesper", "why-nod", "postcards", "daily", "take-home", "tour", "title", "end"].includes(name) ? "calm" : urgent ? "urgent" : "chase";
       if (!playing() || !music || !bus) return;
       mix(ctx.currentTime);
       if (name === "end") flourish(status === "won");

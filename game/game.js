@@ -780,6 +780,7 @@
       el("section", { class: "band" },
         el("div", { class: "page" },
           el("h1", {}, "How it works"),
+          served && el("p", { class: "meet" }, el("a", { href: addressOf("tour") }, "Watch the tour"), ", two minutes with Flynn"),
           el("ol", { class: "tiles" },
             step("how-write", "An android in a black hat and trench coat types at a desk at night. Red pins on a world map mark the chase", "nod writes the case",
               "The cases are written with ", el("a", { href: "https://github.com/n8n-io/nod" }, "nod"), ", an AI agent by n8n. It reads about real places on the web and writes a story around five of them. ", el("a", { href: addressOf("why-nod") }, "Why nod?"), " The detective in the picture is ours, and is called ", el("a", { href: addressOf("flynn") }, "Flynn"), "."),
@@ -824,7 +825,7 @@
       ...part("Private means unlisted, not locked",
         "Anyone with the link can play your case, and can read nod's thoughts while it is being written. The person who runs the site could open it too."),
       ...part("Who helps us",
-        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music, the voices and the fonts, and ",
+        el("a", { href: "https://www.cloudflare.com/privacypolicy/" }, "Cloudflare"), " passes on your visit to onthefly.cc and sends most of the pictures, the music, the voices, the fonts and the video of the tour, and ",
         el("a", { href: "https://fly.io/legal/privacy-policy/" }, "Fly.io"), " runs the server. Like any web host, they see your internet address and some details of your browser. If a connection fails, your browser may report that to Cloudflare. Our own server does not write down your address."),
       ...part("So that one visitor cannot use up everything",
         "Our server counts how often each connection asks: five orders a day, and far more pages in a minute than a player needs. It counts in its memory only, under a code made from your internet address with a key that changes every day. The address and the code are never saved to a disk or a log, and every day starts from zero. The count of orders stays when we install a new version of the game. People who share a connection share its limits. The person who runs the site can add single browsers by name, such as their own phone. We call this the Chief's badge. Such a browser sends its secret code with each order, and each time it opens the order page, to ask whether the code still counts. Those orders do not count towards the five. We keep the name, the day it was added and a code made from the secret, but not which orders it made."),
@@ -1550,6 +1551,27 @@
       button.replaceChildren(plays ? "Stop" : "Play", el("span", { class: "sr" }, " " + name));
     });
     redrawMusic();
+  }
+
+  // The video is at Cloudflare like the album, and not in the repo. Its words are on the screen too, so it has no captions of its own.
+  const TOUR = "https://files.onthefly.cc/on-the-fly-tour.mp4";
+
+  function tourScreen() {
+    document.title = "The tour | On the Fly";
+    const absent = el("p", { hidden: true }, "The video did not load. Please try again in a moment.");
+    show("tour", el("main", { class: "page" },
+      el("h1", {}, "The tour"),
+      el("p", { class: "meet" }, "Flynn shows you around: the suspects, the witnesses, nod and the postcards. It takes just under two minutes, with sound."),
+      // Nothing of the video loads before it is pressed. The music of the game stops, or both would play at once.
+      el("video", {
+        src: TOUR, poster: "assets/share-tour.webp", controls: true, playsInline: true, preload: "none", width: 1200, height: 675, "aria-label": "The tour of On the Fly",
+        onplay: () => { if (globalThis.Score?.playing) globalThis.Score.setMusic(false); },
+        onerror: () => { absent.hidden = false; }
+      }),
+      absent,
+      el("p", {}, el("a", { class: "cta", href: addressOf("home") }, "Play a mystery")),
+      el("p", { class: "meet" }, "Would you rather read? ", el("a", { href: addressOf("how") }, "How it works"), " and ", el("a", { href: addressOf("why-nod") }, "Why nod"), " tell the rest."),
+      el("p", { class: "credits" }, "The music is from ", el("a", { href: addressOf("take-home") }, "our soundtrack"), ", where its recordings are credited. The voice is made by a computer.")));
   }
 
   function mysteriesScreen() {
@@ -2680,7 +2702,7 @@
     globalThis.Score.onchange = () => { panel?.(); redrawMusic?.(); };
   }
 
-  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, "why-nod": whyNodScreen, ...(served && { "take-home": takeHomeScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
+  const still = { __proto__: null, how: howScreen, privacy: privacyScreen, suspects: suspectsScreen, flynn: flynnScreen, vesper: vesperScreen, "why-nod": whyNodScreen, ...(served && { "take-home": takeHomeScreen, tour: tourScreen }), "whats-new": whatsNewScreen }; // pages that need no cases
   // The page is home, mysteries, one of those or a case. Old links have it after # or in ?case=.
   const oldPage = () => location.hash.slice(1) || new URLSearchParams(location.search).get("case") || "";
   const page = () => {

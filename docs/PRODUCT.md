@@ -124,7 +124,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 - "Give up the chase", below the notebook at every stop, ends a chase. The game asks first whether you are sure. You keep the postcards, the route and the facts you earned, and a best rank from before.
 - After a wrong arrest, a missed deadline or giving up, the ending does not say who the thief was, so you can play again. After a wrong arrest in a liar case it does say who lied.
 - "Share" sends your result, two sentences on what the game is and a link to the case. It never names the thief.
-- A link to a case shows its title, its briefing and a picture of its first place in the chat you paste it into, also for a private case.
+- A link to a case shows its title, its briefing and its cover in the chat you paste it into, also for a private case.
 - "Your postcards" offers a postcard from each place you reached, to download or to share from a phone. It shows the last place, and "Show the others" the rest. Beside the last place stands a postcard with a funny line from Flynn, however far you got. Each new case has a line of its own. Your browser draws it, so nothing is sent anywhere. When you share one, the link to the case goes with it, but not from an iPhone or iPad, where the picture would get lost.
 - A chase cannot be saved: leaving the page ends it.
 - The whole game can also be built as one file that works offline. It has no Share button and cannot order cases.
@@ -147,7 +147,7 @@ Your browser remembers the best rank for each case. The ending says what the nex
 
    There is no free text, because a stranger could use it to give nod other instructions.
 2. **Wait in the queue** if three cases are already being written. The page says how many are ahead of yours.
-3. **Follow the work.** The page shows four stages: research, check, solve and paint. If a picture fails, the case still plays without it. The page also shows what nod is doing, and a remark that changes every 20 seconds. We wrote the remarks. nod's real thoughts spoil the case, so they stay closed until you open them.
+3. **Follow the work.** The page shows four stages: research, check, solve and paint. Each new case gets a cover of its own, with the stolen object in its first place. If a picture fails, the case still plays without it. The page also shows what nod is doing, and a remark that changes every 20 seconds. We wrote the remarks. nod's real thoughts spoil the case, so they stay closed until you open them.
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
 5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 

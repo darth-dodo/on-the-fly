@@ -164,5 +164,6 @@ def hang_pictures(c, theme, accepted, ready):
     progress.at("paint")
     with pictures.painting:
         pictures.paint(c, theme)
+    files.save(accepted, json.dumps(c, indent=2, ensure_ascii=False))  # it knows its cover now
     accepted.replace(ready)
     progress.finish(c)

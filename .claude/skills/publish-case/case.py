@@ -115,6 +115,15 @@ def collect(c, folder, site):
     stops += [f"rule: {one}" for one in check_case.failures(c)]
     for key in ("briefing", "win", "lose", "wrongWarrant", "note", "quip"):
         print(f"{key}: {c.get(key)}")
+    if c.get("cover"):
+        start = c["cities"][0]
+        print(
+            f"picture: city-{c['cover']}={c['stolen']}. Behind it: {start['name']}, {start['country']}"
+        )
+        try:
+            (folder / "cover.jpg").write_bytes(get(f"{site}/assets/city-{c['cover']}.jpg"))
+        except OSError as error:
+            stops.append(f"no cover: {error}")
     pages = {}
     for n, city in enumerate(c["cities"], 1):
         print(f"\n## {n}. {city['name']}, {city['country']}\n{city['arrival']}")

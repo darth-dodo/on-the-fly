@@ -68,9 +68,10 @@ def case_files(cases):
 
 
 def places(file):
-    """The places whose pictures a case shows. A theme's wrong turn has its whole name in the file."""
+    """The places whose pictures a case shows, and the name of its cover. A theme's wrong turn has its whole name in the file."""
     text = file.read_text(encoding="utf-8")
-    return {city["id"] for city in load(file)["cities"]} | set(PICTURE.findall(text))
+    c = load(file)
+    return {city["id"] for city in c["cities"]} | {c.get("cover", "")} | set(PICTURE.findall(text))
 
 
 def unused_pictures(game, without=None):

@@ -29,6 +29,10 @@ STYLE = (
 )
 CITY = STYLE + ("Wide landscape scene. The lower third is calm and simple, large quiet flat shapes "
                 "with little detail. No people in the foreground. Scene: ")
+# The cover of one case. On a phone the top and the bottom are cut off, so the object stays in the middle.
+COVER = STYLE + ("Wide scene. One object is the hero: large, in the centre, at most two thirds of the height, whole, with calm space "
+                 "around it. Far behind it, small and simple, the skyline or landscape of the place named last. No people. "
+                 "Anything written on the object is only plain flat lines. Object and place: ")
 TRAVEL = STYLE + ("Wide scene with a strong feeling of movement and a large calm area of sky in the upper left. "
                   "No landmark, no famous building, no people, no licence plate. Scene: ")
 FACE = STYLE + (
@@ -98,6 +102,11 @@ PROMPTS = {
     "thief-bhavesh": CAST + "a small, wiry Indian man in his forties, bleached golden blond hair combed up into a tall smooth quiff, dark eyebrows and a thin dark moustache, brown skin, narrow face, plain navy jacket and cream shirt, a thick brick red scarf wrapped around the neck. No glasses. Hands not visible.",
     "thief-revathi": CAST + "a tall, stately Indian woman in her fifties, thick black hair with no grey in a large round bun high on the head, deep brown skin, strong jaw, plain cheeks, brick red high necked tunic, one hand raised to her chin wearing a bright grass green glove, not teal, the green glove clearly visible. No glasses, no scarf.",
 }
+
+
+def prompt_of(name, scene):
+    """A cover has the name that onthefly/writing/pictures.py made for it. All the others are places."""
+    return (COVER if re.fullmatch(r"city-cover[a-p]{20}", name) else CITY) + scene
 
 
 def api_key():
@@ -186,7 +195,7 @@ if __name__ == "__main__":
         if scene:
             if not re.fullmatch(r"city-[a-z]+", name):
                 sys.exit(f"Bad name: {name}")
-            PROMPTS[name] = CITY + scene
+            PROMPTS[name] = prompt_of(name, scene)
         names.append(name)
     if unknown := set(names) - set(PROMPTS):
         sys.exit(f"Unknown: {', '.join(unknown)}")

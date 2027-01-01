@@ -411,6 +411,17 @@ test("the offline game holds the portrait of every suspect, and none of the face
   expect(packed).not.toMatch(/"faces-[a-z]+": "data:/);
 });
 
+test("a mystery with a cover of its own shows it instead of its first place", async ({ page }) => {
+  const [made, other] = await (await page.request.get("/api/cases")).json();
+  await page.route("**/api/cases", (route) => route.fulfill({ json: [{ ...made, cover: "kandy" }, other] })); // any picture that exists
+  await page.goto("/mysteries");
+  const tile = (one) => page.locator(`.tiles a[href="${one.id}"] img`);
+  await expect(tile(made)).toHaveAttribute("src", /card-kandy\.webp$/);
+  await expect(tile(other)).toHaveAttribute("src", new RegExp(`card-${other.cities[0].id}\\.webp$`));
+  await tile(made).click();
+  await expect(page.locator(".title-poster img").first()).toHaveAttribute("src", /city-kandy\.webp$/);
+});
+
 test("the daily mystery is the same for everyone, and its first finished chase gives a result to share", async ({ page }) => {
   await page.addInitScript(() => { globalThis.navigator.share = async (data) => { globalThis.sent = data; }; });
   await onDay(page, "2027-01-02");

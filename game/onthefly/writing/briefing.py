@@ -50,16 +50,33 @@ def gang_text(plan):
     )
 
 
+STARTS = 20  # the latest cases whose first place rests
+
+
+def start_wish(known):
+    """In code and not in the brief files, so that a trial of two briefs compares only the briefs."""
+    names = list(dict.fromkeys(planning.starts(known)[-STARTS:]))
+    return (
+        f"\nTHE FIRST PLACE. Other cases began in these, so begin this one somewhere else: {', '.join(names)}. "
+        "They may still be a later stop or a decoy.\n"
+        if names
+        else ""
+    )
+
+
 def write_brief(file, order, known, plan, warned=()):
     """`warned` are the kinds of problems it warns of, from records.lessons."""
     theme = menu.PLACES[order["place"]].get("brief")
+    where = (
+        f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"
+        if theme
+        else "\nThe chase goes around the world: five cities in at least four countries, ideally on more than one continent. "
+        "Never five places inside one city, whatever other cases did.\n"
+    )
     brief = trial.file().read_text(encoding="utf-8")
     for slot, value in {
         "FILE": file,
-        "THEME": f"\nTHEME FOR THIS CASE. Where it differs from the rules below, the theme wins.\n{theme}\n"
-        if theme
-        else "\nThe chase goes around the world: five cities in at least four countries, ideally on more than one continent. "
-        "Never five places inside one city, whatever other cases did.\n",
+        "THEME": where + start_wish(known),
         "LESSONS": "\nWHAT WENT WRONG IN RECENT CASES. Check for it before you save.\n- "
         + "\n- ".join(records.ADVICE[name] for name in warned)
         + "\n"

@@ -545,3 +545,13 @@ def test_a_failure_never_prints_a_file_name(tmp_path):
     assert done.returncode == 1
     assert "Stopped by FileNotFoundError" in done.stderr
     assert case_id not in done.stdout + done.stderr
+
+
+def test_the_cover_of_a_case_is_used_as_long_as_the_case_is_there(home):
+    shutil.copytree(home.game / "assets", home.repo / "assets", dirs_exist_ok=True)
+    case_id, _ = add(home, "The Lamp", ["oslo"], cover="coverabc")
+    (home.assets / "city-coverabc.jpg").write_text("x")
+    (home.assets / "city-coverxyz.jpg").write_text("x")
+    assert [file.name for file in clean.unused_pictures(home.game)] == ["city-coverxyz.jpg"]
+    gone = [file.name for file in clean.unused_pictures(home.game, without=case_id)]
+    assert "city-coverabc.jpg" in gone

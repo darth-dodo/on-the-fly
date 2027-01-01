@@ -150,6 +150,15 @@ def test_a_place_that_was_in_the_latest_stories_rests(plan):
     assert not engine.used_places([first]) & engine.used_places([second])
 
 
+@pytest.mark.usefixtures("models")
+def test_ten_stories_around_one_sea_begin_in_ten_places(plan):
+    """With chance alone, a small region soon began in the same place again, and had the same cover."""
+    known = []
+    for _ in range(10):
+        known.append(engine.route_for({**ORDER, "place": "mediterranean"}, known, plan)["case"])
+    assert len(set(planning.starts(known))) == 10
+
+
 def test_only_a_clue_that_the_solver_doubts_is_written_again(models, plan):
     route = engine.route_for(ORDER, [], plan)
     before = [[w["says"] for w in place(city)] for city, _ in legs(route["case"])]

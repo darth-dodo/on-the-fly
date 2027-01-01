@@ -16,6 +16,7 @@ Please do not give away the thief, the route or the answers to the clues unless 
 - [Vesper](https://onthefly.cc/vesper): Flynn's rival, the buyer in Vesper mode
 - [The postcards](https://onthefly.cc/postcards): a postcard from each place a player has reached
 - [The soundtrack](https://onthefly.cc/take-home): the eleven soundtracks to download
+- [The tour](https://onthefly.cc/tour): a short video that shows the game
 - [How it works](https://onthefly.cc/how): how a case is written and checked
 - [Why nod](https://onthefly.cc/why-nod): what the AI agent does in a case, and who does the rest
 - [Privacy](https://onthefly.cc/privacy): what is kept, and what is not

@@ -56,7 +56,7 @@ const STOPS = ["stop2", "stop3", "stop4", "stop5"];
 const expectWords = (counted, words) => expect.poll(() => counted.map((one) => one.what).sort()).toEqual([...words].sort());
 
 test("a shared link has a title, a text and a picture", async ({ page }) => {
-  for (const path of ["/", "/story", "/flynn", "/vesper", "/take-home"]) {
+  for (const path of ["/", "/story", "/flynn", "/vesper", "/take-home", "/tour"]) {
     await page.goto(path);
     const meta = (name) => page.locator(`meta[property="${name}"]`).getAttribute("content");
     expect(await meta("og:title")).toBeTruthy();
@@ -3324,7 +3324,7 @@ for (const width of [320, 390, 1280]) {
     expect(await cutText(page), "off").toEqual([]); // the third button still fits
     await button.click();
     await page.reload();
-    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "why-nod", "postcards", "take-home", "story"]) {
+    for (const path of ["home", "mysteries", "how", "privacy", "whats-new", "suspects", "ines", "flynn", "vesper", "why-nod", "postcards", "take-home", "tour", "story"]) {
       await page.goto(path === "home" ? "/" : "/" + path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^Verdana/);
@@ -4395,6 +4395,37 @@ test("Vesper has a page, answers when questioned, and says when Vesper mode open
   await expect(heading1(page)).toHaveText("Vesper");
 });
 
+test("the tour loads its video only when it is pressed, and says so when it does not come", async ({ page }) => {
+  const asked = [];
+  await page.route("https://files.onthefly.cc/**", (route) => { asked.push(route.request().url()); return route.fulfill({ status: 200, body: "not a video" }); });
+  await page.goto("/how");
+  await main(page).getByRole("link", { name: "Watch the tour" }).click();
+  await expect(page).toHaveURL("/tour");
+  await expect(page).toHaveTitle("The tour | On the Fly");
+  await expect(heading1(page)).toBeFocused();
+  const video = page.locator("video");
+  await expect(video).toHaveJSProperty("controls", true);
+  await expect(video).toHaveJSProperty("playsInline", true); // or an iPhone leaves the page for it
+  for (const [mode, width] of [["light", 1280], ["dark", 390], ["light", 320]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((to) => { globalThis.document.documentElement.dataset.mode = to; }, mode);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await hardToRead(page)).toEqual([]);
+    expect(await cutText(page)).toEqual([]);
+  }
+  const sorry = page.getByText("The video did not load");
+  await expect(sorry).toBeHidden();
+  expect(asked).toEqual([]);
+  await video.evaluate((one) => { one.play().catch(() => {}); });
+  await expect(sorry).toBeVisible();
+  expect(asked[0]).toBe("https://files.onthefly.cc/on-the-fly-tour.mp4"); // the rules of the page let it through
+  for (const [name, url] of [["How it works", "/how"], ["Why nod", "/why-nod"], ["Play a mystery", "/"]]) {
+    await main(page).getByRole("link", { name }).click();
+    await expect(page).toHaveURL(url);
+    await page.goBack();
+  }
+});
+
 test("a page says why nod, thanks it by link, and shows only abstract pictures", async ({ page }) => {
   await page.goto("/how");
   await page.getByRole("link", { name: "Why nod?" }).click();
@@ -4743,7 +4774,7 @@ test("How it works says that the cases are written with nod, links to it, and ca
 test("no link has the blue or the purple of the browser", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("ranks", '{"lisbon":3}'));
-  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/why-nod", "/postcards", "/take-home", "/story", "/one-day-in-mumbai"]) {
+  for (const path of ["/", "/lisbon", "/mysteries", "/how", "/privacy", "/whats-new", "/suspects", "/ines", "/flynn", "/vesper", "/why-nod", "/postcards", "/take-home", "/tour", "/story", "/one-day-in-mumbai"]) {
     await page.goto(path);
     await expect(heading1(page)).toBeVisible();
     expect(await page.locator("a").count(), path).toBeGreaterThan(0);

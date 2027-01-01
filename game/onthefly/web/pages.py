@@ -92,6 +92,7 @@ PAGES = {
     "/story": "story.html",
     "/suspects": "index.html",
     "/take-home": "index.html",
+    "/tour": "index.html",
     "/vesper": "index.html",
     "/whats-new": "index.html",
     "/why-nod": "index.html",
@@ -122,6 +123,10 @@ OWN_WORDS = {
     "/take-home": (
         "The soundtrack",
         "Smoky jazz, noir, thrillers and a 70s Bollywood chase: eleven soundtracks from a detective game, free to keep.",
+    ),
+    "/tour": (
+        "The tour",
+        "Flynn shows you around On the Fly, in a short video. " + ABOUT,
     ),
     "/vesper": (
         "Vesper",
@@ -160,6 +165,12 @@ PICTURES = {
         1200,
         630,
         "A record slides out of a sleeve with Berlin at night on it, next to the words: Take the music home.",
+    ),
+    "/tour": (
+        "share-tour.jpg",
+        1200,
+        675,
+        "The name On the Fly between two rows with the portraits of the 22 suspects",
     ),
     **{
         "/" + one["id"]: (
@@ -297,7 +308,7 @@ def policy(also=""):
         for code in inline
     )
     return (
-        "default-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; "
+        "default-src 'none'; connect-src 'self'; img-src 'self' data:; media-src https://files.onthefly.cc; font-src 'self'; style-src 'unsafe-inline'; "
         f"script-src 'self' {hashes}{also}; {f'frame-src{also}; ' if also else ''}base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     )
 

@@ -115,6 +115,14 @@ def test_no_clue_of_the_world_is_about_what_fits_hundreds_of_places(dull):
     assert not [p["name"] for p in table["places"] if choosing.known(table, p, dull, silent=False)]
 
 
+@pytest.mark.parametrize("city", ["berlin", "mumbai"])
+def test_a_story_in_a_city_often_asks_for_a_fact_worth_telling(city):
+    """`lively` questions come first half of the time, and few places answer them."""
+    puzzles = [choosing.choose(atlas.some(city, seed=n), seed=n) for n in range(8)]
+    asked = [{clue.question for leg in p.legs for clue in leg.clues} for p in puzzles if p]
+    assert sum("tale" in questions for questions in asked) >= 2
+
+
 def test_a_table_that_is_too_small_gives_no_puzzle_and_says_what_is_missing():
     small = leg(Highmoor={"water": ["lake"]})
     assert choosing.choose(small, seed=1) is None

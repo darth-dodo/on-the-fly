@@ -139,6 +139,7 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
 
     Picks legs at random and starts again when it is stuck. None if that never works.
     `liked` are questions that suit the order: half of the legs ask one of them, where that is possible.
+    A question that is `lively` in the table, with a fact worth telling a friend, is asked more often.
     `starts` are the names of the places where earlier cases began, oldest first. The new one begins where none did, or
     where the last time is longest ago. `start` is the name of the place where it must begin, whatever came before."""
     rng = random.Random(seed)  # a puzzle, not a password
@@ -152,7 +153,11 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
             # First a question, then a leg that asks it. Otherwise the questions with the most legs are in every puzzle.
             asked = sorted({clue.question for leg in left for clue in leg.clues})
             suits = [question for question in asked if question in liked]
-            question = rng.choice(suits if suits and rng.random() < 0.5 else asked)
+            lively = [q for q in asked if table["questions"][q].get("lively")]
+            if lively and rng.random() < 0.5:
+                question = rng.choice(lively)
+            else:
+                question = rng.choice(suits if suits and rng.random() < 0.5 else asked)
             legs.append(rng.choice([leg for leg in left if question in dict(leg.clues)]))
             left = [leg for leg in left if together(legs[-1], leg)]
         unused = sorted(names - {name for leg in legs for name in (leg.stop, *leg.routes)})

@@ -14,7 +14,7 @@ SAMPLE = (
 # Inside a city many questions have no answer for most places, so a puzzle needs more of them. With 26 one try in six worked
 # for Berlin. The more places, the more other legs there are when nobody can word a clue. Fewer than all, so that the next story
 # finds other places.
-IN_A_CITY = 93
+IN_A_CITY = 98
 
 
 @cache

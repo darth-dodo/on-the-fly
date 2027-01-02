@@ -50,9 +50,9 @@
     "fits": {"Honolulu": [1, 2], "Manila": [null, 2], "Kyoto": [1, 2]}
   },
   {
-    "id": "teufelsberg-green", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 3, "broken": "fits both",
-    "clues": {"2": {"says": "They wanted an hour among green things, and no cars. I do that every week, with less luggage."}},
-    "fits": {"Teufelsberg": [1, 2], "Humboldthain": [1, 2], "Grunewaldturm": [null, 2]}
+    "id": "teufelsberg-job", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 3, "broken": "fits both",
+    "clues": {"2": {"says": "They wanted to know who had a job there in the old days. I have one here, and nobody asks."}},
+    "fits": {"Teufelsberg": [1, 2], "Humboldthain": [1, 2], "Glienicke Bridge": [null, 2]}
   },
   {
     "id": "campeche-snorkel", "case": "1f2615a0-2b84-4696-ade4-b782d83de015", "leg": 1, "broken": "same fact twice",
@@ -70,8 +70,8 @@
     "clues": {"2": {"says": "They practised picking up my coins with two pencils. Said that the pair they use there is wooden."}}
   },
   {
-    "id": "gleisdreieck-lawn", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 2, "broken": "copies a fact in the role",
-    "clues": {"1": {"role": "Lawn keeper"}}
+    "id": "gleisdreieck-nature", "case": "1a44f41d-bb75-4656-9d42-b0a500dae4c0", "leg": 2, "broken": "copies a fact in the role",
+    "clues": {"1": {"role": "Nature photographer"}}
   },
   {
     "id": "santo-domingo-named", "case": "1f2615a0-2b84-4696-ade4-b782d83de015", "leg": 3, "broken": "names the place",

@@ -1,1 +1,1 @@
-Internal: the badges of the README stand at the top, and the code coverage badge replaces the one with the number of tests
+Internal: the badges of the README stand at the top, with Codecov's own badge for the coverage and GitHub's own for the checks, and none for the number of tests

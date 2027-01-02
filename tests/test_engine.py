@@ -145,6 +145,36 @@ def test_each_part_of_space_has_postcards_under_the_names_of_its_places(region):
             assert (make_art.OUT / f"{file}.webp").is_file()
 
 
+@pytest.mark.parametrize("region", ["inner-planets", "outer-planets", "deep-space"])
+def test_a_case_in_space_is_about_strange_things_and_not_about_craters(region):
+    """Two of five stops were craters, and about half of the clues were measurements (2 January 2027)."""
+    stops, clues = [], []
+    for seed in range(6):
+        table = atlas.some(region, seed=seed)
+        puzzle = choosing.choose(table, seed=seed)
+        kinds = {
+            p["name"]: p["answers"].get("kind", {"is": []})["is"] for p in atlas.region(region)
+        }
+        shown = [
+            puzzle.start,
+            *(name for leg in puzzle.legs for name in (leg.stop, *leg.routes)),
+        ]
+        assert sum("crater" in kinds[name] for name in shown) <= 1
+        stops += [leg.stop for leg in puzzle.legs]
+        clues += [table["questions"][c.question] for leg in puzzle.legs for c in leg.clues]
+    strange = {p["name"] for p in atlas.region(region) if p.get("strange")}
+    assert sum(name in strange for name in stops) >= len(stops) / 4
+    assert sum(bool(question.get("plain")) for question in clues) <= len(clues) / 2
+
+
+def test_a_crater_that_has_to_stay_is_the_only_one():
+    table = atlas.some("inner-planets", keep=("Gale Crater",), seed=1)
+    craters = [
+        p["name"] for p in table["places"] if "crater" in p["answers"].get("kind", {"is": []})["is"]
+    ]
+    assert craters == ["Gale Crater"]
+
+
 @pytest.mark.parametrize("table", TABLES.values(), ids=TABLES)
 def test_the_table_has_an_answer_and_a_source_for_each_fact(table):
     questions = table["questions"]

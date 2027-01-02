@@ -14,7 +14,7 @@ This goes one step further than [ADR 0004](0004-code-plans-the-thief.md), where 
 
 - **A mistake in the table reaches players**, because the rules and the solver trust it. A person who read the test stories found that 1,600 people lived in Munich. So an answer is in the table only if its page on Wikipedia confirms it, and a population only if a second source is close to it. What is not sure is left out.
 - **The table gets old.** A currency, a population or a cup can change. Nobody updates it by itself.
-- Only places in the table can be stops. There are 314 on Earth, 120 in space, 103 inside Berlin and 93 inside Mumbai (the last three since January 2027), and those of the latest stories rest.
+- Only places in the table can be stops. There are 314 on Earth, 171 in space, 103 inside Berlin and 93 inside Mumbai (the last three since January 2027), and those of the latest stories rest.
 - The hidden chase between Earth and invented places has no table, so nod still builds its puzzles. Invented places have no source, so they would need another rule for what is true.
 - The trial of the brief gets fewer orders, because only that chase still uses it.
 

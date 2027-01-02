@@ -325,7 +325,8 @@ def opened(saved, order, known):
 def write_brief(file, order, known, plan, c):
     subject, inside = order["subject"], city_of(order["place"])
     wish = [
-        f"The stops are in space, not on Earth. Wherever a rule says city, read place. {menu.LIFE}"
+        f"The stops are in space, not on Earth. Wherever a rule says city, read place. {menu.LIFE} "
+        "For `fact`, take the strangest true thing that the page tells about the stop, never only a size, a distance or a temperature."
         if c.get("space")
         else "",
         inside["storyteller"] if inside else "",

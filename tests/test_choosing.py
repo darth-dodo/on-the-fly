@@ -191,6 +191,26 @@ def test_no_question_is_in_nearly_every_puzzle():
     assert max(asked.values()) < 20
 
 
+def test_a_plain_question_makes_a_clue_only_when_no_other_is_left():
+    dull = {"river", "metro", "trams"} & set(EUROPE["questions"])
+    assert dull
+    questions = {
+        name: {**question, "plain": True} if name in dull else question
+        for name, question in EUROPE["questions"].items()
+    }
+    table = {**EUROPE, "questions": questions}
+
+    def asked(table):
+        return sum(
+            clue.question in dull
+            for seed in range(10)
+            for leg in choosing.choose(table, seed).legs
+            for clue in leg.clues
+        )
+
+    assert asked(table) < asked(EUROPE) / 2
+
+
 def test_a_case_begins_where_the_player_wants():
     for name in ("Porto", "Vienna"):
         puzzle = choosing.choose(EUROPE, 3, starts=[name], start=name)

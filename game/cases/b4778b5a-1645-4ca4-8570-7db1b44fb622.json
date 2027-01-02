@@ -294,11 +294,10 @@
       "scene": "A busy urban station square under an elevated train line, with people crossing in every direction.",
       "witnesses": [
         {
-          "says": "They pocketed a twig from my flowerbed. At their next stop, they said, they'd drop it in and watch the current carry it away.",
+          "says": "They took a twig and thanked my roses for the award. Their next stop, they said, has been on more screens than I have, and never once needed make-up.",
           "role": "Gardener short one twig",
           "kind": "place",
           "hours": 2,
-          "about": "water",
           "points": {
             "fact": 0,
             "out": [
@@ -322,7 +321,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "spandaucitadel"
+              "berlinzoo"
             ]
           }
         }
@@ -332,41 +331,41 @@
           "name": "Oberbaum Bridge",
           "country": "Berlin",
           "facts": [
-            "Crosses a river",
+            "Lola runs across it in Run Lola Run",
             "Opened in 1896",
-            "About 5 kilometres from the Brandenburg Gate"
+            "Neighbours once fought here with rotten vegetables"
           ],
           "to": "oberbaum",
           "hours": 11
         },
         {
-          "name": "Spandau Citadel",
+          "name": "Berlin Zoo",
           "country": "Berlin",
           "facts": [
-            "On an island near two rivers",
-            "Finished in 1594",
-            "About 12 kilometres from the Brandenburg Gate"
+            "Played a Mexican zoo in The Queen's Gambit",
+            "Opened in 1844",
+            "Nobody fights with vegetables here"
           ],
-          "wrongLine": "Your twig can ride a current, with this island near two rivers. The antique horns cannot honk for a place finished in 1594, long before motor cars scared any horse.",
-          "to": "spandaucitadel",
+          "wrongLine": "It has been on screens all over the world. But it opened in 1844, when no horse had ever been frightened by a motor car.",
+          "to": "berlinzoo",
           "hours": 20
         },
         {
           "name": "Wannsee Lido",
           "country": "Berlin",
           "facts": [
-            "On the shore of a lake",
+            "No famous scene was shot here",
             "Opened in 1907",
-            "About 16 kilometres from the Brandenburg Gate"
+            "No vegetable fights on the beach here"
           ],
-          "wrongLine": "Your old horns are in tune with a place opened in 1907. The twig is not: this is a lake shore, and it was promised a current to carry it away.",
+          "wrongLine": "The old horns are in tune with a place opened in 1907. But no famous scene was shot here, and the only award goes to the sand.",
           "to": "strandbadwannsee",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Oberbaum Bridge: Crosses a river.",
+          "fact": "In Run Lola Run, Lola runs across the Oberbaum Bridge. The film came out in 1998.",
           "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
         },
         {

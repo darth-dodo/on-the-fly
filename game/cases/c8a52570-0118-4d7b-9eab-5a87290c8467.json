@@ -24,7 +24,7 @@
         {
           "role": "Bookseller",
           "hours": 3,
-          "says": "They leafed through my books on medieval cathedrals and said their next stop had borrowed those same pointed arches.",
+          "says": "They waved at my roof and got no answer. Over there, they said, a whole crowd lives on the outside, and has not come in since 1888.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -53,7 +53,7 @@
           "country": "Mumbai",
           "hours": 10,
           "facts": [
-            "A Gothic building with a stone dome",
+            "Stone animals and faces cover its walls",
             "Trains come and go here all day",
             "Named after a king"
           ]
@@ -64,11 +64,11 @@
           "country": "Mumbai",
           "hours": 14,
           "facts": [
-            "A Gothic tower beside a library",
+            "Stone people stand high on its walls",
             "Students pass below it all day",
             "Named after the mother of its donor"
           ],
-          "wrongLine": "The pointed arches are here. But the only thing that ever arrives is a student, and nobody announces that."
+          "wrongLine": "The crowd outside is here, waiting for somebody to wave. But the only thing that ever arrives is a student, and nobody announces that."
         },
         {
           "to": "churchgatestation",
@@ -80,13 +80,17 @@
             "Trains come and go here all day",
             "Named after a gate in a wall that is gone"
           ],
-          "wrongLine": "All the wheels and late arrivals you could want. But it is a plain office block from the 1950s, and no cathedral would lend it an arch."
+          "wrongLine": "All the wheels and late arrivals you could want. But it is a plain office block from the 1950s, and nobody lives on the outside."
         }
       ],
       "learned": [
         {
           "fact": "The station opened in 1888. It mixes Gothic Revival with Indian forms, and it is still a busy terminus.",
           "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+        },
+        {
+          "fact": "Peacocks, monkeys, lions and portraits of railway men are carved on the outside of Mumbai's grandest station.",
+          "url": "https://artsandculture.google.com/story/cQUBqFzBGzp0Jw"
         }
       ]
     },

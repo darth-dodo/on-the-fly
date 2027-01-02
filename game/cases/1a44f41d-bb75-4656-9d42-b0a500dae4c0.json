@@ -154,9 +154,9 @@
           "trait": "food"
         },
         {
-          "role": "Bus driver",
+          "role": "Plumber",
           "hours": 3,
-          "says": "They had a blanket, a ball and a plan to lie on the grass. On a Tuesday. I asked who was paying for that.",
+          "says": "They asked what happens if nobody weeds for forty years. Over there somebody tried it, they said, and now it has benches and a reputation.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -184,7 +184,7 @@
           "name": "Park am Gleisdreieck",
           "hours": 7,
           "facts": [
-            "Lawns and playgrounds on former railway land",
+            "Nature took over after the last train",
             "Trains cross it on high viaducts",
             "A technology museum is close by"
           ]
@@ -194,22 +194,22 @@
           "name": "Nollendorfplatz",
           "hours": 24,
           "facts": [
-            "A city square with a theatre front",
+            "A busy square with cafes all around",
             "Trains cross it on a high viaduct",
             "There is a memorial nearby"
           ],
-          "wrongLine": "Wheels go by above your head here, so that fits. But it is a city square, and the only thing to lie on is the pavement."
+          "wrongLine": "Wheels go by above your head here, so that fits. But it is a busy square, and nobody here has forgotten to weed for forty years."
         },
         {
           "to": "park-am-nordbahnhof",
           "name": "Park am Nordbahnhof",
           "hours": 16,
           "facts": [
-            "Lawns and birches on former railway land",
+            "Nature took over when the station closed",
             "Trains stop in a tunnel nearby",
             "A memorial is close by"
           ],
-          "wrongLine": "Plenty of lawn for a blanket and a ball. But the trains here run in a tunnel, so there is nothing to count above you."
+          "wrongLine": "Forty years without weeding, and it shows nicely. But the trains here run in a tunnel, so there is nothing to count above you."
         }
       ],
       "learned": [
@@ -220,6 +220,10 @@
         {
           "fact": "Two underground lines cross the park on viaducts.",
           "url": "https://en.wikipedia.org/wiki/Park_am_Gleisdreieck"
+        },
+        {
+          "fact": "After the last trains left, the yards at Gleisdreieck became a wild wasteland with rare plants. The park keeps some of it.",
+          "url": "https://gruen-berlin.de/en/projects/parks/park-am-gleisdreieck/urban-nature"
         }
       ]
     },
@@ -238,7 +242,7 @@
           "points": {
             "fact": 0,
             "out": [
-              "grunewaldturm"
+              "glienickebridge"
             ]
           }
         },
@@ -250,9 +254,9 @@
           "trait": "accessory"
         },
         {
-          "role": "Jogger",
+          "role": "Newspaper seller",
           "hours": 2,
-          "says": "They wanted an hour of nothing but trees, and asked if one can get lost there. I do it every week.",
+          "says": "They had me cut two holes in the sports page, at eye height. Everybody reads like that where I am going, they said, or used to.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -269,7 +273,7 @@
           "hours": 10,
           "facts": [
             "A mound piled up from wartime rubble",
-            "Inside the big western forest",
+            "Cold War spies listened to the East here",
             "Owes its name to a small lake nearby"
           ]
         },
@@ -279,21 +283,22 @@
           "hours": 14,
           "facts": [
             "Its mound is piled up from wartime rubble",
-            "A park with a rose garden and a pool",
+            "No spies worked here, only gardeners",
             "Owes its beginning to an explorer's hundredth birthday"
           ],
-          "wrongLine": "This hill is full of kitchen tiles as well, so that fits. But it stands in a park with roses, and you cannot get lost here for an hour."
+          "wrongLine": "This hill is full of kitchen tiles as well, so that fits. But only gardeners worked here, and they read the paper without any holes in it."
         },
         {
-          "to": "grunewaldturm",
-          "name": "Grunewaldturm",
+          "to": "glienickebridge",
+          "name": "Glienicke Bridge",
           "hours": 26,
           "facts": [
             "A brick lookout tower, built in the 1890s",
-            "Inside the big western forest",
-            "Owes its beginning to an emperor's hundredth birthday"
+            "Captured Cold War spies were swapped here",
+            "Owes its name to a royal hunting lodge"
           ],
-          "wrongLine": "You can get lost among the trees here, so that fits. But the tower is older than anybody's mother, and it was never a pile of houses."
+          "wrongLine": "Plenty of people here had holes in their newspaper, so that fits. But it is a bridge, and you would dig a long time for a kitchen tile.",
+          "country": "Berlin"
         }
       ],
       "learned": [
@@ -303,6 +308,10 @@
         },
         {
           "fact": "The next stop is in the north of Berlin's Grunewald Forest.",
+          "url": "https://en.wikipedia.org/wiki/Teufelsberg"
+        },
+        {
+          "fact": "American and British spies listened to radio from the East on top of Teufelsberg during the Cold War.",
           "url": "https://en.wikipedia.org/wiki/Teufelsberg"
         }
       ]

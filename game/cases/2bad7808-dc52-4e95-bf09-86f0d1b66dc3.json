@@ -22,7 +22,7 @@
           "points": {
             "fact": 0,
             "out": [
-              "bhaudajiladmuseum"
+              "florafountain"
             ]
           }
         },
@@ -34,11 +34,10 @@
           "hours": 3
         },
         {
-          "says": "They scoffed at my reprints. Wherever they're off to next, they said, everything else of its kind around there came along afterwards.",
-          "role": "A fussy stamp collector",
+          "says": "They asked if my wardrobes come with numbered bits and a seasick carpenter. Their next stop did, they said, and nobody lost a single screw.",
+          "role": "A fussy furniture seller",
           "kind": "place",
           "hours": 4,
-          "about": "record",
           "points": {
             "fact": 1,
             "out": [
@@ -53,7 +52,7 @@
           "country": "Mumbai",
           "facts": [
             "India's first films were shown here in 1896",
-            "The oldest cast iron building in India",
+            "Its iron frame came from England by ship",
             "Once a grand hotel"
           ],
           "to": "watsonshotel",
@@ -67,20 +66,20 @@
             "The largest hands-on museum in India",
             "A museum where you may touch everything"
           ],
-          "wrongLine": "Your gasping audience fits, as science films in 3D are shown here. But being India's largest hands-on museum is about size, not arriving before all the others. Big is not early.",
+          "wrongLine": "Your gasping audience fits, as science films in 3D are shown here. But it was built on the spot, and no carpenter was ever seasick.",
           "to": "nehrusciencecentre",
           "hours": 16
         },
         {
-          "name": "Bhau Daji Lad Museum",
+          "name": "Flora Fountain",
           "country": "Mumbai",
           "facts": [
-            "Shows old maps, models and pottery",
-            "The oldest museum in the city",
-            "A museum"
+            "A goddess made of stone stands on top",
+            "Its stone came from England by ship",
+            "Once a garden had been planned around it"
           ],
-          "wrongLine": "Arriving before all the others fits: this is the city's oldest museum. Your gasping audience does not, since the maps, models and pottery here keep perfectly still. The coconuts remain unimpressed.",
-          "to": "bhaudajiladmuseum",
+          "wrongLine": "It did cross the ocean in bits, seasick carpenter and all. But the goddess on top keeps still, and no audience ever gasped in the dark.",
+          "to": "florafountain",
           "hours": 10
         }
       ],
@@ -90,7 +89,7 @@
           "url": "https://en.wikipedia.org/wiki/Watson%27s_Hotel"
         },
         {
-          "fact": "Watson's Hotel: The oldest cast iron building in India.",
+          "fact": "Watson's Hotel was made in Derby in England, shipped to Bombay in parts and put together there in the 1860s.",
           "url": "https://en.wikipedia.org/wiki/Watson's_Hotel"
         },
         {
@@ -115,16 +114,15 @@
           "points": {
             "fact": 0,
             "out": [
-              "mazgaon"
+              "ballardestate"
             ]
           }
         },
         {
-          "says": "They tore my map, kept only what was already streets in their great-grandparents' day, and said their next stop was on that scrap. I charged double.",
-          "role": "A ruffled map seller",
+          "says": "They borrowed a fishing rod, then gave it back. Two hundred years too late, they said: over there you now lose your money with dry feet.",
+          "role": "A ruffled umbrella stand seller",
           "kind": "place",
           "hours": 3,
-          "about": "part",
           "points": {
             "fact": 1,
             "out": [
@@ -146,8 +144,8 @@
           "country": "Mumbai",
           "facts": [
             "Faces the open sea in the west",
-            "In the old city, in the south",
-            "Once a marsh"
+            "Once a marsh that the tide used to flood",
+            "In the old city, in the south"
           ],
           "to": "mahalaxmi",
           "hours": 10
@@ -156,24 +154,24 @@
           "name": "Juhu",
           "country": "Mumbai",
           "facts": [
-            "Faces the open sea in the west",
-            "Out in the suburbs",
-            "Once an island of its own"
+            "Also faces the open sea in the west",
+            "Once a long sandbank of its own",
+            "Out in the suburbs"
           ],
-          "wrongLine": "Your sunset over endless water works, with open sea to the west. Streets from great-grandparents' days do not: this is out in the suburbs. The torn map wants a refund.",
+          "wrongLine": "Your sunset over endless water works, with open sea to the west. But this was a sandbank, and you never needed a fishing rod to stand on it.",
           "to": "juhu",
           "hours": 18
         },
         {
-          "name": "Mazgaon",
+          "name": "Ballard Estate",
           "country": "Mumbai",
           "facts": [
-            "Faces the harbour in the east",
-            "In the old city, in the south",
-            "Once an island of its own"
+            "Faces the docks in the east",
+            "Once part of the harbour, then filled in",
+            "A quarter of offices"
           ],
-          "wrongLine": "Your old streets fit: this is the old city, in the south. But the harbour faces east, so watching the sun sink into endless water here requires a very confused sun.",
-          "to": "mazgaon",
+          "wrongLine": "A fishing rod would have been right here once. But it faces the docks in the east, so the sunset is behind the offices.",
+          "to": "ballardestate",
           "hours": 16
         }
       ],
@@ -183,8 +181,8 @@
           "url": "https://en.wikipedia.org/wiki/Mahalaxmi_Racecourse"
         },
         {
-          "fact": "Mahalaxmi Racecourse: In the old city, in the south.",
-          "url": "https://en.wikipedia.org/wiki/Mumbai_City_district"
+          "fact": "The racecourse of Mumbai was built in 1883 on the Mahalakshmi Flats, a wide marsh.",
+          "url": "https://en.wikipedia.org/wiki/Mahalaxmi_Racecourse"
         },
         {
           "fact": "The racecourse was built in 1883, and its grandstands were modelled in 1922 on a design from Randwick Racecourse in Sydney.",
@@ -207,11 +205,10 @@
           "hours": 2
         },
         {
-          "says": "They launched a paper plane over my stable. As it stands today, they said, their next stop has had about as many birthdays as real planes: a century, give or take.",
-          "role": "Sneezing horse groom",
+          "says": "They asked for my strongest net, and a clean towel. Somebody over there dreamed of a lady in the waves, they said, and went out and caught her.",
+          "role": "Sneezing net mender",
           "kind": "place",
           "hours": 3,
-          "about": "built",
           "points": {
             "fact": 0,
             "out": [
@@ -228,7 +225,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "haffkineinstitute"
+              "mahalaxmitemple"
             ]
           }
         }
@@ -238,7 +235,7 @@
           "name": "Mount Mary Church",
           "country": "Mumbai",
           "facts": [
-            "Today's church is about 100 years old",
+            "Legend says its statue was found in the sea",
             "A church on a hill",
             "Out in the suburbs"
           ],
@@ -246,33 +243,33 @@
           "hours": 8
         },
         {
-          "name": "Haffkine Institute",
+          "name": "Mahalaxmi Temple",
           "country": "Mumbai",
           "facts": [
-            "Founded in 1899",
-            "A laboratory",
+            "Legend says its goddess was found under water",
+            "A Hindu temple by the shore",
             "In the old city, in the south"
           ],
-          "wrongLine": "Your paper plane approves, since this was founded in 1899: a century, give or take. But this is a laboratory, which is a poor home for a collection plate. Keep your rupees away from the test tubes.",
-          "to": "haffkineinstitute",
+          "wrongLine": "Somebody dreamed of a lady in the waves here too, and she was found. But it is a Hindu temple, and there is no collection plate for your rupees.",
+          "to": "mahalaxmitemple",
           "hours": 20
         },
         {
           "name": "Afghan Church",
           "country": "Mumbai",
           "facts": [
-            "Opened in 1858",
-            "A church",
-            "In the old city, in the south"
+            "Built in memory of soldiers",
+            "A church with a tall spire",
+            "In the south, in Colaba"
           ],
-          "wrongLine": "Your collection plate fits nicely in a church. But this one opened in 1858, more than a century and a half ago. Paper planes will not close that gap.",
+          "wrongLine": "Your collection plate fits nicely in a church. But this one remembers soldiers, and nobody was ever caught with a net.",
           "to": "afghanchurch",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Mount Mary Church: Today's church is about 100 years old.",
+          "fact": "Legend says that a fisherman dreamed of a statue of Mary floating in the sea. The next day he found it.",
           "url": "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_the_Mount,_Bandra"
         },
         {

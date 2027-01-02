@@ -116,14 +116,14 @@
           "points": {
             "fact": 0,
             "out": [
-              "gaimukh"
+              "kalaghoda"
             ]
           }
         },
         {
           "role": "Corn roaster",
           "hours": 4,
-          "says": "They said this was nice, but they would rather watch a tide come in, with a breeze and nobody rowing through it.",
+          "says": "They kept one cob back for somebody with hooves. There may be none left over there, they said, but it would be rude to ignore the name.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -141,8 +141,8 @@
           "hours": 14,
           "facts": [
             "Ramparts and ruins from Portuguese times",
-            "Looks out over the wide Ulhas creek",
-            "Named after the horses once traded here"
+            "Named after the horses once traded here",
+            "Looks out over the wide Ulhas creek"
           ]
         },
         {
@@ -152,27 +152,31 @@
           "hours": 13,
           "facts": [
             "Old fort walls, still in use",
-            "Shut in by the town, with guards outside",
-            "Built in about 1730, a jail since 1838"
+            "Named after the town around it",
+            "Shut in by the town, with guards outside"
           ],
-          "wrongLine": "No army gets past these walls, and nobody gets out either. But it is a jail in the middle of town, and the view is mostly guards."
+          "wrongLine": "No army gets past these walls, and nobody gets out either. But it is named after the town around it, and nobody here has hooves."
         },
         {
-          "to": "gaimukh",
-          "name": "Gaimukh Chowpatty",
-          "country": "Thane",
+          "to": "kalaghoda",
+          "name": "Kala Ghoda",
+          "country": "Mumbai",
           "hours": 13,
           "facts": [
-            "A new promenade with benches and lamps",
-            "Right beside the wide Ulhas creek",
-            "A second part opened in 2024"
+            "Galleries and cafes, with no walls around them",
+            "Named after the statue of a black horse",
+            "A quarter for art lovers"
           ],
-          "wrongLine": "The tide comes in right on time, breeze included. But it is a new promenade, and an army would simply sit down on the benches."
+          "wrongLine": "The name does have hooves here, so keep the cob. But there are only galleries and cafes, and an army would simply order coffee."
         }
       ],
       "learned": [
         {
           "fact": "Ghodbunder Fort stands on a hill just south of the Ulhas River. Its name joins the words for horses and port.",
+          "url": "https://en.wikipedia.org/wiki/Ghodbunder_Fort"
+        },
+        {
+          "fact": "Ghodbunder means horse port. Portuguese traders bought horses from Arabia there.",
           "url": "https://en.wikipedia.org/wiki/Ghodbunder_Fort"
         }
       ]
@@ -192,9 +196,9 @@
           "trait": "food"
         },
         {
-          "role": "Coconut seller",
+          "role": "Slipper seller",
           "hours": 3,
-          "says": "They were tired of being level with everyone. They wanted to see roofs, from the top side, and bought two coconuts for the climb.",
+          "says": "They bought only one shoe, and checked the clock twice. Over there, they said, you are thrown out before the party starts, and no prince comes looking.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -211,7 +215,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "parsikhill"
+              "elephantaisland"
             ]
           }
         }
@@ -223,22 +227,22 @@
           "country": "Thane",
           "hours": 12,
           "facts": [
-            "Hills that rise right behind Thane",
+            "No vehicle may drive in after eight at night",
             "Thick forest, where leopards live",
-            "No vehicle may drive in after eight at night"
+            "Hills that rise right behind Thane"
           ]
         },
         {
-          "to": "parsikhill",
-          "name": "Parsik Hill",
-          "country": "Thane",
+          "to": "elephantaisland",
+          "name": "Elephanta Island",
+          "country": "Mumbai",
           "hours": 20,
           "facts": [
-            "A hill with the city spread out below",
-            "Birds, old quarries and a mayor's house",
-            "Trains run through a tunnel under it"
+            "Visitors must leave the island before night",
+            "Old caves, where monkeys steal your lunch",
+            "A three-headed god is carved in the rock"
           ],
-          "wrongLine": "You could count roofs here until supper. But there are old quarries and a mayor's house on this one, and neither is a very large cat."
+          "wrongLine": "You are thrown out before the party here as well, by the last boat. But only monkeys are waiting in the dark, and they say nothing polite."
         },
         {
           "to": "aareycolony",
@@ -246,17 +250,21 @@
           "country": "Thane",
           "hours": 22,
           "facts": [
-            "Gentle ground with cattle sheds",
+            "Open to cattle day and night",
             "Woods, where leopards live",
             "Opened in 1949 to bring milk to the city"
           ],
-          "wrongLine": "The very large cats are real enough. But this is cattle country with no climb worth a coconut, and the roofs are all above you."
+          "wrongLine": "The very large cats are real enough. But the cattle live here day and night, and nobody throws you out before the party."
         }
       ],
       "learned": [
         {
           "fact": "Yeoor is a part of Thane that lies inside Sanjay Gandhi National Park. No vehicles may enter after 20:00.",
           "url": "https://en.wikipedia.org/wiki/Yeoor"
+        },
+        {
+          "fact": "Yeoor is part of a national park. After eight in the evening no vehicle may enter, so that the animals have their peace.",
+          "url": "https://en.wikipedia.org/wiki/Yeoor_Hills"
         }
       ]
     },
@@ -277,7 +285,7 @@
         {
           "role": "Honey seller",
           "hours": 4,
-          "says": "They picked one flat pebble out of the path and tried their wrist. Seven bounces, they said, if nobody coughs.",
+          "says": "They turned my collar inside out and read the label. Over there used to be in the trouser business, they said, and retired to sunsets and ice cream.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -294,7 +302,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "kachralilake"
+              "highstreetphoenix"
             ]
           }
         }
@@ -306,22 +314,22 @@
           "country": "Thane",
           "hours": 6,
           "facts": [
-            "A calm lake with steps along the shore",
+            "Its water once went to a cloth mill",
             "At the foot of the Yeoor Hills",
-            "Its water once went to a cloth mill"
+            "A calm lake with steps along the shore"
           ]
         },
         {
-          "to": "kachralilake",
-          "name": "Kachrali Lake",
-          "country": "Thane",
+          "to": "highstreetphoenix",
+          "name": "High Street Phoenix",
+          "country": "Mumbai",
           "hours": 12,
           "facts": [
-            "A calm lake with a walking track",
-            "In the middle of town, with streets around it",
-            "Home to ducks and other birds"
+            "Once a cotton mill, now a shopping mall",
+            "Flat ground, among tall towers",
+            "Its old chimney is still standing"
           ],
-          "wrongLine": "Seven bounces are possible, if the ducks agree. But you are in the middle of town, and what looks back from above is a balcony."
+          "wrongLine": "The trouser business has retired here too, and ice cream is easy to find. But it is flat ground, and no goat looks down at you."
         },
         {
           "to": "tikujiniwadi",
@@ -329,16 +337,20 @@
           "country": "Thane",
           "hours": 12,
           "facts": [
-            "A fun park with rides and slides",
+            "Ducks are the only workers here",
             "At the foot of the same green hills",
-            "Families come for the whole day"
+            "A fun park with rides and slides"
           ],
-          "wrongLine": "Turn round and the goats are right there above you. But it is a fun park, and a pebble would only bounce off the giant wheel."
+          "wrongLine": "Turn round and the goats are right there above you. But this place was always about fun, and never made a single trouser leg."
         }
       ],
       "learned": [
         {
           "fact": "Upvan Lake lies at the foothills of Yeoor. It once gave Thane its drinking water, and later served a textile factory.",
+          "url": "https://en.wikipedia.org/wiki/Upvan_Lake"
+        },
+        {
+          "fact": "The lake was rebuilt to give water to the Raymond factory in Thane, which made cloth for suits.",
           "url": "https://en.wikipedia.org/wiki/Upvan_Lake"
         }
       ]

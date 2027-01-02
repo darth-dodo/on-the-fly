@@ -24,24 +24,24 @@
         {
           "role": "Ferry clerk",
           "hours": 3,
-          "says": "They wanted salt water right beside their feet, without buying a ticket for my boat. I took that personally.",
+          "says": "They ordered tea the way they make it beside the Tigris. One household came from there with a few trunks, they said, and ended up with half the harbour.",
           "kind": "place",
           "points": {
             "fact": 0,
             "out": [
-              "bhendibazaar"
+              "senapatibapatmarg"
             ]
           }
         },
         {
           "role": "Taxi driver",
           "hours": 2,
-          "says": "My fare brought an empty bag and meant to haggle until it was full. I wished the other side luck.",
+          "says": "My fare had blue fingers and smelled of spray cans. Over there, they said, you may do that in daylight, and people bring their children to look.",
           "kind": "place",
           "points": {
             "fact": 1,
             "out": [
-              "bandrafort"
+              "davidsassoonlibrary"
             ]
           }
         }
@@ -53,39 +53,47 @@
           "country": "Mumbai",
           "hours": 8,
           "facts": [
-            "On the harbour, at the edge of Colaba",
-            "One of the largest fish markets in the city",
-            "Built in 1875 as the first wet dock in Bombay"
+            "Built by a family from Baghdad",
+            "Street artists filled its old warehouses",
+            "One of the largest fish markets in the city"
           ]
         },
         {
-          "to": "bandrafort",
-          "name": "Bandra Fort",
+          "to": "davidsassoonlibrary",
+          "name": "David Sassoon Library",
           "country": "Mumbai",
           "hours": 18,
           "facts": [
-            "On the rocks above a bay",
-            "A ruin with a view and nothing for sale",
-            "A Portuguese watchtower from 1640"
+            "Named after a merchant from Baghdad",
+            "Readers doze in its quiet garden",
+            "No fish market here"
           ],
-          "wrongLine": "The sea is right there, so your feet would be happy. But it is a ruin with nothing for sale, and the bag would stay empty."
+          "wrongLine": "The household from the Tigris paid for this too. But readers doze in the garden here, and your spray cans would wake them."
         },
         {
-          "to": "bhendibazaar",
-          "name": "Bhendi Bazaar",
+          "to": "senapatibapatmarg",
+          "name": "Senapati Bapat Marg",
           "country": "Mumbai",
           "hours": 10,
           "facts": [
-            "Inland, in the old streets",
-            "A market for antiques and tools",
-            "Gave its name to a style of singing"
+            "A long road beside the railway",
+            "Street artists painted its endless wall",
+            "Not a place to buy fish"
           ],
-          "wrongLine": "You could fill any bag here, after an argument. But the market lies inland, and the only thing beside your feet is traffic."
+          "wrongLine": "Blue fingers are welcome here, so that fits. But it is a long road beside the railway, and no household from the Tigris had a hand in it."
         }
       ],
       "learned": [
         {
           "fact": "Sassoon Docks in Colaba was built in 1875 as the first wet dock in Bombay. It has one of the largest fish markets in the city.",
+          "url": "https://en.wikipedia.org/wiki/Sassoon_Docks"
+        },
+        {
+          "fact": "The Sassoons, a Jewish family of traders from Baghdad, built the docks in 1875.",
+          "url": "https://en.wikipedia.org/wiki/Sassoon_Docks"
+        },
+        {
+          "fact": "In 2017 a festival turned the old warehouses at Sassoon Docks into a huge gallery.",
           "url": "https://en.wikipedia.org/wiki/Sassoon_Docks"
         }
       ]
@@ -194,7 +202,7 @@
         {
           "role": "Stall keeper",
           "hours": 3,
-          "says": "They wanted to queue at a ticket window while wheels clattered on steel nearby. Some people call that a holiday.",
+          "says": "They asked if I had seen an old lady with a crown, very heavy, made of marble. She sat over there for years, they said, and then did not.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -211,7 +219,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "mahalaxmistation"
+              "kalaghoda"
             ]
           }
         }
@@ -223,9 +231,9 @@
           "country": "Mumbai",
           "hours": 8,
           "facts": [
-            "A grand railway station from the 1880s",
+            "Its statue of Queen Victoria vanished without a trace",
             "Every track stops at the platforms",
-            "Named after a king, and before that a queen"
+            "A grand railway station from the 1880s"
           ]
         },
         {
@@ -234,28 +242,32 @@
           "country": "Mumbai",
           "hours": 18,
           "facts": [
-            "A shrine on a tiny island",
+            "A saint lies buried here, not a ruler",
             "One path across the water, and it stops here",
-            "Named after a saint who is buried here"
+            "A shrine on a tiny island"
           ],
-          "wrongLine": "The path goes out to the island and no further, so that fits. But it is a shrine in the water, and no wheel has ever clattered here."
+          "wrongLine": "The path goes out to the island and no further, so that fits. But it is the home of a saint, and nobody here is missing a crown."
         },
         {
-          "to": "mahalaxmistation",
-          "name": "Mahalaxmi station",
+          "to": "kalaghoda",
+          "name": "Kala Ghoda",
           "country": "Mumbai",
           "hours": 14,
           "facts": [
-            "A railway station near the racecourse",
-            "Trains carry on in both directions",
-            "Named after a goddess with a temple close by"
+            "Its statue of a king was taken away",
+            "Streets lead on in all directions",
+            "A quarter full of art galleries"
           ],
-          "wrongLine": "There is a queue, and plenty of clatter. But the trains carry on in both directions, so the way in does not run out."
+          "wrongLine": "Somebody heavy with a crown is missing here too, so that fits. But streets lead on in all directions, and the way in does not run out."
         }
       ],
       "learned": [
         {
           "fact": "The station was completed in 1887 as Victoria Terminus. It is now named after Chhatrapati Shivaji Maharaj, and it is a World Heritage Site.",
+          "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+        },
+        {
+          "fact": "A marble Queen Victoria sat below the station clock until the 1950s. Nobody knows where she is now.",
           "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
         }
       ]
@@ -282,14 +294,14 @@
           "points": {
             "fact": 0,
             "out": [
-              "kempscorner"
+              "augustkrantimaidan"
             ]
           }
         },
         {
           "role": "Tea seller",
           "hours": 4,
-          "says": "They wanted a steep slope for a neighbour, to admire from below. Going up is for goats, they said, and for people with energy.",
+          "says": "They bought honey for a sore throat they do not have yet. Over there, they said, people once shouted at an empire until it packed its bags.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -307,8 +319,8 @@
           "hours": 9,
           "facts": [
             "A sandy beach at the end of a bay",
-            "Malabar Hill rises right beside it",
-            "A statue remembers a leader of the freedom movement"
+            "Crowds broke the British salt law here in 1930",
+            "Malabar Hill rises right beside it"
           ]
         },
         {
@@ -318,22 +330,22 @@
           "hours": 16,
           "facts": [
             "A long, sandy beach",
-            "Flat ground all around it",
+            "Gandhi came here to rest and walk",
             "Small planes land close by"
           ],
-          "wrongLine": "You would be shaking out that shoe for a week. But everything around this beach is flat, and there is nothing to admire from below."
+          "wrongLine": "You would be shaking out that shoe for a week. But Gandhi only came here to rest, and nobody needed honey for their throat."
         },
         {
-          "to": "kempscorner",
-          "name": "Kemps Corner",
+          "to": "augustkrantimaidan",
+          "name": "August Kranti Maidan",
           "country": "Mumbai",
           "hours": 14,
           "facts": [
-            "A junction with shops and a flyover",
-            "Malabar Hill rises on one side",
-            "The flyover opened here in 1965"
+            "A park with trees and a playing field",
+            "Gandhi told the British to quit India here",
+            "A busy road cuts across it"
           ],
-          "wrongLine": "The hill is right there to admire. But this is a road junction with shops, and the only thing in your shoe would be a parking ticket."
+          "wrongLine": "An empire was told to pack its bags here, rather clearly. But it is a park with trees, and the only thing in your shoe is your foot."
         }
       ],
       "learned": [
@@ -344,6 +356,10 @@
         {
           "fact": "A statue at the beach marks the place where Bal Gangadhar Tilak was cremated in 1920. It was unveiled in 1933.",
           "url": "https://livehistoryindia.com/story/places/tilak-memorial-a-gift-from-the-people-of-bombay"
+        },
+        {
+          "fact": "In 1930 women lit stoves on the sand at Chowpatty and made salt from sea water, which British law did not allow.",
+          "url": "https://thebetterindia.com/111930/the-chowpatty-satyagraha"
         }
       ]
     },

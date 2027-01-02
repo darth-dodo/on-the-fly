@@ -23,26 +23,26 @@
           "trait": "food"
         },
         {
-          "role": "Tram driver",
+          "role": "Glass fitter",
           "hours": 3,
-          "says": "They hoped to wave at boats from there. I drive a tram, so I promised nothing.",
+          "says": "They asked whether my insurance covers friends. When the enemy was close, they said, the windows over there were broken by the very people sent to guard them.",
           "kind": "place",
           "points": {
             "fact": 0,
             "out": [
-              "frankfurtertor"
+              "berlinzoo"
             ]
           }
         },
         {
           "role": "Dog walker",
           "hours": 4,
-          "says": "They wanted a tall pair of something, one left and one right, like bookends.",
+          "says": "They wanted to jog behind my dogs in slow motion, with music. That is how it is done at the next place, they said, and a camera helps.",
           "kind": "place",
           "points": {
             "fact": 1,
             "out": [
-              "mueggelsee"
+              "hermannplatz"
             ]
           }
         }
@@ -53,32 +53,34 @@
           "name": "Oberbaum Bridge",
           "hours": 10,
           "facts": [
-            "Crosses the River Spree",
-            "Two brick towers stand on top",
-            "Once on the border of East and West Berlin"
+            "Its own side blew it up in 1945",
+            "Run Lola Run was filmed here",
+            "Neighbours once fought here with rotten vegetables"
           ]
         },
         {
-          "to": "mueggelsee",
-          "name": "Müggelsee",
+          "to": "hermannplatz",
+          "name": "Hermannplatz",
           "hours": 22,
           "facts": [
-            "The largest lake in Berlin",
-            "Up to eight metres deep",
-            "In the former East Berlin"
+            "Its big store was blown up by its defenders",
+            "No film star ever ran through here",
+            "Vegetables are sold here, not thrown"
           ],
-          "wrongLine": "The Müggelsee has boats enough, but it is flat. Nothing there stands tall in twos."
+          "wrongLine": "The guards broke more than windows here. But no film star ever ran through this square, so jogging in slow motion only annoys the cyclists.",
+          "country": "Berlin"
         },
         {
-          "to": "frankfurtertor",
-          "name": "Frankfurter Tor",
+          "to": "berlinzoo",
+          "name": "Berlin Zoo",
           "hours": 16,
           "facts": [
-            "A square where big streets meet",
-            "Two towers with domes face each other",
-            "In the former East Berlin"
+            "A hippo called Knautschke survived the war here",
+            "The Queen's Gambit was filmed here",
+            "Vegetables are for the elephants here"
           ],
-          "wrongLine": "Frankfurter Tor has the tall pair, but the only thing to float past is traffic."
+          "wrongLine": "A camera has been here, so the slow motion fits. But nobody was sent to blow this up in 1945, and the hippo is grateful.",
+          "country": "Berlin"
         }
       ],
       "learned": [
@@ -93,6 +95,14 @@
         {
           "fact": "Two towers with domes stand at Frankfurter Tor, and a U-Bahn station lies under the square.",
           "url": "https://en.wikipedia.org/wiki/Frankfurter_Tor"
+        },
+        {
+          "fact": "In April 1945 the German army blew up the middle of the Oberbaum Bridge, to stop the Soviet army.",
+          "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
+        },
+        {
+          "fact": "In the film Run Lola Run, Lola runs across the Oberbaum Bridge.",
+          "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
         }
       ]
     },
@@ -207,14 +217,14 @@
           "points": {
             "fact": 0,
             "out": [
-              "hamburgerbahnhof"
+              "nikolaiviertel"
             ]
           }
         },
         {
-          "role": "Tour guide",
+          "role": "Antiques dealer",
           "hours": 4,
-          "says": "They wanted walls worth staring at, and asked if one may touch the frames. Never, I said.",
+          "says": "They knocked on my oldest wardrobe and winked. Over there, they said, experts and tourists gasped for years before somebody checked the label.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -231,7 +241,7 @@
           "hours": 8,
           "facts": [
             "The Philharmonie, a concert hall, is here",
-            "A gallery with 500 years of paintings",
+            "Its most famous Rembrandt is not by Rembrandt",
             "Built up from the 1950s on"
           ]
         },
@@ -244,18 +254,19 @@
             "Singers and dancers fill its stage",
             "Goes back to the 1740s"
           ],
-          "wrongLine": "The State Opera has the violins, but people come to stare at the stage, not at the walls."
+          "wrongLine": "The State Opera has the violins. But people gasp at the singers on its stage, and nobody has to check the label."
         },
         {
-          "to": "hamburgerbahnhof",
-          "name": "Hamburger Bahnhof",
+          "to": "nikolaiviertel",
+          "name": "Nikolaiviertel",
           "hours": 18,
           "facts": [
-            "Trains to Hamburg once left from here",
-            "A museum with pictures by Andy Warhol",
-            "Goes back to the 1840s"
+            "Old lanes around a church with two spires",
+            "Its medieval houses are from the 1980s",
+            "Goes back to about 1200"
           ],
-          "wrongLine": "Hamburger Bahnhof has walls worth staring at, but the last thing to play there on time was a train."
+          "wrongLine": "People do gasp at these houses, until they check the label. But there are only old lanes here, and a hundred violins would not fit in.",
+          "country": "Berlin"
         }
       ],
       "learned": [
@@ -274,6 +285,10 @@
         {
           "fact": "Hamburger Bahnhof was built as a station in 1846 and 1847 and is a museum of contemporary art today, with works by Andy Warhol.",
           "url": "https://en.wikipedia.org/wiki/Hamburger_Bahnhof"
+        },
+        {
+          "fact": "Experts found out in the 1980s that The Man with the Golden Helmet was not painted by Rembrandt. It still hangs in the gallery at the Kulturforum.",
+          "url": "https://en.wikipedia.org/wiki/The_Man_with_the_Golden_Helmet"
         }
       ]
     },

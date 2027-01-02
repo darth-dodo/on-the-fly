@@ -2,3 +2,5 @@ Changed: clues in new mysteries are about big cats, elephants, penguins, great r
 Changed: 30 public mysteries have livelier clues and facts instead of trams, metro and train lines
 Changed: clues in new mysteries rest on facts worth telling a friend, such as countries without an army, lost capitals and old names of cities, and no longer on capitals, ports, money, languages or flags
 Changed: the dullest place clues of 15 public world mysteries now rest on surprising facts, such as a red nose for a herd or a river that flows backwards
+Changed: the dullest place clues of 18 public Berlin and Mumbai mysteries now rest on surprising facts, such as bats in an old tower or a statue that vanished
+Fixed: three facts for new mysteries that could mislead, about Kottbusser Tor, the Wannsee and football cups

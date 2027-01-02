@@ -115,7 +115,7 @@
         {
           "role": "Ticket clerk",
           "hours": 2,
-          "says": "They asked me how you tell a good papaya from a bad one. I sell tickets. You find out when you get there.",
+          "says": "They told me to imagine the gasp. A whole nation in the dark, they said, somebody at their next stop flicks something, and a horse outside faints.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -132,7 +132,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "bhajigali"
+              "watsonshotel"
             ]
           }
         }
@@ -144,7 +144,7 @@
           "country": "Mumbai",
           "hours": 8,
           "facts": [
-            "Crates of fruit, and even pet birds",
+            "India's first building with electric light",
             "Kipling's father carved the panels at the door",
             "Opened in the 1860s"
           ]
@@ -155,28 +155,32 @@
           "country": "Mumbai",
           "hours": 12,
           "facts": [
-            "Easels, plaster heads and students",
+            "Students draw here by daylight",
             "Kipling's father was a teacher here",
             "Opened in 1857"
           ],
-          "wrongLine": "The famous father worked here, and the family lived next door. But the only papaya you will find is painted, and nobody may squeeze it."
+          "wrongLine": "The famous father worked here, and the family lived next door. But students draw by daylight, and no horse ever fainted outside."
         },
         {
-          "to": "bhajigali",
-          "name": "Bhaji Gali",
+          "to": "watsonshotel",
+          "name": "Watson's Hotel",
           "country": "Mumbai",
           "hours": 14,
           "facts": [
-            "Crates of fruit and vegetables",
-            "An open lane beside Grant Road station",
-            "Busy from early in the morning"
+            "India's first films were shown here",
+            "Mark Twain stayed here, and wrote about the crows",
+            "Opened in 1871"
           ],
-          "wrongLine": "Papayas, good and bad, as far as you can see. But it is an open lane, and nobody's famous father has left anything here but a scooter."
+          "wrongLine": "The whole nation gasped here too, in the dark, in 1896. But the famous guest was Mark Twain, and his son did not become a writer."
         }
       ],
       "learned": [
         {
           "fact": "John Lockwood Kipling, the father of the writer Rudyard Kipling, carved two panels at the entrance of Crawford Market.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        },
+        {
+          "fact": "In 1882 Crawford Market became the first building in India with electric light.",
           "url": "https://en.wikipedia.org/wiki/Crawford_Market"
         }
       ]

@@ -225,7 +225,7 @@
         {
           "role": "Bus conductor",
           "hours": 3,
-          "says": "They wanted to walk beside the waves all evening and come home with clean shoes. I said I know just the stop.",
+          "says": "They conducted my passengers with a breadstick. The name of their next stop promises music, they said, so somebody had better be ready.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -242,7 +242,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "worlisea"
+              "royaloperahouse"
             ]
           }
         },
@@ -260,7 +260,7 @@
           "name": "Bandstand Promenade",
           "hours": 7,
           "facts": [
-            "A paved promenade by the sea, over a kilometre long",
+            "Named after a stage for brass bands",
             "Film stars live in the houses along it",
             "An old Portuguese fort lies at one end"
           ]
@@ -270,27 +270,32 @@
           "name": "Versova",
           "hours": 26,
           "facts": [
-            "A sandy beach where fishing boats land",
+            "Named after an old fishing village",
             "Many film and television people live nearby",
-            "An old fishing village lies at one end"
+            "Sandy, with fishing boats at one end"
           ],
-          "wrongLine": "Plenty of famous neighbours, so the pen fits. But this is a sandy beach with fishing boats, and your shoes are ruined."
+          "wrongLine": "Plenty of famous neighbours, so the pen fits. But the name comes from a fishing village, and your breadstick conducts only gulls."
         },
         {
-          "to": "worlisea",
-          "name": "Worli Sea Face",
+          "to": "royaloperahouse",
+          "name": "Royal Opera House",
           "hours": 18,
           "facts": [
-            "A paved promenade by the sea",
-            "A cable bridge starts at one end",
-            "It passes close to an old fishing village"
+            "Named after a stage for singers in costume",
+            "Once a cinema, now a stage again",
+            "Opened by a king in 1911"
           ],
-          "wrongLine": "You can walk beside the waves here with clean shoes. But the view is of a bridge, not of anybody's famous balcony."
+          "wrongLine": "The name does promise music, with a lot of dying at the end. But nobody famous comes out onto a balcony here, they only bow.",
+          "country": "Mumbai"
         }
       ],
       "learned": [
         {
           "fact": "The Bandstand Promenade is a 1.2 kilometre long walkway along the sea on the western coast of Mumbai.",
+          "url": "https://en.wikipedia.org/wiki/Bandstand_Promenade"
+        },
+        {
+          "fact": "Bandstands are small covered stages where brass bands play outdoors. The promenade in Bandra still has open-air concerts.",
           "url": "https://en.wikipedia.org/wiki/Bandstand_Promenade"
         }
       ]
@@ -317,7 +322,7 @@
         {
           "role": "Kite seller",
           "hours": 3,
-          "says": "They bought a bucket and a spade, for professional reasons, and would not say which profession.",
+          "says": "They bought sweets for somebody with enormous ears and a trunk. After days of singing, they said, a crowd walks this guest into the water, and everybody cries.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -341,7 +346,7 @@
           "hours": 8,
           "facts": [
             "Small planes and helicopters use its airfield",
-            "Sandy shore, about five kilometres long",
+            "Giant figures of Ganesh go into the waves here",
             "Was a narrow island before the city reached it"
           ]
         },
@@ -351,10 +356,11 @@
           "hours": 26,
           "facts": [
             "A grand curved drive ends here",
-            "Sandy shore in the south of the city",
+            "Huge figures of Ganesh go into the sea here",
             "Was a village before the city reached it"
           ],
-          "wrongLine": "Good sand for a bucket and a spade. But nothing lands here except crows, so there are no pilots to wake you."
+          "wrongLine": "The guest with the trunk says goodbye here too, to the biggest crowd of all. But nothing lands here except crows, so no pilot will wake you.",
+          "country": "Mumbai"
         },
         {
           "to": "vileparle",
@@ -362,10 +368,10 @@
           "hours": 18,
           "facts": [
             "Planes land at the airport next door",
-            "Home of a famous biscuit factory for decades",
+            "No beach here for the Ganesh festival",
             "Once a village, until the city grew around it"
           ],
-          "wrongLine": "The planes come in low here, so the pilots fit. But it is a suburb without a beach, and your spade gets odd looks."
+          "wrongLine": "The planes come in low here, so the pilots fit. But there is no beach, and a guest with a trunk would have to take a taxi."
         }
       ],
       "learned": [
@@ -376,6 +382,10 @@
         {
           "fact": "Juhu Beach stretches for about five kilometres along the Arabian Sea.",
           "url": "https://en.wikipedia.org/wiki/Juhu"
+        },
+        {
+          "fact": "At the end of the Ganesh festival, people carry figures of the god with the elephant head into the sea.",
+          "url": "https://en.wikipedia.org/wiki/Ganesh_Chaturthi"
         }
       ]
     },

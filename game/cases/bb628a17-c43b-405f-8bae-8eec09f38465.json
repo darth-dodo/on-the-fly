@@ -23,7 +23,7 @@
           "points": {
             "fact": 0,
             "out": [
-              "eastsidegallery"
+              "treptowerpark"
             ]
           }
         },
@@ -35,11 +35,10 @@
           "hours": 3
         },
         {
-          "says": "They had me polish their glasses twice, so not one brushstroke at the next stop would escape them. Then they thumbed the lens.",
-          "role": "Long-suffering optician",
+          "says": "They wanted the softest soles I had. Under the grass over there, they said, somebody lay for ages with a sword, and it is rude to stamp.",
+          "role": "Long-suffering shoe seller",
           "kind": "place",
           "hours": 4,
-          "about": "do",
           "points": {
             "fact": 1,
             "out": [
@@ -54,7 +53,7 @@
           "country": "Berlin",
           "facts": [
             "In the former West Berlin, once ringed by the Wall",
-            "People come to look at art",
+            "A warrior was buried here with his horse",
             "Finished in 1916"
           ],
           "to": "kornerpark",
@@ -64,24 +63,24 @@
           "name": "Britzer Garten",
           "country": "Berlin",
           "facts": [
-            "In the former West Berlin, once ringed by the Wall",
-            "People come to see flowers",
+            "Part of the former West Berlin, ringed by the Wall",
+            "No warrior lies under these flowers",
             "Opened in 1985"
           ],
-          "wrongLine": "Your island in a communist sea works: this is former West Berlin, once ringed by the Wall. But people come here for flowers, so polished glasses hunting brushstrokes are wasted.",
+          "wrongLine": "Your island in a communist sea works: this is former West Berlin. But no warrior lies under these flowers, so you could have come in boots.",
           "to": "britzergarten",
           "hours": 14
         },
         {
-          "name": "East Side Gallery",
+          "name": "Treptower Park",
           "country": "Berlin",
           "facts": [
             "In the former East Berlin, capital of East Germany",
-            "People come to look at art",
-            "Opened in 1990"
+            "Thousands of soldiers lie buried here",
+            "Opened in 1888"
           ],
-          "wrongLine": "Polished glasses suit a place where people come to look at art. The capitalist island does not: this is former East Berlin, capital of East Germany, so keep your swimming trunks dry.",
-          "to": "eastsidegallery",
+          "wrongLine": "Soft soles are right, as thousands of soldiers lie buried here. But this was East Berlin, so your capitalist island is on the other side.",
+          "to": "treptowerpark",
           "hours": 18
         }
       ],
@@ -91,7 +90,7 @@
           "url": "https://en.wikipedia.org/wiki/West_Berlin"
         },
         {
-          "fact": "Körnerpark: People come to look at art.",
+          "fact": "In 1912 workers at Körnerpark found a rider from about the year 500, buried together with his horse.",
           "url": "https://en.wikipedia.org/wiki/K%C3%B6rnerpark"
         },
         {
@@ -116,16 +115,15 @@
           "points": {
             "fact": 0,
             "out": [
-              "jungfernheide"
+              "spandaucitadel"
             ]
           }
         },
         {
-          "says": "They set me a riddle: New York's is called Central, London has a Hyde one, and they're off to one today. Insultingly easy.",
-          "role": "Touchy pub quiz champion",
+          "says": "They booked me for a very large audience that hangs by its toes. Sing until March, they said, and under no circumstances switch on the light.",
+          "role": "Touchy lullaby singer",
           "kind": "place",
           "hours": 3,
-          "about": "kind",
           "points": {
             "fact": 1,
             "out": [
@@ -147,7 +145,7 @@
           "country": "Berlin",
           "facts": [
             "Its hill is made of war rubble",
-            "A park",
+            "Bats sleep through winter in its old tower",
             "About 3 kilometres from the Brandenburg Gate"
           ],
           "to": "humboldthain",
@@ -158,23 +156,23 @@
           "country": "Berlin",
           "facts": [
             "Made of war rubble",
-            "A hill",
+            "Artists paint on its old spy towers",
             "About 9 kilometres from the Brandenburg Gate"
           ],
-          "wrongLine": "Climbing bombed houses works, since you are standing on war rubble. The riddle about Central and Hyde wants a park, however, and this is a hill. Insultingly obvious, really.",
+          "wrongLine": "Climbing bombed houses works, since you are standing on war rubble. But the old towers here are full of artists, and nobody hangs by their toes.",
           "to": "teufelsberg",
           "hours": 22
         },
         {
-          "name": "Jungfernheide",
+          "name": "Spandau Citadel",
           "country": "Berlin",
           "facts": [
-            "Kings once hunted there",
-            "A park and a forest",
-            "About 7 kilometres from the Brandenburg Gate"
+            "Built to keep enemies out",
+            "Ten thousand bats sleep here in winter",
+            "About 12 kilometres from the Brandenburg Gate"
           ],
-          "wrongLine": "Your riddle about Central and Hyde fits: this is a park and a forest. Bombed houses piled high do not, since kings once hunted here, presumably not for rubble.",
-          "to": "jungfernheide",
+          "wrongLine": "Ten thousand sleepers hang by their toes here, so that fits. But these walls were built to keep enemies out, and no bombed house was piled up for you.",
+          "to": "spandaucitadel",
           "hours": 20
         }
       ],
@@ -184,7 +182,7 @@
           "url": "https://en.wikipedia.org/wiki/Volkspark_Humboldthain"
         },
         {
-          "fact": "Humboldthain: A park.",
+          "fact": "Every winter, several kinds of bats sleep in the ruined gun tower of Humboldthain.",
           "url": "https://en.wikipedia.org/wiki/Volkspark_Humboldthain"
         },
         {
@@ -294,11 +292,10 @@
       "scene": "An elevated U-Bahn line crossing a busy street junction, with a bus stop on the pavement below.",
       "witnesses": [
         {
-          "says": "They asked for enough grass seed for forty to fifty football pitches, to match their next stop for size. I sell it in little packets.",
-          "role": "Patient garden centre assistant",
+          "says": "They took one carrot and one lemon, to be safe. Folk over there looked at a building, they said, and thought of something from the vet.",
+          "role": "Patient pet food seller",
           "kind": "place",
           "hours": 2,
-          "about": "size",
           "points": {
             "fact": 0,
             "out": [
@@ -322,7 +319,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "berlinzoo"
+              "hausderkulturenderwelt"
             ]
           }
         }
@@ -332,7 +329,7 @@
           "name": "Hufeisensiedlung",
           "country": "Berlin",
           "facts": [
-            "Covers about 29 hectares",
+            "Looks like the shoe of a horse",
             "On the UNESCO World Heritage list",
             "Outside the railway ring around the inner city"
           ],
@@ -340,33 +337,33 @@
           "hours": 6
         },
         {
-          "name": "Berlin Zoo",
+          "name": "Haus der Kulturen der Welt",
           "country": "Berlin",
           "facts": [
-            "Covers about 35 hectares",
+            "Berliners call it the pregnant oyster",
             "Not on the UNESCO World Heritage list",
             "Inside the railway ring around the inner city"
           ],
-          "wrongLine": "Your grass seed order fits, as this place covers about 35 hectares. The treasure of all humanity does not: this is not on the UNESCO World Heritage list, however much you nod.",
-          "to": "berlinzoo",
+          "wrongLine": "The lemon was the right idea: Berliners call this the pregnant oyster. But it is not on the UNESCO list, so the pyramids send no greetings.",
+          "to": "hausderkulturenderwelt",
           "hours": 16
         },
         {
           "name": "Museum Island",
           "country": "Berlin",
           "facts": [
-            "Covers about 8.6 hectares",
-            "On the UNESCO World Heritage list",
-            "Inside the railway ring around the inner city"
+            "Looks like a row of Greek temples",
+            "Is on the UNESCO World Heritage list",
+            "Within the railway ring around the inner city"
           ],
-          "wrongLine": "A treasure of all humanity fits, since this is on the UNESCO World Heritage list. Forty to fifty football pitches do not: it covers about 8.6 hectares. Save your seed.",
+          "wrongLine": "A treasure of all humanity fits, since this is on the UNESCO list. But it looks like a row of Greek temples, and the vet has never been called.",
           "to": "museumisland",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Hufeisensiedlung: Covers about 29 hectares.",
+          "fact": "The long curved block of the Hufeisensiedlung is 350 metres long. Hufeisen is German for horseshoe.",
           "url": "https://en.wikipedia.org/wiki/Hufeisensiedlung"
         },
         {

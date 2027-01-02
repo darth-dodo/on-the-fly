@@ -29,14 +29,14 @@
           "points": {
             "fact": 1,
             "out": [
-              "dadarstation"
+              "malabarhill"
             ]
           }
         },
         {
           "role": "Porter",
           "hours": 4,
-          "says": "New shoes, they told me. So they wanted nowhere a wave could splash them, not even on the wildest monsoon day.",
+          "says": "They called me Jeeves and had me carry one sock on a tray. The next address, they said, has seen plenty of bowing, plumed hats and very long dinners.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -53,22 +53,22 @@
           "country": "Mumbai",
           "hours": 6,
           "facts": [
-            "Inland, in the old mill district of Parel",
+            "Governors of Bombay once lived in its mansion",
             "Scientists study germs and medicines here",
             "Began in 1899 as a laboratory against plague"
           ]
         },
         {
-          "to": "dadarstation",
-          "name": "Dadar station",
+          "to": "malabarhill",
+          "name": "Malabar Hill",
           "country": "Mumbai",
           "hours": 14,
           "facts": [
-            "Inland, where two railway lines cross",
-            "Crowds change trains here all day",
-            "Gets its name from the area around it"
+            "A governor lives on this hill",
+            "Rich families enjoy the view here",
+            "Its Hanging Gardens lie on top of a reservoir"
           ],
-          "wrongLine": "Your shoes stay dry here, so that fits. But people come to change trains, and the only discovery is that yours has left."
+          "wrongLine": "There is still plenty of bowing here. But rich families enjoy the view, and the only discovery is what a flat costs."
         },
         {
           "to": "tifrcolaba",
@@ -76,16 +76,20 @@
           "country": "Mumbai",
           "hours": 18,
           "facts": [
-            "At the southern tip of the city, by the sea",
+            "No governor ever moved in here",
             "Scientists study physics and mathematics here",
             "Began in 1945 as a research institute"
           ],
-          "wrongLine": "Plenty of people here are paid to make discoveries. But the institute stands by the sea, which is no place for new shoes in the monsoon."
+          "wrongLine": "Plenty of people here are paid to make discoveries. But no governor ever moved in, and your sock would travel without a tray."
         }
       ],
       "learned": [
         {
           "fact": "The Haffkine Institute in Parel was founded in 1899 as the Plague Research Laboratory, and still does medical research.",
+          "url": "https://en.wikipedia.org/wiki/Haffkine_Institute"
+        },
+        {
+          "fact": "The Haffkine Institute is in the old mansion of the governors of Bombay. They lived there until 1883.",
           "url": "https://en.wikipedia.org/wiki/Haffkine_Institute"
         }
       ]
@@ -112,14 +116,14 @@
           "points": {
             "fact": 1,
             "out": [
-              "bandrafort"
+              "davidsassoonlibrary"
             ]
           }
         },
         {
           "role": "Tea vendor",
           "hours": 4,
-          "says": "They asked for a stop where the tide comes right up and the wind smells of salt. Here it only smells of disinfectant.",
+          "says": "They wanted dates with their tea, like at home by the Tigris. Somebody came from there with a cartload of carpets, they said, and left their surname on the map.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -136,22 +140,22 @@
           "country": "Mumbai",
           "hours": 9,
           "facts": [
-            "On the harbour, in the south of the city",
+            "Built by a family from Baghdad",
             "Boats bring in fish before sunrise",
             "The first wet dock in Bombay, built in 1875"
           ]
         },
         {
-          "to": "bandrafort",
-          "name": "Bandra Fort",
+          "to": "davidsassoonlibrary",
+          "name": "David Sassoon Library",
           "country": "Mumbai",
           "hours": 20,
           "facts": [
-            "On a headland above the bay",
-            "Old walls and a view, but no market",
-            "A Portuguese watchtower, built in 1640"
+            "Named after a merchant from Baghdad",
+            "Readers sit among old books here",
+            "Opened in 1870"
           ],
-          "wrongLine": "The tide does come right up to the rocks. But there are only old walls here, and nobody's curry arrives by the basketload."
+          "wrongLine": "The surname is here as well, in big letters. But people sit among old books, and a basket of anything with scales would be asked to leave."
         },
         {
           "to": "kharstation",
@@ -159,17 +163,21 @@
           "country": "Mumbai",
           "hours": 16,
           "facts": [
-            "Inland, on a suburban railway line",
+            "Named after the village around it",
             "Fish is sold at a market close by",
             "A suburban station, opened in 1924"
           ],
-          "wrongLine": "There is fish for sale close by, so the curry fits. But this is a railway station inland, and no tide has ever come up to it."
+          "wrongLine": "There is fish for sale close by, so the curry fits. But the name belongs to the village, and nobody brought it here from the Tigris."
         }
       ],
       "learned": [
         {
           "fact": "Sassoon Docks, on the harbour in Colaba, was built in 1875 as the first wet dock in Bombay. It has one of the largest fish markets in the city.",
           "url": "https://en.wikipedia.org/wiki/Sassoon_Docks"
+        },
+        {
+          "fact": "The docks carry the name of the Sassoons, a family of traders who came to Bombay from Baghdad.",
+          "url": "https://en.wikipedia.org/wiki/Sassoon_family"
         }
       ]
     },
@@ -190,24 +198,24 @@
         {
           "role": "Pharmacist",
           "hours": 4,
-          "says": "They bought knee cream first. Said the last part of their trip would be all climbing. My knees winced in sympathy.",
+          "says": "They bought two spyglasses, one for each eye. Two kings from Europe, they said, were neighbours over there, and it was not friendly.",
           "kind": "place",
           "points": {
             "fact": 0,
             "out": [
-              "mahulcreek"
+              "wadala"
             ]
           }
         },
         {
           "role": "Taxi driver",
           "hours": 2,
-          "says": "They wanted to gaze at a skinny arm of the ocean that had wandered in among the land. The big open stuff wouldn't do.",
+          "says": "They licked a finger and smiled. Over there, they said, people lock a bit of ocean in a field, and the sun leaves them the seasoning.",
           "kind": "place",
           "points": {
             "fact": 1,
             "out": [
-              "malabarhill"
+              "bandrafort"
             ]
           }
         }
@@ -219,40 +227,48 @@
           "country": "Mumbai",
           "hours": 7,
           "facts": [
-            "Stands on a hill shaped like a cone",
-            "Looks out over salt pans on a creek",
-            "Built in the 1670s to guard a border"
+            "The British watched the Portuguese from here",
+            "Looks out over salt pans",
+            "Stands on a hill shaped like a cone"
           ]
         },
         {
-          "to": "malabarhill",
-          "name": "Malabar Hill",
+          "to": "bandrafort",
+          "name": "Bandra Fort",
           "country": "Mumbai",
           "hours": 12,
           "facts": [
-            "A steep hill in the south of the city",
-            "Looks out over the Arabian Sea",
-            "Its Hanging Gardens lie on top of a reservoir"
+            "The Portuguese watched the British from here",
+            "Looks out over a bridge in the bay",
+            "Stands on rocks beside the waves"
           ],
-          "wrongLine": "Your knees would complain here too. But from the top you see the wide Arabian Sea, and nothing skinny about it."
+          "wrongLine": "Two kings from Europe were unfriendly neighbours here too. But you look at a bridge, and nobody sweeps up the ocean."
         },
         {
-          "to": "mahulcreek",
-          "name": "Mahul Creek",
+          "to": "wadala",
+          "name": "Wadala",
           "country": "Mumbai",
           "hours": 18,
           "facts": [
-            "Flat mud, with no slope to walk up",
-            "Lies along a tidal creek",
-            "Flamingos come here to feed in winter"
+            "A mosque and a temple stand here, no fort",
+            "Salt pans lie beside it",
+            "Lies low and flat"
           ],
-          "wrongLine": "A narrow bit of sea among the land, so the view fits. But it is all flat mud, and the knee cream would stay in the tube."
+          "wrongLine": "The ocean is locked in fields here, so lick your finger again. But no king ever put a lookout here, and the spyglasses stay in the bag."
         }
       ],
       "learned": [
         {
           "fact": "Sion Fort was built between 1669 and 1677 on a conical hillock. It overlooks the salt pans in Thane Creek, and it marked the border between British and Portuguese land.",
           "url": "https://en.wikipedia.org/wiki/Sion_Fort"
+        },
+        {
+          "fact": "The fort was built around 1670 to guard the border between British Bombay and Portuguese Salsette.",
+          "url": "https://en.wikipedia.org/wiki/Sion_Hillock_Fort"
+        },
+        {
+          "fact": "From Sion Fort you look over flat fields of sea water. The sun dries them, and the salt stays.",
+          "url": "https://en.wikipedia.org/wiki/Sion_Hillock_Fort"
         }
       ]
     },
@@ -273,24 +289,24 @@
         {
           "role": "Bus conductor",
           "hours": 2,
-          "says": "They said that where they were headed, the land simply gives up and the waves take over. Very poetic, for someone without a ticket.",
+          "says": "They asked when the building leaves. Over there, they said, homes have portholes, railings and round noses, and look ready to sail to New York.",
           "kind": "place",
           "points": {
             "fact": 0,
             "out": [
-              "senapatibapatmarg"
+              "cuffeparade"
             ]
           }
         },
         {
           "role": "Street vendor",
           "hours": 4,
-          "says": "They wanted a stop a cab could take them right through, end to end, meter ticking. Money to burn, clearly.",
+          "says": "They wore one rubber boot and one sandal, to be fair to both sides. Their great-grandparents could have gone fishing on the very same spot, they said.",
           "kind": "place",
           "points": {
             "fact": 1,
             "out": [
-              "girgaonchowpatty"
+              "fivegardens"
             ]
           }
         }
@@ -302,39 +318,47 @@
           "country": "Mumbai",
           "hours": 10,
           "facts": [
-            "On the edge of a wide bay",
-            "A curved road with six lanes",
-            "Built on ground that engineers won from the sea"
+            "Art Deco houses in a long curve",
+            "Built on ground won from the sea",
+            "A curved road with six lanes"
           ]
         },
         {
-          "to": "girgaonchowpatty",
-          "name": "Girgaon Chowpatty",
+          "to": "fivegardens",
+          "name": "Five Gardens",
           "country": "Mumbai",
           "hours": 12,
           "facts": [
-            "On the edge of the sea",
-            "A beach, so you cross it on foot",
-            "Clay statues are carried into the water here"
+            "Art Deco houses around small parks",
+            "Gardens far away from the water",
+            "Paths for a morning walk"
           ],
-          "wrongLine": "The waves do take over here. But it is a beach, and a cab would get about two metres before the meter filled with sand."
+          "wrongLine": "Plenty of portholes and round noses, all ready to sail. But these gardens are far away from the water, and nobody ever went fishing here."
         },
         {
-          "to": "senapatibapatmarg",
-          "name": "Senapati Bapat Marg",
+          "to": "cuffeparade",
+          "name": "Cuffe Parade",
           "country": "Mumbai",
           "hours": 18,
           "facts": [
-            "Inland, beside the railway tracks",
-            "A long, busy city road",
-            "Runs past old cotton mills"
+            "Tall towers and offices",
+            "Its ground was won from the sea",
+            "Named after an official"
           ],
-          "wrongLine": "A cab can take you from end to end, slowly. But this road runs inland beside the railway, and there is not a wave in sight."
+          "wrongLine": "You could have gone fishing on this very spot once. But these are only tall towers, and none of them looks ready to sail."
         }
       ],
       "learned": [
         {
           "fact": "Marine Drive is a six-lane road along the coast of a natural bay, and it lies on reclaimed land.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        },
+        {
+          "fact": "Marine Drive is lined with houses in the style of the 1930s. They are on the World Heritage List.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        },
+        {
+          "fact": "Marine Drive stands on land that was won from the sea. The road was finished in 1940.",
           "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
         }
       ]

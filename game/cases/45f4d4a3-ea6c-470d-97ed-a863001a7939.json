@@ -107,28 +107,26 @@
       "scene": "Carved pillars and sculpted panels inside a cave temple hall, with a flight of steps at the entrance.",
       "witnesses": [
         {
-          "says": "They bought my loudest alarm clock. Their new neighbours, they said, rise early for the long ride into the city centre. I nearly woke up.",
-          "role": "Drowsy alarm clock seller",
+          "says": "They practised fainting against my counter, twice. Over there, they said, people have screamed at a closed gate all day because somebody famous was having breakfast behind it.",
+          "role": "Drowsy telescope seller",
           "kind": "place",
           "hours": 2,
-          "about": "part",
           "points": {
             "fact": 0,
             "out": [
-              "marinedrive"
+              "sewri"
             ]
           }
         },
         {
-          "says": "They had me glue both soles. Tonight, they said, they'd stroll up and down beside crashing waves, and a flapping shoe would spoil their air of mystery.",
-          "role": "Grumpy street cobbler",
+          "says": "They bought a snorkel for a tree. Over there, they said, trees stand up to their knees in salt water, and poke little noses out of the mud to breathe.",
+          "role": "Grumpy snorkel seller",
           "kind": "place",
           "hours": 3,
-          "about": "do",
           "points": {
             "fact": 1,
             "out": [
-              "aareycolony"
+              "bandstand"
             ]
           }
         },
@@ -145,46 +143,46 @@
           "name": "Carter Road",
           "country": "Mumbai",
           "facts": [
-            "Out in the suburbs",
-            "People come for a walk by the water",
+            "Fans once besieged a film star here",
+            "Mangroves grow along its shore",
             "Opened in 2002"
           ],
           "to": "carterroad",
           "hours": 11
         },
         {
-          "name": "Aarey Colony",
+          "name": "Bandstand Promenade",
           "country": "Mumbai",
           "facts": [
-            "Out in the suburbs",
-            "Leopards and cows live there",
-            "Founded in 1949"
+            "Shah Rukh Khan waves to his fans here",
+            "Bare black rocks line its shore",
+            "A Portuguese fort stands at one end"
           ],
-          "wrongLine": "Your loud alarm clock suits a place out in the suburbs. The stroll beside crashing waves does not: here you get leopards and cows, neither famous for surf.",
-          "to": "aareycolony",
+          "wrongLine": "People do scream at a closed gate here. But the shore is bare black rock, and no tree is holding its breath.",
+          "to": "bandstand",
           "hours": 12
         },
         {
-          "name": "Marine Drive",
+          "name": "Sewri",
           "country": "Mumbai",
           "facts": [
-            "In the old city, in the south",
-            "People come for a walk by the water",
-            "Built in 1940"
+            "Flamingos are the only stars here",
+            "Flamingos feed among its mangroves",
+            "A British fort stands on a hill"
           ],
-          "wrongLine": "People walk by the water here, so your glued soles feel at home. The alarm clock does not: this is the old city, in the south, not some far-off bed needing early escape.",
-          "to": "marinedrive",
+          "wrongLine": "Trees with noses, as far as you can see. But the only stars here are pink, stand on one leg, and eat breakfast in public.",
+          "to": "sewri",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "Carter Road: Out in the suburbs.",
-          "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
+          "fact": "The film star Rajesh Khanna lived on Carter Road. Women wrote him letters in their own blood.",
+          "url": "https://en.wikipedia.org/wiki/Rajesh_Khanna"
         },
         {
-          "fact": "Carter Road: People come for a walk by the water.",
-          "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
+          "fact": "Mangroves live in salt water. Some kinds breathe through roots that stick up out of the mud.",
+          "url": "https://en.wikipedia.org/wiki/Mangrove"
         },
         {
           "fact": "The Carter Road Promenade only opened to the public in January 2002, and in 2008 the road was renamed after a Bollywood music director.",
@@ -293,11 +291,10 @@
       "scene": "A wide sandy beach at the edge of the sea, with people and a few boats near the water.",
       "witnesses": [
         {
-          "says": "They challenged me to a hundred-metre sprint. Their next stop, they panted, is about that wide and a bit over twice as long. I stayed seated.",
-          "role": "Unimpressed school sports coach",
+          "says": "They pulled a thread out of my sleeve and would not stop. With enough of that, they said, one thin man over there annoyed a whole empire.",
+          "role": "Unimpressed button seller",
           "kind": "place",
           "hours": 2,
-          "about": "size",
           "points": {
             "fact": 0,
             "out": [
@@ -322,7 +319,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "crawfordmarkettoday"
+              "manibhavan"
             ]
           }
         }
@@ -332,7 +329,7 @@
           "name": "Cross Maidan",
           "country": "Mumbai",
           "facts": [
-            "Covers about 2.3 hectares",
+            "A giant steel copy of Gandhi's spinning wheel stands here",
             "A large playing field",
             "An old stone cross stands at its northern end"
           ],
@@ -340,33 +337,33 @@
           "hours": 13
         },
         {
-          "name": "Crawford Market",
+          "name": "Mani Bhavan",
           "country": "Mumbai",
           "facts": [
-            "Covers about 2.2 hectares",
-            "A market hall",
+            "Gandhi learned to spin cotton here",
+            "A house with a small museum",
             "No old cross stands here"
           ],
-          "wrongLine": "About 2.2 hectares suits your breathless sprinter's measurements nicely. The cricket whites do not: this is a market hall, where diving about for grass stains would end badly.",
-          "to": "crawfordmarkettoday",
+          "wrongLine": "The thin man pulled his first threads right here. But this is a house with a small museum, and nobody may dive about in cricket whites.",
+          "to": "manibhavan",
           "hours": 20
         },
         {
           "name": "Azad Maidan",
           "country": "Mumbai",
           "facts": [
-            "Covers about 10 hectares",
-            "A large playing field",
-            "No old cross stands here"
+            "Batsmen have played here since the 1800s",
+            "A large playing field, full of pitches",
+            "No old cross in sight here"
           ],
-          "wrongLine": "A large playing field is ideal for grass-stained cricket whites. The sprint measurements are not: about 10 hectares is far more than a hundred metres by two hundred and a bit.",
+          "wrongLine": "A large playing field is ideal for grass-stained cricket whites. But nobody annoyed an empire with a thread here, only with a bat.",
           "to": "azadmaidan",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Cross Maidan: Covers about 2.3 hectares.",
+          "fact": "A steel spinning wheel, about nine metres tall, stands at Cross Maidan. Gandhi asked Indians to make their own cloth, and not to buy British cloth.",
           "url": "https://en.wikipedia.org/wiki/Cross_Maidan"
         },
         {

@@ -630,6 +630,28 @@ def test_a_chase_in_space_says_so_to_everyone_who_writes_for_it(models, region):
     assert "wrong place in space" in turns
 
 
+def test_a_story_in_space_that_reads_like_a_town_gets_one_chance_to_change(models):
+    order = {**ORDER, "place": "inner-planets", "mood": "space"}
+    plan = planning.new_plan([], order["place"])
+    route = engine.route_for(order, [], plan)
+    cities = route["case"]["cities"]
+    for city, country in zip(cities, ("Mars", "Venus", "Mars", "Venus", "The Moon"), strict=True):
+        city["country"] = country
+    draft = story(plan, route["case"])
+    assert not engine.grounded(route["case"], draft)
+    draft["briefing"] = "Something is gone. The trail runs from Mars to the Moon."
+    draft["stops"][1]["arrival"] = "You step off the tram beside the ducks."
+    town, briefing = engine.grounded(route["case"], draft)
+    assert "'tram'" in town
+    assert "The Moon" in briefing
+    models.story = draft  # the second try is no better, and the story still comes out
+    _, problems = engine.finished(draft, route_json(route), order, "The task.", [])
+    assert not problems
+    assert tasks(models).count("story") == 1
+    on_earth = {key: value for key, value in route["case"].items() if key != "space"}
+    assert not engine.grounded(on_earth, draft)
+
+
 def test_a_chase_on_earth_never_hears_of_space(models, plan):
     c = engine.route_for(ORDER, [], plan)["case"]
     assert "space" not in c

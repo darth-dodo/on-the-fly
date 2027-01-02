@@ -326,7 +326,10 @@ def write_brief(file, order, known, plan, c):
     subject, inside = order["subject"], city_of(order["place"])
     wish = [
         f"The stops are in space, not on Earth. Wherever a rule says city, read place. {menu.LIFE} "
-        "For `fact`, take the strangest true thing that the page tells about the stop, never only a size, a distance or a temperature."
+        "For `fact`, take the strangest true thing that the page tells about the stop, never only a size, a distance or a temperature. "
+        "`arrival` and `scene` show at once that the player is in space: what stands in the sky, what the ground or the cloud "
+        "looks like, a dome, an airlock. They never describe a street, a market or a waterside that could be in a town on Earth. "
+        "`briefing` never says what kind of place a later stop is, nor which planet, moon or constellation the chase ends in."
         if c.get("space")
         else "",
         inside["storyteller"] if inside else "",
@@ -401,6 +404,36 @@ def named_early(c):
         for city in c["cities"][1:]
         if re.search(rf"\b{re.escape(city['name'])}\b", c[key], re.I)
     ]
+
+
+# What nod put into deep space on 2 January 2027: a tram stop, bicycles on a quay, a riverside with ducks
+EARTHLY = re.compile(
+    r"\b(trams?|bus(?:es)?|bicycles?|bikes?|harbours?|quays?|quayside|rivers?|riverside|waterside|promenades?|beach(?:es)?|ducks?|gulls?|fishermen)\b",
+    re.I,
+)
+
+
+def grounded(c, draft):
+    """What a story in space gets wrong about where it is: a town on Earth, or a briefing that tells where the chase ends.
+    As with `hinted`, nod gets one chance to change it, and no story is lost over it."""
+    if not c.get("space") or not isinstance(draft, dict):
+        return []
+    c = told(c, draft)
+    found = [
+        Problem(
+            f"{city['name']}: its {key} speaks of {word[0]!r}, as in a town on Earth. Show that this is in space."
+        )
+        for city in c["cities"]
+        for key in ("arrival", "scene")
+        if (word := EARTHLY.search(city[key]))
+    ]
+    start = c["cities"][0]["country"]
+    found += [
+        Problem(f"briefing: it names {where}, where a later stop lies. Write it without.")
+        for where in {city["country"] for city in c["cities"][1:]} - {start}
+        if re.search(rf"\b{re.escape(where.removeprefix('The '))}\b", c["briefing"])
+    ]
+    return found
 
 
 def hinted(c, draft, place):
@@ -580,7 +613,11 @@ def finished(draft, saved, order, brief, known):
     route = opened(saved, order, known)
     c, problems = route.case, []
     reworded: set[int] = set()  # legs whose routes are still the same after a rewording
-    if same := [*twins(route.case, draft), *hinted(route.case, draft, order["place"])]:
+    if same := [
+        *twins(route.case, draft),
+        *hinted(route.case, draft, order["place"]),
+        *grounded(route.case, draft),
+    ]:
         try:
             draft = mend(draft, brief, same)
         except Exception as error:  # then the game calls that witness the second one

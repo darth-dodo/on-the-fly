@@ -736,7 +736,7 @@ nod reads `LLM_MODEL` only as its first choice. A model chosen in its app takes 
 
 ## Running it
 
-How to run it on your own computer is in the [README](../README.md#run-it-locally). On the Sprite the game is the service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
+How to run it on your own computer is in the [README](../README.md#for-developers). On the Sprite the game is the service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
 
 These commands need a `fly` login. Each works at once, without a deploy:
 
@@ -824,7 +824,7 @@ Lighthouse asks for all 100 points for accessibility on 13 pages, on the first n
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 
-`make test` fails when the Python tests run less than 88% of `game/`, `scripts/` and `bureau/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
+`make test` fails when the Python tests run less than 88% of `game/`, `scripts/` and `bureau/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. After each run GitHub sends the Python numbers to [Codecov](https://codecov.io/gh/darth-dodo/on-the-fly), which counts a little differently and makes the badge in the README. It only shows them: when it fails, no check turns red and the deploy does not wait. It needs no saved key, because GitHub vouches for the run. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
 
 ## Evals
 

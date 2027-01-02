@@ -7,7 +7,7 @@ import clues
 import pytest
 from check_case import failures, place
 from onthefly.shared import ai
-from onthefly.writing import one_clue
+from onthefly.writing import clue_guide, one_clue
 
 LEG = {
     "id": "a leg",
@@ -127,6 +127,16 @@ def test_a_clue_that_breaks_a_rule_is_written_again_before_the_solver_is_asked(s
     assert asked(said) == ["first", "first", "second", "solver"]
     assert why.lower() in " ".join(tries[0]["wrong"]).lower()
     assert tries[0]["wrong"][0] in said["asked"][1][1]  # the next try hears why
+
+
+def test_an_example_of_the_guide_is_written_again_before_the_solver_is_asked(said):
+    """AI that sees good clues likes to hand them in."""
+    example = clue_guide.GOOD[1].says
+    said["first"] = [{"role": "A clerk", "says": example}, FIRST]
+    _, tries = write()
+    assert asked(said) == ["first", "first", "second", "solver"]
+    assert "an example of the guide" in " ".join(tries[0]["wrong"])
+    assert example in said["asked"][0][1]
 
 
 @pytest.mark.parametrize(

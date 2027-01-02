@@ -204,6 +204,8 @@ That leaves fewer clues for each place, so code now picks among 42 places for a 
 
 **Inside Berlin and Mumbai** the new question "What surprising story is told about it?" has answers for 16 places each, such as Cold War spies, an avenue that lost the name of Stalin or a goddess found in the sea. It is marked `"lively": true`, so code asks such a question first half of the time. Code picks among 98 places in a city now. Of 60 routes for each city, every try gave a whole puzzle. Most clues there still ask what kind of place it is, on which side of the Wall it was, or from which time it is.
 
+**A guide for the writer of clues, 2 January 2027.** Abhishek asked whether nod can learn a skill to write better clues. Our own prompt writes the clues about places and not nod, so the lesson is in [`clue_guide.py`](../game/onthefly/writing/clue_guide.py): five steps to find a good clue, four of the best-rated clues and four of the worst, each with the reason. An example about the same kind of fact as the leg is left out. Code refuses a clue that has six words in a row, or half of the telling words, of an example, and AI then writes another one. None of the other clues in the public stories is refused by mistake. Whether the clues get better is not tested yet: the next paid test stories will show it, together with the new facts.
+
 ### And inside Berlin and Mumbai?
 
 `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.

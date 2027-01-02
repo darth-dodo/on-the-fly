@@ -15,6 +15,7 @@ from typing import NamedTuple
 LEGS = 4
 COUNTRIES = 3  # at least, among the five stops. A table of one city says 1
 TRIES = 1000  # fresh starts, about a second at most
+FRESH_STARTS = 20  # puzzles to look at for one that begins where no story did
 
 
 class Clue(NamedTuple):
@@ -146,6 +147,7 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
     every = [leg for leg in every_leg(table) if start not in (leg.stop, *leg.routes)]
     names = {p["name"] for p in table["places"]}
     last = {name: n for n, name in enumerate(starts)}
+    found: list[tuple[int, Puzzle]] = []
     for _ in range(TRIES):
         legs: list[Leg] = []
         left = every
@@ -167,8 +169,11 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
         if fit := [name for name in wanted if travels(table, name, legs)]:
             longest = min(last.get(name, -1) for name in fit)
             first = rng.choice([name for name in fit if last.get(name, -1) == longest])
-            return Puzzle(first, tuple(legs))
-    return None
+            found.append((longest, Puzzle(first, tuple(legs))))
+            # In a small region, the legs may take every place where no story began yet. Then other legs leave one free.
+            if start or longest < 0 or names <= {*last} or len(found) == FRESH_STARTS:
+                break
+    return min(found, key=lambda one: one[0])[1] if found else None
 
 
 def instead(table, puzzle, n, tried, same_stop=False):

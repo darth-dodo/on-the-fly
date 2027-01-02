@@ -10,6 +10,8 @@ During a chase the game sends single words, such as `started`, `stop3` or `won`,
 
 **Added on 31 December 2026:** the owner's own chases changed the numbers of a small game. A browser with the Chief's badge ([0020](0020-limits-from-an-address-we-forget.md)) no longer sends its plays. The game decides this in the browser, because a secret sent with every play would let the server tell who played. Plays from before stay in the totals, since nobody can tell whose they were.
 
+**Added on 2 January 2027:** after the launch the numbers should be about players. An order from a browser with the badge is now marked as the owner's, without saying which device. The stats leave it out, and everything from before 2 January 2027. Nothing was deleted, so `--all` still shows it. A second set of counters for tests would have needed every device to say what it is.
+
 **Beside this:** the limits for each visitor do count by address, only in memory and never joined to a play ([0020](0020-limits-from-an-address-we-forget.md)).
 
 Written on 28 December 2026 from [#71](https://github.com/darth-dodo/on-the-fly/issues/71), [#73](https://github.com/darth-dodo/on-the-fly/issues/73), [#139](https://github.com/darth-dodo/on-the-fly/pull/139).

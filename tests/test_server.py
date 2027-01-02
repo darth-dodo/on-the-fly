@@ -3036,6 +3036,16 @@ def test_orders_of_a_device_have_no_limit_and_leave_the_five_of_the_connection(a
     assert order_from(ask, PHONE)[0] == 202
 
 
+@pytest.mark.usefixtures("clock")
+def test_an_order_says_whether_it_is_ours_and_not_from_which_device(ask):
+    add(ask, devices.link_for("phone"), PHONE)
+    for device in (PHONE, LAPTOP):
+        assert order_from(ask, device)[0] == 202
+    with records.opened(settings.CASES) as db:
+        rows = db.execute("SELECT ours FROM attempts ORDER BY rowid").fetchall()
+    assert rows == [("yes",), (None,)]
+
+
 @pytest.mark.parametrize("given", ["", " ", LAPTOP, PHONE[:-1], devices.code_of(PHONE), "\xe9"])
 @pytest.mark.usefixtures("clock")
 def test_an_unknown_device_does_not_get_around_the_limit(ask, given):

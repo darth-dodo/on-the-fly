@@ -1,7 +1,8 @@
 """Shows how the stories are played and which private ones were made. Reads only, and asks no AI.
 
-python3 stats.py            asks the Sprite, by sending it this file, then prints the numbers and opens them as a page
-python3 stats.py <cases>    the half that runs there: prints the numbers of a folder of cases as JSON
+python3 stats.py                    asks the Sprite, by sending it this file, then prints the numbers and opens them as a page
+python3 stats.py --all              the same, with our own orders and everything from before the launch
+python3 stats.py <cases> [<day>]    the half that runs there: prints the numbers of a folder of cases as JSON, since that day
 
 Never gives away the title, an id or the stops of a private story: an id opens it, and a title could tell who ordered it.
 The place somebody chose, such as Berlin, is shown.
@@ -18,6 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 LIVE = "/home/sprite/on-the-fly/game/cases"
+LAUNCH = "2027-01-02"  # UTC. What came before was mostly us, trying things out
 ENDINGS = {
     "won": "won",
     "wrongWarrant": "wrong arrest",
@@ -58,23 +60,31 @@ def hidden(cases):
     return found
 
 
-def collect(cases):
-    """Everything the text and the page need, without any id. It runs on the Sprite, so only this leaves it."""
+def collect(cases, launch=""):
+    """Everything the text and the page need, without any id. It runs on the Sprite, so only this leaves it.
+
+    With the day of the launch, only what players did since then, and one line about the rest."""
     sys.path.append(str(cases.parent))
     import records  # noqa: PLC0415 - lies next to the cases
 
     db = sqlite3.connect(f"file:{cases / 'attempts.db'}?mode=ro", uri=True, timeout=10)
     plays: dict[str, Counter] = {}
     for case_id, what, times in db.execute(
-        "SELECT case_id, what, SUM(times) FROM plays GROUP BY case_id, what"
+        "SELECT case_id, what, SUM(times) FROM plays WHERE day >= ? GROUP BY case_id, what",
+        (launch,),
     ):
         plays.setdefault(case_id, Counter())[what] = times
     (since,) = db.execute("SELECT MIN(day) FROM plays").fetchone()
+    (earlier,) = db.execute(
+        "SELECT COALESCE(SUM(times), 0) FROM plays WHERE what = 'started' AND day < ?", (launch,)
+    ).fetchone()
     openings = {}
     # The server adds this table with the first record it writes after the update that brought it.
     if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'moments'").fetchone():
         for case_id, first, last in db.execute(
-            "SELECT case_id, MIN(at), MAX(at) FROM moments WHERE what = 'opened' GROUP BY case_id"
+            "SELECT case_id, MIN(at), MAX(at) FROM moments WHERE what = 'opened' AND at >= ? "
+            "GROUP BY case_id",
+            (launch,),
         ):
             openings[case_id] = {"first": first, "last": last}
     db.row_factory = sqlite3.Row
@@ -112,6 +122,15 @@ def collect(cases):
             else:
                 public[file.stem] = c["title"]
 
+    def by_players(order):
+        return order.get("started", "") >= launch and not (launch and order.get("ours"))
+
+    def from_us(case_id):
+        order = orders.get(case_id, {})
+        if order.get("ours"):
+            return " (our own order)"
+        return "" if by_players(order) else " (ordered before the launch)"
+
     def told(case_id):
         return {
             "hidden": case_id in taken_off,
@@ -121,7 +140,15 @@ def collect(cases):
         }
 
     chosen = ("place", "loot", "subject", "mood", "players")
+    counted = {one: order for one, order in orders.items() if by_players(order)}
+    shown = [one for one in private if one in counted or one in plays or not launch]
     return {
+        "launch": launch,
+        "before": {
+            "plays": earlier,
+            "orders": sum(order["started"] < launch for order in orders.values()),
+        },
+        "ours": sum(bool(o.get("ours")) and o["started"] >= launch for o in orders.values()),
         "since": since,
         "openings_since": min((one["first"] for one in openings.values()), default=None),
         "public": sorted(
@@ -130,14 +157,15 @@ def collect(cases):
         ),
         "private": [
             {
-                "chosen": ", ".join(private[one].get(key) or "any" for key in chosen),
+                "chosen": ", ".join(private[one].get(key) or "any" for key in chosen)
+                + from_us(one),
                 **{
                     key: orders.get(one, {}).get(key)
                     for key in ("started", "minutes", "cost", "drafts")
                 },
                 **told(one),
             }
-            for one in sorted(private, key=lambda one: orders.get(one, {}).get("started", ""))
+            for one in sorted(shown, key=lambda one: orders.get(one, {}).get("started", ""))
         ],
         "orders": [
             {
@@ -146,7 +174,7 @@ def collect(cases):
                 **{key: order[key] for key in ("started", "minutes", "cost", "drafts")},
                 "gone": order["result"] == "done" and one not in {*public, *private},
             }
-            for one, order in orders.items()
+            for one, order in counted.items()
         ],
         "problems": Counter(kind for _, kind in found).most_common(),
         "warnings": sorted(warnings.items(), key=lambda one: -one[1]["warned"]),
@@ -168,6 +196,12 @@ def text(data):
         return " (hidden)" if story["hidden"] else ""
 
     yield f"Plays are counted since {data['since'] or 'now: nobody has played yet'}. Stops, ranks, buyer and liar only since 28 December 2026, 11:26 Berlin."
+    if data["launch"]:
+        before = data["before"]
+        yield (
+            f"Only players, since the launch on {data['launch']} (UTC). Left out: {before['plays']} chases and "
+            f"{before['orders']} orders from before, and {data['ours']} orders of our own since. --all shows them."
+        )
     since = data["openings_since"]
     yield f"Openings are counted since {since} UTC." if since else "Openings are not counted yet."
     yield "\nPublic stories"
@@ -177,7 +211,8 @@ def text(data):
 
     private = data["private"]
     total = sum((Counter(story["plays"]) for story in private), Counter())
-    yield f"\nPrivate stories: {len(private)} saved, {played(total)}"
+    kept = "ordered or played since" if data["launch"] else "saved"
+    yield f"\nPrivate stories: {len(private)} {kept}, {played(total)}"
     for story in private:
         started, minutes, cost, drafts = (
             story[key] for key in ("started", "minutes", "cost", "drafts")
@@ -192,7 +227,7 @@ def text(data):
         yield f"      {moments(story)}"
 
     orders = data["orders"]
-    yield f"\nOrders since the records began: {len(orders)}"
+    yield f"\nOrders since the {'launch' if data['launch'] else 'records began'}: {len(orders)}"
     for result, number in Counter(order["result"] for order in orders).most_common():
         yield f"  {number} {result}"
     if gone := sum(order["gone"] for order in orders):
@@ -200,7 +235,7 @@ def text(data):
     if data["lost"]:
         yield f"  Plays of deleted stories: {played(Counter(data['lost']))}"
     if data["warnings"]:
-        yield "\nFirst drafts that had a problem although nod was warned, and without a warning"
+        yield "\nOf all orders, ours and older ones too: first drafts that had a problem although nod was warned, and without a warning"
         for name, n in data["warnings"]:
             yield f"  {n['again']} of {n['warned']}, {n['anyway']} of {n['unwarned']}: {name}"
 
@@ -221,9 +256,21 @@ def show(name, html):
     print(f"\nOpened {file}")
 
 
-def ask_the_sprite(script=None):
+def ask_the_sprite(script=None, *more):
     done = subprocess.run(
-        ["fly", "sprites", "exec", "-s", "on-the-fly", "--stdin", "--", "python3", "-", LIVE],
+        [
+            "fly",
+            "sprites",
+            "exec",
+            "-s",
+            "on-the-fly",
+            "--stdin",
+            "--",
+            "python3",
+            "-",
+            LIVE,
+            *more,
+        ],
         input=(script or Path(__file__)).read_text(),
         capture_output=True,
         text=True,
@@ -236,12 +283,12 @@ def ask_the_sprite(script=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
+    if len(sys.argv) > 1 and sys.argv[1] != "--all":
         try:
-            print(json.dumps(collect(Path(sys.argv[1]))))
+            print(json.dumps(collect(Path(sys.argv[1]), *sys.argv[2:3])))
         except Exception as error:  # its text can hold the name of a file, which is the id
             sys.exit(f"The records could not be read: {type(error).__name__}")
     else:
-        numbers = ask_the_sprite()
+        numbers = ask_the_sprite(None, *([] if "--all" in sys.argv else [LAUNCH]))
         print("\n".join(text(numbers)))
         show("story-stats", page(numbers))

@@ -891,10 +891,10 @@
       "version": "0.26.0", "name": "The Thief Who Came In from the Cold",
       "vesper": { "pose": "watch", "says": ["I came in from the cold, darling. You are late.", "You were followed. By me."] },
       "lines": [
-        "The thief came in from the cold. The heating was off. Ten new mysteries, half Berliner, half Mumbaikar.",
-        "Ask for a real theft, and we check it before nod writes a word. Old habit.",
-        "Twelve famous cities to start in. Pack light.",
-        "New here? Flynn gives the tour, once around the world. Keep up."
+        "Dawn, and cold enough to see an alibi. Five new mysteries for the Berliner in you, and five for the Mumbaikar.",
+        "Ask for a real theft, and it is confirmed before nod writes a word. We trust nobody, and that includes history.",
+        "Start in one of twelve famous cities now, from Buenos Aires to New York. No papers needed.",
+        "New to the service? Watch the tour. Flynn shows you around and does not ask who sent you."
       ]
     },
     {

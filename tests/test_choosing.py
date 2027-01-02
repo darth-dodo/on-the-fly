@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from onthefly.fairness import choosing
+from onthefly.fairness import atlas, choosing
 from onthefly.fairness.choosing import Clue
 
 EUROPE = json.loads((Path(__file__).parents[1] / "evals/places.json").read_text(encoding="utf-8"))
@@ -106,6 +106,13 @@ def test_a_dull_question_rules_places_out_but_never_carries_a_clue():
     t["questions"]["height"] = {**t["questions"]["height"], "silent": "all"}
     assert choosing.known(t, riverton, "height", silent=False) == []
     assert choosing.known(t, riverton, "height") == [Clue("height", 2400)]
+
+
+@pytest.mark.parametrize("dull", ["capital", "sea", "money", "language", "flag", "side", "size"])
+def test_no_clue_of_the_world_is_about_what_fits_hundreds_of_places(dull):
+    table = atlas.whole()
+    assert dull in table["questions"]
+    assert not [p["name"] for p in table["places"] if choosing.known(table, p, dull, silent=False)]
 
 
 def test_a_table_that_is_too_small_gives_no_puzzle_and_says_what_is_missing():

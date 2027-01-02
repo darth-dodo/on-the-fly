@@ -55,7 +55,9 @@ def prompt(c, i, n, before, used=()):
         "4. The role is who the witness is, in 5 words at most, and suits the line.\n"
         "5. Never compare with the place where the witness stands, as in `the same money as here`: nobody is told what is true there.\n"
         "6. If a number is a taken word, never build it from other words, as in `a thousand thousand`. Show what it means for the thief.\n"
-        "7. The thief is `they`, and nobody else in the line is `he` or `she` either. Vary how lines begin: not every thief `bought` or `wanted` something.\n"
+        "7. The thief is `they`, and nobody else in the line is `he` or `she` either. Vary how lines begin: not every thief `bought` or `wanted` something, and "
+        "no line begins with `At their next stop`. The best line lets the player picture one odd scene, and leaves them with a fact they "
+        "would tell a friend.\n"
         + (
             "8. `already used` lists clues about the same question from other stories, and a player may have read them. Find "
             "another idea: a witness with another kind of job, another object and another joke.\n"

@@ -1,2 +1,3 @@
 Changed: clues in new mysteries are about big cats, elephants, penguins, great rivers, great mountains, football and eras of history, and no longer about trams, metro and train lines
 Changed: 30 public mysteries have livelier clues and facts instead of trams, metro and train lines
+Changed: clues in new mysteries rest on facts worth telling a friend, such as countries without an army, lost capitals and old names of cities, and no longer on capitals, ports, money, languages or flags

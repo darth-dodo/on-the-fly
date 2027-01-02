@@ -196,6 +196,10 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 
 Code then chose 20 routes for each part of the world and 80 for each of the two cities, and every try gave a whole puzzle. About a quarter of the clues for the world are about the new questions.
 
+**Clues worth telling a friend, 2 January 2027.** Abhishek still found the clues boring, and was right: two AI raters gave the facts under the 288 route clues of the showcased stories 2.0 of 5 on average, lowest for capitals (1.0) and the sea (1.4). So the table of the world has 18 more questions: countries without an army, lost capitals, old names of cities, falconry, the spring New Year, couscous, kava, rockets, the Equator, pyramids, sloths, moose, reindeer, kangaroos, gorillas, orangutans, saltwater crocodiles and flying foxes. Each answer names a page of Wikipedia, and where a page doesn't settle it, the table has no answer. Money, language, flag, national day, King Charles, the coast, ports and islands now only rule routes out (`"silent": "all"`), and so does the size of a place in Berlin.
+
+That leaves fewer clues for each place, so code now picks among 42 places for a puzzle instead of 26, and among 93 inside a city instead of 85. It then chose 40 routes for each part of the world and 60 for Berlin, and every try gave a whole puzzle. Inside Berlin and Mumbai the clues still lean on what kind of place it is, which needs more facts. The model that words a clue is also told to begin no line with "At their next stop". No order has been written with this table or that sentence yet.
+
 ### And inside Berlin and Mumbai?
 
 `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.

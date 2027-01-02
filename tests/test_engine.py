@@ -656,7 +656,7 @@ def test_places_inside_a_city_rest_for_two_stories_of_that_city(city):
 
 @pytest.mark.usefixtures("models")
 def test_a_city_story_still_comes_when_nothing_works_without_the_resting_places(monkeypatch):
-    """Code picks among 85 places. Once the places of two stories rest, those left are nearly the same in each try."""
+    """Code picks among 93 places. Once the places of two stories rest, those left are nearly the same in each try."""
     tired = []
     some, choose = atlas.some, choosing.choose
 

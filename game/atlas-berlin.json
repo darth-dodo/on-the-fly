@@ -8,7 +8,7 @@
 "built": {"asks": "Since when has it been there?", "same": 12, "apart": 45, "silent": "all"},
 "water": {"asks": "Which water is beside it?", "one": true, "subjects": ["nature"]},
 "do": {"asks": "What do people come for?", "one": true, "subjects": ["food", "art", "nature", "food"]},
-"size": {"asks": "How big is it?", "ratio": true, "same": 1.5, "apart": 3, "subjects": ["nature"]},
+"size": {"asks": "How big is it?", "ratio": true, "same": 1.5, "apart": 3, "subjects": ["nature"], "silent": "all"},
 "height": {"asks": "How high is it?", "ratio": true, "same": 1.3, "apart": 2, "subjects": ["science", "nature"], "silent": "all"},
 "record": {"asks": "Which record does it hold?", "one": true, "subjects": ["history"]},
 "nick": {"asks": "What do people there call it?", "one": true, "subjects": ["food"]},

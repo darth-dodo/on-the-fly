@@ -32,10 +32,10 @@ CREATE TABLE IF NOT EXISTS plays (
 CREATE TABLE IF NOT EXISTS moments (case_id TEXT, what TEXT, at TEXT);
 CREATE INDEX IF NOT EXISTS moments_of_case ON moments (case_id, at);
 """
-# For a database from before "Who is playing?", the version of the brief, the advice and the trials. Its older orders keep them empty.
+# For a database from before "Who is playing?", the version of the brief, the advice, the trials and our own orders. Its older orders keep them empty.
 ADDED = tuple(
     f"ALTER TABLE attempts ADD COLUMN {name} TEXT"
-    for name in ("players", "release", "brief", "advice", "trial")
+    for name in ("players", "release", "brief", "advice", "trial", "ours")
 )
 # In case.js and case-2.js, so they have no file here.
 BUILT_IN = {
@@ -95,12 +95,13 @@ LET_THROUGH = (
 SAVED, LOST = "last chance: saved", "last chance: lost"  # how many tries it took comes after these
 
 
-def begin(cases, case_id, order):
+def begin(cases, case_id, order, ours=False):
+    """`ours`: a device of the owner sent it. Not which one."""
     with opened(cases) as db:
         db.execute(
-            "INSERT INTO attempts (id, place, loot, subject, mood, players, who) "
-            "VALUES (:id, :place, :loot, :subject, :mood, :players, :who)",
-            {**order, "id": case_id},
+            "INSERT INTO attempts (id, place, loot, subject, mood, players, who, ours) "
+            "VALUES (:id, :place, :loot, :subject, :mood, :players, :who, :ours)",
+            {**order, "id": case_id, "ours": "yes" if ours else None},
         )
         db.execute(
             "DELETE FROM steps WHERE attempt NOT IN "

@@ -74,7 +74,7 @@ async def new(request: Request, sent: Sent):
         return ours or person.sent_it(request.headers.get(person.HEADER))
 
     code, body = await to_thread.run_sync(
-        desk.start_case, sent, visitor, sent_by_person, limiter=asking
+        desk.start_case, sent, visitor, sent_by_person, ours, limiter=asking
     )
     wait = math.ceil(body["again"] / 1000 - limits.clock()) if "again" in body else None
     return answers.Json(body, code, {"Retry-After": str(wait)} if wait else None)

@@ -9,7 +9,7 @@
 <div class="scroll" tabindex="0"><table><thead><tr><th>Story<th>Created<th>First opened<th>Last opened</thead><tbody id="moments"></tbody></table></div></section>
 <div class="two">
 <section class="card"><h2>How far players get</h2><p class="mut">Stops are counted only since 11:26 Berlin time on 28 December 2026. Earlier chases show up as started, but not at the stops.</p><div class="chart" id="far"></div></section>
-<section class="card"><h2>Why drafts were sent back</h2><p class="mut">In how many orders our checks found each problem. One order can have several.</p><div class="chart" id="problems"></div></section>
+<section class="card"><h2>Why drafts were sent back</h2><p class="mut">In how many orders our checks found each problem, our own and older ones too. One order can have several.</p><div class="chart" id="problems"></div></section>
 </div>
 <section class="card"><h2>Does nod learn from a warning?</h2><p class="mut" id="warned"></p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Problem<th>First drafts with it after a warning<th>Without a warning</thead><tbody id="warnings"></tbody></table></div></section>
@@ -23,10 +23,10 @@ const sum = (what) => everything.reduce((total, s) => total + s.n(what), 0);
 
 const done = d.orders.filter((o) => o.result === "done").length, costs = d.orders.filter((o) => o.cost).map((o) => o.cost);
 $("lead").textContent = `${sum("started")} chases were counted, and ${sum("won")} of them ended with the thief caught. Of ${d.orders.length} ordered stories, ${done} were finished.`;
-$("note").textContent = `${sum("started") < 20 ? "A small sample: read it as a first impression. " : ""}Plays are counted since ${d.since ?? "now"}. Made ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}, and does not update itself. Times are yours.`;
+$("note").textContent = `${d.launch ? `Only players, since the launch on ${d.launch} (UTC). Left out: ${d.before.plays} chases and ${d.before.orders} orders from before, and ${d.ours} orders of our own since. ` : ""}${sum("started") < 20 ? "A small sample: read it as a first impression. " : ""}Plays are counted since ${d.since ?? "now"}. Made ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}, and does not update itself. Times are yours.`;
 for (const [value, says] of [
   [sum("started"), "chases started"],
-  [d.private.length, "private stories saved"],
+  [d.private.length, d.launch ? "private stories ordered or played since" : "private stories saved"],
   [d.orders.length ? `${Math.round(100 * done / d.orders.length)}%` : "none", "of orders became a story"],
   [costs.length ? `$${(costs.reduce((a, b) => a + b, 0) / costs.length).toFixed(2)}` : "none", `nod's cost per order, for the ${costs.length} orders where it was measured`],
 ]) { const card = node("div", "", "card"); card.append(node("span", value, "big"), says); $("figures").append(card); }

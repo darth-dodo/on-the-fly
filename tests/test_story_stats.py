@@ -212,3 +212,52 @@ def test_records_from_before_the_warnings_can_be_read(tmp_path):
     with sqlite3.connect(tmp_path / "attempts.db") as db:
         db.execute("ALTER TABLE attempts DROP COLUMN advice")
     assert stats.collect(tmp_path)["warnings"] == []
+
+
+def test_only_players_since_the_launch_are_counted(tmp_path):
+    for case_id, ours, started in (
+        (KEY, False, "2027-01-02 00:00:00"),
+        (GONE, True, "2027-01-03 10:00:00"),
+        ("old", False, "2027-01-01 23:59:59"),
+        ("older", False, "2026-12-30 12:00:00"),
+    ):
+        records.begin(tmp_path, case_id, ORDER, ours)
+        (tmp_path / f"{case_id}.json").write_text(json.dumps({"title": "Secret", "order": ORDER}))
+        with records.opened(tmp_path) as db:
+            db.execute("UPDATE attempts SET started = ? WHERE id = ?", (started, case_id))
+    with records.opened(tmp_path) as db:
+        db.executemany(
+            "INSERT INTO plays VALUES (?, ?, 'started', ?)",
+            [
+                ("old", "2027-01-01", 7),
+                ("old", "2027-01-02", 2),
+                (KEY, "2027-01-02", 1),
+                ("older", "2026-12-31", 4),
+            ],
+        )
+        db.execute("INSERT INTO moments VALUES ('old', 'opened', '2027-01-01 10:00')")
+
+    data = stats.collect(tmp_path, stats.LAUNCH)
+    assert [one["started"] for one in data["orders"]] == ["2027-01-02 00:00:00"]
+    # An older story that somebody plays now is still a play. One that nobody does is left out.
+    chosen = "berlin, any, art, noir, friends"
+    assert [(one["chosen"], one["plays"]["started"]) for one in data["private"]] == [
+        (f"{chosen} (ordered before the launch)", 2),
+        (chosen, 1),
+    ]
+    assert data["openings_since"] is None
+    report = "\n".join(stats.text(data))
+    assert "Left out: 11 chases and 2 orders from before, and 1 orders of our own since" in report
+    assert "Orders since the launch: 1" in report
+
+    everything = stats.collect(tmp_path)
+    assert len(everything["orders"]) == len(everything["private"]) == 4
+    assert sum(one["plays"].get("started", 0) for one in everything["private"]) == 14
+    assert f"{chosen} (our own order)" in [one["chosen"] for one in everything["private"]]
+
+
+def test_orders_from_before_ours_were_marked_can_be_read(tmp_path):
+    records.begin(tmp_path, KEY, ORDER)
+    with sqlite3.connect(tmp_path / "attempts.db") as db:
+        db.execute("ALTER TABLE attempts DROP COLUMN ours")
+    assert len(stats.collect(tmp_path, stats.LAUNCH)["orders"]) == 1

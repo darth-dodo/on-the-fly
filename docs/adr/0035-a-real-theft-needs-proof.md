@@ -17,7 +17,7 @@ If none was confirmed, the same search looks for a theft that resembles the fini
 
 **Consequences:**
 
-- Some players ask for a real theft and get none. The ending says so.
+- Some players ask for a real theft and get none. The ending says so. Since 2 January 2027 every won case says that its crime is invented, and whether a real one inspired it, because that was not clear.
 - Three small calls for each order with this wish, about 2 to 3 cents, and seven at most, or 14 when a second search follows. The story starts later, usually by less than a minute. Each search opens no new page after two and a half minutes. Orders without the wish cost the same as before.
 - The second AI can be wrong too. It reads only the part of the page around the quote.
 - Twelve public stories that no real theft inspired got a real case by hand in January 2027, each from its Wikipedia page. The ending calls it "A real case like this one", never the case behind the story. Three of them are mysteries in which nothing was stolen.

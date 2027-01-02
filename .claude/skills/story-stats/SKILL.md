@@ -11,6 +11,8 @@ Run from the repo root, with a `fly` login. It takes a few seconds, changes noth
 python3 .claude/skills/story-stats/stats.py
 ```
 
+**It shows only players, since the launch on 2 January 2027** (`LAUNCH` in `stats.py`, a whole day in UTC). Orders from a browser with the Chief's badge are left out, and plays from one were never counted. For everything, with our own orders and the days before, add `--all`. What nod gets wrong is always told for all orders, because who ordered does not matter there.
+
 The page is one file in a temporary folder, made new each time and thrown away by the system. It loads nothing and nothing is uploaded: publish it only when Abhishek asks.
 
 ## Report
@@ -27,6 +29,7 @@ The page shows the numbers, so say only what stands out, in this order:
 - Read the first line of the output: a zero from before that date means "not counted", not "nobody".
 - The second line says since when openings are counted. At most 500 openings and starts are saved for each story and day, so after a rush the last opening can be too early.
 - Under 20 plays, say that it is a small sample.
+- A play of ours without the badge, such as in the browser inside another app, looks like one of a player. An order from before this was marked says nothing about whose it was.
 - The counters know no players. Never guess who played or ordered. Anybody with a script can add to them, so they are a hint, not proof.
 - The cost is nod's part only. For the whole bill use `cost-check`, and for problems, time and calls `game/records.py`.
 

@@ -31,7 +31,7 @@ def carry_on():
         writers.submit(pipeline.make_case, case_id, menu.Order(**book.jobs[case_id]).private())
 
 
-def start_case(order, visitor=None, sent_by_person=lambda: True):
+def start_case(order, visitor=None, sent_by_person=lambda: True, ours=False):
     try:
         order = menu.Order.model_validate(order).private()
     except ValidationError:
@@ -59,6 +59,6 @@ def start_case(order, visitor=None, sent_by_person=lambda: True):
         case_id = str(uuid.uuid4())  # random, so nobody can guess the address of a case
         day = f"{datetime.now(UTC):%F}"
         book.change(case_id, id=case_id, status="queued", since=time.time(), day=day, **order)
-        journal.record(records.begin, case_id, order)
+        journal.record(records.begin, case_id, order, ours)
         writers.submit(pipeline.make_case, case_id, order)
         return 202, book.job_of(case_id)  # the only time the address of a case is given out

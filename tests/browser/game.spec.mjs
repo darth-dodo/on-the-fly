@@ -826,10 +826,10 @@ for (const [ending, right, hours] of [["Case closed", true], ["Wrong name on the
 }
 
 for (const [name, order, real, says] of [
-  ["was not found", { theft: "real" }, undefined, "You asked for a real theft. We found none that we could confirm, so this one is all invented."],
-  ["was found", { theft: "real" }, { text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "The real case behind it"],
-  ["only resembles the story", { theft: "real" }, { like: "case", text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "A real case like this one"],
-  ["was not ordered", {}, undefined, null],
+  ["was not found", { theft: "real" }, undefined, "You asked for a real theft. We found none that we could confirm, so this crime is invented."],
+  ["was found", { theft: "real" }, { text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "It inspired this story. The crime you solved is invented."],
+  ["only resembles the story", { theft: "real" }, { like: "case", text: "In 1871 a spoon vanished.", url: "https://en.wikipedia.org/wiki/Spoon" }, "It did not inspire this story. The crime you solved is invented."],
+  ["was not ordered", {}, undefined, "The crime you solved is invented, and no real theft stands behind it."],
 ]) {
   test(`the ending is honest about a real theft that ${name}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -840,8 +840,12 @@ for (const [name, order, real, says] of [
     await arrest(page, sample.title, true);
     const story = page.locator(".truth");
     await expect(story).toBeVisible();
-    if (says) await expect(story).toContainText(says);
-    for (const other of ["You asked for a real theft", "The real case behind it", "A real case like this one"].filter((one) => !says?.startsWith(one))) await expect(story).not.toContainText(other);
+    await expect(story).toContainText(says);
+    const all = ["You asked for a real theft", "It inspired this story", "It did not inspire this story", "no real theft stands behind it"];
+    for (const other of all.filter((one) => !says.includes(one))) await expect(story).not.toContainText(other);
+    await expect(story.getByRole("heading", { name: "The real case behind it" })).toHaveCount(real && !real.like ? 1 : 0);
+    await expect(story.getByRole("heading", { name: "A real case like this one" })).toHaveCount(real?.like ? 1 : 0);
+    if (process.env.SHOTS && !real) await page.screenshot({ path: `${process.env.SHOTS}/invented-${order.theft ?? "none"}.png`, fullPage: true });
   });
 }
 

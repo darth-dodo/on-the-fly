@@ -212,7 +212,7 @@
           "points": {
             "fact": 0,
             "out": [
-              "brabournestadium"
+              "davidsassoonlibrary"
             ]
           }
         },
@@ -246,11 +246,11 @@
           "name": "Watson's Hotel",
           "country": "Mumbai",
           "facts": [
-            "Students sit here with books until dark",
-            "Also built like a Gothic cathedral",
-            "Still has its old name"
+            "India's first films were shown here",
+            "A frame of iron, like a birdcage",
+            "Once a grand hotel"
           ],
-          "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. But students sit here with books until dark, so keep your candles.",
+          "wrongLine": "Something new flickered here before a whole country, so that fits. But it is a frame of iron, and your balloon bishop would rather not preach in a cage.",
           "to": "watsonshotel",
           "hours": 18
         },
@@ -258,11 +258,11 @@
           "name": "David Sassoon Library",
           "country": "Mumbai",
           "facts": [
-            "Named after a merchant",
-            "Built like a Gothic cathedral",
+            "Students sit here with books until dark",
+            "Also built like a Gothic cathedral",
             "Still has its old name"
           ],
-          "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. Your rubber stamp objects: the name honours a merchant, not London's paperwork.",
+          "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. But students sit here with books until dark, so keep your candles.",
           "to": "davidsassoonlibrary",
           "hours": 24
         }

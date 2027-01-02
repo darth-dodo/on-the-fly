@@ -10,6 +10,8 @@ One row for each change that was tried, also the ones that lost. The rules for a
 
 **The rule for trial 1, written before it starts:** keep the change if, with 20 readable first drafts for each brief, the number is lower by more than 2 standard errors and at most 2 fewer orders passed. Otherwise drop it. It ends itself when 6 of its first 8 orders fail.
 
+**Where it stands on 2 January 2027:** of the finished orders on record, 5 of 15 passed with the new brief and 9 of 15 with the old one ([ADR 0031](adr/0031-code-builds-the-route.md)). Since our code builds the route, only "Earth and space" still uses these briefs, so the trial gets few orders and has no verdict.
+
 A person also reads the stories of trial 1 that pass, for wrong routes that fit both clues in real life ([#210](https://github.com/darth-dodo/on-the-fly/issues/210)). The three that passed on the morning of 29 December 2026 all had one ([#276](https://github.com/darth-dodo/on-the-fly/pull/276)), and no check of ours notices it.
 
 ## Runs of the cheap test

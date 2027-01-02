@@ -1,6 +1,6 @@
 # Code builds the puzzle, nod finds the facts and the words
 
-**Status: a proposal. Nothing is built.** Issue #286. Abhishek chose this direction on 31 December 2026. This version waits for a yes. It no longer waits for trial 1 (#277), and the next section says why.
+**Status: built in another way.** Since January 2027 our code builds the route from tables that we made ourselves, and nod fills in none: [ADR 0031](../../../docs/adr/0031-code-builds-the-route.md). What follows is the plan as it was written before. Issue #286. Abhishek chose this direction on 31 December 2026. This version waits for a yes. It no longer waits for trial 1 (#277), and the next section says why.
 
 ## Why
 

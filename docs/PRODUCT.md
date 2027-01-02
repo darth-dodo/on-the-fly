@@ -2,7 +2,7 @@
 
 What the game is, what a player can do, the rules, the limits, and what is not done yet. How it works inside is in [ARCHITECTURE.md](ARCHITECTURE.md), and how it looks is in [DESIGN.md](DESIGN.md). There are no spoilers here.
 
-**State:** live at https://onthefly.cc. Checked against the code and the site on 29 December 2026.
+**State:** live at https://onthefly.cc. Checked against the code and the site on 2 January 2027.
 
 - [What it is](#what-it-is)
 - [Playing a case](#playing-a-case)
@@ -157,9 +157,9 @@ Your browser remembers the best rank for each case. The ending says what the nex
 2. **Wait in the queue** if three cases are already being written. The page says how many are ahead of yours.
 3. **Follow the work.** The page shows four stages: research, check, solve and paint. Each new case gets a cover of its own, with the stolen object in its first place. If a picture fails, the case still plays without it. The page also shows what nod is doing, and a remark that changes every 20 seconds. We wrote the remarks. nod's real thoughts spoil the case, so they stay closed until you open them.
 4. **Close the page if you like.** The work goes on. The case is under "Your cases" on "All mysteries", and when it is finished the game says so once, but never during a chase.
-5. **Play it, or try again.** Many attempts fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
+5. **Play it, or try again.** An attempt can fail, because a case that stays unfair is thrown away. "Try again" orders at once with the same choices, and counts as one of the day's orders. The new order takes the place of the failed one in your list. If it is refused, the reason stands next to the button and the failed case stays.
 
-The story page says that it usually takes two to five minutes. On 1 January 2027 the seven orders for the world, a continent or the Mediterranean took 2.6 to 4.9 minutes, waiting and pictures included. Chases inside one city and "Earth and space" are still written the older way: ten orders for Mumbai on 31 December 2026 took 4.8 to 13.8, and nobody ordered Berlin in those three days.[^waits]
+The story page says that it usually takes two to five minutes. On 1 January 2027 the seven orders for the world, a continent or the Mediterranean took 2.6 to 4.9 minutes, waiting and pictures included. Chases inside Berlin and Mumbai are written the same way since the evening of that day. In 20 test orders, without pictures, half were done within 4.7 minutes, and the slowest took 12.3 ([the test](experiments.md#and-inside-berlin-and-mumbai)). Live orders have not been measured since. Before the change, ten orders for Mumbai took 4.8 to 13.8.[^waits] Only "Earth and space" is still written the older way.
 
 When the day's cases are used up or the AI credit runs out, the order button is off and the page says why. If the connection drops during an order, the page warns that a second order could make a second case.
 
@@ -169,10 +169,11 @@ A new case never has the thief of the case before it, and nod is told not to ste
 
 Nobody marks their own work. nod writes, and others decide:
 
-- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. Afterwards it checks each draft against 15 rules.
+- **Our code** picks five of 22 suspects, the thief, the twist and what the witnesses reveal about the thief. It proves that these clues are fair before nod writes a word. It also picks the route, from our own tables of places, and an AI model words the clues about it. nod researches the stops and writes the story. Afterwards our code checks the whole case against 15 rules. Only in "Earth and space", or when a table gives no route, nod builds the route and writes those clues too.
 - **A model from another company** gets the clues about the next place and the guidebook, without the answer. For every clue that fits a route it must quote the fact that says so.
-- **A draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes the witness's job, if the problem is a word in the job. Everything else goes back to nod. If only clues are still wrong after that, they are reworded up to three more times, and the case must then pass the second AI twice. If it is still unfair, it is thrown away.
-- **One exception:** after the last repair, a wrong route that fits no clue at all does not cost the case, at any stop. A player can still solve that leg, only more easily. If a repair makes such a draft worse, the earlier draft is used.
+- **What fails is written again,** and only that: a clue, a leg of the route or a part of the story. After six looks at the whole case it is thrown away if it is still unfair.
+- **When nod built the route, its draft gets two repairs.** If only the words of clues are wrong, a small AI call rewrites them from the guidebook, or changes the witness's job, if the problem is a word in the job. Everything else goes back to nod. If only clues are still wrong after that, they are reworded up to three more times, and the case must then pass the second AI twice. If it is still unfair, it is thrown away.
+- **One exception:** a wrong route that fits no clue at all does not cost the case, at any stop. A player can still solve that leg, only more easily. When nod built the route, this counts only after the last repair, and if a repair makes such a draft worse, the earlier draft is used.
 
 What this means for a player of a new case:
 
@@ -223,11 +224,11 @@ The offline file sends nothing. Cases, totals and the times of opening and start
 ## Limits
 
 - **Three cases** are written at a time, and ten more can wait.
-- **100 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, which the order page shows, and only the limit of 100. Cloudflare can check that a person sends the order. An order that is refused does not count. One that fails later does.
+- **100 orders a day** for the whole site, counted from midnight to midnight UTC. One connection can order five of them, so people who share a connection share those five. A device that the owner added has the Chief's badge, which the order page shows, and only the limit of 100. Cloudflare checks that a person sends the order. An order that is refused does not count. One that fails later does.
 - **Too many requests.** A connection that asks for far more in a minute than a player needs has to wait until the next minute.
-- **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Changes since then should make it cheaper. Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
-- **Many attempts fail.** 26 of 48 orders gave a playable case, up to 29 December 2026.[^record]
-- **Some orders try new instructions for nod.** From time to time every second order gets a new version of its instructions, to see whether the drafts get better. The checks are the same, but such an order may fail more often.
+- **Money.** An attempt cost about 42 cents of AI on average, over 12 attempts up to 27 December 2026.[^cost] Since our code builds the route, a test order costs 13 to 18 cents for the world and about 32 inside Berlin or Mumbai, without pictures ([the tests](experiments.md#do-whole-stories-survive-when-code-builds-the-route)). Spending caps stop new cases when the AI money runs out, and finished cases stay playable. The limit at Fly is different: it takes the whole game offline.
+- **Some attempts fail.** Before our code built the route, 26 of 48 live orders gave a playable case, up to 29 December 2026.[^record] Since then, 34 of 35 test orders for the world and the continents did, and for Berlin and Mumbai 7 of 11 in a first test and 20 of 20 after it was mended. Of live orders only the first two are on record here, and both became a case. That is too few to say how often it works for players.
+- **Some orders try new instructions for nod.** While a trial runs, every second order in which nod builds the route gets a new version of its instructions, to see whether the drafts get better. Today that is only "Earth and space". The checks are the same, but such an order may fail more often.
 - **Fair is not the same as good.** The checks catch unfair cases. They do not catch flat or clumsy ones, an untrue fact, or a wrong route that would fit in real life and not only on the board.
 - **The answer is in the page.** Someone who reads the data in the browser's tools can find it. That is accepted.
 
@@ -245,7 +246,6 @@ Everything above is built and live.
 
 - [At least three in four attempts playable](https://github.com/darth-dodo/on-the-fly/issues/17)
 - [Watching three new players try the game](https://github.com/darth-dodo/on-the-fly/issues/22)
-- [A short demo video](https://github.com/darth-dodo/on-the-fly/issues/21)
 
 More ideas are in the [open issues](https://github.com/darth-dodo/on-the-fly/issues). None of them is a promise.
 

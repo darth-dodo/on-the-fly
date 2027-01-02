@@ -11,14 +11,14 @@ This is the map of the system: the parts, how they talk, and how to run and chan
 A story is a **case**: one JSON file with five places, the witnesses, the routes and the answer. The two halves of the system only meet at that file:
 
 - **Playing** is plain JavaScript in the browser. It uses no AI and works offline.
-- **Writing** is a pipeline on one small cloud machine. An AI agent researches and writes the case, code checks it, a second AI judges its clues, and a third AI paints it.
+- **Writing** is a pipeline on one small cloud machine. Code picks the thief and the route, an AI agent researches the places and writes the story, code checks it, a second AI judges its clues, and a third AI paints it.
 
 The main idea is that **nobody marks their own work**. The agent that writes a case never decides whether it is fair. Code and a model from another company do, and a case that stays unfair is thrown away.
 
 | Word | Meaning |
 |---|---|
-| nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the cases |
-| Brief | The instructions sent to nod, built from `game/brief.md`, the player's choices and our plan |
+| nod | [n8n's open source personal agent](https://github.com/n8n-io/nod). It can search the web, open pages and save files. It writes the stories |
+| Brief | The instructions sent to nod, built from `game/brief-table.md` (or `game/brief.md` when nod builds the route), the player's choices and our plan |
 | Draft | A case nod has saved that has not passed the checks yet |
 | Leg, decoy | A leg is the step from one place to the next. Each leg offers three routes: the right one and two decoys |
 | Facts, or the guidebook | Three short facts the player sees about each route |
@@ -99,8 +99,8 @@ nod never runs game code, and the server never runs anything nod wrote.
 | `shared` | Settings, the log, files, calls to other services. Nothing about the game |
 | `orders` | What a player can choose (`menu`), and every order with its place in the line (`book`) |
 | `catalogue` | The finished cases: public, private, hidden, playable |
-| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent. `choosing.py` picks a fair route from a table, which no story uses yet |
-| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order). `one_clue.py` writes the clues for a route from `choosing.py`, which no story uses yet either. Nor does one use `tables.py`, which checks the table of places that nod fills in |
+| `fairness` | Whether a case can be solved by thinking: flight hours, the solver, places outside a continent. `choosing.py` picks a fair route from a table of places (`atlas.py`) |
+| `writing` | How an order becomes a case: the plan, the brief, the talk with nod, checks, repairs, pictures (`pipeline` runs them in order). `engine.py` builds the route first and `one_clue.py` writes its clues ([how](#when-our-code-builds-the-route)). No story uses `tables.py`, which checks a table of places that nod fills in |
 | `desk` | Takes an order and hands it to a writer, also after a restart |
 | `web` | Pages, addresses, headers and the API |
 
@@ -117,6 +117,8 @@ The files directly in `game/` stay as they were. The owner's scripts and the bri
 ## 2. Ordering a case
 
 This is what happens after a click on `/story`. The order is answered at once, long before the case exists. The page then learns about progress in two separate ways: it asks, and it listens.
+
+The diagram shows the way in which nod builds the route, which today only "Earth and space" takes, and any order for which a table gives no route. In all others our code builds the route before nod gets its brief, and what fails is written again without nod: [when our code builds the route](#when-our-code-builds-the-route).
 
 ```mermaid
 sequenceDiagram
@@ -440,10 +442,10 @@ During a chase the page still fetches pictures and tells the server about a star
 - **The music** (`score.js`) has eleven tracks. The trio of bass, vibraphone and brushes, 16 bars long, is made in the browser and is the first choice. The other ten are MP3 files in `game/assets`, `music-*.mp3`, because making them takes a computer about a minute. The scripts in `music/` make them. Three are worked out from sine waves and noise. "Marine Drive, midnight", "Ticking clock", "On their heels", "Bombay 1974", "Vesper dreams", "Nothing personal" and the title track, "On the Fly", are played with free recordings of single notes, listed in [`music/CREDITS.md`](../music/CREDITS.md). They are loaded only when one is chosen and the music is on, two files and at most 1.8 MB for a track. Each file repeats half a second of its loop before and after it, and the browser loops the part between, so the silence that MP3 adds is never heard. The second file is a layer that gets louder as time runs out, because a file cannot play faster like the trio. If a file does not load, the trio plays. The offline file has only the trio.
 - **The voices** are MP3 files too, `assets/voice-<who>-<line>.mp3`, one for each fixed line. `say` in `score.js` plays one only when the voices are on, turns the music down for it, and stops it when another line starts or another screen comes. Vesper speaks the note on arrival at a stop (`sayVesper`) and the answers on `/vesper`. Flynn speaks the notes of a first chase (`sayNote`), picks up the phone, and answers on `/flynn`. "Help" and the fact that Flynn points at stay silent. The words are always on the page, so a file that does not load is no loss. `voices/record.py` records the lines in `voices/lines.json` with Gemini, once (Flynn is its voice Charon, Vesper is Gacrux), and a test compares them with the words in `game.js`. Nothing is sent to Google while somebody plays. The offline file has no voices. [ADR 0036](adr/0036-voices-recorded-once.md) says why.
 - **The music to take home** (`takeHomeScreen` in `game.js`) is eleven MP3 files, `assets/take-home-*.mp3`, about 54 MB together, and a small cover for each on the page, `take-home-*.webp`. Each has its cover and the facts about the track inside, for a music player. Each plays its tune twice and is an exact loop, except the title track, which plays once and ends. "Play" there plays the game's own track, so nobody loads a large file to listen. [ADR 0024](adr/0024-music-to-take-home.md) says why the files are on our server and how they loop in players that pause. All eleven are also one zip, in an order that tells a story, in a bucket at Cloudflare with the address `files.onthefly.cc` ([ADR 0032](adr/0032-the-album-from-r2.md)). The offline file has neither the page nor the files.
-- **The tour** (`tourScreen` in `game.js`) is one MP4 of more than 25 MB in the same bucket, `https://files.onthefly.cc/on-the-fly-tour.mp4`, because it is too large for the repo and for the upload of the Worker (ADR 0032). `media-src` in the page's rules (`policy` in `web/pages.py`) allows that address and no other. Nothing of it loads before somebody presses play, and then the music of the game stops. It is sent by hand, with wrangler signed in to Cloudflare. Browsers and Cloudflare keep it for a day, so a new version gets a new name, in `TOUR` too:
+- **The tour** (`tourScreen` in `game.js`) is one MP4 of more than 25 MB in the same bucket, `https://files.onthefly.cc/on-the-fly-tour-2.mp4`, because it is too large for the repo and for the upload of the Worker (ADR 0032). `media-src` in the page's rules (`policy` in `web/pages.py`) allows that address and no other. Nothing of it loads before somebody presses play, and then the music of the game stops. It is sent by hand, with wrangler signed in to Cloudflare. Browsers and Cloudflare keep it for a day, so a new version gets a new name, in `TOUR` too. The one before, `on-the-fly-tour.mp4`, is still there to go back to:
 
   ```sh
-  npx wrangler r2 object put on-the-fly-files/on-the-fly-tour.mp4 --remote --file <the video> \
+  npx wrangler r2 object put on-the-fly-files/on-the-fly-tour-2.mp4 --remote --file <the video> \
     --content-type video/mp4 --cache-control "public, max-age=86400"
   ```
 
@@ -577,22 +579,22 @@ While the Sprite's own address is public, a visitor can go around Cloudflare ([#
 
 ## Where the money goes
 
-Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before small repairs and before the bridge asked for the cache. These are the parts of an attempt today:
+Playing uses no AI. Its only cost is the time the server is awake. An attempt cost about 42 cents of AI on average, noted on 27 December 2026 after 12 attempts, before small repairs, before the bridge asked for the cache and before our code built the route. In tests of the new way an order cost 13 to 18 cents for the world and about 32 inside Berlin or Mumbai, without pictures ([the tests](experiments.md#do-whole-stories-survive-when-code-builds-the-route)). These are the parts of an attempt:
 
 | Job | Model | Cost |
 |---|---|---|
-| Writing | `anthropic/claude-haiku-5.5` | Nearly all of it. A call with 100,000 tokens or more costs five times as much per token |
+| Writing | `anthropic/claude-haiku-5.5` | Nearly all of it when nod builds the route. How a new order divides is not written down here. A call with 100,000 tokens or more costs five times as much per token |
 | Solving | `openai/gpt-6-luna` (`SOLVER_MODEL`) | Under 1 cent |
 | Small repairs | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | 4.4 cents a call on average, in 57 live calls up to 31 December 2026. On 13 broken clue pairs it repaired all, `anthropic/claude-haiku-5.5` 7 or 8 |
 | The line on Flynn's postcard | `anthropic/claude-sonnet-5.6` (`REPAIR_MODEL`) | Under 1 cent |
 | Pictures | `meta/muse-image-2` (`IMAGE_MODEL`) | About 1 cent each, at most 6 a case: the stops and a cover. A place that has a picture keeps it |
 
 - **What is measured.** The `calls` table has nod's part of each case, and `steps` has each small repair. `records.py` prints both, how much came from the cache and how many calls were long. The solver and the pictures are only in the server's log. More is in [a report](reports/2026-12-cheaper-cases.md).
-- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 26 of 48 orders gave a playable case, up to 29 December 2026.
+- **The pass rate matters more than any price**, because a rejected draft costs as much as a good one. 26 of 48 live orders gave a playable case, up to 29 December 2026, before our code built the route. In tests since then it was 34 of 35 for the world and the continents, and 20 of 20 for Berlin and Mumbai after a first test with 7 of 11.
 
 These limits hold the spending back:
 
-1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 100 orders a day for the whole site (`PER_DAY`), which is about $42. At that pace the $50 a month of the key last little more than a day. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
+1. **The queue:** three at a time and ten waiting (`AT_ONCE`, `MAX_WAITING`), and 100 orders a day for the whole site (`PER_DAY`), which is about $42 at 42 cents each. At that pace the $50 a month of the key last little more than a day. One visitor gets 5 of them ([limits](#limits-for-each-visitor)).
 2. **The credit check:** `out_of_credit` refuses orders when under $0.50 is left. If OpenRouter does not answer, it lets the order through.
 3. **Pictures:** $5 in total, ever (`CAP` in `make_art.py`). After that, new cases have plain panels.
 4. **The OpenRouter key:** a monthly limit set at OpenRouter, so no bug here can pass it.
@@ -734,7 +736,7 @@ nod reads `LLM_MODEL` only as its first choice. A model chosen in its app takes 
 
 ## Running it
 
-How to run it on your own computer is in the [README](../README.md#run-it-locally). On the Sprite the game is the service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
+How to run it on your own computer is in the [README](../README.md#for-developers). On the Sprite the game is the service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
 
 These commands need a `fly` login. Each works at once, without a deploy:
 
@@ -822,7 +824,7 @@ Lighthouse asks for all 100 points for accessibility on 13 pages, on the first n
 
 `tests/behaviour/` describes in plain sentences what the server must do. Each scenario starts a copy of the server as its own process, with small stand-ins for nod and OpenRouter, and asks it only over HTTP. No step imports the server, so another server can prove itself with the same files: `START_SERVER` is the command that starts it. One run takes about two minutes, almost all of it the pauses of `ask_nod`, so `make test` runs the other tests at the same time.
 
-`make test` fails when the Python tests run less than 88% of `game/`, `scripts/` and `bureau/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
+`make test` fails when the Python tests run less than 88% of `game/`, `scripts/` and `bureau/`, lines and branches together. The Worker has the same limit. It is one limit for everything, not for each file: `make_art.py` is far below it. The behaviour scenarios and the deploy tests do not count, because they run the code as its own process. After each run GitHub sends the Python numbers to [Codecov](https://codecov.io/gh/darth-dodo/on-the-fly), which counts a little differently and makes the badge in the README. It only shows them: when it fails, no check turns red and the deploy does not wait. It needs no saved key, because GitHub vouches for the run. Nothing measures how much of `game.js` and the other page scripts the browser tests run. WebKit stands in for Safari.
 
 ## Evals
 
@@ -835,7 +837,7 @@ The tests cannot say whether a new prompt or model writes better clues, because 
 | `uv run evals/sceptic.py --limit 0.20` | How many wrong routes that fit both clues in real life a sceptic finds, and how often it names one that is fine. The game does not use it | About 14 cents |
 | `uv run evals/clues.py --limit 0.60` | How many of 20 legs that code has chosen are fair when AI writes one clue at a time (`writing/one_clue.py`) | About 30 cents |
 | `uv run evals/tables.py --limit 1.50` | From how many of 4 tables that nod fills in code can choose a fair puzzle, and how many of nod's answers are on the page it names (`writing/tables.py`). The game does not use it. It needs a nod on this computer | About $1.20, a guess and not measured yet |
-| `uv run evals/orders.py --limit 9` | How many of 20 whole orders become a story when our code builds the route, from the order to the last check, without pictures. It needs a nod on this computer | About $7, a guess before the first run |
+| `uv run evals/orders.py --limit 9` | How many of 20 whole orders become a story when our code builds the route, from the order to the last check, without pictures. It needs a nod on this computer | $2.67 for the first 20, on 31 December 2026. With `--cities`, for Berlin and Mumbai, about $6.50 for 20 |
 
 - **When:** before and after a change to the solver, the clue rules or their models, both. After a change to the small repair, the first. After a change to the brief, the second, which can also read an older brief: `--commit d237547` is the one before #211. Compare two results of the same eval.
 - **What runs** in the first two is the game's own code: `rewrite` or `write_brief`, the rules, `solve` and `judge`. The solver sees one leg at a time, not four.

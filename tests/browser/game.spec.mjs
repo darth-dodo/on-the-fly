@@ -4424,7 +4424,7 @@ test("the tour loads its video only when it is pressed, and says so when it does
   expect(asked).toEqual([]);
   await video.evaluate((one) => { one.play().catch(() => {}); });
   await expect(sorry).toBeVisible();
-  expect(asked[0]).toBe("https://files.onthefly.cc/on-the-fly-tour.mp4"); // the rules of the page let it through
+  expect(asked[0]).toBe("https://files.onthefly.cc/on-the-fly-tour-2.mp4"); // the rules of the page let it through
   for (const [name, url] of [["How it works", "/how"], ["Why nod", "/why-nod"], ["Play a mystery", "/"]]) {
     await main(page).getByRole("link", { name }).click();
     await expect(page).toHaveURL(url);

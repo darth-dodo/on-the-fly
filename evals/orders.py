@@ -139,7 +139,7 @@ def run_orders(examples, limit, folder, start):
 
     def one(example):
         spent = used() - start
-        if spent + EACH * AT_ONCE > limit:
+        if spent + EACH * min(AT_ONCE, len(examples)) > limit:
             return {**example, "result": "not run", "spent": round(spent, 2)}
         row = story(example)
         print(line(row), f"${used() - start:.2f} so far", flush=True)

@@ -888,6 +888,16 @@
   const ANSWERS = EXCUSES.filter((one) => !one.includes("VERSION")); // those that fit without a release
   const WHATS_NEW = [
     {
+      "version": "0.26.0", "name": "The Thief Who Came In from the Cold",
+      "vesper": { "pose": "watch", "says": ["I came in from the cold, darling. You are late.", "You were followed. By me."] },
+      "lines": [
+        "Dawn, and cold enough to see an alibi. Five new mysteries for the Berliner in you, and five for the Mumbaikar.",
+        "Ask for a real theft, and nod checks its source before it writes a word. It trusts nobody, and that includes history.",
+        "Start in one of twelve famous cities now, from Buenos Aires to New York. No papers needed.",
+        "New to the service? Watch the tour. Flynn shows you around and does not ask who sent you."
+      ]
+    },
+    {
       "version": "0.25.0", "name": "True Noir",
       "flynn": { "pose": "think", "says": ["It was a dark and stormy night. I checked the records.", "The truth is a good disguise. Nobody expects it."] },
       "lines": [

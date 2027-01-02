@@ -7,6 +7,33 @@ Pull requests add a file in `changelog.d/` (see its README) instead of editing t
 
 ## [Unreleased]
 
+## [0.26.0] The Thief Who Came In from the Cold - 2027-01-02
+
+<img src="game/assets/vesper-watch.jpg" width="240" alt="Vesper, an android with a navy bob and a cream streak in the hair, with a watch">
+
+Ten new mysteries for a day in Berlin or in Mumbai, real thefts that are checked first, and a tour for everybody who is new.
+
+### Added
+- Five new mysteries, three for a day in Berlin and two for a day in Mumbai (#489)
+- Five more mysteries, two for a day in Berlin and three for a day in Mumbai (#493)
+- Twelve well-known cities instead of six to start a story in: Buenos Aires, New York City, Mexico City, London, Berlin and Mumbai are new (#486)
+- A page with the tour, a video in which Flynn shows you around the game (#491)
+- A link to the tour on the home page and at the bottom of every page (#494)
+- If no real theft could be confirmed, the ending says so (#485)
+
+### Changed
+- Mysteries inside Berlin and inside Mumbai are written the faster way, with a route from our own list of places (#471)
+- Eight older mysteries moved to the shelf "Explore more mysteries" (#489, #493)
+
+### Fixed
+- A story inspired by a real theft should rarely miss it now: the theft is found and confirmed before nod writes, and others are tried (#485, #488)
+- The ending of a case says in one clear sentence what it takes to become chief inspector (#487)
+- Our list of places in Mumbai no longer gives Mount Mary Church a year that no page confirms, and names both train lines near the Jogeshwari Caves (#493)
+- What's new says that the guidebook is in new cases, because some older ones have none (#492)
+
+### Internal
+- A browser test that no page scrolls sideways on a 320 px phone (#492)
+
 ## [0.25.0] True Noir - 2027-01-01
 
 <img src="game/assets/flynn-think.jpg" width="240" alt="Flynn, a mustard android in a black trench coat and hat, thinks">
@@ -720,7 +747,8 @@ The first numbered version: everything built so far.
 - Every pull request is tested and played in Chromium and WebKit, and the live site is checked once a day (#3, #23)
 - Checks for types, page errors, workflow security and leaked keys (#31)
 
-[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/darth-dodo/on-the-fly/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/darth-dodo/on-the-fly/compare/v0.22.0...v0.23.0

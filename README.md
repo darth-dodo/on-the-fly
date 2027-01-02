@@ -31,9 +31,7 @@
 <p align="center">
   <a href="#how-it-uses-nod-and-flyio">nod and Fly.io</a> &nbsp;·&nbsp;
   <a href="#how-a-case-gets-written">How it works</a> &nbsp;·&nbsp;
-  <a href="#does-it-work">Does it work?</a> &nbsp;·&nbsp;
-  <a href="#decisions-and-trade-offs">Decisions</a> &nbsp;·&nbsp;
-  <a href="#run-it-locally">Run it locally</a> &nbsp;·&nbsp;
+  <a href="#for-developers">For developers</a> &nbsp;·&nbsp;
   <a href="#read-more">Docs</a>
 </p>
 
@@ -61,11 +59,9 @@ Do that four times, work out which of five suspects it was, and make the arrest 
 
 **An agent like nod needs its own computer to work on. Fly.io gave it one.**
 
-| | In On the Fly |
-|---|---|
-| **The agent** | [nod](https://github.com/n8n-io/nod), n8n's open source agent. For each order it searches the web, opens pages about real places, and writes the story around what it found: the stolen object, the arrivals, the witnesses who saw the thief, and the endings |
-| **The Sprite** | nod is six Docker containers, one of them a web browser. They run on one [Fly Sprite](https://fly.io/sprites) next to the game, so the two share a folder. The Sprite sleeps when nobody plays, and stays awake while a case is being written |
-| **The connector** | OpenRouter. Every AI call for a case goes through it, and the connector adds the key. So the key is never on the machine where the agent reads the open web |
+- **The agent:** [nod](https://github.com/n8n-io/nod), n8n's open source agent, looks up real places on the web and writes the story around what it finds.
+- **The Sprite:** nod and its web browser run on one [Fly Sprite](https://fly.io/sprites), right next to the game. It sleeps when nobody plays.
+- **The connector:** OpenRouter. It adds the key to every AI call, so the key is never on the machine.
 
 <p align="center">
   <a href="https://onthefly.cc/tour"><img src="game/assets/share-tour.jpg" width="560" alt="The wall of 22 suspects around the words On the Fly. It leads to the tour"></a><br>
@@ -105,6 +101,15 @@ Nobody marks their own work. Everybody does what they are good at:
   </tr>
 </table>
 
+**Every case has to earn its place.** What is not fair yet is written again, and only a case that passes reaches you. We keep trying ways to write better ones, and [the experiments](docs/experiments.md) tell how each went.
+
+## For developers
+
+**New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change.
+
+<details>
+<summary><b>How a case gets written, step by step</b></summary>
+
 ```mermaid
 flowchart TB
   you([You order]) --> plan[Our code picks the thief<br>and a fair route]
@@ -120,25 +125,10 @@ flowchart TB
 
 The places and the facts behind the clues come from our own tables, built from Wikipedia: 314 cities, 103 places in Berlin and 93 in Mumbai. There is one hidden kind of chase without a table. For that one, nod builds the route too.
 
-## Does it work?
+</details>
 
-An order that stays unfair is thrown away, so the number to watch is how many become a case you can play. At first nod had to invent the route, the clues and the story in one go, which is a lot to ask of anyone. Now our code builds the route first, and nod has its hands free for the research and the story.
-
-| Orders | Kind | Became a case |
-|---|---|---|
-| World and continents, before, 27 to 31 December 2026 | Live | 29 of 53 |
-| World and continents, now, until 1 January 2027, 10:45 in Berlin | Live | 2 of 2, too few to prove anything |
-| World and continents, now | Test | 34 of 35 |
-| Inside Berlin and Mumbai, first test | Test | 7 of 11, so it did not go live |
-| Inside Berlin and Mumbai, after the fixes | Test | 20 of 20 |
-
-- **Test** means whole orders on our own computer, from the order to the last check, without pictures. They cost about 13 to 18 cents of AI each for the world, and about 32 inside a city.
-- **Every run is written down,** also the ones that failed: [the experiments](docs/experiments.md).
-- **Fair is not the same as fun.** The checks catch unfair cases, not dull ones, and a wrong fact can slip through. A person decides what goes on the public shelves, and many of those cases were edited by hand. nod did not write the London one.
-
-Every pull request plays every story in the repo to the end, in Chromium and WebKit, and checks accessibility with Lighthouse.
-
-## Decisions and trade-offs
+<details>
+<summary><b>Decisions and trade-offs</b></summary>
 
 | Decision | Why | What it costs |
 |---|---|---|
@@ -150,15 +140,24 @@ Every pull request plays every story in the repo to the end, in Chromium and Web
 
 All of them, with what lost, are in the [decision records](docs/adr/README.md).
 
-## Run it locally
+</details>
 
-**Just play.** Open `game/index.html` in a browser. Two cases work with no server and no network.
+<details>
+<summary><b>Run it locally</b></summary>
 
-**Play all saved cases.** With [uv](https://docs.astral.sh/uv/), run this and open http://localhost:8080. It installs the packages, and Python too if yours is older than 3.12:
+**Play offline.** This puts the whole game and all public cases, more than 50, into one file, `on-the-fly.html`. Open it in a browser, with no server and no network:
+
+```sh
+python3 scripts/bundle.py
+```
+
+**Run the server.** With [uv](https://docs.astral.sh/uv/), run this and open http://localhost:8080. It installs the packages, and Python too if yours is older than 3.12:
 
 ```sh
 uv run --no-dev python game/server.py
 ```
+
+</details>
 
 <details>
 <summary><b>Write new cases</b> (more setup, and it costs money)</summary>
@@ -191,13 +190,13 @@ make browser                              # plays the game in Chromium and WebKi
 make lighthouse                           # accessibility, size and speed, needs Chrome
 ```
 
-The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing. To build the whole game as one offline file, `on-the-fly.html`, run `python3 scripts/bundle.py`.
+Every pull request plays every story in the repo to the end, in Chromium and WebKit, and checks accessibility with Lighthouse.
+
+The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing.
 
 </details>
 
 ## Read more
-
-**New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change.
 
 | Document | For |
 |---|---|
@@ -208,7 +207,12 @@ The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.to
 | [Design](docs/DESIGN.md) | How it looks, and why |
 | [Changelog](CHANGELOG.md) | What changed in each version. A pull request adds its lines in [changelog.d](changelog.d/README.md) |
 
-Reports: [making cases cheaper](docs/reports/2026-12-cheaper-cases.md) · [faster loading](docs/reports/2026-12-faster-loading.md) · [moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md) · [the stories, ranked](docs/reports/2026-12-stories-ranked.md) · [thirty stories for the front](docs/reports/2027-01-thirty-stories.md)
+<details>
+<summary><b>Reports</b></summary>
+
+[Making cases cheaper](docs/reports/2026-12-cheaper-cases.md) · [faster loading](docs/reports/2026-12-faster-loading.md) · [moving the server to FastAPI](docs/reports/2026-12-move-to-fastapi.md) · [the stories, ranked](docs/reports/2026-12-stories-ranked.md) · [thirty stories for the front](docs/reports/2027-01-thirty-stories.md)
+
+</details>
 
 ## Licence
 

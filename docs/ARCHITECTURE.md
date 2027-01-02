@@ -736,7 +736,7 @@ nod reads `LLM_MODEL` only as its first choice. A model chosen in its app takes 
 
 ## Running it
 
-How to run it on your own computer is in the [README](../README.md#run-it-locally). On the Sprite the game is the service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
+How to run it on your own computer is in the [README](../README.md#for-developers). On the Sprite the game is the service `http`, and the bridge is `nod-gateway`. The Sprite keeps both running. nod runs from its self-host compose file plus `scripts/nod-sprite.compose.yaml`.
 
 These commands need a `fly` login. Each works at once, without a deploy:
 

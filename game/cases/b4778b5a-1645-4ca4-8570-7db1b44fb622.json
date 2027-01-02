@@ -221,17 +221,17 @@
           }
         },
         {
-          "says": "They called their next destination a split-level bargain for travellers: catch one ride up among the pigeons, another down beside the cellars.",
+          "says": "They asked what a flat cost there when the whole neighbourhood was an island in another country. I said less than today, and the view was mostly concrete.",
           "role": "Retired estate agent",
           "kind": "place",
           "hours": 4,
-          "about": "rides",
           "points": {
             "fact": 1,
             "out": [
               "frankfurtertor"
             ]
-          }
+          },
+          "about": "wall"
         }
       ],
       "flights": [
@@ -240,7 +240,7 @@
           "country": "Berlin",
           "facts": [
             "Named after an old city gate",
-            "Trains stop both above and below the street",
+            "In the former West Berlin, once ringed by the Wall",
             "A railway station"
           ],
           "to": "kottbussertor",
@@ -251,10 +251,10 @@
           "country": "Berlin",
           "facts": [
             "Named after an old city gate",
-            "Trains stop under the ground",
+            "In the former East Berlin, capital of East Germany",
             "A public square"
           ],
-          "wrongLine": "Your wide front door fits a place named after an old city gate. The split-level bargain does not: trains here stop under the ground, leaving the pigeons without a ride.",
+          "wrongLine": "Your wide front door fits a place named after an old city gate. But this was East Berlin, the capital of its country, and nobody called it an island.",
           "to": "frankfurtertor",
           "hours": 14
         },
@@ -263,10 +263,10 @@
           "country": "Berlin",
           "facts": [
             "Named after a village in Czechia",
-            "Trains stop both above and below the street",
+            "In the former West Berlin, once ringed by the Wall",
             "A public square"
           ],
-          "wrongLine": "Your pigeons and cellars are satisfied: trains stop both above and below the street. The bigger front door is not, as this place is named after a village in Czechia.",
+          "wrongLine": "Your island flat suits the former West Berlin, once ringed by the Wall. The bigger front door does not, as this place is named after a village in Czechia.",
           "to": "nollendorfplatz",
           "hours": 10
         }
@@ -277,8 +277,8 @@
           "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
         },
         {
-          "fact": "Kottbusser Tor: Trains stop both above and below the street.",
-          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
+          "fact": "West Berlin lay in the middle of East Germany, and from 1961 a wall went all the way around it.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
         },
         {
           "fact": "The gate was flanked by an occupied toll house and a guard post.",
@@ -294,11 +294,10 @@
       "scene": "A busy urban station square under an elevated train line, with people crossing in every direction.",
       "witnesses": [
         {
-          "says": "They pocketed a twig from my flowerbed. At their next stop, they said, they'd drop it in and watch the current carry it away.",
+          "says": "They took a twig and thanked my roses for the award. Their next stop, they said, has been on more screens than I have, and never once needed make-up.",
           "role": "Gardener short one twig",
           "kind": "place",
           "hours": 2,
-          "about": "water",
           "points": {
             "fact": 0,
             "out": [
@@ -322,7 +321,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "spandaucitadel"
+              "berlinzoo"
             ]
           }
         }
@@ -332,41 +331,41 @@
           "name": "Oberbaum Bridge",
           "country": "Berlin",
           "facts": [
-            "Crosses a river",
+            "Lola runs across it in Run Lola Run",
             "Opened in 1896",
-            "About 5 kilometres from the Brandenburg Gate"
+            "Neighbours once fought here with rotten vegetables"
           ],
           "to": "oberbaum",
           "hours": 11
         },
         {
-          "name": "Spandau Citadel",
+          "name": "Berlin Zoo",
           "country": "Berlin",
           "facts": [
-            "On an island near two rivers",
-            "Finished in 1594",
-            "About 12 kilometres from the Brandenburg Gate"
+            "Played a Mexican zoo in The Queen's Gambit",
+            "Opened in 1844",
+            "Nobody fights with vegetables here"
           ],
-          "wrongLine": "Your twig can ride a current, with this island near two rivers. The antique horns cannot honk for a place finished in 1594, long before motor cars scared any horse.",
-          "to": "spandaucitadel",
+          "wrongLine": "It has been on screens all over the world. But it opened in 1844, when no horse had ever been frightened by a motor car.",
+          "to": "berlinzoo",
           "hours": 20
         },
         {
           "name": "Wannsee Lido",
           "country": "Berlin",
           "facts": [
-            "On the shore of a lake",
+            "No famous scene was shot here",
             "Opened in 1907",
-            "About 16 kilometres from the Brandenburg Gate"
+            "No vegetable fights on the beach here"
           ],
-          "wrongLine": "Your old horns are in tune with a place opened in 1907. The twig is not: this is a lake shore, and it was promised a current to carry it away.",
+          "wrongLine": "The old horns are in tune with a place opened in 1907. But no famous scene was shot here, and the only award goes to the sand.",
           "to": "strandbadwannsee",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Oberbaum Bridge: Crosses a river.",
+          "fact": "In Run Lola Run, Lola runs across the Oberbaum Bridge. The film came out in 1998.",
           "url": "https://en.wikipedia.org/wiki/Oberbaum_Bridge"
         },
         {

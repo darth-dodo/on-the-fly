@@ -188,6 +188,33 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 
 **No more sums with time zones, 1 January 2027.** Abhishek wanted clues from which people learn something. The question about the clock is gone from the table, so 24 questions are left, and a rule refuses such a clue or fact from nod too. It is also gone from `evals/places.json`, so `evals/clues.py` now chooses other legs than in the two runs above. No order has been written with this yet.
 
+**No more trams, metro and train lines, 2 January 2027.** Abhishek found such clues boring. Three things changed, and no order has been written with them yet:
+
+- **Gone from the tables:** the questions about a metro and trams, where trains stop in Berlin, and which line runs in Mumbai. They are also gone from `evals/places.json`. A rule refuses such a fact from nod.
+- **New in the tables:** wild big cats, elephants, penguins, great rivers, great mountains and the football World Cup for the world, and the era of history for Berlin and Mumbai, worked out from the year a place was built. Each has a page of Wikipedia.
+- **Only as the fact without a clue (`"silent": "all"`):** the height of a city, its number of people, how far north it lies, its plugs, the side of the road and whether it is the capital. In Mumbai also how big or high a place is, and in Berlin how high.
+
+Code then chose 20 routes for each part of the world and 80 for each of the two cities, and every try gave a whole puzzle. About a quarter of the clues for the world are about the new questions.
+
+**Clues worth telling a friend, 2 January 2027.** Abhishek still found the clues boring, and was right: two AI raters gave the facts under the 288 route clues of the showcased stories 2.0 of 5 on average, lowest for capitals (1.0) and the sea (1.4). So the table of the world has 18 more questions: countries without an army, lost capitals, old names of cities, falconry, the spring New Year, couscous, kava, rockets, the Equator, pyramids, sloths, moose, reindeer, kangaroos, gorillas, orangutans, saltwater crocodiles and flying foxes. Each answer names a page of Wikipedia, and where a page doesn't settle it, the table has no answer. Money, language, flag, national day, King Charles, the coast, ports and islands now only rule routes out (`"silent": "all"`), and so does the size of a place in Berlin.
+
+That leaves fewer clues for each place, so code now picks among 42 places for a puzzle instead of 26, and among 93 inside a city instead of 85. It then chose 40 routes for each part of the world and 60 for Berlin, and every try gave a whole puzzle. The model that words a clue is also told to begin no line with "At their next stop".
+
+**Two test orders, 2 January 2027 (`e79ea9d`, before the changes above).** `uv run evals/orders.py --limit 1` wrote a story for the world ($0.27) and one for Berlin ($0.21). The key was charged $0.56. Mumbai was left out, because it might have passed the limit of $1. By Claude's own reading, 10 of the 16 clues are lively, 4 are so-so and 2 are dull. The jokes are good, but most of the facts under them are dry, such as an island or the month of a national day. So this is the mark to beat, and no order has been written with the new tables yet. Three facts could mislead and are corrected: how old Kottbusser Tor is, which water the Wannsee is, and that only men's teams count for the cups.
+
+**Inside Berlin and Mumbai** the new question "What surprising story is told about it?" has answers for 16 places each, such as Cold War spies, an avenue that lost the name of Stalin or a goddess found in the sea. It is marked `"lively": true`, so code asks such a question first half of the time. Code picks among 98 places in a city now. Of 60 routes for each city, every try gave a whole puzzle. Most clues there still ask what kind of place it is, on which side of the Wall it was, or from which time it is.
+
+**A guide for the writer of clues, 2 January 2027.** Abhishek asked whether nod can learn a skill to write better clues. Our own prompt writes the clues about places and not nod, so the lesson is in [`clue_guide.py`](../game/onthefly/writing/clue_guide.py): five steps to find a good clue, four of the best-rated clues and four of the worst, each with the reason. An example about the same kind of fact as the leg is left out. Code refuses a clue that has six words in a row, or half of the telling words, of an example, and AI then writes another one. None of the other clues in the public stories is refused by mistake. Whether the clues get better is not tested yet: the next paid test stories will show it, together with the new facts.
+
+**Two test orders with the guide, 2 January 2027 (`5b1fcd8`).** Mumbai cost $0.47 and Berlin $0.30, and both became a story without a problem. The world was left out, because it might have passed the limit of $1. By Claude's own reading, 10 of the 16 clues are lively, 6 are so-so and none is dull. Before it was 10, 4 and 2, but one of those two stories was about the world, so the numbers can hardly be compared. No clue copies an example. Only about 5 of the 16 teach something surprising, and those are the best ones. The others joke about a dry fact, such as a park. [Mumbai](../evals/results/2027-01-02T132350-orders.json), [Berlin](../evals/results/2027-01-02T132856-orders.json).
+
+**More surprising stories for each mystery, 2 January 2027.** The test showed two brakes, and both are gone:
+
+- **Too few places had such a story:** 16 in each city. Now 34 in Berlin and 33 in Mumbai have one, each from a page of Wikipedia, such as bears in a pit or crocodiles in a lake.
+- **Code asked each kind of question only once in a mystery,** so at most 1 of 8 clues could tell one. A question marked `"lively": true` may now come again, with another answer.
+
+Of 20 routes for each city, every try gave a whole puzzle. The share of clues about a surprising story rose from 6 to 32 percent in Berlin and from 11 to 23 percent in Mumbai. Some facts were also too strong or could mislead, and are corrected. No order has been written with this yet.
+
 ### And inside Berlin and Mumbai?
 
 `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.

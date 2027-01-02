@@ -116,16 +116,15 @@
           "points": {
             "fact": 0,
             "out": [
-              "botanicalgarden"
+              "humboldthain"
             ]
           }
         },
         {
-          "says": "They asked me to quote for tiling their whole next stop: roughly a square, six or seven hundred metres a side. I only do bathrooms.",
-          "role": "Bewildered bathroom tiler",
+          "says": "They patted my biggest hammer and laughed. Over there, they said, an army came with tons of dynamite, lit the fuse, bowed, and was made to look silly.",
+          "role": "Bewildered demolition worker",
           "kind": "place",
           "hours": 3,
-          "about": "size",
           "points": {
             "fact": 1,
             "out": [
@@ -147,8 +146,8 @@
           "country": "Berlin",
           "facts": [
             "People come to see animals",
-            "Covers about 35 hectares",
-            "Inside the railway ring around the inner city"
+            "Its wartime gun tower only fell at the second attempt",
+            "Covers about 35 hectares"
           ],
           "to": "berlinzoo",
           "hours": 7
@@ -157,24 +156,24 @@
           "name": "Tierpark Berlin",
           "country": "Berlin",
           "facts": [
-            "People come to see animals",
-            "Covers about 160 hectares",
-            "Outside the railway ring around the inner city"
+            "People come to see the animals",
+            "Opened in a palace garden in 1955",
+            "Covers about 160 hectares"
           ],
-          "wrongLine": "People come here for animals, so the monkey eyeing that banana hat fits. The tiling job doesn't: 160 hectares dwarfs a square six or seven hundred metres a side.",
+          "wrongLine": "People come here for animals, so the monkey eyeing that banana hat fits. But this opened in a palace garden in 1955, and no army was made to look silly.",
           "to": "tierparkberlin",
           "hours": 24
         },
         {
-          "name": "Botanical Garden",
+          "name": "Humboldthain",
           "country": "Berlin",
           "facts": [
-            "People come to see plants",
-            "Covers about 43 hectares",
-            "Outside the railway ring around the inner city"
+            "People come to climb a hill of rubble",
+            "Its wartime gun tower would not fall completely",
+            "Covers about 29 hectares"
           ],
-          "wrongLine": "At about 43 hectares, this suits your tiling quote nicely. The hat-peeling monkey is less convinced, because people come here to see plants.",
-          "to": "botanicalgarden",
+          "wrongLine": "The dynamite failed here too, and half of the thing is still standing. But people come to climb a hill, and no monkey wants your hat.",
+          "to": "humboldthain",
           "hours": 16
         }
       ],
@@ -184,8 +183,8 @@
           "url": "https://en.wikipedia.org/wiki/Berlin_Zoo"
         },
         {
-          "fact": "Berlin Zoo: Covers about 35 hectares.",
-          "url": "https://en.wikipedia.org/wiki/Berlin_Zoo"
+          "fact": "In 1947 the British army blew up the huge gun tower next to Berlin Zoo. It took them two attempts.",
+          "url": "https://en.wikipedia.org/wiki/Flak_tower"
         },
         {
           "fact": "Regular animal feedings are among the zoo's most famous attractions.",
@@ -208,28 +207,26 @@
           "hours": 2
         },
         {
-          "says": "They handed back my ruler. Useless where they're going, they said: everything there bends smoothly, like the end of a running track.",
+          "says": "They wanted an envelope with room for crossing out. Over there, they said, a big moustache made way for a big beard, and the postman still mixes them up.",
           "role": "Stationery seller",
           "kind": "place",
           "hours": 3,
-          "about": "shape",
           "points": {
             "fact": 0,
             "out": [
-              "viktorialuiseplatz"
+              "potsdamerplatz"
             ]
           }
         },
         {
-          "says": "They rehearsed a rousing speech on my balloons. At the next stop, they said, they'd deliver it where towns hold markets and protest marches end up.",
-          "role": "Patient balloon seller",
+          "says": "They bought one whistle and sensible shoes. Over there, they said, builders were once told to do more for the same pay, and they went for a very loud walk.",
+          "role": "Patient whistle seller",
           "kind": "place",
           "hours": 4,
-          "about": "kind",
           "points": {
             "fact": 1,
             "out": [
-              "hufeisensiedlung"
+              "frankfurtertor"
             ]
           }
         }
@@ -239,45 +236,45 @@
           "name": "Strausberger Platz",
           "country": "Berlin",
           "facts": [
-            "Traffic goes round in an oval",
-            "A public square",
-            "In the former East Berlin, capital of East Germany"
+            "Its avenue was named after Stalin until 1961",
+            "An uprising of workers started here in 1953",
+            "Traffic goes round in an oval"
           ],
           "to": "strausbergerplatz",
           "hours": 8
         },
         {
-          "name": "Hufeisensiedlung",
+          "name": "Frankfurter Tor",
           "country": "Berlin",
           "facts": [
-            "Curves like a horseshoe",
-            "A housing estate",
-            "In the former West Berlin, once ringed by the Wall"
+            "Stood on Stalin Avenue until 1961",
+            "Its towers were still being built in 1953",
+            "Two towers with domes face each other"
           ],
-          "wrongLine": "Your returned ruler is right at home: this place curves like a horseshoe. The rousing speech falls flat, since a housing estate isn't where markets and marches belong.",
-          "to": "hufeisensiedlung",
+          "wrongLine": "The moustache did make way for the beard here. But the builders were still busy with these towers, and the loud walk began down the road.",
+          "to": "frankfurtertor",
           "hours": 18
         },
         {
-          "name": "Viktoria-Luise-Platz",
+          "name": "Potsdamer Platz",
           "country": "Berlin",
           "facts": [
-            "Has six corners",
-            "A public square",
-            "In the former West Berlin, once ringed by the Wall"
+            "Its first traffic light is from 1924",
+            "Workers faced Soviet tanks here in 1953",
+            "Glass towers stand around it"
           ],
-          "wrongLine": "A public square suits your balloon-rehearsed speech beautifully. The rejected ruler disagrees: this place has six corners, which is hardly bending smoothly like a running track.",
-          "to": "viktorialuiseplatz",
+          "wrongLine": "The loud walk came through here, and it ended badly. But no moustache ever had to leave this address, and the postman is fine.",
+          "to": "potsdamerplatz",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Strausberger Platz: Traffic goes round in an oval.",
-          "url": "https://en.wikipedia.org/wiki/Strausberger_Platz"
+          "fact": "The avenue through Strausberger Platz was called Stalinallee until 1961. Now it is named after Karl Marx.",
+          "url": "https://en.wikipedia.org/wiki/Karl-Marx-Allee"
         },
         {
-          "fact": "Strausberger Platz: A public square.",
+          "fact": "On 17 June 1953, workers gathered at Strausberger Platz. Their protest against longer work became an uprising in all of East Germany.",
           "url": "https://en.wikipedia.org/wiki/Strausberger_Platz"
         },
         {
@@ -294,11 +291,10 @@
       "scene": "A wide oval roundabout with tall pale buildings around the edge.",
       "witnesses": [
         {
-          "says": "They ordered bifocals: top half for carriages pulling in up on a bridge, bottom half for carriages down in a tunnel, all at one stop.",
+          "says": "They ordered bifocals for watching people. Even when soldiers cut the city in two, they said, nobody ever had to clear their next stop. I made the lenses extra large.",
           "role": "Patient optician",
           "kind": "place",
           "hours": 2,
-          "about": "rides",
           "points": {
             "fact": 0,
             "out": [
@@ -314,11 +310,10 @@
           "hours": 3
         },
         {
-          "says": "They ordered flowers for the mayor of whatever their next stop is called after. No mayor's name, no address. Still, lovely tip.",
+          "says": "They ran a lap around my buckets and asked for a medal. The town that lent its name to their next stop, they said, has been full of such people.",
           "role": "Flustered florist",
           "kind": "place",
           "hours": 4,
-          "about": "named",
           "points": {
             "fact": 1,
             "out": [
@@ -332,8 +327,8 @@
           "name": "Innsbrucker Platz",
           "country": "Berlin",
           "facts": [
-            "Trains stop both above and below the street",
-            "Named after a city in the Alps",
+            "Lay well away from the Wall",
+            "Its namesake hosted the Winter Olympics twice",
             "A railway station"
           ],
           "to": "innsbruckerplatz",
@@ -343,11 +338,11 @@
           "name": "Alexanderplatz",
           "country": "Berlin",
           "facts": [
-            "Trains stop both above and below the street",
-            "Named after a Russian tsar",
+            "Lay well away from the Wall",
+            "Its namesake was a Russian tsar",
             "A public square"
           ],
-          "wrongLine": "Trains above and below the street: your bifocals are thrilled. The mayoral flowers are wilting, because this place is named after a Russian tsar, and tsars are not mayoral addresses.",
+          "wrongLine": "This square lay well away from the Wall, so your bifocals are thrilled. But it is named after a Russian tsar, and he never won a medal for running.",
           "to": "alexanderplatz",
           "hours": 18
         },
@@ -355,23 +350,23 @@
           "name": "Pariser Platz",
           "country": "Berlin",
           "facts": [
-            "Trains stop under the ground",
-            "Named after the capital of France",
+            "Once an empty strip beside the Wall",
+            "Its namesake hosted the Olympics more than once",
             "A public square"
           ],
-          "wrongLine": "Your mayoral flowers fit, as this square is named after the capital of France. The bifocals feel half wasted: trains here stop under the ground, not up on a bridge.",
+          "wrongLine": "Paris has been full of people with medals, so that fits. But this was once an empty strip beside the Wall, where your bifocals would have seen nobody.",
           "to": "pariserplatz",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "Innsbrucker Platz: Trains stop both above and below the street.",
-          "url": "https://en.wikipedia.org/wiki/Berlin_Innsbrucker_Platz_station"
+          "fact": "When the Wall was built, Pariser Platz was laid waste and became part of the empty zone. Other squares stayed busy.",
+          "url": "https://en.wikipedia.org/wiki/Pariser_Platz"
         },
         {
-          "fact": "Innsbrucker Platz: Named after a city in the Alps.",
-          "url": "https://en.wikipedia.org/wiki/Berlin_Innsbrucker_Platz_station"
+          "fact": "Innsbrucker Platz is named after Innsbruck in Austria. The Winter Olympics were held there in 1964 and 1976.",
+          "url": "https://en.wikipedia.org/wiki/Winter_Olympic_Games"
         },
         {
           "fact": "A discount supermarket once moved into the leftover space by the station.",

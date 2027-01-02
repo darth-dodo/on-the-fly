@@ -23,7 +23,7 @@
           "points": {
             "fact": 0,
             "out": [
-              "kornerpark"
+              "karlmarxallee"
             ]
           }
         },
@@ -35,11 +35,10 @@
           "hours": 3
         },
         {
-          "says": "They reckoned the last workman there could have spent that week's wages on a cinema ticket, but never on a film with talking.",
-          "role": "Weary cinema usher",
+          "says": "They wanted to know which is their better side. Where they are going, they said, the lamp posts have acted with people who own an Oscar.",
+          "role": "Weary popcorn seller",
           "kind": "place",
           "hours": 4,
-          "about": "built",
           "points": {
             "fact": 1,
             "out": [
@@ -54,7 +53,7 @@
           "country": "Berlin",
           "facts": [
             "Captured spies were once exchanged there",
-            "Finished in 1907",
+            "Steven Spielberg shot a film there",
             "Outside the railway ring around the inner city"
           ],
           "to": "glienickebridge",
@@ -65,23 +64,23 @@
           "country": "Berlin",
           "facts": [
             "Once part of the strip beside the Wall",
-            "Laid out in 1734",
+            "No Hollywood bridge, only hotels and embassies",
             "Inside the railway ring around the inner city"
           ],
-          "wrongLine": "This strip beside the Wall suits your thriller fan's East and West glaring. But a workman finishing up around 1734 would have waited ages to waste wages on a silent film.",
+          "wrongLine": "East and West glared at each other right here, along the Wall. But there are only hotels and embassies, and no lamp post has ever met an Oscar.",
           "to": "pariserplatz",
           "hours": 14
         },
         {
-          "name": "Körnerpark",
+          "name": "Karl-Marx-Allee",
           "country": "Berlin",
           "facts": [
-            "Once a gravel pit",
-            "Finished in 1916",
-            "Inside the railway ring around the inner city"
+            "Workers on strike marched along here in 1953",
+            "The Queen's Gambit was shot in its old cinema",
+            "Within the railway ring around the inner city"
           ],
-          "wrongLine": "Finished in 1916, this spot suits your workman with silent-film wages. But a former gravel pit is a poor answer to where East and West once glared at each other.",
-          "to": "kornerpark",
+          "wrongLine": "These lamp posts have been on screen, so that fits. But it is a street in the old East, and nobody glared across from the other side.",
+          "to": "karlmarxallee",
           "hours": 18
         }
       ],
@@ -91,8 +90,8 @@
           "url": "https://en.wikipedia.org/wiki/Glienicke_Bridge"
         },
         {
-          "fact": "Glienicke Bridge: Finished in 1907.",
-          "url": "https://en.wikipedia.org/wiki/Glienicke_Bridge"
+          "fact": "Steven Spielberg filmed Bridge of Spies on the Glienicke Bridge itself, where spies were exchanged in 1962.",
+          "url": "https://en.wikipedia.org/wiki/Bridge_of_Spies_(film)"
         },
         {
           "fact": "A wooden bridge stood on this spot around 1660, built so hunters could reach the woods near Stolpe.",
@@ -108,29 +107,26 @@
       "scene": "A steel road bridge over a narrow lake channel, with trees along the water and a tram stop at the far end.",
       "witnesses": [
         {
-          "says": "They had me puff up some tiny inflatable armbands, for a little godchild who sinks otherwise. I am still seeing stars.",
-          "role": "Breathless toy seller",
+          "says": "They practised saying sorry in three accents. Their next stop, they said, once had a crowned guest from abroad, and afterwards somebody had to count the spoons.",
+          "role": "Breathless carpet cleaner",
           "kind": "place",
           "hours": 2,
-          "about": "do",
           "points": {
             "fact": 0,
             "out": [
-              "botanicalgarden"
+              "bellevuepalace"
             ]
           }
         },
         {
-          "says": "They asked whether grass stains wash out. At the next stop, apparently, it's lawns and shady trees, and they fully intend to roll about.",
-          "role": "Weary dry cleaner",
+          "says": "They blew a kiss at my dictionary and ordered two words of Paris, to go. Whoever christened their next stop, they said, was showing off.",
+          "role": "Weary language teacher",
           "kind": "place",
           "hours": 3,
-          "about": "kind",
           "points": {
             "fact": 1,
             "out": [
-              "weiersee",
-              "botanicalgarden"
+              "brandenburggate"
             ]
           }
         },
@@ -147,46 +143,46 @@
           "name": "Monbijou Park",
           "country": "Berlin",
           "facts": [
-            "Children come to swim",
-            "A park",
-            "About 2 kilometres from the Brandenburg Gate"
+            "A visiting tsar's court left the palace here a mess",
+            "Its French name means my jewel",
+            "Children come to swim"
           ],
           "to": "monbijoupark",
           "hours": 13
         },
         {
-          "name": "Weißer See",
+          "name": "Brandenburg Gate",
           "country": "Berlin",
           "facts": [
-            "People come to swim",
-            "A lake",
-            "About 7 kilometres from the Brandenburg Gate"
+            "Napoleon took its statue home with him",
+            "Named after a town to the west",
+            "Nobody comes to swim"
           ],
-          "wrongLine": "People swim here, so those inflatable armbands make sense. Rolling about on lawns under shady trees is another matter: you are looking at a lake.",
-          "to": "weiersee",
+          "wrongLine": "Napoleon was here, and afterwards a whole statue was missing. But it is named after a town to the west, with no Paris in it and no kiss.",
+          "to": "brandenburggate",
           "hours": 22
         },
         {
-          "name": "Botanical Garden",
+          "name": "Bellevue Palace",
           "country": "Berlin",
           "facts": [
-            "People come to see plants",
-            "A garden",
-            "About 8 kilometres from the Brandenburg Gate"
+            "Presidents live and work here",
+            "Its French name means beautiful view",
+            "Swimming is not allowed"
           ],
-          "wrongLine": "A garden suits your lawn roller, grass stains and all. Those armbands for a sinking godchild do not: people come here to see plants.",
-          "to": "botanicalgarden",
+          "wrongLine": "Two words of Paris, and somebody was surely showing off. But presidents live here, and they count the spoons before the guests arrive.",
+          "to": "bellevuepalace",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Monbijou Park: Children come to swim.",
-          "url": "https://en.wikipedia.org/wiki/Monbijou_Park"
+          "fact": "Tsar Peter the Great stayed in Monbijou Palace for two days in 1717, and his court left it in a complete mess.",
+          "url": "https://en.wikipedia.org/wiki/Monbijou_Palace"
         },
         {
-          "fact": "Monbijou Park: A park.",
-          "url": "https://en.wikipedia.org/wiki/Monbijou_Park"
+          "fact": "Monbijou comes from the French mon bijou, my jewel. The palace was pulled down in 1959, and the name stayed.",
+          "url": "https://en.wikipedia.org/wiki/Monbijou_Palace"
         },
         {
           "fact": "The park sits on the grounds of a palace that was pulled down in 1959.",
@@ -209,11 +205,10 @@
           "hours": 2
         },
         {
-          "says": "While the Wall stood, they said, people where they're headed could holiday in Paris if they liked. I can't manage that now, with this cart.",
+          "says": "They opened their mouth and looked up. In 1948, they said, a hungry city over there got its supper out of the clouds, and now and then a sweet.",
           "role": "Ice cream seller",
           "kind": "place",
           "hours": 3,
-          "about": "wall",
           "points": {
             "fact": 0,
             "out": [
@@ -230,7 +225,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "schlachtensee"
+              "strandbadwannsee"
             ]
           }
         }
@@ -240,7 +235,7 @@
           "name": "Tempelhofer Feld",
           "country": "Berlin",
           "facts": [
-            "In the former West Berlin",
+            "In the blockade, planes landed here every few minutes",
             "Covers about 355 hectares",
             "A park"
           ],
@@ -248,34 +243,34 @@
           "hours": 13
         },
         {
-          "name": "Schlachtensee",
+          "name": "Wannsee Lido",
           "country": "Berlin",
           "facts": [
-            "In the former West Berlin",
-            "Covers about 42 hectares",
-            "A lake"
+            "Flying boats landed close by in the blockade",
+            "A beach 1,275 metres long",
+            "A sandy beach"
           ],
-          "wrongLine": "Former West Berlin fits that talk of free holidays in Paris. Your carpet order, still short at two square kilometres, does not: this place covers about 42 hectares.",
-          "to": "schlachtensee",
+          "wrongLine": "Supper did come out of the clouds here, and the plane could swim. But it is a beach, and your carpet would reach every edge with plenty left over.",
+          "to": "strandbadwannsee",
           "hours": 22
         },
         {
           "name": "Langer See",
           "country": "Berlin",
           "facts": [
-            "In the former East Berlin",
+            "No plane ever landed on this lake",
             "Covers about 243 hectares",
             "A lake"
           ],
-          "wrongLine": "At about 243 hectares, this could swallow your two square kilometres of carpet and want more. Holidays in Paris at will, though? Not in former East Berlin.",
+          "wrongLine": "At about 243 hectares, this could swallow your two square kilometres of carpet. But no supper ever fell on this lake, only rain.",
           "to": "langersee",
           "hours": 24
         }
       ],
       "learned": [
         {
-          "fact": "Tempelhofer Feld: In the former West Berlin.",
-          "url": "https://en.wikipedia.org/wiki/West_Berlin"
+          "fact": "During the blockade of 1948 and 1949, a plane with food or coal landed at Tempelhof as often as every 90 seconds.",
+          "url": "https://en.wikipedia.org/wiki/Tempelhofer_Feld"
         },
         {
           "fact": "Tempelhofer Feld: Covers about 355 hectares.",
@@ -315,11 +310,10 @@
           "hours": 3
         },
         {
-          "says": "No sale. They said they'd shelter from rain right under their next station, listening to carriages pulling in overhead.",
+          "says": "No sale. They bought flowers from the next stall instead. At their next stop, they said, they'd visit several famous people who no longer get up, whatever the weather.",
           "role": "Weary umbrella seller",
           "kind": "place",
           "hours": 4,
-          "about": "rides",
           "points": {
             "fact": 1,
             "out": [
@@ -334,7 +328,7 @@
           "country": "Berlin",
           "facts": [
             "Named after an old city gate",
-            "Trains stop both above and below the street",
+            "A composer and a storyteller lie buried close by",
             "In the former West Berlin"
           ],
           "to": "halleschestor",
@@ -345,10 +339,10 @@
           "country": "Berlin",
           "facts": [
             "On the site of an old city gate",
-            "Trains stop under the ground",
+            "A well-known novel from 1929 is set here",
             "In the former East Berlin"
           ],
-          "wrongLine": "An old city gate once stood here, which suits your locked-out latecomers. Sheltering beneath the station does not: the trains here are already under the ground.",
+          "wrongLine": "An old city gate once stood here, which suits your locked-out latecomers. But the famous people here live in a novel from 1929, and nobody brings flowers to a book.",
           "to": "rosenthalerplatz",
           "hours": 12
         },
@@ -357,10 +351,10 @@
           "country": "Berlin",
           "facts": [
             "Named after a palace",
-            "Trains stop high above the street",
+            "A composer and a painter lie buried there",
             "In the former East Berlin"
           ],
-          "wrongLine": "Trains stop high above the street, so you can shelter underneath in style. But this place is named after a palace, which does nothing for latecomers locked outside a walled town.",
+          "wrongLine": "A composer and a painter lie buried here, and would love your flowers. But this place is named after a palace, which does nothing for latecomers locked outside a walled town.",
           "to": "schonhauserallee",
           "hours": 18
         }
@@ -371,8 +365,8 @@
           "url": "https://en.wikipedia.org/wiki/Hallesches_Tor"
         },
         {
-          "fact": "Hallesches Tor: Trains stop both above and below the street.",
-          "url": "https://en.wikipedia.org/wiki/Hallesches_Tor_station"
+          "fact": "Felix Mendelssohn, who wrote the famous Wedding March, and E. T. A. Hoffmann, who wrote the story behind The Nutcracker, lie buried south of Hallesches Tor.",
+          "url": "https://en.wikipedia.org/wiki/E._T._A._Hoffmann"
         },
         {
           "fact": "The gate here was part of a customs wall built in the 18th century to replace the old city wall.",

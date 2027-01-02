@@ -7,7 +7,7 @@ import clues
 import pytest
 from check_case import failures, place
 from onthefly.shared import ai
-from onthefly.writing import one_clue
+from onthefly.writing import clue_guide, one_clue
 
 LEG = {
     "id": "a leg",
@@ -20,18 +20,18 @@ LEG = {
         {
             "name": "Porto",
             "country": "Portugal",
-            "facts": ["Lies 41 degrees north", "National day is in June", "Trams run here"],
+            "facts": ["Lies 41 degrees north", "National day is in June", "Penguins nest here"],
         },
         {
             "name": "Thessaloniki",
             "country": "Greece",
-            "facts": ["Lies 41 degrees north", "National day is in March", "No trams run here"],
+            "facts": ["Lies 41 degrees north", "National day is in March", "No penguins nest here"],
             "wrongLine": "One clue fits, but the national day is in March.",
         },
         {
             "name": "Gothenburg",
             "country": "Sweden",
-            "facts": ["Lies 58 degrees north", "National day is in June", "No trams run here"],
+            "facts": ["Lies 58 degrees north", "National day is in June", "No penguins nest here"],
             "wrongLine": "One clue fits, but it lies too far up.",
         },
     ],
@@ -106,7 +106,7 @@ def test_a_clue_is_told_its_fact_and_which_wrong_route_must_fit(said):
     assert first["the clue must not fit"] == {"Gothenburg": "Lies 58 degrees north"}
     assert second["the clue must also fit"] == {"Gothenburg": "National day is in June"}
     assert second["the clue must not fit"] == {"Thessaloniki": "National day is in March"}
-    assert second["it must say nothing about"] == ["Lies 41 degrees north", "Trams run here"]
+    assert second["it must say nothing about"] == ["Lies 41 degrees north", "Penguins nest here"]
     assert second["role of the other witness"] == FIRST["role"]
 
 
@@ -127,6 +127,16 @@ def test_a_clue_that_breaks_a_rule_is_written_again_before_the_solver_is_asked(s
     assert asked(said) == ["first", "first", "second", "solver"]
     assert why.lower() in " ".join(tries[0]["wrong"]).lower()
     assert tries[0]["wrong"][0] in said["asked"][1][1]  # the next try hears why
+
+
+def test_an_example_of_the_guide_is_written_again_before_the_solver_is_asked(said):
+    """AI that sees good clues likes to hand them in."""
+    example = clue_guide.GOOD[1].says
+    said["first"] = [{"role": "A clerk", "says": example}, FIRST]
+    _, tries = write()
+    assert asked(said) == ["first", "first", "second", "solver"]
+    assert "an example of the guide" in " ".join(tries[0]["wrong"])
+    assert example in said["asked"][0][1]
 
 
 @pytest.mark.parametrize(

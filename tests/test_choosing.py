@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from onthefly.fairness import choosing
+from onthefly.fairness import atlas, choosing
 from onthefly.fairness.choosing import Clue
 
 EUROPE = json.loads((Path(__file__).parents[1] / "evals/places.json").read_text(encoding="utf-8"))
@@ -97,6 +97,41 @@ def test_no_clue_is_about_something_that_is_missing():
     there = place("There", trams=["no trams"])
     assert choosing.known(table(there), there, "trams", silent=False) == []
     assert choosing.known(table(there), there, "trams") == [Clue("trams", "no trams")]
+
+
+def test_a_dull_question_rules_places_out_but_never_carries_a_clue():
+    """How high a city lies is no story, but it may be the third fact."""
+    riverton = place("Riverton", height=[2400])
+    t = table(riverton)
+    t["questions"]["height"] = {**t["questions"]["height"], "silent": "all"}
+    assert choosing.known(t, riverton, "height", silent=False) == []
+    assert choosing.known(t, riverton, "height") == [Clue("height", 2400)]
+
+
+@pytest.mark.parametrize("dull", ["capital", "sea", "money", "language", "flag", "side", "size"])
+def test_no_clue_of_the_world_is_about_what_fits_hundreds_of_places(dull):
+    table = atlas.whole()
+    assert dull in table["questions"]
+    assert not [p["name"] for p in table["places"] if choosing.known(table, p, dull, silent=False)]
+
+
+@pytest.mark.parametrize("city", ["berlin", "mumbai"])
+def test_a_story_in_a_city_often_asks_for_a_fact_worth_telling(city):
+    """`lively` questions come first half of the time, and few places answer them."""
+    puzzles = [choosing.choose(atlas.some(city, seed=n), seed=n) for n in range(8)]
+    asked = [{clue.question for leg in p.legs for clue in leg.clues} for p in puzzles if p]
+    assert sum("tale" in questions for questions in asked) >= 2
+
+
+@pytest.mark.parametrize("city", ["berlin", "mumbai"])
+def test_a_story_in_a_city_may_tell_several_surprising_stories_but_none_twice(city):
+    """Any other question comes once in a puzzle. A surprising story is a new one each time, so it may come again."""
+    puzzles = [choosing.choose(atlas.some(city, seed=n), seed=n) for n in range(8)]
+    clues = [[clue for leg in p.legs for clue in leg.clues] for p in puzzles if p]
+    assert all(len(set(asked)) == len(asked) for asked in clues)
+    others = [[c.question for c in asked if c.question != "tale"] for asked in clues]
+    assert all(len(set(asked)) == len(asked) for asked in others)
+    assert sum([c.question for c in asked].count("tale") >= 2 for asked in clues) >= 3
 
 
 def test_a_table_that_is_too_small_gives_no_puzzle_and_says_what_is_missing():

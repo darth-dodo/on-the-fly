@@ -11,7 +11,7 @@ from check_case import legs, place
 from onthefly.fairness import atlas, solving
 from onthefly.orders import menu
 from onthefly.shared import ai, settings
-from onthefly.writing import repairing, talk
+from onthefly.writing import clue_guide, repairing, talk
 
 TRIES = 3  # for each clue
 PRONOUN = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.I)
@@ -55,7 +55,9 @@ def prompt(c, i, n, before, used=()):
         "4. The role is who the witness is, in 5 words at most, and suits the line.\n"
         "5. Never compare with the place where the witness stands, as in `the same money as here`: nobody is told what is true there.\n"
         "6. If a number is a taken word, never build it from other words, as in `a thousand thousand`. Show what it means for the thief.\n"
-        "7. The thief is `they`, and nobody else in the line is `he` or `she` either. Vary how lines begin: not every thief `bought` or `wanted` something.\n"
+        "7. The thief is `they`, and nobody else in the line is `he` or `she` either. Vary how lines begin: not every thief `bought` or `wanted` something, and "
+        "no line begins with `At their next stop`. The best line lets the player picture one odd scene, and leaves them with a fact they "
+        "would tell a friend.\n"
         + (
             "8. `already used` lists clues about the same question from other stories, and a player may have read them. Find "
             "another idea: a witness with another kind of job, another object and another joke.\n"
@@ -70,7 +72,8 @@ def prompt(c, i, n, before, used=()):
             else ""
         )
         + "\n"
-        "More rules for a clue:\n"
+        + clue_guide.text([fact for route in routes(c, i) for fact in route["facts"]])
+        + "\nMore rules for a clue:\n"
         + repairing.clue_rules()
         + "- At most 29 words. Never say who lies or tells the truth. Never mention: "
         + ", ".join(repairing.taboo(c))
@@ -110,6 +113,8 @@ def written(c, i, n, before, used):
     ]
     if one := PRONOUN.search(str(words["says"])):
         found.append(f"It says {one[0]!r}, and a player may take that for the thief. Write `they`.")
+    if clue_guide.copied(str(words["says"])):
+        found.append("It repeats an example of the guide. Find an idea of your own.")
     if one := looked_up(str(words["says"]), place(city)[n].get("about")):
         found.append(f"A player would have to look up {one!r}. Lead there by what everybody knows.")
     return words, found

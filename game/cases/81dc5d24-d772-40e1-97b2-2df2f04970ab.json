@@ -22,7 +22,7 @@
           "points": {
             "fact": 0,
             "out": [
-              "cork"
+              "split"
             ]
           }
         },
@@ -34,11 +34,10 @@
           "hours": 3
         },
         {
-          "says": "They had me rewire their travel kettle to end in three chunky rectangular prongs, ready for the next stop. Apparently tea cannot wait. My lunch could.",
+          "says": "They had me fix a small lion with wings to the lid of their kettle. Its owners ran that town too, they said, from a city with boats for taxis.",
           "role": "Weary appliance repairer",
           "kind": "place",
           "hours": 4,
-          "about": "plug",
           "points": {
             "fact": 1,
             "out": [
@@ -53,8 +52,8 @@
           "country": "Cyprus",
           "facts": [
             "Under Ottoman rule for three centuries",
-            "Sockets take plugs with three flat pins",
-            "National day is in October"
+            "Once belonged to Venice",
+            "Its country has its own map on the flag"
           ],
           "to": "nicosia",
           "hours": 8
@@ -64,23 +63,23 @@
           "country": "Bulgaria",
           "facts": [
             "Under Ottoman rule for almost five centuries",
-            "Three flat pins do not fit the sockets",
-            "National day is in March"
+            "Never belonged to Venice",
+            "No map on the flag of its country"
           ],
-          "wrongLine": "Your tiny brass pot suits a city that spent almost five centuries under Ottoman rule. But a plug with three flat pins won't fit these sockets. The kettle sulks.",
+          "wrongLine": "Your tiny brass pot suits a city that spent almost five centuries under Ottoman rule. But Venice never owned it, so the lion on your kettle has come to the wrong place.",
           "to": "sofia",
           "hours": 14
         },
         {
-          "name": "Cork",
-          "country": "Ireland",
+          "name": "Split",
+          "country": "Croatia",
           "facts": [
             "Never under Ottoman rule",
-            "Sockets take plugs with three flat pins",
-            "National day is in March"
+            "Belonged to Venice for centuries",
+            "Its country shows no map on its flag"
           ],
-          "wrongLine": "Your rewired kettle is in luck, as sockets here take three flat pins. But no sultan ever ruled Cork, so your tiny brass pot gets some puzzled looks.",
-          "to": "cork",
+          "wrongLine": "The lion with wings feels at home, as Venice owned this city for centuries. But no sultan ever ruled Split, so your tiny brass pot gets some puzzled looks.",
+          "to": "split",
           "hours": 18
         }
       ],
@@ -90,8 +89,8 @@
           "url": "https://en.wikipedia.org/wiki/Ottoman_Cyprus"
         },
         {
-          "fact": "Nicosia: Sockets take plugs with three flat pins.",
-          "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+          "fact": "Venice ruled Cyprus from 1489 to 1571 and built the star-shaped walls around Nicosia.",
+          "url": "https://en.wikipedia.org/wiki/Walls_of_Nicosia"
         },
         {
           "fact": "Nicosia recorded 46.2 °C on 4 September 2020, the highest temperature ever measured in Cyprus.",
@@ -107,28 +106,27 @@
       "scene": "A sunlit open square in an old walled city, with a tall stone column standing at its centre.",
       "witnesses": [
         {
-          "says": "They put the bucket and spade back. Where they're going, they said, no city bus gets you to a beach, and sandcastles on carpet cause talk.",
+          "says": "They bought a tiny leather hood that fits no doll I sell. It is for somebody with claws who fetches rabbits, they said, and never uses the stairs.",
           "role": "Disappointed toy seller",
           "kind": "place",
           "hours": 2,
-          "about": "sea",
           "points": {
             "fact": 0,
             "out": [
-              "marseille"
+              "copenhagen"
             ]
-          }
+          },
+          "about": "falconry"
         },
         {
-          "says": "Their next stop, they said, once won an EU title and filled twelve months with concerts and exhibitions. I've juggled for twenty years. Not even a certificate.",
+          "says": "They practised looking let down. Over there, they said, tourists cross an ocean for a celebrity in metal, and then ask where the rest is.",
           "role": "Unimpressed street juggler",
           "kind": "place",
           "hours": 3,
-          "about": "culture",
           "points": {
             "fact": 1,
             "out": [
-              "brno"
+              "lisbon"
             ]
           }
         },
@@ -145,46 +143,46 @@
           "name": "Brussels",
           "country": "Belgium",
           "facts": [
-            "Lies far from the sea",
-            "Has been a European Capital of Culture",
-            "Has a king or queen"
+            "Hunting with falcons is UNESCO heritage here",
+            "Its famous bronze boy is only 55 centimetres tall",
+            "Lies far from the sea"
           ],
           "to": "brussels",
           "hours": 5
         },
         {
-          "name": "Brno",
-          "country": "Czechia",
+          "name": "Lisbon",
+          "country": "Portugal",
           "facts": [
-            "Lies far from the sea",
-            "Has never been European Capital of Culture",
-            "In a republic"
+            "Its falconry is on the UNESCO list",
+            "Its famous statue of Christ is 28 metres tall",
+            "A port by the sea"
           ],
-          "wrongLine": "No city bus to a beach? Certainly, this far from the sea. But you wanted a former European Capital of Culture, and this city has never been one.",
-          "to": "brno",
+          "wrongLine": "The tiny leather hood would find a wearer with claws here. But the celebrity above this city is 28 metres tall, and nobody asks where the rest is.",
+          "to": "lisbon",
           "hours": 14
         },
         {
-          "name": "Marseille",
-          "country": "France",
+          "name": "Copenhagen",
+          "country": "Denmark",
           "facts": [
-            "A port by the sea",
-            "Has been a European Capital of Culture",
-            "In a republic"
+            "Its falconry is not on the UNESCO list",
+            "Its famous bronze mermaid is only 1.25 metres tall",
+            "Ships come in from the sea here"
           ],
-          "wrongLine": "A year as European Capital of Culture fits nicely. But you abandoned the bucket and spade for somewhere beachless by bus, and this is a port by the sea.",
-          "to": "marseille",
+          "wrongLine": "Tourists do ask where the rest of this mermaid is. But no falconry from Denmark is on the UNESCO list, so the tiny hood stays empty.",
+          "to": "copenhagen",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Brussels: Lies far from the sea.",
-          "url": "https://en.wikipedia.org/wiki/Brussels"
+          "fact": "Belgium was among the first countries to have falconry put on the UNESCO list, in 2010.",
+          "url": "https://en.wikipedia.org/wiki/Falconry"
         },
         {
-          "fact": "Brussels: Has been a European Capital of Culture.",
-          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+          "fact": "Manneken Pis, the boy who pees into a fountain, is 55 centimetres tall and owns about a thousand costumes.",
+          "url": "https://en.wikipedia.org/wiki/Manneken_Pis"
         },
         {
           "fact": "In 1835 the first passenger railway built outside England linked Molenbeek-Saint-Jean with Mechelen.",
@@ -207,24 +205,23 @@
           "hours": 2
         },
         {
-          "says": "They bought a piggy bank for the next stop. \"It'll be fed the same coins as pigs in Oslo,\" they said. The pig wasn't consulted.",
+          "says": "They bought a red nose, much too large for a person. Whole herds over there pull things for a living, they said, and somebody has to lead.",
           "role": "Toy shop owner",
           "kind": "place",
           "hours": 3,
-          "about": "money",
           "points": {
             "fact": 0,
             "out": [
               "prague"
             ]
-          }
+          },
+          "about": "reindeer"
         },
         {
-          "says": "They bought earplugs. Their next hotel window sits just above rails set into the road, they said, and the clanging starts before breakfast. I sold them two pairs.",
+          "says": "They bought earplugs and brought them back. Somebody over there wrote tunes that the whole world hums, they said, and it would be rude. I still hear one of them.",
           "role": "Sleepy pharmacy assistant",
           "kind": "place",
           "hours": 4,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
@@ -238,8 +235,8 @@
           "name": "Bergen",
           "country": "Norway",
           "facts": [
-            "Pays in Norwegian crowns",
-            "Trams run through the streets",
+            "Reindeer live wild in its country",
+            "The composer Edvard Grieg was born here",
             "Has hosted the Eurovision Song Contest"
           ],
           "to": "bergen",
@@ -249,11 +246,11 @@
           "name": "Tromsø",
           "country": "Norway",
           "facts": [
-            "Pays in Norwegian crowns",
-            "Has no trams",
+            "Reindeer live in the mountains nearby",
+            "Explorers set out from here for the Arctic",
             "Has never hosted the Eurovision Song Contest"
           ],
-          "wrongLine": "The piggy bank would dine happily here on Norwegian crowns. But those earplugs were bought against clanging rails, and there are no trams here. Enjoy the unnecessary silence.",
+          "wrongLine": "Your red nose would fit somebody in the mountains nearby. But this town is known for explorers on their way to the Arctic, and explorers hum rather badly. Keep the earplugs.",
           "to": "troms",
           "hours": 14
         },
@@ -261,23 +258,23 @@
           "name": "Prague",
           "country": "Czechia",
           "facts": [
-            "Pays in Czech crowns",
-            "Trams run through the streets",
-            "Has never hosted the Eurovision Song Contest"
+            "No reindeer live in its country",
+            "The composer Antonín Dvořák lived and died here",
+            "The Eurovision Song Contest never came here"
           ],
-          "wrongLine": "Your earplugs earn their keep here, with trams clanging through the streets. The piggy bank goes hungry, though: people pay in Czech crowns, and pigs in Oslo would not touch them.",
+          "wrongLine": "Returning the earplugs was wise, as Dvořák lived and died here. But no herds pull anything in this country, so the red nose is for you.",
           "to": "prague",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Bergen: Pays in Norwegian crowns.",
-          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+          "fact": "Norway has the last large herds of wild reindeer in Europe, and the Sami keep tame ones.",
+          "url": "https://en.wikipedia.org/wiki/Reindeer"
         },
         {
-          "fact": "Bergen: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "Edvard Grieg, who wrote In the Hall of the Mountain King, was born in Bergen in 1843 and died there in 1907.",
+          "url": "https://en.wikipedia.org/wiki/Edvard_Grieg"
         },
         {
           "fact": "Bergen gets so much rain from orographic lift that it can have more than two months of rainy days in a row.",
@@ -293,15 +290,14 @@
       "scene": "Colourful wooden waterfront houses along a harbour, with steep green mountains rising behind them under grey cloud.",
       "witnesses": [
         {
-          "says": "They figured everyone in their next city, queuing half a metre apart, would stretch roughly 150 kilometres. I only brought enough rope for twenty metres.",
+          "says": "They asked if one bows to the guards over there. They have wings, scales and hot breath, they said, and have not moved since somebody cast them.",
           "role": "A weary queue steward",
           "kind": "place",
           "hours": 2,
-          "about": "size",
           "points": {
             "fact": 0,
             "out": [
-              "barcelona"
+              "dublin"
             ]
           }
         },
@@ -321,7 +317,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "sarajevo"
+              "london"
             ]
           }
         }
@@ -331,42 +327,42 @@
           "name": "Ljubljana",
           "country": "Slovenia",
           "facts": [
-            "About 300,000 people live there",
+            "Four dragons guard one of its bridges",
             "UNESCO calls it a city of literature",
-            "Has no trams"
+            "The Alps reach into its country"
           ],
           "to": "ljubljana",
           "hours": 9
         },
         {
-          "name": "Sarajevo",
-          "country": "Bosnia and Herzegovina",
+          "name": "London",
+          "country": "United Kingdom",
           "facts": [
-            "About 280,000 people live there",
-            "UNESCO calls it a city of film",
-            "Trams run through the streets"
+            "Dragon statues guard the way into its oldest part",
+            "UNESCO never named it a city of literature",
+            "No Alps anywhere near"
           ],
-          "wrongLine": "About 280,000 people could indeed queue for roughly 150 kilometres. But the tulip was promised a title for books, and UNESCO calls this a city of film.",
-          "to": "sarajevo",
+          "wrongLine": "The guards with wings and scales do stand at the edge of the oldest part here. But London holds no UNESCO title for books, so the tulip was pressed for nothing.",
+          "to": "london",
           "hours": 16
         },
         {
-          "name": "Barcelona",
-          "country": "Spain",
+          "name": "Dublin",
+          "country": "Ireland",
           "facts": [
-            "About 1.7 million people live there",
-            "UNESCO calls it a city of literature",
-            "Trams run through the streets"
+            "No dragon guards its bridges",
+            "On the UNESCO list of cities of literature",
+            "Far away from the Alps"
           ],
-          "wrongLine": "UNESCO calls this a city of literature, so the tulip is booked. But about 1.7 million people live here, far too many for that 150-kilometre queue.",
-          "to": "barcelona",
+          "wrongLine": "The tulip belongs in Dublin, a UNESCO city of literature. But nobody with wings and scales stands guard at a bridge here, so you need not bow.",
+          "to": "dublin",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Ljubljana: About 300,000 people live there.",
-          "url": "https://en.wikipedia.org/wiki/Ljubljana"
+          "fact": "Four green dragons stand on the Dragon Bridge in Ljubljana, which opened in 1901.",
+          "url": "https://en.wikipedia.org/wiki/Dragon_Bridge_(Ljubljana)"
         },
         {
           "fact": "Ljubljana: UNESCO calls it a city of literature.",

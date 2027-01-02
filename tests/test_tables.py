@@ -225,14 +225,24 @@ def test_a_page_that_does_not_answer_is_no_page(monkeypatch):
 # The test of nod, evals/tables.py
 
 
+# No clue is about these any more, so places.json leaves them out. The trial still asks for them.
+RIDES = {
+    "trams": "Ghent Lyon Geneva Florence Prague Vienna Basel Innsbruck Rotterdam Porto Gothenburg",
+    "metro": "Lyon Prague Thessaloniki Vienna Rotterdam Glasgow",
+}
+
+
 def full_table():
     """The table made by hand, as nod would hand it in, and the pages that prove it."""
     hand = json.loads((trial.common.HERE / "places.json").read_text(encoding="utf-8"))
     places, pages = [], {tables.QUESTIONS[q]["list"]: "" for q in ("trams", "metro")}
     for place in hand["places"]:
         answers = {}
-        for q, yes in (("trams", "trams"), ("metro", "metro"), ("capital", "the capital")):
-            has = place["answers"].get(q, {"is": []})["is"] == [yes]
+        for q in ("trams", "metro", "capital"):
+            if q in RIDES:
+                has = place["name"] in RIDES[q].split()
+            else:
+                has = place["answers"].get(q, {"is": []})["is"] == ["the capital"]
             quote = {"trams": "trams run", "metro": "a metro", "capital": "the capital of"}[q]
             if q != "capital" or has:
                 answers[q] = answer("yes", quote, place["name"]) if has else {"is": "no"}

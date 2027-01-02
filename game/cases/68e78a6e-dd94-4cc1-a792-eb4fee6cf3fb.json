@@ -15,15 +15,14 @@
       "scene": "A busy lagoon waterfront at dusk, with long wooden canoes, bridge pylons and yellow buses lined up along the road.",
       "witnesses": [
         {
-          "says": "They spun my globe, traced a circle one third of the way from the equator to Santa's workshop, and announced, \"My next bed is on this line.\"",
+          "says": "They held my best globe under the tap, and looked pleased. Parts of their next town, they said, sit lower than the fish.",
           "role": "Globe shop owner",
           "kind": "place",
           "hours": 2,
-          "about": "north",
           "points": {
             "fact": 0,
             "out": [
-              "manaus"
+              "riodejaneiro"
             ]
           }
         },
@@ -35,15 +34,14 @@
           "hours": 3
         },
         {
-          "says": "They made me teach them to sew a five-pointed twinkly shape. Apparently the national banner at their next stop isn't complete without one.",
+          "says": "They ordered feathers, forty strings of beads and trousers that can dance all night. For one week a year, they said, nobody over there goes to bed.",
           "role": "Patient neighbourhood tailor",
           "kind": "place",
           "hours": 4,
-          "about": "flag",
           "points": {
             "fact": 1,
             "out": [
-              "cairo"
+              "baku"
             ]
           }
         }
@@ -53,46 +51,46 @@
           "name": "New Orleans",
           "country": "United States",
           "facts": [
-            "Lies 30 degrees north",
-            "A star on the country's flag",
-            "Trams run through the streets"
+            "Much of it lies below the sea",
+            "Famous for a wild carnival with masks",
+            "Jazz was born here"
           ],
           "to": "neworleans",
           "hours": 12
         },
         {
-          "name": "Cairo",
-          "country": "Egypt",
+          "name": "Baku",
+          "country": "Azerbaijan",
           "facts": [
-            "Lies 30 degrees north",
-            "A bird on the country's flag",
-            "Has no trams"
+            "Lies 28 metres below the sea",
+            "Known for its spring New Year, not for carnival",
+            "Jazz came here from abroad"
           ],
-          "wrongLine": "Your globe line fits nicely, as Cairo lies 30 degrees north. But the flag here sports a bird, so your twinkly sewing lesson has flown off course.",
-          "to": "cairo",
+          "wrongLine": "Baku lies 28 metres lower than the fish, so the wet globe was right. But it celebrates in spring, and your dancing trousers arrive without a carnival.",
+          "to": "baku",
           "hours": 10
         },
         {
-          "name": "Manaus",
+          "name": "Rio de Janeiro",
           "country": "Brazil",
           "facts": [
-            "Lies 3 degrees south",
-            "A star on the country's flag",
-            "Has no trams"
+            "Steep hills rise high above its beaches",
+            "Famous for the largest carnival in the world",
+            "Jazz came here from abroad"
           ],
-          "wrongLine": "Your sewing lesson pays off, with a star on the flag here. But Manaus lies 3 degrees south, awkwardly far from that line on the globe.",
-          "to": "manaus",
+          "wrongLine": "Nobody here goes to bed in carnival week, and the trousers can dance. But the hills are steep, and no fish swims above this town.",
+          "to": "riodejaneiro",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "New Orleans: Lies 30 degrees north.",
+          "fact": "About half of New Orleans lies below the sea. Walls and pumps keep it dry.",
           "url": "https://en.wikipedia.org/wiki/New_Orleans"
         },
         {
-          "fact": "New Orleans: A star on the country's flag.",
-          "url": "https://en.wikipedia.org/wiki/Flag_of_the_United_States"
+          "fact": "Mardi Gras in New Orleans ends on the Tuesday before Lent. People on the floats throw beads into the crowd.",
+          "url": "https://en.wikipedia.org/wiki/Mardi_Gras_in_New_Orleans"
         },
         {
           "fact": "New Orleans is a consolidated city-parish, so the city and Orleans Parish are run as one government.",
@@ -207,17 +205,17 @@
           "hours": 2
         },
         {
-          "says": "They scoffed at my timetable. Where they're headed, they said, trains run beneath the streets and let the traffic jams sit upstairs.",
+          "says": "They asked for one last stop at the beach, to say goodbye to the waves. Over there, they said, even the gulls need a map. I kept the engine running.",
           "role": "Grumpy bus driver",
           "kind": "place",
           "hours": 3,
-          "about": "metro",
           "points": {
             "fact": 0,
             "out": [
               "sfax"
             ]
-          }
+          },
+          "about": "sea"
         },
         {
           "says": "They practised squiggles from right to left, all joined up, hoping to spot the word for bakery over a doorway. My counter wears the ink.",
@@ -238,7 +236,7 @@
           "name": "Lahore",
           "country": "Pakistan",
           "facts": [
-            "Has a metro",
+            "Lies far from the sea",
             "Shop signs are in Arabic letters",
             "UNESCO calls it a city of literature"
           ],
@@ -249,11 +247,11 @@
           "name": "Yerevan",
           "country": "Armenia",
           "facts": [
-            "Has a metro",
+            "Lies far from the sea",
             "Shop signs are in Armenian letters",
             "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Yerevan has a metro, so the underground train talk fits. But shop signs wear Armenian letters, leaving all that joined-up, right-to-left squiggling with nothing to read.",
+          "wrongLine": "Yerevan lies far from the sea, so your goodbye to the waves fits. But shop signs wear Armenian letters, leaving all that joined-up, right-to-left squiggling with nothing to read.",
           "to": "yerevan",
           "hours": 16
         },
@@ -261,19 +259,19 @@
           "name": "Sfax",
           "country": "Tunisia",
           "facts": [
-            "Has no metro",
+            "A port by the sea",
             "Shop signs are in Arabic letters",
             "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Arabic shop signs reward all that right-to-left squiggling. But Sfax has no metro, so your traffic jams must share the upstairs with everything else.",
+          "wrongLine": "Arabic shop signs reward all that right-to-left squiggling. But Sfax is a port by the sea, so your waves are right here, a little hurt by the goodbye.",
           "to": "sfax",
           "hours": 10
         }
       ],
       "learned": [
         {
-          "fact": "Lahore: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "Lahore lies far inland, close to the border with India.",
+          "url": "https://en.wikipedia.org/wiki/Lahore"
         },
         {
           "fact": "Lahore: Shop signs are in Arabic letters.",
@@ -293,15 +291,14 @@
       "scene": "The rooftops of an old walled city, with a tall minaret and a crowded sky full of paper kites.",
       "witnesses": [
         {
-          "says": "They wanted a smart photo for a visa. At their next stop, they boasted, they'd queue at actual embassies, not mere consulates. They blinked anyway.",
+          "says": "They paid me for a portrait of a stick drifting upstream. Over there, they said, the water once changed its mind, and no one sent for a plumber.",
           "role": "Passport photo man",
           "kind": "place",
           "hours": 2,
-          "about": "capital",
           "points": {
             "fact": 0,
             "out": [
-              "antwerp"
+              "madrid"
             ]
           }
         },
@@ -321,7 +318,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "tunis"
+              "chicago"
             ]
           }
         }
@@ -331,7 +328,7 @@
           "name": "Phnom Penh",
           "country": "Cambodia",
           "facts": [
-            "The capital of its country",
+            "Its river turns round and flows backwards each year",
             "Has a king or queen",
             "Celebrates its own New Year in April"
           ],
@@ -339,34 +336,34 @@
           "hours": 8
         },
         {
-          "name": "Tunis",
-          "country": "Tunisia",
+          "name": "Chicago",
+          "country": "United States",
           "facts": [
-            "The capital of its country",
+            "People made its river flow backwards in 1900",
             "In a republic",
             "New Year is on 1 January"
           ],
-          "wrongLine": "Tunis is a capital, so the smart photo for embassy queues fits. But this is a republic, leaving that hard-won curtsey with no throne to aim at.",
-          "to": "tunis",
+          "wrongLine": "The water here changed its mind in 1900, with some help from engineers, so the stick fits. But this is a republic, leaving that hard-won curtsey with no throne to aim at.",
+          "to": "chicago",
           "hours": 14
         },
         {
-          "name": "Antwerp",
-          "country": "Belgium",
+          "name": "Madrid",
+          "country": "Spain",
           "facts": [
-            "Not the capital of its country",
-            "Has a king or queen",
+            "Its river always flows the same way",
+            "A king or queen still reigns here",
             "New Year is on 1 January"
           ],
-          "wrongLine": "There is a king or queen, so the creaky curtsey fits. But Antwerp is not its country's capital, so that embassy photo blinked for nothing.",
-          "to": "antwerp",
+          "wrongLine": "A throne awaits your creaky curtsey in Madrid. But the river here has never changed its mind, and your stick would drift off like any other.",
+          "to": "madrid",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Phnom Penh: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Phnom_Penh"
+          "fact": "When the Mekong is full in the rainy season, the Tonlé Sap river at Phnom Penh turns round and fills a lake.",
+          "url": "https://en.wikipedia.org/wiki/Tonlé_Sap"
         },
         {
           "fact": "Phnom Penh: Has a king or queen.",

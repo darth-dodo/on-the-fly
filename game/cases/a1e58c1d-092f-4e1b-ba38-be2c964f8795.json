@@ -15,15 +15,14 @@
       "scene": "A large domed meditation hall beside the sea on a peninsula, seen from the water's edge.",
       "witnesses": [
         {
-          "says": "They said whoever drew the plans for their next stop shared a homeland with Gandhi. Then they sketched a floor plan on my best postcard.",
-          "role": "Long-suffering postcard seller",
+          "says": "They asked what I ever gave my parents. Socks, I said. At their next stop, they told me, somebody gave one of them an entire building.",
+          "role": "Long-suffering greeting card seller",
           "kind": "place",
           "hours": 2,
-          "about": "maker",
           "points": {
             "fact": 0,
             "out": [
-              "powailake"
+              "royaloperahouse"
             ]
           }
         },
@@ -35,15 +34,14 @@
           "hours": 3
         },
         {
-          "says": "\"Wake me where the morning commuters are still leaving home,\" they yawned, collecting their sandals. \"Not where all those poor people are heading.\" Then they borrowed my stool.",
+          "says": "They died on my floor, got up, and asked if it was convincing. Over there you get only one try, they said, and the front row can hear you breathe.",
           "role": "Drowsy shoe-rack attendant",
           "kind": "place",
           "hours": 4,
-          "about": "part",
           "points": {
             "fact": 1,
             "out": [
-              "tajmahalpalace"
+              "rajabaitower"
             ]
           }
         }
@@ -53,45 +51,45 @@
           "name": "Prithvi Theatre",
           "country": "Mumbai",
           "facts": [
-            "Designed by an Indian architect",
-            "Out in the suburbs",
-            "Opened in 1978"
+            "Built in memory of the founder's father",
+            "Film stars act live on its small stage",
+            "Out in the suburbs"
           ],
           "to": "prithvitheatre",
           "hours": 9
         },
         {
-          "name": "Taj Mahal Palace",
+          "name": "Rajabai Tower",
           "country": "Mumbai",
           "facts": [
-            "Designed by Indian architects",
-            "In the old city, in the south",
-            "Opened in 1903"
+            "Named after the giver's mother",
+            "It once played sixteen tunes",
+            "In the old city, in the south"
           ],
-          "wrongLine": "Indian architects keep your homeland-of-Gandhi floor plan happy. But this is the old city, in the south, and your yawner wanted commuters still leaving home.",
-          "to": "tajmahalpalace",
+          "wrongLine": "An entire building for a mother, and still no socks. But it only ever played tunes, and nobody dies here twice a week.",
+          "to": "rajabaitower",
           "hours": 24
         },
         {
-          "name": "Powai Lake",
+          "name": "Royal Opera House",
           "country": "Mumbai",
           "facts": [
-            "Built by the British",
-            "Out in the suburbs",
-            "Built in 1891"
+            "A king opened it in 1911",
+            "Actors and singers perform here live",
+            "Near the beach in Girgaon"
           ],
-          "wrongLine": "Out here in the suburbs, your sleepy commuter complaint fits nicely. Your floor plan sulks: the British built this, not someone sharing a homeland with Gandhi.",
-          "to": "powailake",
+          "wrongLine": "Plenty of dying here, often with a high note. But it was opened by a king, and nobody gave it to their parents.",
+          "to": "royaloperahouse",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Prithvi Theatre: Designed by an Indian architect.",
+          "fact": "The actor Shashi Kapoor and his wife Jennifer built it in 1978, in memory of his father Prithviraj, who toured India with his plays.",
           "url": "https://en.wikipedia.org/wiki/Prithvi_Theatre"
         },
         {
-          "fact": "Prithvi Theatre: Out in the suburbs.",
+          "fact": "Film stars act at Prithvi Theatre without cameras. Its stage reaches into the audience, and there are about 200 seats.",
           "url": "https://en.wikipedia.org/wiki/Prithvi_Theatre"
         },
         {
@@ -121,11 +119,10 @@
           }
         },
         {
-          "says": "They begged me to hide them from the police. I refused. Pity, they said: one railway where they're going is named after exactly that offence.",
+          "says": "They studied the oldest map in my house. Their next stop has a place on it, they said, because nobody had to fill in the waves to make room. My rent is also old.",
           "role": "Law-abiding landlady",
           "kind": "place",
           "hours": 3,
-          "about": "trains",
           "points": {
             "fact": 1,
             "out": [
@@ -147,7 +144,7 @@
           "country": "Mumbai",
           "facts": [
             "Faces the open sea in the west",
-            "Nearest trains run on the Western and Harbour Lines",
+            "On the old shore of Salsette island",
             "Out in the suburbs"
           ],
           "to": "carterroad",
@@ -158,10 +155,10 @@
           "country": "Mumbai",
           "facts": [
             "Faces the open sea in the west",
-            "Nearest trains run on the Western Line",
+            "Built where the sea once was",
             "In the old city, in the south"
           ],
-          "wrongLine": "The open western sea would happily receive your bottle. But the nearest trains run on the Western Line, and \"Western\" is hardly an offence worth hiding from police.",
+          "wrongLine": "The open western sea would happily receive your bottle. But this was built where the sea once was, so on the oldest map you would be standing in the water.",
           "to": "marinedrive",
           "hours": 16
         },
@@ -170,10 +167,10 @@
           "country": "Mumbai",
           "facts": [
             "Faces the harbour in the east",
-            "Nearest trains run on the Harbour Line",
+            "On the old shore of Parel island",
             "In the old city, in the south"
           ],
-          "wrongLine": "Harbour Line trains suit your offence-named railway. Your bottle is less pleased: this place faces the harbour, in the east, so Arabia's reply may take a while.",
+          "wrongLine": "This was already a shore on the oldest map, so the landlady would approve. Your bottle is less pleased: this place faces the harbour, in the east, so Arabia's reply may take a while.",
           "to": "sewri",
           "hours": 22
         }
@@ -184,8 +181,8 @@
           "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
         },
         {
-          "fact": "Carter Road: Nearest trains run on the Western and Harbour Lines.",
-          "url": "https://en.wikipedia.org/wiki/Khar_Road_railway_station"
+          "fact": "Much of Mumbai stands on land that people won from the sea between seven islands. Salsette, to the north, was a much larger island of its own.",
+          "url": "https://en.wikipedia.org/wiki/Seven_Islands_of_Bombay"
         },
         {
           "fact": "The 1.25 kilometre walkway along the Arabian Sea was opened to the public in January 2002.",
@@ -208,15 +205,13 @@
           "hours": 2
         },
         {
-          "says": "They bought a rubber stamp and a toy crown. Their next stop, they said, was first called after someone who did London's paperwork out here.",
+          "says": "They bought my candles and blew them all out. At their next stop, they said, somebody did that one evening, and no other house in the country could copy it.",
           "role": "Stationery seller",
           "kind": "place",
           "hours": 3,
-          "about": "named",
           "points": {
             "fact": 0,
             "out": [
-              "brabournestadium",
               "davidsassoonlibrary"
             ]
           }
@@ -230,7 +225,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "brabournestadium"
+              "watsonshotel"
             ]
           }
         }
@@ -240,41 +235,41 @@
           "name": "Crawford Market",
           "country": "Mumbai",
           "facts": [
-            "First named after a British official",
+            "India's first building lit by electricity",
             "Built like a Gothic cathedral",
-            "Nearest trains run on the Central and Harbour Lines"
+            "Now named after a man who opened girls' schools"
           ],
           "to": "crawfordmarkettoday",
           "hours": 10
         },
         {
-          "name": "Brabourne Stadium",
+          "name": "Watson's Hotel",
           "country": "Mumbai",
           "facts": [
-            "Named after a British governor",
-            "Built in the Art Deco style",
-            "Nearest trains run on the Western Line"
+            "India's first films were shown here",
+            "A frame of iron, like a birdcage",
+            "Once a grand hotel"
           ],
-          "wrongLine": "A British governor's name suits your rubber stamp and toy crown. Your balloon bishop, however, finds Art Deco here and nothing medieval enough to preach at.",
-          "to": "brabournestadium",
+          "wrongLine": "Something new flickered here before a whole country, so that fits. But it is a frame of iron, and your balloon bishop would rather not preach in a cage.",
+          "to": "watsonshotel",
           "hours": 18
         },
         {
           "name": "David Sassoon Library",
           "country": "Mumbai",
           "facts": [
-            "Named after a merchant",
-            "Built like a Gothic cathedral",
-            "Nearest trains run on the Western Line"
+            "Students sit here with books until dark",
+            "Also built like a Gothic cathedral",
+            "Still has its old name"
           ],
-          "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. Your rubber stamp objects: the name honours a merchant, not London's paperwork.",
+          "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. But students sit here with books until dark, so keep your candles.",
           "to": "davidsassoonlibrary",
           "hours": 24
         }
       ],
       "learned": [
         {
-          "fact": "Crawford Market: First named after a British official.",
+          "fact": "In 1882 Crawford Market became the first building in India with electric light.",
           "url": "https://en.wikipedia.org/wiki/Crawford_Market"
         },
         {
@@ -295,11 +290,10 @@
       "scene": "A large stone market building with arched entrances and a busy street in front.",
       "witnesses": [
         {
-          "says": "They closed their eyes, pressed their palms together and practised asking forgiveness, then wondered whether heaven listens to people still holding the loot.",
-          "role": "Sceptical umbrella mender",
+          "says": "They asked if my customers ever say moo. In a city of twenty million people, they said, some residents over there pay no rent and wear bells.",
+          "role": "Sceptical milkman",
           "kind": "place",
           "hours": 2,
-          "about": "do",
           "points": {
             "fact": 0,
             "out": [
@@ -323,7 +317,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "mahalaxmitemple"
+              "aareycolony"
             ]
           }
         }
@@ -333,7 +327,7 @@
           "name": "Bhuleshwar",
           "country": "Mumbai",
           "facts": [
-            "People come to pray in its many temples",
+            "A shelter for cows, in the middle of the crowd",
             "An old and crowded quarter",
             "About 3 kilometres from the Gateway of India"
           ],
@@ -341,34 +335,34 @@
           "hours": 6
         },
         {
-          "name": "Mahalaxmi Temple",
+          "name": "Aarey Colony",
           "country": "Mumbai",
           "facts": [
-            "People come to pray",
-            "A temple",
-            "About 7 kilometres from the Gateway of India"
+            "Up to 16,000 cows and buffaloes live here",
+            "Green hills with sheds between the trees",
+            "About 24 kilometres from the Gateway of India"
           ],
-          "wrongLine": "People come here to pray, so your rehearsed apology is in order. Your doorbells are not: one temple is hardly thousands of chances to ring and run.",
-          "to": "mahalaxmitemple",
+          "wrongLine": "Plenty of residents here say moo. But these are green hills with sheds, and there is no doorbell for you to ring.",
+          "to": "aareycolony",
           "hours": 10
         },
         {
           "name": "Worli",
           "country": "Mumbai",
           "facts": [
-            "People come for a walk by the water",
+            "Glass towers, and no animals in sight",
             "A quarter of tall towers",
             "About 9 kilometres from the Gateway of India"
           ],
-          "wrongLine": "Tall towers offer your doorbell prank endless scope. But people come here to walk by the water, which is a poor way to ask heaven's forgiveness.",
+          "wrongLine": "Tall towers offer your doorbell prank endless scope. But nobody here says moo, and everybody pays rent, rather a lot of it.",
           "to": "worli",
           "hours": 16
         }
       ],
       "learned": [
         {
-          "fact": "Bhuleshwar: People come to pray in its many temples.",
-          "url": "https://en.wikipedia.org/wiki/Bhuleshwar"
+          "fact": "The Panjrapole near Bhuleshwar was founded in 1834 for stray dogs and pigs. Today most of its guests are cows.",
+          "url": "https://zoroastrians.net/2019/01/25/bombay-panjrapole/"
         },
         {
           "fact": "Bhuleshwar: An old and crowded quarter.",

@@ -15,15 +15,14 @@
       "scene": "The old fortress walls above the meeting of the Sava and Danube rivers, with boats moored on the water.",
       "witnesses": [
         {
-          "says": "They spun my globe, tapped their next stop and bragged it was slightly closer to Santa's Pole than to the Equator. No purchase, naturally.",
+          "says": "They wanted a torch and quiet shoes. Over there, they said, former residents live downstairs, stacked very neatly, and never complain about the noise.",
           "role": "Globe seller with patience",
           "kind": "place",
           "hours": 2,
-          "about": "north",
           "points": {
             "fact": 0,
             "out": [
-              "porto"
+              "oslo"
             ]
           }
         },
@@ -35,15 +34,14 @@
           "hours": 3
         },
         {
-          "says": "Their order was one replica jersey, from a local team at their next stop that was once crowned champions of the whole continent. They kissed the badge.",
+          "says": "They asked if a canvas fits under my largest shirt. It was done there once, they said, and when it came home, the face on it had not changed.",
           "role": "Weary shirt printer",
           "kind": "place",
           "hours": 4,
-          "about": "cup",
           "points": {
             "fact": 1,
             "out": [
-              "budapest"
+              "lima"
             ]
           }
         }
@@ -53,46 +51,46 @@
           "name": "Paris",
           "country": "France",
           "facts": [
-            "Lies 49 degrees north",
-            "A football club from here has won the European Cup",
+            "Millions of skeletons lie in tunnels under the city",
+            "Its most famous painting was stolen in 1911",
             "Has hosted the Summer Olympics"
           ],
           "to": "paris",
           "hours": 7
         },
         {
-          "name": "Budapest",
-          "country": "Hungary",
+          "name": "Lima",
+          "country": "Peru",
           "facts": [
-            "Lies 47 degrees north",
-            "No club from here has won the European Cup",
+            "Old skeletons lie in tunnels under a church",
+            "Known for its museum of ancient gold",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "At 47 degrees north, your globe boast checks out: Santa edges it. The champions' jersey does not, as no club from here has won the European Cup.",
-          "to": "budapest",
+          "wrongLine": "Former residents are stacked neatly downstairs here, so the torch fits. But Lima is proud of its ancient gold, and nobody carried off a famous face under a shirt.",
+          "to": "lima",
           "hours": 16
         },
         {
-          "name": "Porto",
-          "country": "Portugal",
+          "name": "Oslo",
+          "country": "Norway",
           "facts": [
-            "Lies 41 degrees north",
-            "A football club from here has won the European Cup",
-            "Has never hosted the Olympics"
+            "No skeletons fill tunnels under the city",
+            "Its most famous painting was stolen in 2004",
+            "Has never hosted the Summer Olympics"
           ],
-          "wrongLine": "A football club from here has won the European Cup, so kiss that jersey. But at 41 degrees north, you're snubbing Santa for the Equator.",
-          "to": "porto",
+          "wrongLine": "A famous face left and came home unchanged here too. But nobody lives stacked in tunnels below Oslo, so your torch has nothing to show you.",
+          "to": "oslo",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Paris: Lies 49 degrees north.",
-          "url": "https://en.wikipedia.org/wiki/Paris"
+          "fact": "The catacombs of Paris hold the bones of more than six million people, moved there from full cemeteries.",
+          "url": "https://en.wikipedia.org/wiki/Catacombs_of_Paris"
         },
         {
-          "fact": "Paris: A football club from here has won the European Cup.",
-          "url": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"
+          "fact": "The Mona Lisa was stolen from the Louvre in 1911 and found again in Italy two years later.",
+          "url": "https://en.wikipedia.org/wiki/Mona_Lisa"
         },
         {
           "fact": "When Paris elected its first independent city council in 1789, it chose as mayor Jean Sylvain Bailly, a working astronomer.",
@@ -108,11 +106,10 @@
       "scene": "A wide view of the Seine at dusk with the Eiffel Tower lit up in the distance, and a row of old stone bridges.",
       "witnesses": [
         {
-          "says": "Their parting worry: catching a wheel in rails set into the road, then being scolded by a very large, bell-clanging vehicle full of passengers.",
+          "says": "They asked me for a fireproof bicycle. Their next stop is fond of a scaly beast with wings and hot breath, they said. I sold them a louder bell.",
           "role": "Bicycle repairer",
           "kind": "place",
           "hours": 2,
-          "about": "trams",
           "points": {
             "fact": 0,
             "out": [
@@ -145,7 +142,7 @@
           "name": "Kraków",
           "country": "Poland",
           "facts": [
-            "Trams run through the streets",
+            "In legend, a dragon lived under its castle",
             "Had a communist government until 1989",
             "Has been a European Capital of Culture"
           ],
@@ -156,11 +153,11 @@
           "name": "London",
           "country": "United Kingdom",
           "facts": [
-            "Trams run through the streets",
+            "Dragon statues guard the edge of its oldest part",
             "Never had a communist government",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Trams run through these streets, so mind your wheels. But no communist government ever ruled here, so your cheerful tractor posters would only puzzle the neighbours.",
+          "wrongLine": "Dragon statues guard the oldest part of town, so mind your fireproof bicycle. But no communist government ever ruled here, so your cheerful tractor posters would only puzzle the neighbours.",
           "to": "london",
           "hours": 16
         },
@@ -168,19 +165,19 @@
           "name": "Tirana",
           "country": "Albania",
           "facts": [
-            "Has no trams",
+            "An eagle with two heads is its emblem",
             "Had a communist government until 1991",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Your tractor posters would have felt at home, as the communists governed here until 1991. The bell-clanging scolding must wait, because Tirana has no trams.",
+          "wrongLine": "Your tractor posters would have felt at home, as the communists governed here until 1991. But the beast here is an eagle. It has two heads, and neither breathes fire.",
           "to": "tirana",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Kraków: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "In Polish legend, the Wawel Dragon lived in Kraków until somebody fed it a sheepskin full of sulphur.",
+          "url": "https://en.wikipedia.org/wiki/Wawel_Dragon"
         },
         {
           "fact": "Poland had a communist government until 1989.",
@@ -207,11 +204,10 @@
           "hours": 2
         },
         {
-          "says": "They picked a thin paperback for riding deep beneath the next city, where the only scenery between stations is tunnel wall.",
+          "says": "They tore out a page, rolled it into a bottle and said the current at their next stop would carry it all the way to the Danes. I charged for the whole book.",
           "role": "Bookseller with strong opinions",
           "kind": "place",
           "hours": 3,
-          "about": "metro",
           "points": {
             "fact": 0,
             "out": [
@@ -238,9 +234,9 @@
           "name": "Prague",
           "country": "Czechia",
           "facts": [
-            "Has a metro",
+            "Its river ends up in the North Sea",
             "Its country has no coast",
-            "Trams run through the streets"
+            "UNESCO calls it a city of literature"
           ],
           "to": "prague",
           "hours": 6
@@ -249,11 +245,11 @@
           "name": "Hamburg",
           "country": "Germany",
           "facts": [
-            "Has a metro",
+            "Its river ends up in the North Sea",
             "Its country has a coast",
-            "Has no trams"
+            "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Hamburg has a metro, so your tunnel paperback is welcome. Your returned snorkel is not convinced: this country has a coast, no border crossing required.",
+          "wrongLine": "Your bottle would float past Denmark from here, as this river ends up in the North Sea. Your returned snorkel is not convinced: this country has a coast, no border crossing required.",
           "to": "hamburg",
           "hours": 10
         },
@@ -261,19 +257,19 @@
           "name": "Salzburg",
           "country": "Austria",
           "facts": [
-            "Has no metro",
+            "Its river ends up in the Black Sea",
             "Its country has no coast",
-            "Has no trams"
+            "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "No coast in this country, so returning the snorkel makes sense. The paperback for tunnel walls does not: Salzburg has no metro to be bored on.",
+          "wrongLine": "No coast in this country, so returning the snorkel makes sense. But the river here ends up in the Black Sea, so the Danes will wait for your bottle for a long time.",
           "to": "salzburg",
           "hours": 16
         }
       ],
       "learned": [
         {
-          "fact": "Prague: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "The Vltava flows through Prague and into the Elbe, which carries its water to the North Sea.",
+          "url": "https://en.wikipedia.org/wiki/Vltava"
         },
         {
           "fact": "Prague: Its country has no coast.",
@@ -293,15 +289,14 @@
       "scene": "The astronomical clock on the Old Town Hall tower in Prague's old square, with the carved figures on either side.",
       "witnesses": [
         {
-          "says": "They needed a fresh photo for an embassy in the next city. A proper embassy, they sniffed, not some little consulate. Then they blinked.",
+          "says": "They wore tinsel for the photo, in the wrong month. Somebody over there dragged a fir indoors before anybody else, they said, and started all that vacuuming.",
           "role": "Passport photographer",
           "kind": "place",
           "hours": 2,
-          "about": "capital",
           "points": {
             "fact": 0,
             "out": [
-              "seville"
+              "brussels"
             ]
           }
         },
@@ -313,15 +308,14 @@
           "hours": 3
         },
         {
-          "says": "They reckoned all the locals at their next stop would fill about eight really big football stadiums. I said queuing for the toilets would be murder.",
+          "says": "They stared at our concrete and sighed. Over there, they said, front doors have faces, flowers and ladies with long hair, and even the drainpipes look in love.",
           "role": "Bored stadium steward",
           "kind": "place",
           "hours": 4,
-          "about": "size",
           "points": {
             "fact": 1,
             "out": [
-              "vienna"
+              "tallinn"
             ]
           }
         }
@@ -331,46 +325,46 @@
           "name": "Riga",
           "country": "Latvia",
           "facts": [
-            "The capital of its country",
-            "About 590,000 people live there",
-            "Founded in 1201, long after the Romans"
+            "Says it had the first Christmas tree",
+            "Famous for its Art Nouveau houses",
+            "Its main market stands in old airship halls"
           ],
           "to": "riga",
           "hours": 8
         },
         {
-          "name": "Vienna",
-          "country": "Austria",
+          "name": "Tallinn",
+          "country": "Estonia",
           "facts": [
-            "The capital of its country",
-            "About 2 million people live there",
-            "Began as a Roman army camp"
+            "Also claims the first Christmas tree",
+            "Famous for its medieval towers and walls",
+            "Its market has never housed an airship"
           ],
-          "wrongLine": "A capital, so your embassy photo has found its level, blink and all. But about 2 million people live here, far too few for eight really big stadiums.",
-          "to": "vienna",
+          "wrongLine": "Tallinn says its fir came indoors even earlier, so the tinsel fits. But its towers are medieval, and no drainpipe here looks in love.",
+          "to": "tallinn",
           "hours": 14
         },
         {
-          "name": "Seville",
-          "country": "Spain",
+          "name": "Brussels",
+          "country": "Belgium",
           "facts": [
-            "Not the capital of its country",
-            "About 700,000 people live there",
-            "Began as a Roman city"
+            "Never claimed the first Christmas tree",
+            "Known for its houses in the Art Nouveau style",
+            "No airship ever slept in its market"
           ],
-          "wrongLine": "About 700,000 residents would fill your eight really big stadiums nicely. Your embassy photo is less lucky: Seville is not its country's capital.",
-          "to": "seville",
+          "wrongLine": "The front doors here have faces and flowers, as promised. But Brussels never claimed to have dragged the first fir indoors, so the tinsel can come off.",
+          "to": "brussels",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Riga: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Riga"
+          "fact": "A guild of merchants in Riga put up a tree for the holidays about 500 years ago. Tallinn tells the same story.",
+          "url": "https://en.wikipedia.org/wiki/Christmas_tree"
         },
         {
-          "fact": "Riga: About 590,000 people live there.",
-          "url": "https://en.wikipedia.org/wiki/Riga"
+          "fact": "About a third of the buildings in the centre of Riga are Art Nouveau, more than anywhere else.",
+          "url": "https://en.wikipedia.org/wiki/Art_Nouveau_architecture_in_Riga"
         },
         {
           "fact": "Much of Riga lies only 1 to 10 metres above sea level on a flat, sandy plain, so the city is never far from the water.",

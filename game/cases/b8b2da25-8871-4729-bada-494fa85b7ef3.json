@@ -108,28 +108,26 @@
       "scene": "A tall steel lattice tower with a restaurant a third of the way up and a viewing deck near the top, seen from the fairground.",
       "witnesses": [
         {
-          "says": "Waving a million-euro jackpot ticket, they swore that at one euro per square metre, it would buy their whole next stop, with plenty left over.",
-          "role": "Cheerful lottery ticket seller",
+          "says": "They whispered something sad to my bunny. At their next stop, they told it, dinner once had a garden of its own, and the guest of honour brought a gun.",
+          "role": "Cheerful pet shop owner",
           "kind": "place",
           "hours": 2,
-          "about": "size",
           "points": {
             "fact": 0,
             "out": [
-              "tierparkberlin"
+              "volksparkfriedrichshain"
             ]
           }
         },
         {
-          "says": "They demanded rock 'n' roll lessons, because their next stop started welcoming visitors when that music was brand new. My hips may never recover.",
-          "role": "Weary dance teacher",
+          "says": "They asked for brakes, and a moment of silence. What they plan to roll down over there, they said, used to be bedrooms and kitchens.",
+          "role": "Weary roller skate seller",
           "kind": "place",
           "hours": 3,
-          "about": "built",
           "points": {
             "fact": 1,
             "out": [
-              "pfaueninsel"
+              "tiergarten"
             ]
           }
         },
@@ -146,45 +144,45 @@
           "name": "Hasenheide",
           "country": "Berlin",
           "facts": [
-            "Covers about 50 hectares",
-            "A public park since 1954",
-            "Inside the railway ring around the inner city"
+            "Rabbits were kept here for a ruler to hunt",
+            "Its hill is made of war rubble",
+            "Germany's first open-air gym opened here in 1811"
           ],
           "to": "hasenheide",
           "hours": 9
         },
         {
-          "name": "Peacock Island",
+          "name": "Tiergarten",
           "country": "Berlin",
           "facts": [
-            "Covers about 67 hectares",
-            "Its little castle was finished in 1797",
-            "Outside the railway ring around the inner city"
+            "Deer were kept here for a ruler to hunt",
+            "Flat, with streams and ponds",
+            "No early open-air gym here"
           ],
-          "wrongLine": "Your jackpot ticket covers these 67 hectares with change to spare. But the little castle here was finished in 1797, rather early for your rock 'n' roll lessons.",
-          "to": "pfaueninsel",
+          "wrongLine": "The bunny shudders: a ruler did keep his dinner here. But it is flat, with streams and ponds, so nothing here used to be a bedroom.",
+          "to": "tiergarten",
           "hours": 20
         },
         {
-          "name": "Tierpark Berlin",
+          "name": "Volkspark Friedrichshain",
           "country": "Berlin",
           "facts": [
-            "Covers about 160 hectares",
-            "Opened in 1955",
-            "Outside the railway ring around the inner city"
+            "No ruler ever went hunting here",
+            "Its hills are made of war rubble",
+            "No old open-air gym here"
           ],
-          "wrongLine": "Your rock 'n' roll hips fit a place opened in 1955. Your jackpot ticket, however, buys 100 hectares, and this spot sprawls over about 160. Start saving.",
-          "to": "tierparkberlin",
+          "wrongLine": "These hills really were bedrooms and kitchens once. But no ruler ever came here to hunt, and the bunny may relax.",
+          "to": "volksparkfriedrichshain",
           "hours": 26
         }
       ],
       "learned": [
         {
-          "fact": "Hasenheide: Covers about 50 hectares.",
+          "fact": "The Hasenheide was fenced for rabbits in 1678, so that the Great Elector could hunt them. Its name means hare heath.",
           "url": "https://en.wikipedia.org/wiki/Volkspark_Hasenheide"
         },
         {
-          "fact": "Hasenheide: A public park since 1954.",
+          "fact": "After the Second World War, 700,000 cubic metres of rubble became a hill in the Hasenheide.",
           "url": "https://en.wikipedia.org/wiki/Volkspark_Hasenheide"
         },
         {
@@ -208,24 +206,22 @@
           "hours": 2
         },
         {
-          "says": "They tried on a helmet and refused the crown. Their next stop's name, they said, salutes the battlefield, not the throne. No deposit, naturally.",
+          "says": "They measured my stairs, then asked if customers ever bring something with hooves. At their next stop, they said, it has happened, and there was hay.",
           "role": "Costume hire assistant",
           "kind": "place",
           "hours": 3,
-          "about": "named",
           "points": {
             "fact": 0,
             "out": [
-              "alexanderplatz"
+              "oberbaumbridge"
             ]
           }
         },
         {
-          "says": "They asked me for clean socks. I sell ice cream. Off they went to find racks of clothes, fitting rooms and a queue for the till.",
+          "says": "They asked which of my flavours goes with dynamite. In the last days of Hitler, they said, the defenders did more damage over there than the attackers.",
           "role": "Baffled ice cream seller",
           "kind": "place",
           "hours": 4,
-          "about": "do",
           "points": {
             "fact": 1,
             "out": [
@@ -239,8 +235,8 @@
           "name": "Hermannplatz",
           "country": "Berlin",
           "facts": [
-            "Named after an ancient warrior",
-            "A place to go shopping",
+            "A rider once took her horse upstairs here",
+            "Its store was blown up by its own side",
             "In the former West Berlin"
           ],
           "to": "hermannplatz",
@@ -250,34 +246,34 @@
           "name": "Gendarmenmarkt",
           "country": "Berlin",
           "facts": [
-            "Named after a regiment of horsemen",
-            "People come for concerts",
+            "Soldiers once kept their horses here",
+            "Its two domes burned in the war",
             "In the former East Berlin"
           ],
-          "wrongLine": "Your helmet salutes a place named after a regiment of horsemen. Your sock shopping does not: people come here for concerts, where bare ankles must fend for themselves.",
+          "wrongLine": "Hooves, hay and all: the soldiers of a regiment kept their horses here. But these domes burned under bombs, and no defender brought any dynamite.",
           "to": "gendarmenmarkt",
           "hours": 16
         },
         {
-          "name": "Alexanderplatz",
+          "name": "Oberbaum Bridge",
           "country": "Berlin",
           "facts": [
-            "Named after a Russian tsar",
-            "A place to go shopping",
-            "In the former East Berlin"
+            "Its name means a big tree trunk",
+            "Was blown up by its own side",
+            "Once the border between East and West Berlin"
           ],
-          "wrongLine": "Your sock hunt fits a place to go shopping. Your helmet does not: this square is named after a Russian tsar, which is rather a lot of throne for a battlefield salute.",
-          "to": "alexanderplatz",
+          "wrongLine": "The defenders did bring dynamite here, in April 1945. But the name means a big tree trunk, and nothing with hooves ever went up any stairs.",
+          "to": "oberbaumbridge",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Hermannplatz: Named after an ancient warrior.",
+          "fact": "In 1929 a rider took her white horse up the stairs of the department store at Hermannplatz, to show how comfortable they were.",
           "url": "https://en.wikipedia.org/wiki/Hermannplatz"
         },
         {
-          "fact": "Hermannplatz: A place to go shopping.",
+          "fact": "In April 1945 the SS blew up the huge store at Hermannplatz, so that the Soviet army would not get the food in its cellars.",
           "url": "https://en.wikipedia.org/wiki/Hermannplatz"
         },
         {
@@ -294,15 +290,14 @@
       "scene": "A wide city square with a large department store facade and buses stopping in front of it.",
       "witnesses": [
         {
-          "says": "They chatted with my mole puppet. At their next stop, they promised it, you can catch a ride without ever leaving mole territory.",
+          "says": "They bought my mole puppet a tiny wallet. At their next stop, they promised it, you can ride from floor to floor and be broke before you reach the top.",
           "role": "Puppet maker with sharp tongue",
           "kind": "place",
           "hours": 2,
-          "about": "rides",
           "points": {
             "fact": 0,
             "out": [
-              "schlesischestor"
+              "berlincathedral"
             ]
           }
         },
@@ -314,11 +309,10 @@
           "hours": 3
         },
         {
-          "says": "They bought one rose for a farewell. At the next stop, they'll trot beside a carriage window, waving, until they run out of platform.",
-          "role": "Sentimental flower seller",
+          "says": "They snipped the end off my measuring tape and called it a tribute. Over there, they said, somebody ran out of patience before the builders ran out of drawings.",
+          "role": "Sentimental tailor",
           "kind": "place",
           "hours": 4,
-          "about": "kind",
           "points": {
             "fact": 1,
             "out": [
@@ -332,8 +326,8 @@
           "name": "Central Station",
           "country": "Berlin",
           "facts": [
-            "Trains stop both above and below the street",
-            "A railway station",
+            "Full of shops, one level above another",
+            "Its glass roof is shorter than planned",
             "Opened in 2006"
           ],
           "to": "hauptbahnhof",
@@ -343,38 +337,38 @@
           "name": "Wittenbergplatz",
           "country": "Berlin",
           "facts": [
-            "Trains stop under the ground",
-            "A public square",
+            "A giant department store stands beside it",
+            "Nothing here was cut short",
             "Laid out in 1892"
           ],
-          "wrongLine": "Your mole puppet nods: trains stop under the ground here. But your farewell rose wants a railway station, and you are standing in a public square.",
+          "wrongLine": "Your mole puppet opens its wallet: a giant department store stands beside this. But nothing here was cut short, and your measuring tape has suffered for nothing.",
           "to": "wittenbergplatz",
           "hours": 14
         },
         {
-          "name": "Schlesisches Tor",
+          "name": "Berlin Cathedral",
           "country": "Berlin",
           "facts": [
-            "Trains stop high above the street",
-            "A railway station",
-            "Opened in 1902"
+            "A huge church with royal tombs below",
+            "Its dome is lower than it used to be",
+            "Opened in 1905"
           ],
-          "wrongLine": "Your farewell rose suits a railway station. Your mole puppet objects: trains here stop high above the street, which is no territory for a mole.",
-          "to": "schlesischestor",
+          "wrongLine": "Your short tape fits, as the new dome is lower than the old one. But this is a church with royal tombs below, and your mole puppet finds no till.",
+          "to": "berlincathedral",
           "hours": 10
         }
       ],
       "learned": [
         {
-          "fact": "Central Station: Trains stop both above and below the street.",
+          "fact": "The main station of Berlin has two levels for trains and three between them with shops and places to eat.",
           "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
         },
         {
-          "fact": "Central Station: A railway station.",
+          "fact": "The glass roof of Berlin Central Station is about 100 metres shorter than in the plans, because time was running out.",
           "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
         },
         {
-          "fact": "The main station was built on the site of the old Lehrter Bahnhof, which was demolished in 1957 while a small S-Bahn stop on the site survived.",
+          "fact": "The main station was built on the site of the old Lehrter Bahnhof, which was demolished in 1957.",
           "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
         }
       ]

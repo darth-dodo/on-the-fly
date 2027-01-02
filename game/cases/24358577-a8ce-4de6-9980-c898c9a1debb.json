@@ -17,7 +17,7 @@
         {
           "role": "Gallery attendant",
           "hours": 3,
-          "says": "They were planning a still life. First the shopping, then the painting, they said, and then lunch.",
+          "says": "They flicked my switch up and down like a proud parent. Before the next place did it, they said, nobody in the whole country had ever seen such a thing.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -41,7 +41,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "dadarmarket"
+              "watsonshotel"
             ]
           }
         }
@@ -53,22 +53,22 @@
           "country": "Mumbai",
           "hours": 10,
           "facts": [
-            "Fruit and vegetables in an old hall",
+            "India's first building lit by electricity",
             "Traders carved in stone above the entrances",
-            "Opened in 1869"
+            "Fruit and vegetables in an old hall"
           ]
         },
         {
-          "to": "dadarmarket",
-          "name": "Dadar vegetable market",
+          "to": "watsonshotel",
+          "name": "Watson's Hotel",
           "country": "Mumbai",
           "hours": 18,
           "facts": [
-            "Vegetables by the sack, near the railway",
-            "Plain stalls with nothing carved on them",
-            "In a district laid out around 1900"
+            "India's first films were shown here",
+            "Bare iron, with nothing carved on it",
+            "Once a grand hotel"
           ],
-          "wrongLine": "You could buy a whole still life here. But the stalls are plain, and there is no art outside to get wet."
+          "wrongLine": "Nobody in the country had seen such a thing before, so that fits. But it is bare iron, and there is no art outside to get wet."
         },
         {
           "to": "csmt",
@@ -76,16 +76,20 @@
           "country": "Mumbai",
           "hours": 16,
           "facts": [
-            "A railway station, always in a hurry",
+            "No great invention had its first night here",
             "Animals and leaves carved all over the stone",
-            "Opened in 1888"
+            "A railway station, always in a hurry"
           ],
-          "wrongLine": "The art hangs outside in the rain here too, and some of it has claws. But it is a railway station, and lunch would be a sandwich, not a still life."
+          "wrongLine": "The art hangs outside in the rain here too, and some of it has claws. But no great invention had its first night here, and your switch stays down."
         }
       ],
       "learned": [
         {
           "fact": "Crawford Market sells fruit and vegetables. Lockwood Kipling, the father of the writer, carved panels of people at work for it.",
+          "url": "https://en.wikipedia.org/wiki/Crawford_Market"
+        },
+        {
+          "fact": "In 1882 Crawford Market became the first building in India with electric light.",
           "url": "https://en.wikipedia.org/wiki/Crawford_Market"
         }
       ]
@@ -188,14 +192,14 @@
           "points": {
             "fact": 0,
             "out": [
-              "worlifort"
+              "cuffeparade"
             ]
           }
         },
         {
           "role": "Poster dealer",
           "hours": 3,
-          "says": "They bought clips to hold their paper down. It gets salty and wild there, they said, even on a nice day.",
+          "says": "They stamped on my floor and asked if it had always been floor. Where they are going, they said, fish once had the right of way.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -220,7 +224,7 @@
           "hours": 9,
           "facts": [
             "Art Deco houses in a long curve",
-            "Beside a wide bay",
+            "Built on ground won from the sea",
             "Its lamps at night look like a necklace"
           ]
         },
@@ -231,27 +235,31 @@
           "hours": 16,
           "facts": [
             "Art Deco houses around small parks",
-            "Inland, among quiet streets",
+            "Gardens far away from the water",
             "Families come here for a morning walk"
           ],
-          "wrongLine": "The old radios are here, with people inside. But this is a quiet place inland, and the paper would stay where you put it."
+          "wrongLine": "The old radios are here, with people inside. But these gardens are far away from the water, and no fish ever had the right of way."
         },
         {
-          "to": "worlifort",
-          "name": "Worli Fort",
+          "to": "cuffeparade",
+          "name": "Cuffe Parade",
           "country": "Mumbai",
           "hours": 14,
           "facts": [
-            "Bare stone walls from about 1675",
-            "On a point above the sea",
-            "A fishing village lies around it"
+            "Tall towers from the 1970s",
+            "Its ground was won from the sea",
+            "Named after an official"
           ],
-          "wrongLine": "Salty and wild, so you would need those clips. But there are only bare stone walls to draw, and not one round corner."
+          "wrongLine": "Fish did have the right of way here, until people filled it in. But there are only tall towers to draw, and not one round corner."
         }
       ],
       "learned": [
         {
           "fact": "Marine Drive follows the coast of a natural bay, and many of its buildings are in the Art Deco style.",
+          "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
+        },
+        {
+          "fact": "Marine Drive stands on land that was won from the sea. The road was finished in 1940.",
           "url": "https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai"
         }
       ]

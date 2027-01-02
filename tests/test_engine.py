@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import make_art
 import orders
 import pytest
-from check_case import TIME_ZONE, failures, legs, place
+from check_case import LINES, TIME_ZONE, failures, legs, place
 from onthefly.fairness import atlas, choosing
 from onthefly.orders import book, menu
 from onthefly.shared import ai, journal, settings
@@ -120,11 +120,11 @@ CITIES = ["berlin", "mumbai"]
 TABLES = {name: atlas.whole(name) for name in ("world", "deep-space", *CITIES)}
 
 
-def test_no_place_has_a_fact_about_time_zones():
-    """Code builds clues from these facts, and a sum teaches nobody anything about a place."""
+def test_no_place_has_a_fact_about_time_zones_or_trams():
+    """Code builds clues from these facts, and neither a sum nor a tram teaches anybody anything about a place."""
     facts = [a["fact"] for t in TABLES.values() for p in t["places"] for a in p["answers"].values()]
     assert facts
-    assert [fact for fact in facts if TIME_ZONE.search(fact)] == []
+    assert [fact for fact in facts if TIME_ZONE.search(fact) or LINES.search(fact)] == []
 
 
 def test_no_two_places_share_a_picture():
@@ -656,7 +656,7 @@ def test_places_inside_a_city_rest_for_two_stories_of_that_city(city):
 
 @pytest.mark.usefixtures("models")
 def test_a_city_story_still_comes_when_nothing_works_without_the_resting_places(monkeypatch):
-    """Code picks among 85 places. Once the places of two stories rest, those left are nearly the same in each try."""
+    """Code picks among 93 places. Once the places of two stories rest, those left are nearly the same in each try."""
     tired = []
     some, choose = atlas.some, choosing.choose
 

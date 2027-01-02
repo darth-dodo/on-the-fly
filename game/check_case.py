@@ -42,6 +42,14 @@ TIME_ZONE = re.compile(
     re.I,
 )
 
+# Which trams or lines run somewhere is in every guidebook and teaches nothing. A fact about a tunnel or an old station is fine.
+LINES = re.compile(
+    r"\b(trams?|tramways?|streetcars?|metro|subway|[SU]-Bahn)\b|\bunderground (lines?|trains?|railways?|stations?)\b|"
+    r"\b(Western|Central|Harbour) Lines?\b|\btrains? (stops?|runs?) (on|both|above|below|under|high)\b|"
+    r"\b(line|lines|route) [A-Z]?\d+\b",
+    re.I,
+)
+
 FITS_NOTHING = "a wrong route fits neither clue"
 NO_ANSWER = "the solver's own mistake"
 
@@ -402,17 +410,23 @@ def no_clue_repeats_a_fact_or_names_a_line(c):
         raise Broken(" ".join(found), clues, roles)
 
 
-def no_clue_or_fact_is_about_time_zones(c):
+def no_clue_or_fact_is_about_time_zones_or_trams(c):
     instead = (
         "Nobody wants to do sums. Take something about the place that is worth telling a friend"
     )
+    every = "and answer the same question for all three options"
     for city, _ in legs(c):
         for f in city["flights"]:
             for fact in f.get("facts") or []:
                 need(
                     not TIME_ZONE.search(fact),
-                    f'{city["name"]}, {f["name"]}: "{fact}" is about time zones. {instead}, and answer the same question for '
-                    "all three options",
+                    f'{city["name"]}, {f["name"]}: "{fact}" is about time zones. {instead}, {every}',
+                )
+                # Only facts: a clue about a tram needs one, and a witness who drives one is fine
+                need(
+                    not LINES.search(fact),
+                    f'{city["name"]}, {f["name"]}: "{fact}" is about trams or train lines, which is dull. Take something about the '
+                    f"place that is worth telling a friend, {every}",
                 )
         for w in place(city):
             found = TIME_ZONE.search(w["says"])
@@ -547,7 +561,7 @@ RULES = [
     three_flights_per_leg_exactly_one_correct,
     three_short_facts_for_every_route_option,
     no_clue_repeats_a_fact_or_names_a_line,
-    no_clue_or_fact_is_about_time_zones,
+    no_clue_or_fact_is_about_time_zones_or_trams,
     no_quote_names_the_next_city_its_country_or_a_flight_option,
     person_clues_agree_with_the_gang_table,
     person_clues_leave_one_suspect_together_never_alone,

@@ -15,11 +15,10 @@
       "scene": "Dublin Castle's stone towers and walled gardens rising above a wet city street.",
       "witnesses": [
         {
-          "says": "They circled their next stop on my wall map, very pleased. It already had the special star, they said, that each nation gives to just one city.",
+          "says": "They packed a snorkel for a night in an ordinary bed. Over there, they said, the fish swim past above the pillows.",
           "role": "Squinting map seller",
           "kind": "place",
           "hours": 2,
-          "about": "capital",
           "points": {
             "fact": 0,
             "out": [
@@ -35,17 +34,17 @@
           "hours": 3
         },
         {
-          "says": "They wanted small coins to flatten. No trek to a railway line needed, they said: over there, steel wheels roll right past the shop windows.",
+          "says": "They practised the song of the Lorelei, who lured boatmen onto the rocks. The same water, they said, reaches the country they're off to. I sold them cotton wool.",
           "role": "Thrifty newsagent",
           "kind": "place",
           "hours": 4,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
-              "skopje"
+              "baku"
             ]
-          }
+          },
+          "about": "river"
         }
       ],
       "flights": [
@@ -53,46 +52,46 @@
           "name": "Amsterdam",
           "country": "Netherlands",
           "facts": [
-            "The capital of its country",
-            "Trams run through the streets",
+            "Part of it lies lower than the sea",
+            "The Rhine touches the country",
             "Has been a European Capital of Culture"
           ],
           "to": "amsterdam",
           "hours": 5
         },
         {
-          "name": "Skopje",
-          "country": "North Macedonia",
+          "name": "Baku",
+          "country": "Azerbaijan",
           "facts": [
-            "The capital of its country",
-            "Has no trams",
+            "Lies 28 metres lower than the sea",
+            "The Rhine never comes near the country",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Your special capital star shines here: Skopje runs its country. Those shop window steel wheels, however, are missing, since there are no trams. Your coins remain stubbornly round.",
-          "to": "skopje",
+          "wrongLine": "Baku lies 28 metres below the sea, so keep the snorkel handy. But the Rhine never comes near it, and nobody will be lured onto any rocks.",
+          "to": "baku",
           "hours": 16
         },
         {
           "name": "Innsbruck",
           "country": "Austria",
           "facts": [
-            "Not the capital of its country",
-            "Trams run through the streets",
-            "Has never been European Capital of Culture"
+            "Lies high up among mountains",
+            "The Rhine touches the country",
+            "Was never a European Capital of Culture"
           ],
-          "wrongLine": "Your coin flattening wheels fit: trams run through these streets. The special star does not, since Innsbruck is not its country's capital. Try not to look disappointed on its behalf.",
+          "wrongLine": "Your Lorelei song fits, since the Rhine touches this country. But the city lies high up among mountains, where no fish swims past any pillow.",
           "to": "innsbruck",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Amsterdam: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Amsterdam"
+          "fact": "Parts of Amsterdam lie about two metres below the sea. Dikes and pumps keep the water out.",
+          "url": "https://en.wikipedia.org/wiki/List_of_places_on_land_with_elevations_below_sea_level"
         },
         {
-          "fact": "Amsterdam: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "The Lorelei is a steep rock above the Rhine, and in legend a woman up there lured boatmen to their deaths. The river ends in the Netherlands.",
+          "url": "https://en.wikipedia.org/wiki/Lorelei"
         },
         {
           "fact": "Amsterdam's palace on the Dam was built as a city hall in the 1650s and only became a royal palace in 1808.",
@@ -108,17 +107,17 @@
       "scene": "The baroque stone facade of a palace on a wide square, with cyclists passing in front.",
       "witnesses": [
         {
-          "says": "They grabbed a chipped mug at my stall. \"My next stop,\" they said, \"the year the EU picked it to show off the arts.\" Still wanted a discount.",
+          "says": "They bought one oven glove and stretched an arm out to the sky. Over there, they said, something with claws lands on it, and it is called culture.",
           "role": "Flea market mug seller",
           "kind": "place",
           "hours": 2,
-          "about": "culture",
           "points": {
             "fact": 0,
             "out": [
-              "dresden"
+              "clujnapoca"
             ]
-          }
+          },
+          "about": "falconry"
         },
         {
           "says": "They bought my biggest shell. Where they're going, they said, holding it to one ear is the only way to hear surf. I didn't haggle.",
@@ -129,7 +128,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "liverpool"
+              "marseille"
             ]
           }
         },
@@ -146,7 +145,7 @@
           "name": "Madrid",
           "country": "Spain",
           "facts": [
-            "Has been a European Capital of Culture",
+            "Hunting with falcons is UNESCO heritage here",
             "Lies far from the sea",
             "The capital of its country"
           ],
@@ -154,34 +153,34 @@
           "hours": 8
         },
         {
-          "name": "Liverpool",
-          "country": "United Kingdom",
+          "name": "Marseille",
+          "country": "France",
           "facts": [
-            "Has been a European Capital of Culture",
+            "Its falconry is on the UNESCO list",
             "A port by the sea",
             "Not the capital of its country"
           ],
-          "wrongLine": "The mug's arty EU year fits: this has been a European Capital of Culture. The shell does not, because this port is by the sea. Your ears can manage unaided.",
-          "to": "liverpool",
+          "wrongLine": "The oven glove fits, as France keeps its falcons on a UNESCO list. But this is a port, and nobody needs a shell to hear the waves.",
+          "to": "marseille",
           "hours": 18
         },
         {
-          "name": "Dresden",
-          "country": "Germany",
+          "name": "Cluj-Napoca",
+          "country": "Romania",
           "facts": [
-            "Has never been European Capital of Culture",
-            "Lies far from the sea",
-            "Not the capital of its country"
+            "Its falconry is not on the UNESCO list",
+            "Lies deep inland, in Transylvania",
+            "Was never the capital of its country"
           ],
-          "wrongLine": "Your shell would be useful: Dresden lies far from the sea. The mug's arty EU honour, sadly, is absent, as this city has never been European Capital of Culture.",
-          "to": "dresden",
+          "wrongLine": "Your shell is useful in Transylvania, far from any wave. But its falconry is on no UNESCO list, so the oven glove waits for a cake.",
+          "to": "clujnapoca",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Madrid: Has been a European Capital of Culture.",
-          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+          "fact": "Falconry in Spain is on the UNESCO list of living heritage, with that of more than twenty other countries.",
+          "url": "https://en.wikipedia.org/wiki/Falconry"
         },
         {
           "fact": "Madrid: Lies far from the sea.",
@@ -294,15 +293,14 @@
       "scene": "A white cathedral above wide stone steps, with a statue in a neoclassical square.",
       "witnesses": [
         {
-          "says": "Watching my lot sprint from goal to goal on a football pitch, they remarked that one such dash, tipped upright from the ocean, would overshoot their next town.",
+          "says": "They tried to run with something knotted under the collar. You can thank the soldiers from over there, they said, for every stiff morning in an office.",
           "role": "Weary athletics coach",
           "kind": "place",
           "hours": 2,
-          "about": "height",
           "points": {
             "fact": 0,
             "out": [
-              "graz"
+              "thessaloniki"
             ]
           }
         },
@@ -314,15 +312,14 @@
           "hours": 3
         },
         {
-          "says": "They refused my jar of old francs and lire. At their next stop, they said, shops want whatever replaced those. My retirement plan has collapsed.",
+          "says": "They bought a bath towel, wore it over one shoulder and asked where one parks a chariot. The old boss of the world lived over there, they said.",
           "role": "Flea market stallholder",
           "kind": "place",
           "hours": 4,
-          "about": "money",
           "points": {
             "fact": 1,
             "out": [
-              "novisad"
+              "zagreb"
             ]
           }
         }
@@ -332,46 +329,46 @@
           "name": "Split",
           "country": "Croatia",
           "facts": [
-            "Lies at sea level",
-            "Pays in euros",
-            "Its country has a coast"
+            "Its country gave us the necktie",
+            "A Roman emperor built himself a palace here",
+            "Fewer than 200,000 people live there"
           ],
           "to": "split",
           "hours": 5
         },
         {
-          "name": "Novi Sad",
-          "country": "Serbia",
+          "name": "Zagreb",
+          "country": "Croatia",
           "facts": [
-            "Lies 80 metres above the sea",
-            "Pays in Serbian dinars",
-            "Its country has no coast"
+            "The necktie comes from its country",
+            "No Roman emperor ever had a palace here",
+            "More than 700,000 people live there"
           ],
-          "wrongLine": "The upright sprint overshoots nicely: Novi Sad lies just 80 metres above the sea. The money does not fit, since people here pay in Serbian dinars. Your wallet is confused.",
-          "to": "novisad",
+          "wrongLine": "That knot under the collar does come from this country. But no Roman emperor lived here, so the towel over your shoulder is only a towel.",
+          "to": "zagreb",
           "hours": 18
         },
         {
-          "name": "Graz",
-          "country": "Austria",
+          "name": "Thessaloniki",
+          "country": "Greece",
           "facts": [
-            "Lies 353 metres above the sea",
-            "Pays in euros",
-            "Its country has no coast"
+            "Its country gave us the Olympics",
+            "A Roman emperor had his palace here",
+            "More than 300,000 people live there"
           ],
-          "wrongLine": "Your euros are welcome, so the rejected francs and lire make sense. The upright sprint falls well short, however: Graz lies 353 metres above the sea.",
-          "to": "graz",
+          "wrongLine": "An emperor had his palace here, so the towel suits you. But Greece gave the world the Olympics, and athletes wear nothing stiff under the collar.",
+          "to": "thessaloniki",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Split: Lies at sea level.",
-          "url": "https://en.wikipedia.org/wiki/Split,_Croatia"
+          "fact": "Croatian soldiers in Paris wore knotted scarves in the 1600s. The French copied them, and called it a cravat, after the Croats.",
+          "url": "https://en.wikipedia.org/wiki/Necktie"
         },
         {
-          "fact": "Split: Pays in euros.",
-          "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
+          "fact": "The old town of Split grew inside the palace that the emperor Diocletian built for his retirement.",
+          "url": "https://en.wikipedia.org/wiki/Diocletian's_Palace"
         },
         {
           "fact": "Diocletian built this palace as his retirement home, and medieval houses later filled its streets.",

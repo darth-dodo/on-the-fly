@@ -35,11 +35,10 @@
           "hours": 3
         },
         {
-          "says": "They bought my dustiest poster, all saloons and gunslingers, and said their railway route shared its name with that sort of film. Then they tipped an imaginary hat.",
+          "says": "They bought my dustiest poster and swore to find the very spot where the hero once danced in the rain. It's at their next stop, they said. I said bring a hero.",
           "role": "Old film poster seller",
           "kind": "place",
           "hours": 4,
-          "about": "trains",
           "points": {
             "fact": 1,
             "out": [
@@ -54,7 +53,7 @@
           "country": "Mumbai",
           "facts": [
             "Leopards and cows live there",
-            "Nearest trains run on the Western and Harbour Lines",
+            "Movies are often made here",
             "About 27 kilometres from the Gateway of India"
           ],
           "to": "aareycolony",
@@ -65,10 +64,10 @@
           "country": "Mumbai",
           "facts": [
             "Flamingos come there in winter",
-            "Nearest trains run on the Harbour Line",
+            "Birdwatchers come here with their cameras",
             "About 9 kilometres from the Gateway of India"
           ],
-          "wrongLine": "Your posing tips suit Sewri, where flamingos come in winter. Your cowboy poster does not: the nearest trains run on the Harbour Line, and saloons rarely have harbours.",
+          "wrongLine": "Your posing tips suit Sewri, where flamingos come in winter. Your film poster does not: the cameras here belong to birdwatchers, and no flamingo has danced with a hero yet.",
           "to": "sewri",
           "hours": 16
         },
@@ -77,10 +76,10 @@
           "country": "Mumbai",
           "facts": [
             "People come to pray",
-            "Nearest trains run on the Western Line",
+            "Several movies have been made here",
             "About 7 kilometres from the Gateway of India"
           ],
-          "wrongLine": "Your cowboy poster fits, since the nearest trains run on the Western Line. The posing tips for unclothed models do not: people come here to pray, so kindly lower the camera.",
+          "wrongLine": "Your film poster fits, since several movies have been made here. The posing tips for unclothed models do not: people come here to pray, so kindly lower the camera.",
           "to": "hajialidargah",
           "hours": 14
         }
@@ -91,8 +90,8 @@
           "url": "https://en.wikipedia.org/wiki/Aarey_Forest"
         },
         {
-          "fact": "Aarey Colony: Nearest trains run on the Western and Harbour Lines.",
-          "url": "https://en.wikipedia.org/wiki/Ram_Mandir_railway_station"
+          "fact": "Film City, where many Hindi films are shot, lies on the land of Aarey Colony.",
+          "url": "https://en.wikipedia.org/wiki/Aarey_Milk_Colony"
         },
         {
           "fact": "Aarey Colony has at least 86 tree species and 22 bird species, and its leopards are watched by camera traps.",
@@ -294,11 +293,10 @@
       "scene": "A busy stone wharf with fishing boats tied up alongside a passenger ferry.",
       "witnesses": [
         {
-          "says": "They bought a blank lanyard. At the next stop, they said, whole streets are full of desks, so anyone wearing one gets waved inside.",
-          "role": "Chatty lanyard seller",
+          "says": "They bought a bucket, in case the owner wants it back. Where they are going, they said, the fish moved out and lawyers moved in.",
+          "role": "Chatty bucket seller",
           "kind": "place",
           "hours": 2,
-          "about": "kind",
           "points": {
             "fact": 0,
             "out": [
@@ -332,9 +330,9 @@
           "name": "Cuffe Parade",
           "country": "Mumbai",
           "facts": [
-            "A quarter of offices and homes",
+            "Built on ground won from the sea",
             "Named after an official",
-            "Nearest trains run on the Western Line"
+            "Close to the open sea in the west"
           ],
           "to": "cuffeparade",
           "hours": 5
@@ -343,11 +341,11 @@
           "name": "Ballard Estate",
           "country": "Mumbai",
           "facts": [
-            "A quarter of offices",
+            "Its ground was filled in with earth from the docks",
             "Named after an officer",
-            "Nearest trains run on the Central and Harbour Lines"
+            "Beside the docks in the east"
           ],
-          "wrongLine": "Your blank lanyard fits nicely in a quarter of offices. The APPROVED stamp does not: this place is named after an officer, not your paper-signing, swordless bigwig. Application rejected.",
+          "wrongLine": "Lawyers in, fish out: this ground was filled in a century ago. The APPROVED stamp does not fit: this place is named after an officer, not your swordless bigwig.",
           "to": "ballardestate",
           "hours": 16
         },
@@ -355,18 +353,18 @@
           "name": "Reay Road",
           "country": "Mumbai",
           "facts": [
-            "A railway station",
+            "A station older than the quarter around it",
             "Named after a British governor",
-            "Nearest trains run on the Harbour Line"
+            "Beside the docks in the east"
           ],
-          "wrongLine": "Your APPROVED stamp fits, as the name honours a British governor. The blank lanyard does not: this is a railway station, not whole streets of desks. Nobody waves you inside.",
+          "wrongLine": "Your APPROVED stamp fits, as the name honours a British governor. But this is a station, and no fish had to move out for the lawyers.",
           "to": "reayroad",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Cuffe Parade: A quarter of offices and homes.",
+          "fact": "Large parts of Cuffe Parade stand on land that was won from the sea. Towers went up there from the 1970s on.",
           "url": "https://en.wikipedia.org/wiki/Cuffe_Parade"
         },
         {

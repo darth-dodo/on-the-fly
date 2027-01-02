@@ -15,15 +15,14 @@
       "scene": "A wooden dock leads toward the limestone cliffs of the Rock Islands, with a few small boats tied up in the clear green water.",
       "witnesses": [
         {
-          "says": "They handed back my free tide chart. Where they're headed, they said, checking whether it was right would take hours of driving.",
+          "says": "They put the paddle down as if it might go off. One bang over there, they said, and soon half the planet was in uniform.",
           "role": "Kayak rental clerk",
           "kind": "place",
           "hours": 2,
-          "about": "sea",
           "points": {
             "fact": 0,
             "out": [
-              "nagasaki"
+              "skopje"
             ]
           }
         },
@@ -35,15 +34,14 @@
           "hours": 3
         },
         {
-          "says": "They reckoned a handful of giant football stadiums could seat everyone in their next city. A dozen would be overdoing it. I dreamed of half-time.",
+          "says": "They asked for a turban made of napkins, and bowed to my mustard. The sultan sent the bosses there, they said, and nobody could shorten a meeting.",
           "role": "A hopeful hot dog seller",
           "kind": "place",
           "hours": 4,
-          "about": "size",
           "points": {
             "fact": 1,
             "out": [
-              "lilongwe"
+              "gdansk"
             ]
           }
         }
@@ -53,45 +51,45 @@
           "name": "Sarajevo",
           "country": "Bosnia and Herzegovina",
           "facts": [
-            "Lies far from the sea",
-            "About 280,000 people live there",
-            "Traffic drives on the right"
+            "The First World War began with shots fired here",
+            "The Ottomans ruled it for about four centuries",
+            "UNESCO calls it a city of film"
           ],
           "to": "sarajevo",
           "hours": 13
         },
         {
-          "name": "Lilongwe",
-          "country": "Malawi",
+          "name": "Gdańsk",
+          "country": "Poland",
           "facts": [
-            "Lies far from the sea",
-            "About 1.3 million people live there",
-            "Traffic drives on the left"
+            "The Second World War began with shots fired here",
+            "The Ottomans never ruled it",
+            "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Your tide chart would need a long drive here, far from the sea. But about 1.3 million people would never squeeze into a handful of stadiums.",
-          "to": "lilongwe",
+          "wrongLine": "One bang here did put half the planet in uniform, in 1939. But no sultan ever sent a boss to Gdańsk, so please unwrap the napkins.",
+          "to": "gdansk",
           "hours": 20
         },
         {
-          "name": "Nagasaki",
-          "country": "Japan",
+          "name": "Skopje",
+          "country": "North Macedonia",
           "facts": [
-            "A port by the sea",
-            "About 390,000 people live there",
-            "Traffic drives on the left"
+            "No world war began here",
+            "The Ottomans ruled it for over five centuries",
+            "UNESCO never named it a Creative City"
           ],
-          "wrongLine": "A handful of giant stadiums could seat this city's 390,000 or so. But checking your tide chart needs no long drive from a seaside port.",
-          "to": "nagasaki",
+          "wrongLine": "The sultan sent the bosses here for centuries, so the napkins fit. But no world war began in Skopje, and you may put the paddle down as you like.",
+          "to": "skopje",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Sarajevo: Lies far from the sea.",
-          "url": "https://en.wikipedia.org/wiki/Sarajevo"
+          "fact": "Archduke Franz Ferdinand was shot in Sarajevo on 28 June 1914. A month later the First World War began.",
+          "url": "https://en.wikipedia.org/wiki/Assassination_of_Archduke_Franz_Ferdinand"
         },
         {
-          "fact": "Sarajevo: About 280,000 people live there.",
+          "fact": "Sarajevo was founded by the Ottomans in the 15th century and belonged to them until 1878.",
           "url": "https://en.wikipedia.org/wiki/Sarajevo"
         },
         {
@@ -108,28 +106,27 @@
       "scene": "A stone bridge crosses a quiet river beneath hills of pine trees and old red roofs.",
       "witnesses": [
         {
-          "says": "They bought a pumpkin for their next country's big birthday bash. It's the same month as Halloween, they argued. I don't argue with paying customers.",
+          "says": "They wore half a pumpkin on one fist. Over there, they said, something with feathers lands on it, and the United Nations approves.",
           "role": "A baffled pumpkin seller",
           "kind": "place",
           "hours": 2,
-          "about": "party",
           "points": {
             "fact": 0,
             "out": [
               "alexandria"
             ]
-          }
+          },
+          "about": "falconry"
         },
         {
-          "says": "They insisted on fat tyres. Thin ones slip into the rails set in the road, they said, and they planned on pedalling all over town.",
+          "says": "They wanted to ride in like a French general with a famous hat, one hand in the coat. He really did take their next stop, they said. His horse had no brakes either.",
           "role": "A grumpy bicycle mechanic",
           "kind": "place",
           "hours": 3,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
-              "nadi"
+              "doha"
             ]
           }
         },
@@ -146,46 +143,46 @@
           "name": "Berlin",
           "country": "Germany",
           "facts": [
-            "National day is in October",
-            "Trams run through the streets",
+            "Hunting with falcons is UNESCO heritage here",
+            "Napoleon's army took the city in 1806",
             "Has hosted the Summer Olympics"
           ],
           "to": "berlin",
           "hours": 5
         },
         {
-          "name": "Nadi",
-          "country": "Fiji",
+          "name": "Doha",
+          "country": "Qatar",
           "facts": [
-            "National day is in October",
-            "Has no trams",
+            "Its falconry is on the UNESCO list",
+            "Napoleon never came near it",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "Your pumpkin suits an October national day. But fat tyres seem a lot of caution in a town with no trams and so no tram rails to dodge.",
-          "to": "nadi",
+          "wrongLine": "A feathered hunter would gladly land on your pumpkin here. But Napoleon never came near this place, so nobody understands the hand in your coat.",
+          "to": "doha",
           "hours": 18
         },
         {
           "name": "Alexandria",
           "country": "Egypt",
           "facts": [
-            "National day is in July",
-            "Trams run through the streets",
+            "Its falconry is not on the UNESCO list",
+            "Napoleon's army took the city in 1798",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "Your fat tyres make sense where trams run through the streets. The pumpkin does not: the national day is in July, rather early for Halloween company.",
+          "wrongLine": "The hand in your coat makes sense, as Napoleon's army took this city in 1798. The pumpkin on your fist does not: no falconry from here is on the UNESCO list.",
           "to": "alexandria",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Berlin: National day is in October.",
-          "url": "https://en.wikipedia.org/wiki/National_day"
+          "fact": "Germany joined the UNESCO entry for falconry in 2016.",
+          "url": "https://en.wikipedia.org/wiki/Falconry"
         },
         {
-          "fact": "Berlin: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "Napoleon entered Berlin in October 1806, a few days after his soldiers had taken the city without a fight.",
+          "url": "https://en.wikipedia.org/wiki/Fall_of_Berlin_(1806)"
         },
         {
           "fact": "Albert Einstein rose to public fame during his years in Berlin, where his work went on to win a Nobel Prize for physics.",
@@ -208,17 +205,17 @@
           "hours": 2
         },
         {
-          "says": "They bought waterproof boots, saying that where they're headed, walking straight in any direction eventually gets your socks wet in the sea.",
+          "says": "They returned my marching boots after one lap. Nobody over there marches, they said, and nobody has ever lost a tank.",
           "role": "Weary shoe seller",
           "kind": "place",
           "hours": 3,
-          "about": "island",
           "points": {
             "fact": 0,
             "out": [
               "melbourne"
             ]
-          }
+          },
+          "about": "army"
         },
         {
           "says": "At my kangaroo enclosure, they held up coins. \"Where I'm going next,\" they said, \"these fellows buy lunch.\" My kangaroos have never once offered to pay.",
@@ -229,7 +226,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "georgetownpenang"
+              "apia"
             ]
           }
         }
@@ -239,42 +236,42 @@
           "name": "Funafuti",
           "country": "Tuvalu",
           "facts": [
-            "Lies on an island",
+            "The country has no standing army",
             "Pays in Australian dollars",
-            "The capital of its country"
+            "Its web address, .tv, earns the country millions"
           ],
           "to": "funafuti",
           "hours": 12
         },
         {
-          "name": "George Town",
-          "country": "Malaysia",
+          "name": "Apia",
+          "country": "Samoa",
           "facts": [
-            "Lies on an island",
+            "There is no army in the country",
             "Pays in Malaysian ringgit",
-            "Not the capital of its country"
+            "Its web address ends in .ws"
           ],
-          "wrongLine": "Your waterproof boots suit an island. But coins with kangaroos won't buy lunch where people pay in Malaysian ringgit.",
-          "to": "georgetownpenang",
+          "wrongLine": "Nobody marches in Samoa either, so the boots stay with me. But coins with kangaroos buy no lunch where people pay in tala.",
+          "to": "apia",
           "hours": 26
         },
         {
           "name": "Melbourne",
           "country": "Australia",
           "facts": [
-            "Lies on the mainland",
+            "The country has its own army",
             "Pays in Australian dollars",
-            "Not the capital of its country"
+            "Its web address ends in .au"
           ],
-          "wrongLine": "Your kangaroo coins are very welcome, since Australian dollars buy lunch here. But this is the mainland, where walking any direction doesn't guarantee soggy socks.",
+          "wrongLine": "Your kangaroo coins buy lunch here. But Australia has an army, and it would have kept the marching boots.",
           "to": "melbourne",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "Funafuti: Lies on an island.",
-          "url": "https://en.wikipedia.org/wiki/Funafuti"
+          "fact": "Tuvalu has no army. Its police look after everything.",
+          "url": "https://en.wikipedia.org/wiki/List_of_countries_without_armed_forces"
         },
         {
           "fact": "Funafuti: Pays in Australian dollars.",
@@ -334,7 +331,7 @@
           "facts": [
             "Signs are in Greek letters",
             "Traffic drives on the right",
-            "Has a metro"
+            "The first modern Olympics were held here"
           ],
           "to": "athens",
           "hours": 6
@@ -345,7 +342,7 @@
           "facts": [
             "Street names are in Greek letters",
             "Traffic drives on the left",
-            "Has no metro"
+            "Has never hosted the Olympics"
           ],
           "wrongLine": "Pi and omega are all over town, so your geometry is useful. But traffic here drives on the left, so your anticlockwise cake is facing trouble.",
           "to": "nicosia",
@@ -357,7 +354,7 @@
           "facts": [
             "Signs are in Ethiopia's own letters",
             "Traffic drives on the right",
-            "Has no metro"
+            "Has never hosted the Olympics"
           ],
           "wrongLine": "Your anticlockwise cake suits traffic that drives on the right. But Ethiopia writes in letters of its own, and not one of them is a pi.",
           "to": "addisababa",

@@ -65,7 +65,7 @@
         {
           "role": "Tram conductor",
           "hours": 3,
-          "says": "They asked if the guard there would want to look into their bags and take a coin for each. I said that he retired long before the trams came.",
+          "says": "They asked if the guard there would want to look into their bags and take a coin for each. I said that he retired long before my time.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -102,7 +102,7 @@
           "facts": [
             "An old city gate once stood near here",
             "Known for its Turkish snack bars and grocers",
-            "Underground line U8 stops here"
+            "A canal with a Turkish market is close by"
           ]
         },
         {
@@ -112,7 +112,7 @@
           "facts": [
             "An old city gate once stood here",
             "Theatres and offices stand nearby",
-            "Underground line U6 stops here"
+            "A graveyard with famous names is close by"
           ],
           "wrongLine": "There was a city gate here, so the guard fits. But this is a street of theatres and offices, and your newspaper plate stays empty."
         },
@@ -123,7 +123,7 @@
           "facts": [
             "Runs along an old army barracks",
             "Known for snack stands with long queues",
-            "Trains of underground line U6 stop here"
+            "A graveyard with famous names is close by"
           ],
           "wrongLine": "You can eat standing up here, and people queue for it. But it runs past an old barracks, not a city gate, so nobody ever took a coin for your bags."
         }
@@ -329,7 +329,7 @@
         {
           "role": "Station cleaner",
           "hours": 2,
-          "says": "They asked for a place where the trains rumble along above your head. I said wear a hat, it drips.",
+          "says": "They asked where people go out at the hour when I start work. I said over there, and that they always leave me the glitter.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -353,7 +353,7 @@
           "hours": 9,
           "facts": [
             "A famous writer once lived near here",
-            "Its station stands on a viaduct",
+            "Known for its bars and clubs",
             "Its name goes back to a small village"
           ]
         },
@@ -363,10 +363,10 @@
           "hours": 20,
           "facts": [
             "A famous physicist once lived near here",
-            "Its station lies below the ground",
+            "A quiet square where people live",
             "Named after a large region"
           ],
-          "wrongLine": "A famous physicist lived near here, so there is a door to take your hat off to. But the trains run below your feet, not over your head."
+          "wrongLine": "A famous physicist lived near here, so there is a door to take your hat off to. But people sleep at night on this quiet square, and nobody leaves any glitter."
         },
         {
           "to": "schlesischestor",
@@ -374,10 +374,10 @@
           "hours": 10,
           "facts": [
             "Next to a river bridge with two brick towers",
-            "Its station stands on a viaduct",
+            "Bars and clubs are all around",
             "Its name goes back to a large region"
           ],
-          "wrongLine": "The trains rumble overhead here, so that fits. But people come for the bridge, and nobody takes a hat off to a door."
+          "wrongLine": "There are bars and clubs all around, and glitter on the stairs, so that fits. But people come for the bridge, and nobody takes a hat off to a door."
         }
       ],
       "learned": [
@@ -386,7 +386,7 @@
           "url": "https://en.wikipedia.org/wiki/Nollendorfplatz"
         },
         {
-          "fact": "Nollendorfplatz station runs on an elevated viaduct, rebuilt after the war.",
+          "fact": "In the 1920s the Eldorado, one of the most famous nightclubs in Berlin, was close to this square.",
           "url": "https://en.wikipedia.org/wiki/Nollendorfplatz"
         }
       ]

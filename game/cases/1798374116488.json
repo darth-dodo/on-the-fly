@@ -158,21 +158,22 @@
           "points": {
             "fact": 0,
             "out": [
-              "nukualofa"
+              "funafuti"
             ]
           }
         },
         {
           "role": "stamp dealer",
           "hours": 3,
-          "says": "They collect only from countries that run their own affairs, and send nobody a bill in Europe. I put half my albums away.",
+          "says": "They asked for stamps with generals on them, then laughed. Over there, they said, a general would have nobody to shout at.",
           "kind": "place",
           "points": {
             "fact": 1,
             "out": [
-              "papeete"
+              "nadi"
             ]
-          }
+          },
+          "about": "army"
         },
         {
           "role": "cafe waiter",
@@ -189,31 +190,33 @@
           "hours": 8,
           "facts": [
             "Steep green mountains rise behind it",
-            "Capital of an independent state",
-            "In a group of about ten islands"
+            "The country has no standing army",
+            "The author of Jekyll and Hyde is buried here"
           ]
         },
         {
-          "to": "nukualofa",
-          "name": "Nuku'alofa",
+          "to": "funafuti",
+          "name": "Funafuti",
           "hours": 10,
           "facts": [
-            "Flat and low, built of coral rock",
-            "Capital of an independent kingdom",
-            "In a group of more than a hundred islands"
+            "Flat and low, built of coral",
+            "There is no army in the country",
+            "No famous novelist lies buried here"
           ],
-          "wrongLine": "Tonga runs its own affairs, so the stamps fit. But the island is flat, and your walking boots have nowhere to go."
+          "wrongLine": "No army here, so the stamp dealer nods. But the island is flat, and your walking boots have nowhere to go.",
+          "country": "Tuvalu"
         },
         {
-          "to": "papeete",
-          "name": "Papeete",
+          "to": "nadi",
+          "name": "Nadi",
           "hours": 18,
           "facts": [
-            "Steep green mountains rise behind it",
-            "Belongs to France, far away",
-            "Its territory has more than a hundred islands"
+            "Green mountains rise behind it",
+            "The country has its own army",
+            "No famous novelist is buried here"
           ],
-          "wrongLine": "Tahiti certainly goes up. But it belongs to France, and the stamp dealer would have put this album away."
+          "wrongLine": "Fiji has mountains for your walking boots. It also has an army, so its generals have plenty of people to shout at.",
+          "country": "Fiji"
         }
       ],
       "learned": [
@@ -232,6 +235,10 @@
         {
           "fact": "French Polynesia is an overseas collectivity of France.",
           "url": "https://en.wikipedia.org/wiki/French_Polynesia"
+        },
+        {
+          "fact": "Samoa has never had armed forces since it became independent in 1962.",
+          "url": "https://en.wikipedia.org/wiki/List_of_countries_without_armed_forces"
         }
       ]
     },

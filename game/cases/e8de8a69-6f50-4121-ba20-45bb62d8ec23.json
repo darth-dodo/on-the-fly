@@ -70,14 +70,14 @@
           "points": {
             "fact": 0,
             "out": [
-              "halifax"
+              "edinburgh"
             ]
           }
         },
         {
           "role": "Coffee seller",
           "hours": 3,
-          "says": "They wanted a hat that stays on in a sea wind. I sell coffee, so I sold them coffee.",
+          "says": "They sat all day over one cup and scribbled about a boy with a wand. Somebody began like that over there, they said, and now owns a castle or two.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -101,7 +101,7 @@
           "hours": 8,
           "facts": [
             "Port wine is aged just across the river",
-            "Its western edge is on the Atlantic",
+            "J. K. Rowling taught English here",
             "The second largest city in its country"
           ]
         },
@@ -111,21 +111,22 @@
           "hours": 10,
           "facts": [
             "Its taverns serve wine from the hills around",
-            "Far inland, on the Rhine",
+            "Gutenberg printed his first books here",
             "The capital of a German state"
           ],
-          "wrongLine": "Mainz pours something better, with a year on the label, so that fits. But it is far inland, and your hat stays on by itself."
+          "wrongLine": "Mainz pours something better, with a year on the label, so that fits. But here it was Gutenberg who made books, and he never mentioned a boy with a wand."
         },
         {
-          "to": "halifax",
-          "name": "Halifax",
+          "to": "edinburgh",
+          "name": "Edinburgh",
           "hours": 18,
           "facts": [
-            "Known for its lighthouses and lobster",
-            "Its big harbour opens onto the Atlantic",
-            "The capital of a Canadian province"
+            "Whisky is the local pride",
+            "J. K. Rowling wrote in its cafés",
+            "The capital of Scotland"
           ],
-          "wrongLine": "The wind off the Atlantic takes your hat at once. But Halifax is known for lobster, and nobody puts a year on that."
+          "wrongLine": "The boy with the wand grew up in cafés here as well. But the small glass with a year on the label holds whisky, and your hosts would call it something else entirely.",
+          "country": "United Kingdom"
         }
       ],
       "learned": [
@@ -140,6 +141,10 @@
         {
           "fact": "Kraków is the second-largest city in Poland and was the royal capital.",
           "url": "https://en.wikipedia.org/wiki/Kraków"
+        },
+        {
+          "fact": "J. K. Rowling lived in Porto in the early 1990s. She gave English lessons at night and wrote about Harry Potter by day.",
+          "url": "https://en.wikipedia.org/wiki/J._K._Rowling"
         }
       ]
     },
@@ -153,7 +158,7 @@
         {
           "role": "Ticket inspector",
           "hours": 3,
-          "says": "They asked for a city where rails run down the middle of the street and a bell tells you to move. I said people here ignore the bell.",
+          "says": "They asked the price of a ride that climbs slowly, drops fast and ends where it began. Over there, they said, people scream with joy. I said here we call that love.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -188,7 +193,7 @@
           "name": "Gothenburg",
           "hours": 5,
           "facts": [
-            "Trams go almost everywhere in the city",
+            "Has an amusement park with a wooden roller coaster",
             "In Sweden, with very short days in winter",
             "Hasselblad cameras were first built here"
           ]
@@ -198,28 +203,28 @@
           "name": "Tromsø",
           "hours": 20,
           "facts": [
-            "Has buses, but no trams",
+            "Has an old cathedral made of wood",
             "In Norway, with no sun at all in midwinter",
             "Mack beer was first brewed here"
           ],
-          "wrongLine": "Tromsø is dark all day in December, so the torch fits. But it has only buses, and no bell tells you to move."
+          "wrongLine": "Tromsø is dark all day in December, so the torch fits. But the famous wooden thing here is a cathedral, and nobody screams in it."
         },
         {
           "to": "melbourne",
           "name": "Melbourne",
           "hours": 26,
           "facts": [
-            "Has the world's largest tram network",
+            "Has an amusement park with a wooden roller coaster",
             "In Australia, where January is midsummer",
             "Foster's beer was first brewed here"
           ],
-          "wrongLine": "There are rails and bells all over Melbourne. But December is bright and hot here, and the torch stays in the bag."
+          "wrongLine": "Your slow climb and fast drop are here, in a park by the beach. But December is bright and hot, and the torch stays in the bag."
         }
       ],
       "learned": [
         {
-          "fact": "Gothenburg's tram and light rail network covers most of the city and is the largest in Scandinavia.",
-          "url": "https://en.wikipedia.org/wiki/Gothenburg"
+          "fact": "Balder, a wooden roller coaster at the Liseberg park in Gothenburg, was twice voted the best of its kind in the world.",
+          "url": "https://en.wikipedia.org/wiki/Liseberg"
         },
         {
           "fact": "Gothenburg is a Scandinavian city on the west coast of Sweden.",

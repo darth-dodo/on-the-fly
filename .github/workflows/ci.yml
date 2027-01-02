@@ -54,6 +54,41 @@ jobs:
           node-version: "24"
       - run: uv sync --locked
       - run: make test
+      - run: uv run coverage lcov -o coverage.lcov
+        continue-on-error: true # the limit is checked above, and the numbers are only for show
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        continue-on-error: true
+        with:
+          name: coverage
+          path: coverage.lcov
+          retention-days: 7
+          overwrite: true
+
+  # Not among the needs of the deploy: when Codecov is down, nothing here may turn red or wait.
+  # A job of its own, so that no code of Codecov runs beside the tests. It proves who it is without a saved key.
+  coverage:
+    name: Coverage to Codecov
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
+        with:
+          name: coverage
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        continue-on-error: true
+        with:
+          use_oidc: true
+          files: coverage.lcov
+          disable_search: true
+          fail_ci_if_error: false
 
   browser:
     name: Browser (${{ matrix.browser }}${{ matrix.part && format(', part {0}', matrix.part) }})

@@ -29,3 +29,4 @@ cloudflare/public/
 
 # Recordings that music/samples.py loads
 music/samples/
+coverage.lcov

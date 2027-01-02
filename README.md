@@ -26,7 +26,7 @@
   <a href="https://github.com/darth-dodo/on-the-fly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/darth-dodo/on-the-fly/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <a href="https://github.com/darth-dodo/on-the-fly/releases/latest"><img src="https://img.shields.io/github/v/release/darth-dodo/on-the-fly?style=flat-square&label=release" alt="Latest release"></a>
   <a href="#for-developers"><img src="https://img.shields.io/badge/tests-1%2C800%2B-1d5a59?style=flat-square" alt="More than 1,800 tests"></a>
-  <a href="#for-developers"><img src="https://img.shields.io/badge/Python%20coverage-94%25-1d5a59?style=flat-square" alt="Python test coverage 94 percent"></a>
+  <a href="https://codecov.io/gh/darth-dodo/on-the-fly"><img src="https://img.shields.io/codecov/c/github/darth-dodo/on-the-fly/main?style=flat-square&label=Python%20coverage" alt="Test coverage of the Python code, measured by Codecov"></a>
   <a href="#licence"><img src="https://img.shields.io/badge/code-MIT-a13a2b?style=flat-square" alt="The code has the MIT licence"></a>
 </p>
 

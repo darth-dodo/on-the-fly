@@ -6,6 +6,27 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/darth-dodo/on-the-fly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/darth-dodo/on-the-fly/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
+  <a href="https://github.com/darth-dodo/on-the-fly/releases/latest"><img src="https://img.shields.io/github/v/release/darth-dodo/on-the-fly?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="#for-developers"><img src="https://img.shields.io/badge/tests-1%2C800%2B-1d5a59?style=flat-square" alt="More than 1,800 tests"></a>
+  <a href="https://codecov.io/gh/darth-dodo/on-the-fly"><img src="https://img.shields.io/codecov/c/github/darth-dodo/on-the-fly/main?style=flat-square&label=Python%20coverage" alt="Test coverage of the Python code, measured by Codecov"></a>
+  <a href="#licence"><img src="https://img.shields.io/badge/code-MIT-a13a2b?style=flat-square" alt="The code has the MIT licence"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Fly.io%20Sprite-24175B?style=flat-square&logo=flydotio&logoColor=white" alt="Fly.io Sprite">
+  <img src="https://img.shields.io/badge/nod%20by%20n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white" alt="nod by n8n">
+  <img src="https://img.shields.io/badge/OpenRouter-6566F1?style=flat-square&logo=openrouter&logoColor=white" alt="OpenRouter">
+  <img src="https://img.shields.io/badge/Python%203.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12 or newer">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic">
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/JavaScript%2C%20no%20framework-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript without a framework">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare">
+</p>
+
+<p align="center">
   <a href="https://onthefly.cc">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/home-dark.jpg">
@@ -21,14 +42,6 @@
 </h3>
 
 <p align="center">Free, and no account needed. Made for <a href="https://fly.io/hackmas/">Fly.io Hack-mas 2026</a>.</p>
-
-<p align="center">
-  <a href="https://github.com/darth-dodo/on-the-fly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/darth-dodo/on-the-fly/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
-  <a href="https://github.com/darth-dodo/on-the-fly/releases/latest"><img src="https://img.shields.io/github/v/release/darth-dodo/on-the-fly?style=flat-square&label=release" alt="Latest release"></a>
-  <a href="#for-developers"><img src="https://img.shields.io/badge/tests-1%2C800%2B-1d5a59?style=flat-square" alt="More than 1,800 tests"></a>
-  <a href="https://codecov.io/gh/darth-dodo/on-the-fly"><img src="https://img.shields.io/codecov/c/github/darth-dodo/on-the-fly/main?style=flat-square&label=Python%20coverage" alt="Test coverage of the Python code, measured by Codecov"></a>
-  <a href="#licence"><img src="https://img.shields.io/badge/code-MIT-a13a2b?style=flat-square" alt="The code has the MIT licence"></a>
-</p>
 
 <p align="center">
   <a href="#how-it-uses-nod-and-flyio">nod and Fly.io</a> &nbsp;·&nbsp;
@@ -109,23 +122,8 @@ Nobody marks their own work. Everybody does what they are good at:
 
 **New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change.
 
-### Built with
-
-<p>
-  <img src="https://img.shields.io/badge/Fly.io%20Sprite-24175B?style=flat-square&logo=flydotio&logoColor=white" alt="Fly.io Sprite">
-  <img src="https://img.shields.io/badge/nod%20by%20n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white" alt="nod by n8n">
-  <img src="https://img.shields.io/badge/OpenRouter-6566F1?style=flat-square&logo=openrouter&logoColor=white" alt="OpenRouter">
-  <img src="https://img.shields.io/badge/Python%203.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12 or newer">
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic">
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
-  <img src="https://img.shields.io/badge/JavaScript%2C%20no%20framework-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript without a framework">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare">
-</p>
-
 <details>
-<summary><b>What each part does</b></summary>
+<summary><b>What it is built with</b></summary>
 
 | Part | Built with |
 |---|---|

@@ -25,6 +25,8 @@
 <p align="center">
   <a href="https://github.com/darth-dodo/on-the-fly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/darth-dodo/on-the-fly/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <a href="https://github.com/darth-dodo/on-the-fly/releases/latest"><img src="https://img.shields.io/github/v/release/darth-dodo/on-the-fly?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="#for-developers"><img src="https://img.shields.io/badge/tests-1%2C800%2B-1d5a59?style=flat-square" alt="More than 1,800 tests"></a>
+  <a href="#for-developers"><img src="https://img.shields.io/badge/Python%20coverage-94%25-1d5a59?style=flat-square" alt="Python test coverage 94 percent"></a>
   <a href="#licence"><img src="https://img.shields.io/badge/code-MIT-a13a2b?style=flat-square" alt="The code has the MIT licence"></a>
 </p>
 
@@ -107,6 +109,35 @@ Nobody marks their own work. Everybody does what they are good at:
 
 **New to the repo?** Open it in [Claude Code](https://claude.com/claude-code) and type `/guide`: it starts the game, shows you around and helps with a first change.
 
+### Built with
+
+<p>
+  <img src="https://img.shields.io/badge/Fly.io%20Sprite-24175B?style=flat-square&logo=flydotio&logoColor=white" alt="Fly.io Sprite">
+  <img src="https://img.shields.io/badge/nod%20by%20n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white" alt="nod by n8n">
+  <img src="https://img.shields.io/badge/OpenRouter-6566F1?style=flat-square&logo=openrouter&logoColor=white" alt="OpenRouter">
+  <img src="https://img.shields.io/badge/Python%203.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12 or newer">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white" alt="Pydantic">
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/JavaScript%2C%20no%20framework-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript without a framework">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare">
+</p>
+
+<details>
+<summary><b>What each part does</b></summary>
+
+| Part | Built with |
+|---|---|
+| **The agent** | [nod](https://github.com/n8n-io/nod) in Docker, with `claude-haiku-5.5` |
+| **The other AI models** | `claude-sonnet-5.6` words the clues, `gpt-6-luna` tests them, and `muse-image-2` paints, all through OpenRouter |
+| **The server** | Python, FastAPI and Pydantic on a Fly Sprite. Cases are plain JSON files, with two small SQLite databases beside them |
+| **The game** | Plain JavaScript, HTML and CSS: no framework, no build step, no packages |
+| **In front** | A Cloudflare Worker for the domain, the pictures and a copy of the home page, and R2 for the album and the tour |
+| **The checks** | pytest, pytest-bdd, Playwright, Lighthouse, Ruff, mypy, ESLint, Bandit and zizmor, in GitHub Actions. A merge deploys by itself |
+
+</details>
+
 <details>
 <summary><b>How a case gets written, step by step</b></summary>
 
@@ -180,7 +211,15 @@ Every attempt is paid from your OpenRouter account, also when the case is thrown
 </details>
 
 <details>
-<summary><b>Run the tests</b></summary>
+<summary><b>Tests and coverage</b></summary>
+
+| Tests | How many | Coverage |
+|---|---|---|
+| Python: the rules, the server, the scripts, the deploys | 1,506 | 94% of lines and branches |
+| JavaScript: the game's rules and the Cloudflare Worker | 310 | 100% of the Worker's lines. The game's is not measured |
+| Browser: whole chases, on a phone and a laptop | 293 | Each one in Chromium and in WebKit |
+
+Counted on 2 January 2027. GitHub runs all of them on every pull request, and refuses one that brings Python or the Worker under 88%.
 
 ```sh
 make install                              # needs uv and Node 24 or newer
@@ -190,7 +229,7 @@ make browser                              # plays the game in Chromium and WebKi
 make lighthouse                           # accessibility, size and speed, needs Chrome
 ```
 
-Every pull request plays every story in the repo to the end, in Chromium and WebKit, and checks accessibility with Lighthouse.
+The browser tests play every story in the repo to the end. Lighthouse asks for all 100 points for accessibility, in light and dark.
 
 The server needs FastAPI, Pydantic and Uvicorn. Everything else in `pyproject.toml` and `package.json` only checks the game, and the pages need nothing.
 

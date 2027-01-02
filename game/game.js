@@ -892,7 +892,7 @@
       "vesper": { "pose": "watch", "says": ["I came in from the cold, darling. You are late.", "You were followed. By me."] },
       "lines": [
         "Dawn, and cold enough to see an alibi. Five new mysteries for the Berliner in you, and five for the Mumbaikar.",
-        "Ask for a real theft, and nod checks its source before it writes a word. It trusts nobody, and that includes history.",
+        "Ask for a real theft, and it is confirmed before nod writes a word. We trust nobody, and that includes history.",
         "Start in one of twelve famous cities now, from Buenos Aires to New York. No papers needed.",
         "New to the service? Watch the tour. Flynn shows you around and does not ask who sent you."
       ]

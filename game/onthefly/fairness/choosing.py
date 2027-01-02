@@ -137,6 +137,7 @@ def travels(table, start, legs):
 
 def choose(table, seed=None, liked=(), starts=(), start=None):
     """A fair puzzle: no place and no kind of clue comes twice, and each leg has another third question.
+    Only a `lively` question may come again, with another answer.
 
     Picks legs at random and starts again when it is stuck. None if that never works.
     `liked` are questions that suit the order: half of the legs ask one of them, where that is possible.
@@ -161,7 +162,7 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
             else:
                 question = rng.choice(suits if suits and rng.random() < 0.5 else asked)
             legs.append(rng.choice([leg for leg in left if question in dict(leg.clues)]))
-            left = [leg for leg in left if together(legs[-1], leg)]
+            left = [leg for leg in left if together(table, legs[-1], leg)]
         unused = sorted(names - {name for leg in legs for name in (leg.stop, *leg.routes)})
         if len(legs) < LEGS:
             continue
@@ -188,7 +189,9 @@ def instead(table, puzzle, n, tried, same_stop=False):
         if puzzle.start in (leg.stop, *leg.routes) or leg in tried:
             continue
         legs = (*others[:n], leg, *others[n:])
-        if all(together(leg, other) for other in others) and travels(table, puzzle.start, legs):
+        if all(together(table, leg, other) for other in others) and travels(
+            table, puzzle.start, legs
+        ):
             fresh.append(leg)
     same = [leg for leg in fresh if leg.stop == puzzle.legs[n].stop]
     for some in (same,) if same_stop else (same, fresh):
@@ -198,11 +201,13 @@ def instead(table, puzzle, n, tried, same_stop=False):
     return None
 
 
-def together(leg, other):
-    """Whether two legs may be in one puzzle."""
+def together(table, leg, other):
+    """Whether two legs may be in one puzzle. Both may ask a `lively` question, if the answers differ."""
+    same = {clue.question for clue in leg.clues} & {clue.question for clue in other.clues}
     return (
         not {leg.stop, *leg.routes} & {other.stop, *other.routes}
-        and not {clue.question for clue in leg.clues} & {clue.question for clue in other.clues}
+        and all(table["questions"][question].get("lively") for question in same)
+        and not {*leg.clues} & {*other.clues}
         and leg.third != other.third
     )
 

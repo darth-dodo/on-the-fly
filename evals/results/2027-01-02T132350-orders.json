@@ -1,0 +1,28 @@
+{
+ "date": "2027-01-02T13:23:50+00:00",
+ "commit": "5b1fcd8 with changes",
+ "engine": "table",
+ "limit": 1.0,
+ "cost": 0.4707,
+ "examples": [
+  {
+   "id": "2. mumbai",
+   "order": {
+    "place": "mumbai",
+    "loot": "jewel",
+    "subject": "science",
+    "mood": "cosy",
+    "players": "solo"
+   },
+   "result": "story",
+   "minutes": 6.2,
+   "repairs": [
+    "another route",
+    "another route",
+    "small story call $0.0378",
+    "let through: a wrong route fits no clue"
+   ],
+   "problems": []
+  }
+ ]
+}

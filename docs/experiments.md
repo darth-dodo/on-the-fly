@@ -206,6 +206,15 @@ That leaves fewer clues for each place, so code now picks among 42 places for a 
 
 **A guide for the writer of clues, 2 January 2027.** Abhishek asked whether nod can learn a skill to write better clues. Our own prompt writes the clues about places and not nod, so the lesson is in [`clue_guide.py`](../game/onthefly/writing/clue_guide.py): five steps to find a good clue, four of the best-rated clues and four of the worst, each with the reason. An example about the same kind of fact as the leg is left out. Code refuses a clue that has six words in a row, or half of the telling words, of an example, and AI then writes another one. None of the other clues in the public stories is refused by mistake. Whether the clues get better is not tested yet: the next paid test stories will show it, together with the new facts.
 
+**Two test orders with the guide, 2 January 2027 (`5b1fcd8`).** Mumbai cost $0.47 and Berlin $0.30, and both became a story without a problem. The world was left out, because it might have passed the limit of $1. By Claude's own reading, 10 of the 16 clues are lively, 6 are so-so and none is dull. Before it was 10, 4 and 2, but one of those two stories was about the world, so the numbers can hardly be compared. No clue copies an example. Only about 5 of the 16 teach something surprising, and those are the best ones. The others joke about a dry fact, such as a park. [Mumbai](../evals/results/2027-01-02T132350-orders.json), [Berlin](../evals/results/2027-01-02T132856-orders.json).
+
+**More surprising stories for each mystery, 2 January 2027.** The test showed two brakes, and both are gone:
+
+- **Too few places had such a story:** 16 in each city. Now 34 in Berlin and 33 in Mumbai have one, each from a page of Wikipedia, such as bears in a pit or crocodiles in a lake.
+- **Code asked each kind of question only once in a mystery,** so at most 1 of 8 clues could tell one. A question marked `"lively": true` may now come again, with another answer.
+
+Of 20 routes for each city, every try gave a whole puzzle. The share of clues about a surprising story rose from 6 to 32 percent in Berlin and from 11 to 23 percent in Mumbai. Some facts were also too strong or could mislead, and are corrected. No order has been written with this yet.
+
 ### And inside Berlin and Mumbai?
 
 `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.

@@ -1,0 +1,23 @@
+{
+ "date": "2027-01-02T13:28:56+00:00",
+ "commit": "5b1fcd8 with changes",
+ "engine": "table",
+ "limit": 0.529,
+ "cost": 0.2968,
+ "examples": [
+  {
+   "id": "1. berlin",
+   "order": {
+    "place": "berlin",
+    "loot": "any",
+    "subject": "any",
+    "mood": "dry",
+    "players": "any"
+   },
+   "result": "story",
+   "minutes": 3.7,
+   "repairs": [],
+   "problems": []
+  }
+ ]
+}

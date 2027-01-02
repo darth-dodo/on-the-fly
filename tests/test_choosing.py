@@ -123,6 +123,17 @@ def test_a_story_in_a_city_often_asks_for_a_fact_worth_telling(city):
     assert sum("tale" in questions for questions in asked) >= 2
 
 
+@pytest.mark.parametrize("city", ["berlin", "mumbai"])
+def test_a_story_in_a_city_may_tell_several_surprising_stories_but_none_twice(city):
+    """Any other question comes once in a puzzle. A surprising story is a new one each time, so it may come again."""
+    puzzles = [choosing.choose(atlas.some(city, seed=n), seed=n) for n in range(8)]
+    clues = [[clue for leg in p.legs for clue in leg.clues] for p in puzzles if p]
+    assert all(len(set(asked)) == len(asked) for asked in clues)
+    others = [[c.question for c in asked if c.question != "tale"] for asked in clues]
+    assert all(len(set(asked)) == len(asked) for asked in others)
+    assert sum([c.question for c in asked].count("tale") >= 2 for asked in clues) >= 3
+
+
 def test_a_table_that_is_too_small_gives_no_puzzle_and_says_what_is_missing():
     small = leg(Highmoor={"water": ["lake"]})
     assert choosing.choose(small, seed=1) is None

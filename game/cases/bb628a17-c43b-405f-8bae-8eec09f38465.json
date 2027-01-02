@@ -221,17 +221,17 @@
           }
         },
         {
-          "says": "They wanted a hat for standing where one line rumbles over your head while another rumbles under your shoes. I only stock felt.",
+          "says": "They wanted a hat big enough to hide jeans and chewing gum. Over there you could always buy both, they said, while cousins a few streets away only dreamed of them.",
           "role": "Hat seller with cold ears",
           "kind": "place",
           "hours": 4,
-          "about": "rides",
           "points": {
             "fact": 1,
             "out": [
               "frankfurtertor"
             ]
-          }
+          },
+          "about": "wall"
         }
       ],
       "flights": [
@@ -240,7 +240,7 @@
           "country": "Berlin",
           "facts": [
             "Named after an old city gate",
-            "Trains stop both above and below the street",
+            "In the former West Berlin",
             "A railway station"
           ],
           "to": "kottbussertor",
@@ -251,10 +251,10 @@
           "country": "Berlin",
           "facts": [
             "Named after an old city gate",
-            "Trains stop under the ground",
+            "In the former East Berlin, capital of East Germany",
             "A public square"
           ],
-          "wrongLine": "A front door for a walled city suits a place named after an old city gate. Rumbling above and below does not: trains here stop under the ground, leaving your hat unbothered.",
+          "wrongLine": "A front door for a walled city suits a place named after an old city gate. But this was East Berlin, where the cousins sat and dreamed of your jeans.",
           "to": "frankfurtertor",
           "hours": 12
         },
@@ -263,10 +263,10 @@
           "country": "Berlin",
           "facts": [
             "Named after a village in Czechia",
-            "Trains stop both above and below the street",
+            "In the former West Berlin",
             "A public square"
           ],
-          "wrongLine": "Rumbling overhead and underfoot fits, since trains stop both above and below the street. The city's front door does not: this place is named after a village in Czechia.",
+          "wrongLine": "Jeans and chewing gum were easy to buy here in the former West Berlin. The city's front door does not fit: this place is named after a village in Czechia.",
           "to": "nollendorfplatz",
           "hours": 16
         }
@@ -277,8 +277,8 @@
           "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
         },
         {
-          "fact": "Kottbusser Tor: Trains stop both above and below the street.",
-          "url": "https://en.wikipedia.org/wiki/Kottbusser_Tor_station"
+          "fact": "West Berlin lay in the middle of East Germany, and from 1961 a wall went all the way around it.",
+          "url": "https://en.wikipedia.org/wiki/West_Berlin"
         },
         {
           "fact": "A 2007 survey found that many people consider the döner kebab to be the most characteristic food of Berlin.",

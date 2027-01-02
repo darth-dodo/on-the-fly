@@ -329,7 +329,7 @@
         {
           "role": "Ticket seller",
           "hours": 3,
-          "says": "They bought one ticket and asked if there are rails in the middle of the road, and a bell that means it. I said look left, then jump.",
+          "says": "They had coins from a country that is on no map any more, and wanted a lunch where those once paid for it. I said good luck.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -353,7 +353,7 @@
           "hours": 13,
           "facts": [
             "Trains have stopped above the street since 1882",
-            "Trams leave from outside the door",
+            "In the former East Berlin",
             "In the evening, people come to watch acrobats"
           ]
         },
@@ -363,10 +363,10 @@
           "hours": 20,
           "facts": [
             "Trains have stopped above the street since 1882",
-            "Buses leave from outside the door",
+            "In the former West Berlin",
             "In the evening, people come to a famous cinema"
           ],
-          "wrongLine": "Trains have stopped here since the days of steam, so that fits. But only buses leave from outside, and there are no rails in the road."
+          "wrongLine": "Trains have stopped here since the days of steam, so that fits. But this was the West, and your old coins never bought anybody lunch here."
         },
         {
           "to": "rosa-luxemburg-platz",
@@ -374,10 +374,10 @@
           "hours": 22,
           "facts": [
             "Only the electric underground stops here",
-            "Trams leave from beside the theatre",
+            "In the former East Berlin",
             "In the evening, people come to a famous cinema"
           ],
-          "wrongLine": "There are rails in the road here, and a bell that means it. But only the electric underground stops at this platform, and that never needed steam."
+          "wrongLine": "Your old coins once paid for lunch here. But only the electric underground stops at this platform, and that never needed steam."
         }
       ],
       "learned": [
@@ -386,8 +386,8 @@
           "url": "https://en.wikipedia.org/wiki/Hackescher_Markt"
         },
         {
-          "fact": "The next stop is served by several tram and night bus lines.",
-          "url": "https://en.wikipedia.org/wiki/Hackescher_Markt"
+          "fact": "The next stop was in East Berlin, where people paid with the money of a country that ended in 1990.",
+          "url": "https://en.wikipedia.org/wiki/East_Berlin"
         }
       ]
     },

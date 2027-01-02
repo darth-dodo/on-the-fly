@@ -35,11 +35,10 @@
           "hours": 3
         },
         {
-          "says": "They picked my most worthless coin, to squash flat on a rail. No climbing fences, they said: over there, the rails go right past shop doors.",
+          "says": "They wanted a coin for somebody made of metal. Over there, they said, the strangest people in town never move, and tourists queue to have a photo with them.",
           "role": "Fussy coin dealer",
           "kind": "place",
           "hours": 4,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
@@ -54,7 +53,7 @@
           "country": "Slovakia",
           "facts": [
             "Lies 124 metres above the sea",
-            "Trams run through the streets",
+            "A bronze man peeps out of a manhole",
             "Lies 48 degrees north"
           ],
           "to": "bratislava",
@@ -65,10 +64,10 @@
           "country": "Suriname",
           "facts": [
             "Lies 3 metres above the sea",
-            "Has no trams",
+            "Known for its old wooden houses",
             "Lies 6 degrees north"
           ],
-          "wrongLine": "At 3 metres above the sea, an ordinary pot will do nicely. But there are no trams to flatten your coin, so its worthless figure is safe.",
+          "wrongLine": "At 3 metres above the sea, an ordinary pot will do nicely. But this city is known for its old wooden houses, and nobody made of metal is waiting for your coin.",
           "to": "paramaribo",
           "hours": 20
         },
@@ -77,10 +76,10 @@
           "country": "Colombia",
           "facts": [
             "Lies 1,495 metres above the sea",
-            "Trams run through the streets",
+            "Round bronze people by Botero fill a square",
             "Lies 6 degrees north"
           ],
-          "wrongLine": "Trams run through the streets, so your coin can be flattened without climbing fences. But at 1,495 metres above the sea, your pressure cooker deserved a kinder answer.",
+          "wrongLine": "Botero's round bronze people fill a square here, and they all want your coin. But at 1,495 metres above the sea, your pressure cooker deserved a kinder answer.",
           "to": "medellin",
           "hours": 18
         }
@@ -91,8 +90,8 @@
           "url": "https://en.wikipedia.org/wiki/Bratislava"
         },
         {
-          "fact": "Bratislava: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "Man at Work, a bronze figure who peeps out of a manhole, is a symbol of the old town of Bratislava.",
+          "url": "https://en.wikipedia.org/wiki/Bratislava"
         },
         {
           "fact": "Bratislava is the only national capital with land borders to two other sovereign countries.",
@@ -121,11 +120,10 @@
           }
         },
         {
-          "says": "They turned down my finest hairdo. Where they're going, they'll commute underground, and the warm wind racing ahead of every train would wreck it.",
+          "says": "They turned down my finest hairdo. They wanted stripes: red on top, then yellow, then green, like the thing everybody obeys at every crossing over there. Almost everybody.",
           "role": "Hairdresser with hurt pride",
           "kind": "place",
           "hours": 3,
-          "about": "metro",
           "points": {
             "fact": 1,
             "out": [
@@ -147,7 +145,7 @@
           "country": "China",
           "facts": [
             "The capital of its country",
-            "Has a metro",
+            "Traffic lights tell drivers when to stop",
             "Has hosted the Summer Olympics"
           ],
           "to": "beijing",
@@ -158,10 +156,10 @@
           "country": "Bhutan",
           "facts": [
             "The capital of its country",
-            "Has no metro",
+            "Police wave the cars on, without traffic lights",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "This is the capital, so the earplugs fit: laws can be slept through here. But there is no metro, leaving your finest hairdo tragically unthreatened.",
+          "wrongLine": "This is the capital, so the earplugs fit: laws can be slept through here. But police in white gloves wave the cars on, and there is not one traffic light to copy for your hair.",
           "to": "thimphu",
           "hours": 18
         },
@@ -170,10 +168,10 @@
           "country": "Greece",
           "facts": [
             "Not the capital of its country",
-            "Has a metro",
+            "Traffic lights tell drivers when to stop",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "There is a metro, ready to ruin your finest hairdo. But this is not the capital, so those earplugs are no use against the nation's lawmaking here.",
+          "wrongLine": "Traffic lights hang here, ready to inspire your finest hairdo. But this is not the capital, so those earplugs are no use against the nation's lawmaking here.",
           "to": "thessaloniki",
           "hours": 14
         }
@@ -184,8 +182,8 @@
           "url": "https://en.wikipedia.org/wiki/Beijing"
         },
         {
-          "fact": "Beijing: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "Thimphu, the capital of Bhutan, has no traffic lights. Once some were put up, and taken down again before they were switched on.",
+          "url": "https://en.wikipedia.org/wiki/Thimphu"
         },
         {
           "fact": "Beijing is the world's most populous national capital, with more than 21.8 million residents.",
@@ -334,7 +332,7 @@
           "facts": [
             "National day is in September",
             "Pays in US dollars",
-            "Has no metro"
+            "Has never hosted a World Cup match"
           ],
           "to": "sansalvador",
           "hours": 11
@@ -345,7 +343,7 @@
           "facts": [
             "National day is in September",
             "Pays in Chilean pesos",
-            "Has a metro"
+            "Men played World Cup football here in 1962"
           ],
           "wrongLine": "National day is in September, so the banner fits, complaints and all. But money here is Chilean pesos, so your George Washington portraits will not buy that haircut.",
           "to": "santiagochile",
@@ -357,7 +355,7 @@
           "facts": [
             "National day is in July",
             "Pays in US dollars",
-            "Has a metro"
+            "Men played World Cup football here in 2026"
           ],
           "wrongLine": "US dollars are spent here, so George Washington can finally fund that haircut. But national day is in July, leaving your September banner awkwardly late or extremely early.",
           "to": "miami",

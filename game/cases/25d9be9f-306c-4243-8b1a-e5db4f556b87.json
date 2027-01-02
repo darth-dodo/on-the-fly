@@ -35,17 +35,17 @@
           "hours": 3
         },
         {
-          "says": "They wanted small coins to flatten. No trek to a railway line needed, they said: over there, steel wheels roll right past the shop windows.",
+          "says": "They practised the song of the Lorelei, who lured boatmen onto the rocks. The same water, they said, reaches the country they're off to. I sold them cotton wool.",
           "role": "Thrifty newsagent",
           "kind": "place",
           "hours": 4,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
               "skopje"
             ]
-          }
+          },
+          "about": "river"
         }
       ],
       "flights": [
@@ -54,7 +54,7 @@
           "country": "Netherlands",
           "facts": [
             "The capital of its country",
-            "Trams run through the streets",
+            "The Rhine touches the country",
             "Has been a European Capital of Culture"
           ],
           "to": "amsterdam",
@@ -65,10 +65,10 @@
           "country": "North Macedonia",
           "facts": [
             "The capital of its country",
-            "Has no trams",
+            "The Rhine never comes near the country",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Your special capital star shines here: Skopje runs its country. Those shop window steel wheels, however, are missing, since there are no trams. Your coins remain stubbornly round.",
+          "wrongLine": "Your special capital star shines here: Skopje runs its country. But the Rhine never comes near it, so nobody here will be lured onto any rocks. The cotton wool stays dry.",
           "to": "skopje",
           "hours": 16
         },
@@ -77,10 +77,10 @@
           "country": "Austria",
           "facts": [
             "Not the capital of its country",
-            "Trams run through the streets",
+            "The Rhine touches the country",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Your coin flattening wheels fit: trams run through these streets. The special star does not, since Innsbruck is not its country's capital. Try not to look disappointed on its behalf.",
+          "wrongLine": "Your Lorelei song fits, since the Rhine touches this country. The special star does not, since Innsbruck is not its country's capital. Try not to look disappointed on its behalf.",
           "to": "innsbruck",
           "hours": 18
         }
@@ -91,8 +91,8 @@
           "url": "https://en.wikipedia.org/wiki/Amsterdam"
         },
         {
-          "fact": "Amsterdam: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "The Lorelei is a steep rock above the Rhine, and in legend a woman up there lured boatmen to their deaths. The river ends in the Netherlands.",
+          "url": "https://en.wikipedia.org/wiki/Lorelei"
         },
         {
           "fact": "Amsterdam's palace on the Dam was built as a city hall in the 1650s and only became a royal palace in 1808.",

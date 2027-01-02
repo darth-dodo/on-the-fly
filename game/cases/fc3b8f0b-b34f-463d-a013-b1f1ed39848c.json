@@ -294,11 +294,10 @@
       "scene": "A wide oval roundabout with tall pale buildings around the edge.",
       "witnesses": [
         {
-          "says": "They ordered bifocals: top half for carriages pulling in up on a bridge, bottom half for carriages down in a tunnel, all at one stop.",
+          "says": "They ordered bifocals for watching people. Even when soldiers cut the city in two, they said, nobody ever had to clear their next stop. I made the lenses extra large.",
           "role": "Patient optician",
           "kind": "place",
           "hours": 2,
-          "about": "rides",
           "points": {
             "fact": 0,
             "out": [
@@ -332,7 +331,7 @@
           "name": "Innsbrucker Platz",
           "country": "Berlin",
           "facts": [
-            "Trains stop both above and below the street",
+            "Lay well away from the Wall",
             "Named after a city in the Alps",
             "A railway station"
           ],
@@ -343,11 +342,11 @@
           "name": "Alexanderplatz",
           "country": "Berlin",
           "facts": [
-            "Trains stop both above and below the street",
+            "Lay well away from the Wall",
             "Named after a Russian tsar",
             "A public square"
           ],
-          "wrongLine": "Trains above and below the street: your bifocals are thrilled. The mayoral flowers are wilting, because this place is named after a Russian tsar, and tsars are not mayoral addresses.",
+          "wrongLine": "This square lay well away from the Wall and was full of people all along: your bifocals are thrilled. The mayoral flowers are wilting, because this place is named after a Russian tsar, and tsars are not mayoral addresses.",
           "to": "alexanderplatz",
           "hours": 18
         },
@@ -355,19 +354,19 @@
           "name": "Pariser Platz",
           "country": "Berlin",
           "facts": [
-            "Trains stop under the ground",
+            "Once an empty strip beside the Wall",
             "Named after the capital of France",
             "A public square"
           ],
-          "wrongLine": "Your mayoral flowers fit, as this square is named after the capital of France. The bifocals feel half wasted: trains here stop under the ground, not up on a bridge.",
+          "wrongLine": "Your mayoral flowers fit, as this square is named after the capital of France. But it was once an empty strip beside the Wall, where your bifocals would have seen nobody.",
           "to": "pariserplatz",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "Innsbrucker Platz: Trains stop both above and below the street.",
-          "url": "https://en.wikipedia.org/wiki/Berlin_Innsbrucker_Platz_station"
+          "fact": "When the Wall was built, Pariser Platz was laid waste and became part of the empty zone. Other squares stayed busy.",
+          "url": "https://en.wikipedia.org/wiki/Pariser_Platz"
         },
         {
           "fact": "Innsbrucker Platz: Named after a city in the Alps.",

@@ -188,6 +188,14 @@ With that tenth story, 32 of 50 lines about the thief show an odd act, against 9
 
 **No more sums with time zones, 1 January 2027.** Abhishek wanted clues from which people learn something. The question about the clock is gone from the table, so 24 questions are left, and a rule refuses such a clue or fact from nod too. It is also gone from `evals/places.json`, so `evals/clues.py` now chooses other legs than in the two runs above. No order has been written with this yet.
 
+**No more trams, metro and train lines, 2 January 2027.** Abhishek found such clues boring. Three things changed, and no order has been written with them yet:
+
+- **Gone from the tables:** the questions about a metro and trams, where trains stop in Berlin, and which line runs in Mumbai. They are also gone from `evals/places.json`. A rule refuses such a fact from nod.
+- **New in the tables:** wild big cats, elephants, penguins, great rivers, great mountains and the football World Cup for the world, and the era of history for Berlin and Mumbai, worked out from the year a place was built. Each has a page of Wikipedia.
+- **Only as the fact without a clue (`"silent": "all"`):** the height of a city, its number of people, how far north it lies, its plugs, the side of the road and whether it is the capital. In Mumbai also how big or high a place is, and in Berlin how high.
+
+Code then chose 20 routes for each part of the world and 80 for each of the two cities, and every try gave a whole puzzle. About a quarter of the clues for the world are about the new questions.
+
 ### And inside Berlin and Mumbai?
 
 `uv run evals/orders.py --limit 3.30 --cities` takes 20 orders all the way, ten for each city, with the tables `game/atlas-berlin.json` and `game/atlas-mumbai.json`. Abhishek agreed to about $2.60, from a guess of 13 cents a story. No pictures, and nothing touches the live game.

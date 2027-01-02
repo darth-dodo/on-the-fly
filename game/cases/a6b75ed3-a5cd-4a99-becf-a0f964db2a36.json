@@ -148,7 +148,7 @@
           "facts": [
             "About 490,000 people live there",
             "Traffic drives on the left",
-            "Has no metro"
+            "Wild penguins nest in the country"
           ],
           "to": "windhoek",
           "hours": 8
@@ -159,7 +159,7 @@
           "facts": [
             "About 690,000 people live there",
             "Traffic drives on the right",
-            "Has a metro"
+            "No penguins nest in the country"
           ],
           "wrongLine": "About 690,000 people live here, so six dials leave codes to spare. The cyclist swerving left fares worse, because traffic here drives on the right.",
           "to": "washingtondc",
@@ -171,7 +171,7 @@
           "facts": [
             "About 10.3 million people live there",
             "Traffic drives on the left",
-            "Has a metro"
+            "No penguins nest in the country"
           ],
           "wrongLine": "Swerving left suits you here, where traffic drives on the left. The six-dial lock gives up: about 10.3 million people live here, too many for its codes.",
           "to": "dhaka",
@@ -334,7 +334,7 @@
           "facts": [
             "Pays in euros",
             "Has a king or queen",
-            "Trams run through the streets"
+            "UNESCO calls it a city of music"
           ],
           "to": "ghent",
           "hours": 5
@@ -345,7 +345,7 @@
           "facts": [
             "Pays in euros",
             "In a republic",
-            "Has no trams"
+            "Not a Creative City of UNESCO"
           ],
           "wrongLine": "The tooth fairy can oblige, since this place pays in euros. The royal gossip is another matter: you are in a republic, tragically short of heirs.",
           "to": "salzburg",
@@ -357,7 +357,7 @@
           "facts": [
             "Pays in Cambodian riels",
             "Has a king or queen",
-            "Has no trams"
+            "Not a Creative City of UNESCO"
           ],
           "wrongLine": "Royal gossip has a home here, where there is a king or queen. The tooth fairy's euros do not, since this place pays in Cambodian riels.",
           "to": "phnompenh",

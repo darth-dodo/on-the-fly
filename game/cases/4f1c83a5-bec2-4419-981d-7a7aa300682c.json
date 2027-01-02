@@ -294,17 +294,17 @@
       "scene": "A stone plaza with a colonial church and arched balconies at the foot of green mountains.",
       "witnesses": [
         {
-          "says": "They practised balancing without holding on. In the next city, they said, they'd cross town by train, station to station, waving at the traffic jams.",
+          "says": "They asked for a pose for not falling out of a canoe. Over there, they said, pink dolphins and piranhas swim in the same water. I recommended the plank.",
           "role": "Patient yoga teacher",
           "kind": "place",
           "hours": 2,
-          "about": "metro",
           "points": {
             "fact": 0,
             "out": [
               "cordobaargentina"
             ]
-          }
+          },
+          "about": "river"
         },
         {
           "role": "Bakery till assistant",
@@ -332,9 +332,9 @@
           "name": "Medellín",
           "country": "Colombia",
           "facts": [
-            "Has a metro",
+            "The Amazon touches the country",
             "The country was once ruled from Madrid",
-            "Trams run through the streets"
+            "Its men have never won the football World Cup"
           ],
           "to": "medellin",
           "hours": 7
@@ -343,11 +343,11 @@
           "name": "Salvador",
           "country": "Brazil",
           "facts": [
-            "Has a metro",
+            "The Amazon crosses the country",
             "The country was once ruled from Lisbon",
-            "Has no trams"
+            "Its men have won the football World Cup"
           ],
-          "wrongLine": "There's a metro, so balance away while the traffic jams admire you. The country was once ruled from Lisbon, though, which leaves your miniature Columbus flagship backed by the wrong crown.",
+          "wrongLine": "The Amazon crosses this country, so mind the piranhas. The country was once ruled from Lisbon, though, which leaves your miniature Columbus flagship backed by the wrong crown.",
           "to": "salvadorbrazil",
           "hours": 16
         },
@@ -355,19 +355,19 @@
           "name": "Córdoba",
           "country": "Argentina",
           "facts": [
-            "Has no metro",
+            "The Amazon never touches the country",
             "The country was once ruled from Madrid",
-            "Has no trams"
+            "Its men have won the football World Cup"
           ],
-          "wrongLine": "The country was once ruled from Madrid, so your little Columbus flagship feels at home. There's no metro, however, leaving all that hands-free balancing with nowhere to go.",
+          "wrongLine": "The country was once ruled from Madrid, so your little Columbus flagship feels at home. But the Amazon never touches it, so no pink dolphin will see you fall out of your canoe.",
           "to": "cordobaargentina",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Medellín: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "The Amazon runs along the southern tip of Colombia. Pink river dolphins live in it.",
+          "url": "https://en.wikipedia.org/wiki/Amazon_river_dolphin"
         },
         {
           "fact": "Medellín: The country was once ruled from Madrid.",

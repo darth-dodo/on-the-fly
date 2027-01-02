@@ -20,18 +20,18 @@ LEG = {
         {
             "name": "Porto",
             "country": "Portugal",
-            "facts": ["Lies 41 degrees north", "National day is in June", "Trams run here"],
+            "facts": ["Lies 41 degrees north", "National day is in June", "Penguins nest here"],
         },
         {
             "name": "Thessaloniki",
             "country": "Greece",
-            "facts": ["Lies 41 degrees north", "National day is in March", "No trams run here"],
+            "facts": ["Lies 41 degrees north", "National day is in March", "No penguins nest here"],
             "wrongLine": "One clue fits, but the national day is in March.",
         },
         {
             "name": "Gothenburg",
             "country": "Sweden",
-            "facts": ["Lies 58 degrees north", "National day is in June", "No trams run here"],
+            "facts": ["Lies 58 degrees north", "National day is in June", "No penguins nest here"],
             "wrongLine": "One clue fits, but it lies too far up.",
         },
     ],
@@ -106,7 +106,7 @@ def test_a_clue_is_told_its_fact_and_which_wrong_route_must_fit(said):
     assert first["the clue must not fit"] == {"Gothenburg": "Lies 58 degrees north"}
     assert second["the clue must also fit"] == {"Gothenburg": "National day is in June"}
     assert second["the clue must not fit"] == {"Thessaloniki": "National day is in March"}
-    assert second["it must say nothing about"] == ["Lies 41 degrees north", "Trams run here"]
+    assert second["it must say nothing about"] == ["Lies 41 degrees north", "Penguins nest here"]
     assert second["role of the other witness"] == FIRST["role"]
 
 

@@ -15,11 +15,10 @@
       "scene": "A wide green maidan beside a busy road, with a few tall trees and a cricket match in the morning light.",
       "witnesses": [
         {
-          "says": "They asked for the railway named after where the sun sets, to reach their next stop. I sell coconuts. Apparently I also do directions.",
+          "says": "They wanted a coconut each for an audience. At their next stop, they said, people once sat in the dark and gasped at pictures that moved. Mine only roll.",
           "role": "A weary coconut seller",
           "kind": "place",
           "hours": 2,
-          "about": "trains",
           "points": {
             "fact": 0,
             "out": [
@@ -53,7 +52,7 @@
           "name": "Watson's Hotel",
           "country": "Mumbai",
           "facts": [
-            "Nearest trains run on the Western Line",
+            "India's first films were shown here in 1896",
             "The oldest cast iron building in India",
             "Once a grand hotel"
           ],
@@ -64,11 +63,11 @@
           "name": "Nehru Science Centre",
           "country": "Mumbai",
           "facts": [
-            "Nearest trains run on the Western Line",
+            "Shows science films in 3D",
             "The largest hands-on museum in India",
             "A museum where you may touch everything"
           ],
-          "wrongLine": "Your western railway works: nearest trains run on the Western Line. But being India's largest hands-on museum is about size, not arriving before all the others. Big is not early.",
+          "wrongLine": "Your gasping audience fits, as science films in 3D are shown here. But being India's largest hands-on museum is about size, not arriving before all the others. Big is not early.",
           "to": "nehrusciencecentre",
           "hours": 16
         },
@@ -76,19 +75,19 @@
           "name": "Bhau Daji Lad Museum",
           "country": "Mumbai",
           "facts": [
-            "Nearest trains run on the Central Line",
+            "Shows old maps, models and pottery",
             "The oldest museum in the city",
             "A museum"
           ],
-          "wrongLine": "Arriving before all the others fits: this is the city's oldest museum. Your sunset-named railway does not, since nearest trains run on the Central Line. The coconuts remain unimpressed.",
+          "wrongLine": "Arriving before all the others fits: this is the city's oldest museum. Your gasping audience does not, since the maps, models and pottery here keep perfectly still. The coconuts remain unimpressed.",
           "to": "bhaudajiladmuseum",
           "hours": 10
         }
       ],
       "learned": [
         {
-          "fact": "Watson's Hotel: Nearest trains run on the Western Line.",
-          "url": "https://en.wikipedia.org/wiki/Churchgate_railway_station"
+          "fact": "Watson's Hotel was the first place in India to show the films of the Lumière brothers, in 1896.",
+          "url": "https://en.wikipedia.org/wiki/Watson%27s_Hotel"
         },
         {
           "fact": "Watson's Hotel: The oldest cast iron building in India.",

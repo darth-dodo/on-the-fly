@@ -4,7 +4,8 @@ Stories use it while the switch in shared/settings.py is on. Needs no AI.
 
 A table has `questions` and `places`. An answer lists what is true of the place (`is`) and what is known to be untrue
 (`not`). Everything else is not known, and what is not known never rules a place out. `countries` is how many the five stops
-need at least, when it is not the usual number."""
+need at least, when it is not the usual number. `silent` lists the values of a question that make no good clue, and "all" means
+that the question never carries one: such an answer only rules a route out or is the third fact."""
 
 import random
 from collections import Counter
@@ -53,10 +54,12 @@ def fits(table, place, clue):
 
 
 def known(table, place, question, silent=True):
-    """What the table says is true of the place. Without `silent`, only what a clue can be about: "no trams" is no clue."""
+    """What the table says is true of the place. Without `silent`, only what a clue can be about: "no elephants" is no clue."""
     answer = place["answers"].get(question, {"is": []})
     unfit = () if silent else table["questions"][question].get("silent", ())
-    return [Clue(question, value) for value in answer["is"] if value not in unfit]
+    return [
+        Clue(question, value) for value in answer["is"] if unfit != "all" and value not in unfit
+    ]
 
 
 def shared(table, stop, like, unlike):

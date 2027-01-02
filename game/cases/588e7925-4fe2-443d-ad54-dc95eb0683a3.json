@@ -121,11 +121,10 @@
           }
         },
         {
-          "says": "They refused my umbrella. Next stop, they said, they'd ride right across town beneath everyone's feet, bone dry. I had given my best twirl.",
+          "says": "They turned my best umbrella into a goalpost. Over there, they said, people still sing about the night their team beat a whole continent. It rained on all of us.",
           "role": "Hopeful umbrella seller",
           "kind": "place",
           "hours": 3,
-          "about": "metro",
           "points": {
             "fact": 1,
             "out": [
@@ -147,7 +146,7 @@
           "country": "Algeria",
           "facts": [
             "Shop signs are in Arabic letters",
-            "Has a metro",
+            "A football club from here won Africa's highest cup",
             "The capital of its country"
           ],
           "to": "algiers",
@@ -158,10 +157,10 @@
           "country": "Morocco",
           "facts": [
             "Shop signs are in Arabic letters",
-            "Has no metro",
+            "No football club from here has won Africa's highest cup",
             "Not the capital of its country"
           ],
-          "wrongLine": "The Arabic shop signs suit that right-to-left reading nicely. Your ride beneath everyone's feet does not, as Tangier has no metro. Enjoy the pavement.",
+          "wrongLine": "The Arabic shop signs suit that right-to-left reading nicely. But no club from here has won Africa's highest cup, so nobody sings about beating a continent. Keep the umbrella.",
           "to": "tangier",
           "hours": 14
         },
@@ -170,10 +169,10 @@
           "country": "France",
           "facts": [
             "Shop signs are in Latin letters",
-            "Has a metro",
+            "A football club from here won Europe's highest cup",
             "Not the capital of its country"
           ],
-          "wrongLine": "Your underground ride is on, since Marseille has a metro. The right-to-left reading is off: these shop signs are in Latin letters, however hard you squint.",
+          "wrongLine": "Your singing crowd is real, since a club from here won Europe's highest cup. The right-to-left reading is off: these shop signs are in Latin letters, however hard you squint.",
           "to": "marseille",
           "hours": 20
         }
@@ -184,8 +183,8 @@
           "url": "https://en.wikipedia.org/wiki/List_of_writing_systems"
         },
         {
-          "fact": "Algiers: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "MC Alger won the African Cup of Champions Clubs in 1976, the first continental title for a club from Algeria.",
+          "url": "https://en.wikipedia.org/wiki/MC_Alger"
         },
         {
           "fact": "Algiers was formally founded in 972 AD, according to the city's own history.",
@@ -333,7 +332,7 @@
           "facts": [
             "Hannibal came from its country",
             "The official language is Arabic",
-            "Has no trams"
+            "Founded in 849, long after the ancient Greeks"
           ],
           "to": "sfax",
           "hours": 8
@@ -344,7 +343,7 @@
           "facts": [
             "Hannibal marched through its country",
             "The official language is Italian",
-            "Trams run through the streets"
+            "Founded by Greeks in ancient times"
           ],
           "wrongLine": "Your elephant would fit, as Hannibal marched through Italy. The right-to-left nameplate does not: the official language here is Italian.",
           "to": "naples",
@@ -356,7 +355,7 @@
           "facts": [
             "Hannibal never marched through its country",
             "The official language is Arabic",
-            "Trams run through the streets"
+            "Founded by Alexander the Great"
           ],
           "wrongLine": "Your right-to-left nameplate blends in, with Arabic the official language. But Hannibal never marched through Egypt, so your elephant has come for nothing.",
           "to": "alexandria",

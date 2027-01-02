@@ -151,7 +151,7 @@
           "facts": [
             "French is the everyday language",
             "The United Nations has a main office here",
-            "Trams cross the city"
+            "Lies on a great lake with a tall fountain"
           ]
         },
         {
@@ -161,7 +161,7 @@
           "facts": [
             "German is the everyday language",
             "The United Nations has a main office here",
-            "A metro crosses the city"
+            "Lies on a river, without a great lake"
           ],
           "wrongLine": "Hands are shaken for cameras here every day, so that fits. But Vienna says Guten Tag, and your bonjour is wasted."
         },
@@ -172,7 +172,7 @@
           "facts": [
             "French is the everyday language",
             "Half-timbered houses fill its old centre",
-            "A metro crosses the city"
+            "Lies where two rivers meet, without a great lake"
           ],
           "wrongLine": "Your bonjour works in Rennes. But the cameras here are for the half-timbered houses, and nobody shakes hands over a small flag."
         }
@@ -191,7 +191,7 @@
           "url": "https://en.wikipedia.org/wiki/United_Nations_Office_at_Vienna"
         },
         {
-          "fact": "Rennes is the capital of Brittany, in the west of France, and has a metro of its own.",
+          "fact": "Rennes is the capital of Brittany, in the west of France.",
           "url": "https://en.wikipedia.org/wiki/Rennes"
         }
       ]

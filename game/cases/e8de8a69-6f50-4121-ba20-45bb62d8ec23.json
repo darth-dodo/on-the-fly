@@ -153,7 +153,7 @@
         {
           "role": "Ticket inspector",
           "hours": 3,
-          "says": "They asked for a city where rails run down the middle of the street and a bell tells you to move. I said people here ignore the bell.",
+          "says": "They asked the price of a ride that climbs slowly, drops fast and ends where it began. Over there, they said, people scream with joy. I said here we call that love.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -188,7 +188,7 @@
           "name": "Gothenburg",
           "hours": 5,
           "facts": [
-            "Trams go almost everywhere in the city",
+            "Has an amusement park with a wooden roller coaster",
             "In Sweden, with very short days in winter",
             "Hasselblad cameras were first built here"
           ]
@@ -198,28 +198,28 @@
           "name": "Tromsø",
           "hours": 20,
           "facts": [
-            "Has buses, but no trams",
+            "Has an old cathedral made of wood",
             "In Norway, with no sun at all in midwinter",
             "Mack beer was first brewed here"
           ],
-          "wrongLine": "Tromsø is dark all day in December, so the torch fits. But it has only buses, and no bell tells you to move."
+          "wrongLine": "Tromsø is dark all day in December, so the torch fits. But the famous wooden thing here is a cathedral, and nobody screams in it."
         },
         {
           "to": "melbourne",
           "name": "Melbourne",
           "hours": 26,
           "facts": [
-            "Has the world's largest tram network",
+            "Has an amusement park with a wooden roller coaster",
             "In Australia, where January is midsummer",
             "Foster's beer was first brewed here"
           ],
-          "wrongLine": "There are rails and bells all over Melbourne. But December is bright and hot here, and the torch stays in the bag."
+          "wrongLine": "Your slow climb and fast drop are here, in a park by the beach. But December is bright and hot, and the torch stays in the bag."
         }
       ],
       "learned": [
         {
-          "fact": "Gothenburg's tram and light rail network covers most of the city and is the largest in Scandinavia.",
-          "url": "https://en.wikipedia.org/wiki/Gothenburg"
+          "fact": "Balder, a wooden roller coaster at the Liseberg park in Gothenburg, was twice voted the best of its kind in the world.",
+          "url": "https://en.wikipedia.org/wiki/Liseberg"
         },
         {
           "fact": "Gothenburg is a Scandinavian city on the west coast of Sweden.",

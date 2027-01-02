@@ -122,17 +122,17 @@
           }
         },
         {
-          "says": "They asked how to share the road with something on rails, humming under overhead wires. I suggested letting it go first. It can't swerve.",
+          "says": "They asked who goes first when a small bird waddles out of the waves and crosses at dusk. In that country it swims better than it flies, they said. I said the bird.",
           "role": "Patient driving instructor",
           "kind": "place",
           "hours": 3,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
               "suva"
             ]
-          }
+          },
+          "about": "penguins"
         },
         {
           "role": "Bookbinder",
@@ -148,7 +148,7 @@
           "country": "Australia",
           "facts": [
             "The capital of its country",
-            "Trams run through the streets",
+            "Wild penguins nest in the country",
             "Lies far from the sea"
           ],
           "to": "canberra",
@@ -159,10 +159,10 @@
           "country": "Fiji",
           "facts": [
             "The capital of its country",
-            "Has no trams",
+            "No penguins nest in the country",
             "A port by the sea"
           ],
-          "wrongLine": "Fancy complaint paper for the prime minister suits Suva, the capital of its country. Sharing the road with humming things on rails does not, as you will find no trams here.",
+          "wrongLine": "Fancy complaint paper for the prime minister suits Suva, the capital of its country. But no penguins nest in Fiji, so nobody small will waddle in front of your car.",
           "to": "suva",
           "hours": 18
         },
@@ -171,10 +171,10 @@
           "country": "Australia",
           "facts": [
             "Not the capital of its country",
-            "Trams run through the streets",
+            "Wild penguins nest in the country",
             "A port by the sea"
           ],
-          "wrongLine": "Trams run through Adelaide's streets, so that rail-sharing advice is sound. Hand-delivering a complaint to the prime minister is harder, as this is not the capital of its country.",
+          "wrongLine": "Wild penguins nest in this country, so that waddling advice is sound. Hand-delivering a complaint to the prime minister is harder, as this is not the capital of its country.",
           "to": "adelaide",
           "hours": 14
         }
@@ -185,8 +185,8 @@
           "url": "https://en.wikipedia.org/wiki/Canberra"
         },
         {
-          "fact": "Canberra: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "The little penguin, the smallest penguin in the world, comes ashore in southern Australia after sunset.",
+          "url": "https://en.wikipedia.org/wiki/Little_penguin"
         },
         {
           "fact": "Canberra is Australia's largest inland city.",

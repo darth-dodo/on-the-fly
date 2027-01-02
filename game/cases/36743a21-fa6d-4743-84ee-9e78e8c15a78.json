@@ -108,11 +108,10 @@
       "scene": "A wide view of the Seine at dusk with the Eiffel Tower lit up in the distance, and a row of old stone bridges.",
       "witnesses": [
         {
-          "says": "Their parting worry: catching a wheel in rails set into the road, then being scolded by a very large, bell-clanging vehicle full of passengers.",
+          "says": "They asked me for a fireproof bicycle. Their next stop is fond of a scaly beast with wings and hot breath, they said. I sold them a louder bell.",
           "role": "Bicycle repairer",
           "kind": "place",
           "hours": 2,
-          "about": "trams",
           "points": {
             "fact": 0,
             "out": [
@@ -145,7 +144,7 @@
           "name": "Kraków",
           "country": "Poland",
           "facts": [
-            "Trams run through the streets",
+            "In legend, a dragon lived under its castle",
             "Had a communist government until 1989",
             "Has been a European Capital of Culture"
           ],
@@ -156,11 +155,11 @@
           "name": "London",
           "country": "United Kingdom",
           "facts": [
-            "Trams run through the streets",
+            "Dragon statues guard the edge of its oldest part",
             "Never had a communist government",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Trams run through these streets, so mind your wheels. But no communist government ever ruled here, so your cheerful tractor posters would only puzzle the neighbours.",
+          "wrongLine": "Dragon statues guard the oldest part of town, so mind your fireproof bicycle. But no communist government ever ruled here, so your cheerful tractor posters would only puzzle the neighbours.",
           "to": "london",
           "hours": 16
         },
@@ -168,19 +167,19 @@
           "name": "Tirana",
           "country": "Albania",
           "facts": [
-            "Has no trams",
+            "An eagle with two heads is its emblem",
             "Had a communist government until 1991",
             "Has never been European Capital of Culture"
           ],
-          "wrongLine": "Your tractor posters would have felt at home, as the communists governed here until 1991. The bell-clanging scolding must wait, because Tirana has no trams.",
+          "wrongLine": "Your tractor posters would have felt at home, as the communists governed here until 1991. But the beast here is an eagle. It has two heads, and neither breathes fire.",
           "to": "tirana",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Kraków: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "In Polish legend, the Wawel Dragon lived in Kraków until somebody fed it a sheepskin full of sulphur.",
+          "url": "https://en.wikipedia.org/wiki/Wawel_Dragon"
         },
         {
           "fact": "Poland had a communist government until 1989.",
@@ -207,11 +206,10 @@
           "hours": 2
         },
         {
-          "says": "They picked a thin paperback for riding deep beneath the next city, where the only scenery between stations is tunnel wall.",
+          "says": "They tore out a page, rolled it into a bottle and said the current at their next stop would carry it all the way to the Danes. I charged for the whole book.",
           "role": "Bookseller with strong opinions",
           "kind": "place",
           "hours": 3,
-          "about": "metro",
           "points": {
             "fact": 0,
             "out": [
@@ -238,9 +236,9 @@
           "name": "Prague",
           "country": "Czechia",
           "facts": [
-            "Has a metro",
+            "Its river ends up in the North Sea",
             "Its country has no coast",
-            "Trams run through the streets"
+            "UNESCO calls it a city of literature"
           ],
           "to": "prague",
           "hours": 6
@@ -249,11 +247,11 @@
           "name": "Hamburg",
           "country": "Germany",
           "facts": [
-            "Has a metro",
+            "Its river ends up in the North Sea",
             "Its country has a coast",
-            "Has no trams"
+            "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Hamburg has a metro, so your tunnel paperback is welcome. Your returned snorkel is not convinced: this country has a coast, no border crossing required.",
+          "wrongLine": "Your bottle would float past Denmark from here, as this river ends up in the North Sea. Your returned snorkel is not convinced: this country has a coast, no border crossing required.",
           "to": "hamburg",
           "hours": 10
         },
@@ -261,19 +259,19 @@
           "name": "Salzburg",
           "country": "Austria",
           "facts": [
-            "Has no metro",
+            "Its river ends up in the Black Sea",
             "Its country has no coast",
-            "Has no trams"
+            "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "No coast in this country, so returning the snorkel makes sense. The paperback for tunnel walls does not: Salzburg has no metro to be bored on.",
+          "wrongLine": "No coast in this country, so returning the snorkel makes sense. But the river here ends up in the Black Sea, so the Danes will wait for your bottle for a long time.",
           "to": "salzburg",
           "hours": 16
         }
       ],
       "learned": [
         {
-          "fact": "Prague: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "The Vltava flows through Prague and into the Elbe, which carries its water to the North Sea.",
+          "url": "https://en.wikipedia.org/wiki/Vltava"
         },
         {
           "fact": "Prague: Its country has no coast.",

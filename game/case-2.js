@@ -300,7 +300,7 @@ globalThis.CASE = {
           "facts": [
             "Traders fill the covered lanes of its souks",
             "Called the Ochre City, after its sandstone",
-            "Electric buses serve part of the city"
+            "Snake charmers perform on its great square"
           ]
         },
         {
@@ -310,7 +310,7 @@ globalThis.CASE = {
           "facts": [
             "Spice and gold traders fill its souks",
             "Houses in its oldest quarter are beige",
-            "Driverless metro trains run across the city"
+            "Nobody charms snakes on its squares"
           ],
           "wrongLine": "Dubai fits the bargaining in the souks, but its old quarter is sandy beige mud and coral stone, not red."
         },
@@ -321,7 +321,7 @@ globalThis.CASE = {
           "facts": [
             "Builds airliners in huge factories",
             "Called the Pink City, after its terracotta brick",
-            "Driverless metro trains cross the city"
+            "No snake charmers work on its squares"
           ],
           "wrongLine": "Toulouse fits the reddish walls, being the Pink City of red-orange brick, but it builds airliners, and nobody haggles over those at a stall."
         }

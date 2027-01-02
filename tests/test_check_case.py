@@ -170,6 +170,31 @@ def test_no_clue_and_no_fact_asks_for_a_sum_with_time_zones(case, words, caught)
         assert bool(found) is caught
 
 
+@pytest.mark.parametrize(
+    ("fact", "caught"),
+    [
+        ("Trams run through the streets", True),
+        ("Has no metro", True),
+        ("Trains of U-Bahn line U6 stop here", True),
+        ("Nearest trains run on the Western Line", True),
+        ("Trains stop both above and below the street", True),
+        ("Captured spies were once exchanged on its bridge", False),
+        ("Its harbour lies on the western shore", False),
+        ("Once a railway station, now full of paintings", False),
+    ],
+)
+def test_no_fact_is_about_trams_or_train_lines(case, fact, caught):
+    """They are in every guidebook, and nobody tells a friend about them."""
+    right_flight(case)["facts"][2] = fact
+    found = [x for x in check_case.failures(case) if "trams or train lines" in x]
+    assert bool(found) is caught
+
+
+def test_a_witness_may_drive_a_tram(case):
+    clue(case, "place").update(role="Tram driver", says="They waved at my tram. It waved back.")
+    assert not [x for x in check_case.failures(case) if "trams or train lines" in x]
+
+
 @pytest.mark.parametrize("key", ["briefing", "lose", "wrongWarrant"])
 def test_texts_do_not_name_the_thief(case, key):
     case[key] = f"Look for {check_case.thief(case)['name']}. You know them."

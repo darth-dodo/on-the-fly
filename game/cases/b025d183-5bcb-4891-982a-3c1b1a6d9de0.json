@@ -108,11 +108,10 @@
       "scene": "The Museum of Islamic Art standing on its island at the edge of the sea, with the corniche in front.",
       "witnesses": [
         {
-          "says": "They booked a lesson on sharing a junction with a train. Over there, they said, it waits at red lights like everyone else. Supposedly.",
+          "says": "They booked a lesson in steering two planks downhill. I teach cars. Over there, they said, people do it without even leaving town. They also asked where the brakes are.",
           "role": "Weary driving instructor",
           "kind": "place",
           "hours": 2,
-          "about": "trams",
           "points": {
             "fact": 0,
             "out": [
@@ -146,7 +145,7 @@
           "name": "Dubai",
           "country": "United Arab Emirates",
           "facts": [
-            "Trams run through the streets",
+            "People ski here, inside a shopping mall",
             "UNESCO calls it a city of design",
             "Sockets take plugs with three flat pins"
           ],
@@ -157,11 +156,11 @@
           "name": "Sapporo",
           "country": "Japan",
           "facts": [
-            "Trams run through the streets",
+            "People ski here, on a mountain in the city",
             "UNESCO calls it a city of media arts",
             "Three flat pins do not fit the sockets"
           ],
-          "wrongLine": "Your tram lesson pays off, since trams do run through these streets. The teapot praise misses, though: UNESCO calls Sapporo a city of media arts, however drip-free your spout.",
+          "wrongLine": "Your downhill lesson pays off, since people ski on a mountain in this city. The teapot praise misses, though: UNESCO calls Sapporo a city of media arts, however drip-free your spout.",
           "to": "sapporo",
           "hours": 22
         },
@@ -169,19 +168,19 @@
           "name": "Bangkok",
           "country": "Thailand",
           "facts": [
-            "Has no trams",
+            "People take boats here, on canals in the city",
             "UNESCO calls it a city of design",
             "Three flat pins do not fit the sockets"
           ],
-          "wrongLine": "Your teapot sketch belongs here, as UNESCO calls Bangkok a city of design. The junction lesson was wasted, however: there are no trams to wait at your red lights.",
+          "wrongLine": "Your teapot sketch belongs here, as UNESCO calls Bangkok a city of design. The downhill lesson was wasted, however: people take boats here, on very flat canals.",
           "to": "bangkok",
           "hours": 20
         }
       ],
       "learned": [
         {
-          "fact": "Dubai: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "Ski Dubai has real snow all year in a shopping mall, with five slopes and a mountain 85 metres high. Penguins live there too.",
+          "url": "https://en.wikipedia.org/wiki/Ski_Dubai"
         },
         {
           "fact": "Dubai: UNESCO calls it a city of design.",

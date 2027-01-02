@@ -35,11 +35,10 @@
           "hours": 3
         },
         {
-          "says": "They bought my dustiest poster, all saloons and gunslingers, and said their railway route shared its name with that sort of film. Then they tipped an imaginary hat.",
+          "says": "They bought my dustiest poster and swore to find the very spot where the hero once danced in the rain. It's at their next stop, they said. I said bring a hero.",
           "role": "Old film poster seller",
           "kind": "place",
           "hours": 4,
-          "about": "trains",
           "points": {
             "fact": 1,
             "out": [
@@ -54,7 +53,7 @@
           "country": "Mumbai",
           "facts": [
             "Leopards and cows live there",
-            "Nearest trains run on the Western and Harbour Lines",
+            "Movies are often made here",
             "About 27 kilometres from the Gateway of India"
           ],
           "to": "aareycolony",
@@ -65,10 +64,10 @@
           "country": "Mumbai",
           "facts": [
             "Flamingos come there in winter",
-            "Nearest trains run on the Harbour Line",
+            "Birdwatchers come here with their cameras",
             "About 9 kilometres from the Gateway of India"
           ],
-          "wrongLine": "Your posing tips suit Sewri, where flamingos come in winter. Your cowboy poster does not: the nearest trains run on the Harbour Line, and saloons rarely have harbours.",
+          "wrongLine": "Your posing tips suit Sewri, where flamingos come in winter. Your film poster does not: the cameras here belong to birdwatchers, and no flamingo has danced with a hero yet.",
           "to": "sewri",
           "hours": 16
         },
@@ -77,10 +76,10 @@
           "country": "Mumbai",
           "facts": [
             "People come to pray",
-            "Nearest trains run on the Western Line",
+            "Several movies have been made here",
             "About 7 kilometres from the Gateway of India"
           ],
-          "wrongLine": "Your cowboy poster fits, since the nearest trains run on the Western Line. The posing tips for unclothed models do not: people come here to pray, so kindly lower the camera.",
+          "wrongLine": "Your film poster fits, since several movies have been made here. The posing tips for unclothed models do not: people come here to pray, so kindly lower the camera.",
           "to": "hajialidargah",
           "hours": 14
         }
@@ -91,8 +90,8 @@
           "url": "https://en.wikipedia.org/wiki/Aarey_Forest"
         },
         {
-          "fact": "Aarey Colony: Nearest trains run on the Western and Harbour Lines.",
-          "url": "https://en.wikipedia.org/wiki/Ram_Mandir_railway_station"
+          "fact": "Film City, where many Hindi films are shot, lies on the land of Aarey Colony.",
+          "url": "https://en.wikipedia.org/wiki/Aarey_Milk_Colony"
         },
         {
           "fact": "Aarey Colony has at least 86 tree species and 22 bird species, and its leopards are watched by camera traps.",
@@ -334,7 +333,7 @@
           "facts": [
             "A quarter of offices and homes",
             "Named after an official",
-            "Nearest trains run on the Western Line"
+            "Close to the open sea in the west"
           ],
           "to": "cuffeparade",
           "hours": 5
@@ -345,7 +344,7 @@
           "facts": [
             "A quarter of offices",
             "Named after an officer",
-            "Nearest trains run on the Central and Harbour Lines"
+            "Beside the docks in the east"
           ],
           "wrongLine": "Your blank lanyard fits nicely in a quarter of offices. The APPROVED stamp does not: this place is named after an officer, not your paper-signing, swordless bigwig. Application rejected.",
           "to": "ballardestate",
@@ -357,7 +356,7 @@
           "facts": [
             "A railway station",
             "Named after a British governor",
-            "Nearest trains run on the Harbour Line"
+            "Beside the docks in the east"
           ],
           "wrongLine": "Your APPROVED stamp fits, as the name honours a British governor. The blank lanyard does not: this is a railway station, not whole streets of desks. Nobody waves you inside.",
           "to": "reayroad",

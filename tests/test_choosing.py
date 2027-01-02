@@ -99,6 +99,15 @@ def test_no_clue_is_about_something_that_is_missing():
     assert choosing.known(table(there), there, "trams") == [Clue("trams", "no trams")]
 
 
+def test_a_dull_question_rules_places_out_but_never_carries_a_clue():
+    """How high a city lies is no story, but it may be the third fact."""
+    riverton = place("Riverton", height=[2400])
+    t = table(riverton)
+    t["questions"]["height"] = {**t["questions"]["height"], "silent": "all"}
+    assert choosing.known(t, riverton, "height", silent=False) == []
+    assert choosing.known(t, riverton, "height") == [Clue("height", 2400)]
+
+
 def test_a_table_that_is_too_small_gives_no_puzzle_and_says_what_is_missing():
     small = leg(Highmoor={"water": ["lake"]})
     assert choosing.choose(small, seed=1) is None

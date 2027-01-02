@@ -35,11 +35,10 @@
           "hours": 3
         },
         {
-          "says": "For the railway they're riding next, they wanted its initial on their cap. I stitched an M, turned it upside down, and charged for two letters.",
+          "says": "They laughed at my antique cap. What they were off to see was already old when Genghis Khan was a baby, they said. I charged them for the cap anyway.",
           "role": "Thrifty cap embroiderer",
           "kind": "place",
           "hours": 4,
-          "about": "trains",
           "points": {
             "fact": 1,
             "out": [
@@ -54,7 +53,7 @@
           "country": "Mumbai",
           "facts": [
             "Named after a goddess",
-            "Nearest trains run on the Western and Harbour Lines",
+            "Cut out of the rock in the sixth century",
             "About 24 kilometres from the Gateway of India"
           ],
           "to": "jogeshwaricaves",
@@ -65,10 +64,10 @@
           "country": "Mumbai",
           "facts": [
             "Named after a goddess",
-            "Nearest trains run on the Central and Harbour Lines",
+            "Its goddess moved house when the road was widened",
             "About 4 kilometres from the Gateway of India"
           ],
-          "wrongLine": "A date with an immortal suits a place named after a goddess. Your upside-down M does not: the nearest trains here run on the Central and Harbour Lines.",
+          "wrongLine": "A date with an immortal suits a place named after a goddess. But she moved house when the road was widened for traffic, and Genghis Khan was long gone by then.",
           "to": "kalbadevi",
           "hours": 12
         },
@@ -77,10 +76,10 @@
           "country": "Mumbai",
           "facts": [
             "Named after an arrow in a legend",
-            "Nearest trains run on the Western Line",
+            "Its stone pool was built in 1127",
             "About 5 kilometres from the Gateway of India"
           ],
-          "wrongLine": "Your upside-down M sits nicely beside the Western Line. The immortal date does not: this place is named after an arrow in a legend, which rarely accepts dinner invitations.",
+          "wrongLine": "This stone pool is from 1127, so it was old before Genghis Khan could walk. The immortal date does not fit: this place is named after an arrow in a legend, which rarely accepts dinner invitations.",
           "to": "bangangatank",
           "hours": 14
         }
@@ -91,8 +90,8 @@
           "url": "https://en.wikipedia.org/wiki/Jogeshwari_Caves"
         },
         {
-          "fact": "Jogeshwari Caves: Nearest trains run on the Western and Harbour Lines.",
-          "url": "https://en.wikipedia.org/wiki/Jogeshwari_railway_station"
+          "fact": "The temple caves of Jogeshwari were cut in the sixth century, about 600 years before Genghis Khan was born.",
+          "url": "https://en.wikipedia.org/wiki/Jogeshwari_Caves"
         },
         {
           "fact": "Historian Walter Spink called the sixth-century Jogeshwari Caves the earliest major cave temple in India, and the largest by total length.",
@@ -335,7 +334,7 @@
           "facts": [
             "Covers about 2.3 hectares",
             "A large playing field",
-            "Nearest trains run on the Western Line"
+            "An old stone cross stands at its northern end"
           ],
           "to": "crossmaidan",
           "hours": 13
@@ -346,7 +345,7 @@
           "facts": [
             "Covers about 2.2 hectares",
             "A market hall",
-            "Nearest trains run on the Central and Harbour Lines"
+            "No old cross stands here"
           ],
           "wrongLine": "About 2.2 hectares suits your breathless sprinter's measurements nicely. The cricket whites do not: this is a market hall, where diving about for grass stains would end badly.",
           "to": "crawfordmarkettoday",
@@ -358,7 +357,7 @@
           "facts": [
             "Covers about 10 hectares",
             "A large playing field",
-            "Nearest trains run on the Central and Harbour Lines"
+            "No old cross stands here"
           ],
           "wrongLine": "A large playing field is ideal for grass-stained cricket whites. The sprint measurements are not: about 10 hectares is far more than a hundred metres by two hundred and a bit.",
           "to": "azadmaidan",

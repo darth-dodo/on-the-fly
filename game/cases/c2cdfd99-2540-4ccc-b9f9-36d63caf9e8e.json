@@ -55,7 +55,7 @@
           "facts": [
             "Has a king or queen",
             "A star and a cross on the country's flag",
-            "Trams run through the streets"
+            "Wild penguins nest beside one of its piers"
           ],
           "to": "melbourne",
           "hours": 9
@@ -66,7 +66,7 @@
           "facts": [
             "Has a king or queen",
             "A cross on the country's flag",
-            "Has no trams"
+            "No penguins nest in the country"
           ],
           "wrongLine": "Your cardboard crown would indeed face royal competition, since there is a king or queen here. But the flag bears a cross, so your starfish has no national duties.",
           "to": "nukualofa",
@@ -78,7 +78,7 @@
           "facts": [
             "In a republic",
             "A star on the country's flag",
-            "Has no trams"
+            "No penguins nest in the country"
           ],
           "wrongLine": "Your starfish feels at home, with a star on the country's flag. Your cardboard crown does not: this is a republic, so there is no genuine one to inherit.",
           "to": "palikir",

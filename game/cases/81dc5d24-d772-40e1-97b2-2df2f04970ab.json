@@ -220,11 +220,10 @@
           }
         },
         {
-          "says": "They bought earplugs. Their next hotel window sits just above rails set into the road, they said, and the clanging starts before breakfast. I sold them two pairs.",
+          "says": "They bought earplugs and brought them back. Somebody over there wrote tunes that the whole world hums, they said, and it would be rude. I still hear one of them.",
           "role": "Sleepy pharmacy assistant",
           "kind": "place",
           "hours": 4,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
@@ -239,7 +238,7 @@
           "country": "Norway",
           "facts": [
             "Pays in Norwegian crowns",
-            "Trams run through the streets",
+            "The composer Edvard Grieg was born here",
             "Has hosted the Eurovision Song Contest"
           ],
           "to": "bergen",
@@ -250,10 +249,10 @@
           "country": "Norway",
           "facts": [
             "Pays in Norwegian crowns",
-            "Has no trams",
+            "Explorers set out from here for the Arctic",
             "Has never hosted the Eurovision Song Contest"
           ],
-          "wrongLine": "The piggy bank would dine happily here on Norwegian crowns. But those earplugs were bought against clanging rails, and there are no trams here. Enjoy the unnecessary silence.",
+          "wrongLine": "The piggy bank would dine happily here on Norwegian crowns. But this town is known for explorers on their way to the Arctic, and explorers hum rather badly. Keep the earplugs.",
           "to": "troms",
           "hours": 14
         },
@@ -262,10 +261,10 @@
           "country": "Czechia",
           "facts": [
             "Pays in Czech crowns",
-            "Trams run through the streets",
+            "The composer Antonín Dvořák lived and died here",
             "Has never hosted the Eurovision Song Contest"
           ],
-          "wrongLine": "Your earplugs earn their keep here, with trams clanging through the streets. The piggy bank goes hungry, though: people pay in Czech crowns, and pigs in Oslo would not touch them.",
+          "wrongLine": "Returning the earplugs was wise, as Dvořák lived and died here. The piggy bank goes hungry, though: people pay in Czech crowns, and pigs in Oslo would not touch them.",
           "to": "prague",
           "hours": 12
         }
@@ -276,8 +275,8 @@
           "url": "https://en.wikipedia.org/wiki/List_of_circulating_currencies"
         },
         {
-          "fact": "Bergen: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "Edvard Grieg, who wrote In the Hall of the Mountain King, was born in Bergen in 1843 and died there in 1907.",
+          "url": "https://en.wikipedia.org/wiki/Edvard_Grieg"
         },
         {
           "fact": "Bergen gets so much rain from orographic lift that it can have more than two months of rainy days in a row.",
@@ -333,7 +332,7 @@
           "facts": [
             "About 300,000 people live there",
             "UNESCO calls it a city of literature",
-            "Has no trams"
+            "Four dragons guard one of its bridges"
           ],
           "to": "ljubljana",
           "hours": 9
@@ -344,7 +343,7 @@
           "facts": [
             "About 280,000 people live there",
             "UNESCO calls it a city of film",
-            "Trams run through the streets"
+            "No dragons guard its bridges"
           ],
           "wrongLine": "About 280,000 people could indeed queue for roughly 150 kilometres. But the tulip was promised a title for books, and UNESCO calls this a city of film.",
           "to": "sarajevo",
@@ -356,7 +355,7 @@
           "facts": [
             "About 1.7 million people live there",
             "UNESCO calls it a city of literature",
-            "Trams run through the streets"
+            "No dragons guard its bridges"
           ],
           "wrongLine": "UNESCO calls this a city of literature, so the tulip is booked. But about 1.7 million people live here, far too many for that 150-kilometre queue.",
           "to": "barcelona",

@@ -122,11 +122,10 @@
           }
         },
         {
-          "says": "When the film's ship finally reached a sheltered place to dock, they leapt up, announced their railway was named after one of those, and trod on me.",
+          "says": "When the film's ship finally sailed, they stood up and waved. Over there, they said, they could do that every day, with real ones. Then they trod on me.",
           "role": "Long-suffering cinema usher",
           "kind": "place",
           "hours": 3,
-          "about": "trains",
           "points": {
             "fact": 1,
             "out": [
@@ -148,7 +147,7 @@
           "country": "Mumbai",
           "facts": [
             "A fishing village inside the city",
-            "Nearest trains run on the Western and Harbour Lines",
+            "Looks out at the open sea",
             "Out in the suburbs"
           ],
           "to": "khardanda",
@@ -159,10 +158,10 @@
           "country": "Mumbai",
           "facts": [
             "A village inside the city",
-            "Nearest trains run on the Western Line",
+            "Narrow lanes, with no water in sight",
             "In the old city, in the south"
           ],
-          "wrongLine": "Your earplugs are justified in a village inside the city. The sheltered-place railway is not: the nearest trains run on the Western Line.",
+          "wrongLine": "Your earplugs are justified in a village inside the city. But these are narrow lanes with no water in sight, and waving at ships would worry the neighbours.",
           "to": "khotachiwadi",
           "hours": 20
         },
@@ -171,10 +170,10 @@
           "country": "Mumbai",
           "facts": [
             "A fort",
-            "Nearest trains run on the Harbour Line",
+            "Looks out over the harbour from a hill",
             "In the old city, in the south"
           ],
-          "wrongLine": "Your sheltered-place railway arrives nicely, as the nearest trains run on the Harbour Line. Your rooster earplugs are wasted: this is a fort, not a village.",
+          "wrongLine": "You could wave at ships all day, as this hill looks out over the harbour. Your rooster earplugs are wasted: this is a fort, not a village.",
           "to": "sewrifort",
           "hours": 18
         }
@@ -185,8 +184,8 @@
           "url": "https://en.wikipedia.org/wiki/Khar_Danda"
         },
         {
-          "fact": "Khar Danda: Nearest trains run on the Western and Harbour Lines.",
-          "url": "https://en.wikipedia.org/wiki/Khar_Road_railway_station"
+          "fact": "Khar Danda is a fishing village of the Koli, who lived here long before the city.",
+          "url": "https://en.wikipedia.org/wiki/Khar_Danda"
         },
         {
           "fact": "Long ago, villagers and Portuguese sailors built a beacon on a reef off Khar Danda, and it still warns boats today.",
@@ -242,7 +241,7 @@
           "facts": [
             "Built like a Gothic cathedral",
             "Named after a king",
-            "Nearest trains run on the Central and Harbour Lines"
+            "World Heritage since 2004"
           ],
           "to": "victoriaterminustoday",
           "hours": 11
@@ -253,7 +252,7 @@
           "facts": [
             "Built like a Gothic cathedral",
             "Named after the mother of a rich broker",
-            "Nearest trains run on the Western Line"
+            "World Heritage since 2018"
           ],
           "wrongLine": "Your stone monsters feel at home on something built like a Gothic cathedral. Your deep bows flop: this is named after a rich broker's mother, not royalty.",
           "to": "rajabaitower",
@@ -265,7 +264,7 @@
           "facts": [
             "Mixes Indian domes and arches with European plans",
             "First named after a visiting prince",
-            "Nearest trains run on the Western Line"
+            "World Heritage since 2018"
           ],
           "wrongLine": "Your deep bow is welcome, as this was first named after a visiting prince. Your stone monsters are not: here, Indian domes and arches mix with European plans.",
           "to": "csmvs",

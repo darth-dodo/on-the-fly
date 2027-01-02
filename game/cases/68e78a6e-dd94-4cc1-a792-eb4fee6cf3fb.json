@@ -55,7 +55,7 @@
           "facts": [
             "Lies 30 degrees north",
             "A star on the country's flag",
-            "Trams run through the streets"
+            "Jazz was born here"
           ],
           "to": "neworleans",
           "hours": 12
@@ -66,7 +66,7 @@
           "facts": [
             "Lies 30 degrees north",
             "A bird on the country's flag",
-            "Has no trams"
+            "Jazz came here from abroad"
           ],
           "wrongLine": "Your globe line fits nicely, as Cairo lies 30 degrees north. But the flag here sports a bird, so your twinkly sewing lesson has flown off course.",
           "to": "cairo",
@@ -78,7 +78,7 @@
           "facts": [
             "Lies 3 degrees south",
             "A star on the country's flag",
-            "Has no trams"
+            "Jazz came here from abroad"
           ],
           "wrongLine": "Your sewing lesson pays off, with a star on the flag here. But Manaus lies 3 degrees south, awkwardly far from that line on the globe.",
           "to": "manaus",
@@ -207,17 +207,17 @@
           "hours": 2
         },
         {
-          "says": "They scoffed at my timetable. Where they're headed, they said, trains run beneath the streets and let the traffic jams sit upstairs.",
+          "says": "They asked for one last stop at the beach, to say goodbye to the waves. Over there, they said, even the gulls need a map. I kept the engine running.",
           "role": "Grumpy bus driver",
           "kind": "place",
           "hours": 3,
-          "about": "metro",
           "points": {
             "fact": 0,
             "out": [
               "sfax"
             ]
-          }
+          },
+          "about": "sea"
         },
         {
           "says": "They practised squiggles from right to left, all joined up, hoping to spot the word for bakery over a doorway. My counter wears the ink.",
@@ -238,7 +238,7 @@
           "name": "Lahore",
           "country": "Pakistan",
           "facts": [
-            "Has a metro",
+            "Lies far from the sea",
             "Shop signs are in Arabic letters",
             "UNESCO calls it a city of literature"
           ],
@@ -249,11 +249,11 @@
           "name": "Yerevan",
           "country": "Armenia",
           "facts": [
-            "Has a metro",
+            "Lies far from the sea",
             "Shop signs are in Armenian letters",
             "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Yerevan has a metro, so the underground train talk fits. But shop signs wear Armenian letters, leaving all that joined-up, right-to-left squiggling with nothing to read.",
+          "wrongLine": "Yerevan lies far from the sea, so your goodbye to the waves fits. But shop signs wear Armenian letters, leaving all that joined-up, right-to-left squiggling with nothing to read.",
           "to": "yerevan",
           "hours": 16
         },
@@ -261,19 +261,19 @@
           "name": "Sfax",
           "country": "Tunisia",
           "facts": [
-            "Has no metro",
+            "A port by the sea",
             "Shop signs are in Arabic letters",
             "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Arabic shop signs reward all that right-to-left squiggling. But Sfax has no metro, so your traffic jams must share the upstairs with everything else.",
+          "wrongLine": "Arabic shop signs reward all that right-to-left squiggling. But Sfax is a port by the sea, so your waves are right here, a little hurt by the goodbye.",
           "to": "sfax",
           "hours": 10
         }
       ],
       "learned": [
         {
-          "fact": "Lahore: Has a metro.",
-          "url": "https://en.wikipedia.org/wiki/List_of_metro_systems"
+          "fact": "Lahore lies far inland, close to the border with India.",
+          "url": "https://en.wikipedia.org/wiki/Lahore"
         },
         {
           "fact": "Lahore: Shop signs are in Arabic letters.",

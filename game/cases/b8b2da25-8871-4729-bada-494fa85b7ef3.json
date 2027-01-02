@@ -294,11 +294,10 @@
       "scene": "A wide city square with a large department store facade and buses stopping in front of it.",
       "witnesses": [
         {
-          "says": "They chatted with my mole puppet. At their next stop, they promised it, you can catch a ride without ever leaving mole territory.",
+          "says": "They bought my mole puppet a tiny wallet. At their next stop, they promised it, you can ride from floor to floor and be broke before you reach the top.",
           "role": "Puppet maker with sharp tongue",
           "kind": "place",
           "hours": 2,
-          "about": "rides",
           "points": {
             "fact": 0,
             "out": [
@@ -332,7 +331,7 @@
           "name": "Central Station",
           "country": "Berlin",
           "facts": [
-            "Trains stop both above and below the street",
+            "Full of shops, one level above another",
             "A railway station",
             "Opened in 2006"
           ],
@@ -343,11 +342,11 @@
           "name": "Wittenbergplatz",
           "country": "Berlin",
           "facts": [
-            "Trains stop under the ground",
+            "A giant department store stands beside it",
             "A public square",
             "Laid out in 1892"
           ],
-          "wrongLine": "Your mole puppet nods: trains stop under the ground here. But your farewell rose wants a railway station, and you are standing in a public square.",
+          "wrongLine": "Your mole puppet opens its wallet: a giant department store stands beside this. But your farewell rose wants a railway station, and you are standing in a public square.",
           "to": "wittenbergplatz",
           "hours": 14
         },
@@ -355,18 +354,18 @@
           "name": "Schlesisches Tor",
           "country": "Berlin",
           "facts": [
-            "Trains stop high above the street",
+            "A brick station from 1902 with little to buy",
             "A railway station",
             "Opened in 1902"
           ],
-          "wrongLine": "Your farewell rose suits a railway station. Your mole puppet objects: trains here stop high above the street, which is no territory for a mole.",
+          "wrongLine": "Your farewell rose suits a railway station. Your mole puppet objects: there is little to buy in this old brick one, and its tiny wallet stays full.",
           "to": "schlesischestor",
           "hours": 10
         }
       ],
       "learned": [
         {
-          "fact": "Central Station: Trains stop both above and below the street.",
+          "fact": "The main station of Berlin has two levels for trains and three between them with shops and places to eat.",
           "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
         },
         {
@@ -374,7 +373,7 @@
           "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
         },
         {
-          "fact": "The main station was built on the site of the old Lehrter Bahnhof, which was demolished in 1957 while a small S-Bahn stop on the site survived.",
+          "fact": "The main station was built on the site of the old Lehrter Bahnhof, which was demolished in 1957.",
           "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
         }
       ]

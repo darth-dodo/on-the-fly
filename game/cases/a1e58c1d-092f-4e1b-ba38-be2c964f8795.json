@@ -121,11 +121,10 @@
           }
         },
         {
-          "says": "They begged me to hide them from the police. I refused. Pity, they said: one railway where they're going is named after exactly that offence.",
+          "says": "They studied the oldest map in my house. Their next stop has a place on it, they said, because nobody had to fill in the waves to make room. My rent is also old.",
           "role": "Law-abiding landlady",
           "kind": "place",
           "hours": 3,
-          "about": "trains",
           "points": {
             "fact": 1,
             "out": [
@@ -147,7 +146,7 @@
           "country": "Mumbai",
           "facts": [
             "Faces the open sea in the west",
-            "Nearest trains run on the Western and Harbour Lines",
+            "On the old shore of Salsette island",
             "Out in the suburbs"
           ],
           "to": "carterroad",
@@ -158,10 +157,10 @@
           "country": "Mumbai",
           "facts": [
             "Faces the open sea in the west",
-            "Nearest trains run on the Western Line",
+            "Built where the sea once was",
             "In the old city, in the south"
           ],
-          "wrongLine": "The open western sea would happily receive your bottle. But the nearest trains run on the Western Line, and \"Western\" is hardly an offence worth hiding from police.",
+          "wrongLine": "The open western sea would happily receive your bottle. But this was built where the sea once was, so on the oldest map you would be standing in the water.",
           "to": "marinedrive",
           "hours": 16
         },
@@ -170,10 +169,10 @@
           "country": "Mumbai",
           "facts": [
             "Faces the harbour in the east",
-            "Nearest trains run on the Harbour Line",
+            "On the old shore of Parel island",
             "In the old city, in the south"
           ],
-          "wrongLine": "Harbour Line trains suit your offence-named railway. Your bottle is less pleased: this place faces the harbour, in the east, so Arabia's reply may take a while.",
+          "wrongLine": "This was already a shore on the oldest map, so the landlady would approve. Your bottle is less pleased: this place faces the harbour, in the east, so Arabia's reply may take a while.",
           "to": "sewri",
           "hours": 22
         }
@@ -184,8 +183,8 @@
           "url": "https://en.wikipedia.org/wiki/Sangeet_Samrat_Naushad_Ali_Marg"
         },
         {
-          "fact": "Carter Road: Nearest trains run on the Western and Harbour Lines.",
-          "url": "https://en.wikipedia.org/wiki/Khar_Road_railway_station"
+          "fact": "Much of Mumbai stands on land that people won from the sea between seven islands. Salsette, to the north, was a much larger island of its own.",
+          "url": "https://en.wikipedia.org/wiki/Seven_Islands_of_Bombay"
         },
         {
           "fact": "The 1.25 kilometre walkway along the Arabian Sea was opened to the public in January 2002.",
@@ -242,7 +241,7 @@
           "facts": [
             "First named after a British official",
             "Built like a Gothic cathedral",
-            "Nearest trains run on the Central and Harbour Lines"
+            "Now named after a man who opened girls' schools"
           ],
           "to": "crawfordmarkettoday",
           "hours": 10
@@ -253,7 +252,7 @@
           "facts": [
             "Named after a British governor",
             "Built in the Art Deco style",
-            "Nearest trains run on the Western Line"
+            "Still has its old name"
           ],
           "wrongLine": "A British governor's name suits your rubber stamp and toy crown. Your balloon bishop, however, finds Art Deco here and nothing medieval enough to preach at.",
           "to": "brabournestadium",
@@ -265,7 +264,7 @@
           "facts": [
             "Named after a merchant",
             "Built like a Gothic cathedral",
-            "Nearest trains run on the Western Line"
+            "Still has its old name"
           ],
           "wrongLine": "Your balloon bishop feels at home, since this is built like a Gothic cathedral. Your rubber stamp objects: the name honours a merchant, not London's paperwork.",
           "to": "davidsassoonlibrary",

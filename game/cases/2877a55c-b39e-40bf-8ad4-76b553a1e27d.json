@@ -121,11 +121,10 @@
           }
         },
         {
-          "says": "They insisted on fat tyres. Thin ones slip into the rails set in the road, they said, and they planned on pedalling all over town.",
+          "says": "They wanted to ride in like a French general with a famous hat, one hand in the coat. He really did take their next stop, they said. His horse had no brakes either.",
           "role": "A grumpy bicycle mechanic",
           "kind": "place",
           "hours": 3,
-          "about": "trams",
           "points": {
             "fact": 1,
             "out": [
@@ -147,7 +146,7 @@
           "country": "Germany",
           "facts": [
             "National day is in October",
-            "Trams run through the streets",
+            "Napoleon's army took the city in 1806",
             "Has hosted the Summer Olympics"
           ],
           "to": "berlin",
@@ -158,10 +157,10 @@
           "country": "Fiji",
           "facts": [
             "National day is in October",
-            "Has no trams",
+            "Napoleon never came near it",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "Your pumpkin suits an October national day. But fat tyres seem a lot of caution in a town with no trams and so no tram rails to dodge.",
+          "wrongLine": "Your pumpkin suits an October national day. But Napoleon never came near this island, so nobody here will understand the hand in your coat.",
           "to": "nadi",
           "hours": 18
         },
@@ -170,10 +169,10 @@
           "country": "Egypt",
           "facts": [
             "National day is in July",
-            "Trams run through the streets",
+            "Napoleon's army took the city in 1798",
             "Has never hosted the Olympics"
           ],
-          "wrongLine": "Your fat tyres make sense where trams run through the streets. The pumpkin does not: the national day is in July, rather early for Halloween company.",
+          "wrongLine": "The hand in your coat makes sense, as Napoleon's army took this city in 1798. The pumpkin does not: the national day is in July, rather early for Halloween company.",
           "to": "alexandria",
           "hours": 12
         }
@@ -184,8 +183,8 @@
           "url": "https://en.wikipedia.org/wiki/National_day"
         },
         {
-          "fact": "Berlin: Trams run through the streets.",
-          "url": "https://en.wikipedia.org/wiki/List_of_tram_and_light_rail_transit_systems"
+          "fact": "Napoleon entered Berlin in October 1806, a few days after his soldiers had taken the city without a fight.",
+          "url": "https://en.wikipedia.org/wiki/Fall_of_Berlin_(1806)"
         },
         {
           "fact": "Albert Einstein rose to public fame during his years in Berlin, where his work went on to win a Nobel Prize for physics.",
@@ -334,7 +333,7 @@
           "facts": [
             "Signs are in Greek letters",
             "Traffic drives on the right",
-            "Has a metro"
+            "The first modern Olympics were held here"
           ],
           "to": "athens",
           "hours": 6
@@ -345,7 +344,7 @@
           "facts": [
             "Street names are in Greek letters",
             "Traffic drives on the left",
-            "Has no metro"
+            "Has never hosted the Olympics"
           ],
           "wrongLine": "Pi and omega are all over town, so your geometry is useful. But traffic here drives on the left, so your anticlockwise cake is facing trouble.",
           "to": "nicosia",
@@ -357,7 +356,7 @@
           "facts": [
             "Signs are in Ethiopia's own letters",
             "Traffic drives on the right",
-            "Has no metro"
+            "Has never hosted the Olympics"
           ],
           "wrongLine": "Your anticlockwise cake suits traffic that drives on the right. But Ethiopia writes in letters of its own, and not one of them is a pi.",
           "to": "addisababa",

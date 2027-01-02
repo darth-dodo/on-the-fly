@@ -108,17 +108,17 @@
       "scene": "Flinders Street Station with its yellow facade and a tram rolling past the entrance.",
       "witnesses": [
         {
-          "says": "They asked how far a beginner could swim. Where they're going, every continent lies across the sea, and they distrust boats and planes. I suggested patience.",
+          "says": "They asked me to teach them to swim in a dinner jacket. Some of the locals over there do nothing else, they said, and eat the fish whole.",
           "role": "Patient swimming instructor",
           "kind": "place",
           "hours": 2,
-          "about": "island",
           "points": {
             "fact": 0,
             "out": [
-              "perth"
+              "vancouver"
             ]
-          }
+          },
+          "about": "penguins"
         },
         {
           "says": "They booked one lesson, just for curtsying. Their next stop has someone with a crown at the very top, and apparently wobbling is rude.",
@@ -129,7 +129,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "koror"
+              "ushuaia"
             ]
           }
         },
@@ -146,7 +146,7 @@
           "name": "Wellington",
           "country": "New Zealand",
           "facts": [
-            "Lies on an island",
+            "Wild penguins nest in the country",
             "King Charles is head of state",
             "The capital of its country"
           ],
@@ -154,34 +154,34 @@
           "hours": 8
         },
         {
-          "name": "Koror",
-          "country": "Palau",
+          "name": "Ushuaia",
+          "country": "Argentina",
           "facts": [
-            "Lies on an island",
+            "Penguins nest on an island nearby",
             "King Charles does not reign here",
             "Not the capital of its country"
           ],
-          "wrongLine": "This is an island, so every continent is suitably across the sea. Your curtsy lesson is wasted, however, because King Charles does not reign here.",
-          "to": "koror",
+          "wrongLine": "Plenty of locals swim in dinner jackets near here. But King Charles does not reign here, and your curtsy is wasted on the birds.",
+          "to": "ushuaia",
           "hours": 14
         },
         {
-          "name": "Perth",
-          "country": "Australia",
+          "name": "Vancouver",
+          "country": "Canada",
           "facts": [
-            "Lies on the mainland",
-            "King Charles is head of state",
-            "Not the capital of its country"
+            "No penguins nest in the country",
+            "King Charles reigns here",
+            "Never the capital of its country"
           ],
-          "wrongLine": "Wobble carefully, because King Charles is head of state here. But you are on the mainland, so one continent requires no swimming at all, only shoes.",
-          "to": "perth",
+          "wrongLine": "Your curtsy suits a country where King Charles reigns. But nobody swims in a dinner jacket here, except perhaps after a wedding.",
+          "to": "vancouver",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Wellington: Lies on an island.",
-          "url": "https://en.wikipedia.org/wiki/Wellington"
+          "fact": "Little penguins, the smallest of all, nest along the shores around Wellington.",
+          "url": "https://en.wikipedia.org/wiki/Little_penguin"
         },
         {
           "fact": "Wellington: King Charles is head of state.",
@@ -208,28 +208,27 @@
           "hours": 2
         },
         {
-          "says": "They hushed my radio. When newsreaders say their next city \"has announced\" something, they explained, it means a whole nation's government. I just wanted music.",
+          "says": "They switched off my marching music. What would a general do over there, they asked, and then answered it themselves: wash the car, mostly.",
           "role": "Music-loving taxi driver",
           "kind": "place",
           "hours": 3,
-          "about": "capital",
           "points": {
             "fact": 0,
             "out": [
-              "adelaide"
+              "male"
             ]
-          }
+          },
+          "about": "army"
         },
         {
-          "says": "They refused air freight for their piano. A ship, they said, can take it right to their next city. The piano looked queasy.",
+          "says": "They handed back my climbing rope. The best view over there, they said, is from the top of somebody's fridge.",
           "role": "Weary piano mover",
           "kind": "place",
           "hours": 4,
-          "about": "sea",
           "points": {
             "fact": 1,
             "out": [
-              "canberra"
+              "sanjosecostarica"
             ]
           }
         }
@@ -239,45 +238,45 @@
           "name": "Majuro",
           "country": "Marshall Islands",
           "facts": [
-            "The capital of its country",
-            "A port by the sea",
-            "Lies 7 degrees north"
+            "The country has no standing army",
+            "Its highest spot is below three metres",
+            "A swimsuit is named after one of its islands"
           ],
           "to": "majuro",
           "hours": 8
         },
         {
-          "name": "Canberra",
-          "country": "Australia",
+          "name": "San José",
+          "country": "Costa Rica",
           "facts": [
-            "The capital of its country",
-            "Lies far from the sea",
-            "Lies 35 degrees south"
+            "Its country gave up its army in 1948",
+            "Lies over a kilometre up, between mountains",
+            "No swimsuit is named after its country"
           ],
-          "wrongLine": "This is the national capital, so \"has announced\" can indeed mean the whole government. But it lies far from the sea, and your piano's ship would need wheels.",
-          "to": "canberra",
+          "wrongLine": "A general would only wash the car here, since the army went home in 1948. But the mountains around you are taller than any fridge, and the rope would have been useful.",
+          "to": "sanjosecostarica",
           "hours": 12
         },
         {
-          "name": "Adelaide",
-          "country": "Australia",
+          "name": "Malé",
+          "country": "Maldives",
           "facts": [
-            "Not the capital of its country",
-            "A port by the sea",
-            "Lies 35 degrees south"
+            "The country has its own army",
+            "Hardly two metres above the waves",
+            "No swimsuit carries the name of its islands"
           ],
-          "wrongLine": "Your piano may relax: this port by the sea welcomes ships. It is not the national capital, though, so the city's announcements cannot speak for the government.",
-          "to": "adelaide",
+          "wrongLine": "The top of a fridge is indeed the best view here. But the Maldives have an army, so the generals have other things to do than wash the car.",
+          "to": "male",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Majuro: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Majuro"
+          "fact": "The Marshall Islands have no army. By treaty, the United States defends them.",
+          "url": "https://en.wikipedia.org/wiki/List_of_countries_without_armed_forces"
         },
         {
-          "fact": "Majuro: A port by the sea.",
+          "fact": "The highest point of Majuro is less than three metres above the sea.",
           "url": "https://en.wikipedia.org/wiki/Majuro"
         },
         {
@@ -294,17 +293,17 @@
       "scene": "A long sandy causeway beside a turquoise lagoon, lined with palm trees under a bright sky.",
       "witnesses": [
         {
-          "says": "They borrowed my ladle to practise changing gear left-handed. At their next stop, they said, drivers sit on the right. My soup went cold.",
+          "says": "They drank something brown from my ladle, then talked as if they had just left the dentist. Practice, they said. Over there, that is how you greet visitors.",
           "role": "Soup stall cook",
           "kind": "place",
           "hours": 2,
-          "about": "side",
           "points": {
             "fact": 0,
             "out": [
-              "portvila"
+              "harare"
             ]
-          }
+          },
+          "about": "kava"
         },
         {
           "role": "Bicycle repair mechanic",
@@ -322,7 +321,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "honiara"
+              "apia"
             ]
           }
         }
@@ -332,42 +331,42 @@
           "name": "Suva",
           "country": "Fiji",
           "facts": [
-            "Traffic drives on the left",
+            "People drink kava, a root that numbs the tongue",
             "Lies 18 degrees south",
-            "National day is in October"
+            "Its museum shows forks for eating people"
           ],
           "to": "suva",
           "hours": 9
         },
         {
-          "name": "Honiara",
-          "country": "Solomon Islands",
+          "name": "Apia",
+          "country": "Samoa",
           "facts": [
-            "Traffic drives on the left",
-            "Lies 9 degrees south",
-            "National day is in July"
+            "Guests get kava, a root that numbs the mouth",
+            "Lies 14 degrees south",
+            "No museum here shows forks for cannibals"
           ],
-          "wrongLine": "Traffic keeps left here, so your ladle practice makes sense. But you are only 9 degrees south, and that first slice of cake runs to 18.",
-          "to": "honiara",
+          "wrongLine": "A welcome that feels like the dentist is waiting for you here. But Samoa lies 14 degrees south, and your first slice of cake goes on to 18.",
+          "to": "apia",
           "hours": 12
         },
         {
-          "name": "Port Vila",
-          "country": "Vanuatu",
+          "name": "Harare",
+          "country": "Zimbabwe",
           "facts": [
-            "Traffic drives on the right",
-            "Lies 18 degrees south",
-            "National day is in July"
+            "Kava is no old custom here",
+            "Also lies 18 degrees south",
+            "Nobody here collects the forks of cannibals"
           ],
-          "wrongLine": "Your cake is accurate: 18 degrees south is exactly one slice from the equator. But traffic drives on the right here, so your soup suffered for nothing.",
-          "to": "portvila",
+          "wrongLine": "The first slice of cake ends right here, 18 degrees south. But nobody greets you with a brown drink that feels like the dentist, so the soup was for nothing.",
+          "to": "harare",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Suva: Traffic drives on the left.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "In Fiji, visitors are welcomed with a bowl of kava. It tastes of earth and makes the lips tingle.",
+          "url": "https://en.wikipedia.org/wiki/Kava"
         },
         {
           "fact": "Suva: Lies 18 degrees south.",

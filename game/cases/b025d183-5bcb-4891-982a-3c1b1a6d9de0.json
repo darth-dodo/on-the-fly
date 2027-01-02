@@ -15,15 +15,14 @@
       "scene": "The golden domes of the Omar Ali Saifuddien Mosque rising over the water at midday.",
       "witnesses": [
         {
-          "says": "They heard me read the Cairo newspaper aloud and begged for lessons, hoping to sound out the names painted above barbers' doors at their next stop.",
+          "says": "They heard me read the racing results and asked how small a robot has to be to sit on a hump. Over there, they said, it is a proper job.",
           "role": "Retired newsreader",
           "kind": "place",
           "hours": 2,
-          "about": "script",
           "points": {
             "fact": 0,
             "out": [
-              "kathmandu"
+              "johannesburg"
             ]
           }
         },
@@ -35,15 +34,14 @@
           "hours": 3
         },
         {
-          "says": "They barged into my lesson. Name any nation, they said, and these children must answer with one special city. Their next stop is one of those answers.",
+          "says": "They drew a ball on my blackboard. For one night, they said, half the people on Earth looked at their next stop, and the losers cried on live television.",
           "role": "Interrupted geography teacher",
           "kind": "place",
           "hours": 4,
-          "about": "capital",
           "points": {
             "fact": 1,
             "out": [
-              "karachi"
+              "abudhabi"
             ]
           }
         }
@@ -53,46 +51,46 @@
           "name": "Doha",
           "country": "Qatar",
           "facts": [
-            "Shop signs are in Arabic letters",
-            "The capital of its country",
-            "Traffic drives on the right"
+            "Machines ride the racing camels here",
+            "A football World Cup final was played close by",
+            "Its country has only one neighbour on land"
           ],
           "to": "doha",
           "hours": 8
         },
         {
-          "name": "Karachi",
-          "country": "Pakistan",
+          "name": "Abu Dhabi",
+          "country": "United Arab Emirates",
           "facts": [
-            "Shop signs are in Arabic letters",
-            "Not the capital of its country",
-            "Traffic drives on the left"
+            "Racing camels carry little machines as riders",
+            "The football World Cup was never held here",
+            "Its country has two neighbours on land"
           ],
-          "wrongLine": "The painted names here come in Arabic letters, so that reading lesson suits you nicely. Sadly, Karachi is not its country's capital, so naming a nation will never get schoolchildren to answer with it.",
-          "to": "karachi",
+          "wrongLine": "Small robots ride the humps here too. But no World Cup was ever held in Abu Dhabi, so half the planet has not watched anybody cry here yet.",
+          "to": "abudhabi",
           "hours": 12
         },
         {
-          "name": "Kathmandu",
-          "country": "Nepal",
+          "name": "Johannesburg",
+          "country": "South Africa",
           "facts": [
-            "Shop signs are in Devanagari letters",
-            "The capital of its country",
-            "Traffic drives on the left"
+            "No camel races here",
+            "A football World Cup final was played here",
+            "Its country has six neighbours on land"
           ],
-          "wrongLine": "Kathmandu is its country's capital, so your schoolchildren can proudly recite it. The barbers' names, however, are painted in Devanagari letters, and no Cairo newspaper will help you with those.",
-          "to": "kathmandu",
+          "wrongLine": "Half the people on Earth did watch Johannesburg for one night, in 2010. But no camel races here, and a robot would have to take the bus.",
+          "to": "johannesburg",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Doha: Shop signs are in Arabic letters.",
-          "url": "https://en.wikipedia.org/wiki/List_of_writing_systems"
+          "fact": "In Qatar, small robots with whips have ridden the racing camels since 2005. Before that, children had to do it.",
+          "url": "https://en.wikipedia.org/wiki/Camel_racing"
         },
         {
-          "fact": "Doha: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Doha"
+          "fact": "The final of the 2022 World Cup was played in Lusail, just north of Doha. Argentina won on penalties.",
+          "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final"
         },
         {
           "fact": "Doha was founded in the 1820s as an offshoot of the older settlement of Al Bidda.",
@@ -293,17 +291,17 @@
       "scene": "The tall tiled minaret of the Kalon complex against a pale blue sky, with a dome beside it.",
       "witnesses": [
         {
-          "says": "Laid flat, they said, their next town's height over the ocean would be under three minutes' stroll. Even my dog might finish it.",
+          "says": "They asked if my dog could hold another dog's tail with its nose. Whole families go for walks like that over there, they said.",
           "role": "Owner of a lazy dachshund",
           "kind": "place",
           "hours": 2,
-          "about": "height",
           "points": {
             "fact": 0,
             "out": [
-              "ankara"
+              "bucharest"
             ]
-          }
+          },
+          "about": "elephants"
         },
         {
           "role": "Ceramic bowl painter",
@@ -313,11 +311,10 @@
           "hours": 3
         },
         {
-          "says": "They wanted sunscreen for one arm only, the left. At the next stop, they explained, it'll hang out of the window while they steer.",
+          "says": "They wanted something for a stiff neck. Somebody over there fell in love with a monument in Paris, they said, and put one up in the middle of the traffic.",
           "role": "Pharmacist with little patience",
           "kind": "place",
           "hours": 4,
-          "about": "side",
           "points": {
             "fact": 1,
             "out": [
@@ -331,8 +328,8 @@
           "name": "Vientiane",
           "country": "Laos",
           "facts": [
-            "Lies 174 metres above the sea",
-            "Traffic drives on the right",
+            "Wild elephants live in the country",
+            "Has its own copy of the Arc de Triomphe",
             "Its country has no coast"
           ],
           "to": "vientiane",
@@ -342,35 +339,35 @@
           "name": "Kuala Lumpur",
           "country": "Malaysia",
           "facts": [
-            "Lies 63 metres above the sea",
-            "Traffic drives on the left",
+            "Elephants live wild in the country",
+            "Never built an Arc de Triomphe",
             "Its country has a coast"
           ],
-          "wrongLine": "Kuala Lumpur lies 63 metres above the sea, a stroll even your dog might manage. The sunburnt left arm stays indoors, however, because traffic here drives on the left.",
+          "wrongLine": "Families here do walk nose to tail. But Kuala Lumpur never copied the monument in Paris, and your stiff neck comes from its skyscrapers.",
           "to": "kualalumpur",
           "hours": 16
         },
         {
-          "name": "Ankara",
-          "country": "Turkey",
+          "name": "Bucharest",
+          "country": "Romania",
           "facts": [
-            "Lies 938 metres above the sea",
-            "Traffic drives on the right",
-            "Its country has a coast"
+            "No wild elephants in the country",
+            "Has an arch modelled on the Arc de Triomphe",
+            "The Black Sea touches its country"
           ],
-          "wrongLine": "Traffic here drives on the right, so your left arm may dangle out and sizzle. Ankara lies 938 metres above the sea, though, far beyond a three-minute stroll.",
-          "to": "ankara",
+          "wrongLine": "A monument like the one in Paris does stand in the traffic here. But nobody walks nose to tail in Romania, and the dachshund is relieved.",
+          "to": "bucharest",
           "hours": 10
         }
       ],
       "learned": [
         {
-          "fact": "Vientiane: Lies 174 metres above the sea.",
-          "url": "https://en.wikipedia.org/wiki/Vientiane"
+          "fact": "Laos was once called Lan Xang, the land of a million elephants. A few hundred are left in the wild.",
+          "url": "https://en.wikipedia.org/wiki/Lan_Xang"
         },
         {
-          "fact": "Vientiane: Traffic drives on the right.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "The Patuxai in Vientiane was built with American cement meant for an airport. It is called the vertical runway.",
+          "url": "https://en.wikipedia.org/wiki/Patuxai"
         },
         {
           "fact": "Vientiane's name can mean 'walled city of sandalwood' or 'walled city of the moon', depending on which Lao word you read.",

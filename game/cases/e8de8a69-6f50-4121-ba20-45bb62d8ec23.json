@@ -70,14 +70,14 @@
           "points": {
             "fact": 0,
             "out": [
-              "halifax"
+              "edinburgh"
             ]
           }
         },
         {
           "role": "Coffee seller",
           "hours": 3,
-          "says": "They wanted a hat that stays on in a sea wind. I sell coffee, so I sold them coffee.",
+          "says": "They sat all day over one cup and scribbled about a boy with a wand. Somebody began like that over there, they said, and now owns a castle or two.",
           "kind": "place",
           "points": {
             "fact": 1,
@@ -101,7 +101,7 @@
           "hours": 8,
           "facts": [
             "Port wine is aged just across the river",
-            "Its western edge is on the Atlantic",
+            "J. K. Rowling taught English here",
             "The second largest city in its country"
           ]
         },
@@ -111,21 +111,22 @@
           "hours": 10,
           "facts": [
             "Its taverns serve wine from the hills around",
-            "Far inland, on the Rhine",
+            "Gutenberg printed his first books here",
             "The capital of a German state"
           ],
-          "wrongLine": "Mainz pours something better, with a year on the label, so that fits. But it is far inland, and your hat stays on by itself."
+          "wrongLine": "Mainz pours something better, with a year on the label, so that fits. But here it was Gutenberg who made books, and he never mentioned a boy with a wand."
         },
         {
-          "to": "halifax",
-          "name": "Halifax",
+          "to": "edinburgh",
+          "name": "Edinburgh",
           "hours": 18,
           "facts": [
-            "Known for its lighthouses and lobster",
-            "Its big harbour opens onto the Atlantic",
-            "The capital of a Canadian province"
+            "Whisky is the local pride",
+            "J. K. Rowling wrote in its cafés",
+            "The capital of Scotland"
           ],
-          "wrongLine": "The wind off the Atlantic takes your hat at once. But Halifax is known for lobster, and nobody puts a year on that."
+          "wrongLine": "The boy with the wand grew up in cafés here as well. But the small glass with a year on the label holds whisky, and your hosts would call it something else entirely.",
+          "country": "United Kingdom"
         }
       ],
       "learned": [
@@ -140,6 +141,10 @@
         {
           "fact": "Kraków is the second-largest city in Poland and was the royal capital.",
           "url": "https://en.wikipedia.org/wiki/Kraków"
+        },
+        {
+          "fact": "J. K. Rowling lived in Porto in the early 1990s. She gave English lessons at night and wrote about Harry Potter by day.",
+          "url": "https://en.wikipedia.org/wiki/J._K._Rowling"
         }
       ]
     },

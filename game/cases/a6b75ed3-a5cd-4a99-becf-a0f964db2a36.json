@@ -108,28 +108,27 @@
       "scene": "The white colonial facades and bell tower of the cathedral on Sucre's central plaza.",
       "witnesses": [
         {
-          "says": "They wanted a number lock with a different code for every resident of their next city. Five dials weren't enough; six left plenty spare.",
+          "says": "They asked for a garden gate that holds back six tonnes. Over there, they said, somebody very large comes for the vegetables and does not ring.",
           "role": "A baffled locksmith",
           "kind": "place",
           "hours": 2,
-          "about": "size",
           "points": {
             "fact": 0,
             "out": [
-              "dhaka"
+              "apia"
             ]
-          }
+          },
+          "about": "elephants"
         },
         {
-          "says": "Rehearsing for their next stop, they cycled straight at me and swerved to their left. I swerved to my right. We met properly.",
+          "says": "They mimed a full beer mug, a moustache and a very straight queue. The people who once ran the place, they said, sailed home to Hamburg and left the recipe.",
           "role": "Bruised street mime",
           "kind": "place",
           "hours": 3,
-          "about": "side",
           "points": {
             "fact": 1,
             "out": [
-              "washingtondc"
+              "gaborone"
             ]
           }
         },
@@ -146,46 +145,46 @@
           "name": "Windhoek",
           "country": "Namibia",
           "facts": [
-            "About 490,000 people live there",
-            "Traffic drives on the left",
+            "Wild elephants live in the country",
+            "Germany once ruled the country",
             "Wild penguins nest in the country"
           ],
           "to": "windhoek",
           "hours": 8
         },
         {
-          "name": "Washington, D.C.",
-          "country": "United States",
+          "name": "Gaborone",
+          "country": "Botswana",
           "facts": [
-            "About 690,000 people live there",
-            "Traffic drives on the right",
+            "Elephants roam the country in huge numbers",
+            "Germany never ruled the country",
             "No penguins nest in the country"
           ],
-          "wrongLine": "About 690,000 people live here, so six dials leave codes to spare. The cyclist swerving left fares worse, because traffic here drives on the right.",
-          "to": "washingtondc",
+          "wrongLine": "Somebody very large would walk straight through your gate here. But Germany never ruled Botswana, so the moustache and the beer mug stay a mime.",
+          "to": "gaborone",
           "hours": 18
         },
         {
-          "name": "Dhaka",
-          "country": "Bangladesh",
+          "name": "Apia",
+          "country": "Samoa",
           "facts": [
-            "About 10.3 million people live there",
-            "Traffic drives on the left",
-            "No penguins nest in the country"
+            "No wild elephants in the country",
+            "Germany ruled the islands until 1914",
+            "Penguins do not nest here"
           ],
-          "wrongLine": "Swerving left suits you here, where traffic drives on the left. The six-dial lock gives up: about 10.3 million people live here, too many for its codes.",
-          "to": "dhaka",
+          "wrongLine": "The old bosses did sail home to Germany and leave a taste for beer. But nobody of six tonnes comes for the vegetables in Samoa. A small fence will do.",
+          "to": "apia",
           "hours": 26
         }
       ],
       "learned": [
         {
-          "fact": "Windhoek: About 490,000 people live there.",
-          "url": "https://en.wikipedia.org/wiki/Windhoek"
+          "fact": "Elephants in the north-west of Namibia live in the desert and dig for water with their feet and trunks.",
+          "url": "https://en.wikipedia.org/wiki/Desert_elephant"
         },
         {
-          "fact": "Windhoek: Traffic drives on the left.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "Namibia was the colony of German South West Africa until 1915.",
+          "url": "https://en.wikipedia.org/wiki/German_South_West_Africa"
         },
         {
           "fact": "Windhoek was founded a second time in 1890 by a German army major, after decades of conflict and abandonment had left the town almost empty.",
@@ -208,28 +207,27 @@
           "hours": 2
         },
         {
-          "says": "They wanted a festival haircut. Brussels once crowned their next city queen of the arts for a whole year, apparently. I own one pair of clippers.",
-          "role": "Weary local barber",
+          "says": "They left me a uniform with medals, for good. Over there, they said, you could salute all day and nobody would know what you want.",
+          "role": "Fussy dry cleaner",
           "kind": "place",
           "hours": 3,
-          "about": "culture",
           "points": {
             "fact": 0,
             "out": [
-              "yerevan"
+              "rotorua"
             ]
-          }
+          },
+          "about": "army"
         },
         {
-          "says": "They wanted their suit pressed for gatecrashing ambassadors' parties. At the next stop, they said, there are real embassies to sneak into, not just consulates.",
-          "role": "Fussy dry cleaner",
+          "says": "They refused my steaming towel. At the next stop, they said, you drill a hole in the lawn and the planet does it for free.",
+          "role": "Weary local barber",
           "kind": "place",
           "hours": 4,
-          "about": "capital",
           "points": {
             "fact": 1,
             "out": [
-              "istanbul"
+              "panamacity"
             ]
           }
         }
@@ -239,46 +237,46 @@
           "name": "Reykjavík",
           "country": "Iceland",
           "facts": [
-            "Has been a European Capital of Culture",
-            "The capital of its country",
+            "The country has no standing army",
+            "Hot water from the ground heats the homes",
             "Lies 64 degrees north"
           ],
           "to": "reykjavik",
           "hours": 9
         },
         {
-          "name": "Istanbul",
-          "country": "Turkey",
+          "name": "Panama City",
+          "country": "Panama",
           "facts": [
-            "Has been a European Capital of Culture",
-            "Not the capital of its country",
+            "There is no army in the country",
+            "It is so warm that homes need no heating",
             "Lies 41 degrees north"
           ],
-          "wrongLine": "The festival haircut works, as this city has been a European Capital of Culture. The pressed suit's embassy dreams crumple: this is not the country's capital.",
-          "to": "istanbul",
+          "wrongLine": "You could salute here all day, and nobody would know why. But no home needs heating in Panama, so nobody drills for a hot towel.",
+          "to": "panamacity",
           "hours": 22
         },
         {
-          "name": "Yerevan",
-          "country": "Armenia",
+          "name": "Rotorua",
+          "country": "New Zealand",
           "facts": [
-            "Has never been European Capital of Culture",
-            "The capital of its country",
+            "The country has its own army",
+            "Hot springs bubble in gardens all over town",
             "Lies 40 degrees north"
           ],
-          "wrongLine": "Your pressed suit may gatecrash happily, since this city is its country's capital. The festival haircut was wasted: this city has never been European Capital of Culture.",
-          "to": "yerevan",
+          "wrongLine": "The planet does hand out hot towels for free in these gardens. But New Zealand has an army, which would have liked the uniform back.",
+          "to": "rotorua",
           "hours": 24
         }
       ],
       "learned": [
         {
-          "fact": "Reykjavík: Has been a European Capital of Culture.",
-          "url": "https://en.wikipedia.org/wiki/European_Capital_of_Culture"
+          "fact": "Iceland has had no army since 1869. It has a coast guard.",
+          "url": "https://en.wikipedia.org/wiki/List_of_countries_without_armed_forces"
         },
         {
-          "fact": "Reykjavík: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Reykjavík"
+          "fact": "About nine in ten homes in Iceland are heated with hot water from the ground.",
+          "url": "https://en.wikipedia.org/wiki/Geothermal_power_in_Iceland"
         },
         {
           "fact": "Reykjavík's story begins in 874 with a Norse settler, yet the town was not officially founded until 1786 as a trading post.",

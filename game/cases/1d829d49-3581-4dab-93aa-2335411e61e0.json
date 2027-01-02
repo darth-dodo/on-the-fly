@@ -15,17 +15,17 @@
       "scene": "A bustling Atlantic seafront at dusk, with fishing boats along the quay and a wide promenade curving past the harbour.",
       "witnesses": [
         {
-          "says": "Two coats of polish, they demanded. Their next city is where the president goes to work, and you never know who'll offer you a lift.",
+          "says": "They chewed celery and stared at their shoes. Over there, they said, you may meet a very large relative who beats their own chest, and eye contact is rude.",
           "role": "Shoe shiner",
           "kind": "place",
           "hours": 2,
-          "about": "capital",
           "points": {
             "fact": 0,
             "out": [
-              "livingstone"
+              "dodoma"
             ]
-          }
+          },
+          "about": "gorillas"
         },
         {
           "role": "Night ferry ticket clerk",
@@ -35,17 +35,17 @@
           "hours": 3
         },
         {
-          "says": "During their trim, they rehearsed in Shakespeare's mother tongue, because the government forms at their next stop come written in it. Terribly dramatic.",
+          "says": "They had me write a farewell card to a crowded old harbour town. Their next stop, they said, stole its president, and nobody has apologised yet.",
           "role": "Barber with sharp scissors",
           "kind": "place",
           "hours": 4,
-          "about": "language",
           "points": {
             "fact": 1,
             "out": [
-              "maputo"
+              "kigali"
             ]
-          }
+          },
+          "about": "throne"
         }
       ],
       "flights": [
@@ -53,46 +53,46 @@
           "name": "Abuja",
           "country": "Nigeria",
           "facts": [
-            "The capital of its country",
-            "The official language is English",
+            "Wild gorillas live in the country",
+            "Took over as capital from Lagos, by the sea",
             "UNESCO calls it a city of literature"
           ],
           "to": "abuja",
           "hours": 9
         },
         {
-          "name": "Maputo",
-          "country": "Mozambique",
+          "name": "Kigali",
+          "country": "Rwanda",
           "facts": [
-            "The capital of its country",
-            "The official language is Portuguese",
+            "Gorillas live wild in the country",
+            "Did not take over from a city by the sea",
             "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "The president does go to work in this capital, so bravo. Those English government forms, however, flop: the official language here is Portuguese.",
-          "to": "maputo",
+          "wrongLine": "A very large relative may well beat their chest in Rwanda. But Kigali took no president away from a harbour town, so your farewell card has no address.",
+          "to": "kigali",
           "hours": 14
         },
         {
-          "name": "Livingstone",
-          "country": "Zambia",
+          "name": "Dodoma",
+          "country": "Tanzania",
           "facts": [
-            "Not the capital of its country",
-            "The official language is English",
+            "No wild gorillas in the country",
+            "Took over as capital from Dar es Salaam, by the sea",
             "Not a Creative City of UNESCO"
           ],
-          "wrongLine": "Your English government forms are right at home, English being official. The president's workplace is another matter, since this is not the capital. Keep your shoes unpolished.",
-          "to": "livingstone",
+          "wrongLine": "Dodoma did take over from a harbour town, and the card fits nicely. But no gorilla lives in this country, so you may look up from your shoes.",
+          "to": "dodoma",
           "hours": 12
         }
       ],
       "learned": [
         {
-          "fact": "Abuja: The capital of its country.",
-          "url": "https://en.wikipedia.org/wiki/Abuja"
+          "fact": "Cross River gorillas, the rarest of all, live in the hills between Nigeria and Cameroon.",
+          "url": "https://en.wikipedia.org/wiki/Cross_River_gorilla"
         },
         {
-          "fact": "Abuja: The official language is English.",
-          "url": "https://en.wikipedia.org/wiki/List_of_official_languages_by_country_and_territory"
+          "fact": "Abuja replaced Lagos as the capital of Nigeria in December 1991.",
+          "url": "https://en.wikipedia.org/wiki/Abuja"
         },
         {
           "fact": "Abuja's geography is defined by Aso Rock, a 400 metre monolith left behind by water erosion.",
@@ -108,30 +108,30 @@
       "scene": "A broad boulevard leading toward a tall, rocky monolith that rises sharply out of the green plain.",
       "witnesses": [
         {
-          "says": "Riding to my top floor, thirtieth of thirty, they remarked that their next town sits nowhere near this far up from the ocean.",
+          "says": "Top floor, they said, was a poor effort. Where they are going, people once pressed a button and something went up and is still not back.",
           "role": "Bored lift mechanic",
           "kind": "place",
           "hours": 2,
-          "about": "height",
           "points": {
             "fact": 0,
             "out": [
-              "lusaka"
+              "libreville"
             ]
-          }
+          },
+          "about": "rockets"
         },
         {
-          "says": "They sold me their phrasebooks. Where they're going, the old colonial bosses spoke English, so they reckon they'll manage. Bold, given their spelling.",
+          "says": "They sold me their winter stories, then asked for a book on standing with one foot in each half of the world. I stock neither half.",
           "role": "Secondhand bookseller",
           "kind": "place",
           "hours": 3,
-          "about": "past",
           "points": {
             "fact": 1,
             "out": [
-              "beira"
+              "algiers"
             ]
-          }
+          },
+          "about": "equator"
         },
         {
           "role": "Florist with hay fever",
@@ -146,46 +146,46 @@
           "name": "Mombasa",
           "country": "Kenya",
           "facts": [
-            "Lies 50 metres above the sea",
-            "The country was once ruled from London",
+            "Rockets have carried satellites up from its country",
+            "The Equator runs across the country",
             "Its old town stands on an island"
           ],
           "to": "mombasa",
           "hours": 11
         },
         {
-          "name": "Beira",
-          "country": "Mozambique",
+          "name": "Algiers",
+          "country": "Algeria",
           "facts": [
-            "Lies 14 metres above the sea",
-            "The country was once ruled from Lisbon",
+            "A rocket has put a satellite up from its country",
+            "The Equator does not touch the country",
             "Lies on the mainland"
           ],
-          "wrongLine": "At 14 metres above the sea, your low-lying town checks out. The English-speaking colonial bosses do not: this country was ruled from Lisbon. Your phrasebook sulks.",
-          "to": "beira",
+          "wrongLine": "The thing that went up and never came back fits: a satellite left from the desert here in 1965. But the Equator is far away, so both of your feet are in the same half.",
+          "to": "algiers",
           "hours": 14
         },
         {
-          "name": "Lusaka",
-          "country": "Zambia",
+          "name": "Libreville",
+          "country": "Gabon",
           "facts": [
-            "Lies 1,279 metres above the sea",
-            "The country was once ruled from London",
+            "No satellite was ever launched from its country",
+            "The Equator crosses the country",
             "Lies on the mainland"
           ],
-          "wrongLine": "English-speaking colonial bosses fit nicely, as this country was ruled from London. A town barely above the ocean does not: you are 1,279 metres up. Breathe.",
-          "to": "lusaka",
+          "wrongLine": "One foot in each half works in Gabon. But nobody ever sent a satellite up from here, and the lift mechanic is not impressed.",
+          "to": "libreville",
           "hours": 16
         }
       ],
       "learned": [
         {
-          "fact": "Mombasa: Lies 50 metres above the sea.",
-          "url": "https://en.wikipedia.org/wiki/Mombasa"
+          "fact": "From 1967 to 1988, a platform off the coast near Malindi in Kenya sent satellites into space.",
+          "url": "https://en.wikipedia.org/wiki/Broglio_Space_Center"
         },
         {
-          "fact": "Mombasa: The country was once ruled from London.",
-          "url": "https://en.wikipedia.org/wiki/Kenya"
+          "fact": "The Equator runs through Kenya, and signs beside the road mark the spot.",
+          "url": "https://en.wikipedia.org/wiki/Equator"
         },
         {
           "fact": "Mombasa was the first capital of British East Africa, before the capital was moved inland in 1907.",
@@ -208,17 +208,17 @@
           "hours": 2
         },
         {
-          "says": "They bought one mango, then rehearsed crossing the street: look right first, then left. At the next stop, they said, the order matters.",
+          "says": "They wanted a basket that floats, big enough for a baby. Put it in the water over there, they said, and it ends up with the pharaohs.",
           "role": "Roadside mango seller",
           "kind": "place",
           "hours": 3,
-          "about": "side",
           "points": {
             "fact": 0,
             "out": [
-              "lalibela"
+              "lusaka"
             ]
-          }
+          },
+          "about": "river"
         },
         {
           "says": "They wanted their piano sent ahead, then groaned: no ocean freighter can reach that nation, so some neighbour's port must unload it first.",
@@ -229,7 +229,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "capetown"
+              "luxor"
             ]
           }
         }
@@ -239,42 +239,42 @@
           "name": "Kampala",
           "country": "Uganda",
           "facts": [
-            "Traffic drives on the left",
+            "The Nile begins its long journey in the country",
             "Its country has no coast",
-            "Sockets take plugs with three flat pins"
+            "Wild gorillas live in the country"
           ],
           "to": "kampala",
           "hours": 5
         },
         {
-          "name": "Cape Town",
-          "country": "South Africa",
+          "name": "Luxor",
+          "country": "Egypt",
           "facts": [
-            "Traffic drives on the left",
+            "The Nile flows past its temples",
             "Its country has a coast",
-            "Three flat pins do not fit the sockets"
+            "No wild gorillas in the country"
           ],
-          "wrongLine": "Look right first: traffic here drives on the left. But the stranded piano makes no sense, since this country has a coast. The freighter is frankly offended.",
-          "to": "capetown",
+          "wrongLine": "Your floating basket is already among the pharaohs here. But this country has a coast, so the piano could have come straight off the ship.",
+          "to": "luxor",
           "hours": 16
         },
         {
-          "name": "Lalibela",
-          "country": "Ethiopia",
+          "name": "Lusaka",
+          "country": "Zambia",
           "facts": [
-            "Traffic drives on the right",
-            "Its country has no coast",
-            "Three flat pins do not fit the sockets"
+            "The Nile does not touch the country",
+            "Its country lies far from any coast",
+            "No gorillas live wild in the country"
           ],
-          "wrongLine": "Your piano's misery fits, because this country has no coast. Looking right first does not: traffic here drives on the right. Do look both ways.",
-          "to": "lalibela",
+          "wrongLine": "The piano has a long way from any ship, so that fits. But the Nile does not touch Zambia, and your basket would never meet a pharaoh.",
+          "to": "lusaka",
           "hours": 14
         }
       ],
       "learned": [
         {
-          "fact": "Kampala: Traffic drives on the left.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "The White Nile leaves Lake Victoria at Jinja in Uganda and reaches Egypt months later.",
+          "url": "https://en.wikipedia.org/wiki/White_Nile"
         },
         {
           "fact": "Kampala: Its country has no coast.",

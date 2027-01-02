@@ -15,15 +15,14 @@
       "scene": "Cobbled lanes and a whitewashed lighthouse on a sunny waterfront peninsula.",
       "witnesses": [
         {
-          "says": "They photocopied a hundred complaints about potholes. At their next stop, they said, they'd skip the mayor and bother whoever writes laws for the whole nation.",
+          "says": "They copied a blank sheet and drew a president in the middle. It worked at their next stop, they said: first the drawing, then the people.",
           "role": "Weary copy shop clerk",
           "kind": "place",
           "hours": 2,
-          "about": "capital",
           "points": {
             "fact": 0,
             "out": [
-              "mendoza"
+              "panamacity"
             ]
           }
         },
@@ -35,17 +34,17 @@
           "hours": 3
         },
         {
-          "says": "They wanted sunscreen for their left arm only. At the next stop, they explained, they'll be at the wheel, elbow out of the window.",
+          "says": "They wanted something to slow them down. A hairy neighbour over there hangs upside down all week, they said, and only climbs down to use the bathroom.",
           "role": "Amused pharmacist",
           "kind": "place",
           "hours": 4,
-          "about": "side",
           "points": {
             "fact": 1,
             "out": [
-              "paramaribo"
+              "canberra"
             ]
-          }
+          },
+          "about": "sloths"
         }
       ],
       "flights": [
@@ -53,46 +52,46 @@
           "name": "Brasília",
           "country": "Brazil",
           "facts": [
-            "The capital of its country",
-            "Traffic drives on the right",
-            "UNESCO calls it a city of design"
+            "Built on empty land to be the capital",
+            "Sloths live in the trees of its country",
+            "From the air, its plan looks like an aeroplane"
           ],
           "to": "brasilia",
           "hours": 7
         },
         {
-          "name": "Paramaribo",
-          "country": "Suriname",
+          "name": "Canberra",
+          "country": "Australia",
           "facts": [
-            "The capital of its country",
-            "Traffic drives on the left",
-            "Not a Creative City of UNESCO"
+            "Planned on empty land as the new capital",
+            "No wild sloths in the country",
+            "From the air, its plan shows circles and triangles"
           ],
-          "wrongLine": "A capital suits your plan to pester national lawmakers about potholes. Traffic here drives on the left, though, so sunscreen for a driver's left arm would be wasted.",
-          "to": "paramaribo",
+          "wrongLine": "First the drawing, then the people: that is how Canberra began too. But nobody hairy hangs upside down here all week, so you may speed up again.",
+          "to": "canberra",
           "hours": 18
         },
         {
-          "name": "Mendoza",
-          "country": "Argentina",
+          "name": "Panama City",
+          "country": "Panama",
           "facts": [
-            "Not the capital of its country",
-            "Traffic drives on the right",
-            "Not a Creative City of UNESCO"
+            "Grew up as an old port for Spanish silver",
+            "Sloths live in the forests around it",
+            "From the air, nobody sees an aeroplane in its streets"
           ],
-          "wrongLine": "Traffic drives on the right, so your left elbow may sunbathe at the wheel. This isn't the national capital, however, so your hundred pothole complaints must find other lawmakers.",
-          "to": "mendoza",
+          "wrongLine": "The hairy neighbour does hang about in these forests. But this old port was busy long before anybody drew a plan, so your blank sheet stays blank.",
+          "to": "panamacity",
           "hours": 16
         }
       ],
       "learned": [
         {
-          "fact": "Brasília: The capital of its country.",
+          "fact": "Brasília was built in under four years and became the capital of Brazil in 1960.",
           "url": "https://en.wikipedia.org/wiki/Brasília"
         },
         {
-          "fact": "Brasília: Traffic drives on the right.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "Three-toed sloths come down from their tree about once a week, to leave their droppings.",
+          "url": "https://en.wikipedia.org/wiki/Sloth"
         },
         {
           "fact": "Brasília was laid out in the shape of an airplane, with its long Monumental Axis forming the fuselage.",
@@ -208,28 +207,26 @@
           "hours": 2
         },
         {
-          "says": "They ordered a welcome sign showing their next stop's population. Exactly six digits, they insisted. I'd quoted for five, so we had words.",
+          "says": "They wanted a sign with something small, furry and squeaking. I asked for which pet shop. For a restaurant over there, they said, and looked away.",
           "role": "Fussy sign painter",
           "kind": "place",
           "hours": 3,
-          "about": "size",
           "points": {
             "fact": 0,
             "out": [
-              "bogota"
+              "mexicocity"
             ]
           }
         },
         {
-          "says": "They wanted a filling before their next country's big birthday bash, the same month Americans set off fireworks for theirs. Apparently toothache ruins patriotism.",
+          "says": "They asked for a tooth of solid gold, to fit in at court. The ruler over there had gold on his walls, they said, until some Spaniards came to visit.",
           "role": "Weary dentist",
           "kind": "place",
           "hours": 4,
-          "about": "party",
           "points": {
             "fact": 1,
             "out": [
-              "cuencaecuador"
+              "arequipa"
             ]
           }
         }
@@ -239,46 +236,46 @@
           "name": "Cusco",
           "country": "Peru",
           "facts": [
-            "About 430,000 people live there",
-            "National day is in July",
+            "Guinea pig is a festive dish",
+            "The emperors of the Incas lived here",
             "Lies 3,399 metres above the sea"
           ],
           "to": "cusco",
           "hours": 8
         },
         {
-          "name": "Cuenca",
-          "country": "Ecuador",
+          "name": "Arequipa",
+          "country": "Peru",
           "facts": [
-            "About 600,000 people live there",
-            "National day is in August",
-            "Lies 2,560 metres above the sea"
+            "Fried guinea pig is a local speciality",
+            "Founded in 1540, never home to an emperor",
+            "Lies 2,335 metres above the sea"
           ],
-          "wrongLine": "About 600,000 people gives your welcome sign its six digits. National day is in August, though, so that filling needn't be rushed for fireworks month.",
-          "to": "cuencaecuador",
+          "wrongLine": "Something small and squeaking is indeed on the menu here. But Spaniards founded this town, no ruler ever held court in it, and your gold tooth will not fit in.",
+          "to": "arequipa",
           "hours": 14
         },
         {
-          "name": "Bogotá",
-          "country": "Colombia",
+          "name": "Mexico City",
+          "country": "Mexico",
           "facts": [
-            "About 8 million people live there",
-            "National day is in July",
-            "Lies 2,640 metres above the sea"
+            "Nobody here eats guinea pigs",
+            "The emperors of the Aztecs lived here",
+            "Lies 2,240 metres above the sea"
           ],
-          "wrongLine": "A July national day puts your dental deadline in fireworks month. With about 8 million people here, however, your six-digit welcome sign is a digit short.",
-          "to": "bogota",
+          "wrongLine": "A ruler held court here until the Spaniards came to visit, so the tooth fits. But small squeaking things are pets here, and the sign would shock the children.",
+          "to": "mexicocity",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Cusco: About 430,000 people live there.",
-          "url": "https://en.wikipedia.org/wiki/Cusco"
+          "fact": "A painting of the Last Supper in the cathedral of Cusco shows a roast guinea pig on the table.",
+          "url": "https://en.wikipedia.org/wiki/Marcos_Zapata"
         },
         {
-          "fact": "Cusco: National day is in July.",
-          "url": "https://en.wikipedia.org/wiki/National_day"
+          "fact": "Cusco was the capital of the Inca Empire until the Spaniards took it in 1533.",
+          "url": "https://en.wikipedia.org/wiki/Cusco"
         },
         {
           "fact": "Spanish builders used the remaining Inca walls as foundations for new buildings, and much of that Inca stonework survived the 1950 earthquake.",

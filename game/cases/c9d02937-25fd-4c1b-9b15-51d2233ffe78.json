@@ -113,7 +113,7 @@
         {
           "role": "Guesthouse owner",
           "hours": 2,
-          "says": "They planned to sell soup to ministers. I said try the city where the government sits. They said that was the idea.",
+          "says": "They practised queuing in silence with their hat off. At the end, they said, you meet somebody famous who has not moved for decades and looks very well.",
           "kind": "place",
           "points": {
             "fact": 0,
@@ -130,7 +130,7 @@
           "points": {
             "fact": 1,
             "out": [
-              "phnompenh"
+              "beijing"
             ]
           }
         },
@@ -149,22 +149,22 @@
           "country": "Vietnam",
           "hours": 6,
           "facts": [
-            "The capital of its country",
+            "A dead leader lies here in a glass coffin",
             "Its language uses Latin letters with many accents",
-            "Winters can be chilly"
+            "In legend, a turtle took a king's sword here"
           ]
         },
         {
-          "to": "phnompenh",
-          "name": "Phnom Penh",
-          "country": "Cambodia",
+          "to": "beijing",
+          "name": "Beijing",
+          "country": "China",
           "hours": 16,
           "facts": [
-            "The capital of its country",
-            "Its language has a script of its own",
-            "Hot all year"
+            "A dead leader lies here in a crystal coffin",
+            "Its language is written in thousands of characters",
+            "No turtle took a sword here in any legend"
           ],
-          "wrongLine": "There are ministers here, and they like soup. But the noodle list is in Khmer script, and your ABC is no help at all."
+          "wrongLine": "Somebody famous who has not moved for decades does receive visitors here. But the noodle list has thousands of characters, and your ABC is no help at all."
         },
         {
           "to": "hochiminhcity",
@@ -172,11 +172,11 @@
           "country": "Vietnam",
           "hours": 10,
           "facts": [
-            "The largest city of its country, not the capital",
+            "No dead leader is on show here",
             "Its language uses Latin letters with many accents",
-            "Hot all year"
+            "No turtle with a sword in its legends"
           ],
-          "wrongLine": "Hats, hooks and dots on every noodle list, so that fits. But the ministers sit far away in the north, and your soup is getting cold."
+          "wrongLine": "Hats, hooks and dots on every noodle list, so that fits. But nobody famous lies here waiting for visitors, and you may keep your hat on."
         }
       ],
       "learned": [
@@ -191,6 +191,10 @@
         {
           "fact": "Khmer, the language of Cambodia, has a script of its own.",
           "url": "https://en.wikipedia.org/wiki/Khmer_script"
+        },
+        {
+          "fact": "Ho Chi Minh lies embalmed in a glass case in Hanoi. He had asked to be cremated.",
+          "url": "https://en.wikipedia.org/wiki/Ho_Chi_Minh_Mausoleum"
         }
       ]
     },

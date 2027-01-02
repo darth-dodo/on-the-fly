@@ -206,30 +206,30 @@
           "hours": 2
         },
         {
-          "says": "They had me play the nursery tune about a little twinkler, eleven times, honouring a shape on their next stop's national banner. My piano sulks.",
+          "says": "They wanted the song about New York, but sang New Amsterdam every time. The label on their next stop was changed as well, they said. Someone should tell the songs.",
           "role": "Hotel lobby pianist",
           "kind": "place",
           "hours": 3,
-          "about": "flag",
           "points": {
             "fact": 0,
             "out": [
-              "ushuaia"
+              "gothenburg"
             ]
-          }
+          },
+          "about": "oldname"
         },
         {
-          "says": "They built a pretend bus from my chairs and kept hopping off its right side. At their next stop, they said, that's where the pavement waits.",
+          "says": "They rented my best chair and sat very straight in it. Somebody over there owns the real one, they said, and got it from a parent.",
           "role": "Folding chair rental man",
           "kind": "place",
           "hours": 4,
-          "about": "side",
           "points": {
             "fact": 1,
             "out": [
-              "auckland"
+              "bishkek"
             ]
-          }
+          },
+          "about": "crown"
         }
       ],
       "flights": [
@@ -237,46 +237,46 @@
           "name": "Amman",
           "country": "Jordan",
           "facts": [
-            "A star on the country's flag",
-            "Traffic drives on the right",
-            "Lies on the mainland"
+            "Was once called Philadelphia",
+            "Has a king or queen",
+            "The Dead Sea lies an hour away"
           ],
           "to": "amman",
           "hours": 11
         },
         {
-          "name": "Auckland",
-          "country": "New Zealand",
+          "name": "Bishkek",
+          "country": "Kyrgyzstan",
           "facts": [
-            "A star and a cross on the country's flag",
-            "Traffic drives on the left",
-            "Lies on an island"
+            "Was called Frunze until 1991",
+            "In a republic",
+            "The Dead Sea is far away"
           ],
-          "wrongLine": "The flag has a star, so your sulking piano suffered for something. But traffic drives on the left, so hopping off a bus to the right lands you in it.",
-          "to": "auckland",
+          "wrongLine": "The label here was changed too, in 1991, and the songs have not noticed. But this is a republic, and nobody inherits a chair from a parent.",
+          "to": "bishkek",
           "hours": 20
         },
         {
-          "name": "Ushuaia",
-          "country": "Argentina",
+          "name": "Gothenburg",
+          "country": "Sweden",
           "facts": [
-            "The sun on the country's flag",
-            "Traffic drives on the right",
-            "Lies on an island"
+            "Has kept its name since it was founded",
+            "Kings or queens still reign here",
+            "Nowhere near the Dead Sea"
           ],
-          "wrongLine": "Traffic drives on the right, so your chair bus was excellent training. But the flag shows a sun, and your piano did not sulk through eleven renditions about one.",
-          "to": "ushuaia",
+          "wrongLine": "The real chair does go from parent to child in this country. But Gothenburg still has its first label, so the songs are fine as they are.",
+          "to": "gothenburg",
           "hours": 18
         }
       ],
       "learned": [
         {
-          "fact": "Amman: A star on the country's flag.",
-          "url": "https://en.wikipedia.org/wiki/Flag_of_Jordan"
+          "fact": "Amman was called Philadelphia for centuries, long before the city in Pennsylvania existed.",
+          "url": "https://en.wikipedia.org/wiki/Amman"
         },
         {
-          "fact": "Amman: Traffic drives on the right.",
-          "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+          "fact": "Jordan is a kingdom. Abdullah II followed his father Hussein in 1999.",
+          "url": "https://en.wikipedia.org/wiki/Abdullah_II_of_Jordan"
         },
         {
           "fact": "Amman was first built on seven hills, and now spans more than nineteen.",

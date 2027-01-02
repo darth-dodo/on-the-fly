@@ -145,6 +145,36 @@ def test_each_part_of_space_has_postcards_under_the_names_of_its_places(region):
             assert (make_art.OUT / f"{file}.webp").is_file()
 
 
+@pytest.mark.parametrize("region", ["inner-planets", "outer-planets", "deep-space"])
+def test_a_case_in_space_is_about_strange_things_and_not_about_craters(region):
+    """Two of five stops were craters, and about half of the clues were measurements (2 January 2027)."""
+    stops, clues = [], []
+    for seed in range(6):
+        table = atlas.some(region, seed=seed)
+        puzzle = choosing.choose(table, seed=seed)
+        kinds = {
+            p["name"]: p["answers"].get("kind", {"is": []})["is"] for p in atlas.region(region)
+        }
+        shown = [
+            puzzle.start,
+            *(name for leg in puzzle.legs for name in (leg.stop, *leg.routes)),
+        ]
+        assert sum("crater" in kinds[name] for name in shown) <= 1
+        stops += [leg.stop for leg in puzzle.legs]
+        clues += [table["questions"][c.question] for leg in puzzle.legs for c in leg.clues]
+    strange = {p["name"] for p in atlas.region(region) if p.get("strange")}
+    assert sum(name in strange for name in stops) >= len(stops) / 4
+    assert sum(bool(question.get("plain")) for question in clues) <= len(clues) / 2
+
+
+def test_a_crater_that_has_to_stay_is_the_only_one():
+    table = atlas.some("inner-planets", keep=("Gale Crater",), seed=1)
+    craters = [
+        p["name"] for p in table["places"] if "crater" in p["answers"].get("kind", {"is": []})["is"]
+    ]
+    assert craters == ["Gale Crater"]
+
+
 @pytest.mark.parametrize("table", TABLES.values(), ids=TABLES)
 def test_the_table_has_an_answer_and_a_source_for_each_fact(table):
     questions = table["questions"]
@@ -430,6 +460,31 @@ def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_pa
     assert [row["result"] for row in report["examples"]] == ["not run"] * 3
 
 
+def test_the_eval_stops_a_running_story_at_the_limit(monkeypatch, tmp_path):
+    spent, asked = [0.0], []
+    monkeypatch.setattr(settings, "CASES", tmp_path)
+    monkeypatch.setattr(pipeline.pictures, "paint", None)
+    monkeypatch.setattr(orders, "used", lambda: spent[0])
+    monkeypatch.setattr(orders.time, "sleep", lambda _: None)
+    monkeypatch.setattr(ai, "chat", lambda *_, **__: asked.append("chat"))
+    monkeypatch.setattr(talk, "ask_nod", lambda *_, **__: asked.append("nod"))
+    chat, ask_nod = ai.chat, talk.ask_nod
+
+    def story_that_never_ends(example):
+        ai.chat("model", "low", "one")
+        spent[0] = 1.0
+        for call in (ai.chat, talk.ask_nod):
+            with pytest.raises(RuntimeError, match=r"limit of \$1\.00"):
+                call("model", "low", "two")
+        return {**example, "result": "error"}
+
+    monkeypatch.setattr(orders, "story", story_that_never_ends)
+    report = orders.run_all(orders.EXAMPLES[:1], 1, tmp_path)
+    assert [row["result"] for row in report["examples"]] == ["error"]
+    assert asked == ["chat"]
+    assert (ai.chat, talk.ask_nod) == (chat, ask_nod)
+
+
 def test_a_witness_of_nod_never_has_the_job_of_one_of_ours(models, plan):
     route = engine.route_for(ORDER, [], plan)
     draft = story(plan, route["case"])
@@ -573,6 +628,28 @@ def test_a_chase_in_space_says_so_to_everyone_who_writes_for_it(models, region):
     assert all(menu.LIFE in prompt for prompt in clues)
     [turns] = [prompt for task, prompt in models.asked if task == "wrong turns"]
     assert "wrong place in space" in turns
+
+
+def test_a_story_in_space_that_reads_like_a_town_gets_one_chance_to_change(models):
+    order = {**ORDER, "place": "inner-planets", "mood": "space"}
+    plan = planning.new_plan([], order["place"])
+    route = engine.route_for(order, [], plan)
+    cities = route["case"]["cities"]
+    for city, country in zip(cities, ("Mars", "Venus", "Mars", "Venus", "The Moon"), strict=True):
+        city["country"] = country
+    draft = story(plan, route["case"])
+    assert not engine.grounded(route["case"], draft)
+    draft["briefing"] = "Something is gone. The trail runs from Mars to the Moon."
+    draft["stops"][1]["arrival"] = "You step off the tram beside the ducks."
+    town, briefing = engine.grounded(route["case"], draft)
+    assert "'tram'" in town
+    assert "The Moon" in briefing
+    models.story = draft  # the second try is no better, and the story still comes out
+    _, problems = engine.finished(draft, route_json(route), order, "The task.", [])
+    assert not problems
+    assert tasks(models).count("story") == 1
+    on_earth = {key: value for key, value in route["case"].items() if key != "space"}
+    assert not engine.grounded(on_earth, draft)
 
 
 def test_a_chase_on_earth_never_hears_of_space(models, plan):

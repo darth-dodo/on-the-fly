@@ -4,7 +4,8 @@ Stories use it while the switch in shared/settings.py is on. Needs no AI.
 
 A table has `questions` and `places`. An answer lists what is true of the place (`is`) and what is known to be untrue
 (`not`). Everything else is not known, and what is not known never rules a place out. `countries` is how many the five stops
-need at least, when it is not the usual number."""
+need at least, when it is not the usual number. A `plain` question measures something, and a clue is about it only when
+no other question is left. A `strange` place has a story of its own, and the chase goes there more often."""
 
 import random
 from collections import Counter
@@ -142,15 +143,25 @@ def choose(table, seed=None, liked=(), starts=(), start=None):
     every = [leg for leg in every_leg(table) if start not in (leg.stop, *leg.routes)]
     names = {p["name"] for p in table["places"]}
     last = {name: n for n, name in enumerate(starts)}
+    # What happens in a place makes a better clue than how big it is, so a measurement is the last resort
+    plain = {name for name, question in table["questions"].items() if question.get("plain")}
+    strange = {p["name"] for p in table["places"] if p.get("strange")}
     for _ in range(TRIES):
         legs: list[Leg] = []
         left = every
         while left and len(legs) < LEGS:
             # First a question, then a leg that asks it. Otherwise the questions with the most legs are in every puzzle.
             asked = sorted({clue.question for leg in left for clue in leg.clues})
+            asked = [question for question in asked if question not in plain] or asked
             suits = [question for question in asked if question in liked]
             question = rng.choice(suits if suits and rng.random() < 0.5 else asked)
-            legs.append(rng.choice([leg for leg in left if question in dict(leg.clues)]))
+            fit_in = [leg for leg in left if question in dict(leg.clues)]
+            fewest = min(len(plain & dict(leg.clues).keys()) for leg in fit_in)
+            fit_in = [leg for leg in fit_in if len(plain & dict(leg.clues).keys()) == fewest]
+            # Two stops in three are strange ones, where that is possible, so that no case is all plains
+            odd_ones = [leg for leg in fit_in if leg.stop in strange]
+            often = odd_ones and strange and rng.random() < 2 / 3
+            legs.append(rng.choice(odd_ones if often else fit_in))
             left = [leg for leg in left if together(legs[-1], leg)]
         unused = sorted(names - {name for leg in legs for name in (leg.stop, *leg.routes)})
         if len(legs) < LEGS:
@@ -168,8 +179,9 @@ def instead(table, puzzle, n, tried, same_stop=False):
 
     Keeps the stop if it can, and always with `same_stop`. None if there is no other leg."""
     others = [leg for k, leg in enumerate(puzzle.legs) if k != n]
-    # What failed was the wording of a clue, so none of the failed clues is asked again about the same stop.
-    failed = {(leg.stop, clue) for leg in tried for clue in leg.clues}
+    # What failed was the wording of a clue, so the clues that failed least about the same stop come next. One story
+    # once asked 14 times in a row about the same canyon.
+    failed = Counter((leg.stop, clue) for leg in tried for clue in leg.clues)
     fresh = []
     for leg in every_leg(table):
         if puzzle.start in (leg.stop, *leg.routes) or leg in tried:
@@ -179,8 +191,11 @@ def instead(table, puzzle, n, tried, same_stop=False):
             fresh.append(leg)
     same = [leg for leg in fresh if leg.stop == puzzle.legs[n].stop]
     for some in (same,) if same_stop else (same, fresh):
-        if best := [leg for leg in some if not {(leg.stop, c) for c in leg.clues} & failed] or some:
-            leg = random.choice(best)
+        if some:
+            blame = [sum(failed[leg.stop, clue] for clue in leg.clues) for leg in some]
+            leg = random.choice(
+                [leg for leg, n in zip(some, blame, strict=True) if n == min(blame)]
+            )
             return puzzle._replace(legs=(*others[:n], leg, *others[n:]))
     return None
 

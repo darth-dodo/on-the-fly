@@ -47,7 +47,10 @@ def some(place, tired=(), keep=(), seed=None):
     rng.shuffle(others)
     others.sort(key=lambda p: p["name"] in tired)
     table = whole(place)
-    size = IN_A_CITY if table.get("countries") == 1 else SAMPLE
+    for kind in table.get("once", ()):  # craters are all alike, so a case shows one at most
+        alike = [p for p in (*kept, *others) if kind in p["answers"].get("kind", {"is": ()})["is"]]
+        others = [p for p in others if p not in alike[1:]]
+    size = table.get("sample", IN_A_CITY if table.get("countries") == 1 else SAMPLE)
     return {**table, "places": [*kept, *others[: max(0, size - len(kept))]]}
 
 

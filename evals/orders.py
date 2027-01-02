@@ -8,7 +8,7 @@ uv run evals/orders.py --limit 3.30 --cities  ten stories inside Berlin and ten 
 uv run evals/orders.py --limit 9 --engine nod    the same orders the way nod does it alone
 
 It talks to the nod on this computer (`run-nod.sh`), never to the one of the live game. Each story goes the whole way
-of an order but for the pictures. The cost is what the OpenRouter key has used in that time, so nothing else may use
+of an order but for the pictures. At the limit every story stops, but one that nod is writing is still paid. The cost is what the OpenRouter key has used in that time, so nothing else may use
 the key meanwhile. The stories stay in a folder of their own outside the repo. The report names no clue."""
 
 import shutil
@@ -23,8 +23,8 @@ from pathlib import Path
 import common
 import records
 from onthefly.orders import book, menu
-from onthefly.shared import settings
-from onthefly.writing import pictures, pipeline
+from onthefly.shared import ai, settings
+from onthefly.writing import pictures, pipeline, talk
 from tables import used
 
 EACH = 0.5  # dollars for one story at most. With 0.35 two running stories once went 11 cents over the limit
@@ -111,14 +111,35 @@ def story(example):
     }
 
 
+def stopped(call, start, limit):
+    """`call`, which refuses once the key has used up the limit. What is already on its way, such as the story that nod
+    is writing, still gets paid. Without this one story once took 20 minutes and went 21 cents over (2 January 2027)."""
+
+    def asked(*args, **kwargs):
+        if used() - start >= limit:
+            raise RuntimeError(f"the limit of ${limit:.2f} was reached")
+        return call(*args, **kwargs)
+
+    return asked
+
+
 def run_all(examples, limit, folder):
+    before = ai.chat, talk.ask_nod
+    start = used()
+    ai.chat, talk.ask_nod = (stopped(call, start, limit) for call in before)
+    try:
+        return run_orders(examples, limit, folder, start)
+    finally:
+        ai.chat, talk.ask_nod = before
+
+
+def run_orders(examples, limit, folder, start):
     settings.CASES = folder
     pictures.paint = lambda *_: None  # they cost money and say nothing about the puzzle
-    start = used()
 
     def one(example):
         spent = used() - start
-        if spent + EACH * AT_ONCE > limit:
+        if spent + EACH * min(AT_ONCE, len(examples)) > limit:
             return {**example, "result": "not run", "spent": round(spent, 2)}
         row = story(example)
         print(line(row), f"${used() - start:.2f} so far", flush=True)

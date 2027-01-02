@@ -22,6 +22,7 @@ Ten new mysteries for a day in Berlin or in Mumbai, real thefts that are checked
 - If no real theft could be confirmed, the ending says so (#485)
 
 ### Changed
+- The tour goes around the world, and shows how two clues lead to the next city (#495)
 - Mysteries inside Berlin and inside Mumbai are written the faster way, with a route from our own list of places (#471)
 - Eight older mysteries moved to the shelf "Explore more mysteries" (#489, #493)
 
@@ -32,6 +33,9 @@ Ten new mysteries for a day in Berlin or in Mumbai, real thefts that are checked
 - What's new says that the guidebook is in new cases, because some older ones have none (#492)
 
 ### Internal
+- A new README for people who see the game for the first time, and documents that say how cases are written since our code builds the route (#496)
+- A shorter README with the stack and the test coverage, the technical parts folded, and the right number of cases that work offline (#498)
+- The test coverage of the Python code goes to Codecov, which makes the badge in the README (#498)
 - A browser test that no page scrolls sideways on a 320 px phone (#492)
 
 ## [0.25.0] True Noir - 2027-01-01

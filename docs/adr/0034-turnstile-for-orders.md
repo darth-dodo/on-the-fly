@@ -1,6 +1,6 @@
 # Cloudflare's Turnstile checks that a person orders
 
-**Status:** in the code, and off until the site has its keys.
+**Status:** live since January 2027.
 
 An order costs about 42 cents, and the limit for each visitor counts addresses. Whoever has many addresses gets around it, and can use up the orders of the day and the AI money. So the order page asks Turnstile for a proof, and the server checks it with Cloudflare before anything is paid for.
 

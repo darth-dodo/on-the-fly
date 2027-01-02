@@ -44,7 +44,7 @@ Ordering a new case fails here, on purpose. `run-game.sh` and `run-nod.sh` are f
 Follow a case, one stop at a time. At each stop open the file, show the few lines that matter, and ask whether to go on:
 
 1. `game/story.html`: somebody orders a case, from fixed lists.
-2. `game/onthefly/writing/pipeline.py`, `make_case`: nod gets `game/brief.md` and writes.
+2. `game/onthefly/writing/pipeline.py`, `make_case`, then `engine.py` beside it: our code picks the route, a model words the clues, and nod gets `game/brief-table.md` and writes the story.
 3. `game/check_case.py`, `RULES`, then `solve` and `judge` in `game/onthefly/fairness/solving.py`: others decide whether it is fair.
 4. The part on the data in `docs/ARCHITECTURE.md`: what a finished case looks like, without spoilers.
 5. `game/onthefly/web/routes/`: the addresses the server answers. The table "The domains of the server" in `docs/ARCHITECTURE.md` says which folder is about what.

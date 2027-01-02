@@ -1,7 +1,5 @@
 # Players download the music from our own server
 
-Not live yet: it goes live with the pull request that adds this file.
-
 `/take-home` offers the five soundtracks as FLAC files. They are in this repo and on our server, and each plays its tune twice and then ends.
 
 **What lost:**

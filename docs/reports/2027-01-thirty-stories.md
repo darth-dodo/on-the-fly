@@ -1,6 +1,6 @@
 # Thirty stories for the front, January 2027
 
-Abhishek wanted the best 30 stories on the shelves, for the judges of a hackathon, and the others further down. So Claude scored the 30 public stories by the same rules as [25 new test stories](../experiments.md#do-whole-stories-survive-when-code-builds-the-route). No spoilers here: no thief, no liar and no next stop.
+Abhishek wanted the best 30 stories on the shelves, and the others further down. So Claude scored the 30 public stories by the same rules as [25 new test stories](../experiments.md#do-whole-stories-survive-when-code-builds-the-route). No spoilers here: no thief, no liar and no next stop.
 
 **In short:** 22 of the public stories have 3.75 or more out of 5. The other eight have 3.25 or less and now stand under "Explore more mysteries". Eight of the new ones, all with 4.5 or more, take their places.
 

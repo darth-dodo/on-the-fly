@@ -460,6 +460,31 @@ def test_the_eval_starts_no_story_that_could_break_the_limit(monkeypatch, tmp_pa
     assert [row["result"] for row in report["examples"]] == ["not run"] * 3
 
 
+def test_the_eval_stops_a_running_story_at_the_limit(monkeypatch, tmp_path):
+    spent, asked = [0.0], []
+    monkeypatch.setattr(settings, "CASES", tmp_path)
+    monkeypatch.setattr(pipeline.pictures, "paint", None)
+    monkeypatch.setattr(orders, "used", lambda: spent[0])
+    monkeypatch.setattr(orders.time, "sleep", lambda _: None)
+    monkeypatch.setattr(ai, "chat", lambda *_, **__: asked.append("chat"))
+    monkeypatch.setattr(talk, "ask_nod", lambda *_, **__: asked.append("nod"))
+    chat, ask_nod = ai.chat, talk.ask_nod
+
+    def story_that_never_ends(example):
+        ai.chat("model", "low", "one")
+        spent[0] = 1.0
+        for call in (ai.chat, talk.ask_nod):
+            with pytest.raises(RuntimeError, match=r"limit of \$1\.00"):
+                call("model", "low", "two")
+        return {**example, "result": "error"}
+
+    monkeypatch.setattr(orders, "story", story_that_never_ends)
+    report = orders.run_all(orders.EXAMPLES[:1], 1, tmp_path)
+    assert [row["result"] for row in report["examples"]] == ["error"]
+    assert asked == ["chat"]
+    assert (ai.chat, talk.ask_nod) == (chat, ask_nod)
+
+
 def test_a_witness_of_nod_never_has_the_job_of_one_of_ours(models, plan):
     route = engine.route_for(ORDER, [], plan)
     draft = story(plan, route["case"])

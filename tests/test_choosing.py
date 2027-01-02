@@ -231,3 +231,20 @@ def test_a_case_begins_where_none_did_or_where_it_is_longest_ago():
             if name not in in_legs and choosing.travels(EUROPE, name, puzzle.legs)
         ]
         assert puzzle.start == free[0]
+
+
+def test_a_clue_that_failed_often_waits_until_the_others_failed_as_often():
+    """Every route to A asks one of three clues twice over, and the first of them failed already."""
+    a, b, c = (Clue(name, "yes") for name in "abc")
+    legs = {pair: choosing.Leg("A", ("B", "C"), pair, "third") for pair in ((a, b), (a, c), (b, c))}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(choosing, "every_leg", lambda _: list(legs.values()))
+        patch.setattr(choosing, "travels", lambda *_: True)
+        puzzle = choosing.Puzzle("S", (legs[a, b],))
+        tried = [legs[a, b], legs[a, b]._replace(third="other")]
+        tried.append(
+            legs[a, c]._replace(third="other")
+        )  # now a failed three times, b twice, c once
+        for _ in range(20):
+            [leg] = choosing.instead({}, puzzle, 0, tried, same_stop=True).legs
+            assert leg == legs[b, c]

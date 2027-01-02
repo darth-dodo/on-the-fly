@@ -179,8 +179,9 @@ def instead(table, puzzle, n, tried, same_stop=False):
 
     Keeps the stop if it can, and always with `same_stop`. None if there is no other leg."""
     others = [leg for k, leg in enumerate(puzzle.legs) if k != n]
-    # What failed was the wording of a clue, so none of the failed clues is asked again about the same stop.
-    failed = {(leg.stop, clue) for leg in tried for clue in leg.clues}
+    # What failed was the wording of a clue, so the clues that failed least about the same stop come next. One story
+    # once asked 14 times in a row about the same canyon.
+    failed = Counter((leg.stop, clue) for leg in tried for clue in leg.clues)
     fresh = []
     for leg in every_leg(table):
         if puzzle.start in (leg.stop, *leg.routes) or leg in tried:
@@ -190,8 +191,11 @@ def instead(table, puzzle, n, tried, same_stop=False):
             fresh.append(leg)
     same = [leg for leg in fresh if leg.stop == puzzle.legs[n].stop]
     for some in (same,) if same_stop else (same, fresh):
-        if best := [leg for leg in some if not {(leg.stop, c) for c in leg.clues} & failed] or some:
-            leg = random.choice(best)
+        if some:
+            blame = [sum(failed[leg.stop, clue] for clue in leg.clues) for leg in some]
+            leg = random.choice(
+                [leg for leg, n in zip(some, blame, strict=True) if n == min(blame)]
+            )
             return puzzle._replace(legs=(*others[:n], leg, *others[n:]))
     return None
 
